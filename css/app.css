@@ -349,7 +349,7 @@ body.bare #nav { display: none; }
   display: inline-flex; background: var(--sunken); border-radius: 14px; padding: 4px; gap: 2px; max-width: 100%;
 }
 .seg button {
-  position: relative; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: none; flex: 1 1 auto;
+  position: relative; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; flex: 1 1 auto;
   font-weight: 600; font-size: var(--t-md); color: var(--muted); white-space: nowrap;
   transition: background-color var(--d2) var(--ease), color var(--d2), box-shadow var(--d2);
 }
@@ -715,6 +715,7 @@ html[dir="rtl"] .pick-native[dir="ltr"] { text-align: right; }
   background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px;
 }
 .stat-v { font-size: var(--t-2xl); font-weight: 750; line-height: 1.1; letter-spacing: -.025em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+[dir="rtl"] .stat-v { direction: ltr; justify-content: flex-end; } /* "+17", "8:53" keep their digit order */
 .stat-k { font-weight: 650; font-size: var(--t-md); line-height: 1.3; }
 .stat .sub { font-size: var(--t-xs); }
 .stat.hl { background: var(--accent-soft); border-color: transparent; }
@@ -970,6 +971,7 @@ body.bare #toast { bottom: auto; top: calc(64px + env(safe-area-inset-top)); }
 /* story + practice plan */
 .motiv { gap: var(--s4); }
 .motiv > .hint { margin-top: -4px; }
+.motiv > .btn.link.small { margin-block: -4px; }
 .story { gap: var(--s3); padding: var(--s6) var(--s5); border-radius: var(--r-xl); box-shadow: var(--e2); }
 .story .eyebrow { align-self: flex-start; padding: 5px 12px; border-radius: var(--r-pill); background: var(--accent-soft); }
 .story > .hint { text-align: start; }
