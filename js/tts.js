@@ -1,0 +1,82 @@
+// Speech: text-to-speech for listening, speech recognition for speaking practice.
+// Both use what the phone already has — no audio files, works offline when the device voice does.
+
+const synth = globalThis.speechSynthesis || null;
+let voices = [];
+
+function refresh() {
+  voices = synth ? synth.getVoices() : [];
+}
+if (synth) {
+  refresh();
+  synth.addEventListener?.('voiceschanged', refresh);
+}
+
+const tag = (v) => v.lang.replace('_', '-').toLowerCase();
+
+export function voicesFor(lang) {
+  if (!voices.length) refresh();
+  const prefix = lang.slice(0, 2).toLowerCase();
+  return voices.filter((v) => tag(v).startsWith(prefix));
+}
+
+// null = unknown yet (voices load lazily on some phones), false = definitely none installed
+export function hasVoice(lang) {
+  if (!synth) return false;
+  if (!voices.length) refresh();
+  if (!voices.length) return null;
+  return voicesFor(lang).length > 0;
+}
+
+function pickVoice(lang, preferred) {
+  const list = voicesFor(lang);
+  if (!list.length) return null;
+  const score = (v) =>
+    (v.name === preferred ? 100 : 0) + (tag(v) === lang.toLowerCase() ? 10 : 0) +
+    (/natural|enhanced|premium|neural|google/i.test(v.name) ? 5 : 0) + (v.localService ? 1 : 0);
+  return list.slice().sort((a, b) => score(b) - score(a))[0];
+}
+
+export function speak(text, lang, { rate = 1, voice = '' } = {}) {
+  return new Promise((resolve) => {
+    if (!synth || !text) return resolve(false);
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice(lang, voice);
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : lang;
+    u.rate = rate;
+    u.onend = () => resolve(true);
+    u.onerror = () => resolve(false);
+    synth.speak(u);
+    setTimeout(() => resolve(false), 15000);
+  });
+}
+
+export function stopSpeaking() {
+  synth && synth.cancel();
+}
+
+const Rec = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition || null;
+export const canRecognize = !!Rec;
+
+// Resolves with the recogniser's guesses (best first). `stop()` on the returned handle ends it early.
+export function recognize(lang, onInterim) {
+  let rec, finished = false;
+  const promise = new Promise((resolve, reject) => {
+    rec = new Rec();
+    rec.lang = lang;
+    rec.interimResults = true;
+    rec.maxAlternatives = 4;
+    const guesses = [];
+    rec.onresult = (e) => {
+      const res = e.results[e.results.length - 1];
+      if (res.isFinal) for (let i = 0; i < res.length; i++) guesses.push(res[i].transcript);
+      else onInterim?.(res[0].transcript);
+    };
+    rec.onerror = (e) => { finished = true; reject(new Error(e.error || 'speech')); };
+    rec.onend = () => { if (!finished) { finished = true; resolve(guesses); } };
+    rec.start();
+  });
+  return { promise, stop: () => { try { rec.stop(); } catch { /* already stopped */ } } };
+}

@@ -1,0 +1,120 @@
+// Browser smoke test: node tests/e2e.cjs [screenshot-dir]   (needs Playwright + a server on :8080)
+const { chromium, devices } = require('playwright');
+const out = process.argv[2] || null;
+const base = process.env.BASE || 'http://localhost:8080/';
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  const shot = async (name) => { if (out) await page.screenshot({ path: `${out}/${name}.png` }); };
+  const click = (text) => page.getByRole('button', { name: text, exact: false }).first().click();
+  const seen = new Set();
+
+  // One pass through whatever step is on screen. Answers right about 3 times out of 4.
+  async function playStep(i) {
+    const foot = page.locator('.s-foot');
+    await page.locator('.s-body > *').first().waitFor();
+    if (await page.locator('.summary').count()) return false;
+    if (await page.locator('.card.pattern').count()) { seen.add('pattern'); if (i < 3) await shot('s-pattern'); await foot.locator('.btn.primary').click(); return true; }
+    if (await page.locator('.card.intro').count()) { if (!seen.has('intro')) await shot('s-intro'); seen.add('intro'); await foot.locator('.btn.primary').click(); return true; }
+    if (await page.locator('.choices').count()) {
+      if (!seen.has('mc')) await shot('s-choice');
+      seen.add('mc');
+      await page.locator('.choice').nth(i % 4).click();
+    } else if (await page.locator('input.answer').count()) {
+      const kind = (await page.locator('.cloze').count()) ? 'cloze' : (await page.locator('.prompt .icon-btn.big').count()) ? 'dictation' : 'produce';
+      if (!seen.has(kind)) await shot('s-' + kind);
+      seen.add(kind);
+      if (i % 5 === 4) await click(/I don't know|לא יודע/);
+      else {
+        const answer = await page.evaluate(() => window.__answer?.() || 'hola');
+        if (await page.locator('.kbd').count()) {
+          seen.add('kbd');
+          for (const ch of 'да') await page.locator('.kbd .key', { hasText: ch }).first().dispatchEvent('pointerdown');
+        } else await page.locator('input.answer').fill(i % 3 ? answer : 'xx yy');
+        await foot.locator('.btn.primary').click();
+      }
+    } else if (await page.locator('.mic-wrap, .s-body .hint').count()) {
+      seen.add('speak');
+      await shot('s-speak');
+      await click(/Show answer|הצגת התשובה/);
+      await click(/Yes, I had it|כן, ידעתי/);
+      return true;
+    }
+    await page.locator('.fb').waitFor({ timeout: 5000 }).catch(async (e) => { await shot('FAIL'); console.error('STUCK:', (await page.locator('.session').innerText()).slice(0, 400), errors); throw e; });
+    const cls = await page.locator('.fb').getAttribute('class');
+    if (!seen.has(cls)) { seen.add(cls); await shot('s-' + cls.replace(/\s+/g, '-')); }
+    await page.locator('.fb .btn.primary').click({ timeout: 5000 }).catch(async (e) => { await shot('FAIL'); console.error('STUCK2:', cls, '|', (await page.locator('.session').innerText()).slice(0, 500), errors); throw e; });
+    return true;
+  }
+
+  await page.goto(base);
+  await shot('01-welcome');
+  await click('English');
+  await shot('02-pick-language');
+  await page.locator('.pick').first().click();
+  await shot('03-profile');
+  await click('Continue');
+  await shot('04-minutes');
+  await click('Start learning');
+  await page.locator('.hero').waitFor();
+  await shot('05-home');
+
+  // Shorten the session so the run reaches the summary quickly.
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('daber.v1')); s.settings.minutes = 5; localStorage.setItem('daber.v1', JSON.stringify(s)); });
+  await page.reload();
+  await page.locator('.hero .btn.primary').click();
+  for (let i = 0; i < 45 && await playStep(i); i++);
+  await page.locator('.s-top .icon-btn').first().click();
+  await page.locator('.hero').waitFor();
+
+  // A three-second session reaches the summary screen.
+  const setMinutes = (m) => page.evaluate((m) => { const s = JSON.parse(localStorage.getItem('daber.v1')); s.settings.minutes = m; localStorage.setItem('daber.v1', JSON.stringify(s)); }, m);
+  await setMinutes(0.05);
+  await page.reload();
+  await page.locator('.hero .btn.primary').click();
+  for (let i = 0; i < 30 && await playStep(i); i++) await page.waitForTimeout(400);
+  await page.locator('.summary').waitFor();
+  await shot('06-summary');
+  await click('Done');
+  await page.locator('.hero').waitFor();
+  await setMinutes(10);
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  await shot('07-home-after');
+
+  for (const [route, name] of [['course', '08-course'], ['progress', '09-progress'], ['settings', '10-settings'], ['method', '11-method'], ['tutor', '12-tutor']]) {
+    await page.goto(base + '#/' + route);
+    await page.locator('.page').waitFor();
+    if (out) await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
+  }
+
+  // Hebrew interface + Russian literacy track.
+  await page.goto(base + '#/settings');
+  await click('עברית');
+  await page.goto(base + '#/add');
+  await shot('13-add-he');
+  await page.locator('.pick', { hasText: 'Русский' }).click();
+  await shot('14-profile-ru-he');
+  await click('המשך');
+  await page.locator('.hero').waitFor();
+  await shot('15-home-he');
+  await page.locator('.hero .btn.primary').click();
+  for (let i = 0; i < 60 && await playStep(i + 1); i++);
+  await shot('16-ru-session');
+  for (const k of ['pattern', 'intro', 'mc', 'produce', 'speak', 'kbd']) if (!seen.has(k)) errors.push('never saw step kind: ' + k);
+  await page.goto(base + '#/progress');
+  await page.locator('.page').waitFor();
+  if (out) await page.screenshot({ path: `${out}/17-progress-he.png`, fullPage: true });
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  await browser.close();
+  console.log('step kinds seen:', [...seen].join(', '));
+  if (overflow) errors.push('horizontal overflow on progress page');
+  if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+  console.log('e2e OK');
+})().catch((e) => { console.error(e); process.exit(1); });

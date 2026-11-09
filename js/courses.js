@@ -1,0 +1,38 @@
+// Loads the course data files and indexes them for the engine.
+
+import es from '../data/es.js';
+import de from '../data/de.js';
+import ru from '../data/ru.js';
+import { normalize } from './grade.js';
+
+function build(raw) {
+  const course = { ...raw, units: [], items: [], byId: {}, unitById: {}, lexicon: new Set() };
+  raw.units.forEach((u, index) => {
+    const unit = { id: u.id, index, title: u.title, pattern: u.pattern, items: [] };
+    for (const [key, t, en, he, x = {}] of u.items) {
+      const words = t.trim().split(/\s+/);
+      const item = {
+        id: `${u.id}:${key}`, unit: u.id, t, en, he,
+        n: x.n || null, alt: x.alt || [], say: x.say || null, st: x.st || null,
+        k: x.k || (words.length <= 2 ? 'w' : 's'),
+        words: words.length,
+      };
+      if (item.k !== 'l' && words.length >= 3) {
+        item.c = x.c || words.map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+          .reduce((a, b) => (b.length >= a.length ? b : a), '');
+      }
+      if (item.k !== 'l') {
+        for (const s of [t, ...item.alt]) normalize(s, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
+      }
+      unit.items.push(item);
+      course.items.push(item);
+      course.byId[item.id] = item;
+    }
+    course.units.push(unit);
+    course.unitById[unit.id] = unit;
+  });
+  return course;
+}
+
+export const COURSE_LIST = [es, de, ru].map(build);
+export const COURSES = Object.fromEntries(COURSE_LIST.map((c) => [c.id, c]));

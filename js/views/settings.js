@@ -1,0 +1,77 @@
+// Settings: interface language, daily time, skill profile, voice, optional AI key, backup.
+
+import { h, go, refresh, toast, say } from '../ui.js';
+import { t } from '../i18n.js';
+import { state, save, courseState, exportData, importData, resetAll } from '../store.js';
+import { COURSES } from '../courses.js';
+import { profileEditor, segmented } from './parts.js';
+import { voicesFor } from '../tts.js';
+import { MODELS } from '../ai.js';
+
+export function settingsView() {
+  const ui = state.ui;
+  const course = COURSES[state.course];
+  const cs = courseState(course.id, course.defaultProfile);
+  const set = (k, v) => { state.settings[k] = v; save(); };
+  const row = (label, control, sub) => h('div.set-row', h('div.set-k', label, sub ? h('div.sub', sub) : null), control);
+
+  const voices = voicesFor(course.lang);
+  const voiceSel = h('select', {
+    onchange: (e) => { state.settings.voices[course.id] = e.target.value; save(); say(course.items.find((i) => i.k !== 'l'), course); },
+  }, h('option', { value: '' }, t('voiceAuto')), voices.map((v) =>
+    h('option', { value: v.name, selected: state.settings.voices[course.id] === v.name }, `${v.name} (${v.lang})`)));
+
+  const key = h('input.answer', {
+    type: 'password', dir: 'ltr', autocomplete: 'off', placeholder: 'sk-ant-…', value: state.settings.aiKey,
+    onchange: (e) => { set('aiKey', e.target.value.trim()); toast(t('saved')); },
+  });
+  const model = h('select', { onchange: (e) => set('aiModel', e.target.value) },
+    MODELS.map(([id, name]) => h('option', { value: id, selected: state.settings.aiModel === id }, name)));
+
+  const file = h('input', {
+    type: 'file', accept: 'application/json,.json', hidden: true,
+    onchange: async (e) => {
+      try {
+        importData(await e.target.files[0].text());
+        toast(t('imported'));
+        refresh();
+      } catch {
+        toast(t('importBad'));
+      }
+    },
+  });
+  const download = () => {
+    const a = h('a', { href: URL.createObjectURL(new Blob([exportData()], { type: 'application/json' })), download: `daber-backup-${new Date().toISOString().slice(0, 10)}.json` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+  };
+
+  return h('div.page',
+    h('header.top', h('h1', t('navSettings'))),
+    h('section.card',
+      row(t('setUi'), segmented([['en', 'English'], ['he', 'עברית']], ui, (v) => { state.ui = v; save(); refresh(); })),
+      row(t('setMinutes'), segmented([5, 10, 15, 20].map((m) => [m, String(m)]), state.settings.minutes, (v) => set('minutes', v)), t('setMinutesSub')),
+      row(t('setTheme'), segmented([['auto', t('thAuto')], ['light', t('thLight')], ['dark', t('thDark')]], state.settings.theme, (v) => { set('theme', v); refresh(); }))),
+    h('section.card',
+      h('h3', t('setProfile', { lang: course.name[ui] })),
+      h('p.hint', t('setProfileSub')),
+      profileEditor(cs.profile, save)),
+    h('section.card',
+      h('h3', t('setSound')),
+      row(t('setVoice', { lang: course.name[ui] }), voiceSel, voices.length ? null : t('setVoiceNone')),
+      row(t('setRate'), segmented([[0.8, '0.8×'], [1, '1×'], [1.15, '1.15×']], state.settings.rate, (v) => set('rate', v))),
+      row(t('setStrict'), segmented([[false, t('off')], [true, t('on')]], state.settings.strictAccents, (v) => set('strictAccents', v)), t('setStrictSub'))),
+    h('section.card',
+      h('h3', t('setAi')),
+      h('p.hint', t('setAiSub')),
+      key, row(t('setModel'), model)),
+    h('section.card',
+      h('h3', t('setData')),
+      h('p.hint', t('setDataSub')),
+      h('div.row.wrap',
+        h('button.btn.ghost', { type: 'button', onclick: download }, t('export')),
+        h('button.btn.ghost', { type: 'button', onclick: () => file.click() }, t('import')), file,
+        h('button.btn.ghost.danger', { type: 'button', onclick: () => { if (confirm(t('resetConfirm'))) { resetAll(); go(''); refresh(); } } }, t('reset')))),
+    h('button.btn.link', { type: 'button', onclick: () => go('method') }, t('howWorks')));
+}
