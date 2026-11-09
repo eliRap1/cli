@@ -39,6 +39,13 @@ export function dayKey(ts) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+// Same local time n calendar days away (unlike adding 24h, this is right across clock changes).
+export function addDays(ts, n) {
+  const d = new Date(ts);
+  d.setDate(d.getDate() + n);
+  return d.getTime();
+}
+
 export function newCard(now) {
   return { s: 0, d: 0, due: now, last: 0, reps: 0, lapses: 0 };
 }

@@ -14,6 +14,18 @@ export default {
     he: 'התמורה המהירה ביותר לעשר דקות ביום: כותבים כמו ששומעים, והדקדוק מתחיל פשוט.',
   },
   defaultProfile: { listen: 0, read: 0, speak: 0, write: 0 },
+  // Items so close in meaning that offering one as a wrong answer for another would be unfair.
+  similar: [
+    ['es03:como_estas', 'es03:que_tal'],
+    ['es01:adios', 'es01:hasta_luego'],
+    ['es01:perdon', 'es12:lo_siento'],
+    ['es12:claro', 'es19:por_supuesto'],
+    ['es16:no_hay_problema', 'es19:no_pasa_nada', 'es18:no_importa', 'es18:no_te_preocupes'],
+    ['es19:vale', 'es19:bueno_vamos'],
+    ['es09:vamos_a_ver', 'es19:a_ver'],
+    ['es10:me_gusta', 'es10:me_encanta'],
+    ['es07:estudio', 'es13:aprendo'],
+  ],
   units: [
     {
       id: 'es01',

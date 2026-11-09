@@ -4,7 +4,7 @@ import { h, icon, mark, go, refresh, ring } from '../ui.js';
 import { t, TIPS } from '../i18n.js';
 import { state, save, courseState, streak, todayMs } from '../store.js';
 import { COURSES } from '../courses.js';
-import { dueCards, parseCid } from '../engine.js';
+import { dueCards, drillCount } from '../engine.js';
 import { hasVoice } from '../tts.js';
 import { dayKey } from '../srs.js';
 import { streakInfo } from '../motivation.js';
@@ -26,7 +26,7 @@ export function homeView() {
       type: 'button',
       onclick: () => { state.course = id; save(); refresh(); },
     }, COURSES[id].name[ui])),
-    Object.keys(state.courses).length < Object.keys(COURSES).length
+    Object.keys(state.courses).filter((id) => COURSES[id]).length < Object.keys(COURSES).length
       ? h('button.chip.add', { type: 'button', 'aria-label': t('addLang'), onclick: () => go('add') }, icon('plus', 18)) : null);
 
   const label = done >= goal ? t('startExtra') : done > 30000 ? t('startContinue') : t('startSession', { n: state.settings.minutes });
@@ -40,15 +40,8 @@ export function homeView() {
     h('button.btn.primary.wide', { type: 'button', onclick: () => go('session?mode=daily') }, label),
     done >= goal ? h('p.hint', t('goalMet')) : null);
 
-  const count = (type, pred = (c) => c.reps > 0) =>
-    Object.entries(cs.cards).filter(([id, c]) => course.byId[parseCid(id).itemId] && (!type || parseCid(id).type === type) && pred(c)).length;
-  const drills = [
-    ['listen', 'ear', count('comp')],
-    ['read', 'eye', count('comp')],
-    ['speak', 'mic', count('prod')],
-    ['write', 'pen', count('prod')],
-    ['weak', 'target', count(null, (c) => c.lapses > 0)],
-  ];
+  const drills = [['listen', 'ear'], ['read', 'eye'], ['speak', 'mic'], ['write', 'pen'], ['weak', 'target']]
+    .map(([m, ico]) => [m, ico, drillCount(course, cs, m)]);
   const weakest = weakestSkill(cs);
   const drillGrid = h('div.drills', drills.map(([mode, ico, n]) =>
     h('button.drill' + (n && mode === weakest ? '.rec' : ''), { type: 'button', disabled: !n, onclick: () => go('session?mode=' + mode) },
@@ -71,6 +64,6 @@ export function homeView() {
     hasVoice(course.lang) === false ? h('section.card.warn', t('noVoice', { lang: course.name[ui] })) : null,
     h('h3.section', t('trainOne')),
     drillGrid,
-    h('section.card.tip', { onclick: () => go('method') },
+    h('section.card.tip', { role: 'link', tabIndex: 0, onclick: () => go('method'), onkeydown: (e) => { if (e.key === 'Enter') go('method'); } },
       h('div.eyebrow', t('whyTitle')), h('p', tip[ui]), h('span.link', t('howWorks'), icon('chev', 16))));
 }

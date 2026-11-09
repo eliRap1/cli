@@ -43,6 +43,10 @@ function build(raw) {
     course.units.push(unit);
     course.unitById[unit.id] = unit;
   });
+  // similar: groups of near-synonymous item ids → for each id, the set of ids never used as its distractors
+  const groups = raw.similar || [];
+  course.similar = {};
+  for (const g of groups) for (const id of g) for (const other of g) if (other !== id) (course.similar[id] ||= new Set()).add(other);
   return course;
 }
 

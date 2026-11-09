@@ -31,7 +31,8 @@ const main = document.getElementById('app');
 const nav = document.getElementById('nav');
 let current = null;
 
-function render() {
+function render(keepScroll = false) {
+  const scroll = keepScroll === true ? window.scrollY : 0;
   current?._cleanup?.();
   const ui = state.ui || 'en';
   document.documentElement.lang = ui;
@@ -48,14 +49,17 @@ function render() {
   current = view(params);
   main.replaceChildren(current);
   main.scrollTop = 0;
-  window.scrollTo(0, 0);
+  window.scrollTo(0, scroll);
+  const section = NAV.find(([p]) => p === path);
+  document.title = section && section[0] ? `${t(section[2])} · Daber` : 'Daber';
   document.body.classList.toggle('bare', bare);
   nav.replaceChildren(...(bare ? [] : NAV.map(([p, ico, key]) =>
-    h('a' + (p === (ROUTES[path] ? path : '') ? '.on' : ''), { href: '#/' + p }, icon(ico), h('span', t(key))))));
+    h('a' + (p === (ROUTES[path] ? path : '') ? '.on' : ''), { href: '#/' + p, 'aria-current': p === (ROUTES[path] ? path : '') ? 'page' : null }, icon(ico), h('span', t(key))))));
 }
 
-window.addEventListener('hashchange', render);
-window.addEventListener('app:render', render);
+window.addEventListener('hashchange', () => { window.__daberNav = (window.__daberNav || 0) + 1; render(); });
+// A refresh of the same screen (after skipping a unit, changing a setting) keeps the scroll position.
+window.addEventListener('app:render', () => render(true));
 render();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

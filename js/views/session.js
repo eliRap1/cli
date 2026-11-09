@@ -2,16 +2,20 @@
 
 import { h, icon, tl, rich, meaning, say, playBtn, toast, go } from '../ui.js';
 import { t } from '../i18n.js';
-import { state, save, courseState, addTime, logAttempt, countNew, recentAccuracy } from '../store.js';
+import { state, save, courseState, addTime, logAttempt, countNew, newToday, recentAccuracy } from '../store.js';
 import { COURSES } from '../courses.js';
 import { Session, buildChoices, exSkills } from '../engine.js';
 import { checkTyped, checkSpoken, diffWords, normalize } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake } from '../ai.js';
-import { DAY, dayStart, dayKey } from '../srs.js';
+import { DAY, dayStart } from '../srs.js';
 import { newMilestones, headline, levelInfo } from '../motivation.js';
 import { levelBox, badge } from './motiv.js';
 import { renderStory } from './story.js';
+
+const AUDIO_ONLY = ['listen-mc', 'dictation'];
+// Nothing new is introduced in the last stretch of a session: there would be no time to practise it.
+const NEW_CUTOFF = 90000;
 
 export function sessionView({ mode = 'daily' }) {
   const course = COURSES[state.course];
@@ -22,14 +26,17 @@ export function sessionView({ mode = 'daily' }) {
     course, cs, mode, tog,
     minutes: state.settings.minutes,
     recentAccuracy: recentAccuracy(course.id),
-    newToday: state.days[dayKey(Date.now())]?.new || 0,
+    newToday: newToday(course.id),
     onLog: ({ step, correct, rating, review, now }) => logAttempt({
       courseId: course.id, cardId: step.cid, ex: step.ex, skills: exSkills(step.ex, course), correct, rating, review, now,
     }),
   });
+  mode = session.mode; // an unknown mode in the address falls back to the daily session
 
   let limit = state.settings.minutes * 60000;
   let step = null, stepStart = 0, onEnter = null, listening = null, storyCtl = null;
+  let pending = null; // an answer that has been judged but not yet confirmed with Continue
+  let draft = ''; // typed text carried across a keyboard switch
   // Record what was already reached, so the summary announces only what this session earned.
   newMilestones({ course, cs, days: state.days, earned: state.milestones });
   const levelAtStart = levelInfo(cs.xp || 0).level;
@@ -50,6 +57,8 @@ export function sessionView({ mode = 'daily' }) {
     micBtn.replaceChildren(icon(tog.mic ? 'mic' : 'micoff'));
     audioBtn.classList.toggle('off', !tog.audio);
     micBtn.classList.toggle('off', !tog.mic);
+    audioBtn.setAttribute('aria-pressed', tog.audio);
+    micBtn.setAttribute('aria-pressed', tog.mic);
   }
   function flip(key) {
     tog[key] = state.settings[key] = !tog[key];
@@ -57,11 +66,23 @@ export function sessionView({ mode = 'daily' }) {
     paintToggles();
     save();
     toast(t(key === 'audio' ? (tog.audio ? 'audioOn' : 'audioOff') : (tog.mic ? 'micOn' : 'micOff')));
+    // A question that can only be answered by ear (or by voice) is swapped for one that can be done now.
+    const stuck = step && step.kind === 'ex' && !pending &&
+      ((key === 'audio' && !tog.audio && AUDIO_ONLY.includes(step.ex)) || (key === 'mic' && !tog.mic && ['speak', 'read-aloud'].includes(step.ex)));
+    if (stuck) {
+      listening?.stop();
+      session.pick(step);
+      redraw();
+    }
   }
   paintToggles();
 
   const onKey = (e) => {
-    if (e.key === 'Enter' && onEnter) { e.preventDefault(); onEnter(); }
+    if (e.key !== 'Enter' || !onEnter || e.repeat) return;
+    // A focused button, link or menu keeps its own Enter behaviour.
+    if (e.target.closest && e.target.closest('button, a, select, summary')) return;
+    e.preventDefault();
+    onEnter();
   };
   document.addEventListener('keydown', onKey);
   root._cleanup = () => {
@@ -69,12 +90,14 @@ export function sessionView({ mode = 'daily' }) {
     listening?.stop();
     storyCtl?.stop();
     stopSpeaking();
+    // Leaving while the result is on screen still counts the answer.
+    if (pending) { const commit = pending; pending = null; commit(); }
     if (step) tick();
     save();
   };
 
   function tick() {
-    const dt = Math.min(Date.now() - stepStart, step && step.kind === 'story' ? 240000 : 60000);
+    const dt = Math.max(0, Math.min(Date.now() - stepStart, step && step.kind === 'story' ? 240000 : 60000));
     session.stats.elapsed += dt;
     addTime(dt, course.id);
     fill.style.width = Math.min(100, (session.stats.elapsed / limit) * 100) + '%';
@@ -83,12 +106,19 @@ export function sessionView({ mode = 'daily' }) {
   function advance() {
     if (step) tick();
     step = null;
+    pending = null;
     save();
     if (session.stats.elapsed >= limit) return summary();
-    const next = session.next() || (session.extend() ? session.next() : null);
+    const allowNew = limit - session.stats.elapsed > NEW_CUTOFF;
+    const next = session.next({ allowNew }) || (session.extend(Date.now(), { allowNew }) ? session.next({ allowNew }) : null);
     if (!next) return summary();
     step = next;
     stepStart = Date.now();
+    redraw();
+  }
+
+  // Draws the current step from scratch (also used when the keyboard or the sound setting changes).
+  function redraw() {
     onEnter = null;
     foot.replaceChildren();
     body.replaceChildren();
@@ -136,7 +166,7 @@ export function sessionView({ mode = 'daily' }) {
       h('p.hint', t(item.k === 'l' ? 'lookLetter' : 'sayAloud')));
     const done = (known) => {
       session.finishIntro(step, { known });
-      countNew(1);
+      countNew(1, course.id);
       advance();
     };
     foot.append(
@@ -167,22 +197,28 @@ export function sessionView({ mode = 'daily' }) {
         choices(t('whichLetter'), h('div.meaning.big', meaning(item)), true);
         break;
       case 'dictation':
-        typed(t('typeHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), targets, false);
+        // Only what was actually said counts here, not other ways of expressing the same thing.
+        typed(t('typeHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), [item.t], false);
         autoSay();
         break;
-      case 'cloze':
-        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item))], [item.c, ...targets], false);
+      case 'cloze': {
+        const gap = step.gap || item.c;
+        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item, gap))], [gap, ...targets], false);
         break;
+      }
       case 'speak':
-        speakEx(targets);
+        speakEx(t('sayIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), targets);
+        break;
+      case 'read-aloud':
+        speakEx(t('readAloud'), h('div.big-tl', tl(item.t, course)), [item.t]);
         break;
       default:
         typed(t('writeIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), targets, true);
     }
   }
 
-  function clozeLine(item) {
-    const gap = normalize(item.c, course.lang);
+  function clozeLine(item, gapWord) {
+    const gap = normalize(gapWord, course.lang);
     let used = false;
     return h('span.tl', { lang: course.lang, dir: 'ltr' },
       item.t.split(/\s+/).flatMap((w, i) => {
@@ -198,7 +234,7 @@ export function sessionView({ mode = 'daily' }) {
           if (k >= 0) {
             used = true;
             const m = parts[k].match(/^(.*?)([^\p{L}\p{N}]*)$/u);
-            out.push(parts.slice(0, k).join(''), h('span.gap', '\u00a0'.repeat(Math.max(4, m[1].length + 1))), m[2], parts.slice(k + 1).join(''));
+            out.push(parts.slice(0, k).join(''), h('span.gap', ' '.repeat(Math.max(4, m[1].length + 1))), m[2], parts.slice(k + 1).join(''));
           } else out.push(w);
         } else out.push(w);
         return out;
@@ -224,49 +260,54 @@ export function sessionView({ mode = 'daily' }) {
   }
 
   function keyRow(input) {
-    const press = (fn) => (e) => { e.preventDefault(); fn(); input.dispatchEvent(new Event('input')); };
-    const put = (ch) => press(() => input.setRangeText(ch, input.selectionStart, input.selectionEnd, 'end'));
-    const back = press(() => {
+    const act = (fn) => () => { if (input.disabled) return; fn(); input.dispatchEvent(new Event('input')); };
+    // Touch and mouse use pointerdown (so the input keeps focus); keyboards, switches and screen readers
+    // arrive as a click with no pointer behind it.
+    const on = (fn) => ({
+      onpointerdown: (e) => { e.preventDefault(); fn(); },
+      onclick: (e) => { if (e.detail === 0) fn(); },
+    });
+    const put = (ch) => act(() => input.setRangeText(ch, input.selectionStart, input.selectionEnd, 'end'));
+    const back = act(() => {
       const a = input.selectionStart, b = input.selectionEnd;
       if (a !== b) input.setRangeText('', a, b, 'end');
       else if (a > 0) input.setRangeText('', a - 1, a, 'end');
     });
-    const key = (ch, cls = '') => h('button.key' + cls, { type: 'button', tabIndex: -1, 'aria-label': ch === ' ' ? 'space' : null, onpointerdown: put(ch) }, ch === ' ' ? h('span.space-bar') : ch);
+    const key = (ch, cls = '') => h('button.key' + cls, { type: 'button', tabIndex: -1, 'aria-label': ch === ' ' ? 'space' : null, ...on(put(ch)) }, ch === ' ' ? h('span.space-bar') : ch);
+    const swap = (sys) => () => { draft = input.value; state.settings.sysKb = sys; save(); redraw(); };
     if (course.script && course.keyboard && !state.settings.sysKb) {
       input.inputMode = 'none';
       return h('div.kbd', { lang: course.lang, dir: 'ltr' },
         course.keyboard.map((row) => h('div.kbd-row', [...row].map((ch) => key(ch)))),
         h('div.kbd-row',
-          h('button.key.wide', { type: 'button', tabIndex: -1, onpointerdown: (e) => { e.preventDefault(); state.settings.sysKb = true; save(); advanceSame(); } }, icon('kbd', 20)),
-          key(' ', '.space'), key('-'),
-          h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': 'backspace', onpointerdown: back }, icon('bksp', 22))));
+          h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': t('kbdSystem'), ...on(swap(true)) }, icon('kbd', 20)),
+          key(','), key(' ', '.space'), key('.'), key('-'),
+          h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': 'backspace', ...on(back) }, icon('bksp', 22))));
     }
     if (!course.keys.length && !course.script) return null;
     return h('div.keys', { dir: 'ltr' },
       course.keys.map((ch) => key(ch)),
-      course.script ? h('button.key', { type: 'button', tabIndex: -1, onpointerdown: (e) => { e.preventDefault(); state.settings.sysKb = false; save(); advanceSame(); } }, icon('kbd', 18)) : null);
-  }
-
-  // Re-render the current step (used when switching keyboards) without counting it twice.
-  function advanceSame() {
-    foot.replaceChildren();
-    body.replaceChildren();
-    exercise();
+      course.script ? h('button.key', { type: 'button', tabIndex: -1, 'aria-label': t('kbdApp'), ...on(swap(false)) }, icon('kbd', 18)) : null);
   }
 
   function typed(label, promptNode, targets, hintable) {
     const input = h('input.answer', {
       type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off',
-      autocorrect: 'off', spellcheck: false, enterKeyHint: 'done', 'aria-label': label,
+      autocorrect: 'off', spellcheck: false, enterKeyHint: 'done', maxLength: 300, 'aria-label': label,
     });
-    let hinted = false;
+    if (draft) { input.value = draft; draft = ''; }
     const hintBox = h('div.hint-box');
+    const showHint = () => {
+      step.hinted = true;
+      hintBox.replaceChildren(tl(step.item.t.replace(/(\p{L})(\p{L}*)/gu, (m, a, b) => a + '·'.repeat(b.length)), course, 'mono'));
+    };
+    if (step.hinted && hintable) showHint();
     const check = () => {
       if (!input.value.trim()) return input.focus();
       const r = checkTyped(input.value, targets, { lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon });
       const correct = r.result !== 'wrong';
       input.disabled = true;
-      feedback({ correct, rating: correct ? (r.result === 'ok' && !hinted ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: true });
+      feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: true });
     };
     const giveUp = () => {
       input.disabled = true;
@@ -277,21 +318,14 @@ export function sessionView({ mode = 'daily' }) {
     foot.append(
       h('div.row',
         h('button.btn.ghost', { type: 'button', onclick: giveUp }, t('dontKnow')),
-        hintable ? h('button.btn.ghost', {
-          type: 'button',
-          onclick: () => {
-            hinted = true;
-            hintBox.replaceChildren(tl(step.item.t.replace(/(\p{L})(\p{L}*)/gu, (m, a, b) => a + '·'.repeat(b.length)), course, 'mono'));
-            input.focus();
-          },
-        }, t('hint')) : null),
+        hintable ? h('button.btn.ghost', { type: 'button', onclick: () => { showHint(); input.focus(); } }, t('hint')) : null),
       primary(t('check'), check));
     onEnter = check;
     setTimeout(() => input.focus(), 50);
   }
 
-  function speakEx(targets) {
-    const { item } = step;
+  // Saying it from the meaning (speak) or reading the written text aloud (read-aloud).
+  function speakEx(label, promptNode, targets) {
     const status = h('div.heard');
     const useMic = canRecognize && tog.mic;
     const mic = h('button.mic', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 42));
@@ -300,31 +334,38 @@ export function sessionView({ mode = 'daily' }) {
       stopSpeaking();
       mic.classList.add('live');
       status.textContent = t('listening');
-      listening = recognize(course.lang, (interim) => { status.textContent = interim; });
-      listening.promise.then((guesses) => {
+      const mine = (listening = recognize(course.lang, (interim) => { status.textContent = interim; }));
+      mine.promise.then((guesses) => {
+        if (listening !== mine) return;
         listening = null;
         mic.classList.remove('live');
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
-        const r = checkSpoken(guesses, targets, course.lang);
+        const r = checkSpoken(guesses, targets, course.lang, course.lexicon);
         status.textContent = '';
         feedback({ correct: r.ok, rating: r.ok ? 3 : 1, input: r.heard, spoken: true });
       }).catch(() => {
+        if (listening !== mine) return;
         listening = null;
         mic.classList.remove('live');
         status.textContent = t('micError');
       });
     };
-    body.append(h('div.prompt', h('div.label', t('sayIn', { lang: course.name[ui] })), h('div.meaning.big', meaning(item))),
+    body.append(h('div.prompt', h('div.label', label), promptNode),
       useMic ? h('div.mic-wrap', mic, h('div.hint', t('tapSpeak')), status) : h('p.hint', t('sayThenCheck')));
-    foot.append(h('button.btn' + (useMic ? '.ghost' : '.primary'), { type: 'button', onclick: () => feedback({ selfGrade: true }) }, t('showAnswer')));
-    if (!useMic) onEnter = () => feedback({ selfGrade: true });
+    const reveal = () => feedback({ selfGrade: true });
+    foot.append(h('button.btn' + (useMic ? '.ghost' : '.primary'), { type: 'button', onclick: reveal }, t('showAnswer')));
+    if (!useMic) onEnter = reveal;
   }
 
   // ── feedback ───────────────────────────────────────────────────────────────
 
   function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false }) {
-    const { item } = step;
-    listening?.stop();
+    const current = step;
+    const { item } = current;
+    const stale = listening;
+    listening = null;
+    stale?.stop();
+    onEnter = null;
     let res = { correct, rating };
     const title = h('div.fb-title');
     const box = h('div.fb');
@@ -337,7 +378,7 @@ export function sessionView({ mode = 'daily' }) {
     paint();
 
     const rows = [];
-    if (!correct && typedAnswer && step.ex !== 'cloze') {
+    if (!correct && typedAnswer && current.ex !== 'cloze') {
       const d = diffWords(input, item.t, course.lang);
       rows.push(h('div.fb-yours', h('span.fb-k', t('yourAnswer')), ' ',
         h('span.tl', { lang: course.lang, dir: 'ltr' }, d.input.flatMap((w, i) => [i ? ' ' : '', h(w.ok ? 'span' : 'span.miss', w.w)]))));
@@ -352,14 +393,17 @@ export function sessionView({ mode = 'daily' }) {
     rows.push(h('div.fb-meaning', meaning(item)));
     if (item.n) rows.push(h('div.note', rich(item.n[ui], course)));
 
+    const rule = h('div.fb-rule', { hidden: true });
     const extra = h('div.fb-extra');
-    const cont = () => { session.answer(step, res); advance(); };
+    const commit = () => session.answer(current, res);
+    const cont = () => { pending = null; commit(); advance(); };
     const actions = [];
     if (selfGrade) {
       actions.push(h('div.row',
         h('button.btn.bad', { type: 'button', onclick: () => { res = { correct: false, rating: 1 }; cont(); } }, t('notYet')),
         h('button.btn.good', { type: 'button', onclick: () => { res = { correct: true, rating: 3 }; cont(); } }, t('gotItSelf'))));
     } else {
+      pending = commit;
       const side = [];
       if (!correct && !gaveUp && (typedAnswer || spoken)) {
         const b = h('button.btn.link', {
@@ -368,6 +412,17 @@ export function sessionView({ mode = 'daily' }) {
         }, t('wasRight'));
         side.push(b);
       }
+      // What was wrong is shown above; this is the why — the unit's rule, one tap away, no AI needed.
+      if (!correct && item.k !== 'l') {
+        const unit = course.unitById[item.unit];
+        side.push(h('button.btn.link', {
+          type: 'button',
+          onclick: () => {
+            if (!rule.childNodes.length) rule.append(h('div.eyebrow', unit.title[ui]), ...rich(unit.pattern[ui], course));
+            rule.hidden = !rule.hidden;
+          },
+        }, t('showRule')));
+      }
       if (!correct && aiReady() && item.k !== 'l') {
         const b = h('button.btn.link', {
           type: 'button',
@@ -375,7 +430,7 @@ export function sessionView({ mode = 'daily' }) {
             b.disabled = true;
             extra.textContent = t('thinking');
             try {
-              extra.textContent = await explainMistake({ course, item, answer: input, ex: step.ex, ui });
+              extra.textContent = await explainMistake({ course, item, answer: input, ex: current.ex, ui });
             } catch (e) {
               extra.textContent = t('aiError') + ' ' + e.message;
               b.disabled = false;
@@ -388,7 +443,7 @@ export function sessionView({ mode = 'daily' }) {
       actions.push(primary(t('continue'), cont));
       onEnter = cont;
     }
-    box.append(h('div.fb-head', h('span.fb-ico', { 'aria-hidden': 'true' }), title), ...rows, extra, ...actions);
+    box.append(h('div.fb-head', h('span.fb-ico', { 'aria-hidden': 'true' }), title), ...rows, rule, extra, ...actions);
     foot.replaceChildren(box);
     if (tog.audio) say(item, course);
   }
@@ -403,7 +458,7 @@ export function sessionView({ mode = 'daily' }) {
     const stat = (v, k, cls = '') => h('div.stat' + cls, h('div.stat-v', v), h('div.stat-k', k));
     const earned = headline(newMilestones({ course, cs, days: state.days, earned: state.milestones }));
     const levelNow = levelInfo(cs.xp || 0).level;
-    const any = s.n || s.newItems;
+    const any = s.n || s.newItems || s.story;
     body.replaceChildren(h('div.card.summary',
       h('div.sum-head',
         h('div.medal' + (any ? '' : '.quiet'), icon(any ? 'check' : 'moon', 44)),
@@ -411,7 +466,7 @@ export function sessionView({ mode = 'daily' }) {
       s.xp ? levelBox(cs.xp || 0, { up: levelNow > levelAtStart }) : null,
       levelNow > levelAtStart ? h('div.callout', icon('trend'), h('div', h('b', t('levelUp', { n: levelNow })))) : null,
       earned.length ? h('div.badges.stack', earned.map((m) => badge(m, '.new'))) : null,
-      s.n || s.newItems ? h('div.stats',
+      any ? h('div.stats',
         s.xp ? stat('+' + s.xp, t('sPoints'), '.gold.wide') : null,
         s.story ? stat(`${s.story.correct}/${s.story.total}`, t('sStory'), '.hl.wide') : null,
         stat(Math.max(1, Math.round(s.elapsed / 60000)), t('sMinutes')),
@@ -421,7 +476,7 @@ export function sessionView({ mode = 'daily' }) {
       s.mistakes.length ? h('div.card',
         h('h3', t('toReview')),
         h('ul.items', s.mistakes.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it))))))) : null,
-      s.n ? h('p.hint', t('tomorrow', { n: tomorrow })) : null));
+      s.n ? h('p.hint', t(tomorrow === 1 ? 'tomorrow1' : 'tomorrow', { n: tomorrow })) : null));
     foot.replaceChildren(
       h('button.btn.ghost', {
         type: 'button',

@@ -78,7 +78,7 @@ export default {
         ['sehr_gut_danke', 'Sehr gut, danke.', 'Very well, thanks.', 'טוב מאוד, תודה.', { c: 'Sehr', alt: ['Danke, sehr gut.'], n: { en: '[[s]] before a vowel = z: "zeyr".', he: '[[s]] לפני תנועה נשמעת כמו ז.' } }],
         ['nicht_so_gut', 'Nicht so gut.', 'Not so good.', 'לא כל כך טוב.', { c: 'Nicht', n: { en: '[[nicht]] = not, with the soft [[ch]] of [[ich]]. [[so]] = "zo".', he: '[[nicht]] = לא, עם ה־[[ch]] הרכה של [[ich]]. [[so]] נשמעת "זו".' } }],
         ['es_geht', 'Es geht.', "So-so. / It's okay.", 'ככה ככה.', { alt: ['Geht so.'], n: { en: 'Literally "it goes". A shrug in two words.', he: 'מילולית: "זה הולך". משיכת כתפיים בשתי מילים.' } }],
-        ['alles_gut', 'Alles gut?', 'Everything OK?', 'הכול בסדר?', { alt: ['Alles okay?', 'Alles in Ordnung?', 'Alles klar?'], n: { en: 'Very common, as a question and as an answer: [[Alles gut!]] = all good.', he: 'נפוץ מאוד, גם כשאלה וגם כתשובה: [[Alles gut!]] = הכול טוב.' } }],
+        ['alles_gut', 'Alles gut?', 'Everything OK?', 'הכול בסדר?', { alt: ['Alles okay?', 'Alles in Ordnung?'], n: { en: 'Very common, as a question and as an answer: [[Alles gut!]] = all good.', he: 'נפוץ מאוד, גם כשאלה וגם כתשובה: [[Alles gut!]] = הכול טוב.' } }],
         ['muede', 'müde', 'tired', 'עייף', { n: { en: '[[ü]]: say "ee" and round your lips. Final e is pronounced.', he: '[[ü]]: אומרים "אי" ומעגלים את השפתיים. ה־e בסוף נשמעת.' } }],
         ['ich_bin_muede', 'Ich bin müde.', "I'm tired.", 'אני עייף/ה.', { c: 'bin' }],
         ['bist_du_muede', 'Bist du müde?', 'Are you tired? (informal)', 'אתה עייף?', { c: 'Bist' }],

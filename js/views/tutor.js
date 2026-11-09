@@ -40,7 +40,7 @@ export function tutorView() {
       const gloss = h('div.bubble-gloss', { hidden: true }, m.gloss);
       return h('div.bubble.them',
         h('div.row', tl(m.reply, course),
-          h('button.icon-btn', { type: 'button', 'aria-label': 'play', onclick: () => speak(m.reply, course.lang, voice()) }, icon('play', 18))),
+          h('button.icon-btn', { type: 'button', 'aria-label': t('aPlay'), onclick: () => speak(m.reply, course.lang, voice()) }, icon('play', 18))),
         m.gloss ? h('button.btn.link.small', { type: 'button', onclick: () => { gloss.hidden = !gloss.hidden; } }, t('translation')) : null,
         gloss);
     }), ...(busy ? [h('div.bubble.them.typing', { role: 'status', 'aria-label': '…' }, h('i'), h('i'), h('i'))] : []));
@@ -50,6 +50,7 @@ export function tutorView() {
   async function send(text, hidden = false) {
     if (busy || !text.trim()) return;
     busy = true;
+    const run = chat.run || 0;
     const mine = { role: 'user', text, hidden };
     chat.turns.push(mine);
     paint();
@@ -58,11 +59,13 @@ export function tutorView() {
         system: tutorSystem({ course, known, ui, scenario: SCENARIOS[chat.scenario].en }),
         messages: chat.turns.map((m) => ({ role: m.role, content: m.role === 'user' ? m.text : m.raw })),
       });
+      if ((chat.run || 0) !== run) return;
       const parsed = parseTutor(raw);
       if (!hidden && parsed.feedback) mine.feedback = parsed.feedback;
       chat.turns.push({ role: 'assistant', raw, ...parsed });
       if (state.settings.audio) speak(parsed.reply, course.lang, voice());
     } catch (e) {
+      if ((chat.run || 0) !== run) return;
       chat.turns.pop();
       if (!hidden) input.value = text;
       toast(e.status === 401 ? t('aiBadKey') : e.message === 'refusal' ? t('aiRefused') : t('aiError') + ' ' + e.message);
@@ -74,6 +77,8 @@ export function tutorView() {
   function start(i) {
     chat.scenario = i;
     chat.turns = [];
+    chat.run = (chat.run || 0) + 1;
+    busy = false;
     paint();
     send('(Begin the conversation.)', true);
   }

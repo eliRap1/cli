@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever any file changes so phones pick up the new build.
-const VERSION = 'daber-5';
+const VERSION = 'daber-7';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
@@ -26,8 +26,14 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // Network first so updates arrive, but a stalled connection falls back to the cache after 4 seconds.
+  const fresh = fetch(e.request);
+  const patient = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('slow')), 4000);
+    fresh.then((r) => { clearTimeout(timer); resolve(r); }, (err) => { clearTimeout(timer); reject(err); });
+  });
   e.respondWith(
-    fetch(e.request)
+    patient
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();

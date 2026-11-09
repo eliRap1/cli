@@ -260,6 +260,20 @@ const S = {
   sStory: ['understood in the conversation', 'הובן בשיחה'],
 
   recDrill: ['Your weakest skill — train it', 'המיומנות החלשה שלכם — כדאי לאמן'],
+  readAloud: ['Read it aloud', 'קראו בקול'],
+  showRule: ['Show the rule', 'הצגת הכלל'],
+  tomorrow1: ['1 review is scheduled by tomorrow.', 'חזרה אחת מתוכננת עד מחר.'],
+  kbdSystem: ['Use my own keyboard', 'מעבר למקלדת של הטלפון'],
+  kbdApp: ['Use the on-screen keyboard', 'מעבר למקלדת שבמסך'],
+  importConfirm: ['Replace everything on this device with the contents of this backup?', 'להחליף את כל מה שבמכשיר הזה בתוכן הגיבוי?'],
+  aPlay: ['Play', 'השמעה'],
+  aSlow: ['Play slowly', 'השמעה איטית'],
+  obRead: ['Can you read these?', 'אתם מצליחים לקרוא את אלה?'],
+  obReadSub: ['If you can read these words without effort, the alphabet units will be skipped and you start with spelling.', 'אם אתם קוראים את המילים האלה בלי מאמץ, נדלג על יחידות האלפבית ונתחיל ישר באיות.'],
+  obReadYes: ['Yes, easily', 'כן, בקלות'],
+  obReadNo: ['Not yet — start with the letters', 'עדיין לא — להתחיל מהאותיות'],
+  allAdded: ['You have already added every language.', 'כבר הוספתם את כל השפות.'],
+
   // method
   methodLead: ['No hearts, gems or leagues. Every design choice here comes from research on how adults actually learn languages.', 'בלי לבבות, יהלומים או ליגות. כל החלטה כאן מבוססת על מחקר על האופן שבו מבוגרים באמת לומדים שפות.'],
   beyondTitle: ['Beyond the app', 'מעבר לאפליקציה'],

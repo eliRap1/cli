@@ -25,12 +25,69 @@ function blank() {
   };
 }
 
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const num = (x, d = 0) => (Number.isFinite(x) ? x : d);
+
+// Repairs anything read from storage or a backup file into a shape the app can always run on.
+// Unknown or damaged parts are dropped rather than trusted.
+export function sanitize(raw) {
+  const b = blank();
+  if (!isObj(raw)) return b;
+  const s = { ...b };
+  const stamps = (o) => Object.fromEntries(Object.entries(isObj(o) ? o : {}).filter(([, v]) => Number.isFinite(v)));
+  s.ui = raw.ui === 'he' || raw.ui === 'en' ? raw.ui : null;
+  const st = isObj(raw.settings) ? raw.settings : {};
+  s.settings = {
+    ...b.settings,
+    minutes: [5, 10, 15, 20].includes(st.minutes) ? st.minutes : b.settings.minutes,
+    strictAccents: !!st.strictAccents,
+    rate: [0.8, 1, 1.15].includes(st.rate) ? st.rate : 1,
+    voices: isObj(st.voices) ? Object.fromEntries(Object.entries(st.voices).filter(([, v]) => typeof v === 'string')) : {},
+    theme: ['auto', 'light', 'dark'].includes(st.theme) ? st.theme : 'auto',
+    audio: st.audio !== false,
+    mic: st.mic !== false,
+    sysKb: !!st.sysKb,
+    aiKey: typeof st.aiKey === 'string' ? st.aiKey : '',
+    aiModel: typeof st.aiModel === 'string' ? st.aiModel : b.settings.aiModel,
+  };
+  for (const [id, c] of Object.entries(isObj(raw.courses) ? raw.courses : {})) {
+    if (!isObj(c)) continue;
+    const p = isObj(c.profile) ? c.profile : {};
+    const lvl = (v) => ([0, 1, 2].includes(v) ? v : 0);
+    const cards = {};
+    for (const [cardId, k] of Object.entries(isObj(c.cards) ? c.cards : {})) {
+      if (!isObj(k) || !/\|[cp]$/.test(cardId)) continue;
+      cards[cardId] = { s: num(k.s), d: num(k.d), due: num(k.due), last: num(k.last), reps: num(k.reps), lapses: num(k.lapses) };
+    }
+    const sk = {};
+    for (const [name, r] of Object.entries(isObj(c.sk) ? c.sk : {})) {
+      if (isObj(r)) sk[name] = { n: num(r.n), ok: num(r.ok), recent: Array.isArray(r.recent) ? r.recent.filter((x) => x === 0 || x === 1).slice(-50) : [] };
+    }
+    s.courses[id] = {
+      started: num(c.started, Date.now()),
+      profile: { listen: lvl(p.listen), read: lvl(p.read), speak: lvl(p.speak), write: lvl(p.write) },
+      cards, intro: stamps(c.intro), units: stamps(c.units), sk,
+      xp: Math.max(0, num(c.xp)),
+      stories: Object.fromEntries(Object.entries(isObj(c.stories) ? c.stories : {}).filter(([, v]) => isObj(v))),
+    };
+  }
+  for (const [k, d] of Object.entries(isObj(raw.days) ? raw.days : {})) {
+    if (!isObj(d) || !/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+    s.days[k] = { ms: Math.max(0, num(d.ms)), n: num(d.n), ok: num(d.ok), new: num(d.new), by: stamps(d.by) };
+    if (isObj(d.newBy)) s.days[k].newBy = stamps(d.newBy);
+  }
+  s.log = Array.isArray(raw.log) ? raw.log.filter((r) => Array.isArray(r) && Number.isFinite(r[0]) && typeof r[1] === 'string').slice(-LOG_MAX) : [];
+  s.milestones = Object.fromEntries(Object.entries(isObj(raw.milestones) ? raw.milestones : {}).filter(([, v]) => Number.isFinite(v)));
+  s.plan = isObj(raw.plan) ? { cue: typeof raw.plan.cue === 'string' ? raw.plan.cue : null, time: /^\d\d:\d\d$/.test(raw.plan.time) ? raw.plan.time : '08:00' } : null;
+  s.course = typeof raw.course === 'string' && s.courses[raw.course] ? raw.course : Object.keys(s.courses)[0] || null;
+  s.onboarded = !!raw.onboarded && !!s.ui && !!s.course;
+  return s;
+}
+
 function load() {
   try {
     const raw = ls && ls.getItem(KEY);
-    if (!raw) return blank();
-    const s = JSON.parse(raw), b = blank();
-    return { ...b, ...s, settings: { ...b.settings, ...(s.settings || {}) } };
+    return raw ? sanitize(JSON.parse(raw)) : blank();
   } catch {
     return blank();
   }
@@ -81,9 +138,15 @@ export function logAttempt({ courseId, cardId, ex, skills, correct, rating, revi
   if (state.log.length > LOG_MAX) state.log.splice(0, state.log.length - LOG_MAX);
 }
 
-export function countNew(n, now = Date.now()) {
+export function countNew(n, courseId, now = Date.now()) {
   const d = (state.days[dayKey(now)] ||= { ms: 0, n: 0, ok: 0, new: 0, by: {} });
   d.new += n;
+  if (courseId) (d.newBy ||= {})[courseId] = (d.newBy[courseId] || 0) + n;
+}
+
+// New items met today in one course: the daily ceiling is per language.
+export function newToday(courseId, now = Date.now()) {
+  return state.days[dayKey(now)]?.newBy?.[courseId] || 0;
 }
 
 export function streak(now = Date.now()) {
@@ -114,11 +177,12 @@ export function exportData() {
 }
 
 export function importData(text) {
-  const s = JSON.parse(text);
-  if (!s || s.v !== 1 || typeof s.courses !== 'object') throw new Error('bad file');
-  const key = state.settings.aiKey;
-  const b = blank();
-  state = { ...b, ...s, settings: { ...b.settings, ...(s.settings || {}), aiKey: key } };
+  const raw = JSON.parse(text);
+  if (!isObj(raw) || raw.v !== 1 || !isObj(raw.courses) || !Object.keys(raw.courses).length) throw new Error('bad file');
+  const next = sanitize(raw);
+  if (!next.course) throw new Error('bad file');
+  next.settings.aiKey = state.settings.aiKey; // the key never travels in a backup
+  state = next;
   save();
 }
 

@@ -9,14 +9,14 @@
 //   (Lally et al. 2010). So one missed day a week is absorbed as a rest day, and totals that can never be
 //   lost (days practised, best streak) sit next to the streak.
 
-import { dayKey, DAY } from './srs.js';
+import { dayKey, addDays } from './srs.js';
 
 // Harder kinds of retrieval are worth more: recognising < completing < producing from nothing.
 export const EX_POINTS = {
   'letter-mc': 2, 'letter-rev': 2, 'read-mc': 2, 'listen-mc': 3,
-  cloze: 4, dictation: 5, produce: 6, speak: 6,
+  'read-aloud': 4, cloze: 4, dictation: 5, produce: 6, speak: 6,
 };
-const RECALL = new Set(['cloze', 'dictation', 'produce', 'speak']);
+const RECALL = new Set(['read-aloud', 'cloze', 'dictation', 'produce', 'speak']);
 
 // gapDays: time since the card was last seen. Remembering after a long gap is the real achievement.
 export function pointsFor({ ex, correct, rating = 3, review = false, gapDays = 0 }) {
@@ -44,13 +44,13 @@ export const practised = (d) => !!d && (d.ms >= 120000 || d.n >= 10);
 function walk(days, end, pendingOk) {
   let count = 0, i = 0, lastRest = -Infinity;
   const states = {};
-  for (let t = end; ; t -= DAY, i++) {
+  for (let t = end; ; t = addDays(t, -1), i++) {
     const k = dayKey(t);
     if (practised(days[k])) { count++; states[k] = 'done'; continue; }
     if (i === 0 && pendingOk) { states[k] = 'today'; continue; }
     if (i - lastRest >= 7) {
       // Only a rest day if the streak really continues on the far side of it.
-      if (!practised(days[dayKey(t - DAY)])) break;
+      if (!practised(days[dayKey(addDays(t, -1))])) break;
       lastRest = i;
       states[k] = 'rest';
       continue;
@@ -70,8 +70,9 @@ export function streakInfo(days, now = Date.now()) {
   }
   const week = [];
   for (let i = 6; i >= 0; i--) {
-    const k = dayKey(now - i * DAY);
-    week.push({ key: k, ts: now - i * DAY, state: cur.states[k] || (practised(days[k]) ? 'done' : i === 0 ? 'today' : 'missed') });
+    const ts = addDays(now, -i);
+    const k = dayKey(ts);
+    week.push({ key: k, ts, state: cur.states[k] || (practised(days[k]) ? 'done' : i === 0 ? 'today' : 'missed') });
   }
   return {
     current: cur.count,

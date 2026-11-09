@@ -2,6 +2,7 @@
 
 import { state } from './store.js';
 import { speak } from './tts.js';
+import { t } from './i18n.js';
 
 export function h(sel, props, ...kids) {
   const [tagId, ...classes] = sel.split('.');
@@ -116,7 +117,7 @@ export function say(item, course, slow = false) {
 
 export function playBtn(item, course, { slow = false, big = false } = {}) {
   return h('button.icon-btn' + (big ? '.big' : ''), {
-    type: 'button', 'aria-label': slow ? 'slow' : 'play',
+    type: 'button', 'aria-label': t(slow ? 'aSlow' : 'aPlay'),
     onclick: (e) => { e.stopPropagation(); say(item, course, slow); },
   }, slow ? h('span.slow', '0.6×') : icon('play', big ? 34 : 22));
 }

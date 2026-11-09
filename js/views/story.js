@@ -27,7 +27,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
   let correct = 0;
 
   const primary = (label, fn, disabled = false) => {
-    const b = h('button.btn.primary', { type: 'button', onclick: fn, disabled }, label);
+    const b = h('button.btn.primary', { type: 'button', onclick: () => fn(), disabled }, label);
     setEnter(() => { if (!b.disabled) fn(); });
     return b;
   };

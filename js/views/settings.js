@@ -23,7 +23,7 @@ export function settingsView() {
     h('option', { value: v.name, selected: state.settings.voices[course.id] === v.name }, `${v.name} (${v.lang})`)));
 
   const key = h('input.answer', {
-    type: 'password', dir: 'ltr', autocomplete: 'off', placeholder: 'sk-ant-…', value: state.settings.aiKey,
+    type: 'password', dir: 'ltr', autocomplete: 'off', placeholder: 'sk-ant-…', value: state.settings.aiKey, 'aria-label': t('setAi'),
     onchange: (e) => { set('aiKey', e.target.value.trim()); toast(t('saved')); },
   });
   const model = h('select', { onchange: (e) => set('aiModel', e.target.value) },
@@ -32,8 +32,11 @@ export function settingsView() {
   const file = h('input', {
     type: 'file', accept: 'application/json,.json', hidden: true,
     onchange: async (e) => {
+      const picked = e.target.files[0];
+      e.target.value = '';
+      if (!picked || !confirm(t('importConfirm'))) return;
       try {
-        importData(await e.target.files[0].text());
+        importData(await picked.text());
         toast(t('imported'));
         refresh();
       } catch {
@@ -105,6 +108,6 @@ export function settingsView() {
       h('div.row.wrap',
         h('button.btn.ghost', { type: 'button', onclick: download }, t('export')),
         h('button.btn.ghost', { type: 'button', onclick: () => file.click() }, t('import')), file,
-        h('button.btn.ghost.danger', { type: 'button', onclick: () => { if (confirm(t('resetConfirm'))) { resetAll(); go(''); refresh(); } } }, t('reset')))),
+        h('button.btn.ghost.danger', { type: 'button', onclick: () => { if (confirm(t('resetConfirm'))) { resetAll(); location.hash = ''; location.reload(); } } }, t('reset')))),
     h('button.btn.link', { type: 'button', onclick: () => go('method') }, t('howWorks')));
 }

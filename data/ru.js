@@ -13,6 +13,8 @@ export default {
     he: 'מסלול קריאה וכתיבה למי שכבר מבינים רוסית מדוברת אבל אף פעם לא למדו לקרוא ולכתוב בה.',
   },
   defaultProfile: { listen: 2, read: 1, speak: 1, write: 0 },
+  // Asked once at the start: anyone who reads these comfortably skips the alphabet units.
+  placement: { words: ['молоко', 'спасибо', 'хорошо', 'сегодня', 'девушка', 'ёжик'], skip: ['ru01', 'ru02', 'ru03', 'ru04', 'ru05', 'ru06'] },
   units: [
     // ───────────────────────── Part A — the alphabet ─────────────────────────
     {

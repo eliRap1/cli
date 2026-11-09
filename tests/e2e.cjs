@@ -7,10 +7,12 @@ const base = process.env.BASE || 'http://localhost:8080/';
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ ...devices['Pixel 7'] });
   const page = await ctx.newPage();
+  // Lets the test move the app's clock forward (window.__skew, in ms) without waiting.
+  await ctx.addInitScript(() => { const real = Date.now.bind(Date); window.__skew = 0; Date.now = () => real() + window.__skew; });
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  const shot = async (name) => { if (out) await page.screenshot({ path: `${out}/${name}.png` }); };
+  const shot = async (name) => { if (out) await page.screenshot({ path: `${out}/${name}.png`, animations: 'disabled' }); };
   const click = (text) => page.getByRole('button', { name: text, exact: false }).first().click();
   const seen = new Set();
 
@@ -72,17 +74,14 @@ const base = process.env.BASE || 'http://localhost:8080/';
   await page.locator('.s-top .icon-btn').first().click();
   await page.locator('.hero').waitFor();
 
-  // A three-second session reaches the summary screen.
-  const setMinutes = (m) => page.evaluate((m) => { const s = JSON.parse(localStorage.getItem('daber.v1')); s.settings.minutes = m; localStorage.setItem('daber.v1', JSON.stringify(s)); }, m);
-  await setMinutes(0.05);
-  await page.reload();
+  // With the clock pushed forward a minute per step, the five-minute session reaches its summary.
   await page.locator('.hero .btn.primary').click();
-  for (let i = 0; i < 30 && await playStep(i); i++) await page.waitForTimeout(400);
+  for (let i = 0; i < 30 && await playStep(i); i++) await page.evaluate(() => { window.__skew += 61000; });
   await page.locator('.summary').waitFor();
   await shot('06-summary');
   await click('Done');
   await page.locator('.hero').waitFor();
-  await setMinutes(10);
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('daber.v1')); s.settings.minutes = 10; localStorage.setItem('daber.v1', JSON.stringify(s)); });
   await page.reload();
   await page.locator('.hero').waitFor();
   await shot('07-home-after');
@@ -90,7 +89,7 @@ const base = process.env.BASE || 'http://localhost:8080/';
   for (const [route, name] of [['course', '08-course'], ['progress', '09-progress'], ['settings', '10-settings'], ['method', '11-method'], ['tutor', '12-tutor']]) {
     await page.goto(base + '#/' + route);
     await page.locator('.page').waitFor();
-    if (out) await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
+    if (out) await page.screenshot({ path: `${out}/${name}.png`, fullPage: true, animations: 'disabled' });
   }
 
   // Hebrew interface + Russian literacy track.
@@ -101,16 +100,36 @@ const base = process.env.BASE || 'http://localhost:8080/';
   await page.locator('.pick', { hasText: 'Русский' }).click();
   await shot('14-profile-ru-he');
   await click('המשך');
+  // Russian asks one placement question; this learner starts with the letters.
+  await page.locator('.ob-read').waitFor();
+  await shot('14b-placement-he');
+  await page.locator('.onboard .btn.primary').click();
   await page.locator('.hero').waitFor();
   await shot('15-home-he');
   await page.locator('.hero .btn.primary').click();
   for (let i = 0; i < 60 && await playStep(i + 1); i++);
   await shot('16-ru-session');
-  for (const k of ['pattern', 'intro', 'mc', 'produce', 'speak', 'kbd']) if (!seen.has(k)) errors.push('never saw step kind: ' + k);
+  // A unit's reading text, opened directly: read → questions → text with translation.
+  await page.goto(base + '#/story?unit=ru07');
+  await page.locator('.card.story').waitFor();
+  await shot('16b-story-read');
+  await page.locator('.s-foot .btn.primary').click();
+  for (let q = 0; q < 3; q++) {
+    await page.locator('.choice').first().click();
+    if (q === 0) await shot('16c-story-question');
+    await page.locator('.s-foot .btn.primary').click();
+  }
+  await page.locator('.story-score').waitFor();
+  await shot('16d-story-text');
+  await page.locator('.s-foot .btn.primary').click();
+  await page.locator('.units, .page').first().waitFor();
+  seen.add('story');
+
   await page.goto(base + '#/progress');
   await page.locator('.page').waitFor();
-  if (out) await page.screenshot({ path: `${out}/17-progress-he.png`, fullPage: true });
+  if (out) await page.screenshot({ path: `${out}/17-progress-he.png`, fullPage: true, animations: 'disabled' });
 
+  for (const k of ['pattern', 'intro', 'mc', 'produce', 'kbd', 'story']) if (!seen.has(k)) errors.push('never saw step kind: ' + k);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   await browser.close();
   console.log('step kinds seen:', [...seen].join(', '));

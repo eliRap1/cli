@@ -6,7 +6,7 @@ import { t } from '../i18n.js';
 import { state, courseState, streak, retention } from '../store.js';
 import { COURSES } from '../courses.js';
 import { SKILLS, parseCid, cid } from '../engine.js';
-import { DAY, dayKey, dayStart } from '../srs.js';
+import { DAY, dayKey, dayStart, addDays } from '../srs.js';
 import { streakInfo } from '../motivation.js';
 import { levelBox, weekStrip, badge, milestoneFromId } from './motiv.js';
 
@@ -28,7 +28,8 @@ export function progressView() {
   const solid = met.filter((i) => itemStrength(cs, i) >= 1).length;
   const ret = retention(course.id, 30, now);
   const totalMs = Object.values(state.days).reduce((a, d) => a + (d.by?.[course.id] || 0), 0);
-  const hours = Math.floor(totalMs / 3600000), mins = Math.round((totalMs % 3600000) / 60000);
+  const totalMin = Math.round(totalMs / 60000);
+  const hours = Math.floor(totalMin / 60), mins = totalMin % 60;
 
   const stat = (v, k, sub) => h('div.stat', h('div.stat-v', v), h('div.stat-k', k), sub ? h('div.sub', sub) : null);
   const stats = h('div.stats',
@@ -51,7 +52,7 @@ export function progressView() {
   const goal = state.settings.minutes * 60000;
   const cells = [];
   for (let i = 83; i >= 0; i--) {
-    const ts = now - i * DAY, d = state.days[dayKey(ts)];
+    const ts = addDays(now, -i), d = state.days[dayKey(ts)];
     const ms = d ? d.ms : 0;
     const lvl = !ms ? 0 : ms < goal * 0.5 ? 1 : ms < goal ? 2 : 3;
     cells.push(h('div.cell.l' + lvl, { title: `${dayKey(ts)} · ${Math.round(ms / 60000)}′` }));

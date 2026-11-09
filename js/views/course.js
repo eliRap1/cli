@@ -4,8 +4,7 @@ import { h, icon, tl, rich, meaning, playBtn, refresh, toast, go } from '../ui.j
 import { t } from '../i18n.js';
 import { state, save, courseState } from '../store.js';
 import { COURSES } from '../courses.js';
-import { cardTypes, cid, storyUnlocked } from '../engine.js';
-import { review, newCard } from '../srs.js';
+import { markKnown, storyUnlocked } from '../engine.js';
 import { itemStrength } from './progress.js';
 
 export function courseView() {
@@ -16,13 +15,8 @@ export function courseView() {
 
   function skipUnit(unit) {
     if (!confirm(t('skipConfirm', { title: unit.title[ui] }))) return;
-    const now = Date.now();
-    cs.units[unit.id] = now;
-    for (const item of unit.items) {
-      if (cs.intro[item.id]) continue;
-      cs.intro[item.id] = now;
-      for (const type of cardTypes(cs.profile)) cs.cards[cid(item.id, type)] = review(newCard(now), 4, now);
-    }
+    markKnown(course, cs, unit.items);
+    cs.units[unit.id] ||= Date.now();
     save();
     toast(t('skipped'));
     refresh();
@@ -51,7 +45,7 @@ export function courseView() {
           return h('li' + (s < 0 ? '.unseen' : ''),
             playBtn(it, course),
             h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it))),
-            h('span.dot' + (s >= 1 ? '.solid' : s >= 0 ? '.learning' : ''), { title: t(s >= 1 ? 'stSolid' : s >= 0 ? 'stLearning' : 'stNew') }));
+            h('span.dot' + (s >= 1 ? '.solid' : s >= 0 ? '.learning' : ''), { role: 'img', title: t(s >= 1 ? 'stSolid' : s >= 0 ? 'stLearning' : 'stNew'), 'aria-label': t(s >= 1 ? 'stSolid' : s >= 0 ? 'stLearning' : 'stNew') }));
           })),
           storyUnlocked(unit, cs)
             ? h('button.btn.ghost', { type: 'button', onclick: () => go('story?unit=' + unit.id) }, t(course.script ? 'storyOpenText' : 'storyOpen')) : null,

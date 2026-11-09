@@ -48,6 +48,8 @@ for (const id of ids) {
     }
     need((u.items || []).length >= 6, `${u.id}: at least 6 items`);
   }
+  const allIds = new Set((c.units || []).flatMap((u) => u.items.map((r) => `${u.id}:${r[0]}`)));
+  for (const g of c.similar || []) for (const x of g) need(allIds.has(x), `similar: unknown item ${x}`);
   if (errs.length) { failed = true; console.error(`${id}: ${errs.length} problem(s)\n  ` + errs.join('\n  ')); }
   else console.log(`${id}: OK — ${c.units.length} units, ${n} items`);
 }
