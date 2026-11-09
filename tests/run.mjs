@@ -73,7 +73,7 @@ test('grade: diff marks the wrong word; speech is forgiving', () => {
 });
 
 test('courses: load, cloze word is findable, prompts are distinct per language', () => {
-  assert.deepEqual(COURSE_LIST.map((c) => c.id), ['es', 'de', 'ru', 'it', 'pt']);
+  assert.deepEqual(COURSE_LIST.map((c) => c.id), ['es', 'de', 'ru', 'fr', 'it', 'pt']);
   for (const c of COURSE_LIST) {
     for (const ui of ['en', 'he']) {
       const seen = new Map();

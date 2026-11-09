@@ -2,7 +2,7 @@
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['es', 'de', 'ru', 'it', 'pt'];
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['es', 'de', 'ru', 'fr', 'it', 'pt'];
 let failed = false;
 const strip = (s) => s.toLowerCase().replace(/[¿¡?!.,;:"'«»—–()…]/g, ' ').replace(/\s+/g, ' ').trim();
 
