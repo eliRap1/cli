@@ -378,6 +378,14 @@ METHOD.unshift({
   },
 });
 
+METHOD.splice(4, 0, {
+  title: { en: 'New sentences from old words', he: 'משפטים חדשים ממילים מוכרות' },
+  body: {
+    en: 'Knowing a list of sentences is not the same as knowing a language. The day after you finish a unit you get a short conversation made only of words you already know: you listen first, answer questions about what happened, and only then see the text. Over the following days its lines come back as sentences you have to write and say without ever having been taught them.',
+    he: 'להכיר רשימת משפטים זה לא לדעת שפה. יום אחרי שסיימתם יחידה תקבלו שיחה קצרה שבנויה רק ממילים שאתם כבר מכירים: קודם מקשיבים, עונים על שאלות על מה שקרה, ורק אז רואים את הטקסט. בימים שאחר כך השורות שלה חוזרות כמשפטים שצריך לכתוב ולומר בלי שמישהו לימד אתכם אותם.',
+  },
+});
+
 export const TIPS = [
   { en: 'Trying to recall an answer — even when you fail — teaches more than reading it again.', he: 'ניסיון להיזכר בתשובה — גם כשנכשלים — מלמד יותר מקריאה חוזרת שלה.' },
   { en: 'Say every answer out loud. Your mouth needs the practice as much as your memory does.', he: 'אמרו כל תשובה בקול. הפה צריך תרגול בדיוק כמו הזיכרון.' },

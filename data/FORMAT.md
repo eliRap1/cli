@@ -43,3 +43,27 @@ export default {
 
 Inside `pattern` and notes, wrap target-language snippets in double square brackets — `[[Buenos días]]` — so they
 render left-to-right and bold inside Hebrew text.
+
+## Course-level extras
+
+- `similar: [[idA, idB, …], …]` — groups of items so close in meaning that one must never be offered as a
+  wrong answer for another (`¿Qué tal?` / `¿Cómo estás?`).
+- `placement: { words: […], skip: [unitId, …] }` — a one-question placement shown at the start: a learner who
+  can already read the words skips those units.
+
+## Stories — `data/<id>-stories.js`
+
+One short dialogue or text per unit, keyed by unit id, built only from words taught up to that unit:
+
+```js
+export default {
+  es03: {
+    title: { en: 'Where are you?', he: 'איפה אתה?' },
+    lines: [{ who: 'Marta', t: 'Hola, Luis. ¿Dónde estás?', en: '…', he: '…' }],   // `st` adds a stress-marked form
+    questions: [{ q: { en: '…', he: '…' }, options: [{ en: '…', he: '…' }, …3], answer: 1 }],
+  },
+};
+```
+
+A story is offered the day after its unit is finished. Up to five of its lines (3–9 words, not already an
+item) then return as transfer practice — they need no extra data.

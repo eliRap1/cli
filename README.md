@@ -3,34 +3,39 @@
 A language-learning web app built for ten focused minutes a day. It installs on a phone like an app, works
 offline, keeps all progress on the device, and has an English and a Hebrew (right-to-left) interface.
 
-**Courses**
-
 | Course | For | Size |
 | --- | --- | --- |
-| Spanish | starting from zero | 20 units, 251 items |
-| German | starting from zero | 14 units, 168 items |
-| Russian | people who understand spoken Russian but can't read or write it | 16 units, 189 items |
+| Spanish | starting from zero | 20 units, 251 items, 20 conversations |
+| German | starting from zero | 14 units, 168 items, 14 conversations |
+| Russian | people who understand spoken Russian but can't read or write it | 16 units, 189 items, 10 reading texts |
+| French, Italian, Portuguese (Brazil) | starting from zero — starter courses | 8 units, 80 items each |
 
 ## How it teaches
 
-The app is designed around what research on adult language learning supports, and deliberately leaves out
-hearts, gems and leagues.
+Built on research into how adults learn languages and on deliberate practice (specific goals, full
+attention, immediate feedback, work at the edge of ability). No hearts, gems or leagues.
 
-- **Recall, not recognition.** Most exercises make you produce the sentence — type it or say it. Multiple
-  choice is used only for the first meetings with an item.
-- **Spaced repetition (FSRS-5).** Every item has its own memory model and returns just before you would forget it.
-- **Sentences, one new thing at a time.** Each unit teaches one pattern in a few lines, then varies it across
-  sentences that reuse earlier vocabulary.
-- **Listening and speaking are first-class.** Audio-only exercises, dictation, and speaking checked by the
-  phone's speech recognition (with self-grading as the fallback).
-- **Practise what you lack.** For each language you rate your listening, reading, speaking and writing.
-  Skills you already have are skipped; the others get the time. Single-skill drills and a "weak spots" drill
-  are always available.
-- **A sustainable load.** Sessions are timed. Reviews come first, and new material slows down automatically
-  when reviews pile up or accuracy drops.
-
-The exercise ladder for one item: meet it (hear, read, say aloud) → pick the meaning by ear or by eye →
-fill the missing word → type the whole thing from your own language → say it → dictation.
+- **Recall, not recognition.** Multiple choice is used only for a first meeting with an item or after
+  forgetting it. After that every step asks you to produce: write down what you hear, fill a gap, type the
+  whole sentence, say it, read it aloud.
+- **Spaced repetition (FSRS-5).** Each item has its own memory model and returns just before you would
+  forget it. Reviews come first; new material slows down when reviews pile up or accuracy drops, and there
+  is a ceiling on new items per day.
+- **Recall before recognition.** When an item is due both for understanding and for producing, production is
+  asked first; if you can produce it, the easier review is credited and skipped.
+- **One pattern at a time.** Each unit explains one grammar or sound pattern in a few lines and varies it
+  across sentences. After a mistake the rule is one tap away.
+- **Connected language.** The day after a unit is finished you get a short conversation (or, in Russian, a
+  text) made only of words you know: listen or read first, answer questions, then see the text.
+- **Transfer.** Lines of that conversation then return as sentences you must write and say although they
+  were never taught as items.
+- **Practise what you lack.** You rate your listening, reading, speaking and writing per language; skills you
+  have are skipped. Home points to your weakest skill, and single-skill and weak-spot drills are always there.
+- **Strict where it matters.** A wrong ending (person, gender) is never excused as a typo; spoken answers
+  must match word for word. A missing accent mark is a warning unless strict accents is on.
+- **Motivation that tells the truth.** Points for recall (most for producing, a bonus for remembering after a
+  long gap), levels, milestones, a streak that forgives one missed day a week, and a "when will I practise"
+  plan with a calendar reminder.
 
 ## Using it
 
@@ -47,35 +52,37 @@ Open the published address on the phone and choose *Add to Home Screen* / *Insta
 Progress lives in the browser's storage on that device. *Settings → Export backup* saves it to a file that
 can be imported on another device.
 
-### Voices
+### Voices and microphone
 
 Listening uses the text-to-speech voices installed on the device, so quality depends on the phone. If a
 language is silent, install its voice in the system text-to-speech settings (Android: *Settings → System →
-Languages → Text-to-speech*; iOS: *Settings → Accessibility → Spoken Content → Voices*).
+Languages → Text-to-speech*; iOS: *Settings → Accessibility → Spoken Content → Voices*). Speaking exercises
+use the browser's speech recognition where available and fall back to checking yourself against the answer.
 
 ### Optional AI tutor
 
-Paste an Anthropic API key in *Settings* to unlock the Tutor tab (conversation practice limited to the
-material you have studied, with corrections) and "Explain my mistake" in sessions. The key stays in the
-device's storage and requests go straight from the browser to the Anthropic API. Everything else works
-without it.
+Paste an Anthropic API key in *Settings* to unlock the Tutor tab (conversation limited to what you have
+studied, with corrections) and "Explain my mistake". The key stays on the device and requests go straight
+from the browser to the Anthropic API. Everything else works without it.
 
 ## Project layout
 
 ```
 index.html, manifest.webmanifest, sw.js   app shell, install metadata, offline cache
-css/app.css                               all styling (light/dark, RTL-aware)
-js/srs.js        FSRS-5 scheduler
-js/engine.js     session builder: what to practise next and in which form
-js/grade.js      typed and spoken answer checking, word diff
-js/store.js      state, statistics, backup
-js/tts.js        speech synthesis and recognition
-js/ai.js         optional tutor (Claude Messages API)
-js/i18n.js       interface strings, English and Hebrew
-js/views/        screens: home, session, course, progress, tutor, settings, onboarding
-data/            course content — see data/FORMAT.md
-tests/run.mjs    logic tests, including a 90-day simulated learner
-tests/e2e.cjs    browser walkthrough (needs Playwright and a local server)
+css/app.css                               design system and all styling (light/dark, RTL-aware)
+js/srs.js          FSRS-5 scheduler
+js/engine.js       session builder: what to practise next and in which form
+js/grade.js        typed and spoken answer checking, word diff
+js/motivation.js   points, levels, streak, milestones, reminder file
+js/store.js        state (self-repairing), statistics, backup
+js/tts.js          speech synthesis and recognition
+js/ai.js           optional tutor (Claude Messages API)
+js/i18n.js         interface strings, English and Hebrew
+js/views/          screens: home, session, story, course, progress, tutor, settings, onboarding
+data/              course content and stories — see data/FORMAT.md
+tests/run.mjs      logic tests, including simulated learners
+tests/e2e.cjs      browser walkthrough (needs Playwright and a local server)
+tools/             course validator, proofreading-fix applier, icon generator
 ```
 
 ## Development
@@ -83,7 +90,7 @@ tests/e2e.cjs    browser walkthrough (needs Playwright and a local server)
 ```bash
 npm test              # logic tests
 npm run validate      # checks the course data files
-node tests/e2e.cjs    # browser smoke test against http://localhost:8080
+BASE=http://localhost:8080/ node tests/e2e.cjs    # browser walkthrough
 ```
 
 When any file changes, bump `VERSION` in `sw.js` so installed copies pick up the update.
