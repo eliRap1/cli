@@ -99,17 +99,37 @@ function addOption(f, span, name, valueSrc) {
   return row.length > 0;
 }
 
-for (const x of findings) {
+// Reviewers sometimes quote the source text with its escapes (\\n, \\') instead of the string's value.
+const unescape = (t) => t.replace(/\\n/g, '\n').replace(/\\(['"])/g, '$1');
+
+function attempt(x) {
+  const before = skipped.length;
+  applyOne(x);
+  if (skipped.length === before) return true;
+  const raw = { ...x, current: unescape(x.current), proposed: unescape(x.proposed) };
+  if (raw.current === x.current) return false;
+  const failed = skipped.pop();
+  const again = skipped.length;
+  applyOne(raw);
+  if (skipped.length === again) return true;
+  skipped.pop();
+  skipped.push(failed);
+  return false;
+}
+
+for (const x of findings) attempt(x);
+
+function applyOne(x) {
   const why = (msg) => skipped.push({ ...x, skipped: msg });
   try {
-    if (x.field === 'order') { why('needs a human decision'); continue; }
+    if (x.field === 'order') { why('needs a human decision'); return; }
     if (x.field.startsWith('ui.')) {
       const f = load('js/i18n.js');
       const hits = literals(f.src, 0, f.src.length).filter((l) => l.value === x.current);
-      if (hits.length !== 1) { why(hits.length ? 'text appears more than once' : 'current text not found'); continue; }
+      if (hits.length !== 1) { why(hits.length ? 'text appears more than once' : 'current text not found'); return; }
       replaceLiteral(f, 0, f.src.length, x.current, x.proposed);
       applied.push(x);
-      continue;
+      return;
     }
     const [unitId, key] = x.item.split(':');
     const course = unitId.slice(0, 2);
@@ -119,17 +139,17 @@ for (const x of findings) {
     if (!unitSpan(f, unitId) && fs.existsSync(alt)) f = load(alt);
     if (!key) {
       const u = unitSpan(f, unitId);
-      if (!u) { why('unit not found'); continue; }
+      if (!u) { why('unit not found'); return; }
       const itemsAt = f.src.indexOf('items:', u[0]);
       if (replaceLiteral(f, u[0], itemsAt, x.current, x.proposed)) applied.push(x);
       else why('current text not found in unit header');
-      continue;
+      return;
     }
     const span = rowSpan(f, unitId, key);
-    if (!span) { why('item not found'); continue; }
+    if (!span) { why('item not found'); return; }
     if (x.field === 'alt') {
       const lits = literals(f.src, span[0], span[1]);
-      if (lits.some((l) => l.value === x.proposed)) { why('already present'); continue; }
+      if (lits.some((l) => l.value === x.proposed)) { why('already present'); return; }
       const m = /\balt\s*:\s*\[/.exec(f.src.slice(span[0], span[1]));
       if (m) {
         const at = span[0] + m.index + m[0].length;
@@ -137,14 +157,14 @@ for (const x of findings) {
         f.changed = true;
       } else addOption(f, span, 'alt', `[${quote(x.proposed)}]`);
       applied.push(x);
-      continue;
+      return;
     }
     if ((x.field === 'c' || x.field === 'st' || x.field === 'say') && !x.current) {
       if (addOption(f, span, x.field, quote(x.proposed))) applied.push(x);
       else why('field already set to something else');
-      continue;
+      return;
     }
-    if (!x.current) { why('adding a new note needs a human decision'); continue; }
+    if (!x.current) { why('adding a new note needs a human decision'); return; }
     // The same text can be both target and cloze word etc.: choose the literal by position.
     const order = { t: 1, en: 2, he: 3 };
     const pick = (hits) => {
@@ -154,7 +174,7 @@ for (const x of findings) {
     };
     const hits = literals(f.src, span[0], span[1]).filter((l) => l.value === x.current);
     const target = hits.length ? pick(hits) : null;
-    if (!target) { why('current text not found in item (already changed?)'); continue; }
+    if (!target) { why('current text not found in item (already changed?)'); return; }
     f.src = f.src.slice(0, target.start) + quote(x.proposed) + f.src.slice(target.end);
     f.changed = true;
     applied.push(x);
