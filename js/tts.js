@@ -47,10 +47,14 @@ export function speak(text, lang, { rate = 1, voice = '', pitch = 1 } = {}) {
     u.lang = v ? v.lang : lang;
     u.rate = rate;
     u.pitch = pitch;
+    let started = false;
+    u.onstart = () => { started = true; };
     u.onend = () => resolve(true);
     u.onerror = () => resolve(false);
     synth.speak(u);
-    setTimeout(() => resolve(false), 15000);
+    // No voice, or the phone is silent about it: give up quickly so callers can fall back to text.
+    setTimeout(() => { if (!started) resolve(false); }, 2500);
+    setTimeout(() => resolve(false), 20000);
   });
 }
 
