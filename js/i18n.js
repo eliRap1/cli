@@ -197,6 +197,51 @@ const S = {
   reset: ['Erase everything', 'מחיקת הכול'],
   resetConfirm: ['Erase all progress and settings on this device? This cannot be undone.', 'למחוק את כל ההתקדמות וההגדרות במכשיר הזה? אי אפשר לבטל את הפעולה.'],
 
+  // motivation
+  points: ['points', 'נקודות'],
+  levelN: ['Level {n}', 'רמה {n}'],
+  toNext: ['{n} points to level {m}', 'עוד {n} נקודות לרמה {m}'],
+  sPoints: ['points earned', 'נקודות שנצברו'],
+  levelUp: ['You reached level {n}', 'הגעתם לרמה {n}'],
+  pointsHint: ['Points come from recalling, not tapping: typing or saying a sentence from memory earns the most, and remembering something after a long gap earns a bonus.', 'נקודות מקבלים על שליפה מהזיכרון, לא על הקשות: הקלדה או אמירה של משפט מהזיכרון שווה הכי הרבה, וזכירה אחרי הפסקה ארוכה מזכה בבונוס.'],
+  weekTitle: ['Last 7 days', '7 הימים האחרונים'],
+  dDone: ['practised', 'תורגל'],
+  dRest: ['rest day', 'יום מנוחה'],
+  dMissed: ['missed', 'הוחמץ'],
+  dToday: ['today', 'היום'],
+  restNote: ['One missed day a week counts as a rest day and keeps your streak.', 'יום אחד שמפספסים בשבוע נחשב יום מנוחה ולא שובר את הרצף.'],
+  streakSave: ['Practise today to keep your streak going.', 'תרגלו היום כדי לשמור על הרצף.'],
+  bestStreak: ['Best streak', 'שיא רצף'],
+  totalDays: ['Days practised', 'ימי תרגול'],
+  nDays: ['{n} days', '{n} ימים'],
+  milestonesTitle: ['Milestones', 'אבני דרך'],
+  newMilestone: ['New milestone', 'אבן דרך חדשה'],
+  noMilestones: ['Your first milestone arrives after your first session.', 'אבן הדרך הראשונה תגיע אחרי התרגול הראשון.'],
+  m_met: ['{n} items learned', '{n} פריטים נלמדו'],
+  m_solid: ['{n} items in long-term memory', '{n} פריטים בזיכרון לטווח ארוך'],
+  m_streak: ['{n}-day streak', 'רצף של {n} ימים'],
+  m_days: ['{n} days of practice', '{n} ימי תרגול'],
+  m_days1: ['First session done', 'התרגול הראשון הושלם'],
+  m_hours: ['{n} hours of practice', '{n} שעות תרגול'],
+  m_hours1: ['First full hour of practice', 'שעת תרגול מלאה ראשונה'],
+  m_level: ['Level {n}', 'רמה {n}'],
+  m_unit: ['Unit {n} complete: {title}', 'יחידה {n} הושלמה: {title}'],
+  planTitle: ['When will you practise?', 'מתי תתרגלו?'],
+  planSub: ['People who tie a new habit to something they already do every day tend to keep it up better than people who rely on remembering.', 'מי שמצמיד הרגל חדש למשהו שהוא כבר עושה כל יום נוטה להתמיד בו יותר ממי שסומך על הזיכרון.'],
+  cue_coffee: ['After my morning coffee', 'אחרי הקפה של הבוקר'],
+  cue_commute: ['On my commute', 'בדרך לעבודה'],
+  cue_lunch: ['After lunch', 'אחרי ארוחת הצהריים'],
+  cue_evening: ['After dinner', 'אחרי ארוחת הערב'],
+  cue_bed: ['Before bed', 'לפני השינה'],
+  planTime: ['Reminder time', 'שעת התזכורת'],
+  planAdd: ['Add a daily reminder to my calendar', 'הוספת תזכורת יומית ליומן'],
+  planAdded: ['Open the downloaded file to add the reminder to your calendar.', 'פתחו את הקובץ שירד כדי להוסיף את התזכורת ליומן.'],
+  planHome: ['Your plan: {cue}', 'התוכנית שלכם: {cue}'],
+  planSet: ['Plan when to practise', 'לתכנן מתי לתרגל'],
+  planSkip: ['Not now', 'לא עכשיו'],
+  reminderTitle: ['Daber: {n} minutes of {lang}', 'Daber: {n} דקות של {lang}'],
+  setPlan: ['Your practice plan', 'תוכנית התרגול שלכם'],
+
   // method
   methodLead: ['No hearts, gems or leagues. Every design choice here comes from research on how adults actually learn languages.', 'בלי לבבות, יהלומים או ליגות. כל החלטה כאן מבוססת על מחקר על האופן שבו מבוגרים באמת לומדים שפות.'],
   beyondTitle: ['Beyond the app', 'מעבר לאפליקציה'],
@@ -275,6 +320,23 @@ export const METHOD = [
     },
   },
 ];
+
+METHOD.push(
+  {
+    title: { en: 'A score that measures learning', he: 'ניקוד שמודד למידה' },
+    body: {
+      en: 'Points and levels help when they tell you the truth about your progress, and harm when they become the goal. Here you earn most for producing a sentence from memory and for remembering after a long gap, a little for an honest failed attempt, and nothing for skipping. There are no lives to lose and no leagues to chase.',
+      he: 'נקודות ורמות עוזרות כשהן משקפות באמת את ההתקדמות, ומזיקות כשהן הופכות למטרה. כאן מרוויחים הכי הרבה על ייצור משפט מהזיכרון ועל זכירה אחרי הפסקה ארוכה, מעט על ניסיון כן שנכשל, וכלום על דילוג. אין חיים להפסיד ואין ליגות לרדוף אחריהן.',
+    },
+  },
+  {
+    title: { en: 'A streak that forgives', he: 'רצף שיודע לסלוח' },
+    body: {
+      en: 'Studies of streaks show that an unbroken run keeps people going, while a broken one makes them quit — even though missing one day does no harm to a habit. So one missed day a week is treated as a rest day, and your total days and best streak can never be lost.',
+      he: 'מחקרים על רצפים מראים שרצף שלם גורם לאנשים להמשיך, ורצף שנשבר גורם להם לנטוש — אף על פי שיום אחד שמפספסים לא פוגע בהרגל. לכן יום אחד שמפספסים בשבוע נחשב יום מנוחה, וסך ימי התרגול ושיא הרצף לעולם לא הולכים לאיבוד.',
+    },
+  },
+);
 
 export const TIPS = [
   { en: 'Trying to recall an answer — even when you fail — teaches more than reading it again.', he: 'ניסיון להיזכר בתשובה — גם כשנכשלים — מלמד יותר מקריאה חוזרת שלה.' },

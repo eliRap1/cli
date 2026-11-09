@@ -56,6 +56,6 @@ window.addEventListener('hashchange', render);
 window.addEventListener('app:render', render);
 render();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

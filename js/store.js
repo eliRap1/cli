@@ -1,6 +1,7 @@
 // Persistent state. Everything lives on the device (localStorage); nothing is sent anywhere.
 
 import { dayKey, DAY } from './srs.js';
+import { streakInfo } from './motivation.js';
 
 const KEY = 'daber.v1';
 const LOG_MAX = 4000;
@@ -19,6 +20,8 @@ function blank() {
     courses: {},
     days: {},
     log: [],
+    milestones: {},
+    plan: null, // { cue, time } — when the learner intends to practise
   };
 }
 
@@ -83,13 +86,8 @@ export function countNew(n, now = Date.now()) {
   d.new += n;
 }
 
-const practised = (d) => d && (d.ms >= 120000 || d.n >= 10);
-
 export function streak(now = Date.now()) {
-  let n = 0, t = now;
-  if (!practised(state.days[dayKey(t)])) t -= DAY; // today still open — don't break the streak yet
-  while (practised(state.days[dayKey(t)])) { n++; t -= DAY; }
-  return n;
+  return streakInfo(state.days, now).current;
 }
 
 export function todayMs(now = Date.now()) {

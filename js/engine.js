@@ -1,7 +1,8 @@
 // Session engine: decides what to practise next and in which form.
 // Pure logic (no DOM), so it can be tested in Node.
 
-import { review, cardR, newCard } from './srs.js';
+import { review, cardR, newCard, DAY } from './srs.js';
+import { pointsFor } from './motivation.js';
 
 export const SKILLS = ['listen', 'read', 'speak', 'write'];
 // How much practice a skill needs for each self-rated level: 0 = none yet, 1 = some, 2 = strong.
@@ -133,7 +134,7 @@ export class Session {
     this.queue = [];
     this.graded = new Set();
     this.retries = new Map();
-    this.stats = { n: 0, ok: 0, newItems: 0, mistakes: [], elapsed: 0 };
+    this.stats = { n: 0, ok: 0, newItems: 0, mistakes: [], elapsed: 0, xp: 0 };
     this.build(now, recentAccuracy);
   }
 
@@ -271,10 +272,13 @@ export class Session {
       // One success right after the introduction is weak evidence: see it again tomorrow.
       const g = correct ? (wasNew ? Math.min(rating, 2) : rating) : 1;
       this.cs.cards[id] = review(card, g, now, this.rng);
+      const xp = pointsFor({ ex: step.ex, correct, rating: g, review: !wasNew, gapDays: wasNew ? 0 : (now - card.last) / DAY });
+      this.cs.xp = (this.cs.xp || 0) + xp;
+      this.stats.xp += xp;
       this.stats.n++;
       if (correct) this.stats.ok++;
       else if (!this.stats.mistakes.includes(step.item)) this.stats.mistakes.push(step.item);
-      this.onLog?.({ step, correct, rating: g, review: !wasNew, now });
+      this.onLog?.({ step, correct, rating: g, review: !wasNew, now, xp });
     }
     if (!correct) {
       const tries = (this.retries.get(id) || 0) + 1;

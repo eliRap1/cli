@@ -231,3 +231,77 @@ test('service worker caches every file the app loads', () => {
     assert.ok(sw.includes(`'${f.split(path.sep).join('/')}'`), `${f} is missing from sw.js`);
   }
 });
+
+// ── motivation ────────────────────────────────────────────────────────────────
+import { pointsFor, levelInfo, streakInfo, newMilestones, headline, reminderIcs, practised } from '../js/motivation.js';
+import { dayKey } from '../js/srs.js';
+
+test('points reward real recall, not tapping', () => {
+  assert.ok(pointsFor({ ex: 'produce', correct: true }) > pointsFor({ ex: 'cloze', correct: true }));
+  assert.ok(pointsFor({ ex: 'cloze', correct: true }) > pointsFor({ ex: 'read-mc', correct: true }));
+  assert.ok(pointsFor({ ex: 'produce', correct: true, rating: 2 }) < pointsFor({ ex: 'produce', correct: true, rating: 3 }), 'hints cost points');
+  assert.equal(pointsFor({ ex: 'read-mc', correct: false }), 0, 'a wrong guess earns nothing');
+  assert.equal(pointsFor({ ex: 'produce', correct: false }), 1, 'an honest failed recall still counts a little');
+  const soon = pointsFor({ ex: 'produce', correct: true, review: true, gapDays: 1 });
+  const late = pointsFor({ ex: 'produce', correct: true, review: true, gapDays: 30 });
+  assert.ok(late > soon, 'remembering across a long gap is worth more');
+});
+
+test('levels: quick at first, never stalling', () => {
+  assert.deepEqual([0, 79, 80, 199, 200].map((x) => levelInfo(x).level), [1, 1, 2, 2, 3]);
+  let prev = 0;
+  for (let L = 1; L < 60; L++) {
+    const need = levelInfo(20 * (L - 1) * (L + 2)).need;
+    assert.ok(need > prev);
+    prev = need;
+  }
+  const i = levelInfo(100);
+  assert.equal(i.into + i.toNext, i.need);
+});
+
+function daysFrom(pattern, now) { // pattern: newest last, '1' practised, '0' missed
+  const days = {};
+  [...pattern].reverse().forEach((c, i) => { if (c === '1') days[dayKey(now - i * 86400000)] = { ms: 600000, n: 40, by: { es: 600000 } }; });
+  return days;
+}
+
+test('streak forgives one missed day a week, and no more', () => {
+  const now = new Date('2026-05-20T18:00:00').getTime();
+  assert.equal(streakInfo(daysFrom('1111111', now), now).current, 7);
+  assert.equal(streakInfo(daysFrom('1110111', now), now).current, 6, 'one gap is a rest day');
+  const two = streakInfo(daysFrom('1110011', now), now);
+  assert.equal(two.current, 2, 'two days off in a row end it');
+  assert.equal(two.best, 3, 'the best streak is remembered');
+  assert.equal(streakInfo(daysFrom('1101101', now), now).current, 3, 'a second gap within a week ends it');
+  assert.equal(streakInfo(daysFrom('11111110', now), now).current, 7, 'today not done yet does not break it');
+  assert.equal(streakInfo(daysFrom('111111100', now), now).current, 7, 'yesterday was the rest day; today can still save it');
+  assert.equal(streakInfo(daysFrom('1111111000', now), now).current, 0, 'two full days missed: over');
+  assert.equal(streakInfo(daysFrom('1111111010', now), now).current, 8, 'rest yesterday, today still open');
+  assert.equal(streakInfo({}, now).current, 0);
+  const wk = streakInfo(daysFrom('1110110', now), now).week.map((d) => d.state);
+  assert.deepEqual(wk, ['done', 'done', 'done', 'rest', 'done', 'done', 'today']);
+  assert.equal(streakInfo(daysFrom('1011111', now), now).total, 6);
+  assert.ok(!practised({ ms: 30000, n: 3 }) && practised({ ms: 0, n: 10 }) && practised({ ms: 120000, n: 0 }));
+});
+
+test('milestones are awarded once, and only the top step is announced', () => {
+  const { cs, course } = simulate('es', 12, 0.85, 4);
+  const now = new Date('2026-03-13T09:00:00').getTime();
+  const days = daysFrom('111111111111', now);
+  const earned = {};
+  const first = newMilestones({ course, cs, days, earned, now });
+  assert.ok(first.some((m) => m.kind === 'met' && m.n === 10));
+  assert.ok(first.some((m) => m.kind === 'unit' && m.unit.id === 'es01'));
+  assert.ok(first.some((m) => m.kind === 'streak' && m.n === 7));
+  assert.deepEqual(newMilestones({ course, cs, days, earned, now }), [], 'nothing is awarded twice');
+  const top = headline(first);
+  assert.equal(top.filter((m) => m.kind === 'met').length, 1);
+  assert.ok(cs.xp > 500, `a simulated learner earned points (${cs.xp})`);
+});
+
+test('reminder file is a valid daily calendar event', () => {
+  const ics = reminderIcs({ time: '07:30', minutes: 10, title: 'Daber, 10 min', note: 'After coffee; then practise', now: new Date('2026-05-20T09:00:00') });
+  assert.match(ics, /BEGIN:VEVENT[\s\S]*DTSTART:20260521T073000[\s\S]*RRULE:FREQ=DAILY[\s\S]*END:VEVENT/);
+  assert.ok(ics.includes('DESCRIPTION:After coffee' + String.fromCharCode(92) + '; then practise'), 'semicolons are escaped');
+  assert.ok(ics.split('\r\n').every((l) => l.length < 200));
+});
