@@ -33,33 +33,63 @@ function add(el, kids) {
   }
 }
 
+// One icon family: 24px grid, 1.75 stroke, round caps and joins. Names are stable; add, don't rename.
 const ICONS = {
-  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
-  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/>',
-  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
-  play: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
-  mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/>',
-  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
-  micoff: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16"/>',
-  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  // navigation
+  home: '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+  book: '<path d="M12 6.5C10.3 5.2 8 4.8 4.5 5v13c3.5-.2 5.8.2 7.5 1.5 1.7-1.3 4-1.7 7.5-1.5V5c-3.5-.2-5.8.2-7.5 1.5zM12 6.5v13"/>',
+  chart: '<path d="M4 20h16M7.5 20v-6M12 20V6M16.5 20v-9.5"/>',
+  chat: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.5L8 20.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
+  gear: '<path d="M4 7.5h9M19 7.5h1M4 16.5h1M11 16.5h9"/><circle cx="16" cy="7.5" r="2.5"/><circle cx="8" cy="16.5" r="2.5"/>',
+  // actions
+  x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .2 1.6 1 2.4 1.8 2.6C10.500 8.500 11 5.500 12 3z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
-  back: '<path d="M15 5l-7 7 7 7"/>',
-  ear: '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 3.5-3 6.500a3 3 0 0 1-5.500 1.500"/><path d="M10 9.500a2 2 0 0 1 4 0"/>',
-  eye: '<path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/>',
-  pen: '<path d="M4 20l1-4L16.500 4.500l3 3L8 19z"/><path d="M14 7l3 3"/>',
-  target: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".8"/>',
-  kbd: '<rect x="2.500" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  chev: '<path d="m9.5 6 6 6-6 6"/>',
+  send: '<path d="M5 12h13M12.5 6l6 6-6 6"/>',
+  kbd: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>',
+  bksp: '<path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6z"/><path d="m12 10 4 4M16 10l-4 4"/>',
+  // sound and the four skills
+  play: '<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/>',
+  mute: '<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+  micoff: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M4 4l16 16"/>',
+  ear: '<path d="M7 9.5a5 5 0 0 1 10 0c0 3.2-3 3.8-3 6.8a2.8 2.8 0 0 1-5.2 1.4"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1-.8 1.5-1.5 2"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.75"/>',
+  pen: '<path d="M4 20l1-4.2L16.3 4.5a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.2 19zM14 6.8l3.2 3.2"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+  // motivation
+  flame: '<path d="M12 3c.6 3 4.8 5 4.8 9.7a4.8 4.8 0 0 1-9.6 0c0-1.8.8-3 1.8-3.9.3 1.5 1 2.3 1.8 2.5C10.5 8.6 11 5.6 12 3z"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  award: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5"/>',
+  spark: '<path d="M12 4c.5 4.5 3.5 7.5 8 8-4.5.5-7.5 3.5-8 8-.5-4.5-3.5-7.5-8-8 4.5-.5 7.5-3.5 8-8z"/>',
+  trend: '<path d="M4 16.5l5-5 3.5 3.5L20 7.5M14.5 7.5H20V13"/>',
+  calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  moon: '<path d="M19.5 14.8A8 8 0 0 1 9.2 4.5a8 8 0 1 0 10.3 10.3z"/>',
+  lock: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.1"/>',
 };
+const FLIP = new Set(['back', 'chev', 'send']); // directional icons mirror in right-to-left layouts
 
 export function icon(name, size = 22) {
   const span = document.createElement('span');
-  span.className = 'ico';
-  span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+  span.className = 'ico' + (FLIP.has(name) ? ' flip' : '');
+  span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
   return span;
+}
+
+// The brand mark: a speech bubble shaped like a D, mid-sentence. `invert` is for dark-blue backgrounds.
+export function mark(size = 28, invert = false) {
+  const [bg, fg, dot] = invert ? ['#fffefb', '#2a3f97', '#2a3f97'] : ['#2a3f97', '#fffefb', '#2a3f97'];
+  const wrap = document.createElement('span');
+  wrap.className = 'ico';
+  wrap.innerHTML = `<svg class="mark" viewBox="0 0 512 512" width="${size}" height="${size}" aria-hidden="true">
+    <rect width="512" height="512" fill="${bg}"/>
+    <path d="M168 120h96a124 124 0 0 1 0 248h-46l-74 58V144a24 24 0 0 1 24-24z" fill="${fg}" stroke="${fg}" stroke-width="20" stroke-linejoin="round"/>
+    <circle cx="204" cy="244" r="21" fill="${dot}"/><circle cx="266" cy="244" r="21" fill="${dot}"/><circle cx="328" cy="244" r="21" fill="#e2a12b"/></svg>`;
+  return wrap;
 }
 
 // Target-language text always renders left-to-right in its own language, even inside Hebrew UI.
@@ -104,12 +134,13 @@ export function toast(msg) {
 export const go = (path) => { location.hash = '#/' + path; };
 export const refresh = () => window.dispatchEvent(new Event('app:render'));
 
-export function ring(pct, size = 132, stroke = 10) {
-  const r = (size - stroke) / 2, c = 2 * Math.PI * r;
-  const wrap = h('div.ring', { style: `width:${size}px;height:${size}px` });
-  wrap.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${stroke}"/>
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${pct > 0 ? 'var(--accent)' : 'none'}" stroke-width="${stroke}" stroke-linecap="round"
-      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.min(1, pct))}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+export function ring(pct, size = 124, stroke = 10) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, p = Math.min(1, Math.max(0, pct));
+  const wrap = h('div.ring' + (p >= 1 ? '.full' : ''), { style: `width:${size}px;height:${size}px` });
+  const circle = `cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${stroke}"`;
+  wrap.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    <circle class="ring-track" ${circle}/>${p > 0 ? `
+    <circle class="ring-arc" ${circle} stroke-linecap="round" style="--c:${c}"
+      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ''}</svg>`;
   return wrap;
 }

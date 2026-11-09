@@ -9,6 +9,9 @@ import { checkTyped, checkSpoken, diffWords, normalize } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake } from '../ai.js';
 import { DAY, dayStart, dayKey } from '../srs.js';
+import { newMilestones, headline, levelInfo } from '../motivation.js';
+import { levelBox, badge } from './motiv.js';
+import { renderStory } from './story.js';
 
 export function sessionView({ mode = 'daily' }) {
   const course = COURSES[state.course];
@@ -26,7 +29,10 @@ export function sessionView({ mode = 'daily' }) {
   });
 
   let limit = state.settings.minutes * 60000;
-  let step = null, stepStart = 0, onEnter = null, listening = null;
+  let step = null, stepStart = 0, onEnter = null, listening = null, storyCtl = null;
+  // Record what was already reached, so the summary announces only what this session earned.
+  newMilestones({ course, cs, days: state.days, earned: state.milestones });
+  const levelAtStart = levelInfo(cs.xp || 0).level;
 
   const fill = h('div.bar-fill');
   const body = h('div.s-body');
@@ -61,13 +67,14 @@ export function sessionView({ mode = 'daily' }) {
   root._cleanup = () => {
     document.removeEventListener('keydown', onKey);
     listening?.stop();
+    storyCtl?.stop();
     stopSpeaking();
     if (step) tick();
     save();
   };
 
   function tick() {
-    const dt = Math.min(Date.now() - stepStart, 60000);
+    const dt = Math.min(Date.now() - stepStart, step && step.kind === 'story' ? 240000 : 60000);
     session.stats.elapsed += dt;
     addTime(dt, course.id);
     fill.style.width = Math.min(100, (session.stats.elapsed / limit) * 100) + '%';
@@ -87,6 +94,7 @@ export function sessionView({ mode = 'daily' }) {
     body.replaceChildren();
     body.scrollTop = 0;
     if (step.kind === 'pattern') pattern();
+    else if (step.kind === 'story') storyStep();
     else if (step.kind === 'intro') intro();
     else exercise();
   }
@@ -107,6 +115,15 @@ export function sessionView({ mode = 'daily' }) {
     onEnter = done;
   }
 
+  function storyStep() {
+    const current = step;
+    storyCtl = renderStory({
+      unit: current.unit, course, body, foot, audio: tog.audio,
+      setEnter: (fn) => { onEnter = fn; },
+      done: (res) => { storyCtl = null; session.finishStory(current, res); advance(); },
+    });
+  }
+
   function intro() {
     const { item } = step;
     body.append(h('div.card.intro',
@@ -123,8 +140,8 @@ export function sessionView({ mode = 'daily' }) {
       advance();
     };
     foot.append(
-      primary(t('continue'), () => done(false)),
-      h('button.btn.link', { type: 'button', onclick: () => done(true) }, t('knowIt')));
+      h('button.btn.link', { type: 'button', onclick: () => done(true) }, t('knowIt')),
+      primary(t('continue'), () => done(false)));
     onEnter = () => done(false);
     autoSay();
   }
@@ -137,7 +154,7 @@ export function sessionView({ mode = 'daily' }) {
     if (step.retry) body.append(h('div.eyebrow.retry', t('again')));
     switch (ex) {
       case 'listen-mc':
-        choices(t('whatHear'), h('div.row.center', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })));
+        choices(t('whatHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })));
         autoSay();
         break;
       case 'read-mc':
@@ -150,7 +167,7 @@ export function sessionView({ mode = 'daily' }) {
         choices(t('whichLetter'), h('div.meaning.big', meaning(item)), true);
         break;
       case 'dictation':
-        typed(t('typeHear'), h('div.row.center', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), targets, false);
+        typed(t('typeHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), targets, false);
         autoSay();
         break;
       case 'cloze':
@@ -205,15 +222,15 @@ export function sessionView({ mode = 'daily' }) {
       if (a !== b) input.setRangeText('', a, b, 'end');
       else if (a > 0) input.setRangeText('', a - 1, a, 'end');
     });
-    const key = (ch, cls = '') => h('button.key' + cls, { type: 'button', tabIndex: -1, onpointerdown: put(ch) }, ch === ' ' ? '␣' : ch);
+    const key = (ch, cls = '') => h('button.key' + cls, { type: 'button', tabIndex: -1, 'aria-label': ch === ' ' ? 'space' : null, onpointerdown: put(ch) }, ch === ' ' ? h('span.space-bar') : ch);
     if (course.script && course.keyboard && !state.settings.sysKb) {
       input.inputMode = 'none';
       return h('div.kbd', { lang: course.lang, dir: 'ltr' },
         course.keyboard.map((row) => h('div.kbd-row', [...row].map((ch) => key(ch)))),
         h('div.kbd-row',
-          h('button.key.wide', { type: 'button', tabIndex: -1, onpointerdown: (e) => { e.preventDefault(); state.settings.sysKb = true; save(); advanceSame(); } }, icon('kbd', 18)),
+          h('button.key.wide', { type: 'button', tabIndex: -1, onpointerdown: (e) => { e.preventDefault(); state.settings.sysKb = true; save(); advanceSame(); } }, icon('kbd', 20)),
           key(' ', '.space'), key('-'),
-          h('button.key.wide', { type: 'button', tabIndex: -1, onpointerdown: back }, '⌫')));
+          h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': 'backspace', onpointerdown: back }, icon('bksp', 22))));
     }
     if (!course.keys.length && !course.script) return null;
     return h('div.keys', { dir: 'ltr' },
@@ -268,7 +285,7 @@ export function sessionView({ mode = 'daily' }) {
     const { item } = step;
     const status = h('div.heard');
     const useMic = canRecognize && tog.mic;
-    const mic = h('button.mic', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 40));
+    const mic = h('button.mic', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 42));
     mic.onclick = () => {
       if (listening) return listening.stop();
       stopSpeaking();
@@ -362,7 +379,7 @@ export function sessionView({ mode = 'daily' }) {
       actions.push(primary(t('continue'), cont));
       onEnter = cont;
     }
-    box.append(title, ...rows, extra, ...actions);
+    box.append(h('div.fb-head', h('span.fb-ico', { 'aria-hidden': 'true' }), title), ...rows, extra, ...actions);
     foot.replaceChildren(box);
     if (tog.audio) say(item, course);
   }
@@ -374,21 +391,29 @@ export function sessionView({ mode = 'daily' }) {
     const s = session.stats;
     const now = Date.now();
     const tomorrow = Object.values(cs.cards).filter((c) => c.due <= dayStart(now) + DAY).length;
-    const stat = (v, k) => h('div.stat', h('div.stat-v', v), h('div.stat-k', k));
+    const stat = (v, k, cls = '') => h('div.stat' + cls, h('div.stat-v', v), h('div.stat-k', k));
+    const earned = headline(newMilestones({ course, cs, days: state.days, earned: state.milestones }));
+    const levelNow = levelInfo(cs.xp || 0).level;
+    const any = s.n || s.newItems;
     body.replaceChildren(h('div.card.summary',
-      h('h2', t(s.n || s.newItems ? 'sessionDone' : mode === 'daily' ? 'emptyDaily' : 'emptyFocus')),
+      h('div.sum-head',
+        h('div.medal' + (any ? '' : '.quiet'), icon(any ? 'check' : 'moon', 44)),
+        h('h2', t(any ? 'sessionDone' : mode === 'daily' ? 'emptyDaily' : 'emptyFocus'))),
+      s.xp ? levelBox(cs.xp || 0, { up: levelNow > levelAtStart }) : null,
+      levelNow > levelAtStart ? h('div.callout', icon('trend'), h('div', h('b', t('levelUp', { n: levelNow })))) : null,
+      earned.length ? h('div.badges.stack', earned.map((m) => badge(m, '.new'))) : null,
       s.n || s.newItems ? h('div.stats',
+        s.xp ? stat('+' + s.xp, t('sPoints'), '.gold.wide') : null,
+        s.story ? stat(`${s.story.correct}/${s.story.total}`, t('sStory'), '.hl.wide') : null,
         stat(Math.max(1, Math.round(s.elapsed / 60000)), t('sMinutes')),
         stat(s.n, t('sExercises')),
         stat(s.n ? Math.round((s.ok / s.n) * 100) + '%' : '–', t('sAccuracy')),
         stat(s.newItems, t('sNew'))) : null,
-      s.mistakes.length ? [
+      s.mistakes.length ? h('div.card',
         h('h3', t('toReview')),
-        h('ul.items', s.mistakes.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it)))))),
-      ] : null,
+        h('ul.items', s.mistakes.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it))))))) : null,
       s.n ? h('p.hint', t('tomorrow', { n: tomorrow })) : null));
     foot.replaceChildren(
-      primary(t('done'), () => go('')),
       h('button.btn.ghost', {
         type: 'button',
         onclick: () => {
@@ -396,7 +421,8 @@ export function sessionView({ mode = 'daily' }) {
           limit = session.stats.elapsed + 5 * 60000;
           advance();
         },
-      }, t('keepGoing')));
+      }, t('keepGoing')),
+      primary(t('done'), () => go('')));
     save();
   }
 

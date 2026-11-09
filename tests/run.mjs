@@ -73,7 +73,7 @@ test('grade: diff marks the wrong word; speech is forgiving', () => {
 });
 
 test('courses: load, cloze word is findable, prompts are distinct per language', () => {
-  assert.deepEqual(COURSE_LIST.map((c) => c.id), ['es', 'de', 'ru']);
+  assert.deepEqual(COURSE_LIST.map((c) => c.id), ['es', 'de', 'ru', 'it', 'pt']);
   for (const c of COURSE_LIST) {
     for (const ui of ['en', 'he']) {
       const seen = new Map();
@@ -228,7 +228,7 @@ test('i18n: every string used in the code exists in both languages', () => {
 test('service worker caches every file the app loads', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-  for (const f of [...walk('js'), ...walk('css'), 'data/es.js', 'data/de.js', 'data/ru.js']) {
+  for (const f of [...walk('js'), ...walk('css'), ...walk('data').filter((x) => x.endsWith('.js'))]) {
     assert.ok(sw.includes(`'${f.split(path.sep).join('/')}'`), `${f} is missing from sw.js`);
   }
 });

@@ -3,6 +3,8 @@
 import es from '../data/es.js';
 import de from '../data/de.js';
 import ru from '../data/ru.js';
+import it from '../data/it.js';
+import pt from '../data/pt.js';
 import es2 from '../data/es2.js';
 import esStories from '../data/es-stories.js';
 import deStories from '../data/de-stories.js';
@@ -43,5 +45,5 @@ function build(raw) {
   return course;
 }
 
-export const COURSE_LIST = [es, de, ru].map(build);
+export const COURSE_LIST = [es, de, ru, it, pt].map(build);
 export const COURSES = Object.fromEntries(COURSE_LIST.map((c) => [c.id, c]));

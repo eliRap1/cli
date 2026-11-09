@@ -12,6 +12,7 @@ import { tutorView } from './views/tutor.js';
 import { settingsView } from './views/settings.js';
 import { methodView } from './views/method.js';
 import { onboardingView } from './views/onboarding.js';
+import { storyView } from './views/story.js';
 
 const ROUTES = {
   '': homeView,
@@ -21,6 +22,7 @@ const ROUTES = {
   tutor: tutorView,
   settings: settingsView,
   method: methodView,
+  story: storyView,
   add: () => onboardingView({ add: true }),
 };
 const NAV = [['', 'home', 'navHome'], ['course', 'book', 'navCourse'], ['progress', 'chart', 'navProgress'], ['tutor', 'chat', 'navTutor'], ['settings', 'gear', 'navSettings']];
@@ -41,7 +43,7 @@ function render() {
   const params = Object.fromEntries(new URLSearchParams(query));
   const ready = state.onboarded && COURSES[state.course];
   const view = ready ? (ROUTES[path] || homeView) : onboardingView;
-  const bare = !ready || path === 'session' || path === 'add';
+  const bare = !ready || path === 'session' || path === 'add' || path === 'story';
 
   current = view(params);
   main.replaceChildren(current);

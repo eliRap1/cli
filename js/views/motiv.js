@@ -1,0 +1,65 @@
+// Motivation pieces shared by home, the session summary and progress.
+
+import { h, icon } from '../ui.js';
+import { t } from '../i18n.js';
+import { state } from '../store.js';
+import { levelInfo, streakInfo } from '../motivation.js';
+
+export function levelBox(xp = 0, { compact = false, up = false } = {}) {
+  const L = levelInfo(xp);
+  return h('div.level' + (compact ? '.compact' : '') + (up ? '.up' : ''),
+    h('div.level-badge', L.level),
+    h('div.level-main',
+      h('div.level-top', h('span.level-name', t('levelN', { n: L.level })), h('span.level-pts', `${xp.toLocaleString()} ${t('points')}`)),
+      h('div.level-bar', h('div.level-fill', { style: `width:${Math.round(L.pct * 100)}%` })),
+      h('div.level-next', t('toNext', { n: L.toNext, m: L.level + 1 }))));
+}
+
+const DAY_LABEL = { done: 'dDone', rest: 'dRest', missed: 'dMissed', today: 'dToday' };
+
+export function weekStrip(now = Date.now()) {
+  const info = streakInfo(state.days, now);
+  const fmt = new Intl.DateTimeFormat(state.ui, { weekday: 'short' });
+  return h('div.week', info.week.map((d, i) => {
+    const cls = i === 6 ? (d.state === 'done' ? 'today.done' : 'today') : d.state;
+    const name = fmt.format(new Date(d.ts - 4 * 3600000));
+    const label = `${name} — ${t(DAY_LABEL[d.state])}`;
+    return h('div.week-day.' + cls, { title: label, 'aria-label': label }, h('span.week-dot'), h('span.week-k', name));
+  }));
+}
+
+const ICON = { met: 'star', solid: 'award', streak: 'flame', days: 'calendar', hours: 'clock', level: 'trend', unit: 'check' };
+
+export function milestoneLabel(m, ui) {
+  if (m.kind === 'unit') return t('m_unit', { n: m.n, title: m.unit ? m.unit.title[ui] : '' });
+  if ((m.kind === 'days' || m.kind === 'hours') && m.n === 1) return t('m_' + m.kind + '1');
+  return t('m_' + m.kind, { n: m.n });
+}
+
+export function badge(m, cls = '') {
+  return h('span.badge' + cls, icon(ICON[m.kind] || 'star', 16), milestoneLabel(m, state.ui));
+}
+
+// Rebuilds a milestone from its stored id ("es:met50", "streak7", "es:unit:es01").
+export function milestoneFromId(id, course) {
+  const parts = id.split(':');
+  if (parts.length > 1 && parts[0] !== course.id) return null;
+  const tail = parts.length > 1 ? parts.slice(1) : parts;
+  if (tail[0] === 'unit') {
+    const unit = course.unitById[tail[1]];
+    return unit ? { id, kind: 'unit', n: unit.index + 1, unit } : null;
+  }
+  const m = /^([a-z]+)(\d+)$/.exec(tail[0]);
+  return m ? { id, kind: m[1], n: Number(m[2]) } : null;
+}
+
+// Deliberate practice works on the weakest link: the skill with the lowest recent accuracy.
+export function weakestSkill(cs) {
+  let worst = null;
+  for (const [sk, rec] of Object.entries(cs.sk || {})) {
+    if (!rec.recent || rec.recent.length < 8) continue;
+    const acc = rec.recent.reduce((a, b) => a + b, 0) / rec.recent.length;
+    if (!worst || acc < worst.acc) worst = { sk, acc };
+  }
+  return worst && worst.acc < 0.9 ? worst.sk : null;
+}

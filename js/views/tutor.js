@@ -17,7 +17,7 @@ export function tutorView() {
   if (!aiReady()) {
     return h('div.page',
       h('header.top', h('h1', t('navTutor'))),
-      h('section.card', h('p', t('tutorOff')), h('p.hint', t('tutorOffHint')),
+      h('section.card.empty', icon('chat', 32), h('p', t('tutorOff')), h('p.hint', t('tutorOffHint')),
         h('button.btn.primary', { type: 'button', onclick: () => go('settings') }, t('openSettings'))));
   }
 
@@ -43,7 +43,7 @@ export function tutorView() {
           h('button.icon-btn', { type: 'button', 'aria-label': 'play', onclick: () => speak(m.reply, course.lang, voice()) }, icon('play', 18))),
         m.gloss ? h('button.btn.link.small', { type: 'button', onclick: () => { gloss.hidden = !gloss.hidden; } }, t('translation')) : null,
         gloss);
-    }), ...(busy ? [h('div.bubble.them.typing', '…')] : []));
+    }), ...(busy ? [h('div.bubble.them.typing', { role: 'status', 'aria-label': '…' }, h('i'), h('i'), h('i'))] : []));
     list.scrollTop = list.scrollHeight;
   }
 

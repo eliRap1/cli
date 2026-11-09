@@ -1,11 +1,14 @@
 // Progress: what is in long-term memory, how each skill is doing, and how consistent the habit is.
 
-import { h, tl, meaning, playBtn, go } from '../ui.js';
+import { h, icon, tl, meaning, playBtn, go } from '../ui.js';
+import { SKILL_ICON } from './parts.js';
 import { t } from '../i18n.js';
 import { state, courseState, streak, retention } from '../store.js';
 import { COURSES } from '../courses.js';
 import { SKILLS, parseCid, cid } from '../engine.js';
 import { DAY, dayKey, dayStart } from '../srs.js';
+import { streakInfo } from '../motivation.js';
+import { levelBox, weekStrip, badge, milestoneFromId } from './motiv.js';
 
 const SOLID = 21; // days of stability after which an item counts as "in long-term memory"
 
@@ -38,7 +41,7 @@ export function progressView() {
     const rec = cs.sk[sk];
     const acc = rec && rec.recent.length ? rec.recent.reduce((a, b) => a + b, 0) / rec.recent.length : null;
     return h('div.meter',
-      h('div.meter-k', t('sk_' + sk)),
+      h('div.meter-k', icon(SKILL_ICON[sk], 18), t('sk_' + sk)),
       h('div.meter-bar', h('div', { style: `width:${acc == null ? 0 : Math.round(acc * 100)}%` })),
       h('div.meter-v', acc == null ? '–' : Math.round(acc * 100) + '%'),
       h('div.sub', rec ? t('nAttempts', { n: rec.n }) : t('notYetPractised')));
@@ -87,7 +90,21 @@ export function progressView() {
     h('ul.items', weakItems.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it)))))),
     h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=weak') }, t('drill_weak'))) : null;
 
+  const info = streakInfo(state.days, now);
+  const reached = Object.entries(state.milestones || {}).sort((a, b) => b[1] - a[1])
+    .map(([id]) => milestoneFromId(id, course)).filter(Boolean).slice(0, 14);
+  const motiv = h('div.card',
+    levelBox(cs.xp || 0),
+    h('p.hint', t('pointsHint')),
+    h('h3', t('weekTitle')), weekStrip(now),
+    h('div.stats',
+      h('div.stat.gold', h('div.stat-v', info.best), h('div.stat-k', t('bestStreak'))),
+      h('div.stat', h('div.stat-v', info.total), h('div.stat-k', t('totalDays')))),
+    h('p.hint', t('restNote')),
+    h('h3', t('milestonesTitle')),
+    reached.length ? h('div.badges', reached.map((m) => badge(m))) : h('p.hint', t('noMilestones')));
+
   return h('div.page',
     h('header.top', h('h1', t('navProgress')), h('div.sub', course.name[ui])),
-    stats, skills, heat, forecast, weakCard, units);
+    motiv, stats, skills, heat, forecast, weakCard, units);
 }

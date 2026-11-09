@@ -7,6 +7,7 @@ import { COURSES } from '../courses.js';
 import { profileEditor, segmented } from './parts.js';
 import { voicesFor } from '../tts.js';
 import { MODELS } from '../ai.js';
+import { reminderIcs } from '../motivation.js';
 
 export function settingsView() {
   const ui = state.ui;
@@ -47,12 +48,44 @@ export function settingsView() {
     a.remove();
   };
 
+  const CUES = ['coffee', 'commute', 'lunch', 'evening', 'bed'];
+  const plan = state.plan || { cue: null, time: '08:00' };
+  const cueRow = h('div.chips', CUES.map((c) => h('button.chip' + (plan.cue === c ? '.on' : ''), {
+    type: 'button',
+    onclick: (e) => {
+      plan.cue = c;
+      state.plan = plan;
+      save();
+      [...cueRow.children].forEach((b) => b.classList.toggle('on', b === e.currentTarget));
+    },
+  }, t('cue_' + c))));
+  const timeInput = h('input.time', { type: 'time', value: plan.time, onchange: (e) => { plan.time = e.target.value || '08:00'; state.plan = plan; save(); } });
+  const addReminder = () => {
+    const ics = reminderIcs({
+      time: plan.time, minutes: state.settings.minutes,
+      title: t('reminderTitle', { n: state.settings.minutes, lang: course.name[ui] }),
+      note: plan.cue ? t('cue_' + plan.cue) : '',
+    });
+    const a = h('a', { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: 'daber-reminder.ics' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    toast(t('planAdded'));
+  };
+  const planCard = h('section.card',
+    h('h3', t('planTitle')),
+    h('p.hint', t('planSub')),
+    cueRow,
+    row(t('planTime'), timeInput),
+    h('button.btn.ghost', { type: 'button', onclick: addReminder }, t('planAdd')));
+
   return h('div.page',
     h('header.top', h('h1', t('navSettings'))),
     h('section.card',
       row(t('setUi'), segmented([['en', 'English'], ['he', 'עברית']], ui, (v) => { state.ui = v; save(); refresh(); })),
       row(t('setMinutes'), segmented([5, 10, 15, 20].map((m) => [m, String(m)]), state.settings.minutes, (v) => set('minutes', v)), t('setMinutesSub')),
       row(t('setTheme'), segmented([['auto', t('thAuto')], ['light', t('thLight')], ['dark', t('thDark')]], state.settings.theme, (v) => { set('theme', v); refresh(); }))),
+    planCard,
     h('section.card',
       h('h3', t('setProfile', { lang: course.name[ui] })),
       h('p.hint', t('setProfileSub')),

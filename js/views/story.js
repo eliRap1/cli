@@ -3,9 +3,10 @@
 // happened → only then see the text with translations and say it along. Used inside a session and
 // from the course map.
 
-import { h, icon, tl, toast } from '../ui.js';
+import { h, icon, tl, toast, go } from '../ui.js';
 import { t } from '../i18n.js';
-import { state } from '../store.js';
+import { state, save, courseState } from '../store.js';
+import { COURSES } from '../courses.js';
 import { speak, stopSpeaking } from '../tts.js';
 
 const pick = (o) => o[state.ui] || o.en;
@@ -114,4 +115,33 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
   if (audio && !course.script) listen();
   else read();
   return { stop };
+}
+
+// Replaying a story from the course map.
+export function storyView({ unit: unitId }) {
+  const course = COURSES[state.course];
+  const unit = course.unitById[unitId];
+  const cs = courseState(course.id, course.defaultProfile);
+  const body = h('div.s-body');
+  const foot = h('div.s-foot');
+  const root = h('div.session',
+    h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => go('course') }, icon('x')), h('div.bar')),
+    body, foot);
+  if (!unit || !unit.story) { go('course'); return root; }
+  let enter = null;
+  const onKey = (e) => { if (e.key === 'Enter' && enter) { e.preventDefault(); enter(); } };
+  document.addEventListener('keydown', onKey);
+  const ctl = renderStory({
+    unit, course, body, foot, audio: state.settings.audio,
+    setEnter: (fn) => { enter = fn; },
+    done: ({ correct, total }) => {
+      const first = !(cs.stories ||= {})[unit.id];
+      cs.stories[unit.id] = { ts: Date.now(), ok: correct, n: total };
+      cs.xp = (cs.xp || 0) + (first ? 4 + 4 * correct : 2);
+      save();
+      go('course');
+    },
+  });
+  root._cleanup = () => { document.removeEventListener('keydown', onKey); ctl.stop(); };
+  return root;
 }

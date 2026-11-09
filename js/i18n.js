@@ -259,6 +259,7 @@ const S = {
   noSound: ['No voice available — showing the text instead.', 'אין קול זמין — מוצג הטקסט במקום.'],
   sStory: ['understood in the conversation', 'הובן בשיחה'],
 
+  recDrill: ['Your weakest skill — train it', 'המיומנות החלשה שלכם — כדאי לאמן'],
   // method
   methodLead: ['No hearts, gems or leagues. Every design choice here comes from research on how adults actually learn languages.', 'בלי לבבות, יהלומים או ליגות. כל החלטה כאן מבוססת על מחקר על האופן שבו מבוגרים באמת לומדים שפות.'],
   beyondTitle: ['Beyond the app', 'מעבר לאפליקציה'],
@@ -354,6 +355,14 @@ METHOD.push(
     },
   },
 );
+
+METHOD.unshift({
+  title: { en: 'Deliberate practice', he: 'תרגול מכוון' },
+  body: {
+    en: 'Skill does not come from hours of repeating what is already easy. Research on expertise (Anders Ericsson, "Peak") describes what works: a specific goal for each session, full attention, immediate feedback, and constant work just beyond what you can already do. Every session here is built that way — it starts from your weakest memories, tells you exactly what was wrong the moment you answer, makes an item harder as soon as you get it right, and points you to the skill where you are weakest.',
+    he: 'מיומנות לא נבנית משעות של חזרה על מה שכבר קל. המחקר על מומחיות (אנדרס אריקסון, "Peak") מתאר מה כן עובד: מטרה מוגדרת לכל תרגול, ריכוז מלא, משוב מיידי, ועבודה מתמדת קצת מעבר למה שכבר יודעים. כל תרגול כאן בנוי כך — הוא מתחיל מהזיכרונות החלשים ביותר שלכם, אומר לכם בדיוק מה היה שגוי ברגע שעניתם, מקשה על פריט ברגע שהצלחתם בו, ומפנה אתכם למיומנות שבה אתם הכי חלשים.',
+  },
+});
 
 export const TIPS = [
   { en: 'Trying to recall an answer — even when you fail — teaches more than reading it again.', he: 'ניסיון להיזכר בתשובה — גם כשנכשלים — מלמד יותר מקריאה חוזרת שלה.' },
