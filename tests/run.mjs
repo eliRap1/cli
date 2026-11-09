@@ -85,7 +85,7 @@ test('courses: load, cloze word is findable, prompts are distinct per language',
     }
     for (const it of c.items.filter((i) => i.c)) {
       const gap = normalize(it.c, c.lang);
-      assert.ok(it.t.split(/\s+/).some((w) => normalize(w, c.lang) === gap), `${it.id}: cloze "${it.c}" not in "${it.t}"`);
+      assert.ok(it.t.split(/[\s'’]+/).some((w) => normalize(w, c.lang) === gap), `${it.id}: cloze "${it.c}" not in "${it.t}"`);
     }
     if (c.script) assert.ok(c.keyboard?.length, 'script course has a keyboard');
   }

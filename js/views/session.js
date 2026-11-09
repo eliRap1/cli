@@ -191,6 +191,15 @@ export function sessionView({ mode = 'daily' }) {
           used = true;
           const m = w.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u);
           out.push(m[1], h('span.gap', ' '.repeat(Math.max(4, m[2].length + 1))), m[3]);
+        } else if (!used && /['’]/.test(w)) {
+          // Elisions (French m'appelle, Italian dov'è): the gap can be the part after the apostrophe.
+          const parts = w.split(/(['’])/);
+          const k = parts.findIndex((part) => normalize(part, course.lang) === gap);
+          if (k >= 0) {
+            used = true;
+            const m = parts[k].match(/^(.*?)([^\p{L}\p{N}]*)$/u);
+            out.push(parts.slice(0, k).join(''), h('span.gap', '\u00a0'.repeat(Math.max(4, m[1].length + 1))), m[2], parts.slice(k + 1).join(''));
+          } else out.push(w);
         } else out.push(w);
         return out;
       }));

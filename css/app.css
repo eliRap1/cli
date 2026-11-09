@@ -878,9 +878,6 @@ html[dir="rtl"] .pick-native[dir="ltr"] { text-align: right; }
 .tutor .chips::-webkit-scrollbar { display: none; }
 .tutor .chip { flex: none; }
 .chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 0; min-height: 80px; }
-.chat:empty::before {
-  content: ""; margin: auto; width: 72px; height: 72px; border-radius: 50%; background: var(--sunken);
-}
 .bubble { max-width: 86%; padding: 12px 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 6px; animation: rise var(--d3) var(--ease) both; }
 .bubble.them { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-end-start-radius: 6px; font-size: 1.125rem; line-height: 1.4; box-shadow: var(--e1); }
 .bubble.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-end-end-radius: 6px; font-family: var(--font-tl); font-size: 1.125rem; line-height: 1.4; }
@@ -967,17 +964,35 @@ body.bare #toast { bottom: auto; top: calc(64px + env(safe-area-inset-top)); }
 }
 
 /* story + practice plan */
-.motiv { gap: 14px; }
-.story { gap: 12px; }
+.motiv { gap: var(--s4); }
+.motiv > .hint { margin-top: -4px; }
+.story { gap: var(--s3); padding: var(--s6) var(--s5); border-radius: var(--r-xl); box-shadow: var(--e2); }
+.story .eyebrow { align-self: flex-start; padding: 5px 12px; border-radius: var(--r-pill); background: var(--accent-soft); }
+.story > .hint { text-align: start; }
+.story > .row.center { padding-block: var(--s3) var(--s4); }
 .story-rows { display: flex; flex-direction: column; gap: 8px; }
-.story-row { display: flex; gap: 10px; align-items: baseline; padding: 10px 12px; border-radius: 14px; background: var(--sunken, var(--bg)); border: 1.5px solid transparent; text-align: start; color: inherit; font: inherit; width: 100%; }
+.story-row {
+  display: flex; gap: 12px; align-items: baseline; width: 100%; min-height: 48px; padding: 12px 14px;
+  border-radius: var(--r-md); background: var(--sunken); border: 1.5px solid transparent;
+  text-align: start; color: inherit; font: inherit; line-height: 1.4;
+  transition: background-color var(--d2) var(--ease), border-color var(--d2) var(--ease), transform var(--d1) var(--ease);
+}
 .story-row.on { border-color: var(--accent); background: var(--accent-soft); }
 .story-row.full { cursor: pointer; }
-.story-who { font-weight: 700; font-size: .85rem; color: var(--accent); flex: none; min-width: 3.2em; }
-.story-dots { color: var(--muted); letter-spacing: .2em; }
-.story-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.story-row.text .tl, .story-text .tl { font-size: 1.12rem; }
-.story-score { font-weight: 800; font-size: 1.1rem; }
-.drill.rec { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-.drill.rec .sub { color: var(--accent); font-weight: 600; }
-input.time { min-height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 0 10px; }
+.story-row.full:active { transform: scale(.985); background: var(--accent-soft); }
+.story-who {
+  flex: none; min-width: 3.4em; color: var(--accent);
+  font-size: var(--t-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}
+.story-dots { color: var(--faint); letter-spacing: .2em; }
+.story-row.on .story-dots { color: var(--accent); animation: blink 1.2s infinite both; }
+.story-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.story-row.text .tl, .story-text .tl { font-size: 1.2rem; }
+.story-row .tl.b { font-weight: 600; }
+.story-score {
+  align-self: flex-start; padding: 6px 14px; border-radius: var(--r-pill);
+  background: var(--good-soft); color: var(--good); font-weight: 750; font-size: var(--t-md); font-variant-numeric: tabular-nums;
+}
+.drill.rec { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, var(--e1); }
+.drill.rec .sub { color: var(--accent); font-weight: 650; }
+input.time { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--raised); padding: 0 14px; font-weight: 600; }

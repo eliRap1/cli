@@ -87,8 +87,8 @@ export function mark(size = 28, invert = false) {
   wrap.className = 'ico';
   wrap.innerHTML = `<svg class="mark" viewBox="0 0 512 512" width="${size}" height="${size}" aria-hidden="true">
     <rect width="512" height="512" fill="${bg}"/>
-    <path d="M168 120h96a124 124 0 0 1 0 248h-46l-74 58V144a24 24 0 0 1 24-24z" fill="${fg}" stroke="${fg}" stroke-width="20" stroke-linejoin="round"/>
-    <circle cx="204" cy="244" r="21" fill="${dot}"/><circle cx="266" cy="244" r="21" fill="${dot}"/><circle cx="328" cy="244" r="21" fill="#e2a12b"/></svg>`;
+    <g transform="translate(-10 -6)"><path d="M168 120h96a124 124 0 0 1 0 248h-46l-74 58V144a24 24 0 0 1 24-24z" fill="${fg}" stroke="${fg}" stroke-width="20" stroke-linejoin="round"/>
+    <circle cx="204" cy="244" r="21" fill="${dot}"/><circle cx="266" cy="244" r="21" fill="${dot}"/><circle cx="328" cy="244" r="21" fill="#e2a12b"/></g></svg>`;
   return wrap;
 }
 
