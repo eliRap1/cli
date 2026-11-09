@@ -43,6 +43,29 @@ function build(raw) {
     course.units.push(unit);
     course.unitById[unit.id] = unit;
   });
+
+  // Transfer items: lines of a unit's story, practised cold after the story has been read. They are
+  // sentences the learner was never taught as items — known words in new combinations — which is where
+  // knowing a list turns into using a language. Not part of unit.items: they are never "introduced".
+  course.transfer = [];
+  const taken = { t: new Set(course.items.map((i) => normalize(i.t, raw.lang))), en: new Set(course.items.map((i) => i.en)), he: new Set(course.items.map((i) => i.he)) };
+  for (const unit of course.units) {
+    unit.transfer = [];
+    if (!unit.story) continue;
+    const lines = unit.story.lines.map((l, i) => ({ l, i, n: l.t.trim().split(/\s+/).length }))
+      .filter(({ l, n }) => n >= 3 && n <= 9 && !taken.t.has(normalize(l.t, raw.lang)) && !taken.en.has(l.en) && !taken.he.has(l.he));
+    const keep = new Set(lines.slice().sort((a, b) => b.n - a.n).slice(0, 5).map((x) => x.i));
+    for (const { l, i, n } of lines) {
+      if (!keep.has(i) || taken.t.has(normalize(l.t, raw.lang))) continue;
+      taken.t.add(normalize(l.t, raw.lang)); taken.en.add(l.en); taken.he.add(l.he);
+      const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: [], say: null, st: l.st || null, k: 's', words: n, x: true };
+      item.c = l.t.trim().split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).reduce((a, b) => (b.length >= a.length ? b : a), '');
+      normalize(l.t, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
+      unit.transfer.push(item);
+      course.transfer.push(item);
+      course.byId[item.id] = item;
+    }
+  }
   // similar: groups of near-synonymous item ids → for each id, the set of ids never used as its distractors
   const groups = raw.similar || [];
   course.similar = {};

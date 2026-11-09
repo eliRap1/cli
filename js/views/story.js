@@ -7,6 +7,7 @@ import { h, icon, tl, toast, go } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState } from '../store.js';
 import { COURSES } from '../courses.js';
+import { completeStory } from '../engine.js';
 import { speak, stopSpeaking } from '../tts.js';
 
 const pick = (o) => o[state.ui] || o.en;
@@ -135,9 +136,7 @@ export function storyView({ unit: unitId }) {
     unit, course, body, foot, audio: state.settings.audio,
     setEnter: (fn) => { enter = fn; },
     done: ({ correct, total }) => {
-      const first = !(cs.stories ||= {})[unit.id];
-      cs.stories[unit.id] = { ts: Date.now(), ok: correct, n: total };
-      cs.xp = (cs.xp || 0) + (first ? 4 + 4 * correct : 2);
+      completeStory(course, cs, unit, { correct, total });
       save();
       go('course');
     },

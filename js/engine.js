@@ -22,8 +22,9 @@ export function cardTypes(profile) {
 }
 
 // A letter is one fact (shape ↔ sound), so it gets one trace, not two.
-export function typesFor(item, profile) {
+export function typesFor(item, profile, course) {
   const types = cardTypes(profile);
+  if (item.x && course && course.script) return ['prod']; // a new sentence in a literacy course: spell it
   if (item.k !== 'l') return types;
   return [types.includes('comp') ? 'comp' : 'prod'];
 }
@@ -47,6 +48,12 @@ export function pickModality(type, profile, tog, rng) {
 export function pickExercise(item, type, card, { course, profile, tog, rng, force }) {
   if (item.k === 'l') return type === 'comp' ? 'letter-mc' : 'letter-rev';
   const mod = force || pickModality(type, profile, tog, rng);
+  if (item.x) {
+    // Transfer sentences are never shown first: straight to recall.
+    if (type === 'comp') return tog.audio ? 'dictation' : 'read-mc';
+    if (course.script) return tog.audio ? 'dictation' : 'produce';
+    return mod === 'speak' ? 'speak' : 'produce';
+  }
   const fresh = card.reps < 1 || card.s < 1;
   if (type === 'comp') {
     if (mod === 'listen' && tog.audio) return fresh ? 'listen-mc' : 'dictation';
@@ -142,7 +149,7 @@ export function markKnown(course, cs, items, now = Date.now(), rng = Math.random
     if (cs.intro[item.id]) continue;
     cs.intro[item.id] = now;
     cs.units[item.unit] ||= now;
-    for (const type of typesFor(item, cs.profile)) cs.cards[cid(item.id, type)] = review(newCard(now), 4, now, rng);
+    for (const type of typesFor(item, cs.profile, course)) cs.cards[cid(item.id, type)] = review(newCard(now), 4, now, rng);
   }
 }
 
@@ -160,6 +167,25 @@ export function nextStory(course, cs, now) {
 }
 
 export const storyUnlocked = (unit, cs) => !!unit.story && unit.items.every((i) => cs.intro[i.id]);
+
+// Records a finished story. The first time, its lines are released as transfer practice, two new
+// sentences a day starting tomorrow. Returns the points earned.
+export function completeStory(course, cs, unit, { correct = 0, total = 0 } = {}, now = Date.now()) {
+  const first = !(cs.stories ||= {})[unit.id];
+  cs.stories[unit.id] = { ts: now, ok: correct, n: total };
+  if (first) {
+    (unit.transfer || []).forEach((item, i) => {
+      cs.intro[item.id] = now;
+      for (const type of typesFor(item, cs.profile, course)) {
+        const id = cid(item.id, type);
+        if (!cs.cards[id]) cs.cards[id] = { ...newCard(now), due: dayStart(now) + (1 + Math.floor(i / 2)) * DAY };
+      }
+    });
+  }
+  const xp = first ? 4 + 4 * correct : 2;
+  cs.xp = (cs.xp || 0) + xp;
+  return xp;
+}
 
 export function dueCards(course, cs, now, types = cardTypes(cs.profile)) {
   const due = [];
@@ -233,7 +259,7 @@ export class Session {
     let added = 0;
     for (const item of this.course.items) {
       if (!this.cs.intro[item.id]) continue;
-      for (const type of typesFor(item, this.cs.profile)) {
+      for (const type of typesFor(item, this.cs.profile, this.course)) {
         const id = cid(item.id, type);
         if (this.cs.cards[id] || (item.k === 'l' && this.cs.cards[cid(item.id, type === 'comp' ? 'prod' : 'comp')])) continue;
         if (added++ >= 8) return;
@@ -353,10 +379,7 @@ export class Session {
 
   // Understanding connected speech is the goal everything else serves, so it is worth real points.
   finishStory(step, { correct = 0, total = 0 } = {}, now = Date.now()) {
-    const first = !(this.cs.stories ||= {})[step.unit.id];
-    this.cs.stories[step.unit.id] = { ts: now, ok: correct, n: total };
-    const xp = first ? 4 + 4 * correct : 2;
-    this.cs.xp = (this.cs.xp || 0) + xp;
+    const xp = completeStory(this.course, this.cs, step.unit, { correct, total }, now);
     this.stats.xp += xp;
     this.stats.story = { unit: step.unit, correct, total };
     return xp;
@@ -368,7 +391,7 @@ export class Session {
     const { item } = step;
     this.cs.intro[item.id] = now;
     this.stats.newItems++;
-    typesFor(item, this.cs.profile).forEach((type, i) => {
+    typesFor(item, this.cs.profile, this.course).forEach((type, i) => {
       const id = cid(item.id, type);
       if (!this.cs.cards[id]) this.cs.cards[id] = newCard(now);
       if (known) {
@@ -405,7 +428,8 @@ export class Session {
       if (correct && step.type === 'prod') {
         const other = cid(step.item.id, 'comp');
         const k = this.queue.findIndex((s) => s.kind === 'ex' && s.cid === other && !s.retry);
-        if (k >= 0 && !this.graded.has(other) && this.cs.cards[other]?.reps > 0) {
+        // (For a transfer sentence this holds even on its first day: it was never shown as an item.)
+        if (k >= 0 && !this.graded.has(other) && this.cs.cards[other] && (this.cs.cards[other].reps > 0 || step.item.x)) {
           this.queue.splice(k, 1);
           this.graded.add(other);
           this.cs.cards[other] = review(this.cs.cards[other], 3, now, this.rng);

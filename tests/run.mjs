@@ -527,3 +527,45 @@ test('store: damaged or hostile saved data is repaired into something the app ca
     assert.ok(!s.onboarded || (s.ui && s.courses[s.course]));
   }
 });
+
+test('transfer: story lines come back as new sentences, cold, a couple a day', () => {
+  for (const c of COURSE_LIST.filter((x) => x.transfer.length)) {
+    const prompts = new Set(c.items.flatMap((i) => [i.en, i.he]));
+    for (const it of c.transfer) {
+      assert.ok(it.x && it.words >= 3 && c.byId[it.id] === it);
+      assert.ok(!prompts.has(it.en) && !prompts.has(it.he), `${it.id} repeats an item prompt`);
+      assert.ok(!c.items.some((i) => normalize(i.t, c.lang) === normalize(it.t, c.lang)), `${it.id} repeats an item`);
+      assert.ok(normalize(it.t, c.lang).split(' ').includes(normalize(it.c, c.lang)), `${it.id} cloze word`);
+    }
+    assert.ok(c.units.every((u) => u.transfer.length <= 5));
+  }
+  const es = COURSES.es;
+  assert.ok(es.transfer.length >= 40, `Spanish has ${es.transfer.length} transfer sentences`);
+  const cs = { profile: { ...es.defaultProfile }, cards: {}, intro: {}, units: {}, sk: {} };
+  const now = new Date('2026-03-10T08:00:00').getTime();
+  const unit = es.units.find((u) => u.transfer.length >= 3);
+  markKnown(es, cs, unit.items, now - 3 * 86400000, rngFrom(2));
+  const s = new Session({ course: es, cs, minutes: 10, now, rng: rngFrom(9) });
+  s.finishStory({ kind: 'story', unit }, { correct: 2, total: 3 }, now);
+  const ids = unit.transfer.flatMap((it) => [cid(it.id, 'comp'), cid(it.id, 'prod')]);
+  assert.ok(ids.every((id) => cs.cards[id] && cs.cards[id].reps === 0));
+  assert.ok(ids.every((id) => cs.cards[id].due > now), 'nothing on the same day');
+  const dueOn = (d) => ids.filter((id) => cs.cards[id].due <= now + d * 86400000).length;
+  assert.equal(dueOn(1), 4, 'two sentences (four cards) tomorrow');
+  assert.ok(dueOn(2) > dueOn(1));
+  const later = new Session({ course: es, cs, minutes: 10, now: now + 86400000, rng: rngFrom(9) });
+  const steps = [];
+  let st;
+  while ((st = later.next())) {
+    if (st.kind === 'ex' && st.item.x) steps.push(st.ex);
+    if (st.kind === 'ex') later.answer(st, { correct: true, rating: 3 }, now + 86400000);
+    else if (st.kind === 'intro') later.finishIntro(st, { known: true }, now + 86400000);
+    else if (st.kind === 'pattern') later.finishPattern(st, now + 86400000);
+  }
+  assert.ok(steps.length >= 2 && steps.every((ex) => ['dictation', 'produce', 'speak'].includes(ex)), `cold recall only: ${steps}`);
+  assert.equal(s.finishStory({ kind: 'story', unit }, { correct: 3, total: 3 }, now), 2, 'replaying a story adds nothing new');
+  const ru = COURSES.ru, rcs = { profile: { ...ru.defaultProfile }, cards: {}, intro: {}, units: {}, sk: {} };
+  const ru7 = ru.unitById.ru07;
+  new Session({ course: ru, cs: rcs, minutes: 10, now, rng: rngFrom(1) }).finishStory({ kind: 'story', unit: ru7 }, {}, now);
+  assert.ok(Object.keys(rcs.cards).length === ru7.transfer.length && Object.keys(rcs.cards).every((id) => id.endsWith('|p')), 'literacy track: one spelling card per sentence');
+});
