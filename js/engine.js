@@ -1,7 +1,7 @@
 // Session engine: decides what to practise next and in which form.
 // Pure logic (no DOM), so it can be tested in Node.
 
-import { review, cardR, newCard, DAY } from './srs.js';
+import { review, cardR, newCard, DAY, dayStart } from './srs.js';
 import { pointsFor } from './motivation.js';
 
 export const SKILLS = ['listen', 'read', 'speak', 'write'];
@@ -98,6 +98,21 @@ export function nextNewItems(course, cs, n) {
   return out;
 }
 
+// A unit's story unlocks the day after its last item was introduced, so it is met cold: known words,
+// new sentences, no warm-up. Returns the first unit whose story is waiting, or null.
+export function nextStory(course, cs, now) {
+  const today = dayStart(now);
+  for (const unit of course.units) {
+    if (!unit.story || cs.stories?.[unit.id]) continue;
+    if (!unit.items.every((i) => cs.intro[i.id])) continue;
+    if (Math.max(...unit.items.map((i) => cs.intro[i.id])) >= today) continue;
+    return unit;
+  }
+  return null;
+}
+
+export const storyUnlocked = (unit, cs) => !!unit.story && unit.items.every((i) => cs.intro[i.id]);
+
 export function dueCards(course, cs, now, types = cardTypes(cs.profile)) {
   const due = [];
   for (const [id, card] of Object.entries(cs.cards)) {
@@ -188,6 +203,9 @@ export class Session {
       if ((i + 1) % 3 === 0 && f < fresh.length) steps.push(...this.introSteps(fresh[f++]));
     });
     while (f < fresh.length) steps.push(...this.introSteps(fresh[f++]));
+    // One piece of connected language per session, after a short warm-up of reviews.
+    const story = mode === 'daily' ? nextStory(course, cs, now) : null;
+    if (story) steps.splice(Math.min(steps.length, 6), 0, { kind: 'story', unit: story });
     this.queue = steps;
     this.planned = steps.length;
   }
@@ -240,6 +258,17 @@ export class Session {
 
   finishPattern(step, now = Date.now()) {
     this.cs.units[step.unit.id] = now;
+  }
+
+  // Understanding connected speech is the goal everything else serves, so it is worth real points.
+  finishStory(step, { correct = 0, total = 0 } = {}, now = Date.now()) {
+    const first = !(this.cs.stories ||= {})[step.unit.id];
+    this.cs.stories[step.unit.id] = { ts: now, ok: correct, n: total };
+    const xp = first ? 4 + 4 * correct : 2;
+    this.cs.xp = (this.cs.xp || 0) + xp;
+    this.stats.xp += xp;
+    this.stats.story = { unit: step.unit, correct, total };
+    return xp;
   }
 
   // After meeting a new item its first retrievals follow within the same session, a few steps apart.

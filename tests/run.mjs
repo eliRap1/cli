@@ -143,7 +143,7 @@ function simulate(courseId, days, accuracy, seed = 1) {
   const cs = { profile: { ...course.defaultProfile }, cards: {}, intro: {}, units: {}, sk: {} };
   const rng = rngFrom(seed);
   let now = new Date('2026-03-01T08:00:00').getTime();
-  const perDay = [], kinds = new Set();
+  const perDay = [], kinds = new Set(), stories = [];
   let acc = null;
   for (let d = 0; d < days; d++) {
     const log = [];
@@ -152,6 +152,7 @@ function simulate(courseId, days, accuracy, seed = 1) {
     let step;
     while (budget-- > 0 && (step = s.next() || (s.extend(now) ? s.next() : null))) {
       if (step.kind === 'pattern') s.finishPattern(step, now);
+      else if (step.kind === 'story') { s.finishStory(step, { correct: 2, total: 3 }, now); stories.push(step.unit.id); budget -= 6; }
       else if (step.kind === 'intro') { s.finishIntro(step, {}, now); intros++; }
       else {
         kinds.add(step.ex);
@@ -164,7 +165,7 @@ function simulate(courseId, days, accuracy, seed = 1) {
     perDay.push({ intros, graded: log.length, due: dueCards(course, cs, now).length });
     now = dayStart(now) + DAY + 4 * 3600000;
   }
-  return { perDay, kinds, cs, course };
+  return { perDay, kinds, cs, course, stories };
 }
 
 test('simulation: 90 days of Spanish stays sustainable and keeps progressing', () => {
@@ -200,7 +201,7 @@ test('focus and weak-spot modes only use what was learned', () => {
   for (const mode of ['listen', 'read', 'speak', 'write', 'weak']) {
     const s = new Session({ course, cs: structuredClone(cs), minutes: 10, mode, now, rng: rngFrom(2) });
     assert.ok(s.queue.length > 0, `${mode} has work`);
-    assert.ok(s.queue.every((st) => st.kind === 'ex'), `${mode} introduces nothing new`);
+    assert.ok(s.queue.every((st) => st.kind === 'ex'), `${mode} introduces nothing new and plays no story`);
     const step = s.next();
     const allowed = { listen: ['listen-mc'], read: ['read-mc'], speak: ['speak'], write: ['cloze', 'produce', 'dictation'], weak: null }[mode];
     if (allowed) assert.ok(allowed.includes(step.ex), `${mode} → ${step.ex}`);
@@ -304,4 +305,46 @@ test('reminder file is a valid daily calendar event', () => {
   assert.match(ics, /BEGIN:VEVENT[\s\S]*DTSTART:20260521T073000[\s\S]*RRULE:FREQ=DAILY[\s\S]*END:VEVENT/);
   assert.ok(ics.includes('DESCRIPTION:After coffee' + String.fromCharCode(92) + '; then practise'), 'semicolons are escaped');
   assert.ok(ics.split('\r\n').every((l) => l.length < 200));
+});
+
+// ── stories ───────────────────────────────────────────────────────────────────
+import { nextStory, storyUnlocked } from '../js/engine.js';
+
+test('a unit story unlocks the day after the unit is finished, once', () => {
+  const course = structuredClone({ units: COURSES.es.units.slice(0, 2).map((u) => ({ ...u })) });
+  course.units[0].story = { title: { en: 'x', he: 'x' }, lines: [], questions: [] };
+  course.items = course.units.flatMap((u) => u.items);
+  course.byId = Object.fromEntries(course.items.map((i) => [i.id, i]));
+  course.unitById = Object.fromEntries(course.units.map((u) => [u.id, u]));
+  const day1 = new Date('2026-06-01T09:00:00').getTime();
+  const cs = { profile: { listen: 0, read: 0, speak: 0, write: 0 }, cards: {}, intro: {}, units: {}, sk: {} };
+  assert.equal(nextStory(course, cs, day1), null, 'nothing learned yet');
+  for (const it of course.units[0].items) cs.intro[it.id] = day1;
+  assert.ok(storyUnlocked(course.units[0], cs));
+  assert.equal(nextStory(course, cs, day1 + 3600000), null, 'not on the same day');
+  const day2 = day1 + 86400000;
+  assert.equal(nextStory(course, cs, day2).id, 'es01');
+  const s = new Session({ course: { ...COURSES.es, ...course }, cs, minutes: 10, now: day2, rng: rngFrom(1) });
+  const step = s.queue.find((x) => x.kind === 'story');
+  assert.ok(step, 'the daily session includes the story');
+  const before = cs.xp || 0;
+  assert.equal(s.finishStory(step, { correct: 3, total: 3 }, day2), 16);
+  assert.equal(cs.xp, before + 16);
+  assert.equal(nextStory(course, cs, day2), null, 'done stories are not served again');
+  assert.equal(s.finishStory(step, { correct: 3, total: 3 }, day2), 2, 'replaying earns almost nothing');
+});
+
+test('every story in the data is well formed and belongs to a real unit', () => {
+  for (const c of COURSE_LIST) {
+    for (const u of c.units.filter((x) => x.story)) {
+      const st = u.story;
+      assert.ok(st.title.en && st.title.he && st.lines.length >= 3, `${u.id}: title and lines`);
+      for (const l of st.lines) assert.ok(l.t && l.en && /[֐-׿]/.test(l.he), `${u.id}: line "${l.t}"`);
+      for (const q of st.questions) {
+        assert.ok(q.q.en && q.q.he && q.options.length === 3, `${u.id}: question shape`);
+        assert.ok(q.options.every((o) => o.en && o.he), `${u.id}: options in both languages`);
+        assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 3, `${u.id}: answer index`);
+      }
+    }
+  }
 });

@@ -3,12 +3,21 @@
 import es from '../data/es.js';
 import de from '../data/de.js';
 import ru from '../data/ru.js';
+import es2 from '../data/es2.js';
+import esStories from '../data/es-stories.js';
+import deStories from '../data/de-stories.js';
+import ruStories from '../data/ru-stories.js';
 import { normalize } from './grade.js';
+
+const MORE_UNITS = { es: [es2] };
+const STORIES = { es: esStories, de: deStories, ru: ruStories };
 
 function build(raw) {
   const course = { ...raw, units: [], items: [], byId: {}, unitById: {}, lexicon: new Set() };
-  raw.units.forEach((u, index) => {
-    const unit = { id: u.id, index, title: u.title, pattern: u.pattern, items: [] };
+  const all = raw.units.concat(...(MORE_UNITS[raw.id] || []).map((part) => part.units));
+  all.forEach((u, index) => {
+    // story: a short dialogue (or text) made of words taught so far, unlocked after the unit
+    const unit = { id: u.id, index, title: u.title, pattern: u.pattern, items: [], story: STORIES[raw.id]?.[u.id] || null };
     for (const [key, t, en, he, x = {}] of u.items) {
       const words = t.trim().split(/\s+/);
       const item = {

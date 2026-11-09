@@ -242,6 +242,23 @@ const S = {
   reminderTitle: ['Daber: {n} minutes of {lang}', 'Daber: {n} דקות של {lang}'],
   setPlan: ['Your practice plan', 'תוכנית התרגול שלכם'],
 
+  // stories
+  storyTalk: ['Conversation', 'שיחה'],
+  storyText: ['Reading', 'קריאה'],
+  storyNew: ['known words, new sentences', 'מילים מוכרות, משפטים חדשים'],
+  storyListen: ['Listen to the whole thing. There is no text yet — just follow what happens. Listen as often as you like.', 'הקשיבו עד הסוף. עדיין אין טקסט — רק נסו לעקוב אחרי מה שקורה. אפשר להקשיב כמה פעמים שרוצים.'],
+  storyReadHint: ['Read it through. No translation yet.', 'קראו עד הסוף. עדיין בלי תרגום.'],
+  storyPlay: ['Play', 'השמעה'],
+  storyReadInstead: ['Read it instead', 'לקרוא במקום להקשיב'],
+  storyToQuestions: ['To the questions', 'לשאלות'],
+  storyQ: ['Question {i} of {n}', 'שאלה {i} מתוך {n}'],
+  storyScore: ['You understood {ok} of {n}', 'הבנתם {ok} מתוך {n}'],
+  storyShadow: ['Now with the text. Tap a line to hear it, then say it after the voice.', 'עכשיו עם הטקסט. הקישו על שורה כדי לשמוע אותה, ואז חזרו עליה בקול.'],
+  storyOpen: ['Conversation', 'שיחה'],
+  storyOpenText: ['Reading text', 'טקסט לקריאה'],
+  noSound: ['No voice available — showing the text instead.', 'אין קול זמין — מוצג הטקסט במקום.'],
+  sStory: ['understood in the conversation', 'הובן בשיחה'],
+
   // method
   methodLead: ['No hearts, gems or leagues. Every design choice here comes from research on how adults actually learn languages.', 'בלי לבבות, יהלומים או ליגות. כל החלטה כאן מבוססת על מחקר על האופן שבו מבוגרים באמת לומדים שפות.'],
   beyondTitle: ['Beyond the app', 'מעבר לאפליקציה'],

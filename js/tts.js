@@ -37,7 +37,7 @@ function pickVoice(lang, preferred) {
   return list.slice().sort((a, b) => score(b) - score(a))[0];
 }
 
-export function speak(text, lang, { rate = 1, voice = '' } = {}) {
+export function speak(text, lang, { rate = 1, voice = '', pitch = 1 } = {}) {
   return new Promise((resolve) => {
     if (!synth || !text) return resolve(false);
     synth.cancel();
@@ -46,6 +46,7 @@ export function speak(text, lang, { rate = 1, voice = '' } = {}) {
     if (v) u.voice = v;
     u.lang = v ? v.lang : lang;
     u.rate = rate;
+    u.pitch = pitch;
     u.onend = () => resolve(true);
     u.onerror = () => resolve(false);
     synth.speak(u);
