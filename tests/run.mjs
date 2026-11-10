@@ -497,9 +497,9 @@ test('store: a real saved state survives the repair step unchanged', () => {
   const { cs } = simulate('es', 5, 0.8, 2);
   const raw = {
     v: 1, ui: 'he', onboarded: true, course: 'es',
-    settings: { minutes: 15, strictAccents: true, rate: 0.8, voices: { es: 'Monica' }, theme: 'dark', audio: false, mic: true, aiKey: 'k', aiModel: 'claude-haiku-5-5' },
+    settings: { minutes: 15, strictAccents: true, rate: 0.8, voices: { es: 'Monica' }, theme: 'dark', audio: false, mic: true, audioOff: '2026-03-01', micOff: '', aiKey: 'k', aiModel: 'claude-haiku-5-5' },
     courses: { es: { ...structuredClone(cs), started: 5, xp: 321, stories: { es01: { ts: 9, ok: 2, n: 3 } } } },
-    days: { '2026-03-01': { ms: 600000, n: 40, ok: 31, new: 7, by: { es: 600000 } } },
+    days: { '2026-03-01': { ms: 600000, n: 40, ok: 31, new: 7, by: { es: 600000 }, newBy: { es: 7 }, doneBy: { es: 1 } } },
     log: [[1, 'es', 'es01:hola|c', 'read-mc', 2, 0]],
     milestones: { 'es:met10': 77 }, plan: { cue: 'coffee', time: '07:30' },
   };
@@ -908,4 +908,55 @@ test('placement: marked units are skipped, the rest is taught from the first gap
   const es = COURSES.es, rowsEs = placementRows(es, blankCs(es));
   assert.equal(rowsEs.length, es.units.length);
   assert.ok(rowsEs.every((r) => r.texts.length === 2 && r.texts.every((x) => x.item && x.item.unit === r.unit.id)));
+});
+
+test('grade: a misspelled word shows exactly which letters were wrong', () => {
+  const marks = (a, b, lang, o) => {
+    const d = diffWords(a, b, lang, o);
+    const f = (w) => (w.letters ? w.letters.map((x) => (x.ok ? x.t : `[${x.t}]`)).join('') : `{${w.w}}`);
+    return [d.target.filter((w) => !w.ok).map(f).join(' '), d.input.filter((w) => !w.ok).map(f).join(' ')];
+  };
+  assert.deepEqual(marks('рестаран', 'ресторан', 'ru-RU', { strict: true }), ['рест[о]ран', 'рест[а]ран']);
+  assert.deepEqual(marks('buenas dias', 'Buenos días.', 'es-ES'), ['Buen[o]s', 'buen[a]s']);
+  assert.deepEqual(marks('Er fahrt zum Bahnhof', 'Er fährt zum Bahnhof.', 'de-DE'), ['f[ä]hrt', 'f[a]hrt']);
+  assert.deepEqual(marks('como estas', '¿Cómo estás?', 'es-ES', { strict: true }), ['¿C[ó]mo est[á]s?', 'c[o]mo est[a]s']);
+  assert.deepEqual(marks('hola amigo', 'Adiós.', 'es-ES'), ['{Adiós.}', '{hola} {amigo}'], 'a different word is marked as a whole');
+});
+
+test('engine: "I already know this" does not use up the day\'s new items', () => {
+  const course = COURSES.es, cs = blankCs(course), now = new Date('2026-03-02T08:00:00').getTime();
+  const s = new Session({ course, cs, minutes: 5, now, rng: rngFrom(3) });
+  let known = 0, step;
+  while ((step = s.next() || (s.extend(now) ? s.next() : null)) && known < 40) {
+    if (step.kind === 'pattern') s.finishPattern(step, now);
+    else if (step.kind === 'intro') { s.finishIntro(step, { known: known < 4 }, now); known++; }
+    else if (step.kind === 'ex') s.answer(step, { correct: true, rating: 3 }, now);
+    else if (step.kind === 'story') s.finishStory(step, {}, now);
+  }
+  assert.equal(s.stats.newItems, s.newCap, 'the full number of really new items still comes');
+  assert.equal(s.stats.knownSkips, 4);
+});
+
+import { explainSlips } from '../js/slips.js';
+test('slips: a Russian misspelling is explained by the rule it breaks, and only then', () => {
+  const ru = COURSES.ru;
+  const why = (typed, target) => explainSlips(ru, [{ typed, target }]).map((x) => x.unit);
+  assert.deepEqual(why('рестаран', 'ресторан'), ['ru07']);
+  assert.deepEqual(why('малако', 'молоко'), ['ru07']);
+  assert.deepEqual(why('систра', 'сестра'), ['ru08']);
+  assert.deepEqual(why('хлеп', 'хлеб'), ['ru09']);
+  assert.deepEqual(why('фторник', 'вторник'), ['ru09'], 'в before a voiceless т sounds ф');
+  assert.deepEqual(why('бом', 'дом'), [], 'a slip no rule explains');
+  assert.deepEqual(why('жыть', 'жить'), ['ru10']);
+  assert.deepEqual(why('чясы', 'часы'), ['ru10']);
+  assert.deepEqual(why('мать', 'мать'), []);
+  assert.deepEqual(why('мат', 'мать'), ['ru11']);
+  assert.deepEqual(why('нравиться', 'нравится'), ['ru12']);
+  assert.deepEqual(why('учится', 'учиться'), ['ru12']);
+  assert.deepEqual(why('ево', 'его'), ['ru13']);
+  assert.deepEqual(why('здраствуйте', 'здравствуйте'), ['ru14']);
+  assert.deepEqual(why('руский', 'русский'), ['ru15']);
+  assert.deepEqual(why('подезд', 'подъезд'), ['ru06']);
+  assert.deepEqual(why('кошка', 'собака'), [], 'a different word is not a spelling slip');
+  assert.equal(explainSlips(COURSES.es, [{ typed: 'grasias', target: 'gracias' }]).length, 0, 'only courses with rules');
 });

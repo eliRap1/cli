@@ -465,9 +465,12 @@ export class Session {
   finishIntro(step, { known = false } = {}, now = Date.now()) {
     const { item } = step;
     this.cs.intro[item.id] = now;
-    this.stats.newItems++;
     const ids = typesFor(item, this.cs.profile, this.course).map((type) => cid(item.id, type));
     for (const id of ids) if (!this.cs.cards[id]) this.cs.cards[id] = newCard(now);
+    // Something already known costs no learning effort, so it does not use up the day's new items:
+    // the session moves on to the next thing that is really new.
+    if (known) this.stats.knownSkips = (this.stats.knownSkips || 0) + 1;
+    else this.stats.newItems++;
     if (known) {
       for (const id of ids) {
         this.cs.cards[id] = review(this.cs.cards[id], 4, now, this.rng);

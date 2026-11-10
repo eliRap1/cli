@@ -8,10 +8,11 @@ import { Session, buildChoices, exSkills } from '../engine.js';
 import { checkTyped, checkSpoken, diffWords, normalize } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake, aiProblem } from '../ai.js';
-import { DAY, dayStart } from '../srs.js';
+import { DAY, dayStart, dayKey } from '../srs.js';
 import { newMilestones, headline, levelInfo } from '../motivation.js';
 import { levelBox, badge } from './motiv.js';
 import { renderStory } from './story.js';
+import { explainSlips } from '../slips.js';
 
 const AUDIO_ONLY = ['listen-mc', 'dictation'];
 // Nothing new is introduced in the last stretch of a session: there would be no time to practise it.
@@ -72,6 +73,8 @@ export function sessionView({ mode = 'daily', min }) {
   }
   function flip(key) {
     tog[key] = state.settings[key] = !tog[key];
+    // Off from here means off for today; the lasting choice is in Settings.
+    state.settings[key + 'Off'] = tog[key] ? '' : dayKey(Date.now());
     if (key === 'audio' && !tog.audio) stopSpeaking();
     paintToggles();
     save();
@@ -200,7 +203,7 @@ export function sessionView({ mode = 'daily', min }) {
       h('p.hint', t(item.k === 'l' ? 'lookLetter' : 'sayAloud')));
     const done = (known) => {
       session.finishIntro(step, { known });
-      countNew(1, course.id);
+      if (!known) countNew(1, course.id);
       advance();
     };
     foot.append(
@@ -431,7 +434,11 @@ export function sessionView({ mode = 'daily', min }) {
     // is compared exactly, against the answer it was taken for, so the learner sees what to fix.
     const near = verdict === 'accent' || verdict === 'typo';
     const d = typedAnswer ? diffWords(input, near && best ? best : item.t, course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
-    const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? ' ' : '', h(w.ok ? 'span' : tag, w.w)]);
+    // A misspelled word shows exactly which letters were wrong; a wrong word is marked as a whole.
+    const word = (w, tag) => (w.ok ? h('span', w.w)
+      : w.letters ? h('span.near', w.letters.map((x) => (x.ok ? x.t : h(tag + '.ch', x.t))))
+        : h(tag, w.w));
+    const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? ' ' : '', word(w, tag)]);
     if (typedAnswer && current.ex !== 'cloze' && (!correct || near)) {
       rows.push(h('div.fb-yours', h('span.fb-k', t('yourAnswer')), ' ',
         h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.input, 'span.miss'))));
@@ -443,6 +450,9 @@ export function sessionView({ mode = 'daily', min }) {
       rows.push(h('div.fb-answer', tl(item.st || item.t, course), playBtn(item, course)));
     }
     rows.push(h('div.fb-meaning', meaning(item)));
+    // In the spelling course a misspelling is explained by the rule it breaks, in one line.
+    const why = !correct && d ? explainSlips(course, d.target.filter((w) => w.typed).map((w) => ({ typed: w.typed, target: w.w }))) : [];
+    for (const w of why) rows.push(h('div.fb-why', ...rich(w.text[ui], course)));
     if (item.n) rows.push(h('div.note', rich(item.n[ui], course)));
 
     const rule = h('div.fb-rule', { hidden: true });
@@ -472,16 +482,12 @@ export function sessionView({ mode = 'daily', min }) {
       }
       // What was wrong is shown above; this is the why — the unit's rule, one tap away, no AI needed.
       if (!correct && item.k !== 'l') {
-        const unit = course.unitById[item.unit];
+        // The rule behind the slip when there is one; otherwise the unit this item belongs to.
+        const unit = course.unitById[why[0]?.unit] || course.unitById[item.unit];
         const fillRule = () => { if (!rule.childNodes.length) rule.append(h('div.eyebrow', unit.title[ui]), ...rich(unit.pattern[ui], course)); };
         side.push(h('button.btn.link', { type: 'button', onclick: () => { fillRule(); rule.hidden = !rule.hidden; } }, t('showRule')));
-        // When the slip is a real word of the language (soy for estoy, un for una) or a spelling in the
-        // literacy track, it is a rule that was missed, not a key: show the rule without being asked.
-        const slips = d ? d.input.filter((w) => !w.ok) : [];
-        if (typedAnswer && !gaveUp && (course.script || slips.some((w) => course.lexicon.has(normalize(w.w, course.lang))))) {
-          fillRule();
-          rule.hidden = false;
-        }
+        // The rule stays one tap away rather than opening by itself: the unit's explanation is often
+        // about something else than this slip, and the letters marked above already show what was wrong.
       }
       if (!correct && aiReady() && item.k !== 'l') {
         const b = h('button.btn.link', {
@@ -515,6 +521,11 @@ export function sessionView({ mode = 'daily', min }) {
     onEnter = null;
     const s = session.stats;
     const now = Date.now();
+    // Ended before the time was up because nothing was left: today's practice is complete all the same.
+    if (mode === 'daily' && s.elapsed < limit && (s.n || s.newItems)) {
+      const d = (state.days[dayKey(now)] ||= { ms: 0, n: 0, ok: 0, new: 0, by: {} });
+      (d.doneBy ||= {})[course.id] = 1;
+    }
     const tomorrow = Object.values(cs.cards).filter((c) => c.due <= dayStart(now) + DAY).length;
     const stat = (v, k, cls = '') => h('div.stat' + cls, h('div.stat-v', v), h('div.stat-k', k));
     const earned = headline(newMilestones({ course, cs, days: state.days, earned: state.milestones }));

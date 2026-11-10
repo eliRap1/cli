@@ -46,6 +46,9 @@ export function sanitize(raw) {
     theme: ['auto', 'light', 'dark'].includes(st.theme) ? st.theme : 'auto',
     audio: st.audio !== false,
     mic: st.mic !== false,
+    // Switched off from inside a session: only for that day (on the bus today, at home tomorrow).
+    audioOff: typeof st.audioOff === 'string' ? st.audioOff : '',
+    micOff: typeof st.micOff === 'string' ? st.micOff : '',
     sysKb: !!st.sysKb,
     aiKey: typeof st.aiKey === 'string' ? st.aiKey : '',
     aiModel: typeof st.aiModel === 'string' ? st.aiModel : b.settings.aiModel,
@@ -80,6 +83,7 @@ export function sanitize(raw) {
     if (!isObj(d) || !/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
     s.days[k] = { ms: Math.max(0, num(d.ms)), n: num(d.n), ok: num(d.ok), new: num(d.new), by: stamps(d.by) };
     if (isObj(d.newBy)) s.days[k].newBy = stamps(d.newBy);
+    if (isObj(d.doneBy)) s.days[k].doneBy = stamps(d.doneBy);
   }
   s.log = Array.isArray(raw.log) ? raw.log.filter((r) => Array.isArray(r) && Number.isFinite(r[0]) && typeof r[1] === 'string').slice(-LOG_MAX) : [];
   s.milestones = Object.fromEntries(Object.entries(isObj(raw.milestones) ? raw.milestones : {}).filter(([, v]) => Number.isFinite(v)));
@@ -156,6 +160,17 @@ export function newToday(courseId, now = Date.now()) {
 
 export function streak(now = Date.now()) {
   return streakInfo(state.days, now).current;
+}
+
+// A switch turned off for the day comes back on the next day.
+export function restoreDailySwitches(now = Date.now()) {
+  const today = dayKey(now);
+  let changed = false;
+  for (const key of ['audio', 'mic']) {
+    const off = state.settings[key + 'Off'];
+    if (off && off !== today) { state.settings[key] = true; state.settings[key + 'Off'] = ''; changed = true; }
+  }
+  if (changed) save();
 }
 
 export function todayMs(now = Date.now()) {

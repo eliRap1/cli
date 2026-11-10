@@ -14,6 +14,20 @@ export default {
   },
   defaultProfile: { listen: 2, read: 1, speak: 1, write: 0 },
   // Asked once at the start: anyone who reads these comfortably skips the alphabet units.
+  // One line per spelling rule, shown under a misspelled answer when the slip is exactly what that unit
+  // teaches (js/slips.js decides which). Russian inside the text is wrapped in [[ ]] as in notes.
+  slips: {
+    ru06: { en: 'The hard sign [[ъ]] marks a small break before [[е, ё, ю, я]] after a prefix: [[съел]], [[подъезд]].', he: 'הסימן הקשה [[ъ]] מסמן הפסקה קטנה לפני [[е, ё, ю, я]] אחרי תחילית: [[съел]], [[подъезд]].' },
+    ru07: { en: 'Without stress, [[о]] sounds like "a" — but it is still written [[о]].', he: 'בלי הטעמה, [[о]] נשמעת כמו "a" — אבל עדיין כותבים [[о]].' },
+    ru08: { en: 'Without stress, [[е]] and [[я]] sound like a short "i" — but they are still written [[е]] / [[я]].', he: 'בלי הטעמה, [[е]] ו-[[я]] נשמעות כמו "i" קצרה — אבל עדיין כותבים [[е]] / [[я]].' },
+    ru09: { en: 'At the end of a word, or before a voiceless sound, [[б в г д ж з]] sound like [[п ф к т ш с]] — the spelling keeps the original letter.', he: 'בסוף מילה, או לפני צליל אטום, [[б в г д ж з]] נשמעות כמו [[п ф к т ш с]] — הכתיב שומר על האות המקורית.' },
+    ru10: { en: 'After [[ж ш ч щ]] the spelling is fixed: [[жи ши]] (never [[ы]]), [[ча ща]] (never [[я]]), [[чу щу]] (never [[ю]]).', he: 'אחרי [[ж ш ч щ]] הכתיב קבוע: [[жи ши]] (אף פעם לא [[ы]]), [[ча ща]] (אף פעם לא [[я]]), [[чу щу]] (אף פעם לא [[ю]]).' },
+    ru11: { en: 'The soft sign [[ь]] has no sound of its own: you hear the consonant before it go soft — that softness is written [[ь]].', he: 'לסימן הרך [[ь]] אין צליל משלו: שומעים שהעיצור שלפניו מתרכך — והריכוך הזה נכתב [[ь]].' },
+    ru12: { en: '[[-тся]] or [[-ться]]? Ask the question: [[что делает?]] → no [[ь]]; [[что делать?]] → with [[ь]].', he: '[[-тся]] או [[-ться]]? שואלים: [[что делает?]] ← בלי [[ь]]; [[что делать?]] ← עם [[ь]].' },
+    ru13: { en: 'In [[-ого]] / [[-его]] the [[г]] is said like "v" but written [[г]]: [[его]], [[сегодня]].', he: 'ב-[[-ого]] / [[-его]] את [[г]] אומרים כמו "v" אבל כותבים [[г]]: [[его]], [[сегодня]].' },
+    ru14: { en: 'Some letters are written but not said (or said differently): [[здравствуйте]], [[солнце]], [[что]] = "shto".', he: 'יש אותיות שכותבים ולא אומרים (או אומרים אחרת): [[здравствуйте]], [[солнце]], [[что]] = "שטו".' },
+    ru15: { en: 'The ear does not tell you this one: double letters ([[русский]], [[класс]]) and [[и]] / [[ы]], [[е]] / [[э]] have to be learned with the word.', he: 'את זה האוזן לא מגלה: אותיות כפולות ([[русский]], [[класс]]) ו-[[и]] / [[ы]], [[е]] / [[э]] לומדים יחד עם המילה.' },
+  },
   // Reading check at the start: one row per alphabet unit. The words of a row cover that unit's new
   // letters and use no letter taught later, so "I can read this row" means "I can skip this unit".
   placement: {

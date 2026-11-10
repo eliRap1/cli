@@ -2,7 +2,7 @@
 
 import { h, icon } from './ui.js';
 import { t } from './i18n.js';
-import { state } from './store.js';
+import { state, restoreDailySwitches } from './store.js';
 import { COURSES } from './courses.js';
 import { homeView } from './views/home.js';
 import { sessionView } from './views/session.js';
@@ -36,6 +36,7 @@ let current = null;
 function render(keepScroll = false) {
   const scroll = keepScroll === true ? window.scrollY : 0;
   current?._cleanup?.();
+  restoreDailySwitches();
   const ui = state.ui || 'en';
   document.documentElement.lang = ui;
   document.documentElement.dir = ui === 'he' ? 'rtl' : 'ltr';

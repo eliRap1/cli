@@ -682,8 +682,15 @@ html[dir="rtl"] .pick-native[dir="ltr"] { text-align: right; }
 .fb-yours { font-size: var(--t-base); color: var(--muted); }
 .fb-yours .tl { color: var(--ink); }
 .fb-yours .miss { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--bad); }
+/* a misspelled word: only the wrong letters are marked */
+.fb-answer mark.ch { text-decoration: none; background: var(--bad-soft); color: var(--bad); border-radius: 3px; box-shadow: inset 0 -2px 0 var(--bad); padding: 0 1px; }
+.fb-yours .miss.ch { text-decoration: none; color: var(--bad); font-weight: 700; background: var(--bad-soft); border-radius: 3px; padding: 0 1px; }
+.fb.warn .fb-answer mark.ch { background: var(--warn-soft); color: var(--warn); box-shadow: inset 0 -2px 0 var(--warn); }
+.fb.warn .fb-yours .miss.ch { color: var(--warn); background: var(--warn-soft); }
 .fb-k { font-family: var(--font-ui); font-size: var(--t-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .fb-meaning { color: var(--muted); font-size: var(--t-base); margin-top: -4px; }
+.fb-why { font-size: var(--t-md); line-height: 1.45; padding: 8px 12px; border-radius: var(--r-sm); background: var(--surface); border-inline-start: 3px solid var(--fb-c); }
+.fb-why p { margin: 0; }
 .fb .note { background: var(--scrim); }
 .fb .note .tl.b { background: none; padding: 0; }
 .fb-extra:empty { display: none; }

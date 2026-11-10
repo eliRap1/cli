@@ -51,6 +51,7 @@ for (const id of ids) {
   }
   const allIds = new Set((c.units || []).flatMap((u) => u.items.map((r) => `${u.id}:${r[0]}`)));
   for (const g of c.similar || []) for (const x of g) need(allIds.has(x), `similar: unknown item ${x}`);
+  for (const [u, x] of Object.entries(c.slips || {})) need(c.units.some((v) => v.id === u) && x.en && x.he, `slips: ${u} needs a real unit and en + he`);
   if (errs.length) { failed = true; console.error(`${id}: ${errs.length} problem(s)\n  ` + errs.join('\n  ')); }
   else console.log(`${id}: OK — ${c.units.length} units, ${n} items`);
 }

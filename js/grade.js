@@ -210,7 +210,40 @@ function pieces(s) {
   return out;
 }
 
-// Word-level diff (longest common subsequence) for showing what was missed.
+// Letter-level comparison of one typed word with the word it should have been: which letters of each
+// differ. Returns null when the two are too far apart to be "the same word, misspelled".
+export function letterDiff(typed, target, lang = '', { strict = false } = {}) {
+  const ch = (c) => {
+    const n = normalize(c, lang);
+    return strict && !lang.startsWith('de') ? n : fold(n, lang);
+  };
+  const a = [...String(typed)], b = [...String(target)];
+  const ka = a.map(ch), kb = b.map(ch);
+  const sa = ka.join(''), sb = kb.join('');
+  if (!sa || !sb || distance(sa, sb) > Math.max(1, Math.floor(Math.max(sa.length, sb.length) / 3))) return null;
+  const m = a.length, n = b.length;
+  const L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) {
+    L[i][j] = ka[i] && ka[i] === kb[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  }
+  const aOk = ka.map((k) => !k), bOk = kb.map((k) => !k); // punctuation is never "wrong"
+  let i = 0, j = 0;
+  while (i < m && j < n) {
+    if (ka[i] && ka[i] === kb[j]) { aOk[i] = bOk[j] = true; i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++;
+    else j++;
+  }
+  // Join neighbouring letters with the same state, so "рест[а]ран" renders as three spans, not eight.
+  const runs = (chars, ok) => chars.reduce((out, c, k) => {
+    const last = out[out.length - 1];
+    if (last && last.ok === ok[k]) last.t += c; else out.push({ t: c, ok: ok[k] });
+    return out;
+  }, []);
+  return { typed: runs(a, aOk), target: runs(b, bOk) };
+}
+
+// Word-level diff (longest common subsequence) for showing what was missed. A wrong word that is the
+// right word misspelled also gets a letter-level comparison (letters), so the slip itself is shown.
 // strict: accents count (so a missing accent is highlighted when it was the reason for "wrong").
 export function diffWords(input, target, lang = '', { strict = false } = {}) {
   const key = strict && !lang.startsWith('de') ? (w) => normalize(w, lang) : (w) => fold(normalize(w, lang), lang);
@@ -224,19 +257,35 @@ export function diffWords(input, target, lang = '', { strict = false } = {}) {
     }
   }
   const tOk = new Array(m).fill(false), uOk = new Array(n).fill(false);
+  const anchors = [];
   let i = 0, j = 0;
   while (i < m && j < n) {
-    if (tw[i] && tw[i] === uw[j]) { tOk[i] = uOk[j] = true; i++; j++; }
+    if (tw[i] && tw[i] === uw[j]) { tOk[i] = uOk[j] = true; anchors.push([i, j]); i++; j++; }
     else if (L[i + 1][j] >= L[i][j + 1]) i++;
     else j++;
   }
   // A piece that is only punctuation is never right or wrong.
-  return {
+  const out = {
     target: shown.map((p, k) => ({ ...p, ok: tOk[k] || !tw[k] })),
     input: typed.map((p, k) => ({ ...p, ok: uOk[k] || !uw[k] })),
     matched: L[0][0],
     total: tw.filter(Boolean).length,
   };
+  // Between two matched words, the k-th wrong typed word stands for the k-th missed target word.
+  anchors.push([m, n]);
+  let pi = -1, pj = -1;
+  for (const [ai, aj] of anchors) {
+    const ts = out.target.slice(pi + 1, ai).filter((p) => !p.ok);
+    const us = out.input.slice(pj + 1, aj).filter((p) => !p.ok);
+    if (ts.length === us.length) {
+      ts.forEach((t, k) => {
+        const d = letterDiff(us[k].w, t.w, lang, { strict });
+        if (d) { us[k].letters = d.typed; t.letters = d.target; t.typed = us[k].w; }
+      });
+    }
+    pi = ai; pj = aj;
+  }
+  return out;
 }
 
 // A recogniser may write a spoken number as digits and a currency as a sign. Returns the transcript

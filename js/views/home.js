@@ -29,23 +29,34 @@ export function homeView() {
     Object.keys(state.courses).filter((id) => COURSES[id]).length < Object.keys(COURSES).length
       ? h('button.chip.add', { type: 'button', 'aria-label': t('addLang'), onclick: () => go('add') }, icon('plus', 18)) : null);
 
-  const label = done >= goal ? t('startExtra') : done > 30000 ? t('startContinue') : t('startSession', { n: state.settings.minutes });
+  // The session can end before the time is up when nothing is left to practise: that day is done too.
+  const allDone = !!state.days[dayKey(now)]?.doneBy?.[course.id];
+  const met = done >= goal || allDone;
+  const label = met ? t('startExtra') : done > 30000 ? t('startContinue') : t('startSession', { n: state.settings.minutes });
   const hero = h('section.card.hero',
     h('div.hero-ring', ring(done / goal),
-      h('div.ring-text', h('b', Math.floor(done / 60000)), h('span', t('ofMin', { n: state.settings.minutes })))),
+      h('div.ring-text', h('b', Math.round(done / 60000)), h('span', t('ofMin', { n: state.settings.minutes })))),
     h('div.hero-side',
       h('div.streak' + (days ? '.on' : ''), icon('flame', 20), ' ', t(days === 0 ? 'streak0' : days === 1 ? 'streak1' : 'streakN', { n: days })),
       h('div.kv', h('b', due), ' ', t('dueNow')),
       h('div.kv', h('b', fresh), ' ', t('newLeft'))),
     h('button.btn.primary.wide', { type: 'button', onclick: () => go('session?mode=daily') }, label),
-    done >= goal ? h('p.hint', t('goalMet')) : null);
+    met ? h('p.hint', t(done >= goal ? 'goalMet' : 'allDone')) : null);
 
   const drills = [['listen', 'ear'], ['read', 'eye'], ['speak', 'mic'], ['write', 'pen'], ['weak', 'target']]
     .map(([m, ico]) => [m, ico, drillCount(course, cs, m)]);
-  const weakest = weakestSkill(cs);
+  const weak = weakestSkill(cs, { mic: state.settings.mic !== false });
+  const weakest = weak && weak.sk;
   const drillGrid = h('div.drills', drills.map(([mode, ico, n]) =>
     h('button.drill' + (n && mode === weakest ? '.rec' : ''), { type: 'button', disabled: !n, onclick: () => go('session?mode=' + mode) },
-      icon(ico, 22), h('div.drill-k', t('drill_' + mode)), h('div.sub', n && mode === weakest ? t('recDrill') : n ? t('nItems', { n }) : t('drillEmpty')))));
+      icon(ico, 22), h('div.drill-k', t('drill_' + mode)),
+      h('div.sub', n && mode === weakest ? t(weak.why === 'unused' ? 'recUnused' : 'recDrill') : n ? t('nItems', { n }) : t('drillEmpty')))));
+  // Speaking switched off for the day (on a bus, say): say so, with a way back.
+  const micNote = state.settings.mic === false && state.settings.micOff && (cs.profile?.speak ?? 0) < 2
+    ? h('section.card.callout.accent', icon('micoff'),
+      h('div', h('div', t('homeMicOff')),
+        h('button.btn.link.small', { type: 'button', onclick: () => { state.settings.mic = true; state.settings.micOff = ''; save(); refresh(); } }, t('homeMicOn'))))
+    : null;
 
   const info = streakInfo(state.days, now);
   const solid = course.items.filter((i) => cs.intro[i.id] && itemStrength(cs, i) >= 1).length;
@@ -71,6 +82,7 @@ export function homeView() {
     h('header.top', h('div.logo.small', mark(30), 'Daber'), chips),
     comeback,
     hero,
+    micNote,
     motiv,
     hasVoice(course.lang) === false ? h('section.card.warn', t('noVoice', { lang: course.name[ui] })) : null,
     h('h3.section', t('trainOne')),

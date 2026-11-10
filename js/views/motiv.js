@@ -54,12 +54,18 @@ export function milestoneFromId(id, course) {
 }
 
 // Deliberate practice works on the weakest link: the skill with the lowest recent accuracy.
-export function weakestSkill(cs) {
+export function weakestSkill(cs, { mic = true } = {}) {
+  // A skill the learner wants but has not practised at all, while the others have been, needs a nudge
+  // more than any weak one: speaking switched off on day one should not stay off unnoticed.
+  const total = Object.values(cs.sk || {}).reduce((a, r) => a + (r.n || 0), 0);
+  const wants = (sk) => (cs.profile?.[sk] ?? 0) < 2 && (sk !== 'speak' || mic);
+  const unused = ['speak', 'listen', 'read', 'write'].find((sk) => wants(sk) && total >= 30 && !(cs.sk?.[sk]?.n));
+  if (unused) return { sk: unused, why: 'unused' };
   let worst = null;
   for (const [sk, rec] of Object.entries(cs.sk || {})) {
     if (!rec.recent || rec.recent.length < 8) continue;
     const acc = rec.recent.reduce((a, b) => a + b, 0) / rec.recent.length;
     if (!worst || acc < worst.acc) worst = { sk, acc };
   }
-  return worst && worst.acc < 0.9 ? worst.sk : null;
+  return worst && worst.acc < 0.9 ? { sk: worst.sk, why: 'weak' } : null;
 }
