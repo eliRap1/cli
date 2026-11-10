@@ -76,8 +76,8 @@ export default {
       id: 'es03',
       title: { en: 'How are you?', he: 'מה שלומך?' },
       pattern: {
-        en: 'Spanish has two verbs for "to be".\n[[estoy]], [[estás]], [[está]] — how you feel and where you are: [[Estoy bien]], [[Estoy en casa]].\n[[soy]], [[eres]], [[es]] — who or what you are: [[Soy Dani]].\nMen say [[cansado]], women say [[cansada]].',
-        he: 'בספרדית יש שני פעלים ל"להיות".\n[[estoy]], [[estás]], [[está]] — איך מרגישים ואיפה נמצאים: [[Estoy bien]], [[Estoy en casa]].\n[[soy]], [[eres]], [[es]] — מי או מה אתם: [[Soy Dani]].\nגבר אומר [[cansado]], אישה אומרת [[cansada]].',
+        en: 'Spanish has two verbs for "to be".\n[[estoy]] (I), [[estás]] (you), [[está]] (he / she) — how you feel and where you are: [[Estoy bien]], [[Estoy en casa]].\n[[soy]] (I), [[eres]] (you), [[es]] (he / she) — who or what you are: [[Soy Dani]].\nMen say [[cansado]], women say [[cansada]].',
+        he: 'בספרדית יש שני פעלים ל"להיות".\n[[estoy]] (אני), [[estás]] (אתה / את), [[está]] (הוא / היא) — איך מרגישים ואיפה נמצאים: [[Estoy bien]], [[Estoy en casa]].\n[[soy]] (אני), [[eres]] (אתה / את), [[es]] (הוא / היא) — מי או מה אתם: [[Soy Dani]].\nגבר אומר [[cansado]], אישה אומרת [[cansada]].',
       },
       items: [
         ['como_estas', '¿Cómo estás?', 'How are you? (informal)', 'מה שלומך?', { c: 'estás' }],

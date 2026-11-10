@@ -960,3 +960,13 @@ test('slips: a Russian misspelling is explained by the rule it breaks, and only 
   assert.deepEqual(why('кошка', 'собака'), [], 'a different word is not a spelling slip');
   assert.equal(explainSlips(COURSES.es, [{ typed: 'grasias', target: 'gracias' }]).length, 0, 'only courses with rules');
 });
+
+test('grade: the learner may use their own name wherever the course says Dani', () => {
+  const o = { lang: 'es-ES', lexicon: COURSES.es.lexicon };
+  const T = ['Me llamo Dani.', 'Mi nombre es Dani.'];
+  assert.equal(checkTyped('me llamo noa', T, o).result, 'ok');
+  assert.equal(checkTyped('Mi nombre es Eli', T, o).result, 'ok');
+  assert.equal(checkTyped('me llamo hola', T, o).result, 'wrong', 'a word of the course is not a name');
+  assert.equal(checkTyped('me llamo', T, o).result, 'wrong');
+  assert.equal(checkSpoken(['me llamo noa'], T, 'es-ES', COURSES.es.lexicon).ok, true);
+});

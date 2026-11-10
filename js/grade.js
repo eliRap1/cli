@@ -149,10 +149,21 @@ function foldedLexicon(lexicon, lang) {
 // result: 'ok' | 'accent' (only diacritics differ) | 'typo' (one finger slip that cannot be grammar) | 'wrong'
 // typos: false = no slip is forgiven (speech; literacy courses, where spelling is the skill).
 // pronouns: false = the subject pronoun may not be left out (dictation: write what was said).
+// The courses use "Dani" as the learner's name in sentences like "Me llamo Dani." Learners say their own
+// name, so any name typed in that place is right: the target is also tried with each typed word that is
+// not a word of the course standing in for "Dani".
+export const STAND_IN = 'Dani';
+function withOwnName(list, input, lang, lexicon) {
+  if (!list.some((t) => t.includes(STAND_IN))) return list;
+  const names = [...new Set(String(input).split(/[\s.,!?¿¡;:]+/).filter((w) => w.length >= 2 && /^\p{L}+$/u.test(w)
+    && !(lexicon && lexicon.has(normalize(w, lang)))))].slice(0, 4);
+  return [...list, ...list.flatMap((t) => (t.includes(STAND_IN) ? names.map((n) => t.split(STAND_IN).join(n)) : []))];
+}
+
 export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true } = {}) {
   const u = normalize(input, lang);
   const us = words(input, lang);
-  const list = targets.filter(Boolean);
+  const list = withOwnName(targets.filter(Boolean), input, lang, lexicon);
   const exactForms = list.map((t) => normalize(t, lang));
   const spaced = list.map((t) => words(t, lang));
   let best = 0, bestDist = Infinity;

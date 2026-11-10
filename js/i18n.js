@@ -269,6 +269,7 @@ const S = {
   noSound: ['No voice available — showing the text instead.', 'אין קול זמין — הטקסט מוצג במקומו.'],
   sStory: ['comprehension questions', 'שאלות הבנה'],
 
+  ownName: ['Dani stands for you: use your own name — any name is accepted.', 'דני הוא בשבילכם: השתמשו בשם שלכם — כל שם יתקבל.'],
   recUnused: ['Not practised yet — try it', 'עוד לא תרגלתם — כדאי לנסות'],
   recDrill: ['Weakest — train it', 'הכי חלש אצלכם — כדאי לתרגל'],
   readAloud: ['Read it aloud', 'קראו בקול'],

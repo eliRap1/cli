@@ -199,7 +199,8 @@ export function sessionView({ mode = 'daily', min }) {
       h('div.row.center', playBtn(item, course), playBtn(item, course, { slow: true })),
       h('div.meaning', meaning(item)),
       item.k === 'l' && item.say ? h('div.note', t('asIn'), ' ', h('bdi', tl(item.say, course, 'b'))) : null,
-      item.n ? h('div.note', rich(item.n[ui], course)) : null),
+      item.n ? h('div.note', rich(item.n[ui], course)) : null,
+      item.t.includes('Dani') ? h('div.note', t('ownName')) : null),
       h('p.hint', t(item.k === 'l' ? 'lookLetter' : 'sayAloud')));
     const done = (known) => {
       session.finishIntro(step, { known });
