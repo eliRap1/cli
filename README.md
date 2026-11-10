@@ -31,8 +31,11 @@ attention, immediate feedback, work at the edge of ability). No hearts, gems or 
   were never taught as items.
 - **Practise what you lack.** You rate your listening, reading, speaking and writing per language; skills you
   have are skipped. Home points to your weakest skill, and single-skill and weak-spot drills are always there.
-- **Strict where it matters.** A wrong ending (person, gender) is never excused as a typo; spoken answers
-  must match word for word. A missing accent mark is a warning unless strict accents is on.
+- **Strict where it matters.** Only a real finger slip counts as a typo: a doubled or dropped letter, a
+  neighbouring key, two letters swapped. A changed vowel, a wrong ending or first letter, or anything
+  that is itself a word of the language (`data/forms/`) is a wrong answer, and in the Russian spelling
+  course no misspelling is waved through. Spoken answers must match word for word. A missing accent
+  mark is a warning unless strict accents is on.
 - **Motivation that tells the truth.** Points for recall (most for producing, a bonus for remembering after a
   long gap), levels, milestones, a streak that forgives one missed day a week, and a "when will I practise"
   plan with a calendar reminder.
@@ -73,6 +76,7 @@ css/app.css                               design system and all styling (light/d
 js/srs.js          FSRS-5 scheduler
 js/engine.js       session builder: what to practise next and in which form
 js/grade.js        typed and spoken answer checking, word diff
+js/numbers.js      number words (a recogniser may write a spoken number as digits)
 js/motivation.js   points, levels, streak, milestones, reminder file
 js/store.js        state (self-repairing), statistics, backup
 js/tts.js          speech synthesis and recognition
@@ -80,6 +84,7 @@ js/ai.js           optional tutor (Claude Messages API)
 js/i18n.js         interface strings, English and Hebrew
 js/views/          screens: home, session, story, course, progress, tutor, settings, onboarding
 data/              course content and stories — see data/FORMAT.md
+data/forms/        real word forms per language, so a wrong form is never taken for a typo
 tests/run.mjs      logic tests, including simulated learners
 tests/e2e.cjs      browser walkthrough (needs Playwright and a local server)
 tools/             course validator, proofreading-fix applier, icon generator

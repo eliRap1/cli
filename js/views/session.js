@@ -349,7 +349,7 @@ export function sessionView({ mode = 'daily', min }) {
       });
       const correct = r.result !== 'wrong';
       input.disabled = true;
-      feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: true });
+      feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: true, best: r.best });
     };
     const giveUp = () => {
       input.disabled = true;
@@ -407,7 +407,7 @@ export function sessionView({ mode = 'daily', min }) {
 
   // ── feedback ───────────────────────────────────────────────────────────────
 
-  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false }) {
+  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '' }) {
     const current = step;
     const { item } = current;
     stopListening();
@@ -426,10 +426,12 @@ export function sessionView({ mode = 'daily', min }) {
 
     const rows = [];
     // The comparison shown uses the same accent rule as the verdict, so a missed accent that made the
-    // answer wrong is the thing that gets highlighted.
-    const d = typedAnswer ? diffWords(input, item.t, course.lang, { strict: state.settings.strictAccents || !!course.script }) : null;
+    // answer wrong is the thing that gets highlighted. An answer accepted with a warning (accent, typo)
+    // is compared exactly, against the answer it was taken for, so the learner sees what to fix.
+    const near = verdict === 'accent' || verdict === 'typo';
+    const d = typedAnswer ? diffWords(input, near && best ? best : item.t, course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
     const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? ' ' : '', h(w.ok ? 'span' : tag, w.w)]);
-    if (!correct && typedAnswer && current.ex !== 'cloze') {
+    if (typedAnswer && current.ex !== 'cloze' && (!correct || near)) {
       rows.push(h('div.fb-yours', h('span.fb-k', t('yourAnswer')), ' ',
         h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.input, 'span.miss'))));
       rows.push(h('div.fb-answer', h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.target, 'mark')), playBtn(item, course)));
