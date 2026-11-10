@@ -117,8 +117,10 @@ const base = process.env.BASE || 'http://localhost:8080/';
   for (let i = 0; i < 60 && await playStep(i + 1); i++);
   await shot('16-ru-session');
   // A story stays closed until its unit has been learned, also when the address is typed by hand.
-  await page.goto(base + '#/story?unit=ru07');
-  await page.locator('.units, .page').first().waitFor();
+  // (the redirect replaces the history entry, so set the address from inside the page)
+  await page.evaluate(() => { location.hash = '#/story?unit=ru07'; });
+  await page.waitForFunction(() => location.hash.startsWith('#/course'));
+  await page.locator('.units').waitFor();
   if (await page.locator('.card.story').count()) throw new Error('a locked story opened by address');
   // With the unit learned: read → questions → text with translation.
   await page.goto(base + '#/settings');
@@ -129,7 +131,8 @@ const base = process.env.BASE || 'http://localhost:8080/';
     localStorage.setItem('daber.v1', JSON.stringify(st));
   });
   await page.reload();
-  await page.goto(base + '#/story?unit=ru07');
+  await page.locator('.page').first().waitFor();
+  await page.evaluate(() => { location.hash = '#/story?unit=ru07'; });
   await page.locator('.card.story').waitFor();
   await shot('16b-story-read');
   await page.locator('.s-foot .btn.primary').click();

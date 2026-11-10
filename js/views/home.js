@@ -2,7 +2,8 @@
 
 import { h, icon, mark, go, refresh, ring } from '../ui.js';
 import { t, TIPS } from '../i18n.js';
-import { state, save, courseState, streak, todayMs } from '../store.js';
+import { state, save, courseState, streak, todayMs, storage } from '../store.js';
+import { downloadBackup } from './settings.js';
 import { COURSES } from '../courses.js';
 import { dueCards, drillCount } from '../engine.js';
 import { hasVoice } from '../tts.js';
@@ -47,10 +48,22 @@ export function homeView() {
     .map(([m, ico]) => [m, ico, drillCount(course, cs, m)]);
   const weak = weakestSkill(cs, { mic: state.settings.mic !== false });
   const weakest = weak && weak.sk;
+  // Listening with the sound off would quietly turn into reading: say so, and let one tap fix it.
+  const mute = state.settings.audio === false;
   const drillGrid = h('div.drills', drills.map(([mode, ico, n]) =>
-    h('button.drill' + (n && mode === weakest ? '.rec' : ''), { type: 'button', disabled: !n, onclick: () => go('session?mode=' + mode) },
-      icon(ico, 22), h('div.drill-k', t('drill_' + mode)),
-      h('div.sub', n && mode === weakest ? t(weak.why === 'unused' ? 'recUnused' : 'recDrill') : n ? t('nItems', { n }) : t('drillEmpty')))));
+    h('button.drill' + (n && mode === weakest ? '.rec' : ''), {
+      type: 'button', disabled: !n,
+      onclick: () => {
+        if (mode === 'listen' && mute) { state.settings.audio = true; state.settings.audioOff = ''; save(); }
+        go('session?mode=' + mode);
+      },
+    },
+    icon(ico, 22), h('div.drill-k', t('drill_' + mode)),
+    h('div.sub', mode === 'listen' && mute && n ? t('soundIsOff')
+      : n && mode === weakest ? t(weak.why === 'unused' ? 'recUnused' : 'recDrill') : n ? t('nItems', { n }) : t('drillEmpty')))));
+  // Everything lives on this phone: say so when saving fails, and suggest a backup once a month.
+  const unsaved = !storage.ok || storage.failed ? h('section.card.warn', h('p', t('unsaved')),
+    h('button.btn.ghost', { type: 'button', onclick: downloadBackup }, t('backupNow'))) : null;
   // Speaking switched off for the day (on a bus, say): say so, with a way back.
   const micNote = state.settings.mic === false && state.settings.micOff && (cs.profile?.speak ?? 0) < 2
     ? h('section.card.callout.accent', icon('micoff'),
@@ -59,14 +72,17 @@ export function homeView() {
     : null;
 
   const info = streakInfo(state.days, now);
+  const backupDue = !unsaved && info.total >= 10 && now - (state.backupAt || 0) > 30 * 86400000
+    ? h('section.card.callout', icon('shield'), h('div', h('div', t('backupNudge')),
+      h('button.btn.link.small', { type: 'button', onclick: () => { downloadBackup(); refresh(); } }, t('backupNow')))) : null;
   const solid = course.items.filter((i) => cs.intro[i.id] && itemStrength(cs, i) >= 1).length;
   let weekMs = 0;
   for (let i = 0; i < 7; i++) weekMs += state.days[dayKey(addDays(now, -i))]?.ms || 0;
   // Days since the last practice: after a gap the first step back should be small.
   let away = 0;
   while (away < 60 && !practised(state.days[dayKey(addDays(now, -away))])) away++;
-  const comeback = info.total > 0 && away >= 2 && away < 60 ? h('section.card.callout.accent',
-    h('div', h('b', t('comebackTitle')), h('div.sub', t('comebackBody'))),
+  const comeback = info.total > 0 && away >= 2 ? h('section.card.callout.accent',
+    h('div', h('b', t(away >= 60 ? 'comebackLong' : 'comebackTitle')), h('div.sub', t('comebackBody'))),
     h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=daily&min=3') }, t('comebackGo'))) : null;
   const motiv = h('section.card.motiv',
     levelBox(cs.xp || 0, { compact: true }),
@@ -80,6 +96,7 @@ export function homeView() {
 
   return h('div.page',
     h('header.top', h('div.logo.small', mark(30), 'Daber'), chips),
+    unsaved,
     comeback,
     hero,
     micNote,
@@ -87,6 +104,7 @@ export function homeView() {
     hasVoice(course.lang) === false ? h('section.card.warn', t('noVoice', { lang: course.name[ui] })) : null,
     h('h3.section', t('trainOne')),
     drillGrid,
+    backupDue,
     h('section.card.tip', { role: 'link', tabIndex: 0, onclick: () => go('method'), onkeydown: (e) => { if (e.key === 'Enter') go('method'); } },
       h('div.eyebrow', t('whyTitle')), h('p', tip[ui]), h('span.link', t('howWorks'), icon('chev', 16))));
 }

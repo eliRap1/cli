@@ -7,11 +7,12 @@ import { COURSES } from '../courses.js';
 import { markKnown, storyUnlocked, placementRows } from '../engine.js';
 import { itemStrength } from './progress.js';
 
-export function courseView() {
+export function courseView({ unit: focus } = {}) {
   const ui = state.ui;
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
   const current = course.units.find((u) => u.items.some((i) => !cs.intro[i.id]));
+  const open = course.unitById[focus] || current;
 
   function skipUnit(unit) {
     if (!confirm(t('skipConfirm', { title: unit.title[ui] }))) return;
@@ -19,10 +20,12 @@ export function courseView() {
     cs.units[unit.id] ||= Date.now();
     save();
     toast(t('skipped'));
-    refresh();
+    // Stay with the course: show the unit that is now current, not the top of the page.
+    const next = course.units.find((u) => u.items.some((i) => !cs.intro[i.id]));
+    location.replace('#/course' + (next ? '?unit=' + next.id : ''));
   }
 
-  return h('div.page',
+  const page = h('div.page',
     h('header.top', h('h1', course.name[ui]), h('div.sub', { lang: course.lang, dir: 'ltr' }, course.native)),
     h('p.lead', t('courseLead')),
     placementRows(course, cs).length
@@ -32,7 +35,7 @@ export function courseView() {
       const seen = unit.items.filter((i) => cs.intro[i.id]).length;
       const strength = unit.items.reduce((a, i) => a + itemStrength(cs, i), 0) / unit.items.length;
       const stage = seen === unit.items.length ? '.done' : unit === current ? '.current' : seen ? '.started' : '';
-      return h('details.unit' + stage, { open: unit === current },
+      return h('details.unit' + stage, { open: unit === open, 'data-unit': unit.id },
         h('summary',
           h('div.unit-n', unit.index + 1),
           h('div.unit-head',
@@ -54,4 +57,9 @@ export function courseView() {
           seen < unit.items.length
             ? h('button.btn.link', { type: 'button', onclick: () => skipUnit(unit) }, t('skipUnit')) : null));
     })));
+  // Bring the unit asked for into view once the page is on screen.
+  if (focus && course.unitById[focus]) {
+    requestAnimationFrame(() => page.querySelector(`[data-unit="${focus}"]`)?.scrollIntoView({ block: 'start' }));
+  }
+  return page;
 }

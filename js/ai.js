@@ -89,6 +89,8 @@ How to reply:
 - If the learner writes in ${UI_NAME[ui]} or English, treat it as "how do I say this?" and show them.
 - Correct only what matters: errors that change the meaning or that a native speaker would notice. Praise is unnecessary; a correct message just gets "✓".
 
+Write plain text only: no markdown, no asterisks, no headings.
+
 Format every reply as exactly three parts separated by lines containing only ===
 1. your reply in ${course.name.en}
 2. a natural ${UI_NAME[ui]} translation of your reply

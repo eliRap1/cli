@@ -2,7 +2,7 @@
 
 import { h, mark, go, refresh } from '../ui.js';
 import { t } from '../i18n.js';
-import { state, save, courseState } from '../store.js';
+import { state, save, courseState, keepData } from '../store.js';
 import { profileEditor, coursePicker, segmented } from './parts.js';
 import { COURSES } from '../courses.js';
 import { placementList } from './placement.js';
@@ -14,8 +14,29 @@ export function onboardingView({ add = false } = {}) {
   let profile = null;
   let profileFor = null; // keeps edits when stepping back and forth
   let known = []; // units the learner marked as already known in the placement check
+  let answers = new Map(); // every answer in the placement check, "not yet" included
   let knownFor = null;
   let checker = null;
+  // Each step is its own history entry, so the phone's Back gesture goes one step back instead of
+  // leaving the app half set up.
+  const STEPS = {};
+  let current = '', depth = 0;
+  const enter = (name, fn) => (...args) => {
+    if (current && current !== name) history.pushState({ ob: name, depth: ++depth }, '');
+    else history.replaceState({ ob: name, depth }, '');
+    current = name;
+    return fn(...args);
+  };
+  const onPop = (e) => {
+    const name = e.state && e.state.ob;
+    if (!name || !STEPS[name]) return;
+    checker?.stop();
+    current = name;
+    depth = e.state.depth || 0;
+    STEPS[name]();
+  };
+  window.addEventListener('popstate', onPop);
+  root._cleanup = () => { window.removeEventListener('popstate', onPop); checker?.stop(); };
   const backBtn = (fn) => h('button.btn.link.back', { type: 'button', onclick: fn }, t('back'));
 
   const page = (...kids) => root.replaceChildren(h('div.onboard-inner', kids));
@@ -79,10 +100,10 @@ export function onboardingView({ add = false } = {}) {
 
   // Row by row instead of all-or-nothing: what is marked is skipped, the rest is taught.
   function stepPlacement() {
-    if (knownFor !== course.id) { known = []; knownFor = course.id; }
+    if (knownFor !== course.id) { known = []; answers = new Map(); knownFor = course.id; }
     const full = COURSES[course.id];
     const cs = state.courses[course.id] || { intro: {} };
-    checker = placementList({ course: full, cs, initial: known, onChange: (units) => { known = units; } });
+    checker = placementList({ course: full, cs, answers, onChange: (units) => { known = units; } });
     const leave = (fn) => () => { checker.stop(); fn(); };
     page(
       h('div.ob-bar', steps(1), backBtn(leave(stepProfile))),
@@ -109,10 +130,24 @@ export function onboardingView({ add = false } = {}) {
     state.course = course.id;
     state.onboarded = true;
     save();
-    if (location.hash === '#/' || location.hash === '') refresh();
-    else go('');
+    keepData();
+    // The setup steps leave history entries behind; step back over them first, so that Back from Home
+    // leaves the app rather than walking through an empty setup.
+    window.removeEventListener('popstate', onPop);
+    const done = () => { if (location.hash === '#/' || location.hash === '') refresh(); else go(''); };
+    if (depth > 0) {
+      window.addEventListener('popstate', done, { once: true });
+      history.go(-depth);
+    } else done();
   }
 
+  // Register the steps under names, wrapped so that showing one records it in history.
+  for (const [name, fn] of Object.entries({ stepUi, stepCourse, stepProfile, stepPlacement, stepMinutes })) STEPS[name] = fn;
+  stepUi = enter('stepUi', STEPS.stepUi);
+  stepCourse = enter('stepCourse', STEPS.stepCourse);
+  stepProfile = enter('stepProfile', STEPS.stepProfile);
+  stepPlacement = enter('stepPlacement', STEPS.stepPlacement);
+  stepMinutes = enter('stepMinutes', STEPS.stepMinutes);
   if (add) stepCourse();
   else stepUi();
   return root;

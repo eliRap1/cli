@@ -3,7 +3,7 @@
 // happened → only then see the text with translations and say it along. Used inside a session and
 // from the course map.
 
-import { h, icon, tl, toast, go } from '../ui.js';
+import { h, icon, tl, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState } from '../store.js';
 import { COURSES } from '../courses.js';
@@ -140,7 +140,7 @@ export function storyView({ unit: unitId }) {
   const body = h('div.s-body');
   const foot = h('div.s-foot');
   const root = h('div.session',
-    h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => go('course') }, icon('x')), h('div.bar')),
+    h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('course?unit=' + unitId) }, icon('x')), h('div.bar')),
     body, foot);
   // A story opens only once its unit has been learned — also when the address is typed by hand.
   if (!unit || !unit.story || !storyUnlocked(unit, cs)) { go('course'); return root; }
@@ -159,7 +159,7 @@ export function storyView({ unit: unitId }) {
     done: ({ correct, total }) => {
       completeStory(course, cs, unit, { correct, total });
       save();
-      go('course');
+      leave('course?unit=' + unit.id);
     },
   });
   root._cleanup = () => { document.removeEventListener('keydown', onKey); ctl.stop(); };

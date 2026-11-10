@@ -5,9 +5,19 @@ import { t } from '../i18n.js';
 import { state, save, courseState, exportData, importData, resetAll } from '../store.js';
 import { COURSES } from '../courses.js';
 import { profileEditor, segmented } from './parts.js';
-import { voicesFor } from '../tts.js';
+import { voicesFor, hasVoice, onVoices } from '../tts.js';
 import { MODELS } from '../ai.js';
 import { reminderIcs } from '../motivation.js';
+
+// Saves a backup file and remembers when, so Home can remind the learner now and then.
+export function downloadBackup() {
+  state.backupAt = Date.now();
+  save();
+  const a = h('a', { href: URL.createObjectURL(new Blob([exportData()], { type: 'application/json' })), download: `daber-backup-${new Date().toISOString().slice(0, 10)}.json` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
 
 export function settingsView() {
   const ui = state.ui;
@@ -44,12 +54,7 @@ export function settingsView() {
       }
     },
   });
-  const download = () => {
-    const a = h('a', { href: URL.createObjectURL(new Blob([exportData()], { type: 'application/json' })), download: `daber-backup-${new Date().toISOString().slice(0, 10)}.json` });
-    document.body.append(a);
-    a.click();
-    a.remove();
-  };
+  const download = downloadBackup;
 
   const CUES = ['coffee', 'commute', 'lunch', 'evening', 'bed'];
   const plan = state.plan || { cue: null, time: '08:00' };
@@ -62,7 +67,7 @@ export function settingsView() {
       [...cueRow.children].forEach((b) => b.classList.toggle('on', b === e.currentTarget));
     },
   }, t('cue_' + c))));
-  const timeInput = h('input.time', { type: 'time', value: plan.time, onchange: (e) => { plan.time = e.target.value || '08:00'; state.plan = plan; save(); } });
+  const timeInput = h('input.time', { type: 'time', value: plan.time, onchange: (e) => { plan.time = e.target.value || '08:00'; e.target.value = plan.time; state.plan = plan; save(); } });
   const addReminder = () => {
     const ics = reminderIcs({
       time: plan.time, minutes: state.settings.minutes,
@@ -82,7 +87,9 @@ export function settingsView() {
     row(t('planTime'), timeInput),
     h('button.btn.ghost', { type: 'button', onclick: addReminder }, t('planAdd')));
 
-  return h('div.page',
+  // The phone's voice list often arrives a moment after the page: redraw once it does.
+  const stop = voices.length ? null : onVoices(() => { if (voicesFor(course.lang).length) { stop?.(); refresh(); } });
+  const root = h('div.page',
     h('header.top', h('h1', t('navSettings'))),
     h('section.card',
       row(t('setUi'), segmented([['en', 'English'], ['he', 'עברית']], ui, (v) => { state.ui = v; save(); refresh(); })),
@@ -95,7 +102,7 @@ export function settingsView() {
       profileEditor(cs.profile, save)),
     h('section.card',
       h('h3', t('setSound')),
-      row(t('setVoice', { lang: course.name[ui] }), voiceSel, voices.length ? null : t('setVoiceNone')),
+      row(t('setVoice', { lang: course.name[ui] }), voiceSel, voices.length ? null : t(hasVoice(course.lang) === null ? 'setVoiceLoading' : 'setVoiceNone')),
       row(t('setRate'), segmented([[0.8, '0.8×'], [1, '1×'], [1.15, '1.15×']], state.settings.rate, (v) => set('rate', v))),
       row(t('setAudio'), segmented([[true, t('on')], [false, t('off')]], state.settings.audio, (v) => { set('audio', v); set('audioOff', ''); }), t('setAudioSub')),
       row(t('setMic'), segmented([[true, t('on')], [false, t('off')]], state.settings.mic, (v) => { set('mic', v); set('micOff', ''); }), t('setMicSub')),
@@ -107,9 +114,12 @@ export function settingsView() {
     h('section.card',
       h('h3', t('setData')),
       h('p.hint', t('setDataSub')),
+      h('p.hint', state.backupAt ? t('lastBackup', { date: new Date(state.backupAt).toLocaleDateString(ui) }) : t('noBackup')),
       h('div.row.wrap',
         h('button.btn.ghost', { type: 'button', onclick: download }, t('export')),
         h('button.btn.ghost', { type: 'button', onclick: () => file.click() }, t('import')), file,
         h('button.btn.ghost.danger', { type: 'button', onclick: () => { if (confirm(t('resetConfirm'))) { resetAll(); location.hash = ''; location.reload(); } } }, t('reset')))),
     h('button.btn.link', { type: 'button', onclick: () => go('method') }, t('howWorks')));
+  root._cleanup = () => stop?.();
+  return root;
 }

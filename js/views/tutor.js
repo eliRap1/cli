@@ -9,6 +9,15 @@ import { speak, canRecognize, recognize } from '../tts.js';
 
 const chats = {}; // per course, kept while the app stays open
 
+// Model text, shown as text: markdown emphasis removed, and runs of Latin or Cyrillic script isolated so
+// that their punctuation stays in place inside a Hebrew sentence.
+function mixed(text, course) {
+  const clean = String(text).replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|\s)\*(\S.*?)\*(?=\s|$)/g, '$1$2').replace(/^#+\s*/gm, '');
+  if (state.ui !== 'he') return clean;
+  return clean.split(/([A-Za-z\u00C0-\u024F\u0400-\u04FF¿¡"«»„“][^\u0590-\u05FF\n]*[A-Za-z\u00C0-\u024F\u0400-\u04FF.!?"»”]|[A-Za-z\u00C0-\u024F\u0400-\u04FF])/)
+    .map((part, i) => (i % 2 ? h('bdi', { lang: course.lang, dir: 'ltr' }, part) : part));
+}
+
 export function tutorView() {
   const ui = state.ui;
   const course = COURSES[state.course];
@@ -28,14 +37,14 @@ export function tutorView() {
     type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off', spellcheck: false,
     enterKeyHint: 'send', placeholder: t('tutorPlaceholder', { lang: course.name[ui] }),
   });
-  let busy = false, rec = null;
+  let rec = null;
   const voice = () => ({ rate: state.settings.rate, voice: state.settings.voices[course.id] || '' });
 
   function paint() {
     list.replaceChildren(...chat.turns.filter((m) => !m.hidden).map((m) => {
       if (m.role === 'user') {
         return h('div.bubble.me', h('bdi', m.text),
-          m.feedback ? h('div.bubble-fb' + (m.feedback.trim() === '✓' ? '.fine' : ''), m.feedback) : null);
+          m.feedback ? h('div.bubble-fb' + (m.feedback.trim() === '✓' ? '.fine' : ''), mixed(m.feedback, course)) : null);
       }
       const gloss = h('div.bubble-gloss', { hidden: true }, m.gloss);
       return h('div.bubble.them',
@@ -43,17 +52,21 @@ export function tutorView() {
           h('button.icon-btn', { type: 'button', 'aria-label': t('aPlay'), onclick: () => speak(m.reply, course.lang, voice()) }, icon('play', 18))),
         m.gloss ? h('button.btn.link.small', { type: 'button', onclick: () => { gloss.hidden = !gloss.hidden; } }, t('translation')) : null,
         gloss);
-    }), ...(busy ? [h('div.bubble.them.typing', { role: 'status', 'aria-label': '…' }, h('i'), h('i'), h('i'))] : []));
+    }), ...(chat.busy ? [h('div.bubble.them.typing', { role: 'status', 'aria-label': '…' }, h('i'), h('i'), h('i'))] : []));
     list.scrollTop = list.scrollHeight;
   }
+  // A reply can arrive after the learner has left this screen and come back: it then redraws the screen
+  // that is showing now, and it is only spoken while the tutor is on screen.
+  const view = (chat.view = { paint, input, alive: true });
+  const repaint = () => { if (chat.view.alive) chat.view.paint(); };
 
   async function send(text, hidden = false) {
-    if (busy || !text.trim()) return;
-    busy = true;
+    if (chat.busy || !text.trim()) return;
+    chat.busy = true;
     const run = chat.run || 0;
     const mine = { role: 'user', text, hidden };
     chat.turns.push(mine);
-    paint();
+    repaint();
     try {
       const raw = await ask({
         system: tutorSystem({ course, known, ui, scenario: SCENARIOS[chat.scenario].en }),
@@ -63,23 +76,23 @@ export function tutorView() {
       const parsed = parseTutor(raw);
       if (!hidden && parsed.feedback) mine.feedback = parsed.feedback;
       chat.turns.push({ role: 'assistant', raw, ...parsed });
-      if (state.settings.audio) speak(parsed.reply, course.lang, voice());
+      if (state.settings.audio && chat.view.alive) speak(parsed.reply, course.lang, voice());
     } catch (e) {
       if ((chat.run || 0) !== run) return;
       chat.turns.pop();
-      if (!hidden) input.value = text;
+      if (!hidden && chat.view.alive) chat.view.input.value = text;
       const [key, detail] = aiProblem(e);
       toast(t(key) + (detail ? ' ' + detail : ''));
     }
-    busy = false;
-    paint();
+    chat.busy = false;
+    repaint();
   }
 
   function start(i) {
     chat.scenario = i;
     chat.turns = [];
     chat.run = (chat.run || 0) + 1;
-    busy = false;
+    chat.busy = false;
     paint();
     send('(Begin the conversation.)', true);
   }
@@ -111,7 +124,7 @@ export function tutorView() {
     h('header.top', h('h1', t('navTutor')), h('div.sub', course.name[ui])),
     h('p.hint', t('tutorPick')), scen, list,
     h('div.chat-input', micBtn, input, h('button.btn.primary', { type: 'button', onclick: submit }, t('send'))));
-  root._cleanup = () => rec?.stop();
+  root._cleanup = () => { view.alive = false; rec?.stop(); };
   paint();
   return root;
 }

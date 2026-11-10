@@ -4,12 +4,24 @@
 const synth = globalThis.speechSynthesis || null;
 let voices = [];
 
+const listeners = new Set();
 function refresh() {
   voices = synth ? synth.getVoices() : [];
 }
 if (synth) {
   refresh();
-  synth.addEventListener?.('voiceschanged', refresh);
+  // Some browsers fire this again on every getVoices() call: tell listeners only when the list really changed.
+  synth.addEventListener?.('voiceschanged', () => {
+    const before = voices.length;
+    refresh();
+    if (voices.length !== before) listeners.forEach((fn) => fn());
+  });
+}
+// Calls fn whenever the device's voice list changes (it often arrives a moment after start). Returns an
+// unsubscribe function.
+export function onVoices(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
 }
 
 const tag = (v) => v.lang.replace('_', '-').toLowerCase();

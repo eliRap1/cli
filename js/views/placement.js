@@ -14,11 +14,12 @@ const PAGE = 6; // rows shown at a time; harder ones appear only when these were
 
 // The list itself. onChange(units) is called with the units currently marked "yes";
 // initial: units to show as already marked (when the learner steps back to this screen).
-export function placementList({ course, cs, onChange, initial = [] }) {
+// answers: a Map (unit id → true / false) the caller keeps, so answers survive stepping back and forth.
+export function placementList({ course, cs, onChange, initial = [], answers: kept = null }) {
   const ui = state.ui;
   const rows = placementRows(course, cs);
-  const answers = new Map(initial.map((u) => [u.id, true])); // unit id → true | false
-  const last = rows.reduce((n, r, i) => (answers.get(r.unit.id) ? i + 1 : n), 0);
+  const answers = kept || new Map(initial.map((u) => [u.id, true])); // unit id → true | false
+  const last = rows.reduce((n, r, i) => (answers.has(r.unit.id) ? i + 1 : n), 0);
   let visible = Math.min(rows.length, Math.max(PAGE, Math.ceil(last / PAGE) * PAGE));
   let token = 0;
   const list = h('div.pl-list');
@@ -89,7 +90,7 @@ export function placementList({ course, cs, onChange, initial = [] }) {
   list.append(...rows.slice(0, visible).map(rowNode));
   paintSummary();
   return {
-    node: h('div.pl', list, summary),
+    node: h('div.pl', state.settings.audio === false ? h('p.hint', t('plSoundOff')) : null, list, summary),
     chosen,
     count: rows.length,
     stop: () => { token++; stopSpeaking(); },

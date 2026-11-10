@@ -1,6 +1,6 @@
 // The practice session: one screen that walks through the steps the engine hands out.
 
-import { h, icon, tl, rich, meaning, say, playBtn, toast, go } from '../ui.js';
+import { h, icon, tl, rich, meaning, say, playBtn, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime, logAttempt, countNew, newToday, recentAccuracy } from '../store.js';
 import { COURSES } from '../courses.js';
@@ -52,7 +52,7 @@ export function sessionView({ mode = 'daily', min }) {
   const micBtn = h('button.icon-btn', { type: 'button', 'aria-label': t('tMic'), onclick: () => flip('mic') });
   const root = h('div.session',
     h('header.s-top',
-      h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => go('') }, icon('x')),
+      h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('') }, icon('x')),
       h('div.bar', fill), audioBtn, micBtn),
     body, foot);
 
@@ -559,7 +559,7 @@ export function sessionView({ mode = 'daily', min }) {
           advance();
         },
       }, t('keepGoing')),
-      primary(t('done'), () => go('')));
+      primary(t('done'), () => leave('')));
     save();
   }
 

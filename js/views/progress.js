@@ -8,7 +8,7 @@ import { COURSES } from '../courses.js';
 import { SKILLS, parseCid, cid } from '../engine.js';
 import { DAY, dayKey, dayStart, addDays } from '../srs.js';
 import { streakInfo } from '../motivation.js';
-import { levelBox, weekStrip, badge, milestoneFromId } from './motiv.js';
+import { levelBox, weekStrip, badge, milestoneFromId, dayFormat } from './motiv.js';
 
 const SOLID = 21; // days of stability after which an item counts as "in long-term memory"
 
@@ -69,7 +69,7 @@ export function progressView() {
     if (day < 7) counts[day]++;
   }
   const max = Math.max(1, ...counts);
-  const fmt = new Intl.DateTimeFormat(ui, { weekday: 'short' });
+  const fmt = dayFormat(ui);
   const forecast = h('div.card', h('h3', t('pForecast')), h('div.bars', counts.map((n, i) =>
     h('div.bar-col', h('div.bar-n', n || ''), h('div.bar-v', { style: `height:${Math.round((n / max) * 100)}%` }),
       h('div.bar-k', i === 0 ? t('today') : fmt.format(new Date(start + i * DAY + DAY / 2)))))));
@@ -77,7 +77,7 @@ export function progressView() {
   const units = h('div.card', h('h3', t('pUnits')), course.units.map((u) => {
     const seen = u.items.filter((i) => cs.intro[i.id]).length;
     const strength = u.items.reduce((a, i) => a + itemStrength(cs, i), 0) / u.items.length;
-    return h('div.meter.unit', { onclick: () => go('course') },
+    return h('button.meter.unit', { type: 'button', onclick: () => go('course?unit=' + u.id) },
       h('div.meter-k', `${u.index + 1}. ${u.title[ui]}`),
       h('div.meter-bar', h('div.seen', { style: `width:${(seen / u.items.length) * 100}%` }), h('div', { style: `width:${strength * 100}%` })),
       h('div.meter-v', `${seen}/${u.items.length}`));

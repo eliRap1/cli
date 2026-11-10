@@ -1,5 +1,6 @@
 // Motivation pieces shared by home, the session summary and progress.
 
+import { dayKey } from '../srs.js';
 import { h, icon } from '../ui.js';
 import { t } from '../i18n.js';
 import { state } from '../store.js';
@@ -17,13 +18,22 @@ export function levelBox(xp = 0, { compact = false, up = false } = {}) {
 
 const DAY_LABEL = { done: 'dDone', rest: 'dRest', missed: 'dMissed', today: 'dToday' };
 
+// Day names short enough for seven columns: Hebrew "ד׳" rather than "יום ד׳".
+export const dayFormat = (ui) => new Intl.DateTimeFormat(ui, { weekday: ui === 'he' ? 'narrow' : 'short' });
+
 export function weekStrip(now = Date.now()) {
   const info = streakInfo(state.days, now);
-  const fmt = new Intl.DateTimeFormat(state.ui, { weekday: 'short' });
+  const fmt = dayFormat(state.ui);
+  const full = new Intl.DateTimeFormat(state.ui, { weekday: 'long' });
+  // Days before the learner started are not "missed": they get no state at all.
+  const started = Math.min(...Object.values(state.courses).map((c) => c.started || now), now);
+  const firstDay = dayKey(started);
   return h('div.week', info.week.map((d, i) => {
-    const cls = i === 6 ? (d.state === 'done' ? 'today.done' : 'today') : d.state;
+    const before = d.key < firstDay && d.state === 'missed';
+    const cls = i === 6 ? (d.state === 'done' ? 'today.done' : 'today') : before ? 'none' : d.state;
     const name = fmt.format(new Date(d.ts - 4 * 3600000));
-    const label = `${name} — ${t(DAY_LABEL[d.state])}`;
+    const day = full.format(new Date(d.ts - 4 * 3600000));
+    const label = before ? day : `${day} — ${t(DAY_LABEL[d.state])}`;
     return h('div.week-day.' + cls, { title: label, 'aria-label': label }, h('span.week-dot'), h('span.week-k', name));
   }));
 }

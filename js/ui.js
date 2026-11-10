@@ -61,6 +61,7 @@ const ICONS = {
   pen: '<path d="M4 20l1-4.2L16.3 4.5a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.2 19zM14 6.8l3.2 3.2"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
   // motivation
+  shield: '<path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
   flame: '<path d="M12 3c.6 3 4.8 5 4.8 9.7a4.8 4.8 0 0 1-9.6 0c0-1.8.8-3 1.8-3.9.3 1.5 1 2.3 1.8 2.5C10.5 8.6 11 5.6 12 3z"/>',
   star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
   award: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5"/>',
@@ -83,7 +84,7 @@ export function icon(name, size = 22) {
 
 // The brand mark: a speech bubble shaped like a D, mid-sentence. `invert` is for dark-blue backgrounds.
 export function mark(size = 28, invert = false) {
-  const [bg, fg, dot] = invert ? ['#fffefb', '#2a3f97', '#2a3f97'] : ['#2a3f97', '#fffefb', '#2a3f97'];
+  const [bg, fg, dot] = invert ? ['#fffefb', '#2a3f97', '#fffefb'] : ['#2a3f97', '#fffefb', '#2a3f97'];
   const wrap = document.createElement('span');
   wrap.className = 'ico';
   wrap.innerHTML = `<svg class="mark" viewBox="0 0 512 512" width="${size}" height="${size}" aria-hidden="true">
@@ -133,6 +134,12 @@ export function toast(msg) {
 }
 
 export const go = (path) => { location.hash = '#/' + path; };
+// Leaves a screen that should not stay in history (a session, a story): back to where the learner came
+// from when that was inside the app, otherwise replace it — so the phone's Back gesture never reopens it.
+export const leave = (path) => {
+  if (window.__daberNav && !path.includes('?')) history.back();
+  else location.replace('#/' + path);
+};
 export const refresh = () => window.dispatchEvent(new Event('app:render'));
 
 export function ring(pct, size = 124, stroke = 10) {

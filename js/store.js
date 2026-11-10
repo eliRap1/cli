@@ -5,7 +5,10 @@ import { streakInfo } from './motivation.js';
 
 const KEY = 'daber.v1';
 const LOG_MAX = 4000;
-const ls = globalThis.localStorage || null;
+// Private modes and some settings block storage entirely: run in memory then, and say so (Home).
+let ls = null;
+try { ls = globalThis.localStorage || null; ls?.getItem(KEY); } catch { ls = null; }
+export const storage = { ok: !!ls, failed: false };
 
 function blank() {
   return {
@@ -22,6 +25,7 @@ function blank() {
     log: [],
     milestones: {},
     plan: null, // { cue, time } — when the learner intends to practise
+    backupAt: 0, // last time a backup file was saved
   };
 }
 
@@ -87,6 +91,7 @@ export function sanitize(raw) {
   }
   s.log = Array.isArray(raw.log) ? raw.log.filter((r) => Array.isArray(r) && Number.isFinite(r[0]) && typeof r[1] === 'string').slice(-LOG_MAX) : [];
   s.milestones = Object.fromEntries(Object.entries(isObj(raw.milestones) ? raw.milestones : {}).filter(([, v]) => Number.isFinite(v)));
+  s.backupAt = Math.max(0, num(raw.backupAt));
   s.plan = isObj(raw.plan) ? { cue: typeof raw.plan.cue === 'string' ? raw.plan.cue : null, time: /^\d\d:\d\d$/.test(raw.plan.time) ? raw.plan.time : '08:00' } : null;
   s.course = typeof raw.course === 'string' && s.courses[raw.course] ? raw.course : Object.keys(s.courses)[0] || null;
   s.onboarded = !!raw.onboarded && !!s.ui && !!s.course;
@@ -106,11 +111,21 @@ export let state = load();
 
 export function save() {
   try {
-    ls && ls.setItem(KEY, JSON.stringify(state));
+    if (!ls) throw new Error('no storage');
+    ls.setItem(KEY, JSON.stringify(state));
+    storage.failed = false;
     return true;
   } catch {
+    if (!storage.failed) { storage.failed = true; globalThis.dispatchEvent?.(new Event('app:unsaved')); }
     return false;
   }
+}
+
+// Asks the browser not to clear this site's data when the phone runs short of space.
+export async function keepData() {
+  try {
+    if (navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist();
+  } catch { /* not supported: nothing to do */ }
 }
 
 export function courseState(id, defaults) {
