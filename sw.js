@@ -1,10 +1,10 @@
 // Offline support. Bump VERSION whenever any file changes so phones pick up the new build.
-const VERSION = 'daber-10';
+const VERSION = 'daber-11';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'js/app.js', 'js/ui.js', 'js/i18n.js', 'js/store.js', 'js/srs.js', 'js/grade.js', 'js/engine.js',
-  'js/courses.js', 'js/tts.js', 'js/ai.js', 'js/motivation.js',
+  'js/courses.js', 'js/tts.js', 'js/ai.js', 'js/motivation.js', 'js/numbers.js',
   'js/views/home.js', 'js/views/session.js', 'js/views/progress.js', 'js/views/course.js',
   'js/views/tutor.js', 'js/views/settings.js', 'js/views/method.js', 'js/views/onboarding.js', 'js/views/parts.js', 'js/views/story.js', 'js/views/motiv.js',
   'data/es.js', 'data/de.js', 'data/ru.js', 'data/es2.js', 'data/fr.js', 'data/pt.js', 'data/it.js',

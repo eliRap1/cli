@@ -57,19 +57,21 @@ export function cardR(card, now) {
 // g: 1 = forgot, 2 = hard, 3 = good, 4 = easy. Returns a new card; never mutates.
 export function review(card, g, now, rng = Math.random) {
   let s, d;
-  if (!card.reps) {
+  // A card without a usable memory state (never reviewed, or repaired after a damaged save) starts fresh.
+  if (!card.reps || !(card.s > 0)) {
     s = W[g - 1];
     d = initD(g);
   } else {
     const r = cardR(card, now);
-    const moved = card.d + (-W[6] * (g - 3) * (10 - card.d)) / 9;
+    const d0 = card.d >= 1 ? card.d : initD(3);
+    const moved = d0 + (-W[6] * (g - 3) * (10 - d0)) / 9;
     d = clampD(W[7] * initD(4) + (1 - W[7]) * moved);
     if (g === 1) {
-      const sf = W[11] * Math.pow(card.d, -W[12]) * (Math.pow(card.s + 1, W[13]) - 1) * Math.exp(W[14] * (1 - r));
+      const sf = W[11] * Math.pow(d0, -W[12]) * (Math.pow(card.s + 1, W[13]) - 1) * Math.exp(W[14] * (1 - r));
       s = Math.min(sf, card.s);
     } else {
       const grow =
-        (11 - card.d) * Math.pow(card.s, -W[9]) * (Math.exp(W[10] * (1 - r)) - 1) *
+        (11 - d0) * Math.pow(card.s, -W[9]) * (Math.exp(W[10] * (1 - r)) - 1) *
         (g === 2 ? W[15] : 1) * (g === 4 ? W[16] : 1) * Math.exp(W[8]);
       s = card.s * (1 + grow);
     }

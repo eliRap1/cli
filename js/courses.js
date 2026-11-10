@@ -10,7 +10,7 @@ import es2 from '../data/es2.js';
 import esStories from '../data/es-stories.js';
 import deStories from '../data/de-stories.js';
 import ruStories from '../data/ru-stories.js';
-import { normalize } from './grade.js';
+import { normalize, words as wordsOf } from './grade.js';
 
 const MORE_UNITS = { es: [es2] };
 const STORIES = { es: esStories, de: deStories, ru: ruStories };
@@ -34,7 +34,7 @@ function build(raw) {
           .reduce((a, b) => (b.length >= a.length ? b : a), '');
       }
       if (item.k !== 'l') {
-        for (const s of [t, ...item.alt]) normalize(s, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
+        for (const s of [t, ...item.alt]) wordsOf(s, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
       }
       unit.items.push(item);
       course.items.push(item);
@@ -60,7 +60,7 @@ function build(raw) {
       taken.t.add(normalize(l.t, raw.lang)); taken.en.add(l.en); taken.he.add(l.he);
       const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: [], say: null, st: l.st || null, k: 's', words: n, x: true };
       item.c = l.t.trim().split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).reduce((a, b) => (b.length >= a.length ? b : a), '');
-      normalize(l.t, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
+      wordsOf(l.t, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
       unit.transfer.push(item);
       course.transfer.push(item);
       course.byId[item.id] = item;

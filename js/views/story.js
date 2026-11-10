@@ -7,16 +7,19 @@ import { h, icon, tl, toast, go } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState } from '../store.js';
 import { COURSES } from '../courses.js';
-import { completeStory } from '../engine.js';
+import { completeStory, storyUnlocked } from '../engine.js';
 import { speak, stopSpeaking } from '../tts.js';
 
 const pick = (o) => o[state.ui] || o.en;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// body / foot: containers to render into. audio: whether sound may be used right now.
-// setEnter(fn): binds the Enter key to the current main action. done({ correct, total }) ends it.
+// body / foot: containers to render into. audio: whether sound may be used — a value, or a function
+// when the setting can change while the story is open. setEnter(fn): binds the Enter key to the current
+// main action. done({ correct, total }) ends it. Returns { stop, mute }.
 export function renderStory({ unit, course, body, foot, audio, setEnter, done }) {
   const story = unit.story;
+  const audioOn = () => (typeof audio === 'function' ? audio() : audio);
+  let phase = '';
   const speakers = [...new Set(story.lines.map((l) => l.who).filter(Boolean))];
   const voice = (who) => ({
     rate: state.settings.rate,
@@ -43,6 +46,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
   ];
 
   function listen() {
+    phase = 'listen';
     const rows = story.lines.map((l) => h('div.story-row', l.who ? h('span.story-who', l.who) : null, h('span.story-dots', '· · ·')));
     const next = primary(t('storyToQuestions'), () => { stop(); questions(); }, true);
     const playBtn = h('button.icon-btn.big', { type: 'button', 'aria-label': t('storyPlay') }, icon('play', 34));
@@ -53,7 +57,8 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
         rows.forEach((r, k) => r.classList.toggle('on', k === i));
         const ok = await speak(story.lines[i].t, course.lang, voice(story.lines[i].who));
         if (mine !== token) return;
-        if (!ok && i === 0) { toast(t('noSound')); return read(); }
+        // No voice: give up on sound altogether, including the utterance that may still be queued.
+        if (!ok && i === 0) { stop(); toast(t('noSound')); return read(); }
         await wait(350);
         if (mine !== token) return;
       }
@@ -68,6 +73,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
   }
 
   function read() {
+    phase = 'read';
     show(
       h('div.card.story', head(), h('p.hint', t('storyReadHint')),
         h('div.story-rows', story.lines.map((l) => h('div.story-row.text', l.who ? h('span.story-who', l.who) : null, h('bdi', tl(l.t, course)))))),
@@ -75,6 +81,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
   }
 
   function questions(i = 0) {
+    phase = 'questions';
     if (i >= story.questions.length) return reveal();
     const q = story.questions[i];
     const next = primary(t('continue'), () => questions(i + 1), true);
@@ -95,6 +102,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
   }
 
   function reveal() {
+    phase = 'reveal';
     const total = story.questions.length;
     show(
       h('div.card.story', head(),
@@ -102,7 +110,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
         h('p.hint', t('storyShadow')),
         h('div.story-rows', story.lines.map((l) => h('button.story-row.full', {
           type: 'button',
-          onclick: () => { if (audio) speak(l.t, course.lang, voice(l.who)); },
+          onclick: () => { if (audioOn()) speak(l.t, course.lang, voice(l.who)); },
         }, l.who ? h('span.story-who', l.who) : null,
         h('span.story-text', h('bdi', tl(l.st || l.t, course, 'b')), h('span.sub', pick(l))))))),
       primary(t('continue'), () => { stop(); done({ correct, total }); }));
@@ -113,9 +121,15 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
     stopSpeaking();
   }
 
-  if (audio && !course.script) listen();
+  // Sound was switched off: whatever is playing stops, and a story that was being listened to is read.
+  function mute() {
+    stop();
+    if (phase === 'listen') read();
+  }
+
+  if (audioOn() && !course.script) listen();
   else read();
-  return { stop };
+  return { stop, mute };
 }
 
 // Replaying a story from the course map.
@@ -128,9 +142,16 @@ export function storyView({ unit: unitId }) {
   const root = h('div.session',
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => go('course') }, icon('x')), h('div.bar')),
     body, foot);
-  if (!unit || !unit.story) { go('course'); return root; }
+  // A story opens only once its unit has been learned — also when the address is typed by hand.
+  if (!unit || !unit.story || !storyUnlocked(unit, cs)) { go('course'); return root; }
   let enter = null;
-  const onKey = (e) => { if (e.key === 'Enter' && enter) { e.preventDefault(); enter(); } };
+  const onKey = (e) => {
+    if (e.key !== 'Enter' || !enter || e.repeat) return;
+    // A focused button or link keeps its own Enter behaviour, as in a session.
+    if (e.target.closest && e.target.closest('button, a, select, summary')) return;
+    e.preventDefault();
+    enter();
+  };
   document.addEventListener('keydown', onKey);
   const ctl = renderStory({
     unit, course, body, foot, audio: state.settings.audio,

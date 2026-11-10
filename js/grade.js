@@ -1,15 +1,31 @@
 // Answer checking for typed and spoken responses.
 
+import { numberWords } from './numbers.js';
+
 const PUNCT = /[¿¡?!.,;:"«»„“”‚()[\]…—–\-/]/g;
 const APOS = /['’‘`´]/g;
 
-export function normalize(s, lang = '') {
+function lower(s, lang) {
   let out = String(s ?? '');
   // Russian display forms carry stress marks; elsewhere a combining acute is a real accent (si + ́ = sí).
-  if (lang.startsWith('ru')) out = out.replace(/\u0301/g, '');
+  if (lang.startsWith('ru')) out = out.replace(/́/g, '');
   out = out.normalize('NFC').toLowerCase();
   if (lang.startsWith('ru')) out = out.replace(/ё/g, 'е');
-  return out.replace(APOS, '').replace(PUNCT, ' ').replace(/\s+/g, ' ').trim();
+  return out;
+}
+const tidy = (s) => s.replace(PUNCT, ' ').replace(/\s+/g, ' ').trim();
+
+// Apostrophes vanish: "m'appelle" = "mappelle". Used for exact matches, where a missing apostrophe
+// is forgiven, and for looking a single word up.
+export function normalize(s, lang = '') {
+  return tidy(lower(s, lang).replace(APOS, ''));
+}
+
+// Apostrophes separate words: "m'appelle" = "m appelle", "dov'è" = "dov è". Used for every looser
+// comparison, so an elided word can never fuse with its neighbour into what looks like one long word
+// with a small slip in it ("dove" for "dov'è" has lost its verb; "t'appelle" is another pronoun).
+export function words(s, lang = '') {
+  return tidy(lower(s, lang).replace(APOS, ' '));
 }
 
 // Looser form used to detect "right word, missing accent".
@@ -18,7 +34,7 @@ export function fold(s, lang = '') {
     return s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
   }
   if (lang.startsWith('ru')) return s;
-  return s.replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ');
+  return s.replace(/ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ');
 }
 
 // Optimal string alignment distance (Levenshtein + adjacent transposition).
@@ -42,17 +58,33 @@ export function distance(a, b) {
 }
 
 // Subject pronouns the verb already expresses. A target that contains one may be answered without it
-// ("¿Y tú quién eres?" → "¿Y quién eres?"), as long as a real sentence remains.
+// ("¿Y tú quién eres?" → "¿Y quién eres?") — but only where it really is the subject of a verb that
+// follows: at the head of its clause (after at most a linking word), with at least two more words after
+// it. So "Marta y yo vamos", "¿Y tú, Luis?", "Yo tampoco" and "con noi" keep their pronoun.
 const PRONOUNS = { es: ['yo', 'tú', 'nosotros', 'nosotras'], it: ['io', 'tu', 'noi'], pt: ['eu', 'nós'] };
-function withoutPronouns(s, lang) {
-  const set = PRONOUNS[lang.slice(0, 2)];
-  if (!set) return s;
-  const kept = s.split(' ').filter((w) => !set.includes(w));
-  return kept.length >= 2 ? kept.join(' ') : s;
+const LINKS = { es: ['y', 'e', 'o', 'pero'], it: ['e', 'o', 'ma'], pt: ['e', 'ou', 'mas'] };
+
+// Every way of leaving out one or more droppable pronouns, as word strings.
+function pronounVariants(target, lang) {
+  const id = lang.slice(0, 2);
+  const set = PRONOUNS[id];
+  if (!set) return [];
+  const clauses = String(target).split(/[.?!…,;:—–]+/).map((c) => words(c, lang)).filter(Boolean).map((c) => c.split(' '));
+  const spots = [];
+  clauses.forEach((w, ci) => {
+    const k = set.includes(w[0]) ? 0 : LINKS[id].includes(w[0]) && set.includes(w[1]) ? 1 : -1;
+    if (k >= 0 && w.length - k - 1 >= 2 && spots.length < 4) spots.push([ci, k]);
+  });
+  const out = [];
+  for (let mask = 1; mask < 1 << spots.length; mask++) {
+    const drop = new Set(spots.filter((_, i) => mask & (1 << i)).map(([ci, k]) => `${ci}:${k}`));
+    out.push(clauses.map((w, ci) => w.filter((_, k) => !drop.has(`${ci}:${k}`)).join(' ')).join(' '));
+  }
+  return out;
 }
 
 // Everything but the base letters: used to spot "right letters, wrong marks" (n for ñ, c for ç).
-const bare = (w) => w.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const bare = (w) => w.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const marksMatter = (lang) => lang.startsWith('de') || lang.startsWith('ru'); // schon ≠ schön, и ≠ й
 
 function commonSuffix(a, b) {
@@ -61,57 +93,129 @@ function commonSuffix(a, b) {
   return n;
 }
 
-// result: 'ok' | 'accent' (only diacritics differ) | 'typo' (one slip that cannot be a grammar choice) | 'wrong'
-export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true } = {}) {
+const isVowel = (ch) => !!ch && /[aeiouyáéíóúàèìòùâêîôûäëïöüãõåæœаеиоуыэюя]/.test(ch);
+
+// Keys that sit next to each other (QWERTY, with the QWERTZ position of z/y and the Spanish ñ).
+const NEAR = (() => {
+  const rows = ['qwertyuiop', 'asdfghjklñ', 'zxcvbnm'];
+  const near = new Set();
+  const pair = (a, b) => { if (a && b) { near.add(a + b); near.add(b + a); } };
+  rows.forEach((row, r) => [...row].forEach((ch, c) => {
+    pair(ch, row[c + 1]);
+    if (rows[r + 1]) { pair(ch, rows[r + 1][c - 1]); pair(ch, rows[r + 1][c]); }
+  }));
+  for (const ch of 'tugh') pair('z', ch);
+  for (const ch of 'asx') pair('y', ch);
+  return near;
+})();
+
+// Is typed word `a` one finger slip away from target word `b` — and a slip that cannot be grammar?
+// Grammar lives in vowels and endings (habla/hablo, fahrt/fährt, puedo/pudo, sprecht/spricht, nehmen/
+// nahmen) and in first letters (meine/seine/deine), so the rule is narrow on purpose:
+//   · the first letter and the last two are right;
+//   · a consonant too many or too few (posible/possible), a doubled letter (necesiito), or a vowel
+//     too many or too few where it cannot make or break a diphthong (pelicla for pelicula, but not
+//     pudo for puedo);
+//   · a consonant replaced by a neighbouring key (trabaho for trabajo) — never a changed vowel;
+//   · two letters swapped, unless both are vowels (schreiben/schrieben are both words).
+function fingerSlip(a, b) {
+  if (a === b || commonSuffix(a, b) < 2) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (i === 0) return false;
+  if (a.length === b.length) {
+    if (a.slice(i + 1) === b.slice(i + 1)) return !isVowel(a[i]) && !isVowel(b[i]) && NEAR.has(a[i] + b[i]);
+    if (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)) return !(isVowel(a[i]) && isVowel(a[i + 1]));
+    return false;
+  }
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  if (long.length - short.length !== 1 || long.slice(i + 1) !== short.slice(i)) return false;
+  // A consonant, or any letter typed twice (necesiito), is a slip; a single vowel only where it has no
+  // vowel next to it.
+  if (!isVowel(long[i]) || long[i] === long[i - 1] || long[i] === long[i + 1]) return true;
+  return !isVowel(long[i - 1]) && !isVowel(long[i + 1]);
+}
+
+// Accent-insensitive view of a lexicon, built once per (set, language).
+const foldedCache = new WeakMap();
+function foldedLexicon(lexicon, lang) {
+  let byLang = foldedCache.get(lexicon);
+  if (!byLang) foldedCache.set(lexicon, (byLang = new Map()));
+  const id = lang.slice(0, 2);
+  if (!byLang.has(id)) byLang.set(id, new Set([...lexicon].map((w) => fold(w, lang))));
+  return byLang.get(id);
+}
+
+// result: 'ok' | 'accent' (only diacritics differ) | 'typo' (one finger slip that cannot be grammar) | 'wrong'
+// typos: false = no slip is forgiven (speech; literacy courses, where spelling is the skill).
+// pronouns: false = the subject pronoun may not be left out (dictation: write what was said).
+export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true } = {}) {
   const u = normalize(input, lang);
+  const us = words(input, lang);
   const list = targets.filter(Boolean);
-  const norm = list.map((t) => normalize(t, lang));
+  const exactForms = list.map((t) => normalize(t, lang));
+  const spaced = list.map((t) => words(t, lang));
   let best = 0, bestDist = Infinity;
-  norm.forEach((t, i) => {
-    const d = distance(u, t);
+  spaced.forEach((t, i) => {
+    const d = distance(us, t);
     if (d < bestDist) { bestDist = d; best = i; }
   });
   const out = (result, i = best) => ({ result, best: list[i], input: u });
-  if (!u) return out('wrong');
+  if (!us) return out('wrong');
 
-  const exact = norm.indexOf(u);
+  const exact = spaced.findIndex((t, i) => t === us || exactForms[i] === u);
   if (exact >= 0) return out('ok', exact);
 
-  const optional = norm.findIndex((t) => withoutPronouns(t, lang) === u);
+  // Each target with its acceptable shorter forms.
+  const forms = list.map((t, i) => [spaced[i], ...(pronouns ? pronounVariants(t, lang) : [])]);
+  const optional = forms.findIndex((f) => f.includes(us));
   if (optional >= 0) return out('ok', optional);
 
-  const fu = fold(u, lang);
-  const folded = norm.findIndex((t) => fold(t, lang) === fu || fold(withoutPronouns(t, lang), lang) === fu);
-  if (folded >= 0) {
-    if (lang.startsWith('de')) return out('ok', folded); // ae/oe/ue/ss are legitimate spellings
-    return out(strict ? 'wrong' : 'accent', folded);
-  }
+  const german = lang.startsWith('de'); // ae/oe/ue/ss are legitimate spellings, strict or not
+  const fu = fold(us, lang);
+  const folded = forms.findIndex((f) => f.some((t) => fold(t, lang) === fu));
+  if (folded >= 0) return out(german ? 'ok' : strict ? 'wrong' : 'accent', folded);
 
-  const same = strict ? (a, b) => a === b : (a, b) => fold(a, lang) === fold(b, lang);
-  const uw = u.split(' ');
-  for (let i = 0; i < norm.length; i++) {
-    const tw = norm[i].split(' ');
-    if (tw.length !== uw.length) continue;
-    const diff = tw.map((w, k) => k).filter((k) => !same(tw[k], uw[k]));
-    if (diff.length !== 1) continue;
-    const a = uw[diff[0]], b = tw[diff[0]];
-    // n for ñ and the like: the right word with a mark missing, not a typo.
-    if (!marksMatter(lang) && bare(a) === bare(b)) return out(strict ? 'wrong' : 'accent', i);
-    if (!typos) continue;
-    // A slip counts as a typo only when it cannot be a grammar decision: a long enough word, one
-    // keystroke off, not another word of the language, and not in the ending — the last two letters
-    // are where person, gender and number live (habla/hablo, nueva/nuevo, quiere/quiero).
-    if (b.length >= 5 && distance(a, b) <= 1 && commonSuffix(a, b) >= 2 && !(lexicon && lexicon.has(a))) return out('typo', i);
+  const loose = !strict || german;
+  const same = loose ? (a, b) => fold(a, lang) === fold(b, lang) : (a, b) => a === b;
+  const known = (a) => !!lexicon && (lexicon.has(a) || (loose && foldedLexicon(lexicon, lang).has(fold(a, lang))));
+  const uw = us.split(' ');
+  for (let i = 0; i < forms.length; i++) {
+    for (const form of forms[i]) {
+      const tw = form.split(' ');
+      if (tw.length !== uw.length) continue;
+      const diff = tw.map((w, k) => k).filter((k) => !same(tw[k], uw[k]));
+      if (diff.length !== 1) continue;
+      const a = uw[diff[0]], b = tw[diff[0]];
+      // n for ñ and the like: the right word with a mark missing, not a typo.
+      if (!marksMatter(lang) && bare(a) === bare(b)) return out(strict ? 'wrong' : 'accent', i);
+      if (!typos) continue;
+      // A slip counts as a typo only in a long enough word, when it is the kind of slip a finger makes
+      // (see fingerSlip) and what was typed is not itself a word of the language.
+      const fa = loose ? fold(a, lang) : a, fb = loose ? fold(b, lang) : b;
+      if (fb.length >= 5 && fingerSlip(fa, fb) && !known(a)) return out('typo', i);
+    }
   }
   return out('wrong');
 }
 
+// Splits a line into the pieces that are compared one by one: words, and the halves of hyphenated or
+// elided words ("Excusez-" + "moi,", "m'" + "appelle"). glue = no space before this piece.
+function pieces(s) {
+  const out = [];
+  for (const chunk of String(s).trim().split(/\s+/).filter(Boolean)) {
+    const parts = chunk.match(/[^'’‘`´\-–—]*['’‘`´\-–—]+|[^'’‘`´\-–—]+/g) || [chunk];
+    parts.forEach((w, k) => out.push({ w, glue: k > 0 }));
+  }
+  return out;
+}
+
 // Word-level diff (longest common subsequence) for showing what was missed.
-export function diffWords(input, target, lang = '') {
-  const shown = String(target).split(/\s+/).filter(Boolean);
-  const tw = shown.map((w) => fold(normalize(w, lang), lang));
-  const typed = String(input).trim().split(/\s+/).filter(Boolean);
-  const uw = typed.map((w) => fold(normalize(w, lang), lang));
+// strict: accents count (so a missing accent is highlighted when it was the reason for "wrong").
+export function diffWords(input, target, lang = '', { strict = false } = {}) {
+  const key = strict && !lang.startsWith('de') ? (w) => normalize(w, lang) : (w) => fold(normalize(w, lang), lang);
+  const shown = pieces(target), typed = pieces(input);
+  const tw = shown.map((p) => key(p.w)), uw = typed.map((p) => key(p.w));
   const m = tw.length, n = uw.length;
   const L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
   for (let i = m - 1; i >= 0; i--) {
@@ -126,21 +230,42 @@ export function diffWords(input, target, lang = '') {
     else if (L[i + 1][j] >= L[i][j + 1]) i++;
     else j++;
   }
+  // A piece that is only punctuation is never right or wrong.
   return {
-    target: shown.map((w, k) => ({ w, ok: tOk[k] || !tw[k] })),
-    input: typed.map((w, k) => ({ w, ok: uOk[k] })),
+    target: shown.map((p, k) => ({ ...p, ok: tOk[k] || !tw[k] })),
+    input: typed.map((p, k) => ({ ...p, ok: uOk[k] || !uw[k] })),
     matched: L[0][0],
     total: tw.filter(Boolean).length,
   };
 }
 
+// A recogniser may write a spoken number as digits and a currency as a sign. Returns the transcript
+// with them spelled out, in every plausible spelling (a few at most).
+const CURRENCY = { es: ['euros', 'euro'], pt: ['euros', 'euro'], fr: ['euros', 'euro'], it: ['euro'], de: ['euro'], ru: ['евро'] };
+function spelledOut(said, lang) {
+  if (!/[\d€]/.test(said)) return [said];
+  const id = lang.slice(0, 2);
+  let text = String(said).replace(/€/g, ' € ');
+  if (id === 'fr') text = text.replace(/(\d+)\s*h\b/g, (m, n) => `${n} ${n === '1' ? 'heure' : 'heures'}`);
+  let variants = [[]];
+  for (const tok of text.split(/\s+/).filter(Boolean)) {
+    const digits = /^(\d{1,4})[.,;:!?]*$/.exec(tok);
+    const options = tok === '€' ? CURRENCY[id] || [tok] : digits ? numberWords(Number(digits[1]), lang) : [tok];
+    const use = options.length ? options : [tok];
+    variants = variants.flatMap((v) => use.map((o) => [...v, o])).slice(0, 24);
+  }
+  return [said, ...variants.map((v) => v.join(' '))];
+}
+
 // Speech recognisers return real words without reliable accents or punctuation, so a spoken answer
 // passes when every word matches once accents are ignored — and not otherwise: "mi padre" is not
 // "mi madre". The learner can still overrule a recogniser that misheard.
-export function checkSpoken(transcripts, targets, lang = '', lexicon = null) {
+export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { pronouns = true } = {}) {
   for (const said of transcripts) {
-    const r = checkTyped(said, targets, { lang, lexicon, typos: false });
-    if (r.result === 'ok' || r.result === 'accent') return { ok: true, heard: said };
+    for (const text of spelledOut(said, lang)) {
+      const r = checkTyped(text, targets, { lang, lexicon, typos: false, pronouns });
+      if (r.result === 'ok' || r.result === 'accent') return { ok: true, heard: said };
+    }
   }
   return { ok: false, heard: transcripts[0] || '' };
 }

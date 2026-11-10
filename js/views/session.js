@@ -38,6 +38,7 @@ export function sessionView({ mode = 'daily', min }) {
   let limit = minutes * 60000;
   let step = null, stepStart = 0, onEnter = null, listening = null, storyCtl = null;
   let pending = null; // an answer that has been judged but not yet confirmed with Continue
+  let revealed = false; // the answer to the current step is on screen
   let draft = ''; // typed text carried across a keyboard switch
   // Record what was already reached, so the summary announces only what this session earned.
   newMilestones({ course, cs, days: state.days, earned: state.milestones });
@@ -62,17 +63,27 @@ export function sessionView({ mode = 'daily', min }) {
     audioBtn.setAttribute('aria-pressed', tog.audio);
     micBtn.setAttribute('aria-pressed', tog.mic);
   }
+  // A recogniser that is stopped may still deliver what it had heard: forget it first, so a late
+  // result is never graded against another question or after the session has been left.
+  function stopListening() {
+    const stale = listening;
+    listening = null;
+    stale?.stop();
+  }
   function flip(key) {
     tog[key] = state.settings[key] = !tog[key];
     if (key === 'audio' && !tog.audio) stopSpeaking();
     paintToggles();
     save();
     toast(t(key === 'audio' ? (tog.audio ? 'audioOn' : 'audioOff') : (tog.mic ? 'micOn' : 'micOff')));
-    // A question that can only be answered by ear (or by voice) is swapped for one that can be done now.
-    const stuck = step && step.kind === 'ex' && !pending &&
+    if (key === 'audio' && !tog.audio && step && step.kind === 'story') storyCtl?.mute();
+    if (key === 'mic' && !tog.mic) stopListening();
+    // A question that can only be answered by ear (or by voice) is swapped for one that can be done now —
+    // unless its answer is already on screen.
+    const stuck = step && step.kind === 'ex' && !revealed &&
       ((key === 'audio' && !tog.audio && AUDIO_ONLY.includes(step.ex)) || (key === 'mic' && !tog.mic && ['speak', 'read-aloud'].includes(step.ex)));
     if (stuck) {
-      listening?.stop();
+      stopListening();
       session.pick(step);
       redraw();
     }
@@ -87,19 +98,36 @@ export function sessionView({ mode = 'daily', min }) {
     onEnter();
   };
   document.addEventListener('keydown', onKey);
-  root._cleanup = () => {
-    document.removeEventListener('keydown', onKey);
-    listening?.stop();
-    storyCtl?.stop();
-    stopSpeaking();
-    // Leaving while the result is on screen still counts the answer.
-    if (pending) { const commit = pending; pending = null; commit(); }
+  // Leaving while the result is on screen still counts the answer — whether by the X, a reload, closing
+  // the tab, or the phone putting the app away. `final`: only an answer the learner can no longer
+  // overrule ("My answer was right") is committed while the page merely goes to the background.
+  const persist = (final) => {
+    if (pending && (final || pending.settled)) { const commit = pending; pending = null; commit(); }
     if (step) tick();
     save();
   };
+  const onHide = () => persist(true);
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') persist(false);
+    else stepStart = Date.now(); // time spent away is not practice time
+  };
+  window.addEventListener('pagehide', onHide);
+  document.addEventListener('visibilitychange', onVisibility);
+  root._cleanup = () => {
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('pagehide', onHide);
+    document.removeEventListener('visibilitychange', onVisibility);
+    stopListening();
+    storyCtl?.stop();
+    stopSpeaking();
+    persist(true);
+  };
 
+  // Books the time spent on the current step so far (so it can be called more than once per step).
   function tick() {
-    const dt = Math.max(0, Math.min(Date.now() - stepStart, step && step.kind === 'story' ? 240000 : 60000));
+    const now = Date.now();
+    const dt = Math.max(0, Math.min(now - stepStart, step && step.kind === 'story' ? 240000 : 60000));
+    stepStart = now;
     session.stats.elapsed += dt;
     addTime(dt, course.id);
     fill.style.width = Math.min(100, (session.stats.elapsed / limit) * 100) + '%';
@@ -107,11 +135,15 @@ export function sessionView({ mode = 'daily', min }) {
 
   function advance() {
     if (step) tick();
+    // An explanation that has just been read is followed by its first item, even late in the session:
+    // otherwise the unit would count as explained and its items would arrive another day without it.
+    const afterPattern = !!step && step.kind === 'pattern';
     step = null;
     pending = null;
+    revealed = false;
     save();
-    if (session.stats.elapsed >= limit) return summary();
-    const allowNew = limit - session.stats.elapsed > NEW_CUTOFF;
+    if (session.stats.elapsed >= limit && !afterPattern) return summary();
+    const allowNew = afterPattern || limit - session.stats.elapsed > NEW_CUTOFF;
     const next = session.next({ allowNew }) || (session.extend(Date.now(), { allowNew }) ? session.next({ allowNew }) : null);
     if (!next) return summary();
     step = next;
@@ -150,7 +182,7 @@ export function sessionView({ mode = 'daily', min }) {
   function storyStep() {
     const current = step;
     storyCtl = renderStory({
-      unit: current.unit, course, body, foot, audio: tog.audio,
+      unit: current.unit, course, body, foot, audio: () => tog.audio,
       setEnter: (fn) => { onEnter = fn; },
       done: (res) => { storyCtl = null; session.finishStory(current, res); advance(); },
     });
@@ -200,19 +232,24 @@ export function sessionView({ mode = 'daily', min }) {
         break;
       case 'dictation':
         // Only what was actually said counts here, not other ways of expressing the same thing.
-        typed(t('typeHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), [item.t], false);
+        typed(t('typeHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), [item.t], false, { pronouns: false });
         autoSay();
         break;
       case 'cloze': {
         const gap = step.gap || item.c;
-        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item, gap))], [gap, ...targets], false);
+        // When the gap is one half of an elided or hyphenated word (Je m'____), writing the whole
+        // word as it stands in the sentence (m'appelle) is right too.
+        const g = normalize(gap, course.lang);
+        const whole = item.t.split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+          .find((w) => /['’-]/.test(w) && w.split(/['’-]/).some((part) => normalize(part, course.lang) === g));
+        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item, gap))], [gap, whole, ...targets], false);
         break;
       }
       case 'speak':
         speakEx(t('sayIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), targets);
         break;
       case 'read-aloud':
-        speakEx(t('readAloud'), h('div.big-tl', tl(item.t, course)), [item.t]);
+        speakEx(t('readAloud'), h('div.big-tl', tl(item.t, course)), [item.t], { pronouns: false });
         break;
       default:
         typed(t('writeIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), targets, true);
@@ -276,7 +313,7 @@ export function sessionView({ mode = 'daily', min }) {
       else if (a > 0) input.setRangeText('', a - 1, a, 'end');
     });
     const key = (ch, cls = '') => h('button.key' + cls, { type: 'button', tabIndex: -1, 'aria-label': ch === ' ' ? 'space' : null, ...on(put(ch)) }, ch === ' ' ? h('span.space-bar') : ch);
-    const swap = (sys) => () => { draft = input.value; state.settings.sysKb = sys; save(); redraw(); };
+    const swap = (sys) => () => { if (input.disabled) return; draft = input.value; state.settings.sysKb = sys; save(); redraw(); };
     if (course.script && course.keyboard && !state.settings.sysKb) {
       input.inputMode = 'none';
       return h('div.kbd', { lang: course.lang, dir: 'ltr' },
@@ -292,7 +329,7 @@ export function sessionView({ mode = 'daily', min }) {
       course.script ? h('button.key', { type: 'button', tabIndex: -1, 'aria-label': t('kbdApp'), ...on(swap(false)) }, icon('kbd', 18)) : null);
   }
 
-  function typed(label, promptNode, targets, hintable) {
+  function typed(label, promptNode, targets, hintable, { pronouns = true } = {}) {
     const input = h('input.answer', {
       type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off',
       autocorrect: 'off', spellcheck: false, enterKeyHint: 'done', maxLength: 300, 'aria-label': label,
@@ -306,7 +343,10 @@ export function sessionView({ mode = 'daily', min }) {
     if (step.hinted && hintable) showHint();
     const check = () => {
       if (!input.value.trim()) return input.focus();
-      const r = checkTyped(input.value, targets, { lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon });
+      // In a literacy course spelling is the skill: no slip is waved through as a typo.
+      const r = checkTyped(input.value, targets, {
+        lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns,
+      });
       const correct = r.result !== 'wrong';
       input.disabled = true;
       feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: true });
@@ -327,7 +367,7 @@ export function sessionView({ mode = 'daily', min }) {
   }
 
   // Saying it from the meaning (speak) or reading the written text aloud (read-aloud).
-  function speakEx(label, promptNode, targets) {
+  function speakEx(label, promptNode, targets, { pronouns = true } = {}) {
     const status = h('div.heard');
     const useMic = canRecognize && tog.mic;
     const mic = h('button.mic', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 42));
@@ -342,7 +382,7 @@ export function sessionView({ mode = 'daily', min }) {
         listening = null;
         mic.classList.remove('live');
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
-        const r = checkSpoken(guesses, targets, course.lang, course.lexicon);
+        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns });
         // The recogniser is a rough judge: one free second try before anything is marked.
         if (!r.ok && !step.spokenOnce) {
           step.spokenOnce = true;
@@ -370,9 +410,8 @@ export function sessionView({ mode = 'daily', min }) {
   function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false }) {
     const current = step;
     const { item } = current;
-    const stale = listening;
-    listening = null;
-    stale?.stop();
+    stopListening();
+    revealed = true;
     onEnter = null;
     let res = { correct, rating };
     const title = h('div.fb-title');
@@ -386,12 +425,14 @@ export function sessionView({ mode = 'daily', min }) {
     paint();
 
     const rows = [];
+    // The comparison shown uses the same accent rule as the verdict, so a missed accent that made the
+    // answer wrong is the thing that gets highlighted.
+    const d = typedAnswer ? diffWords(input, item.t, course.lang, { strict: state.settings.strictAccents || !!course.script }) : null;
+    const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? ' ' : '', h(w.ok ? 'span' : tag, w.w)]);
     if (!correct && typedAnswer && current.ex !== 'cloze') {
-      const d = diffWords(input, item.t, course.lang);
       rows.push(h('div.fb-yours', h('span.fb-k', t('yourAnswer')), ' ',
-        h('span.tl', { lang: course.lang, dir: 'ltr' }, d.input.flatMap((w, i) => [i ? ' ' : '', h(w.ok ? 'span' : 'span.miss', w.w)]))));
-      rows.push(h('div.fb-answer', h('span.tl', { lang: course.lang, dir: 'ltr' },
-        d.target.flatMap((w, i) => [i ? ' ' : '', h(w.ok ? 'span' : 'mark', w.w)])), playBtn(item, course)));
+        h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.input, 'span.miss'))));
+      rows.push(h('div.fb-answer', h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.target, 'mark')), playBtn(item, course)));
     } else {
       if (input && (spoken || (!correct && typedAnswer))) {
         rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'heard' : 'yourAnswer')), ' ', h('bdi', tl(input, course))));
@@ -403,7 +444,8 @@ export function sessionView({ mode = 'daily', min }) {
 
     const rule = h('div.fb-rule', { hidden: true });
     const extra = h('div.fb-extra');
-    const commit = () => session.answer(current, res);
+    let committed = false;
+    const commit = () => { if (!committed) { committed = true; session.answer(current, res); } };
     const cont = () => { pending = null; commit(); advance(); };
     const actions = [];
     if (selfGrade) {
@@ -413,10 +455,15 @@ export function sessionView({ mode = 'daily', min }) {
     } else {
       pending = commit;
       const side = [];
-      if (!correct && !gaveUp && (typedAnswer || spoken)) {
+      const overrulable = !correct && !gaveUp && (typedAnswer || spoken);
+      commit.settled = !overrulable;
+      if (overrulable) {
         const b = h('button.btn.link', {
           type: 'button',
-          onclick: () => { res = { correct: true, rating: 2, self: true }; verdict = ''; paint(); b.remove(); },
+          onclick: () => {
+            if (!committed) { res = { correct: true, rating: 2, self: true }; verdict = ''; paint(); commit.settled = true; }
+            b.remove();
+          },
         }, t('wasRight'));
         side.push(b);
       }
@@ -427,7 +474,7 @@ export function sessionView({ mode = 'daily', min }) {
         side.push(h('button.btn.link', { type: 'button', onclick: () => { fillRule(); rule.hidden = !rule.hidden; } }, t('showRule')));
         // When the slip is a real word of the language (soy for estoy, un for una) or a spelling in the
         // literacy track, it is a rule that was missed, not a key: show the rule without being asked.
-        const slips = typedAnswer ? diffWords(input, item.t, course.lang).input.filter((w) => !w.ok) : [];
+        const slips = d ? d.input.filter((w) => !w.ok) : [];
         if (typedAnswer && !gaveUp && (course.script || slips.some((w) => course.lexicon.has(normalize(w.w, course.lang))))) {
           fillRule();
           rule.hidden = false;

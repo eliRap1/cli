@@ -109,7 +109,19 @@ const base = process.env.BASE || 'http://localhost:8080/';
   await page.locator('.hero .btn.primary').click();
   for (let i = 0; i < 60 && await playStep(i + 1); i++);
   await shot('16-ru-session');
-  // A unit's reading text, opened directly: read → questions → text with translation.
+  // A story stays closed until its unit has been learned, also when the address is typed by hand.
+  await page.goto(base + '#/story?unit=ru07');
+  await page.locator('.units, .page').first().waitFor();
+  if (await page.locator('.card.story').count()) throw new Error('a locked story opened by address');
+  // With the unit learned: read → questions → text with translation.
+  await page.goto(base + '#/settings');
+  await page.evaluate(async () => {
+    const { COURSES } = await import('./js/courses.js');
+    const st = JSON.parse(localStorage.getItem('daber.v1'));
+    for (const it of COURSES.ru.unitById.ru07.items) st.courses.ru.intro[it.id] = Date.now() - 2 * 86400000;
+    localStorage.setItem('daber.v1', JSON.stringify(st));
+  });
+  await page.reload();
   await page.goto(base + '#/story?unit=ru07');
   await page.locator('.card.story').waitFor();
   await shot('16b-story-read');

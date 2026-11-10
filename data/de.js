@@ -199,7 +199,7 @@ export default {
       items: [
         ['heute', 'heute', 'today', 'היום', { n: { en: '[[eu]] = "oy": "HOY-teh". Yiddish היינט.', he: '[[eu]] = "אוי": "הויטה". ביידיש: היינט.' } }],
         ['ich_arbeite_heute', 'Ich arbeite heute.', "I'm working today.", 'אני עובד/ת היום.', { c: 'arbeite', alt: ['Heute arbeite ich.'], n: { en: '[[arbeiten]] = to work: "AR-bai-ten". Yiddish ארבעטן.', he: '[[arbeiten]] = לעבוד: "ארבייטן". ביידיש: ארבעטן.' } }],
-        ['heute_arbeite_ich', 'Heute arbeite ich.', 'Today I\'m working. ("today" first)', 'היום אני עובד/ת. ("היום" בהתחלה)', { c: 'arbeite', alt: ['Ich arbeite heute.'], n: { en: 'Same meaning, but [[heute]] is in first place, so [[ich]] moves behind the verb.', he: 'אותה משמעות, אבל [[heute]] במקום הראשון, ולכן [[ich]] עובר אל אחרי הפועל.' } }],
+        ['heute_arbeite_ich', 'Heute arbeite ich.', 'Today I\'m working. ("today" first)', 'היום אני עובד/ת. ("היום" בהתחלה)', { c: 'arbeite', n: { en: 'Same meaning, but [[heute]] is in first place, so [[ich]] moves behind the verb.', he: 'אותה משמעות, אבל [[heute]] במקום הראשון, ולכן [[ich]] עובר אל אחרי הפועל.' } }],
         ['morgen', 'morgen', 'tomorrow', 'מחר', { n: { en: 'Small m = tomorrow; [[der Morgen]] = the morning.', he: 'ב־m קטנה = מחר; [[der Morgen]] = הבוקר.' } }],
         ['morgen_habe_ich_zeit', 'Morgen habe ich Zeit.', 'Tomorrow I have time.', 'מחר יש לי זמן.', { c: 'habe', alt: ['Ich habe morgen Zeit.'] }],
         ['arbeitest_du_morgen', 'Arbeitest du morgen?', 'Are you working tomorrow? (informal)', 'אתה עובד מחר?', { c: 'Arbeitest', n: { en: 'The stem ends in t, so an e is slipped in: [[du arbeitest]], [[er arbeitet]].', he: 'השורש מסתיים ב־t, ולכן מוסיפים e: [[du arbeitest]], [[er arbeitet]].' } }],

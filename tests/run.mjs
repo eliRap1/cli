@@ -572,3 +572,300 @@ test('transfer: story lines come back as new sentences, cold, a couple a day', (
   new Session({ course: ru, cs: rcs, minutes: 10, now, rng: rngFrom(1) }).finishStory({ kind: 'story', unit: ru7 }, {}, now);
   assert.ok(Object.keys(rcs.cards).length === ru7.transfer.length && Object.keys(rcs.cards).every((id) => id.endsWith('|p')), 'literacy track: one spelling card per sentence');
 });
+
+// ── regression tests for defects found by the independent review ──────────────
+import { activeCard, completeStory, parseCid } from '../js/engine.js';
+import { numberWords } from '../js/numbers.js';
+
+const blankCs = (course, profile) => ({ profile: { ...(profile || course.defaultProfile) }, cards: {}, intro: {}, units: {}, sk: {} });
+
+// Plays one session the way the screen does: everything right unless `wrong(step)` says otherwise.
+function play(s, now, { max = 400, wrong = () => false, allowNew = true, onStep = () => {} } = {}) {
+  const served = [];
+  let step;
+  while (max-- > 0 && (step = s.next({ allowNew }) || (s.extend(now, { allowNew }) ? s.next({ allowNew }) : null))) {
+    served.push(step);
+    onStep(step);
+    if (step.kind === 'pattern') s.finishPattern(step, now);
+    else if (step.kind === 'story') s.finishStory(step, { correct: 3, total: 3 }, now);
+    else if (step.kind === 'intro') s.finishIntro(step, {}, now);
+    else { const bad = wrong(step); s.answer(step, { correct: !bad, rating: bad ? 1 : 3 }, now); }
+    now += 12000;
+  }
+  return served;
+}
+
+test('grade: a literacy course excuses no misspelling as a typo', () => {
+  const o = { lang: 'ru-RU', lexicon: COURSES.ru.lexicon, typos: false };
+  for (const [typed, target] of [['сабака', 'собака'], ['малоко', 'молоко'], ['здраствуйте', 'здравствуйте'], ['руский', 'русский'], ['севодня', 'сегодня'], ['малчик', 'мальчик']]) {
+    assert.equal(checkTyped(typed, [target], o).result, 'wrong', typed);
+  }
+  assert.equal(checkTyped('Мне нравиться.', ['Мне нравится.', 'Мне это нравится.'], o).result, 'wrong');
+  assert.equal(checkTyped('собака', ['собака'], o).result, 'ok');
+});
+
+test('grade: a wrong form is never a typo, even when the course does not teach that form', () => {
+  const none = new Set();
+  const de = (a, b) => checkTyped(a, [b], { lang: 'de-DE', lexicon: none }).result;
+  assert.equal(de('Er fahrt zum Bahnhof', 'Er fährt zum Bahnhof.'), 'wrong');
+  assert.equal(de('Sprechst du Englisch?', 'Sprichst du Englisch?'), 'wrong');
+  assert.equal(de('Mein Vater sprecht Deutsch', 'Mein Vater spricht Deutsch.'), 'wrong');
+  assert.equal(de('Ich mochte ein Wasser', 'Ich möchte ein Wasser.'), 'wrong');
+  assert.equal(de('Wir nahmen ein Taxi', 'Wir nehmen ein Taxi.'), 'wrong');
+  assert.equal(de('Das ist meine Mütter', 'Das ist meine Mutter.'), 'wrong');
+  assert.equal(de('Das ist seine Mutter', 'Das ist meine Mutter.'), 'wrong');
+  assert.equal(de('Wir schrieben einen Brief', 'Wir schreiben einen Brief.'), 'wrong', 'ie/ei swapped is another tense');
+  const es = (a, b) => checkTyped(a, [b], { lang: 'es-ES', lexicon: none }).result;
+  assert.equal(es('Comimos a las dos', 'Comemos a las dos.'), 'wrong');
+  assert.equal(es('No pudo ir', 'No puedo ir.'), 'wrong');
+  assert.equal(es('Podamos ir', 'Podemos ir.'), 'wrong');
+  assert.equal(es('Viene dos hermanos', 'Tiene dos hermanos.'), 'wrong');
+  assert.equal(es('Tengo hombre', 'Tengo hambre.'), 'wrong');
+  assert.equal(es('Quieremos agua', 'Queremos agua.'), 'wrong', 'an over-applied stem change');
+  // …while real finger slips still pass, with or without the accent.
+  assert.equal(es('Me gusta esta pelícla', 'Me gusta esta película.'), 'typo');
+  assert.equal(es('Me gusta esta pelicla', 'Me gusta esta película.'), 'typo');
+  assert.equal(es('una habtacion', 'una habitación'), 'typo');
+  assert.equal(es('Trabahamos mucho', 'Trabajamos mucho.'), 'typo', 'a neighbouring key');
+  assert.equal(es('Trabaho mucho', 'Trabajo mucho.'), 'wrong', 'but not within the last two letters');
+  assert.equal(es('Es possible', 'Es posible.'), 'typo', 'a doubled consonant');
+  assert.equal(de('Koenen Sie bitte langsamer sprechen', 'Können Sie bitte langsamer sprechen?'), 'typo');
+  assert.equal(de('Könen Sie bitte langsamer sprechen', 'Können Sie bitte langsamer sprechen?'), 'typo');
+  assert.equal(checkTyped('Wir machten das', ['Wir machen das.'], { lang: 'de-DE', lexicon: new Set(['machten']) }).result, 'wrong', 'a listed real form');
+});
+
+test('grade: an elided word cannot fuse with its neighbour', () => {
+  const it = { lang: 'it-IT', lexicon: COURSES.it.lexicon };
+  const T = ["Dov'è il bagno?", "Dov'è la toilette?", 'Dove è il bagno?'];
+  assert.equal(checkTyped('Dove il bagno?', T, it).result, 'wrong', 'the verb is missing');
+  assert.equal(checkSpoken(['dove il bagno'], T, 'it-IT', COURSES.it.lexicon).ok, false);
+  assert.equal(checkTyped('Quante?', ['Quanto costa?', "Quant'è?", 'Quanto viene?'], it).result, 'wrong');
+  assert.equal(checkTyped("Dov'è il bagno", T, it).result, 'ok');
+  assert.equal(checkTyped('dovè il bagno', T, it).result, 'ok', 'a missing apostrophe is forgiven');
+  assert.equal(checkTyped("dov'e il bagno", T, it).result, 'accent');
+  assert.equal(checkSpoken(["dov'è il bagno"], T, 'it-IT', COURSES.it.lexicon).ok, true);
+  const fr = { lang: 'fr-FR', lexicon: COURSES.fr.lexicon };
+  const M = ["Je m'appelle Dani."];
+  for (const bad of ["Je t'appelle Dani.", "Je s'appelle Dani.", 'Je appelle Dani.']) assert.equal(checkTyped(bad, M, fr).result, 'wrong', bad);
+  assert.equal(checkTyped("Comment tu m'appelles ?", ["Comment tu t'appelles ?", "Comment t'appelles-tu ?"], fr).result, 'wrong');
+  assert.equal(checkTyped('Je suis Israël.', ["Je suis d'Israël.", "Je viens d'Israël."], fr).result, 'wrong');
+  assert.equal(checkTyped("Je suis l'Israël.", ["Je suis d'Israël.", "Je viens d'Israël."], fr).result, 'wrong');
+  assert.equal(checkTyped('je mappelle dani', M, fr).result, 'ok');
+  assert.equal(checkTyped('je m appelle dani', M, fr).result, 'ok');
+  assert.equal(checkTyped("Je m'apelle Dani", M, fr).result, 'typo');
+});
+
+test('grade: the subject pronoun is optional only where it is a subject, one at a time, and never in dictation', () => {
+  const es = { lang: 'es-ES', lexicon: COURSES.es.lexicon };
+  assert.equal(checkTyped('Marta y vamos a la playa', ['Marta y yo vamos a la playa.'], es).result, 'wrong');
+  assert.equal(checkSpoken(['marta y vamos a la playa'], ['Marta y yo vamos a la playa.'], 'es-ES', COURSES.es.lexicon).ok, false);
+  assert.equal(checkTyped('Soy de Israel. ¿Y Luis?', ['Soy de Israel. ¿Y tú, Luis?'], es).result, 'wrong');
+  assert.equal(checkTyped('¿En serio? No pasa nada. Tampoco.', ['¿En serio? No pasa nada. Yo tampoco.'], es).result, 'wrong');
+  const T = ['¿Sí? Yo estoy en casa. Tú no estás aquí.'];
+  assert.equal(checkTyped('¿Sí? Estoy en casa. No estás aquí.', T, es).result, 'ok');
+  assert.equal(checkTyped('¿Sí? Estoy en casa. Tú no estás aquí.', T, es).result, 'ok', 'each pronoun is optional on its own');
+  assert.equal(checkTyped('¿Sí? Yo estoy en casa. No estás aquí.', T, es).result, 'ok');
+  assert.equal(checkTyped('Vengo con', ['Vengo con noi.'], { lang: 'it-IT' }).result, 'wrong', 'not after a preposition');
+  assert.equal(checkTyped('y quién eres', ['¿Y tú quién eres?'], { ...es, pronouns: false }).result, 'wrong', 'dictation: what was said');
+  assert.equal(checkTyped('Sou Dani', ['Eu sou Dani.'], { lang: 'pt-BR', pronouns: false }).result, 'wrong');
+  assert.equal(checkTyped('Sou Dani', ['Eu sou Dani.'], { lang: 'pt-BR' }).result, 'ok');
+});
+
+test('grade: the comparison shown matches the verdict', () => {
+  // strict accents: the missed accents are what gets highlighted
+  assert.equal(checkTyped('como estas', ['¿Cómo estás?'], { lang: 'es-ES', strict: true }).result, 'wrong');
+  const strict = diffWords('como estas', '¿Cómo estás?', 'es-ES', { strict: true });
+  assert.deepEqual(strict.target.map((w) => w.ok), [false, false]);
+  assert.deepEqual(strict.input.map((w) => w.ok), [false, false]);
+  assert.equal(diffWords('como estas', '¿Cómo estás?', 'es-ES').matched, 2);
+  // hyphenated and elided words are compared piece by piece; loose punctuation is never "wrong"
+  const fr = diffWords('Excusez moi, où est la métro ?', 'Excusez-moi, où est le métro ?', 'fr-FR');
+  assert.deepEqual(fr.target.filter((w) => !w.ok).map((w) => w.w), ['le']);
+  assert.deepEqual(fr.input.filter((w) => !w.ok).map((w) => w.w), ['la']);
+  assert.deepEqual(diffWords('Tu est fatigué ?', 'Tu es fatigué ?', 'fr-FR').input.filter((w) => !w.ok).map((w) => w.w), ['est']);
+  assert.equal(diffWords('hay wi fi', '¿Hay wi-fi?', 'es-ES').input.every((w) => w.ok), true);
+  const el = diffWords("Je t'appelle Dani", "Je m'appelle Dani.", 'fr-FR');
+  assert.deepEqual(el.input.filter((w) => !w.ok).map((w) => w.w), ["t'"]);
+  assert.equal(el.target.map((w) => (w.glue ? '' : ' ') + w.w).join('').trim(), "Je m'appelle Dani.", 'pieces join back into the line');
+});
+
+test('grade: a spoken number may arrive as digits', () => {
+  const ok = (said, targets, lang) => checkSpoken([said], targets, lang, COURSES[lang.slice(0, 2)].lexicon).ok;
+  assert.equal(ok('tengo 30 años', ['Tengo treinta años.', 'Yo tengo treinta años.'], 'es-ES'), true);
+  assert.equal(ok('cuesta 5 euros', ['Cuesta cinco euros.'], 'es-ES'), true);
+  assert.equal(ok('cuesta 5 €', ['Cuesta cinco euros.'], 'es-ES'), true);
+  assert.equal(ok('es ist 3 Uhr', ['Es ist drei Uhr.', 'Es ist drei.'], 'de-DE'), true);
+  assert.equal(ok('il est 3h', ['Il est trois heures.'], 'fr-FR'), true);
+  assert.equal(ok('sono le 3', ['Sono le tre.'], 'it-IT'), true);
+  assert.equal(ok('5', ['пять'], 'ru-RU'), true);
+  assert.equal(ok('1 2 3', ['um, dois, três'], 'pt-BR'), true);
+  assert.equal(ok('tengo 40 años', ['Tengo treinta años.'], 'es-ES'), false);
+  assert.deepEqual(numberWords(21, 'de'), ['einundzwanzig']);
+  assert.deepEqual(numberWords(23, 'it'), ['ventitré']);
+  assert.deepEqual(numberWords(28, 'it'), ['ventotto']);
+  assert.deepEqual(numberWords(71, 'fr'), ['soixante et onze']);
+  assert.deepEqual(numberWords(95, 'fr'), ['quatre vingt quinze']);
+  assert.deepEqual(numberWords(31, 'es'), ['treinta y uno']);
+  assert.deepEqual(numberWords(45, 'ru'), ['сорок пять']);
+});
+
+test('data: "today first" accepts only the inverted word order', () => {
+  const item = COURSES.de.byId['de08:heute_arbeite_ich'];
+  assert.equal(checkTyped('Ich arbeite heute.', [item.t, ...item.alt], { lang: 'de-DE' }).result, 'wrong');
+});
+
+test('engine: a new item is not asked for straight after its answer was shown', () => {
+  for (const id of ['es', 'ru', 'de']) {
+    const course = COURSES[id], cs = blankCs(course);
+    let now = new Date('2026-03-02T08:00:00').getTime();
+    for (let day = 0; day < 6; day++) {
+      const s = new Session({ course, cs, minutes: 10, now, rng: rngFrom(day + 1) });
+      const served = play(s, now, { max: 60 });
+      const two = new Set(served.filter((x) => x.kind === 'intro' && typesFor(x.item, cs.profile, course).length === 2).map((x) => x.item.id));
+      let adjacent = 0;
+      served.forEach((x, i) => {
+        const prev = served[i - 1];
+        if (x.kind === 'ex' && x.type === 'prod' && two.has(x.item.id) && prev && prev.kind === 'ex' && prev.item === x.item) adjacent++;
+      });
+      // only a lone last item with nothing else left to practise can end up back to back
+      assert.ok(adjacent <= 1, `${id} day ${day}: ${adjacent} items had recall right after recognition`);
+      now = dayStart(now) + DAY + 4 * 3600000;
+    }
+  }
+  // Once there is older material to put in between, recall comes well after recognition.
+  const { cs, course } = simulate('es', 20, 0.9, 3);
+  const now = new Date('2026-03-22T08:00:00').getTime();
+  const served = play(new Session({ course, cs, minutes: 10, now, rng: rngFrom(11) }), now, { max: 60 });
+  const fresh = served.filter((x) => x.kind === 'intro').map((x) => x.item.id);
+  assert.ok(fresh.length >= 3, 'the session introduces new items');
+  const gaps = fresh.map((item) => {
+    const c = served.findIndex((x) => x.kind === 'ex' && x.item.id === item && x.type === 'comp');
+    const p = served.findIndex((x) => x.kind === 'ex' && x.item.id === item && x.type === 'prod');
+    return c >= 0 && p >= 0 ? p - c : 99;
+  });
+  assert.ok(gaps.every((g) => g >= 4), `recall follows recognition too closely: ${gaps}`);
+});
+
+test('engine: a single-skill drill serves only that skill, also for story sentences', () => {
+  const es = COURSES.es, ru = COURSES.ru;
+  const card = { reps: 3, s: 10, lapses: 0 }, tog = { audio: true, mic: true }, rng = rngFrom(3);
+  const pick = (course, item, type, force, profile = course.defaultProfile) => pickExercise(item, type, card, { course, profile, tog, rng, force });
+  assert.equal(pick(es, es.transfer[0], 'comp', 'read'), 'read-mc');
+  assert.equal(pick(es, es.transfer[0], 'comp', 'listen'), 'dictation');
+  assert.equal(pick(es, es.transfer[0], 'comp', undefined), 'dictation');
+  assert.equal(pick(ru, ru.transfer[0], 'prod', 'speak'), 'read-aloud');
+  assert.equal(pick(ru, ru.transfer[0], 'prod', 'write'), 'dictation');
+  // a learner who already writes Russian reads the story sentences instead of spelling them
+  const reader = { listen: 2, read: 0, speak: 2, write: 2 };
+  assert.deepEqual(typesFor(ru.transfer[0], reader, ru), ['comp']);
+  assert.equal(pick(ru, ru.transfer[0], 'comp', undefined, reader), 'read-aloud');
+});
+
+test('engine: the daily ceiling is exact, and extra practice does not move a schedule it has no business moving', () => {
+  for (const minutes of [5, 10, 15]) {
+    const course = COURSES.es, cs = blankCs(course), now = new Date('2026-03-02T08:00:00').getTime();
+    const s = new Session({ course, cs, minutes, now, rng: rngFrom(2) });
+    play(s, now);
+    assert.equal(s.stats.newItems, s.newCap, `${minutes} minutes: ${s.stats.newItems} new for a ceiling of ${s.newCap}`);
+  }
+  // A finished course: nothing is due, so everything served is extra practice.
+  const sim = simulate('fr', 30, 1, 9);
+  const { cs, course } = sim;
+  const now = new Date('2026-04-02T08:00:00').getTime();
+  for (const c of Object.values(cs.cards)) { if (c.due <= now) c.due = now + 5 * DAY; }
+  const before = structuredClone(cs.cards);
+  const s = new Session({ course, cs, minutes: 10, now, rng: rngFrom(4) });
+  const served = play(s, now, { max: 40 });
+  assert.equal(s.stats.implied, 0, 'a recognition card that is not due is not credited');
+  const shown = new Set(served.map((x) => x.cid));
+  for (const [id, c] of Object.entries(cs.cards)) if (!shown.has(id)) assert.deepEqual(c, before[id], `${id} was rescheduled without being shown`);
+  served.forEach((x, i) => {
+    if (x.type !== 'prod') return;
+    const near = served.slice(Math.max(0, i - 3), i).some((y) => y.item === x.item && y.type === 'comp');
+    assert.ok(!near, `${x.cid} was asked right after its recognition card`);
+  });
+});
+
+test('engine: near the end nothing new starts, and what was planned is re-planned in order', () => {
+  const course = COURSES.ru, cs = blankCs(course);
+  let now = new Date('2026-03-02T08:00:00').getTime();
+  for (let d = 0; d < 3; d++) { play(new Session({ course, cs, minutes: 10, now, rng: rngFrom(d) }), now, { max: 45 }); now = dayStart(now) + DAY + 4 * 3600000; }
+  const s = new Session({ course, cs, minutes: 10, now, rng: rngFrom(8) });
+  assert.ok(s.queue.some((x) => x.kind === 'intro'), 'the plan contains new items');
+  const late = play(s, now, { allowNew: false, max: 500 });
+  assert.ok(late.every((x) => x.kind !== 'intro' && x.kind !== 'pattern'));
+  assert.ok(!s.queue.some((x) => x.kind === 'intro' || x.kind === 'pattern'), 'no stray introductions stay behind');
+  // "5 more minutes": the unit's explanation comes first again, items in course order.
+  s.extend(now, { force: true });
+  const more = play(s, now, { max: 30 }).filter((x) => x.kind === 'intro' || x.kind === 'pattern');
+  const order = more.filter((x) => x.kind === 'intro').map((x) => course.items.indexOf(x.item));
+  assert.deepEqual(order, order.slice().sort((a, b) => a - b), 'items arrive in course order');
+  more.forEach((x, i) => {
+    if (x.kind !== 'intro') return;
+    const unit = course.unitById[x.item.unit];
+    if (unit.items[0] === x.item) assert.ok(more.slice(0, i).some((y) => y.kind === 'pattern' && y.unit === unit), `${unit.id}: first item without its explanation`);
+  });
+  // An explanation read on a day when none of its items followed is shown again with the first item.
+  const cs2 = blankCs(COURSES.es);
+  cs2.units.es01 = now;
+  assert.equal(new Session({ course: COURSES.es, cs: cs2, minutes: 10, now }).queue[0].kind, 'pattern');
+});
+
+test('engine: a switched-off skill is neither served, counted nor drilled; letters keep their one card', () => {
+  const sim = simulate('es', 25, 0.8, 5);
+  const { cs, course } = sim;
+  let now = new Date('2026-03-27T08:00:00').getTime();
+  cs.profile = { listen: 0, read: 0, speak: 2, write: 2 }; // production is "Well" now
+  const live = dueCards(course, cs, now);
+  assert.ok(live.length > 0 && live.every((c) => c.id.endsWith('|c')));
+  const s = new Session({ course, cs, minutes: 10, now, rng: rngFrom(6) });
+  const planned = s.queue.filter((x) => x.kind === 'intro').length;
+  const soon = Object.entries(cs.cards).filter(([id, c]) => id.endsWith('|c') && c.due <= now + 3 * DAY).length;
+  assert.equal(planned, Math.min(newBudget(10, Math.max(live.length, Math.round(soon / 3)), null), s.newCap), 'the budget ignores the abandoned cards');
+  const weak = new Session({ course, cs, minutes: 10, mode: 'weak', now, rng: rngFrom(6) });
+  assert.ok(weak.queue.length > 0 && weak.queue.every((x) => x.type === 'comp'), 'weak spots come from the active skills only');
+  assert.equal(drillCount(course, cs, 'weak'), Object.entries(cs.cards).filter(([id, c]) => c.lapses > 0 && id.endsWith('|c')).length);
+
+  // Russian: letters learned as recognition keep being reviewed after reading is marked "Well".
+  const ru = COURSES.ru, rs = blankCs(ru);
+  now = new Date('2026-03-02T08:00:00').getTime();
+  for (let d = 0; d < 8; d++) { play(new Session({ course: ru, cs: rs, minutes: 10, now, rng: rngFrom(d) }), now, { max: 45 }); now = dayStart(now) + DAY + 4 * 3600000; }
+  const letters = ru.items.filter((i) => i.k === 'l' && rs.intro[i.id]);
+  assert.ok(letters.length > 10);
+  rs.profile = { listen: 2, read: 2, speak: 1, write: 0 };
+  assert.ok(letters.every((l) => activeCard(ru, rs, cid(l.id, 'comp'))), 'the existing letter card stays active');
+  now += 30 * DAY;
+  const due = dueCards(ru, rs, now).map((c) => parseCid(c.id).itemId);
+  assert.ok(letters.every((l) => due.includes(l.id)), 'overdue letters are served');
+  const again = new Session({ course: ru, cs: rs, minutes: 10, now, rng: rngFrom(1) });
+  assert.ok(letters.every((l) => !rs.cards[cid(l.id, 'prod')]), 'no second card is created for a letter');
+  assert.ok(again.queue.some((x) => x.kind === 'ex' && x.item.k === 'l'));
+  // A story's sentences follow the profile too.
+  const writer = blankCs(ru, { listen: 2, read: 0, speak: 2, write: 2 });
+  const unit = ru.units.find((u) => u.transfer.length);
+  for (const i of unit.items) writer.intro[i.id] = now - 2 * DAY;
+  completeStory(ru, writer, unit, { correct: 3, total: 3 }, now);
+  assert.ok(unit.transfer.every((t) => writer.cards[cid(t.id, 'comp')] && !writer.cards[cid(t.id, 'prod')]));
+  assert.equal(dueCards(ru, writer, now + 5 * DAY).length, unit.transfer.length, 'and they are served');
+});
+
+test('srs + store: a repaired card never turns into NaN, and a lost introduction stamp is restored', () => {
+  const now = new Date('2026-03-02T08:00:00').getTime();
+  for (const g of [1, 2, 3, 4]) {
+    const c = review({ s: 0, d: 0, due: 0, last: 0, reps: 3, lapses: 0 }, g, now, () => 0.5);
+    assert.ok(Number.isFinite(c.s) && c.s > 0 && Number.isFinite(c.due) && Number.isFinite(c.d), `grade ${g}: ${JSON.stringify(c)}`);
+  }
+  const st = sanitize({
+    v: 1, ui: 'en', onboarded: true, course: 'es',
+    courses: { es: { intro: { 'es01:hola': 'yesterday' }, units: { es01: 1 }, cards: { 'es01:hola|c': { reps: 3, due: 5, last: 4 }, 'es01:hola|p': { reps: 2, s: 'x', due: 5 }, 'es01:gracias|p': { reps: 1, s: 2, d: 5, due: 5, last: 77 } } } },
+  });
+  const cs = st.courses.es;
+  assert.equal(cs.intro['es01:hola'], 4);
+  assert.equal(cs.intro['es01:gracias'], 77);
+  const s = new Session({ course: COURSES.es, cs, minutes: 10, now, rng: rngFrom(1) });
+  const served = play(s, now, { max: 60 });
+  assert.ok(!served.some((x) => x.kind === 'intro' && ['es01:hola', 'es01:gracias'].includes(x.item.id)), 'an item with cards is not introduced again');
+  const ids = served.filter((x) => x.kind === 'ex' && !x.retry).map((x) => x.cid);
+  assert.equal(new Set(ids).size, ids.length, 'no card is served twice');
+  for (const c of Object.values(cs.cards)) assert.ok(Number.isFinite(c.s) && Number.isFinite(c.due));
+});

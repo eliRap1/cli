@@ -63,10 +63,15 @@ export function sanitize(raw) {
     for (const [name, r] of Object.entries(isObj(c.sk) ? c.sk : {})) {
       if (isObj(r)) sk[name] = { n: num(r.n), ok: num(r.ok), recent: Array.isArray(r.recent) ? r.recent.filter((x) => x === 0 || x === 1).slice(-50) : [] };
     }
+    const started = num(c.started, Date.now());
+    // A card exists only for an item that was introduced. A lost stamp is restored, so the item is not
+    // "introduced" a second time on top of the cards it already has.
+    const intro = stamps(c.intro);
+    for (const [cardId, k] of Object.entries(cards)) intro[cardId.slice(0, -2)] ??= k.last || started;
     s.courses[id] = {
-      started: num(c.started, Date.now()),
+      started,
       profile: { listen: lvl(p.listen), read: lvl(p.read), speak: lvl(p.speak), write: lvl(p.write) },
-      cards, intro: stamps(c.intro), units: stamps(c.units), sk,
+      cards, intro, units: stamps(c.units), sk,
       xp: Math.max(0, num(c.xp)),
       stories: Object.fromEntries(Object.entries(isObj(c.stories) ? c.stories : {}).filter(([, v]) => isObj(v))),
     };
