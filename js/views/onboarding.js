@@ -1,18 +1,21 @@
 // First run (and "add a language"): interface language → target language → what you can already do → daily time.
 
-import { h, mark, tl, go, refresh } from '../ui.js';
+import { h, mark, go, refresh } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState } from '../store.js';
 import { profileEditor, coursePicker, segmented } from './parts.js';
 import { COURSES } from '../courses.js';
-import { markKnown } from '../engine.js';
+import { placementList } from './placement.js';
+import { applyPlacement } from '../engine.js';
 
 export function onboardingView({ add = false } = {}) {
   const root = h('div.onboard');
   let course = null;
   let profile = null;
   let profileFor = null; // keeps edits when stepping back and forth
-  let canRead = false; // placement answer for courses that start with an alphabet
+  let known = []; // units the learner marked as already known in the placement check
+  let knownFor = null;
+  let checker = null;
   const backBtn = (fn) => h('button.btn.link.back', { type: 'button', onclick: fn }, t('back'));
 
   const page = (...kids) => root.replaceChildren(h('div.onboard-inner', kids));
@@ -67,24 +70,31 @@ export function onboardingView({ add = false } = {}) {
       h('p.lead', t(zero ? 'obProfileSub' : 'obProfileSubPreset')),
       editor,
       h('p.hint', t('obProfileHint')),
-      next(t('continue'), course.placement ? stepPlacement : add ? finish : stepMinutes));
+      next(t('continue'), () => (hasPlacement() ? stepPlacement : add ? finish : stepMinutes)()));
   }
 
-  // One honest question instead of days of letter drills for someone who can already read.
+  // A literacy course always checks what the learner can read; any other course checks only when the
+  // learner says they already know some of the language. Someone starting from zero is not asked.
+  const hasPlacement = () => !!course.placement || Object.values(profile).some((v) => v > 0);
+
+  // Row by row instead of all-or-nothing: what is marked is skipped, the rest is taught.
   function stepPlacement() {
-    const answer = (yes) => () => { canRead = yes; (add ? finish : stepMinutes)(); };
+    if (knownFor !== course.id) { known = []; knownFor = course.id; }
+    const full = COURSES[course.id];
+    const cs = state.courses[course.id] || { intro: {} };
+    checker = placementList({ course: full, cs, initial: known, onChange: (units) => { known = units; } });
+    const leave = (fn) => () => { checker.stop(); fn(); };
     page(
-      h('div.ob-bar', steps(1), backBtn(stepProfile)),
-      h('h1', t('obRead')),
-      h('div.ob-read', course.placement.words.map((w) => tl(w, course))),
-      h('p.lead', t('obReadSub')),
-      h('button.btn.ghost', { type: 'button', onclick: answer(true) }, t('obReadYes')),
-      next(t('obReadNo'), answer(false)));
+      h('div.ob-bar', steps(1), backBtn(leave(stepProfile))),
+      h('h1', t(full.script ? 'plTitleRead' : 'plTitleKnow')),
+      h('p.lead', t(full.script ? 'plLeadRead' : 'plLeadKnow')),
+      checker.node,
+      next(t('continue'), leave(add ? finish : stepMinutes)));
   }
 
   function stepMinutes() {
     page(
-      h('div.ob-bar', steps(2), backBtn(() => (course.placement ? stepPlacement : stepProfile)())),
+      h('div.ob-bar', steps(2), backBtn(() => (hasPlacement() ? stepPlacement : stepProfile)())),
       h('h1', t('obMinutes')),
       h('p.lead', t('obMinutesSub')),
       segmented([5, 10, 15, 20].map((m) => [m, t('nMin', { n: m })]), state.settings.minutes, (v) => { state.settings.minutes = v; }, '.wide'),
@@ -95,10 +105,7 @@ export function onboardingView({ add = false } = {}) {
   function finish() {
     const cs = courseState(course.id, course.defaultProfile);
     cs.profile = { ...profile };
-    if (canRead && course.placement) {
-      const full = COURSES[course.id];
-      markKnown(full, cs, full.units.filter((u) => course.placement.skip.includes(u.id)).flatMap((u) => u.items));
-    }
+    if (hasPlacement() && known.length) applyPlacement(COURSES[course.id], cs, known);
     state.course = course.id;
     state.onboarded = true;
     save();

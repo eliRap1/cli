@@ -4,7 +4,7 @@ import { h, icon, tl, rich, meaning, playBtn, refresh, toast, go } from '../ui.j
 import { t } from '../i18n.js';
 import { state, save, courseState } from '../store.js';
 import { COURSES } from '../courses.js';
-import { markKnown, storyUnlocked } from '../engine.js';
+import { markKnown, storyUnlocked, placementRows } from '../engine.js';
 import { itemStrength } from './progress.js';
 
 export function courseView() {
@@ -25,6 +25,8 @@ export function courseView() {
   return h('div.page',
     h('header.top', h('h1', course.name[ui]), h('div.sub', { lang: course.lang, dir: 'ltr' }, course.native)),
     h('p.lead', t('courseLead')),
+    placementRows(course, cs).length
+      ? h('button.btn.ghost', { type: 'button', onclick: () => go('placement') }, t('courseCheck')) : null,
     h('div.legend', h('span.dot'), t('stNew'), h('span.dot.learning'), t('stLearning'), h('span.dot.solid'), t('stSolid')),
     h('div.units', course.units.map((unit) => {
       const seen = unit.items.filter((i) => cs.intro[i.id]).length;

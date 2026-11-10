@@ -100,9 +100,15 @@ const base = process.env.BASE || 'http://localhost:8080/';
   await page.locator('.pick', { hasText: 'Русский' }).click();
   await shot('14-profile-ru-he');
   await click('המשך');
-  // Russian asks one placement question; this learner starts with the letters.
-  await page.locator('.ob-read').waitFor();
+  // Russian asks what the learner can already read, row by row; this one marks nothing and starts
+  // with the letters.
+  await page.locator('.pl-row').first().waitFor();
+  if (await page.locator('.pl-row').count() !== 6) throw new Error('expected six alphabet rows in the reading check');
+  await page.locator('.pl-row').nth(0).locator('.seg button').first().click();
+  await page.locator('.pl-row').nth(1).locator('.seg button').first().click();
   await shot('14b-placement-he');
+  await page.locator('.pl-row').nth(0).locator('.seg button').last().click();
+  await page.locator('.pl-row').nth(1).locator('.seg button').last().click();
   await page.locator('.onboard .btn.primary').click();
   await page.locator('.hero').waitFor();
   await shot('15-home-he');

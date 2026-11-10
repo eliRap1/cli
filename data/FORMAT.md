@@ -48,8 +48,11 @@ render left-to-right and bold inside Hebrew text.
 
 - `similar: [[idA, idB, …], …]` — groups of items so close in meaning that one must never be offered as a
   wrong answer for another (`¿Qué tal?` / `¿Cómo estás?`).
-- `placement: { words: […], skip: [unitId, …] }` — a one-question placement shown at the start: a learner who
-  can already read the words skips those units.
+- `placement: { rows: [{ unit, words: […] }, …] }` — for a literacy course: the reading check shown at the
+  start, one row per unit. The words of a row must cover that unit's new letters and use no letter taught
+  later; the learner marks each row "yes, easily" or "not yet", and the rows marked yes are skipped.
+  Courses without it get the same check built from the last two sentences of each unit, offered when the
+  learner says they already know some of the language (and from the course map at any time).
 
 ## Stories — `data/<id>-stories.js`
 

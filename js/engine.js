@@ -176,6 +176,32 @@ export function markKnown(course, cs, items, now = Date.now(), rng = Math.random
   }
 }
 
+// Placement: the rows a learner can be asked about — units from which nothing has been learned yet.
+// A literacy course lists its own check words per unit (course.placement.rows); any other course is
+// checked with the last two sentences of each unit, which are its fullest.
+export function placementRows(course, cs) {
+  const fresh = (u) => !!u && !u.items.some((i) => cs && cs.intro[i.id]);
+  if (course.placement) {
+    return course.placement.rows
+      .map((r) => ({ unit: course.unitById[r.unit], texts: r.words.map((w) => ({ t: w })) }))
+      .filter((r) => fresh(r.unit));
+  }
+  return course.units.filter(fresh).map((unit) => {
+    const sentences = unit.items.filter((i) => i.k === 's');
+    const pool = sentences.length >= 2 ? sentences : unit.items.filter((i) => i.k !== 'l');
+    return { unit, texts: pool.slice(-2).map((i) => ({ t: i.t, st: i.st, item: i })) };
+  });
+}
+
+// Marks the chosen units as known: introduced, and due again only after a long first interval —
+// so a too-generous answer corrects itself when the material comes back and is missed.
+export function applyPlacement(course, cs, units, now = Date.now(), rng = Math.random) {
+  for (const unit of units) {
+    markKnown(course, cs, unit.items, now, rng);
+    cs.units[unit.id] ||= now;
+  }
+}
+
 // A unit's story unlocks the day after its last item was introduced, so it is met cold: known words,
 // new sentences, no warm-up. Returns the first unit whose story is waiting, or null.
 export function nextStory(course, cs, now) {

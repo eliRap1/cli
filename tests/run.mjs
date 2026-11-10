@@ -869,3 +869,43 @@ test('srs + store: a repaired card never turns into NaN, and a lost introduction
   assert.equal(new Set(ids).size, ids.length, 'no card is served twice');
   for (const c of Object.values(cs.cards)) assert.ok(Number.isFinite(c.s) && Number.isFinite(c.due));
 });
+
+// ── placement check ───────────────────────────────────────────────────────────
+import { placementRows, applyPlacement } from '../js/engine.js';
+
+test('placement: each Russian row covers exactly its unit and uses no letter taught later', () => {
+  const ru = COURSES.ru;
+  const lettersOf = (unit) => unit.items.filter((i) => i.k === 'l').map((i) => i.t.split(' ')[0].toLowerCase());
+  const taught = new Set();
+  const rows = placementRows(ru, blankCs(ru));
+  assert.deepEqual(rows.map((r) => r.unit.id), ['ru01', 'ru02', 'ru03', 'ru04', 'ru05', 'ru06']);
+  for (const row of rows) {
+    const fresh = lettersOf(row.unit);
+    fresh.forEach((l) => taught.add(l));
+    const used = new Set(row.texts.flatMap((x) => [...x.t.toLowerCase()]));
+    for (const l of fresh) assert.ok(used.has(l), `${row.unit.id}: no check word contains "${l}"`);
+    for (const ch of used) assert.ok(taught.has(ch), `${row.unit.id}: "${ch}" is taught in a later unit`);
+  }
+});
+
+test('placement: marked units are skipped, the rest is taught from the first gap, and the check corrects itself', () => {
+  const ru = COURSES.ru, cs = blankCs(ru);
+  const now = new Date('2026-03-02T08:00:00').getTime();
+  const rows = placementRows(ru, cs);
+  // The learner reads four of the six rows: everything but units 3 and 5.
+  applyPlacement(ru, cs, rows.filter((r) => !['ru03', 'ru05'].includes(r.unit.id)).map((r) => r.unit), now, rngFrom(1));
+  for (const id of ['ru01', 'ru02', 'ru04', 'ru06']) assert.ok(ru.unitById[id].items.every((i) => cs.intro[i.id]), `${id} is known`);
+  for (const id of ['ru03', 'ru05']) assert.ok(ru.unitById[id].items.every((i) => !cs.intro[i.id]), `${id} is still to learn`);
+  const s = new Session({ course: ru, cs, minutes: 10, now, rng: rngFrom(2) });
+  const first = s.queue.find((x) => x.kind === 'pattern' || x.kind === 'intro');
+  assert.equal(first.kind, 'pattern');
+  assert.equal(first.unit.id, 'ru03', 'the first lesson is the first unit that was not marked');
+  assert.equal(dueCards(ru, cs, now).length, 0, 'nothing skipped is due today');
+  const back = Object.values(cs.cards).map((c) => (c.due - now) / DAY);
+  assert.ok(Math.min(...back) >= 10 && Math.max(...back) <= 25, `skipped material returns as a check after about two weeks (${Math.min(...back)}–${Math.max(...back)} days)`);
+  assert.deepEqual(placementRows(ru, cs).map((r) => r.unit.id), ['ru03', 'ru05'], 'only untouched units are offered again');
+  // A course without its own rows is checked with the last two sentences of each unit.
+  const es = COURSES.es, rowsEs = placementRows(es, blankCs(es));
+  assert.equal(rowsEs.length, es.units.length);
+  assert.ok(rowsEs.every((r) => r.texts.length === 2 && r.texts.every((x) => x.item && x.item.unit === r.unit.id)));
+});

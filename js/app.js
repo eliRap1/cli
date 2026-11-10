@@ -13,6 +13,7 @@ import { settingsView } from './views/settings.js';
 import { methodView } from './views/method.js';
 import { onboardingView } from './views/onboarding.js';
 import { storyView } from './views/story.js';
+import { placementView } from './views/placement.js';
 
 const ROUTES = {
   '': homeView,
@@ -23,6 +24,7 @@ const ROUTES = {
   settings: settingsView,
   method: methodView,
   story: storyView,
+  placement: placementView,
   add: () => onboardingView({ add: true }),
 };
 const NAV = [['', 'home', 'navHome'], ['course', 'book', 'navCourse'], ['progress', 'chart', 'navProgress'], ['tutor', 'chat', 'navTutor'], ['settings', 'gear', 'navSettings']];

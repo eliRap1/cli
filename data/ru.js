@@ -14,7 +14,18 @@ export default {
   },
   defaultProfile: { listen: 2, read: 1, speak: 1, write: 0 },
   // Asked once at the start: anyone who reads these comfortably skips the alphabet units.
-  placement: { words: ['молоко', 'спасибо', 'хорошо', 'сегодня', 'девушка', 'ёжик'], skip: ['ru01', 'ru02', 'ru03', 'ru04', 'ru05', 'ru06'] },
+  // Reading check at the start: one row per alphabet unit. The words of a row cover that unit's new
+  // letters and use no letter taught later, so "I can read this row" means "I can skip this unit".
+  placement: {
+    rows: [
+      { unit: 'ru01', words: ['кто', 'там', 'мама'] },
+      { unit: 'ru02', words: ['ресторан', 'сахар', 'утро', 'вот'] },
+      { unit: 'ru03', words: ['голубой', 'победа', 'зима'] },
+      { unit: 'ru04', words: ['этаж', 'тётя', 'меню', 'кофе'] },
+      { unit: 'ru05', words: ['чашка', 'цены', 'борщ'] },
+      { unit: 'ru06', words: ['деньги', 'подъезд', 'пальто'] },
+    ],
+  },
   units: [
     // ───────────────────────── Part A — the alphabet ─────────────────────────
     {
