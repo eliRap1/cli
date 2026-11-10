@@ -119,6 +119,19 @@ function attempt(x) {
 
 for (const x of findings) attempt(x);
 
+// A new note is added only when both languages were proposed for the item.
+const fresh = {};
+for (const x of findings) if (/^note\.(en|he)$/.test(x.field) && !x.current) (fresh[x.item] ||= {})[x.field.slice(5)] ||= x;
+for (const [item, pair] of Object.entries(fresh)) {
+  if (!pair.en || !pair.he) continue;
+  for (const x of [pair.en, pair.he]) { const k = skipped.findIndex((sk) => sk.item === item && sk.field === x.field && !sk.current); if (k >= 0) skipped.splice(k, 1); }
+  const [unitId, key] = item.split(':');
+  const f = load(`data/${unitId.slice(0, 2)}.js`);
+  const span = rowSpan(f, unitId, key);
+  if (span && addOption(f, span, 'n', `{ en: ${quote(pair.en.proposed)}, he: ${quote(pair.he.proposed)} }`)) applied.push(pair.en, pair.he);
+  else skipped.push({ ...pair.en, skipped: 'item already has a note' });
+}
+
 function applyOne(x) {
   const why = (msg) => skipped.push({ ...x, skipped: msg });
   try {

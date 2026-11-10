@@ -31,7 +31,7 @@ const base = process.env.BASE || 'http://localhost:8080/';
       const kind = (await page.locator('.cloze').count()) ? 'cloze' : (await page.locator('.prompt .icon-btn.big').count()) ? 'dictation' : 'produce';
       if (!seen.has(kind)) await shot('s-' + kind);
       seen.add(kind);
-      if (i % 5 === 4) await click(/I don't know|לא יודע/);
+      if (i % 5 === 4) await click(/I don't know|אין לי מושג/);
       else {
         const answer = await page.evaluate(() => window.__answer?.() || 'hola');
         if (await page.locator('.kbd').count()) {
