@@ -11,15 +11,17 @@ import esStories from '../data/es-stories.js';
 import deStories from '../data/de-stories.js';
 import ruStories from '../data/ru-stories.js';
 import esForms from '../data/forms/es.js';
+import deForms from '../data/forms/de.js';
 import frForms from '../data/forms/fr.js';
 import itForms from '../data/forms/it.js';
+import ptForms from '../data/forms/pt.js';
 import { normalize, words as wordsOf } from './grade.js';
 
 const MORE_UNITS = { es: [es2] };
 const STORIES = { es: esStories, de: deStories, ru: ruStories };
 // Real word forms the course does not teach (other persons, tenses, plurals, look-alikes). They join
 // the lexicon, whose only job is to tell a wrong word from a typing slip.
-const FORMS = { es: esForms, fr: frForms, it: itForms };
+const FORMS = { es: esForms, de: deForms, fr: frForms, it: itForms, pt: ptForms };
 
 function build(raw) {
   const course = { ...raw, units: [], items: [], byId: {}, unitById: {}, lexicon: new Set() };

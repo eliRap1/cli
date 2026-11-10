@@ -9,7 +9,7 @@ const FILES = [
   'js/views/tutor.js', 'js/views/settings.js', 'js/views/method.js', 'js/views/onboarding.js', 'js/views/parts.js', 'js/views/story.js', 'js/views/motiv.js',
   'data/es.js', 'data/de.js', 'data/ru.js', 'data/es2.js', 'data/fr.js', 'data/pt.js', 'data/it.js',
   'data/es-stories.js', 'data/de-stories.js', 'data/ru-stories.js',
-  'data/forms/es.js', 'data/forms/fr.js', 'data/forms/it.js',
+  'data/forms/es.js', 'data/forms/de.js', 'data/forms/fr.js', 'data/forms/it.js', 'data/forms/pt.js',
 ];
 
 self.addEventListener('install', (e) => {
