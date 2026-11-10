@@ -4,7 +4,7 @@ import { h, icon, tl, go, toast } from '../ui.js';
 import { t, SCENARIOS } from '../i18n.js';
 import { state, courseState } from '../store.js';
 import { COURSES } from '../courses.js';
-import { aiReady, ask, tutorSystem, parseTutor } from '../ai.js';
+import { aiReady, ask, aiProblem, tutorSystem, parseTutor } from '../ai.js';
 import { speak, canRecognize, recognize } from '../tts.js';
 
 const chats = {}; // per course, kept while the app stays open
@@ -68,7 +68,8 @@ export function tutorView() {
       if ((chat.run || 0) !== run) return;
       chat.turns.pop();
       if (!hidden) input.value = text;
-      toast(e.status === 401 ? t('aiBadKey') : e.message === 'refusal' ? t('aiRefused') : t('aiError') + ' ' + e.message);
+      const [key, detail] = aiProblem(e);
+      toast(t(key) + (detail ? ' ' + detail : ''));
     }
     busy = false;
     paint();

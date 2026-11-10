@@ -7,7 +7,7 @@ import { COURSES } from '../courses.js';
 import { Session, buildChoices, exSkills } from '../engine.js';
 import { checkTyped, checkSpoken, diffWords, normalize } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
-import { aiReady, explainMistake } from '../ai.js';
+import { aiReady, explainMistake, aiProblem } from '../ai.js';
 import { DAY, dayStart } from '../srs.js';
 import { newMilestones, headline, levelInfo } from '../motivation.js';
 import { levelBox, badge } from './motiv.js';
@@ -492,7 +492,8 @@ export function sessionView({ mode = 'daily', min }) {
             try {
               extra.textContent = await explainMistake({ course, item, answer: input, ex: current.ex, ui });
             } catch (e) {
-              extra.textContent = t('aiError') + ' ' + e.message;
+              const [key, detail] = aiProblem(e);
+              extra.textContent = t(key) + (detail ? ' ' + detail : '');
               b.disabled = false;
             }
           },

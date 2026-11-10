@@ -21,14 +21,29 @@ async function post(body, betas) {
     'anthropic-dangerous-direct-browser-access': 'true',
   };
   if (betas) headers['anthropic-beta'] = betas;
-  const res = await fetch(URL, { method: 'POST', headers, body: JSON.stringify(body) });
+  let res;
+  try {
+    res = await fetch(URL, { method: 'POST', headers, body: JSON.stringify(body) });
+  } catch {
+    // fetch rejects only when the request never got an answer: no connection, or it was blocked.
+    const err = new Error('offline');
+    err.offline = true;
+    throw err;
+  }
   const data = await res.json().catch(() => ({}));
   return { res, data };
 }
 
-export async function ask({ system, messages, maxTokens = 4000 }) {
+// max_tokens covers the model's thinking as well as its answer (thinking is always on for the
+// current models), so it is set well above the few sentences that are wanted.
+export async function ask({ system, messages, maxTokens = 8000 }) {
   const model = state.settings.aiModel;
-  const body = { model, max_tokens: maxTokens, system, messages, output_config: { effort: 'low' } };
+  const body = {
+    model, max_tokens: maxTokens, system, messages, output_config: { effort: 'low' },
+    // The instructions and the earlier turns are the same on every request of a conversation:
+    // let the API reuse them instead of billing them in full each time.
+    cache_control: { type: 'ephemeral' },
+  };
   let out;
   if (HAS_FALLBACK.has(model)) {
     // If a safety classifier declines a turn, let the API route it to a fallback model instead of failing.
@@ -44,7 +59,20 @@ export async function ask({ system, messages, maxTokens = 4000 }) {
     throw err;
   }
   if (data.stop_reason === 'refusal') throw new Error('refusal');
-  return (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+  const text = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+  if (!text) throw new Error('empty'); // e.g. the limit was used up before any answer was written
+  return text;
+}
+
+// Which message to show for a failed request: [i18n key, extra detail or ''].
+export function aiProblem(e) {
+  if (e.offline) return ['aiOffline', ''];
+  if (e.status === 401 || e.status === 403) return ['aiBadKey', ''];
+  if (e.status === 429) return ['aiBusy', ''];
+  if (e.status >= 500) return ['aiDown', ''];
+  if (e.message === 'refusal') return ['aiRefused', ''];
+  if (e.message === 'empty') return ['aiError', ''];
+  return ['aiError', e.message || ''];
 }
 
 const UI_NAME = { en: 'English', he: 'Hebrew' };
@@ -77,7 +105,7 @@ export function parseTutor(text) {
 
 export function explainMistake({ course, item, answer, ex, ui }) {
   return ask({
-    maxTokens: 1500,
+    maxTokens: 4000,
     system: `You explain language mistakes to a beginner learning ${course.name.en}. Answer in ${UI_NAME[ui]}, in at most three short sentences, plain text without markdown. Say what was wrong and the rule or pattern that makes the correct form right. If the learner's answer is actually also correct, say so.`,
     messages: [{
       role: 'user',

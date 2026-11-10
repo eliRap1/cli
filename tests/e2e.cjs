@@ -11,7 +11,8 @@ const base = process.env.BASE || 'http://localhost:8080/';
   await ctx.addInitScript(() => { const real = Date.now.bind(Date); window.__skew = 0; Date.now = () => real() + window.__skew; });
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  let expectFailures = false; // set while the tutor test makes the stubbed API fail on purpose
+  page.on('console', (m) => { if (m.type() === 'error' && !(expectFailures && /Failed to load resource/.test(m.text()))) errors.push('console: ' + m.text()); });
   const shot = async (name) => { if (out) await page.screenshot({ path: `${out}/${name}.png`, animations: 'disabled' }); };
   const click = (text) => page.getByRole('button', { name: text, exact: false }).first().click();
   const seen = new Set();
@@ -149,6 +150,49 @@ const base = process.env.BASE || 'http://localhost:8080/';
 
   for (const k of ['pattern', 'intro', 'mc', 'produce', 'kbd', 'story']) if (!seen.has(k)) errors.push('never saw step kind: ' + k);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+
+  // The optional AI tutor, with the API stubbed: what the app sends, what it shows, how it fails.
+  {
+    const calls = [];
+    let mode = 'ok';
+    await page.route('https://api.anthropic.com/**', async (route) => {
+      const req = route.request();
+      calls.push({ headers: req.headers(), body: JSON.parse(req.postData() || '{}') });
+      if (mode === 'offline') return route.abort();
+      if (mode !== 'ok') return route.fulfill({ status: mode, contentType: 'application/json', body: JSON.stringify({ type: 'error', error: { type: 'x', message: 'detail from the server' } }) });
+      const text = '<b>Привет!</b> Как дела?\n===\nשלום! מה נשמע?\n===\n✓';
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text }] }) });
+    });
+    await page.evaluate(() => { const st = JSON.parse(localStorage.getItem('daber.v1')); st.settings.aiKey = 'sk-ant-test'; st.settings.audio = false; localStorage.setItem('daber.v1', JSON.stringify(st)); });
+    await page.goto(base + '#/settings');
+    await page.reload();
+    await page.goto(base + '#/tutor');
+    await page.locator('.chip').first().click();
+    await page.locator('.bubble.them:not(.typing)').first().waitFor();
+    const first = calls[0];
+    if (!first) errors.push('tutor: no request was sent');
+    else {
+      const hd = first.headers, b = first.body;
+      if (hd['x-api-key'] !== 'sk-ant-test' || !hd['anthropic-version'] || hd['anthropic-dangerous-direct-browser-access'] !== 'true') errors.push('tutor: request headers are wrong: ' + JSON.stringify(hd));
+      if (!/^claude-/.test(b.model) || !(b.max_tokens >= 4000) || !b.system || !Array.isArray(b.messages) || b.messages[0].role !== 'user') errors.push('tutor: request body is wrong: ' + JSON.stringify(b).slice(0, 300));
+      if ('temperature' in b || 'top_p' in b || 'thinking' in b) errors.push('tutor: the request sends a parameter the current models reject');
+    }
+    if (await page.locator('.bubble.them b').count()) errors.push('tutor: markup from the model was injected into the page');
+    if (!(await page.locator('.bubble.them').first().innerText()).includes('<b>Привет!</b>')) errors.push('tutor: the reply text is not shown as written');
+    await shot('18-tutor-he');
+    expectFailures = true;
+    for (const [m, want] of [[401, 'נדחה'], [429, 'בקשות'], [500, 'בעיה'], ['offline', 'חיבור']]) {
+      mode = m;
+      await page.locator('.chat-input input').fill('привет');
+      await page.locator('.chat-input .btn.primary').click();
+      await page.waitForFunction((w) => (document.getElementById('toast')?.textContent || '').includes(w), want, { timeout: 5000 }).catch(() => errors.push(`tutor: no clear message for ${m}`));
+      if (await page.locator('.chat-input input').inputValue() !== 'привет') errors.push(`tutor: the message typed before a failure (${m}) was lost`);
+    }
+    const saved = await page.evaluate(() => localStorage.getItem('daber.v1'));
+    if (!saved.includes('sk-ant-test')) errors.push('tutor: key not kept on the device');
+    await page.unroute('https://api.anthropic.com/**');
+    expectFailures = false;
+  }
   await browser.close();
   console.log('step kinds seen:', [...seen].join(', '));
   if (overflow) errors.push('horizontal overflow on progress page');
