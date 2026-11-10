@@ -232,7 +232,8 @@ export function sessionView({ mode = 'daily', min }) {
         break;
       case 'dictation':
         // Only what was actually said counts here, not other ways of expressing the same thing.
-        typed(t('typeHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), [item.t], false, { pronouns: false });
+        // …plus spellings that sound exactly the same (French fatigué / fatiguée): the ear cannot tell.
+        typed(t('typeHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), [item.t, ...(item.hom || [])], false, { pronouns: false });
         autoSay();
         break;
       case 'cloze': {

@@ -39,11 +39,12 @@ for (const id of ids) {
       const nt = strip(t || '');
       if (targets.has(nt)) errs.push(`${where}: target duplicates ${targets.get(nt)} ("${t}")`);
       targets.set(nt, where);
-      const extra = Object.keys(x).filter((k) => !['n', 'alt', 'c', 'k', 'say', 'st'].includes(k));
+      const extra = Object.keys(x).filter((k) => !['n', 'alt', 'c', 'k', 'say', 'st', 'hom'].includes(k));
       need(!extra.length, `${where}: unknown extra fields ${extra}`);
       if (x.c) need(strip(t).split(' ').includes(strip(x.c)), `${where}: cloze word "${x.c}" not a word of "${t}"`);
       if (x.n) need(x.n.en && x.n.he, `${where}: note needs en+he`);
       if (x.alt) need(Array.isArray(x.alt) && x.alt.every((a) => typeof a === 'string' && a), `${where}: alt must be string[]`);
+      if (x.hom) need(Array.isArray(x.hom) && x.hom.every((a) => typeof a === 'string' && a), `${where}: hom must be string[]`);
       if (x.k) need(['l', 'w', 's'].includes(x.k), `${where}: k must be l|w|s`);
     }
     need((u.items || []).length >= 6, `${u.id}: at least 6 items`);

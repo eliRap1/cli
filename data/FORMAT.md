@@ -36,6 +36,8 @@ export default {
 - extra:
   - `n: {en, he}` — short note (≤ 140 chars), only when there is something worth noticing.
   - `alt: [..]` — other fully correct targets for the same prompt.
+  - `hom: [..]` — spellings that sound exactly like the target (French `fatigué` / `fatiguée`). Accepted in
+    dictation, where the ear cannot tell them apart; not accepted when writing from the prompt.
   - `c: 'word'` — the word blanked in the fill-the-gap exercise (must be a word of the target). Defaults to the longest word.
   - `k: 'l' | 'w' | 's'` — letter / word-or-chunk / sentence. Defaults to `w` for 1–2 words, otherwise `s`.
   - `say: '…'` — text spoken instead of the target (letters: an example word).

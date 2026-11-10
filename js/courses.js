@@ -33,7 +33,7 @@ function build(raw) {
       const words = t.trim().split(/\s+/);
       const item = {
         id: `${u.id}:${key}`, unit: u.id, t, en, he,
-        n: x.n || null, alt: x.alt || [], say: x.say || null, st: x.st || null,
+        n: x.n || null, alt: x.alt || [], hom: x.hom || [], say: x.say || null, st: x.st || null,
         k: x.k || (words.length <= 2 ? 'w' : 's'),
         words: words.length,
       };
@@ -42,7 +42,7 @@ function build(raw) {
           .reduce((a, b) => (b.length >= a.length ? b : a), '');
       }
       if (item.k !== 'l') {
-        for (const s of [t, ...item.alt]) wordsOf(s, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
+        for (const s of [t, ...item.alt, ...item.hom]) wordsOf(s, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
       }
       unit.items.push(item);
       course.items.push(item);
