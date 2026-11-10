@@ -6,8 +6,8 @@ import { state, save, courseState, streak, todayMs } from '../store.js';
 import { COURSES } from '../courses.js';
 import { dueCards, drillCount } from '../engine.js';
 import { hasVoice } from '../tts.js';
-import { dayKey } from '../srs.js';
-import { streakInfo } from '../motivation.js';
+import { dayKey, addDays } from '../srs.js';
+import { streakInfo, practised, itemStrength } from '../motivation.js';
 import { levelBox, weekStrip, weakestSkill } from './motiv.js';
 
 export function homeView() {
@@ -48,10 +48,20 @@ export function homeView() {
       icon(ico, 22), h('div.drill-k', t('drill_' + mode)), h('div.sub', n && mode === weakest ? t('recDrill') : n ? t('nItems', { n }) : t('drillEmpty')))));
 
   const info = streakInfo(state.days, now);
+  const solid = course.items.filter((i) => cs.intro[i.id] && itemStrength(cs, i) >= 1).length;
+  let weekMs = 0;
+  for (let i = 0; i < 7; i++) weekMs += state.days[dayKey(addDays(now, -i))]?.ms || 0;
+  // Days since the last practice: after a gap the first step back should be small.
+  let away = 0;
+  while (away < 60 && !practised(state.days[dayKey(addDays(now, -away))])) away++;
+  const comeback = info.total > 0 && away >= 2 && away < 60 ? h('section.card.callout.accent',
+    h('div', h('b', t('comebackTitle')), h('div.sub', t('comebackBody'))),
+    h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=daily&min=3') }, t('comebackGo'))) : null;
   const motiv = h('section.card.motiv',
     levelBox(cs.xp || 0, { compact: true }),
+    h('div.kv', h('b', solid), ' ', t('pSolid'), ' · ', t('weekMin', { n: Math.round(weekMs / 60000), goal: state.settings.minutes * 7 })),
     weekStrip(now),
-    info.current > 0 && !info.doneToday ? h('p.hint', t('streakSave')) : info.restUsed ? h('p.hint', t('restNote')) : null,
+    h('p.hint', t(info.current > 0 && !info.doneToday ? 'streakSave' : info.restUsed ? 'restUsed' : 'restLeft')),
     h('button.btn.link.small', { type: 'button', onclick: () => go('settings') },
       state.plan && state.plan.cue ? t('planHome', { cue: t('cue_' + state.plan.cue) }) : t('planSet')));
 
@@ -59,6 +69,7 @@ export function homeView() {
 
   return h('div.page',
     h('header.top', h('div.logo.small', mark(30), 'Daber'), chips),
+    comeback,
     hero,
     motiv,
     hasVoice(course.lang) === false ? h('section.card.warn', t('noVoice', { lang: course.name[ui] })) : null,

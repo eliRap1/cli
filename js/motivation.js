@@ -19,7 +19,11 @@ export const EX_POINTS = {
 const RECALL = new Set(['read-aloud', 'cloze', 'dictation', 'produce', 'speak']);
 
 // gapDays: time since the card was last seen. Remembering after a long gap is the real achievement.
-export function pointsFor({ ex, correct, rating = 3, review = false, gapDays = 0 }) {
+// The score must not be something to game: extra practice of what is not due earns a token, and a
+// self-graded answer earns the same whatever grade the learner gives — so honesty costs nothing.
+export function pointsFor({ ex, correct, rating = 3, review = false, gapDays = 0, due = true, selfGraded = false }) {
+  if (!due) return correct ? 1 : 0;
+  if (selfGraded) return 4;
   const base = EX_POINTS[ex] || 2;
   if (!correct) return RECALL.has(ex) ? 1 : 0; // an honest attempt at recall still teaches
   let p = rating >= 3 ? base : Math.ceil(base * 0.6);

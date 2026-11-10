@@ -31,7 +31,9 @@ export function typesFor(item, profile, course) {
 
 export function pickModality(type, profile, tog, rng) {
   if (type === 'comp') {
-    let l = NEED[profile.listen] * 1.3, r = NEED[profile.read];
+    // Understanding by ear is trained by ear: a success at reading says little about listening,
+    // so comprehension reviews are mostly audio while listening still needs work.
+    let l = NEED[profile.listen] * 3, r = NEED[profile.read];
     if (!tog.audio) l = 0;
     if (l + r === 0) return tog.audio && profile.listen <= profile.read ? 'listen' : 'read';
     return rng() < l / (l + r) ? 'listen' : 'read';
@@ -202,7 +204,9 @@ export function dueCards(course, cs, now, types = cardTypes(cs.profile)) {
 export function newBudget(minutes, dueCount, recentAccuracy) {
   const capacity = minutes * 5;
   const load = Math.min(1, dueCount / capacity);
-  if (load >= 1) return 0;
+  // Reviews may slow new material down but never stop it: one new item a day keeps the course moving,
+  // unless accuracy says the learner is already overloaded.
+  if (load >= 1) return recentAccuracy != null && recentAccuracy < 0.7 ? 0 : 1;
   let n = Math.max(1, Math.round(minutes * 0.7 * (1 - load)));
   if (recentAccuracy != null && recentAccuracy < 0.7) n = Math.max(1, Math.ceil(n / 2));
   return n;
@@ -405,7 +409,7 @@ export class Session {
   }
 
   // rating: 1 forgot · 2 hard (hint, typo, self-corrected) · 3 good
-  answer(step, { correct, rating }, now = Date.now()) {
+  answer(step, { correct, rating, self = false }, now = Date.now()) {
     const id = step.cid;
     const first = !this.graded.has(id);
     if (first) {
@@ -415,7 +419,10 @@ export class Session {
       // One success right after the introduction is weak evidence: see it again tomorrow.
       const g = correct ? (wasNew ? Math.min(rating, 2) : rating) : 1;
       this.cs.cards[id] = review(card, g, now, this.rng);
-      const xp = pointsFor({ ex: step.ex, correct, rating: g, review: !wasNew, gapDays: wasNew ? 0 : (now - card.last) / DAY });
+      const xp = pointsFor({
+        ex: step.ex, correct, rating: g, review: !wasNew, gapDays: wasNew ? 0 : (now - card.last) / DAY,
+        due: wasNew || card.due <= now, selfGraded: self,
+      });
       this.cs.xp = (this.cs.xp || 0) + xp;
       this.stats.xp += xp;
       this.stats.n++;

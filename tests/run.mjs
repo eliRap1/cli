@@ -131,7 +131,8 @@ test('engine: profile decides which cards and exercises exist', () => {
 test('engine: new material backs off as reviews pile up', () => {
   assert.equal(newBudget(10, 0, null), 7);
   assert.ok(newBudget(10, 30, null) < newBudget(10, 5, null));
-  assert.equal(newBudget(10, 60, null), 0);
+  assert.equal(newBudget(10, 60, null), 1, 'a backlog slows new material to a trickle but does not stop it');
+  assert.equal(newBudget(10, 60, 0.5), 0, 'unless the learner is already struggling');
   assert.ok(newBudget(10, 0, 0.5) < newBudget(10, 0, 0.9));
 });
 
@@ -256,6 +257,8 @@ test('points reward real recall, not tapping', () => {
   const soon = pointsFor({ ex: 'produce', correct: true, review: true, gapDays: 1 });
   const late = pointsFor({ ex: 'produce', correct: true, review: true, gapDays: 30 });
   assert.ok(late > soon, 'remembering across a long gap is worth more');
+  assert.equal(pointsFor({ ex: 'speak', correct: true, selfGraded: true }), pointsFor({ ex: 'speak', correct: false, selfGraded: true }), 'grading yourself generously earns nothing extra');
+  assert.equal(pointsFor({ ex: 'produce', correct: true, review: true, gapDays: 9, due: false }), 1, 'repeating what is not due earns a token');
 });
 
 test('levels: quick at first, never stalling', () => {

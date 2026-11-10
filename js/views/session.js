@@ -17,14 +17,16 @@ const AUDIO_ONLY = ['listen-mc', 'dictation'];
 // Nothing new is introduced in the last stretch of a session: there would be no time to practise it.
 const NEW_CUTOFF = 90000;
 
-export function sessionView({ mode = 'daily' }) {
+export function sessionView({ mode = 'daily', min }) {
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
   const ui = state.ui;
   const tog = { audio: state.settings.audio, mic: state.settings.mic };
+  // ?min=3 gives a short catch-up session (offered after days away).
+  const minutes = Math.min(30, Math.max(2, Number(min) || state.settings.minutes));
   const session = new Session({
     course, cs, mode, tog,
-    minutes: state.settings.minutes,
+    minutes,
     recentAccuracy: recentAccuracy(course.id),
     newToday: newToday(course.id),
     onLog: ({ step, correct, rating, review, now }) => logAttempt({
@@ -33,7 +35,7 @@ export function sessionView({ mode = 'daily' }) {
   });
   mode = session.mode; // an unknown mode in the address falls back to the daily session
 
-  let limit = state.settings.minutes * 60000;
+  let limit = minutes * 60000;
   let step = null, stepStart = 0, onEnter = null, listening = null, storyCtl = null;
   let pending = null; // an answer that has been judged but not yet confirmed with Continue
   let draft = ''; // typed text carried across a keyboard switch
@@ -341,6 +343,12 @@ export function sessionView({ mode = 'daily' }) {
         mic.classList.remove('live');
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
         const r = checkSpoken(guesses, targets, course.lang, course.lexicon);
+        // The recogniser is a rough judge: one free second try before anything is marked.
+        if (!r.ok && !step.spokenOnce) {
+          step.spokenOnce = true;
+          status.textContent = t('heardRetry', { heard: r.heard });
+          return;
+        }
         status.textContent = '';
         feedback({ correct: r.ok, rating: r.ok ? 3 : 1, input: r.heard, spoken: true });
       }).catch(() => {
@@ -400,28 +408,30 @@ export function sessionView({ mode = 'daily' }) {
     const actions = [];
     if (selfGrade) {
       actions.push(h('div.row',
-        h('button.btn.bad', { type: 'button', onclick: () => { res = { correct: false, rating: 1 }; cont(); } }, t('notYet')),
-        h('button.btn.good', { type: 'button', onclick: () => { res = { correct: true, rating: 3 }; cont(); } }, t('gotItSelf'))));
+        h('button.btn.bad', { type: 'button', onclick: () => { res = { correct: false, rating: 1, self: true }; cont(); } }, t('notYet')),
+        h('button.btn.good', { type: 'button', onclick: () => { res = { correct: true, rating: 3, self: true }; cont(); } }, t('gotItSelf'))));
     } else {
       pending = commit;
       const side = [];
       if (!correct && !gaveUp && (typedAnswer || spoken)) {
         const b = h('button.btn.link', {
           type: 'button',
-          onclick: () => { res = { correct: true, rating: 2 }; verdict = ''; paint(); b.remove(); },
+          onclick: () => { res = { correct: true, rating: 2, self: true }; verdict = ''; paint(); b.remove(); },
         }, t('wasRight'));
         side.push(b);
       }
       // What was wrong is shown above; this is the why — the unit's rule, one tap away, no AI needed.
       if (!correct && item.k !== 'l') {
         const unit = course.unitById[item.unit];
-        side.push(h('button.btn.link', {
-          type: 'button',
-          onclick: () => {
-            if (!rule.childNodes.length) rule.append(h('div.eyebrow', unit.title[ui]), ...rich(unit.pattern[ui], course));
-            rule.hidden = !rule.hidden;
-          },
-        }, t('showRule')));
+        const fillRule = () => { if (!rule.childNodes.length) rule.append(h('div.eyebrow', unit.title[ui]), ...rich(unit.pattern[ui], course)); };
+        side.push(h('button.btn.link', { type: 'button', onclick: () => { fillRule(); rule.hidden = !rule.hidden; } }, t('showRule')));
+        // When the slip is a real word of the language (soy for estoy, un for una) or a spelling in the
+        // literacy track, it is a rule that was missed, not a key: show the rule without being asked.
+        const slips = typedAnswer ? diffWords(input, item.t, course.lang).input.filter((w) => !w.ok) : [];
+        if (typedAnswer && !gaveUp && (course.script || slips.some((w) => course.lexicon.has(normalize(w.w, course.lang))))) {
+          fillRule();
+          rule.hidden = false;
+        }
       }
       if (!correct && aiReady() && item.k !== 'l') {
         const b = h('button.btn.link', {

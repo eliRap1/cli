@@ -91,6 +91,19 @@ export function progressView() {
     h('ul.items', weakItems.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it)))))),
     h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=weak') }, t('drill_weak'))) : null;
 
+  // What the learner's own pace means for the rest of the course.
+  let recentNew = 0, activeDays = 0;
+  for (let i = 0; i < 14; i++) {
+    const d = state.days[dayKey(addDays(now, -i))];
+    if (d && d.newBy && d.newBy[course.id] != null) { recentNew += d.newBy[course.id]; activeDays++; }
+  }
+  const left = course.items.length - met.length;
+  const pace = activeDays >= 3 && recentNew > 0 ? recentNew / 14 : 0;
+  const outlook = h('div.card',
+    h('h3', t('pOutlook')),
+    pace && left ? h('p', t('pPace', { n: (Math.round(pace * 10) / 10).toLocaleString(ui), weeks: Math.max(1, Math.ceil(left / pace / 7)) })) : null,
+    h('p.hint', t('pHonest')));
+
   const info = streakInfo(state.days, now);
   const reached = Object.entries(state.milestones || {}).sort((a, b) => b[1] - a[1])
     .map(([id]) => milestoneFromId(id, course)).filter(Boolean).slice(0, 14);
@@ -107,5 +120,5 @@ export function progressView() {
 
   return h('div.page',
     h('header.top', h('h1', t('navProgress')), h('div.sub', course.name[ui])),
-    motiv, stats, skills, heat, forecast, weakCard, units);
+    motiv, stats, outlook, skills, heat, forecast, weakCard, units);
 }

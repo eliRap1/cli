@@ -274,6 +274,17 @@ const S = {
   obReadNo: ['Not yet — start with the letters', 'עדיין לא — להתחיל מהאותיות'],
   allAdded: ['You have already added every language.', 'כבר הוספתם את כל השפות.'],
 
+  heardRetry: ['Heard: "{heard}". Try once more.', 'נשמע: "{heard}". נסו שוב.'],
+  weekMin: ['{n} of {goal} min in 7 days', '{n} מתוך {goal} דק׳ ב-7 ימים'],
+  restLeft: ['One rest day is available this week: missing a day will not break your streak.', 'יום מנוחה אחד זמין השבוע: יום שמפספסים לא ישבור את הרצף.'],
+  restUsed: ['Rest day used this week — your streak is intact.', 'יום המנוחה של השבוע נוצל — הרצף נשמר.'],
+  comebackTitle: ['Welcome back', 'טוב שחזרתם'],
+  comebackBody: ['A gap is normal. Start with three minutes of the most overdue reviews; you can keep going afterwards.', 'הפסקה היא דבר רגיל. התחילו בשלוש דקות של החזרות שהכי התעכבו; אחר כך אפשר להמשיך.'],
+  comebackGo: ['3-minute catch-up', 'השלמה של 3 דקות'],
+  pOutlook: ['Where this is going', 'לאן זה מתקדם'],
+  pPace: ['Lately about {n} new items a day. At this pace the rest of this course takes about {weeks} weeks.', 'לאחרונה בערך {n} פריטים חדשים ביום. בקצב הזה שאר הקורס ייקח בערך {weeks} שבועות.'],
+  pHonest: ['Ten minutes a day is about 60 hours a year: enough for real beginner progress, not for fluency. Commonly published estimates for a basic conversational level are roughly 200 to 300 hours of study, so extra minutes and listening outside the app both count.', 'עשר דקות ביום הן בערך 60 שעות בשנה: מספיק להתקדמות אמיתית של מתחילים, לא לשטף. הערכות מקובלות לרמת שיחה בסיסית הן בערך 200 עד 300 שעות לימוד, ולכן גם דקות נוספות וגם הקשבה מחוץ לאפליקציה נחשבות.'],
+
   // method
   methodLead: ['No hearts, gems or leagues. Every design choice here comes from research on how adults actually learn languages.', 'בלי לבבות, יהלומים או ליגות. כל החלטה כאן מבוססת על מחקר על האופן שבו מבוגרים באמת לומדים שפות.'],
   beyondTitle: ['Beyond the app', 'מעבר לאפליקציה'],
