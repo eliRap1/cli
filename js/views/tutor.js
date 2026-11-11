@@ -10,7 +10,8 @@ import { keyRow } from './parts.js';
 
 const chats = {}; // per course, kept while the app stays open
 
-export function tutorView() {
+// reply: a unit id — answer that unit's reading text (a message) in writing, from the story view.
+export function tutorView({ reply = '' } = {}) {
   const ui = state.ui;
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
@@ -55,7 +56,7 @@ export function tutorView() {
     // Nothing can be sent while a reply is on its way.
     if (chat.view?.send) chat.view.send.disabled = !!chat.busy;
     // Once the learner is talking, the situation picker folds away behind one link.
-    if (chat.view?.picker) chat.view.picker.hidden = chat.turns.some((m) => m.role === 'user' && !m.hidden) && !chat.picking;
+    if (chat.view?.picker) chat.view.picker.hidden = (chat.scenario < 0 || chat.turns.some((m) => m.role === 'user' && !m.hidden)) && !chat.picking;
   }
   // A reply can arrive after the learner has left this screen and come back: it then redraws the screen
   // that is showing now, and it is only spoken while the tutor is on screen.
@@ -72,7 +73,7 @@ export function tutorView() {
     const t0 = Date.now();
     try {
       const raw = await ask({
-        system: tutorSystem({ course, known, ui, scenario: (course.scenarios?.length ? course.scenarios : SCENARIOS)[chat.scenario].en }),
+        system: tutorSystem({ course, known, ui, scenario: chat.scenario < 0 ? chat.custom.en : (course.scenarios?.length ? course.scenarios : SCENARIOS)[chat.scenario].en }),
         messages: chat.turns.filter((m) => !m.local).map((m) => ({ role: m.role, content: m.role === 'user' ? m.text : m.raw })),
       });
       if ((chat.run || 0) !== run) return;
@@ -96,6 +97,8 @@ export function tutorView() {
 
   function start(i) {
     chat.scenario = i;
+    chat.reply = '';
+    chat.view?.quote?.remove();
     chat.turns = [];
     chat.run = (chat.run || 0) + 1;
     chat.busy = false;
@@ -131,6 +134,16 @@ export function tutorView() {
   // A course can bring its own situations (Russian: text messages with family).
   const situations = course.scenarios?.length ? course.scenarios : SCENARIOS;
   if (chat.scenario >= situations.length) chat.scenario = 0;
+  // Writing back to a text just read: that text is the situation, and the learner writes first.
+  const story = reply && course.script ? course.unitById[reply]?.story : null;
+  if (story && chat.reply !== reply) {
+    chat.reply = reply;
+    chat.scenario = -1;
+    chat.custom = { en: `The learner has just read this text message and now writes a reply to it, as if they had received it: "${story.lines.map((l) => (l.who ? l.who + ': ' : '') + l.t).join(' ')}". Answer their reply as the person who wrote the message.` };
+    chat.turns = [];
+    chat.run = (chat.run || 0) + 1;
+    chat.busy = false;
+  }
   const scen = h('div.chips', situations.map((s, i) => h('button.chip' + (i === chat.scenario && chat.turns.length ? '.on' : ''), {
     type: 'button',
     onclick: () => {
@@ -148,9 +161,13 @@ export function tutorView() {
   view.send = sendBtn;
   view.picker = picker;
 
+  // The message being answered stays in view above the conversation.
+  const quote = chat.scenario < 0 && chat.reply ? h('div.card.reply-to', h('div.label', t('writeBackTo')),
+    (course.unitById[chat.reply]?.story?.lines || []).map((l) => h('div', l.who ? h('b', l.who + ': ') : null, tl(l.st || l.t, course)))) : null;
+  view.quote = quote;
   const root = h('div.page.tutor',
     h('header.top', h('h1', t('navTutor')), h('div.sub', course.name[ui])),
-    picker, again, list,
+    picker, again, quote, list,
     h('div.chat-input', micBtn, input, sendBtn), kb);
   root._cleanup = () => { view.alive = false; rec?.stop(); };
   paint();

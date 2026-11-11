@@ -10,6 +10,7 @@ import { COURSES } from '../courses.js';
 import { completeStory, storyUnlocked } from '../engine.js';
 import { speak, stopSpeaking, canRecognize, recognize } from '../tts.js';
 import { checkSpoken } from '../grade.js';
+import { aiReady } from '../ai.js';
 
 const pick = (o) => o[state.ui] || o.en;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -17,7 +18,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // body / foot: containers to render into. audio: whether sound may be used — a value, or a function
 // when the setting can change while the story is open. setEnter(fn): binds the Enter key to the current
 // main action. done({ correct, total }) ends it. Returns { stop, mute }.
-export function renderStory({ unit, course, body, foot, audio, setEnter, done }) {
+// writeBack(): offered after a reading text when it is set (the course map's story view, with the tutor on).
+export function renderStory({ unit, course, body, foot, audio, setEnter, done, writeBack = null }) {
   const story = unit.story;
   const audioOn = () => (typeof audio === 'function' ? audio() : audio);
   let phase = '';
@@ -124,6 +126,9 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
         total ? h('div.story-score', t('storyScore', { ok: correct, n: total })) : null,
         // Playing a part is the closest thing to a real conversation here: offered before the text, in view.
         roles,
+        // A text message read is one to answer: written to the tutor, which corrects the spelling.
+        course.script && writeBack ? h('div.story-roles', h('div.label', t('writeBackLead')),
+          h('button.btn.ghost', { type: 'button', onclick: () => { stop(); writeBack({ correct, total }); } }, icon('pen', 18), ' ', t('writeBack'))) : null,
         h('p.hint', t('storyShadow')),
         h('div.story-rows', rows)),
       primary(t('continue'), () => { stop(); done({ correct, total }); }));
@@ -266,6 +271,12 @@ export function storyView({ unit: unitId }) {
       save();
       leave('course?unit=' + unit.id);
     },
+    writeBack: aiReady() ? ({ correct, total }) => {
+      book();
+      completeStory(course, cs, unit, { correct, total });
+      save();
+      go('tutor?reply=' + unit.id);
+    } : null,
   });
   root._cleanup = () => { document.removeEventListener('keydown', onKey); ctl.stop(); book(); };
   return root;

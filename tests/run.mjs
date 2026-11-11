@@ -425,7 +425,9 @@ test('engine: recall comes before recognition, and a successful recall covers it
   for (let d = 0; d < 20 && !both; d++, now += 86400000) {
     s = new Session({ course: es, cs: structuredClone(cs), minutes: 10, now, rng: rngFrom(2) });
     const ex = s.queue.filter((x) => x.kind === 'ex');
-    both = ex.find((x) => x.type === 'prod' && ex.some((y) => y.type === 'comp' && y.item === x.item));
+    // (not a question the learner can already answer: its recognition review is a heard question of its own)
+    const answerable = (it) => (es.replies[it.id] || []).some((r) => !r.lit && s.cs.intro[r.id]);
+    both = ex.find((x) => x.type === 'prod' && !answerable(x.item) && ex.some((y) => y.type === 'comp' && y.item === x.item));
   }
   assert.ok(both, 'found an item with both reviews due');
   const order = s.queue.filter((x) => x.kind === 'ex' && x.item === both.item).map((x) => x.type);
