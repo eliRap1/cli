@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { state, save, courseState, addTime, logAttempt, countNew, newToday, recentAccuracy, pace } from '../store.js';
 import { COURSES } from '../courses.js';
 import { Session, buildChoices, exSkills } from '../engine.js';
-import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown, gapAnswers } from '../grade.js';
+import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown, gapAnswers, nearMiss } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake, aiProblem } from '../ai.js';
 import { DAY, dayStart, dayKey } from '../srs.js';
@@ -378,7 +378,7 @@ export function sessionView({ mode = 'daily', min }) {
       });
       const correct = r.result !== 'wrong';
       input.disabled = true;
-      if (answerIt && !correct && allKnown(input.value, course.lexicon, course.lang)) {
+      if (answerIt && !correct && allKnown(input.value, course.lexicon, course.lang) && !nearMiss(input.value, targets, course.lang, { question: step.item.t })) {
         feedback({ selfGrade: true, input: input.value, answerIt: true, free: true });
         return;
       }
@@ -442,7 +442,7 @@ export function sessionView({ mode = 'daily', min }) {
           return;
         }
         // A clear answer of the learner's own (real words, not on the list) cannot be checked: no retry for it.
-        const own = answerIt && !r.ok && allKnown(r.heard, course.lexicon, course.lang);
+        const own = answerIt && !r.ok && allKnown(r.heard, course.lexicon, course.lang) && !nearMiss(r.heard, targets, course.lang, { question: step.item.t });
         // The recogniser is a rough judge: one free second try before anything is marked.
         if (!r.ok && !step.spokenOnce && !own) {
           step.spokenOnce = true;

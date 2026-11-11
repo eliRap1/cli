@@ -1163,3 +1163,39 @@ test('answer a heard question: only names and places are slots (German nouns are
   assert.ok(!ok('es', 'es02:de_donde_eres', 'soy de Isreal'), 'a misspelling of the listed place is not a place of your own');
   assert.ok(ok('es', 'es02:de_donde_eres', 'soy de Haifa'));
 });
+
+// The answer-it check exactly as the session does it: ok, the learner's own answer (free), or wrong.
+async function answerIt(c, q, input) {
+  const { answerForms, allKnown, nearMiss } = await import('../js/grade.js');
+  const C = COURSES[c], item = C.byId[q];
+  const answers = answerForms((C.replies[q] || []).flatMap((r) => [r.t, ...r.alt, ...(r.hom || [])]), C.lang);
+  const r = checkTyped(input, answers, { lang: C.lang, lexicon: C.lexicon, typos: !C.script, pronouns: true, prompt: '', anyNumber: true, ownName: true, slots: true });
+  if (r.result !== 'wrong') return 'ok';
+  return allKnown(input, C.lexicon, C.lang) && !nearMiss(input, answers, C.lang, { question: item.t }) ? 'free' : 'wrong';
+}
+
+test('grading (adversarial check): added pronouns must fit — register, "me gusta", agreement', () => {
+  const produce = (c, id, input) => { const C = COURSES[c], it = C.byId[id]; return checkTyped(input, [it.t, ...it.alt], { lang: C.lang, lexicon: C.lexicon, typos: !C.script, pronouns: true, prompt: it.en }).result; };
+  assert.equal(produce('es', 'es10:me_gusta_musica', 'Yo me gusta la música.'), 'wrong');
+  assert.equal(produce('es', 'es29:quiere_bolsa', '¿Tú quiere bolsa?'), 'wrong');
+  assert.equal(produce('es', 'es05:tienes_hambre', '¿Usted tienes hambre?'), 'wrong');
+  assert.equal(produce('ru', 'ru16:chto_delaesh_vecherom', 'Что вы делаешь сегодня вечером?'), 'wrong');
+  assert.equal(produce('es', 'es05:tienes_hambre', '¿Tú tienes hambre?'), 'ok', 'a fitting added pronoun is still fine');
+  assert.equal(produce('es', 'es02:me_llamo', 'Yo me llamo Dani.'), 'ok');
+});
+
+test('grading (adversarial check): heard questions — articles are not numbers, near misses are wrong, names and places of your own', async () => {
+  assert.equal(await answerIt('es', 'es04:que_quieres', 'Quiero una café'), 'wrong');
+  assert.equal(await answerIt('de', 'de04:was_moechtest_du', 'ich möchte ein pizza'), 'wrong');
+  assert.equal(await answerIt('de', 'de02:wie_heisst_du', 'Ich heißt Noa'), 'wrong');
+  assert.equal(await answerIt('es', 'es16:cuantos_anos', 'Tengo treinta y un años'), 'ok');
+  assert.equal(await answerIt('es', 'es02:eres_de_aqui', 'No, soy de Ramat Gan'), 'ok');
+  assert.equal(await answerIt('es', 'es02:de_donde_eres', 'Soy de Tel Aviv'), 'ok');
+  assert.equal(await answerIt('fr', 'fr02:tu_es_d_ici', 'Non, je suis de Haïfa'), 'ok');
+  assert.equal(await answerIt('es', 'es02:de_donde_eres', 'Soy de aqu'), 'wrong');
+  assert.equal(await answerIt('es', 'es02:como_te_llamas', "Me llamo Ma'ayan"), 'ok');
+  const produce = (c, id, input) => { const C = COURSES[c], it = C.byId[id]; return checkTyped(input, [it.t, ...it.alt], { lang: C.lang, lexicon: C.lexicon, typos: true, pronouns: true, prompt: it.en }).result; };
+  assert.equal(produce('es', 'es02:me_llamo', 'Me llamo Tal.'), 'ok', 'a name that is also a word');
+  assert.equal(produce('es', 'es02:me_llamo', 'Me llamo Noa Cohen.'), 'ok', 'first name and surname');
+  assert.equal(produce('es', 'es02:me_llamo', 'me llamo hola'), 'wrong');
+});

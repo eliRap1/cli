@@ -75,6 +75,42 @@ const ADDED = {
   pt: { I: ['eu'], you: ['você', 'tu'], we: ['nós'] },
   ru: { I: ['я'], you: ['ты', 'вы'], we: ['мы'] },
 };
+// Whether an added pronoun can be the subject here: of the register the prompt asks for (not usted for
+// "(informal)"), not before "me gusta" (yo me gusta is wrong: a mí me gusta), and agreeing with the verb
+// that follows it (not "usted tienes", "вы делаешь").
+const FORMAL_YOU = { es: ['usted'], it: ['lei'], ru: ['вы'], pt: [] };
+const INFORMAL_YOU = { es: ['tú'], it: ['tu'], ru: ['ты'], pt: ['tu'] };
+const SKIP = {
+  es: ['no', 'me', 'te', 'se', 'nos', 'os', 'lo', 'la', 'los', 'las', 'le', 'les', 'ya', 'también', 'tampoco', 'nunca', 'siempre', 'ahora', 'aquí', 'hoy', 'todavía', 'aún'],
+  it: ['non', 'mi', 'ti', 'si', 'ci', 'vi', 'lo', 'la', 'li', 'le', 'ne', 'gli', 'già', 'anche', 'mai', 'sempre', 'ora', 'adesso', 'qui', 'oggi'],
+  pt: ['não', 'me', 'te', 'se', 'nos', 'o', 'a', 'os', 'as', 'lhe', 'já', 'também', 'nunca', 'sempre', 'agora', 'aqui', 'hoje'],
+  ru: ['не', 'уже', 'тоже', 'никогда', 'всегда', 'сейчас', 'здесь', 'сегодня', 'очень', 'меня', 'тебя', 'его', 'её', 'нас', 'вас', 'их', 'мне', 'тебе', 'ему', 'ей', 'нам', 'вам', 'им'],
+};
+const DATIVE_VERB = { es: /^(gust|encant|apetec|duel|interes|import|parec|qued|falt|molest|fascin|preocup|sobr)/, it: /^(piac|serv|manc|interess|sembr|dispiac)/ };
+const DATIVE = { es: ['me', 'te', 'le', 'nos', 'os', 'les'], it: ['mi', 'ti', 'le', 'ci', 'vi', 'gli'] };
+const AGREES = {
+  es: { yo: (v) => !/(s|n)$/.test(v) || /^(soy|voy|doy|estoy)$/.test(v), 'tú': (v) => /(s|ste)$/.test(v), usted: (v) => !/(s|ste)$/.test(v), nosotros: (v) => /mos$/.test(v), nosotras: (v) => /mos$/.test(v) },
+  it: { io: (v) => /([oò]|ei|ai|vo)$/.test(v), tu: (v) => /i$/.test(v), lei: (v) => /[aeè]$/.test(v), noi: (v) => /mo$/.test(v) },
+  pt: { eu: (v) => /(o|ou|i|ei)$/.test(v), 'você': (v) => /([aeá]|ou|eu|iu)$/.test(v), 'nós': (v) => /mos$/.test(v), tu: (v) => /(s|ste)$/.test(v) },
+  ru: { 'я': (v) => /(у|ю|л|ла|лся|лась)$/.test(v), 'ты': (v) => /(шь|шься|л|ла|лся|лась)$/.test(v), 'вы': (v) => /(те|тесь|ли|лись)$/.test(v), 'мы': (v) => /(м|мся|ли|лись)$/.test(v) },
+};
+function pronounFits(w, k, p, prompt, lang) {
+  const id = lang.slice(0, 2);
+  const informal = /\binformal\b/i.test(prompt), group = /\b(to a group|plural|you all)\b/i.test(prompt);
+  const formal = /\bformal\b/i.test(prompt.replace(/\binformal\b/gi, ''));
+  if (informal && (FORMAL_YOU[id] || []).includes(p) && !(id === 'ru' && group)) return false;
+  if ((formal || group) && (INFORMAL_YOU[id] || []).includes(p)) return false;
+  if (group && id === 'es' && p === 'usted') return false;
+  let j = k + 1;
+  if (['no', 'non', 'não', 'не'].includes(w[j])) j++;
+  if (DATIVE[id] && DATIVE[id].includes(w[j]) && DATIVE_VERB[id].test(w[j + 1] || '')) return false;
+  const skip = SKIP[id] || [];
+  while (j < w.length && skip.includes(w[j])) j++;
+  const verb = w[j];
+  const agrees = AGREES[id]?.[p];
+  return !verb || !agrees || agrees(verb);
+}
+
 function addedPronouns(prompt, lang) {
   const table = ADDED[lang.slice(0, 2)];
   if (!table || !prompt) return [];
@@ -181,12 +217,31 @@ function foldedLexicon(lexicon, lang) {
 // name, so any name typed in that place is right: the target is also tried with each typed word that is
 // not a word of the course standing in for "Dani".
 export const STAND_IN = 'Dani';
+// Given names and places a learner from Israel may say, also where the same letters are a word of the
+// course (Tal, Bar, Or, Tom, Ana; Tel Aviv, España): a name or place, not a slip.
+const GIVEN = new Set(['tal', 'bar', 'or', 'tom', 'dan', 'mia', 'ella', 'ana', 'anna', 'maya', 'noa', 'shira', 'yael', 'roni', 'eden', 'adam', 'hugo', 'marco',
+  'rosa', 'paz', 'sol', 'luz', 'alma', 'dor', 'gal', 'lior', 'amit', 'omer', 'itay', 'ido', 'yoni', 'ben', 'lea', 'lia', 'dana', 'nir', 'ron', 'guy', 'liv',
+  'lee', 'shai', 'chen', 'hen', 'neta', 'yuval', 'ariel', 'daniel', 'david', 'sara', 'sarah', 'rina', 'hila', 'ofir', 'matan', 'noam', 'tamar', 'michal',
+  'avi', 'eli', 'yossi', 'moshe', 'rachel', 'leah', 'miriam', 'ruth', 'rut', 'ori', 'eyal', 'assaf', 'gil', 'yoav', 'ayala', 'inbar', 'keren', 'liat',
+  'maor', 'nadav', 'oren', 'rotem', 'shani', 'stav', 'tali', 'tomer', 'uri', 'yarden', 'ziv', 'luis', 'marta', 'pedro', 'giulia', 'léa', 'lukas', 'dani']);
+const PLACES = new Set(['israel', 'israël', 'israele', 'tel', 'aviv', 'tel-aviv', 'jerusalén', 'jerusalem', 'jérusalem', 'gerusalemme', 'jerusalém',
+  'haifa', 'haïfa', 'ramat', 'gan', 'beer', 'sheva', 'eilat', 'netanya', 'herzliya', 'ashdod', 'holon', 'rehovot', 'raanana', 'modiin', 'nazareth', 'akko',
+  'españa', 'spanien', 'espagne', 'spagna', 'espanha', 'madrid', 'barcelona', 'berlin', 'roma', 'rom', 'rome', 'brasil', 'brasilien', 'brésil', 'brasile',
+  'francia', 'frankreich', 'france', 'frança', 'londres', 'london', 'londra', 'paris', 'parís', 'argentina', 'méxico', 'deutschland', 'alemania', 'italia', 'italien']);
+// A word that may stand for a name or a place: one of those, or not a word of the course at all.
+const nameish = (w, lexicon, lang) => {
+  const n = normalize(w, lang);
+  return GIVEN.has(n) || PLACES.has(n) || PLACES.has(w.toLowerCase()) || !(lexicon && lexicon.has(n));
+};
 function withOwnName(list, input, lang, lexicon) {
   const has = new RegExp(`\\b${STAND_IN}\\b`, 'i'); // no g flag: .test() must not keep state
   const re = new RegExp(`\\b${STAND_IN}\\b`, 'gi');
   if (!list.some((t) => has.test(t))) return list;
-  const names = [...new Set(String(input).split(/[\s.,!?¿¡;:]+/).filter((w) => w.length >= 2 && /^\p{L}+$/u.test(w)
-    && !(lexicon && lexicon.has(normalize(w, lang)))))].slice(0, 4);
+  // A name: not a word of the course, or a common given name (Tal, Bar, Or are words too), with an
+  // apostrophe or hyphen inside if need be (Re'ut); a first name with a surname as well (Noa Cohen).
+  const toks = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
+  const ok = (w) => w.length >= 2 && /^\p{L}+(['’-]\p{L}+)*$/u.test(w) && (GIVEN.has(normalize(w, lang)) || !(lexicon && lexicon.has(normalize(w, lang))));
+  const names = [...new Set([...toks.filter(ok), ...toks.slice(1).map((w, i) => (ok(toks[i]) && ok(w) ? `${toks[i]} ${w}` : null)).filter(Boolean)])].slice(0, 6);
   // (shown as a name: "Me llamo Noa", whatever the case it was typed in)
   const cap = (n) => n[0].toLocaleUpperCase(lang || undefined) + n.slice(1);
   return [...list, ...list.flatMap((t) => (has.test(t) ? names.map((n) => t.replace(re, cap(n))) : []))];
@@ -199,6 +254,18 @@ function withOwnName(list, input, lang, lexicon) {
 // but not by a misspelling of the slot's own word (Isreal).
 const SLOT_NAMES = new Set(['Dani', 'Israel', 'Israël', 'Israele', 'Tel', 'Aviv', 'Luis', 'Marta', 'Ana', 'Tom', 'Anna', 'Lukas',
   'Hugo', 'Léa', 'Giulia', 'Marco', 'Pedro', 'España', 'Madrid', 'Barcelona', 'Deutschland', 'Berlin', 'Paris', 'Roma', 'Brasil']);
+// One edit apart (a letter changed, added or dropped).
+function lev1(a, b) {
+  if (a === b) return false;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
 function near(a, b) {
   a = a.toLowerCase(); b = b.toLowerCase();
   if (Math.abs(a.length - b.length) > 2) return false;
@@ -211,24 +278,35 @@ function near(a, b) {
 }
 function withSlots(list, input, lang, lexicon) {
   const typed = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
-  const unknown = (w) => /^\p{L}+$/u.test(w) && w.length >= 2 && !(lexicon && lexicon.has(normalize(w, lang)));
+  const answerWords = new Set(list.flatMap((t) => words(t, lang).split(' ')).filter((w) => w.length >= 3));
+  const fits = (w) => w.length >= 2 && /^\p{L}+(['’-]\p{L}+)*$/u.test(w) && nameish(w, lexicon, lang);
+  const known = (w) => GIVEN.has(normalize(w, lang)) || PLACES.has(normalize(w, lang)) || PLACES.has(w.toLowerCase());
   const runs = [];
   for (let i = 0; i < typed.length; i++) {
     for (let n = 1; n <= 3 && i + n <= typed.length; n++) {
       const run = typed.slice(i, i + n);
-      if (!run.every(unknown)) break;
+      if (!run.every(fits)) break;
+      // (a misspelling of a word of these answers — "Soy de aqu" — is not a place of one's own)
+      if (!run.every(known) && run.some((w) => [...answerWords].some((a) => near(normalize(w, lang), a)))) break;
       runs.push(run.map((w) => w[0].toLocaleUpperCase(lang || undefined) + w.slice(1)).join(' '));
     }
   }
   if (!runs.length) return list;
   const out = [];
   for (const t of list) {
-    // (no lookbehind: older Safari cannot parse it)
-    const m = /(\s)(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,2})/u.exec(t);
-    if (!m || /[.!?¡¿]$/.test(t.slice(0, m.index).trim())) continue;
-    const slot = m[2].split(/\s+/).filter((w) => SLOT_NAMES.has(w.replace(/[^\p{L}]/gu, ''))).join(' ');
-    if (!slot || slot !== m[2].replace(/[^\p{L}\s]/gu, '')) continue;
-    for (const r of runs.slice(0, 6)) if (!near(r, slot)) out.push(t.slice(0, m.index) + m[1] + r + t.slice(m.index + m[0].length));
+    // The first run of capitals that is one of the listed names or places (not "Soy" after "No,"); it may
+    // follow an elided "d'" (d'Israël). (no lookbehind: older Safari cannot parse it)
+    const m = [...t.matchAll(/(^|\s|['’])(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,2})/gu)]
+      .find((x) => x[2].split(/\s+/).every((w) => SLOT_NAMES.has(w.replace(/[^\p{L}]/gu, ''))));
+    if (!m) continue;
+    const slot = m[2];
+    for (const r of runs.slice(0, 6)) {
+      if (near(r, slot)) continue;
+      const head = t.slice(0, m.index) + m[1], tail = t.slice(m.index + m[0].length);
+      out.push(head + r + tail);
+      // French: "d'Israël" but "de Haïfa" (or "d'Haïfa") — both forms of the learner's place.
+      if (/d['’]$/.test(head)) out.push(head.slice(0, -2) + 'de ' + r + tail);
+    }
   }
   return out.length ? [...list, ...out] : list;
 }
@@ -237,13 +315,18 @@ function withSlots(list, input, lang, lexicon) {
 // anyNumber: a number in an answer may be any number ("Tengo 34 años" answers "¿Cuántos años tienes?"
 // as well as the course's "Tengo treinta años"): every number, in words or digits, counts as the same.
 const numberSets = {};
+const ARTICLE_ONE = { es: ['un', 'una'], it: ['un', 'una', 'uno'], fr: ['un', 'une'], de: ['ein', 'eine'], pt: ['um', 'uma'] };
 function maskNumbers(s, lang) {
   const id = lang.slice(0, 2);
+  // (not the articles that are also "one" — un, una, ein, une, um: "una café" must stay wrong)
+  const article = ARTICLE_ONE[id] || [];
   const set = (numberSets[id] ||= new Set(Array.from({ length: 101 }, (_, n) => numberWords(n, lang)).flat()
-    .flatMap((w) => normalize(w, lang).split(' ')).filter((w) => w.length > 1 || /\d/.test(w))));
+    .flatMap((w) => normalize(w, lang).split(' ')).filter((w) => (w.length > 1 || /\d/.test(w)) && !article.includes(w))));
   const out = words(s, lang).split(' ').map((w) => (/^\d+$/.test(w) || set.has(w) ? '#' : w)).join(' ');
-  // "treinta y cuatro", "vingt et un" → one number
-  return out.replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#').replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#');
+  // "treinta y cuatro", "vingt et un", "treinta y un" → one number
+  const one = article.length ? `|${article.join('|')}` : '';
+  const tail = new RegExp(`# (?:y|e|et|und|и|i) (?:#${one})(?= |$)`, 'g');
+  return out.replace(tail, '#').replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#').replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#');
 }
 
 // ownName: the stand-in name (Dani) may be the learner's own — only in sentences about the learner, not
@@ -259,10 +342,12 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
   const us = words(input, lang);
   // What was typed, and the same with one added subject pronoun of the prompt's person left out.
   const extra = pronouns ? addedPronouns(prompt, lang) : [];
+  // (only where the pronoun can be the subject: see pronounFits)
   const typedForms = [us, ...extra.flatMap((p) => {
     const w = us.split(' ');
-    return w.map((x, k) => (fold(x, lang) === fold(p, lang) && w.length > 2 ? w.filter((_, j) => j !== k).join(' ') : null)).filter(Boolean);
+    return w.map((x, k) => (fold(x, lang) === fold(p, lang) && w.length > 2 && pronounFits(w, k, p, prompt, lang) ? w.filter((_, j) => j !== k).join(' ') : null)).filter(Boolean);
   })];
+  const added = typedForms.slice(1);
   const list = ownName ? withOwnName(targets.filter(Boolean), input, lang, lexicon) : targets.filter(Boolean);
   const exactForms = list.map((t) => normalize(t, lang));
   const spaced = list.map((t) => words(t, lang));
@@ -279,7 +364,9 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
 
   // Each target with its acceptable shorter forms.
   const forms = list.map((t, i) => [spaced[i], ...(pronouns ? pronounVariants(t, lang) : [])]);
-  const optional = forms.findIndex((f) => typedForms.some((x) => f.includes(x)));
+  // What was typed against the target with its own pronouns left out, or — with a pronoun added — against
+  // the whole target: never both at once, which would turn "мы" into "ты".
+  const optional = forms.findIndex((f, i) => f.includes(us) || added.includes(spaced[i]));
   if (optional >= 0) return out('ok', optional);
 
   const german = lang.startsWith('de'); // ae/oe/ue/ss are legitimate spellings, strict or not
@@ -289,7 +376,7 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
   // Not where the elided word itself carries the accent (dov'è, c'è): there "dove" has lost the verb.
   const glueOk = list.map((t) => !/['’‘`´][^\x00-\x7F]/.test(t.normalize('NFC')));
   const fu = fold(u, lang);
-  const folded = forms.findIndex((f, i) => f.some((t) => typedFolded.includes(fold(t, lang))) || (glueOk[i] && fold(exactForms[i], lang) === fu));
+  const folded = forms.findIndex((f, i) => f.some((t) => fold(t, lang) === typedFolded[0]) || typedFolded.slice(1).includes(fold(spaced[i], lang)) || (glueOk[i] && fold(exactForms[i], lang) === fu));
   if (folded >= 0) return out(german ? 'ok' : strict ? 'wrong' : 'accent', folded);
 
   const loose = !strict || german;
@@ -510,10 +597,13 @@ export function answerForms(answers, lang = '') {
   for (const a of answers) {
     const core = a.replace(/[.!?¡¿…]+\s*$/u, '').replace(/^[¡¿]/u, '');
     out.add(a);
-    for (const y of lead) out.add(`${y}, ${core}`);
+    // (after "No," the answer's first word is no longer capitalised — unless it is a name)
+    const first = core.split(/\s+/)[0].replace(/[^\p{L}]/gu, '');
+    const low = SLOT_NAMES.has(first) ? core : core[0].toLocaleLowerCase() + core.slice(1);
+    for (const y of lead) out.add(`${y}, ${low}`);
     for (const b of tail) {
       out.add(`${core}, ${b}`);
-      for (const y of lead) out.add(`${y}, ${core}, ${b}`);
+      for (const y of lead) out.add(`${y}, ${low}, ${b}`);
     }
   }
   return [...out];
@@ -526,10 +616,12 @@ export function allKnown(text, lexicon, lang = '') {
   if (!lexicon || !String(text).trim()) return false;
   // A name or a place of the learner's own (Haifa, Yoav) is not a word of the course: one such word is
   // fine among at least two real ones.
+  // (but not a misspelling: an unknown word one letter from a word of the course, "aqu" for "aquí")
+  const slip = (w) => !GIVEN.has(w) && !PLACES.has(w) && w.length >= 3 && [...foldedLexicon(lexicon, lang)].some((x) => Math.abs(x.length - w.length) <= 1 && lev1(fold(w, lang), x));
   return spelledOut(String(text), lang).some((s) => {
     const list = words(s, lang).split(' ').filter(Boolean);
-    const unknown = list.filter((w) => !(lexicon.has(w) || lexicon.has(fold(w, lang)))).length;
-    return list.length > 0 && (unknown === 0 || (unknown === 1 && list.length >= 3));
+    const unknown = list.filter((w) => !(lexicon.has(w) || lexicon.has(fold(w, lang))));
+    return list.length > 0 && (unknown.length === 0 || (unknown.length === 1 && list.length >= 3 && !slip(unknown[0])));
   });
 }
 
@@ -547,4 +639,34 @@ export function gapAnswers(item, gap, lang = '') {
   const same = k < 0 ? [] : (item.alt || []).map((a) => a.split(/\s+/).map(strip))
     .filter((aw) => aw.length === tw.length && aw.every((w, i) => i === k || n(w) === n(tw[i]))).map((aw) => aw[k]);
   return [gap, whole, ...same].filter(Boolean);
+}
+
+// A heard question answered with a listed answer that has one or two words wrong only in their ending
+// or article ("Quiero una café", "Tengo dos hijo", "Ich heißt Noa"), or with the question itself said
+// back: wrong, compared with that answer — not an answer of the learner's own to grade themselves.
+// A change of gender (cansado / cansada) is not a near miss: it can be right for the speaker.
+export function nearMiss(input, targets, lang = '', { question = '', anyNumber = true } = {}) {
+  const norm = (s) => (anyNumber ? maskNumbers(s, lang) : words(s, lang));
+  const u = norm(input).split(' ').filter(Boolean);
+  if (!u.length) return null;
+  const q = norm(question).split(' ').filter(Boolean);
+  if (q.length && (u.join(' ') === q.join(' ') || u.join(' ') === q.slice(1).join(' '))) return targets[0] || null;
+  const f = (w) => fold(w, lang);
+  const genderSwap = (a, b) => [[a, b], [b, a]].some(([x, y]) => (x.length >= 3 && /o$/.test(x) && y === x.slice(0, -1) + 'a')
+    || (/os$/.test(x) && y === x.slice(0, -2) + 'as') || (lang.startsWith('fr') && x.length >= 3 && y === x + 'e'));
+  const stem = (a, b) => {
+    let p = 0;
+    while (p < a.length && p < b.length && a[p] === b[p]) p++;
+    return p >= 3 || (p >= 2 && Math.max(a.length, b.length) <= 4);
+  };
+  for (const t of targets) {
+    const w = norm(t).split(' ').filter(Boolean);
+    if (w.length !== u.length) continue;
+    // (a listed name or place is the learner's own to fill: not a difference)
+    const slot = (x) => SLOT_NAMES.has(x.charAt(0).toUpperCase() + x.slice(1));
+    const diff = w.map((x, k) => k).filter((k) => f(w[k]) !== f(u[k]) && !slot(w[k]));
+    if (!diff.length || diff.length > 2) continue;
+    if (diff.every((k) => stem(f(u[k]), f(w[k])) && !genderSwap(f(u[k]), f(w[k])))) return t;
+  }
+  return null;
 }
