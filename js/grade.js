@@ -374,19 +374,60 @@ export function diffWords(input, target, lang = '', { strict = false } = {}) {
 // A recogniser may write a spoken number as digits and a currency as a sign. Returns the transcript
 // with them spelled out, in every plausible spelling (a few at most).
 const CURRENCY = { es: ['euros', 'euro'], pt: ['euros', 'euro'], fr: ['euros', 'euro'], it: ['euro'], de: ['euro'], ru: ['евро'] };
+// How a clock time is said: h:mm → the phrases people use, with the numbers still as digits.
+const CLOCK = {
+  es: (h, m, n) => (m === 0 ? [`${h}`, `${h} en punto`] : m === 15 ? [`${h} y cuarto`] : m === 30 ? [`${h} y media`]
+    : m === 45 ? [`${n} menos cuarto`, `${h} y ${m}`] : [`${h} y ${m}`]),
+  de: (h, m, n) => (m === 0 ? [`${h} Uhr`, `${h}`] : m === 30 ? [`halb ${n}`, `${h} Uhr ${m}`] : m === 15 ? [`Viertel nach ${h}`, `${h} Uhr ${m}`]
+    : m === 45 ? [`Viertel vor ${n}`, `${h} Uhr ${m}`] : [`${h} Uhr ${m}`]),
+  fr: (h, m, n) => { const hr = (x) => `${x} ${x === 1 ? 'heure' : 'heures'}`; return m === 0 ? [hr(h)] : m === 30 ? [`${hr(h)} et demie`, `${hr(h)} ${m}`]
+    : m === 15 ? [`${hr(h)} et quart`, `${hr(h)} ${m}`] : m === 45 ? [`${hr(n)} moins le quart`, `${hr(h)} ${m}`] : [`${hr(h)} ${m}`]; },
+  it: (h, m, n) => (m === 0 ? [`${h}`] : m === 30 ? [`${h} e mezza`, `${h} e ${m}`] : m === 15 ? [`${h} e un quarto`, `${h} e ${m}`]
+    : m === 45 ? [`${n} meno un quarto`, `${h} e ${m}`] : [`${h} e ${m}`]),
+  pt: (h, m) => (m === 0 ? [`${h} horas`, `${h}`] : m === 30 ? [`${h} e meia`, `${h} e ${m}`] : [`${h} e ${m}`]),
+};
+// The texts a transcript may stand for once times, prices with cents and R$ are said as words.
+function readings(said, id) {
+  let out = [said];
+  const each = (re, fn) => {
+    out = out.flatMap((t) => { const m = re.exec(t); return m ? fn(m).map((x) => t.slice(0, m.index) + x + t.slice(m.index + m[0].length)) : [t]; });
+  };
+  const clock = CLOCK[id];
+  if (clock) {
+    each(/\b(\d{1,2})[:.](\d{2})\b(\s*(?:h|Uhr)\b)?/, (m) => {
+      const h = Number(m[1]), min = Number(m[2]);
+      // "3.50" may also be a price: keep the digits as another reading.
+      return h <= 24 && min < 60 ? [...clock(h, min, h === 12 ? 1 : (h % 24) + 1), m[0]] : [m[0]];
+    });
+  }
+  const cur = (CURRENCY[id] || ['euros'])[0];
+  each(/\b(\d+)[.,](\d{2})\s*(€|euros?\b|Euro\b)?/i, (m) => {
+    const a = m[1], b = m[2].replace(/^0/, '');
+    const forms = [`${a} ${cur} ${b}`, `${a} ${b}`];
+    if (id === 'es') forms.push(`${a} con ${b}`, `${a} ${cur} con ${b}`);
+    if (id === 'it' || id === 'pt') forms.push(`${a} ${cur} e ${b}`);
+    return forms;
+  });
+  if (id === 'pt') each(/R\$\s*(\d+)/, (m) => [`${m[1]} ${m[1] === '1' ? 'real' : 'reais'}`]);
+  return out;
+}
 function spelledOut(said, lang) {
   if (!/[\d€]/.test(said)) return [said];
   const id = lang.slice(0, 2);
-  let text = String(said).replace(/€/g, ' € ');
-  if (id === 'fr') text = text.replace(/(\d+)\s*h\b/g, (m, n) => `${n} ${n === '1' ? 'heure' : 'heures'}`);
-  let variants = [[]];
-  for (const tok of text.split(/\s+/).filter(Boolean)) {
-    const digits = /^(\d{1,4})[.,;:!?]*$/.exec(tok);
-    const options = tok === '€' ? CURRENCY[id] || [tok] : digits ? numberWords(Number(digits[1]), lang) : [tok];
-    const use = options.length ? options : [tok];
-    variants = variants.flatMap((v) => use.map((o) => [...v, o])).slice(0, 24);
+  const all = [said];
+  for (const reading of readings(String(said), id)) {
+    let text = reading.replace(/€/g, ' € ');
+    if (id === 'fr') text = text.replace(/(\d+)\s*h\b/g, (m, n) => `${n} ${n === '1' ? 'heure' : 'heures'}`);
+    let variants = [[]];
+    for (const tok of text.split(/\s+/).filter(Boolean)) {
+      const digits = /^(\d{1,4})[.,;:!?]*$/.exec(tok);
+      const options = tok === '€' ? CURRENCY[id] || [tok] : digits ? numberWords(Number(digits[1]), lang) : [tok];
+      const use = options.length ? options : [tok];
+      variants = variants.flatMap((v) => use.map((o) => [...v, o])).slice(0, 24);
+    }
+    all.push(...variants.map((v) => v.join(' ')));
   }
-  return [said, ...variants.map((v) => v.join(' '))];
+  return [...new Set(all)].slice(0, 64);
 }
 
 // Speech recognisers return real words without reliable accents or punctuation, so a spoken answer
@@ -400,4 +441,42 @@ export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { p
     }
   }
   return { ok: false, heard: transcripts[0] || '' };
+}
+
+// ── Answering a heard question ───────────────────────────────────────────────
+// People put a yes or no in front of an answer and "and you?" or "thanks" after it. Every listed answer
+// is also right with those around it ("Sí, tengo tiempo.", "Bien, gracias, ¿y tú?").
+const YES_NO = {
+  es: ['sí', 'no'], fr: ['oui', 'non', 'si'], de: ['ja', 'nein', 'doch'], it: ['sì', 'no'], pt: ['sim', 'não'], ru: ['да', 'нет'],
+};
+const BACK = {
+  es: ['y tú', 'gracias', 'gracias y tú'], fr: ['et toi', 'et vous', 'merci', 'merci et toi', 'merci et vous'],
+  de: ['und du', 'und dir', 'danke', 'danke und dir', 'danke und du'], it: ['e tu', 'grazie', 'grazie e tu'],
+  pt: ['e você', 'obrigado', 'obrigada', 'obrigado e você', 'obrigada e você'], ru: ['а ты', 'спасибо', 'спасибо а ты'],
+};
+export function answerForms(answers, lang = '') {
+  const id = lang.slice(0, 2);
+  const lead = YES_NO[id] || [], tail = BACK[id] || [];
+  const out = new Set();
+  for (const a of answers) {
+    const core = a.replace(/[.!?¡¿…]+\s*$/u, '').replace(/^[¡¿]/u, '');
+    out.add(a);
+    for (const y of lead) out.add(`${y}, ${core}`);
+    for (const b of tail) {
+      out.add(`${core}, ${b}`);
+      for (const y of lead) out.add(`${y}, ${core}, ${b}`);
+    }
+  }
+  return [...out];
+}
+
+// Is every word of what was said or typed a real word of the language (the course's words and the forms
+// it knows)? Then the recogniser did not mishear and the answer is the learner's own: it cannot be
+// checked automatically, so the learner compares it with the listed answers instead of being marked wrong.
+export function allKnown(text, lexicon, lang = '') {
+  if (!lexicon || !String(text).trim()) return false;
+  return spelledOut(String(text), lang).some((s) => {
+    const list = words(s, lang).split(' ').filter(Boolean);
+    return list.length > 0 && list.every((w) => lexicon.has(w) || lexicon.has(fold(w, lang)));
+  });
 }

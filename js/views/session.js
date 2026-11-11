@@ -1,11 +1,11 @@
 // The practice session: one screen that walks through the steps the engine hands out.
 
-import { h, icon, tl, rich, meaning, say, playBtn, toast, go, leave } from '../ui.js';
+import { h, icon, tl, rich, meaning, say, playBtn, toast, go, leave, mixed } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime, logAttempt, countNew, newToday, recentAccuracy } from '../store.js';
 import { COURSES } from '../courses.js';
 import { Session, buildChoices, exSkills } from '../engine.js';
-import { checkTyped, checkSpoken, diffWords, normalize } from '../grade.js';
+import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake, aiProblem } from '../ai.js';
 import { DAY, dayStart, dayKey } from '../srs.js';
@@ -279,12 +279,13 @@ export function sessionView({ mode = 'daily', min }) {
         break;
       }
       case 'speak':
-        speakEx(t('sayIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), targets);
+        // Spoken, a spelling the ear cannot tell apart (fatigué / fatiguée) is the same answer.
+        speakEx(t('sayIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), [...targets, ...item.hom]);
         break;
       case 'answer-it': {
         // A question is heard, not read, and answered in the language — the step a conversation needs.
-        const replies = step.replies || [];
-        const answers = replies.flatMap((r) => [r.t, ...r.alt]);
+        // Any listed answer counts, met or not, also with a yes / no before it or "and you?" after it.
+        const answers = answerForms((step.accept || step.replies || []).flatMap((r) => [r.t, ...r.alt, ...(r.hom || [])]), course.lang);
         const question = h('div.answer-q', { hidden: true }, h('div.big-tl', tl(item.t, course)), h('div.sub', meaning(item)));
         const peek = h('button.btn.link.small', {
           type: 'button',
@@ -366,6 +367,10 @@ export function sessionView({ mode = 'daily', min }) {
       });
       const correct = r.result !== 'wrong';
       input.disabled = true;
+      if (answerIt && !correct && allKnown(input.value, course.lexicon, course.lang)) {
+        feedback({ selfGrade: true, input: input.value, answerIt: true, free: true });
+        return;
+      }
       feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted && !step.peeked ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: !answerIt, answerIt, best: r.best });
     };
     const giveUp = () => {
@@ -411,7 +416,7 @@ export function sessionView({ mode = 'daily', min }) {
         const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: answerIt ? '' : step.item.en, anyNumber });
         // Heard clearly, and it is another phrase the learner knows: no retry, but a contrast.
         const other = r.ok ? null : course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
-          && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(r.heard, [o.t, ...o.alt], { lang: course.lang }).result));
+          && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(r.heard, [o.t, ...o.alt, ...o.hom], { lang: course.lang, lexicon: course.lexicon }).result));
         if (other && !answerIt) {
           status.className = 'heard';
           status.textContent = '';
@@ -427,6 +432,11 @@ export function sessionView({ mode = 'daily', min }) {
         }
         status.className = 'heard';
         status.textContent = '';
+        // An answer of the learner's own, in real words of the language, cannot be checked: compare instead.
+        if (answerIt && !r.ok && allKnown(r.heard, course.lexicon, course.lang)) {
+          feedback({ selfGrade: true, input: r.heard, answerIt: true, heardIt: true, free: true });
+          return;
+        }
         // Right only at the second try, or after peeking at the question: remembered, but not easily.
         // Right, but only after a long search for a sentence known for weeks: the same.
         const slow = timed && r.ok && !step.spokenOnce && (firstSound || tapped) - step.shownAt > SLOW_MS;
@@ -454,7 +464,7 @@ export function sessionView({ mode = 'daily', min }) {
 
   // ── feedback ───────────────────────────────────────────────────────────────
 
-  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false, slow = false }) {
+  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false, slow = false, free = false }) {
     const current = step;
     const { item } = current;
     stopListening();
@@ -483,13 +493,14 @@ export function sessionView({ mode = 'daily', min }) {
       : w.letters ? h('span.near', w.letters.map((x) => (x.ok ? x.t : h(tag + '.ch', x.t))))
         : h(tag, w.w));
     const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? ' ' : '', word(w, tag)]);
+    if (free) rows.push(h('p.hint', t('freeAnswer')));
     if (answerIt) {
       // The question as text now, what was answered, and answers that would have been right.
       if (input) rows.push(h('div.fb-yours', h('span.fb-k', t(heardIt ? 'heard' : 'yourAnswer')), ' ', h('bdi', tl(input, course))));
       rows.push(h('div.fb-answer', tl(item.st || item.t, course), playBtn(item, course)));
       rows.push(h('div.fb-meaning', meaning(item)));
       rows.push(h('div.fb-replies', h('span.fb-k', t('couldAnswer')),
-        (current.replies || []).slice(0, 3).map((r) => h('div', h('bdi', tl(r.st || r.t, course, 'b')), ' — ', meaning(r)))));
+        (current.replies || []).slice(0, 4).map((r) => h('div', h('bdi', tl(r.st || r.t, course, 'b')), meaning(r) ? [' — ', meaning(r)] : null))));
     } else if (saidOther) {
       // Heard clearly, and it was a different phrase: say which, so the two are told apart.
       rows.push(h('div.fb-yours', h('span.fb-k', t('youSaid')), ' ', h('bdi', tl(saidOther.t, course)), ' = ', meaning(saidOther)));
@@ -568,7 +579,7 @@ export function sessionView({ mode = 'daily', min }) {
             b.disabled = true;
             extra.textContent = t('thinking');
             try {
-              extra.textContent = await explainMistake({ course, item, answer: input, chosen, ex: current.ex, ui });
+              extra.replaceChildren(...mixed(await explainMistake({ course, item, answer: input, chosen, ex: current.ex, ui }), course));
             } catch (e) {
               const [key, detail] = aiProblem(e);
               extra.textContent = t(key) + (detail ? ' ' + detail : '');

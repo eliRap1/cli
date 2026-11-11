@@ -99,7 +99,9 @@ export function mark(size = 28, invert = false) {
 
 // Target-language text always renders left-to-right in its own language, even inside Hebrew UI.
 export function tl(text, course, cls = '') {
-  return h('span.tl' + (cls ? '.' + cls : ''), { lang: course.lang, dir: 'ltr' }, text);
+  // French puts a space before ? ! : ; — a narrow no-break one keeps the mark from wrapping alone.
+  const shown = course.id === 'fr' && typeof text === 'string' ? text.replace(/ ([?!:;»])/g, '\u202F$1').replace(/« /g, '«\u202F') : text;
+  return h('span.tl' + (cls ? '.' + cls : ''), { lang: course.lang, dir: 'ltr' }, shown);
 }
 
 // Renders course prose: newlines become paragraphs, [[snippets]] become target-language spans.
@@ -110,6 +112,27 @@ export function rich(text, course) {
 }
 
 export const meaning = (item) => item[state.ui] || item.en;
+
+// Model text (the tutor, "explain my mistake"), shown as text: markdown emphasis removed, and runs of Latin
+// or Cyrillic script isolated so that their punctuation stays in place inside a Hebrew sentence. A run
+// may start with "(" or a hyphen glued to its first letter (-ить, (хоро́ший)), and end with ")".
+const RUN = /((?:\(|-)?[A-Za-z\u00C0-\u024F\u0400-\u04FF¿¡"«»„“][^\u0590-\u05FF\n]*[A-Za-z\u00C0-\u024F\u0400-\u04FF\u0301.!?"»”)]|-?[A-Za-z\u00C0-\u024F\u0400-\u04FF])/;
+export function mixed(text, course) {
+  const clean = String(text).replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|\s)\*(\S.*?)\*(?=\s|$)/g, '$1$2').replace(/^#+\s*/gm, '');
+  if (state.ui !== 'he') return [clean];
+  const parts = clean.split(RUN);
+  const out = [];
+  parts.forEach((part, i) => {
+    if (!(i % 2)) { out.push(part); return; }
+    // A hyphen after a Hebrew letter is the Hebrew prefix's (ב-спас, כ-о): it stays on the Hebrew side.
+    if (part[0] === '-' && /[\u0590-\u05FF]$/.test(parts[i - 1] || '')) { out.push('-'); part = part.slice(1); }
+    // A single foreign word that ends a Hebrew sentence ("…על ה-ó.") keeps its full stop on the Hebrew side.
+    const stop = /^\S*[^\s.]\.$/.test(part) ? '.' : '';
+    out.push(h('bdi', { lang: course.lang, dir: 'ltr' }, stop ? part.slice(0, -1) : part), stop);
+  });
+  return out;
+}
+
 
 export function say(item, course, slow = false) {
   const text = item.say || (item.k === 'l' ? item.t.split(' ')[0].toLowerCase() : item.t);

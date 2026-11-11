@@ -39,7 +39,12 @@ export function onboardingView({ add = false } = {}) {
   root._cleanup = () => { window.removeEventListener('popstate', onPop); checker?.stop(); };
   const backBtn = (fn) => h('button.btn.link.back', { type: 'button', onclick: fn }, t('back'));
 
-  const page = (...kids) => root.replaceChildren(h('div.onboard-inner', kids));
+  // A step's main button (its last child) sits in a sticky footer, with an optional line above it.
+  const page = (...kids) => {
+    const last = kids[kids.length - 1];
+    if (last instanceof Element && last.matches('.btn.primary')) kids[kids.length - 1] = h('div.ob-foot', last.__above || null, last);
+    root.replaceChildren(h('div.onboard-inner', kids));
+  };
   // Where you are in the short setup: purely a visual cue.
   const steps = (i) => h('div.steps', { 'aria-hidden': 'true' },
     Array.from({ length: add ? 2 : 3 }, (_, k) => h('i' + (k === i ? '.on' : k < i ? '.past' : ''))));
@@ -110,7 +115,7 @@ export function onboardingView({ add = false } = {}) {
       h('h1', t(full.script ? 'plTitleRead' : 'plTitleKnow')),
       h('p.lead', t(full.script ? 'plLeadRead' : 'plLeadKnow')),
       checker.node,
-      next(t('continue'), leave(add ? finish : stepMinutes)));
+      Object.assign(next(t('continue'), leave(add ? finish : stepMinutes)), { __above: checker.short }));
   }
 
   function stepMinutes() {

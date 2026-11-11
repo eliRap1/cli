@@ -104,11 +104,13 @@ function build(raw) {
   const groups = raw.similar || [];
   course.similar = {};
   for (const g of groups) for (const id of g) for (const other of g) if (other !== id) (course.similar[id] ||= new Set()).add(other);
-  // replies: question item id → item ids that answer it ("¿Cómo te llamas?" → "Me llamo Dani."), for the
-  // step where a heard question is answered in the language.
+  // replies: question item id → what answers it, for the step where a heard question is answered in the
+  // language: item ids ("¿Cómo te llamas?" → "Me llamo Dani.") and short answers people really give that
+  // are not items of their own ({ t: 'Oui, un peu.', en, he }), marked lit.
   course.replies = {};
   for (const [q, list] of Object.entries(raw.replies || {})) {
-    const answers = list.map((id) => course.byId[id]).filter(Boolean);
+    const answers = list.map((r) => (typeof r === 'string' ? course.byId[r]
+      : r && r.t ? { id: null, lit: true, t: r.t, en: r.en || '', he: r.he || '', alt: r.alt || [], hom: [], st: null } : null)).filter(Boolean);
     if (course.byId[q] && answers.length) course.replies[q] = answers;
   }
   return course;

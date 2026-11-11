@@ -24,6 +24,8 @@ export function placementList({ course, cs, onChange, initial = [], answers: kep
   let token = 0;
   const list = h('div.pl-list');
   const summary = h('div.pl-sum', { role: 'status' });
+  // The same result in one line, for next to the button that applies it.
+  const short = h('p.ob-sum', { 'aria-hidden': 'true' });
 
   const chosen = () => rows.filter((r) => answers.get(r.unit.id) === true).map((r) => r.unit);
 
@@ -46,6 +48,8 @@ export function placementList({ course, cs, onChange, initial = [], answers: kep
       yes.size && !start ? h('p', t('plSumAll')) : null,
       yes.size ? h('p.hint', t('plSafety')) : null,
     ].filter(Boolean));
+    short.replaceChildren(...(!yes.size ? [] : [t(yes.size === 1 ? 'plSum1' : 'plSum', { k: yes.size }),
+      ...(start ? [' ', t('plStart'), ' ', h('b', h('bdi', start.title[ui]))] : [])]));
     onChange?.(chosen());
   }
 
@@ -92,6 +96,7 @@ export function placementList({ course, cs, onChange, initial = [], answers: kep
   return {
     node: h('div.pl', state.settings.audio === false ? h('p.hint', t('plSoundOff')) : null, list, summary),
     chosen,
+    short,
     count: rows.length,
     stop: () => { token++; stopSpeaking(); },
   };

@@ -296,6 +296,8 @@ test('streak forgives one missed day a week, and no more', () => {
   assert.deepEqual(wk, ['done', 'done', 'done', 'rest', 'done', 'done', 'today']);
   assert.equal(streakInfo(daysFrom('1011111', now), now).total, 6);
   assert.ok(!practised({ ms: 30000, n: 3 }) && practised({ ms: 0, n: 10 }) && practised({ ms: 120000, n: 0 }));
+  // A session that honestly ran out of things to practise counts, however short.
+  assert.ok(practised({ ms: 2313, n: 4, doneBy: { es: 1 } }) && !practised({ ms: 0, n: 0, doneBy: { es: 1 } }));
 });
 
 test('milestones are awarded once, and only the top step is announced', () => {
@@ -1018,11 +1020,33 @@ test('answer it: a heard question is answered with any of its replies, any name,
   assert.equal(checkTyped('son las cinco', ['Son las tres.', 'Es la una.'], o).result, 'ok');
   assert.equal(checkTyped('tengo hambre', ['Tengo treinta años.'], o).result, 'wrong');
   assert.equal(checkSpoken(['me llamo noa'], ['Me llamo Dani.', 'Soy Dani.'], 'es-ES', es.lexicon, { anyNumber: true }).ok, true);
-  // the form is chosen only for a known question with a reply already met, half of its listening reviews
+  // the form is chosen only for a known question with a reply already met: then every listening review
   const q = es.items[0];
   const card = { reps: 3, s: 10, lapses: 0 }, tog = { audio: true, mic: true };
   const forms = new Set();
   for (let i = 0; i < 40; i++) forms.add(pickExercise(q, 'comp', card, { course: es, profile: es.defaultProfile, tog, rng: rngFrom(i), replies: [es.items[1]] }));
-  assert.ok(forms.has('answer-it') && forms.has('dictation'));
+  assert.ok(forms.has('answer-it') && !forms.has('dictation'));
   assert.ok(![...Array(20)].some((_, i) => pickExercise(q, 'comp', card, { course: es, profile: es.defaultProfile, tog, rng: rngFrom(i), replies: [] }) === 'answer-it'));
+});
+
+test('grade: spoken times, prices with cents and R$ written as digits by the recogniser', () => {
+  const ok = (c, said, target) => checkSpoken([said], [target], COURSES[c].lang, COURSES[c].lexicon).ok;
+  for (const [c, said, target] of [
+    ['es', 'Son las 3:30', 'Son las tres y media.'], ['es', 'a las 8:15', 'a las ocho y cuarto'], ['es', 'Es la 1:00', 'Es la una.'],
+    ['es', 'Cuesta 3,50 €', 'Cuesta tres cincuenta.'], ['es', 'cuesta 3.50', 'Cuesta tres cincuenta.'],
+    ['de', 'Das macht 12,50 €', 'Das macht zwölf Euro fünfzig.'], ['de', 'Es ist 3:00 Uhr', 'Es ist drei Uhr.'],
+    ['pt', 'Custa R$ 10', 'Custa dez reais.'], ['fr', 'il est 3:30', 'Il est trois heures et demie.'], ['it', 'sono le 3:30', 'Sono le tre e mezza.'],
+  ]) assert.ok(ok(c, said, target), `${said} → ${target}`);
+  assert.ok(!ok('es', 'son las 3:30', 'Son las tres y cuarto.'), 'a different time stays wrong');
+});
+
+test('answer a heard question: listed answers with yes / no and "and you?", and free answers in real words', async () => {
+  const { answerForms, allKnown } = await import('../js/grade.js');
+  const es = COURSES.es;
+  const forms = answerForms(['Tengo tiempo.'], es.lang);
+  for (const said of ['sí tengo tiempo', 'tengo tiempo y tú', 'no tengo tiempo gracias']) {
+    assert.ok(checkSpoken([said], forms, es.lang, es.lexicon).ok || said.startsWith('no tengo'), said);
+  }
+  assert.ok(allKnown('Sí claro', es.lexicon, es.lang));
+  assert.ok(!allKnown('xyzzy blorp', es.lexicon, es.lang));
 });

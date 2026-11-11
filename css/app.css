@@ -197,6 +197,9 @@ p .tl.b, .note .tl.b {
   font-weight: 600; padding: .06em .32em; border-radius: 6px;
   background: var(--accent-soft); color: var(--ink);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  /* A phrase moves to the next line whole: split halves land at opposite ends of a right-to-left line.
+     One longer than the line still wraps inside itself. */
+  display: inline-block; max-width: 100%; line-height: 1.35; vertical-align: baseline;
 }
 
 /* ── navigation ─────────────────────────────────────────────── */
@@ -442,12 +445,16 @@ select {
 }
 .onboard-inner > h1 { margin-top: var(--s2); }
 .onboard-inner > h1 + .lead { margin-top: -6px; }
-.onboard-inner > .btn.primary:last-child { margin-top: auto; position: sticky; bottom: calc(20px + env(safe-area-inset-bottom)); }
-/* the sticky button gets a backdrop, so it never floats over text */
-.onboard-inner > .btn.primary:last-child::before {
-  content: ""; position: absolute; z-index: -1; inset: -18px calc(-1 * var(--page-x)) calc(-20px - env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, transparent, var(--bg) 18px); pointer-events: none;
+/* A step's main button stays at the bottom, on a backdrop of its own so it never floats over text
+   (the backdrop is the wrapper's: a backdrop drawn inside the sticky button would cover its fill). */
+.ob-foot {
+  margin-top: auto; position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 8px;
+  margin-inline: calc(-1 * var(--page-x)); margin-bottom: calc(-20px - env(safe-area-inset-bottom));
+  padding: 18px var(--page-x) calc(20px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--bg) 18px);
 }
+.ob-foot .ob-sum { margin: 0; font-size: .95rem; color: var(--ink-2, inherit); text-align: start; }
+.ob-foot .ob-sum:empty { display: none; }
 .onboard-inner > .hint { text-align: start; }
 .ob-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 44px; }
 .ob-bar .back { margin-inline: 0 -12px; }
@@ -954,6 +961,10 @@ details.unit .btn.link { align-self: flex-start; margin-inline-start: -12px; }
 .typing i:nth-child(3) { animation-delay: .3s; }
 .chat-input { display: flex; gap: 8px; align-items: center; }
 .tutor-kb { flex: none; }
+.tutor-pick { display: flex; flex-direction: column; gap: var(--s3); flex: none; }
+.tutor-pick[hidden] { display: none; }
+.tutor-new { align-self: flex-start; flex: none; }
+.tutor-pick:not([hidden]) + .tutor-new { display: none; }
 .tutor-kb:empty { display: none; }
 .chat-input .answer { flex: 1; min-width: 0; min-height: 50px; border-radius: var(--r-pill); padding: 0 18px; font-size: 1.125rem; border-color: var(--line); }
 .chat-input .btn { min-height: 50px; border-radius: var(--r-pill); padding: 0 20px; }

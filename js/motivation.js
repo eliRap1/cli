@@ -41,7 +41,9 @@ export function levelInfo(xp = 0) {
   return { level, into, need, pct: into / need, toNext: need - into };
 }
 
-export const practised = (d) => !!d && (d.ms >= 120000 || d.n >= 10);
+// A day counts when it had real practice, or when a session finished everything there was that day
+// (doneBy): an honest early end must not break the streak or greet the learner as if they were away.
+export const practised = (d) => !!d && (d.ms >= 120000 || d.n >= 10 || (!!d.doneBy && Object.keys(d.doneBy).length > 0 && d.n > 0));
 
 // Length of the streak ending on (or just before) the day of `end`, walking backwards.
 // At most one missed day in any 7 consecutive days is forgiven; it does not add to the count.

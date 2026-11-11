@@ -71,7 +71,7 @@ export function keyRow(input, course, onSwap) {
       course.keyboard.map((row) => h('div.kbd-row', [...row].map((ch) => key(ch)))),
       h('div.kbd-row',
         h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': t('kbdSystem'), ...on(swap(true)) }, icon('kbd', 20)),
-        key(','), key(' ', '.space'), key('.'), key('-'),
+        key(','), key('?'), key(' ', '.space'), key('.'), key('!'), key('-'),
         h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': 'backspace', ...on(back) }, icon('bksp', 22))));
   }
   input.removeAttribute('inputmode');

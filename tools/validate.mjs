@@ -49,7 +49,7 @@ for (const id of ids) {
       need(!extra.length, `${where}: unknown extra fields ${extra}`);
       if (x.c) need(strip(t).split(' ').includes(strip(x.c)), `${where}: cloze word "${x.c}" not a word of "${t}"`);
       if (x.n) need(x.n.en && x.n.he, `${where}: note needs en+he`);
-      if (x.alt) need(Array.isArray(x.alt) && x.alt.every((a) => typeof a === 'string' && a), `${where}: alt must be string[]`);
+      if (x.alt) need(Array.isArray(x.alt) && x.alt.every((a) => typeof a === 'string' && a && !/^\s*\[|", "/.test(a)), `${where}: alt must be string[] (no list written as a string)`);
       if (x.hom) need(Array.isArray(x.hom) && x.hom.every((a) => typeof a === 'string' && a), `${where}: hom must be string[]`);
       if (x.k) need(['l', 'w', 's'].includes(x.k), `${where}: k must be l|w|s`);
     }
@@ -64,7 +64,11 @@ for (const id of ids) {
   }
   for (const [q, list] of Object.entries(c.replies || {})) {
     need(allIds.has(q), `replies: unknown question ${q}`);
-    for (const r of list) need(allIds.has(r), `replies: unknown reply ${r} for ${q}`);
+    for (const r of list) {
+      if (typeof r === 'string') need(allIds.has(r), `replies: unknown reply ${r} for ${q}`);
+      else need(r && r.t && r.en && r.he && /[֐-׿]/.test(r.he), `replies: a short answer for ${q} needs t, en and he`);
+    }
+    need(list.some((r) => typeof r === 'string'), `replies: ${q} needs at least one item answer`);
   }
   if (errs.length) { failed = true; console.error(`${id}: ${errs.length} problem(s)\n  ` + errs.join('\n  ')); }
   else console.log(`${id}: OK — ${c.units.length} units, ${n} items`);

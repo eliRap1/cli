@@ -1,6 +1,6 @@
 // Optional AI conversation partner. Needs the learner's own API key (Settings); everything else works without it.
 
-import { h, icon, tl, go, toast } from '../ui.js';
+import { h, icon, tl, go, toast, mixed } from '../ui.js';
 import { t, SCENARIOS } from '../i18n.js';
 import { state, courseState, addTime, save } from '../store.js';
 import { COURSES } from '../courses.js';
@@ -9,20 +9,6 @@ import { speak, canRecognize, recognize } from '../tts.js';
 import { keyRow } from './parts.js';
 
 const chats = {}; // per course, kept while the app stays open
-
-// Model text, shown as text: markdown emphasis removed, and runs of Latin or Cyrillic script isolated so
-// that their punctuation stays in place inside a Hebrew sentence.
-function mixed(text, course) {
-  const clean = String(text).replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|\s)\*(\S.*?)\*(?=\s|$)/g, '$1$2').replace(/^#+\s*/gm, '');
-  if (state.ui !== 'he') return clean;
-  return clean.split(/([A-Za-z\u00C0-\u024F\u0400-\u04FF¿¡"«»„“][^\u0590-\u05FF\n]*[A-Za-z\u00C0-\u024F\u0400-\u04FF.!?"»”]|[A-Za-z\u00C0-\u024F\u0400-\u04FF])/)
-    .flatMap((part, i) => {
-      if (!(i % 2)) return [part];
-      // A single foreign word that ends a Hebrew sentence ("…על ה-ó.") keeps its full stop on the Hebrew side.
-      const stop = /^\S*[^\s.]\.$/.test(part) ? '.' : '';
-      return [h('bdi', { lang: course.lang, dir: 'ltr' }, stop ? part.slice(0, -1) : part), stop];
-    });
-}
 
 export function tutorView() {
   const ui = state.ui;
@@ -63,7 +49,13 @@ export function tutorView() {
         m.gloss ? h('button.btn.link.small', { type: 'button', onclick: () => { gloss.hidden = !gloss.hidden; } }, t('translation')) : null,
         gloss);
     }), ...(chat.busy ? [h('div.bubble.them.typing', { role: 'status', 'aria-label': '…' }, h('i'), h('i'), h('i'))] : []));
-    list.scrollTop = list.scrollHeight;
+    // A reply is read from its start: scroll so the newest reply's top is in view.
+    const lastThem = [...list.querySelectorAll('.bubble.them')].pop();
+    list.scrollTop = lastThem && !chat.busy ? Math.max(0, lastThem.offsetTop - list.offsetTop - 8) : list.scrollHeight;
+    // Nothing can be sent while a reply is on its way.
+    if (chat.view?.send) chat.view.send.disabled = !!chat.busy;
+    // Once the learner is talking, the situation picker folds away behind one link.
+    if (chat.view?.picker) chat.view.picker.hidden = chat.turns.some((m) => m.role === 'user' && !m.hidden) && !chat.picking;
   }
   // A reply can arrive after the learner has left this screen and come back: it then redraws the screen
   // that is showing now, and it is only spoken while the tutor is on screen.
@@ -80,7 +72,7 @@ export function tutorView() {
     const t0 = Date.now();
     try {
       const raw = await ask({
-        system: tutorSystem({ course, known, ui, scenario: SCENARIOS[chat.scenario].en }),
+        system: tutorSystem({ course, known, ui, scenario: (course.scenarios?.length ? course.scenarios : SCENARIOS)[chat.scenario].en }),
         messages: chat.turns.filter((m) => !m.local).map((m) => ({ role: m.role, content: m.role === 'user' ? m.text : m.raw })),
       });
       if ((chat.run || 0) !== run) return;
@@ -112,6 +104,7 @@ export function tutorView() {
   }
 
   const submit = () => {
+    if (chat.busy) return; // the text stays in the box until it can be sent
     const text = input.value;
     input.value = '';
     send(text);
@@ -135,19 +128,30 @@ export function tutorView() {
     },
   }, icon('mic')) : null;
 
-  const scen = h('div.chips', SCENARIOS.map((s, i) => h('button.chip' + (i === chat.scenario && chat.turns.length ? '.on' : ''), {
+  // A course can bring its own situations (Russian: text messages with family).
+  const situations = course.scenarios?.length ? course.scenarios : SCENARIOS;
+  if (chat.scenario >= situations.length) chat.scenario = 0;
+  const scen = h('div.chips', situations.map((s, i) => h('button.chip' + (i === chat.scenario && chat.turns.length ? '.on' : ''), {
     type: 'button',
     onclick: () => {
       if (chat.turns.filter((m) => m.role === 'user' && !m.hidden).length && !confirm(t('newChat'))) return;
       [...scen.children].forEach((c, k) => c.classList.toggle('on', k === i));
+      chat.picking = false;
       start(i);
     },
   }, s[ui])));
+  const picker = h('div.tutor-pick', h('p.hint', t(course.script ? 'tutorPickScript' : 'tutorPick')), scen);
+  const again = h('button.btn.link.small.tutor-new', {
+    type: 'button', onclick: () => { chat.picking = !chat.picking; paint(); },
+  }, t('tutorNew'));
+  const sendBtn = h('button.btn.primary', { type: 'button', onclick: submit }, t('send'));
+  view.send = sendBtn;
+  view.picker = picker;
 
   const root = h('div.page.tutor',
     h('header.top', h('h1', t('navTutor')), h('div.sub', course.name[ui])),
-    h('p.hint', t(course.script ? 'tutorPickScript' : 'tutorPick')), scen, list,
-    h('div.chat-input', micBtn, input, h('button.btn.primary', { type: 'button', onclick: submit }, t('send'))), kb);
+    picker, again, list,
+    h('div.chat-input', micBtn, input, sendBtn), kb);
   root._cleanup = () => { view.alive = false; rec?.stop(); };
   paint();
   return root;

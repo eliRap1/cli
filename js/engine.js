@@ -82,8 +82,8 @@ export function pickExercise(item, type, card, { course, profile, tog, rng, forc
   const fresh = card.reps < 1 || card.s < 1;
   if (type === 'comp') {
     // A known question, heard and answered in the language: understanding shown the way a conversation
-    // needs it. Half of its listening reviews once one of its replies has been met.
-    if (!fresh && replies.length && tog.audio && mod === 'listen' && force !== 'read' && rng() < 0.5) return 'answer-it';
+    // needs it. Every listening review of it, once one of its answers has been met.
+    if (!fresh && replies.length && tog.audio && mod === 'listen' && force !== 'read') return 'answer-it';
     if (mod === 'listen' && tog.audio) return fresh ? 'listen-mc' : 'dictation';
     // A learner who already speaks the language proves they can read by reading aloud.
     if (!fresh && course.script && tog.mic && profile.listen === 2) return 'read-aloud';
@@ -457,11 +457,15 @@ export class Session {
   pick(step) {
     const f = FORCE[this.mode];
     const card = this.cs.cards[step.cid];
-    const replies = (this.course.replies?.[step.item.id] || []).filter((r) => this.cs.intro[r.id]);
+    // A heard question comes up once one of its item answers has been met. Shown: what the learner can say
+    // (met items and short answers); accepted: every listed answer, met or not.
+    const all = this.course.replies?.[step.item.id] || [];
+    const replies = all.some((r) => !r.lit && this.cs.intro[r.id]) ? all.filter((r) => r.lit || this.cs.intro[r.id]) : [];
     step.ex = pickExercise(step.item, step.type, card, {
       course: this.course, profile: this.cs.profile, tog: this.tog, rng: this.rng, force: f && f.mod, replies,
     });
     step.replies = step.ex === 'answer-it' ? replies : null;
+    step.accept = step.ex === 'answer-it' ? all : null;
     // A retry of a gap asks for the same word again: the point is to recall what was missed.
     step.gap = step.ex === 'cloze' ? (step.keepGap || clozeGap(step.item, card)) : null;
     return step;
@@ -557,8 +561,10 @@ export class Session {
       this.onLog?.({ step, correct, rating: g, review: !wasNew, now, xp });
 
       // Producing a sentence from memory proves it is understood: the recognition review that was
-      // also due today is credited without spending time on it.
-      if (correct && step.type === 'prod') {
+      // also due today is credited without spending time on it. Not for a question the learner can
+      // already answer: its recognition review is the heard question to answer, practice of its own.
+      const answerable = (this.course.replies?.[step.item.id] || []).some((r) => !r.lit && this.cs.intro[r.id]);
+      if (correct && step.type === 'prod' && !answerable) {
         const other = cid(step.item.id, 'comp');
         const k = this.queue.findIndex((s) => s.kind === 'ex' && s.cid === other && !s.retry);
         const oc = this.cs.cards[other];
