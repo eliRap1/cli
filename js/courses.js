@@ -7,6 +7,11 @@ import it from '../data/it.js';
 import pt from '../data/pt.js';
 import fr from '../data/fr.js';
 import es2 from '../data/es2.js';
+import de2 from '../data/de2.js';
+import fr2 from '../data/fr2.js';
+import it2 from '../data/it2.js';
+import pt2 from '../data/pt2.js';
+import ru2 from '../data/ru2.js';
 import esStories from '../data/es-stories.js';
 import deStories from '../data/de-stories.js';
 import ruStories from '../data/ru-stories.js';
@@ -20,7 +25,7 @@ import itForms from '../data/forms/it.js';
 import ptForms from '../data/forms/pt.js';
 import { normalize, words as wordsOf } from './grade.js';
 
-const MORE_UNITS = { es: [es2] };
+const MORE_UNITS = { es: [es2], de: [de2], fr: [fr2], it: [it2], pt: [pt2], ru: [ru2] };
 // "I am" + an adjective (with an optional "very"), per language, and the adjective's feminine.
 const FIRST_PERSON = {
   // (fem: the other gender's form — feminine for a masculine word, masculine for a feminine one)
