@@ -989,4 +989,6 @@ caibais caibam coubesse coubesses coubéssemos coubésseis coubessem couber coub
 caberes cabermos caberdes caberem doer doendo doído doída doídos doídas dói doem doía doíam doeu doeram doera doerá
 doerão doeria doeriam doa doam doesse doessem doerem faze dize traze
 adora adoramos adoram adorei adorou adorar adorava desculpo desculpas significam significou
+pena penas belezas fumar fumo fuma fumam fumei fumou fume fumando provar provo provam provei provou prove provando pãozinho pãezinhos viro vire virou virar virando atravessa atravesse atravesso atravessam atravessei atravessou atravessar atravessando errar erra erram errei errou erre errando resfriada resfriadas melhoras melhora melhorou melhorar drogaria
+combinado combinada combinados combinadas combinar combinei combinou combinamos
 `;

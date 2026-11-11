@@ -2303,19 +2303,19 @@ export default {
     },
     "options": [
      {
-      "en": "They watched a film in English",
-      "he": "הם ראו סרט באנגלית"
-     },
-     {
       "en": "They ate at Madame Martin's",
       "he": "הם אכלו אצל מדאם מרטן"
      },
      {
       "en": "They went to Paris",
       "he": "הם נסעו לפריז"
+     },
+     {
+      "en": "They watched a film in English",
+      "he": "הם ראו סרט באנגלית"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      3
     ]
@@ -2327,19 +2327,19 @@ export default {
     },
     "options": [
      {
-      "en": "He worked all weekend",
-      "he": "הוא עבד כל סוף השבוע"
-     },
-     {
       "en": "He missed the train last night",
       "he": "הוא פספס את הרכבת אתמול בערב"
+     },
+     {
+      "en": "He worked all weekend",
+      "he": "הוא עבד כל סוף השבוע"
      },
      {
       "en": "He doesn't like croissants",
       "he": "הוא לא אוהב קרואסונים"
      }
     ],
-    "answer": 1,
+    "answer": 0,
     "lines": [
      7
     ]
@@ -2355,15 +2355,15 @@ export default {
       "he": "נועה חולה"
      },
      {
-      "en": "He has to work there",
-      "he": "הוא צריך לעבוד שם"
-     },
-     {
       "en": "He left his phone at Noa's",
       "he": "הוא שכח את הטלפון שלו אצל נועה"
+     },
+     {
+      "en": "He has to work there",
+      "he": "הוא צריך לעבוד שם"
      }
     ],
-    "answer": 2,
+    "answer": 1,
     "lines": [
      10,
      11
@@ -2399,9 +2399,9 @@ export default {
    },
    {
     "who": "Léa",
-    "t": "Deux jours. Je suis rentrée hier soir, très tard. Et toi, tu es allé où ?",
-    "en": "Two days. I got home last night, very late. And you, where did you go?",
-    "he": "יומיים. חזרתי אתמול בערב, מאוד מאוחר. ואתה, לאן הלכת?",
+    "t": "Deux jours. Je suis rentrée hier soir, très tard. Et toi, Dani, tu es allé où ?",
+    "en": "Two days. I got home last night, very late. And you, Dani, where did you go?",
+    "he": "יומיים. חזרתי אתמול בערב, מאוד מאוחר. ואתה, דני, לאן הלכת?",
     "use": true
    },
    {
@@ -2456,19 +2456,19 @@ export default {
     },
     "options": [
      {
-      "en": "Her parents, her brother and his wife",
-      "he": "ההורים שלה, אחיה ואשתו"
-     },
-     {
       "en": "Only her parents",
       "he": "רק ההורים שלה"
+     },
+     {
+      "en": "Her parents, her brother and his wife",
+      "he": "ההורים שלה, אחיה ואשתו"
      },
      {
       "en": "Hugo and Noa",
       "he": "הוגו ונועה"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      1
     ]
@@ -2484,15 +2484,15 @@ export default {
       "he": "הוא נשאר בבית"
      },
      {
-      "en": "He went to the cinema with Madame Martin",
-      "he": "הוא הלך לקולנוע עם מדאם מרטן"
-     },
-     {
       "en": "He went to Lyon",
       "he": "הוא נסע לליון"
+     },
+     {
+      "en": "He went to the cinema with Madame Martin",
+      "he": "הוא הלך לקולנוע עם מדאם מרטן"
      }
     ],
-    "answer": 1,
+    "answer": 2,
     "lines": [
      4,
      6
@@ -2505,19 +2505,19 @@ export default {
     },
     "options": [
      {
+      "en": "Madame Martin went out and got home very late",
+      "he": "מדאם מרטן יצאה לבלות וחזרה מאוד מאוחר"
+     },
+     {
       "en": "Dani went to Lyon",
       "he": "דני נסע לליון"
      },
      {
       "en": "The film was in English",
       "he": "הסרט היה באנגלית"
-     },
-     {
-      "en": "Madame Martin went out and got home very late",
-      "he": "מדאם מרטן יצאה לבלות וחזרה מאוד מאוחר"
      }
     ],
-    "answer": 2,
+    "answer": 0,
     "lines": [
      7,
      8,
@@ -2598,9 +2598,9 @@ export default {
    },
    {
     "who": "Hugo",
-    "t": "Euh… non. Mon téléphone… je ne sais pas où il est !",
-    "en": "Um… no. My phone… I don't know where it is!",
-    "he": "אממ… לא. הטלפון שלי… אני לא יודע איפה הוא!"
+    "t": "Euh… non. Mon téléphone est chez Noa, à Londres !",
+    "en": "Um… no. My phone is at Noa's, in London!",
+    "he": "אממ… לא. הטלפון שלי אצל נועה, בלונדון!"
    }
   ],
   "questions": [
@@ -2639,15 +2639,15 @@ export default {
       "he": "היא לא יכולה לבוא"
      },
      {
-      "en": "Yes — she's arriving tonight",
-      "he": "כן — היא מגיעה הערב"
-     },
-     {
       "en": "She didn't read the message",
       "he": "היא לא קראה את ההודעה"
+     },
+     {
+      "en": "Yes — she's arriving tonight",
+      "he": "כן — היא מגיעה הערב"
      }
     ],
-    "answer": 1,
+    "answer": 2,
     "lines": [
      7
     ]
@@ -2663,15 +2663,15 @@ export default {
       "he": "הוא היה בקולנוע"
      },
      {
-      "en": "He doesn't read messages",
-      "he": "הוא לא קורא הודעות"
+      "en": "His phone is at Noa's, in London",
+      "he": "הטלפון שלו אצל נועה, בלונדון"
      },
      {
-      "en": "He doesn't know where his phone is",
-      "he": "הוא לא יודע איפה הטלפון שלו"
+      "en": "He doesn't read messages",
+      "he": "הוא לא קורא הודעות"
      }
     ],
-    "answer": 2,
+    "answer": 1,
     "lines": [
      10
     ]
@@ -2870,16 +2870,16 @@ export default {
    },
    {
     "who": "La vendeuse",
-    "t": "Désolée, je n'ai pas de pain.",
-    "en": "Sorry, I haven't got any bread.",
-    "he": "סליחה, אין לי לחם.",
+    "t": "Ah non, je n'ai pas de pain.",
+    "en": "Oh no, I haven't got any bread.",
+    "he": "אה, לא, אין לי לחם.",
     "use": true
    },
    {
     "who": "Hugo",
-    "t": "Pas de pain ? Et de la viande ?",
-    "en": "No bread? What about meat?",
-    "he": "אין לחם? ובשר?"
+    "t": "Pas de pain ? Bon… Noa, tu veux de la viande ?",
+    "en": "No bread? Well… Noa, do you want some meat?",
+    "he": "אין לחם? טוב… נועה, את רוצה בשר?"
    },
    {
     "who": "Noa",
@@ -2929,19 +2929,19 @@ export default {
     },
     "options": [
      {
-      "en": "Bread",
-      "he": "לחם"
-     },
-     {
       "en": "Cheese",
       "he": "גבינה"
      },
      {
       "en": "Wine",
       "he": "יין"
+     },
+     {
+      "en": "Bread",
+      "he": "לחם"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      4
     ]
@@ -2978,19 +2978,19 @@ export default {
     },
     "options": [
      {
+      "en": "He has no money",
+      "he": "אין לו כסף"
+     },
+     {
       "en": "He forgot the wine",
       "he": "הוא שכח את היין"
      },
      {
       "en": "He doesn't like tomatoes",
       "he": "הוא לא אוהב עגבניות"
-     },
-     {
-      "en": "He has no money",
-      "he": "אין לו כסף"
      }
     ],
-    "answer": 2,
+    "answer": 0,
     "lines": [
      11
     ]
@@ -3089,19 +3089,19 @@ export default {
     },
     "options": [
      {
-      "en": "They didn't book, and there's no table",
-      "he": "הם לא הזמינו מקום, ואין שולחן"
-     },
-     {
       "en": "It's closed on Saturdays",
       "he": "היא סגורה בשבת"
+     },
+     {
+      "en": "They didn't book, and there's no table",
+      "he": "הם לא הזמינו מקום, ואין שולחן"
      },
      {
       "en": "They can't pay by card",
       "he": "אי אפשר לשלם בכרטיס"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      1,
      2,
@@ -3115,19 +3115,19 @@ export default {
     },
     "options": [
      {
-      "en": "An hour by metro",
-      "he": "שעה במטרו"
-     },
-     {
       "en": "Ten minutes on foot",
       "he": "עשר דקות ברגל"
+     },
+     {
+      "en": "An hour by metro",
+      "he": "שעה במטרו"
      },
      {
       "en": "Next to the station",
       "he": "ליד התחנה"
      }
     ],
-    "answer": 1,
+    "answer": 0,
     "lines": [
      6
     ]
@@ -3248,19 +3248,19 @@ export default {
     },
     "options": [
      {
-      "en": "By metro, line fourteen",
-      "he": "במטרו, קו ארבע-עשרה"
-     },
-     {
       "en": "By bus",
       "he": "באוטובוס"
+     },
+     {
+      "en": "By metro, line fourteen",
+      "he": "במטרו, קו ארבע-עשרה"
      },
      {
       "en": "On foot, ten minutes",
       "he": "ברגל, עשר דקות"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      1
     ]
@@ -3276,15 +3276,15 @@ export default {
       "he": "כרטיסי הלוך"
      },
      {
-      "en": "Return tickets to Lyon",
-      "he": "כרטיסי הלוך-חזור לליון"
-     },
-     {
       "en": "Metro tickets",
       "he": "כרטיסים למטרו"
+     },
+     {
+      "en": "Return tickets to Lyon",
+      "he": "כרטיסי הלוך-חזור לליון"
      }
     ],
-    "answer": 1,
+    "answer": 2,
     "lines": [
      4,
      5,
@@ -3298,19 +3298,19 @@ export default {
     },
     "options": [
      {
+      "en": "They haven't paid",
+      "he": "הם לא שילמו"
+     },
+     {
       "en": "They forgot their tickets",
       "he": "הם שכחו את הכרטיסים"
      },
      {
       "en": "The train isn't direct",
       "he": "הרכבת לא ישירה"
-     },
-     {
-      "en": "They haven't paid",
-      "he": "הם לא שילמו"
      }
     ],
-    "answer": 2,
+    "answer": 0,
     "lines": [
      11
     ]
@@ -3408,19 +3408,19 @@ export default {
     },
     "options": [
      {
-      "en": "His head, his throat and his stomach",
-      "he": "הראש, הגרון והבטן"
-     },
-     {
       "en": "His back and his feet",
       "he": "הגב וכפות הרגליים"
      },
      {
       "en": "His teeth",
       "he": "השיניים"
+     },
+     {
+      "en": "His head, his throat and his stomach",
+      "he": "הראש, הגרון והבטן"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      1,
      5
@@ -3457,19 +3457,19 @@ export default {
     },
     "options": [
      {
+      "en": "Wine",
+      "he": "יין"
+     },
+     {
       "en": "Water",
       "he": "מים"
      },
      {
       "en": "Coffee",
       "he": "קפה"
-     },
-     {
-      "en": "Wine",
-      "he": "יין"
      }
     ],
-    "answer": 2,
+    "answer": 0,
     "lines": [
      9
     ]

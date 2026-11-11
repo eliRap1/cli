@@ -2213,5 +2213,1281 @@ export default {
     ]
    }
   ]
+ },
+ "pt17": {
+  "title": {
+   "en": "Really?",
+   "he": "באמת?"
+  },
+  "lines": [
+   {
+    "who": "Pedro",
+    "t": "E aí, Dani, beleza?",
+    "en": "Hey, Dani, how's it going?",
+    "he": "מה המצב, דני?"
+   },
+   {
+    "who": "Dani",
+    "t": "Beleza! E você?",
+    "en": "All good! And you?",
+    "he": "סבבה! ואתה?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Tudo ótimo! Tenho cinquenta reais!",
+    "en": "Everything's great! I've got fifty reais!",
+    "he": "הכול מצוין! יש לי חמישים ריאל!"
+   },
+   {
+    "who": "Dani",
+    "t": "Sério? Você tem dinheiro? Não acredito!",
+    "en": "Really? You've got money? I don't believe it!",
+    "he": "באמת? יש לך כסף? אני לא מאמין!",
+    "use": true
+   },
+   {
+    "who": "Pedro",
+    "t": "Pois é! E a Ana gosta muito de pizza, né?",
+    "en": "I know! And Ana really likes pizza, doesn't she?",
+    "he": "נו, בדיוק! ואנה מאוד אוהבת פיצה, לא?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Gosta. Nossa, que legal! Então a gente vai no sábado?",
+    "en": "She does. Wow, how cool! So we're going on Saturday?",
+    "he": "אוהבת. וואו, איזה כיף! אז הולכים בשבת?"
+   },
+   {
+    "who": "Pedro",
+    "t": "A gente? Tipo... eu e a Ana.",
+    "en": "We? Like... me and Ana.",
+    "he": "אנחנו? כאילו... אני ואנה."
+   },
+   {
+    "who": "Dani",
+    "t": "E eu?",
+    "en": "And me?",
+    "he": "ואני?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Você trabalha no sábado, né?",
+    "en": "You work on Saturdays, don't you?",
+    "he": "אתה עובד בשבת, נכון?"
+   },
+   {
+    "who": "Dani",
+    "t": "No sábado? Eu não trabalho no sábado!",
+    "en": "On Saturdays? I don't work on Saturdays!",
+    "he": "בשבת? אני לא עובד בשבת!",
+    "use": true
+   },
+   {
+    "who": "Pedro",
+    "t": "Trabalha, sim, Dani. Trabalha, sim.",
+    "en": "Yes, you do, Dani. You do.",
+    "he": "עובד, עובד, דני. עובד."
+   },
+   {
+    "who": "Dani",
+    "t": "Entendi... Então tá, Pedro.",
+    "en": "I get it... OK then, Pedro.",
+    "he": "הבנתי... אז בסדר, פדרו."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why is Dani surprised?",
+     "he": "למה דני מופתע?"
+    },
+    "options": [
+     {
+      "en": "Pedro has money",
+      "he": "לפדרו יש כסף"
+     },
+     {
+      "en": "Ana likes pizza",
+      "he": "אנה אוהבת פיצה"
+     },
+     {
+      "en": "Pedro works on Saturdays",
+      "he": "פדרו עובד בשבת"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Who does Pedro want to have pizza with on Saturday?",
+     "he": "עם מי פדרו רוצה לאכול פיצה בשבת?"
+    },
+    "options": [
+     {
+      "en": "With Dani and Ana",
+      "he": "עם דני ועם אנה"
+     },
+     {
+      "en": "Only with Ana",
+      "he": "רק עם אנה"
+     },
+     {
+      "en": "With nobody",
+      "he": "עם אף אחד"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Pedro say that Dani works on Saturdays?",
+     "he": "למה פדרו אומר שדני עובד בשבת?"
+    },
+    "options": [
+     {
+      "en": "Dani told him so",
+      "he": "דני אמר לו"
+     },
+     {
+      "en": "He wants to be alone with Ana",
+      "he": "הוא רוצה להיות לבד עם אנה"
+     },
+     {
+      "en": "He needs Dani's money",
+      "he": "הוא צריך את הכסף של דני"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7,
+     8,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "pt18": {
+  "title": {
+   "en": "Pizza with Ana",
+   "he": "פיצה עם אנה"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "E aí, Pedro? Você falou com a Ana?",
+    "en": "Hey, Pedro! Did you talk to Ana?",
+    "he": "מה המצב, פדרו? דיברת עם אנה?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Falei! No sábado a gente saiu.",
+    "en": "I did! On Saturday we went out.",
+    "he": "דיברתי! בשבת יצאנו.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Nossa! E a pizza? Ela gostou?",
+    "en": "Wow! And the pizza? Did she like it?",
+    "he": "וואו! והפיצה? היא אהבה?",
+    "use": true
+   },
+   {
+    "who": "Pedro",
+    "t": "Gostou muito! Ela comeu, eu comi...",
+    "en": "She loved it! She ate, I ate...",
+    "he": "מאוד אהבה! היא אכלה, אני אכלתי..."
+   },
+   {
+    "who": "Pedro",
+    "t": "E aí... a conta. Esqueci o dinheiro em casa!",
+    "en": "And then... the bill. I forgot my money at home!",
+    "he": "ואז... החשבון. שכחתי את הכסף בבית!"
+   },
+   {
+    "who": "Dani",
+    "t": "Não acredito! Sério?",
+    "en": "I don't believe it! Really?",
+    "he": "אני לא מאמין! ברצינות?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Sério. A Ana não gostou muito.",
+    "en": "Really. Ana didn't like that much.",
+    "he": "ברצינות. אנה לא כל כך אהבה את זה."
+   },
+   {
+    "who": "Dani",
+    "t": "Que pena, Pedro... E ontem? Você falou com ela?",
+    "en": "What a pity, Pedro... And yesterday? Did you talk to her?",
+    "he": "חבל, פדרו... ואתמול? דיברת איתה?",
+    "use": true
+   },
+   {
+    "who": "Pedro",
+    "t": "Liguei pra ela ontem à noite.",
+    "en": "I called her last night.",
+    "he": "התקשרתי אליה אתמול בערב."
+   },
+   {
+    "who": "Dani",
+    "t": "E aí?",
+    "en": "And?",
+    "he": "נו, ומה?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Ela falou: \"No sábado, pizza de novo... com o seu dinheiro!\"",
+    "en": "She said: \"On Saturday, pizza again... with your money!\"",
+    "he": "היא אמרה: \"בשבת שוב פיצה... עם הכסף שלך!\""
+   },
+   {
+    "who": "Dani",
+    "t": "Que legal! Então está tudo bem!",
+    "en": "How cool! So everything's fine!",
+    "he": "איזה כיף! אז הכול בסדר!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What went wrong at the pizza place?",
+     "he": "מה השתבש בפיצרייה?"
+    },
+    "options": [
+     {
+      "en": "Ana didn't like the pizza",
+      "he": "אנה לא אהבה את הפיצה"
+     },
+     {
+      "en": "Pedro forgot his money at home",
+      "he": "פדרו שכח את הכסף בבית"
+     },
+     {
+      "en": "Pedro forgot to come",
+      "he": "פדרו שכח לבוא"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "How did Ana feel about it?",
+     "he": "איך אנה הרגישה עם זה?"
+    },
+    "options": [
+     {
+      "en": "She didn't like it much",
+      "he": "היא לא כל כך אהבה את זה"
+     },
+     {
+      "en": "She thought it was funny",
+      "he": "היא חשבה שזה מצחיק"
+     },
+     {
+      "en": "She didn't mind at all",
+      "he": "לא היה לה אכפת בכלל"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "What did Ana say when Pedro called?",
+     "he": "מה אנה אמרה כשפדרו התקשר?"
+    },
+    "options": [
+     {
+      "en": "That she never wants to see him again",
+      "he": "שהיא לא רוצה לראות אותו יותר"
+     },
+     {
+      "en": "Pizza again on Saturday — with his money",
+      "he": "שוב פיצה בשבת — עם הכסף שלו"
+     },
+     {
+      "en": "That she's busy on Saturday",
+      "he": "שהיא עסוקה בשבת"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     8,
+     10
+    ]
+   }
+  ]
+ },
+ "pt19": {
+  "title": {
+   "en": "Ana's weekend",
+   "he": "סוף השבוע של אנה"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Oi, Ana! Como foi a viagem?",
+    "en": "Hi, Ana! How was the trip?",
+    "he": "היי אנה! איך היה הטיול?"
+   },
+   {
+    "who": "Ana",
+    "t": "Foi ótimo! Fui pra São Paulo, pra casa do Rafa.",
+    "en": "It was great! I went to São Paulo, to Rafa's place.",
+    "he": "היה מצוין! נסעתי לסאו פאולו, לבית של רפא."
+   },
+   {
+    "who": "Dani",
+    "t": "Que legal! E o que você fez?",
+    "en": "How cool! And what did you do?",
+    "he": "איזה כיף! ומה עשית?"
+   },
+   {
+    "who": "Ana",
+    "t": "A gente foi ao cinema, e eu vi o jogo com os filhos dele. E você?",
+    "en": "We went to the cinema, and I watched the game with his kids. And you?",
+    "he": "הלכנו לקולנוע, וראיתי את המשחק עם הילדים שלו. ואתה?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Eu? Não fiz nada. Tive muito trabalho.",
+    "en": "Me? I didn't do anything. I had a lot of work.",
+    "he": "אני? לא עשיתי כלום. היה לי הרבה עבודה.",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "E o Pedro? Ele foi à praia?",
+    "en": "And Pedro? Did he go to the beach?",
+    "he": "ופדרו? הוא הלך לחוף?"
+   },
+   {
+    "who": "Dani",
+    "t": "Não. Ele disse que não tem dinheiro.",
+    "en": "No. He said he hasn't got any money.",
+    "he": "לא. הוא אמר שאין לו כסף.",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "De novo? E o que ele fez?",
+    "en": "Again? So what did he do?",
+    "he": "שוב? ומה הוא עשה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Ele foi ao café da dona Lúcia e comeu muito!",
+    "en": "He went to dona Lúcia's café and ate a lot!",
+    "he": "הוא הלך לבית הקפה של דונה לוסיה ואכל המון!"
+   },
+   {
+    "who": "Ana",
+    "t": "Da minha mãe? E o dinheiro?",
+    "en": "My mother's? And the money?",
+    "he": "של אמא שלי? והכסף?"
+   },
+   {
+    "who": "Dani",
+    "t": "Pois é... Ela disse que ele é muito legal.",
+    "en": "Well... She said he's really nice.",
+    "he": "נו, בדיוק... היא אמרה שהוא ממש נחמד."
+   },
+   {
+    "who": "Ana",
+    "t": "Sério? Então eu também não tenho dinheiro!",
+    "en": "Really? Then I haven't got any money either!",
+    "he": "באמת? אז גם לי אין כסף!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where did Ana go at the weekend?",
+     "he": "לאן אנה נסעה בסוף השבוע?"
+    },
+    "options": [
+     {
+      "en": "To her brother in São Paulo",
+      "he": "לאח שלה בסאו פאולו"
+     },
+     {
+      "en": "To the beach with Pedro",
+      "he": "לחוף עם פדרו"
+     },
+     {
+      "en": "To Israel",
+      "he": "לישראל"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What did Dani do at the weekend?",
+     "he": "מה דני עשה בסוף השבוע?"
+    },
+    "options": [
+     {
+      "en": "He went to the cinema",
+      "he": "הוא הלך לקולנוע"
+     },
+     {
+      "en": "Nothing: he had a lot of work",
+      "he": "כלום: היה לו הרבה עבודה"
+     },
+     {
+      "en": "He went to the beach",
+      "he": "הוא הלך לחוף"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Ana say she has no money either?",
+     "he": "למה אנה אומרת שגם לה אין כסף?"
+    },
+    "options": [
+     {
+      "en": "She spent it all in São Paulo",
+      "he": "היא בזבזה הכול בסאו פאולו"
+     },
+     {
+      "en": "She'd like to eat at her mother's café for free too",
+      "he": "גם היא רוצה לאכול בחינם בבית הקפה של אמא שלה"
+     },
+     {
+      "en": "She lost her card",
+      "he": "היא איבדה את הכרטיס שלה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "pt20": {
+  "title": {
+   "en": "A busy beach",
+   "he": "חוף מלא"
+  },
+  "lines": [
+   {
+    "who": "Carla",
+    "t": "Nossa, tem muita gente na praia hoje!",
+    "en": "Wow, there are a lot of people at the beach today!",
+    "he": "וואו, יש היום הרבה אנשים בחוף!"
+   },
+   {
+    "who": "Dani",
+    "t": "Pois é, hoje é sábado. Você está com fome?",
+    "en": "Yes, well, it's Saturday. Are you hungry?",
+    "he": "נו, היום שבת. את רעבה?"
+   },
+   {
+    "who": "Carla",
+    "t": "Estou! O que tem pra comer aqui?",
+    "en": "I am! What is there to eat around here?",
+    "he": "כן! מה יש פה לאכול?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Tem um bar muito legal ali na esquina.",
+    "en": "There's a really cool bar on the corner over there.",
+    "he": "יש בר ממש מגניב שם בפינה.",
+    "use": true
+   },
+   {
+    "who": "Carla",
+    "t": "Boa tarde! Tem pão de queijo?",
+    "en": "Good afternoon! Have you got cheese bread?",
+    "he": "צהריים טובים! יש לחמניות גבינה?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Não tem mais, desculpa. Mas tem pizza!",
+    "en": "There's none left, sorry. But there's pizza!",
+    "he": "לא נשאר, סליחה. אבל יש פיצה!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Pedro? Você trabalha aqui?",
+    "en": "Pedro? You work here?",
+    "he": "פדרו? אתה עובד פה?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Trabalho, sim! No sábado e no domingo.",
+    "en": "I do! On Saturdays and Sundays.",
+    "he": "כן, אני עובד! בשבת וביום ראשון."
+   },
+   {
+    "who": "Dani",
+    "t": "Sério? Então é por isso que você tem dinheiro!",
+    "en": "Really? So that's why you've got money!",
+    "he": "באמת? אז בגלל זה יש לך כסף!"
+   },
+   {
+    "who": "Pedro",
+    "t": "Pois é! Uma pizza pra vocês?",
+    "en": "Exactly! A pizza for you two?",
+    "he": "בדיוק! פיצה בשבילכם?"
+   },
+   {
+    "who": "Carla",
+    "t": "Claro! Quanto custa?",
+    "en": "Sure! How much is it?",
+    "he": "בטח! כמה זה עולה?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Pra vocês? Nada! Hoje eu tenho dinheiro!",
+    "en": "For you? Nothing! Today I've got money!",
+    "he": "בשבילכם? כלום! היום יש לי כסף!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why is the beach so full?",
+     "he": "למה החוף כל כך מלא?"
+    },
+    "options": [
+     {
+      "en": "It's Saturday",
+      "he": "היום שבת"
+     },
+     {
+      "en": "There's a football game",
+      "he": "יש משחק כדורגל"
+     },
+     {
+      "en": "It's a holiday",
+      "he": "היום חג"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     0,
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What has the bar run out of?",
+     "he": "מה כבר נגמר בבר?"
+    },
+    "options": [
+     {
+      "en": "Pizza",
+      "he": "פיצה"
+     },
+     {
+      "en": "Cheese bread",
+      "he": "לחמניות גבינה"
+     },
+     {
+      "en": "Beer",
+      "he": "בירה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4,
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Dani find out about Pedro?",
+     "he": "מה דני מגלה על פדרו?"
+    },
+    "options": [
+     {
+      "en": "He works at the bar at weekends",
+      "he": "הוא עובד בבר בסופי שבוע"
+     },
+     {
+      "en": "He lives near the beach",
+      "he": "הוא גר ליד החוף"
+     },
+     {
+      "en": "He doesn't like pizza",
+      "he": "הוא לא אוהב פיצה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6,
+     7,
+     8
+    ]
+   }
+  ]
+ },
+ "pt21": {
+  "title": {
+   "en": "Cash only",
+   "he": "רק מזומן"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Bom dia, dona Lúcia! A gente pode sentar aqui?",
+    "en": "Good morning, dona Lúcia! Can we sit here?",
+    "he": "בוקר טוב, דונה לוסיה! אפשר לשבת פה?"
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Claro! Pode sentar. O que vocês querem?",
+    "en": "Of course! Sit down. What would you like?",
+    "he": "בטח! שבו. מה תרצו?"
+   },
+   {
+    "who": "Dani",
+    "t": "Dois cafés e um pão de queijo. Carla, você tem que provar!",
+    "en": "Two coffees and a cheese bread. Carla, you've got to try it!",
+    "he": "פעמיים קפה ולחמניית גבינה. קרלה, את חייבת לטעום!"
+   },
+   {
+    "who": "Carla",
+    "t": "Muito bom! Posso pagar com cartão?",
+    "en": "Really good! Can I pay by card?",
+    "he": "טעים מאוד! אפשר לשלם בכרטיס?",
+    "use": true
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Desculpa, aqui não dá. Só dinheiro.",
+    "en": "Sorry, you can't here. Cash only.",
+    "he": "סליחה, פה אי אפשר. רק מזומן.",
+    "use": true
+   },
+   {
+    "who": "Carla",
+    "t": "Eu não tenho dinheiro... Tem um caixa eletrônico aqui perto?",
+    "en": "I haven't got any cash... Is there a cash machine near here?",
+    "he": "אין לי מזומן... יש כספומט קרוב לכאן?"
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Tem, sim. No mercado, ali na esquina.",
+    "en": "Yes, there is. In the supermarket, on the corner over there.",
+    "he": "כן, יש. בסופר, שם בפינה."
+   },
+   {
+    "who": "Carla",
+    "t": "Dá pra ir a pé?",
+    "en": "Can I walk there?",
+    "he": "אפשר ללכת לשם ברגל?"
+   },
+   {
+    "who": "Dani",
+    "t": "Dá, sim. Mas não precisa, Carla. Eu tenho dinheiro!",
+    "en": "Yes, you can. But there's no need, Carla. I've got money!",
+    "he": "כן, אפשר. אבל לא צריך, קרלה. יש לי כסף!"
+   },
+   {
+    "who": "Pedro",
+    "t": "Oi, gente! Posso sentar com vocês?",
+    "en": "Hi, guys! Can I sit with you?",
+    "he": "היי, חבר׳ה! אפשר לשבת איתכם?"
+   },
+   {
+    "who": "Dani",
+    "t": "Claro, Pedro! Mas hoje você tem que pagar!",
+    "en": "Of course, Pedro! But today you've got to pay!",
+    "he": "בטח, פדרו! אבל היום אתה משלם!",
+    "use": true
+   },
+   {
+    "who": "Pedro",
+    "t": "Hoje? Hoje não dá... Tenho que ir! Tchau!",
+    "en": "Today? Today's no good... I have to go! Bye!",
+    "he": "היום? היום לא מסתדר... אני חייב ללכת! ביי!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why can't Carla pay by card?",
+     "he": "למה קרלה לא יכולה לשלם בכרטיס?"
+    },
+    "options": [
+     {
+      "en": "The café only takes cash",
+      "he": "בית הקפה מקבל רק מזומן"
+     },
+     {
+      "en": "Her card doesn't work",
+      "he": "הכרטיס שלה לא עובד"
+     },
+     {
+      "en": "The café is closed",
+      "he": "בית הקפה סגור"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Where is the nearest cash machine?",
+     "he": "איפה הכספומט הקרוב?"
+    },
+    "options": [
+     {
+      "en": "At the beach",
+      "he": "בחוף"
+     },
+     {
+      "en": "In the supermarket on the corner",
+      "he": "בסופר שבפינה"
+     },
+     {
+      "en": "At the hotel",
+      "he": "במלון"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Pedro suddenly have to go?",
+     "he": "למה פדרו פתאום חייב ללכת?"
+    },
+    "options": [
+     {
+      "en": "He has to work",
+      "he": "הוא חייב לעבוד"
+     },
+     {
+      "en": "Dani says it's his turn to pay",
+      "he": "דני אומר שהיום תורו לשלם"
+     },
+     {
+      "en": "He doesn't like the café",
+      "he": "הוא לא אוהב את בית הקפה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "pt22": {
+  "title": {
+   "en": "At the feira",
+   "he": "בשוק"
+  },
+  "lines": [
+   {
+    "who": "seu Jorge",
+    "t": "Bom dia, dona Lúcia! O que vai ser hoje?",
+    "en": "Good morning, dona Lúcia! What can I get you today?",
+    "he": "בוקר טוב, דונה לוסיה! מה לתת לך היום?"
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Bom dia, seu Jorge! Quanto tá o tomate?",
+    "en": "Good morning, seu Jorge! How much are the tomatoes?",
+    "he": "בוקר טוב, סֵאוּ ז׳ורז׳י! כמה עולות העגבניות?"
+   },
+   {
+    "who": "seu Jorge",
+    "t": "Tá oito reais o quilo.",
+    "en": "They're eight reais a kilo.",
+    "he": "שמונה ריאל לקילו."
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Oito? Tá muito caro! Tem mais barato?",
+    "en": "Eight? That's too expensive! Have you got anything cheaper?",
+    "he": "שמונה? זה יקר מדי! יש משהו יותר זול?",
+    "use": true
+   },
+   {
+    "who": "seu Jorge",
+    "t": "Pra senhora, seis.",
+    "en": "For you, six.",
+    "he": "בשבילך, שישה."
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Pode ser. Me vê um quilo.",
+    "en": "That's fine. Give me a kilo.",
+    "he": "הולך. תן לי קילו."
+   },
+   {
+    "who": "seu Jorge",
+    "t": "Mais alguma coisa?",
+    "en": "Anything else?",
+    "he": "עוד משהו?"
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Meia dúzia de ovos e meio quilo de queijo.",
+    "en": "Half a dozen eggs and half a kilo of cheese.",
+    "he": "חצי תריסר ביצים וחצי קילו גבינה.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "E pra mim, uma dúzia de banana!",
+    "en": "And a dozen bananas for me!",
+    "he": "ובשבילי, תריסר בננות!"
+   },
+   {
+    "who": "seu Jorge",
+    "t": "Quer sacola?",
+    "en": "Do you want a bag?",
+    "he": "רוצה שקית?"
+   },
+   {
+    "who": "Dani",
+    "t": "Não precisa, obrigado. Quanto fica tudo?",
+    "en": "No need, thanks. How much is it altogether?",
+    "he": "לא צריך, תודה. כמה זה יוצא בסך הכול?",
+    "use": true
+   },
+   {
+    "who": "seu Jorge",
+    "t": "Trinta reais. Mas pra dona Lúcia... vinte e cinco!",
+    "en": "Thirty reais. But for dona Lúcia... twenty-five!",
+    "he": "שלושים ריאל. אבל לדונה לוסיה... עשרים וחמש!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "How much is a kilo of tomatoes at first?",
+     "he": "כמה עולה קילו עגבניות בהתחלה?"
+    },
+    "options": [
+     {
+      "en": "Six reais",
+      "he": "שישה ריאל"
+     },
+     {
+      "en": "Eight reais",
+      "he": "שמונה ריאל"
+     },
+     {
+      "en": "Twenty-five reais",
+      "he": "עשרים וחמישה ריאל"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Dani buy for himself?",
+     "he": "מה דני קונה לעצמו?"
+    },
+    "options": [
+     {
+      "en": "A dozen bananas",
+      "he": "תריסר בננות"
+     },
+     {
+      "en": "Half a kilo of cheese",
+      "he": "חצי קילו גבינה"
+     },
+     {
+      "en": "Six eggs",
+      "he": "שש ביצים"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does seu Jorge lower his prices?",
+     "he": "למה סֵאוּ ז׳ורז׳י מוריד את המחירים?"
+    },
+    "options": [
+     {
+      "en": "Dani asks him to",
+      "he": "דני מבקש ממנו"
+     },
+     {
+      "en": "It's late in the morning",
+      "he": "כבר סוף הבוקר"
+     },
+     {
+      "en": "He likes dona Lúcia",
+      "he": "הוא מחבב את דונה לוסיה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     4,
+     11
+    ]
+   }
+  ]
+ },
+ "pt23": {
+  "title": {
+   "en": "The wrong bus",
+   "he": "האוטובוס הלא נכון"
+  },
+  "lines": [
+   {
+    "who": "Ana",
+    "t": "Dani, cinema às oito, no centro?",
+    "en": "Dani, cinema at eight, in the centre?",
+    "he": "דני, קולנוע בשמונה, במרכז?"
+   },
+   {
+    "who": "Dani",
+    "t": "Beleza! Como eu chego no centro?",
+    "en": "Deal! How do I get to the centre?",
+    "he": "סגור! איך אני מגיע למרכז?"
+   },
+   {
+    "who": "Ana",
+    "t": "Pega o ônibus na esquina e desce no centro. Não tem como errar!",
+    "en": "Take the bus at the corner and get off in the centre. You can't miss it!",
+    "he": "קח את האוטובוס בפינה ותרד במרכז. אי אפשר לפספס!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Qual ônibus?",
+    "en": "Which bus?",
+    "he": "איזה אוטובוס?"
+   },
+   {
+    "who": "Ana",
+    "t": "O vinte e um. A passagem é cinco reais.",
+    "en": "The 21. The fare's five reais.",
+    "he": "קו עשרים ואחת. הנסיעה עולה חמישה ריאל."
+   },
+   {
+    "who": "Dani",
+    "t": "Com licença, o centro é longe?",
+    "en": "Excuse me, is the centre far?",
+    "he": "סליחה, המרכז רחוק?"
+   },
+   {
+    "who": "dona Rosa",
+    "t": "O centro? Mas o vinte e dois vai pra praia!",
+    "en": "The centre? But the 22 goes to the beach!",
+    "he": "המרכז? אבל קו עשרים ושתיים נוסע לחוף!"
+   },
+   {
+    "who": "Dani",
+    "t": "Pra praia? Não acredito!",
+    "en": "To the beach? I don't believe it!",
+    "he": "לחוף? אני לא מאמין!"
+   },
+   {
+    "who": "dona Rosa",
+    "t": "Desce no próximo ponto e atravessa a rua. Ali tem o vinte e um.",
+    "en": "Get off at the next stop and cross the street. The 21 stops there.",
+    "he": "תרד בתחנה הבאה ותחצה את הרחוב. שם עובר קו עשרים ואחת."
+   },
+   {
+    "who": "Dani",
+    "t": "Obrigado! Com licença, vou descer!",
+    "en": "Thanks! Excuse me, I'm getting off!",
+    "he": "תודה! סליחה, אני יורד!",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "Dani! Cadê você? São oito e meia!",
+    "en": "Dani! Where are you? It's half past eight!",
+    "he": "דני! איפה אתה? השעה שמונה וחצי!"
+   },
+   {
+    "who": "Dani",
+    "t": "Desculpa, Ana! Primeiro fui pra praia, depois pro centro...",
+    "en": "Sorry, Ana! First I went to the beach, then to the centre...",
+    "he": "סליחה, אנה! קודם נסעתי לחוף, ואחר כך למרכז...",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "How does Ana tell Dani to get to the centre?",
+     "he": "איך אנה אומרת לדני להגיע למרכז?"
+    },
+    "options": [
+     {
+      "en": "Take the 21 bus and get off in the centre",
+      "he": "לקחת את קו 21 ולרדת במרכז"
+     },
+     {
+      "en": "Take the metro",
+      "he": "לקחת את המטרו"
+     },
+     {
+      "en": "Walk: it's near",
+      "he": "ללכת ברגל: זה קרוב"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2,
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "What goes wrong?",
+     "he": "מה משתבש?"
+    },
+    "options": [
+     {
+      "en": "Dani gets on a bus to the beach",
+      "he": "דני עולה על אוטובוס לחוף"
+     },
+     {
+      "en": "Dani loses his ticket",
+      "he": "דני מאבד את הכרטיס"
+     },
+     {
+      "en": "The bus doesn't come",
+      "he": "האוטובוס לא מגיע"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Why is Dani late?",
+     "he": "למה דני מאחר?"
+    },
+    "options": [
+     {
+      "en": "He went to the beach first",
+      "he": "הוא נסע קודם לחוף"
+     },
+     {
+      "en": "He forgot the time",
+      "he": "הוא שכח את השעה"
+     },
+     {
+      "en": "He walked",
+      "he": "הוא הלך ברגל"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "pt24": {
+  "title": {
+   "en": "Pedro is ill",
+   "he": "פדרו חולה"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Oi, Pedro! Cadê você? A gente vai pra praia!",
+    "en": "Hi, Pedro! Where are you? We're going to the beach!",
+    "he": "היי, פדרו! איפה אתה? אנחנו הולכים לחוף!"
+   },
+   {
+    "who": "Pedro",
+    "t": "Hoje não posso, estou doente. Desculpa, Dani.",
+    "en": "I can't today, I'm ill. Sorry, Dani.",
+    "he": "היום אני לא יכול, אני חולה. סליחה, דני.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Doente? O que você tem?",
+    "en": "Ill? What's wrong?",
+    "he": "חולה? מה יש לך?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Estou com dor de cabeça e dor de barriga.",
+    "en": "I've got a headache and a stomach ache.",
+    "he": "כואב לי הראש וכואבת לי הבטן.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Nossa! Você está com febre?",
+    "en": "Oh no! Have you got a fever?",
+    "he": "אוי! יש לך חום?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Acho que sim. E dói aqui.",
+    "en": "I think so. And it hurts here.",
+    "he": "נראה לי שכן. וכואב לי כאן."
+   },
+   {
+    "who": "Dani",
+    "t": "Aqui onde? Pedro, a gente está no telefone!",
+    "en": "Where's here? Pedro, we're on the phone!",
+    "he": "כאן איפה? פדרו, אנחנו בטלפון!"
+   },
+   {
+    "who": "Pedro",
+    "t": "Pois é... Dói muito.",
+    "en": "Well... It hurts a lot.",
+    "he": "נו, כן... כואב מאוד."
+   },
+   {
+    "who": "Dani",
+    "t": "O que você comeu ontem?",
+    "en": "What did you eat yesterday?",
+    "he": "מה אכלת אתמול?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Ontem? Pizza... muita pizza.",
+    "en": "Yesterday? Pizza... a lot of pizza.",
+    "he": "אתמול? פיצה... המון פיצה."
+   },
+   {
+    "who": "Dani",
+    "t": "Você precisa ir ao médico! Melhoras, Pedro!",
+    "en": "You need to see a doctor! Get well soon, Pedro!",
+    "he": "אתה צריך ללכת לרופא! רפואה שלמה, פדרו!",
+    "use": true
+   },
+   {
+    "who": "Pedro",
+    "t": "Não precisa. Amanhã eu já estou melhor!",
+    "en": "There's no need. Tomorrow I'll be better!",
+    "he": "לא צריך. מחר כבר יהיה לי יותר טוב!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why can't Pedro go to the beach?",
+     "he": "למה פדרו לא יכול ללכת לחוף?"
+    },
+    "options": [
+     {
+      "en": "He's ill",
+      "he": "הוא חולה"
+     },
+     {
+      "en": "He has to work",
+      "he": "הוא חייב לעבוד"
+     },
+     {
+      "en": "He hasn't got any money",
+      "he": "אין לו כסף"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What hurts?",
+     "he": "מה כואב לו?"
+    },
+    "options": [
+     {
+      "en": "His throat and his back",
+      "he": "הגרון והגב"
+     },
+     {
+      "en": "His stomach and his head",
+      "he": "הבטן והראש"
+     },
+     {
+      "en": "His feet",
+      "he": "כפות הרגליים"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Why is Pedro probably ill?",
+     "he": "למה, כנראה, פדרו חולה?"
+    },
+    "options": [
+     {
+      "en": "He ate a lot of pizza yesterday",
+      "he": "הוא אכל אתמול המון פיצה"
+     },
+     {
+      "en": "He was at the beach all day",
+      "he": "הוא היה כל היום בחוף"
+     },
+     {
+      "en": "He worked all day",
+      "he": "הוא עבד כל היום"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     8,
+     9
+    ]
+   }
+  ]
  }
 };

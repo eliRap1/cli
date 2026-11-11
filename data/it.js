@@ -21,6 +21,7 @@ export default {
     ['it05:non_ho_tempo', 'it17:comunque_non_ho_tempo'],
     ['it17:ma_dai', 'it17:davvero'],
     ['it10:come_scusi', 'it20:scusi_cosa_ha_detto'],
+    ['it22:posso', 'it22:si_puo_entrare'],
   ],
   // Repair phrases (asking for a repeat, slower speech, a word, a spelling): the "Before you talk" card and
   // the accepted answers of a scene's repair turn.
@@ -144,7 +145,7 @@ export default {
     'it18:non_ho_avuto_tempo': ['it17:che_peccato', 'it17:magari_domani'],
     'it18:ho_pagato_io': ['it01:grazie', 'it09:e_molto_gentile'],
     'it19:dove_sei_andato': ['it19:sono_andato_al_mare', 'it19:sono_andata_al_mare', 'it19:siamo_rimasti_a_casa', { t: 'Al mare.', en: 'To the beach.', he: 'לים.' }, { t: 'A Roma, con Marco.', en: 'To Rome, with Marco.', he: 'לרומא, עם מרקו.' }],
-    'it19:sei_uscita_ieri_sera': ['it19:siamo_usciti_insieme', 'it19:siamo_rimasti_a_casa', { t: 'Sì, con Giulia.', en: 'Yes, with Giulia.', he: 'כן, עם ג׳וליה.' }, { t: 'No, sono stanca.', en: "No, I'm tired.", he: 'לא, אני עייפה.' }],
+    'it19:sei_uscita_ieri_sera': ['it19:siamo_usciti_insieme', 'it19:siamo_rimasti_a_casa', { t: 'Sì, con Giulia.', en: 'Yes, with Giulia.', he: 'כן, עם ג׳וליה.' }, { t: 'No, non sono uscita.', en: "No, I didn't go out.", he: 'לא, לא יצאתי.' }],
     'it19:quando_e_arrivata': ['it19:sono_arrivato_ieri', 'it19:sono_arrivata_ieri', { t: 'Ieri.', en: 'Yesterday.', he: 'אתמול.' }, { t: 'Stamattina.', en: 'This morning.', he: 'הבוקר.' }],
     'it19:siete_venuti_in_treno': ['it01:si', 'it01:no', { t: 'Sì, in treno.', en: 'Yes, by train.', he: 'כן, ברכבת.' }, { t: 'Sì, siamo venuti in treno.', en: 'Yes, we came by train.', he: 'כן, באנו ברכבת.' }],
     'it19:sono_andato_al_mare': ['it17:che_bello', { t: 'Con chi?', en: 'Who with?', he: 'עם מי?' }],
@@ -196,7 +197,7 @@ export default {
     'it23:prendiamo_dei_pomodori': ['it01:si', { t: 'Sì, un chilo.', en: 'Yes, a kilo.', he: 'כן, קילו.' }, { t: 'Sì, e anche delle patate.', en: 'Yes, and some potatoes too.', he: 'כן, וגם תפוחי אדמה.' }],
     'it23:naturale_o_frizzante': ['it23:dell_acqua_naturale', { t: 'Naturale, grazie.', en: 'Still, thanks.', he: 'בלי גז, תודה.' }, { t: 'Frizzante, per favore.', en: 'Sparkling, please.', he: 'מוגזים, בבקשה.' }],
     'it23:mi_da_mezzo_chilo_di_mele': ['it23:altro', 'it10:certo', { t: 'Certo, ecco.', en: 'Of course, here you are.', he: 'בטח, בבקשה.' }],
-    'it23:quanto_costano_al_chilo': ['it06:costa_cinque_euro', { t: 'Due euro al chilo.', en: 'Two euros a kilo.', he: 'שני אירו לקילו.' }, { t: 'Tre euro.', en: 'Three euros.', he: 'שלושה אירו.' }],
+    'it23:quanto_costano_al_chilo': [{ t: 'Costano tre euro al chilo.', en: 'They cost three euros a kilo.', he: 'הם עולים שלושה אירו לקילו.' }, { t: 'Due euro al chilo.', en: 'Two euros a kilo.', he: 'שני אירו לקילו.' }, { t: 'Tre euro.', en: 'Three euros.', he: 'שלושה אירו.' }, 'it11:sono_trentotto_euro'],
     'it23:altro': ['it23:basta_cosi', 'it23:due_etti_di_formaggio', 'it23:una_bottiglia_di_vino_rosso', { t: 'Sì, del pane.', en: 'Yes, some bread.', he: 'כן, לחם.' }],
     'it23:mi_puo_dare_un_sacchetto': ['it10:certo', { t: 'Certo, ecco.', en: 'Of course, here you are.', he: 'בטח, בבקשה.' }],
     'it23:vorrei_del_pane': ['it23:altro'],

@@ -3054,7 +3054,7 @@ export default {
    },
    {
     "who": "Signora Rossi",
-    "t": "Grazie, Dani. E tu, Marco: domani devi venire qui e lavorare!",
+    "t": "Grazie, Dani. E tu, Marco: domani devi venire qui a lavorare!",
     "en": "Thank you, Dani. And you, Marco: tomorrow you have to come here and work!",
     "he": "תודה, דני. ואתה, מרקו: מחר אתה צריך לבוא לכאן ולעבוד!"
    },
@@ -3207,9 +3207,9 @@ export default {
    },
    {
     "who": "Giulia",
-    "t": "Dani! Qui c'è la frutta!",
-    "en": "Dani! This is where the fruit is!",
-    "he": "דני! פה יש פירות!"
+    "t": "Dani! Qui c'è la frutta, non il formaggio!",
+    "en": "Dani! It's fruit here, not cheese!",
+    "he": "דני! פה יש פירות, לא גבינה!"
    },
    {
     "who": "Dani",
@@ -3346,9 +3346,9 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "Scusi, signora, per piazza Navona?",
-    "en": "Excuse me, madam, how do we get to Piazza Navona? (formal)",
-    "he": "סליחה, גברתי, איך מגיעים לפיאצה נבונה? (רשמי)",
+    "t": "Siamo a Roma! Scusi, signora, per piazza Navona?",
+    "en": "We're in Rome! Excuse me, madam, how do we get to Piazza Navona? (formal)",
+    "he": "אנחנו ברומא! סליחה, גברתי, איך מגיעים לפיאצה נבונה? (רשמי)",
     "use": true
    },
    {
@@ -3378,7 +3378,7 @@ export default {
    {
     "who": "Dani",
     "t": "A destra? Marco… sempre a destra! Andiamo a sinistra!",
-    "en": "Right? Marco… always right! Let's go left!",
+    "en": "Right? Marco… always to the right! Let's go left!",
     "he": "ימינה? מרקו… תמיד ימינה! בואי נלך שמאלה!",
     "use": true
    }
