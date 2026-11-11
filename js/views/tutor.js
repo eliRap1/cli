@@ -16,7 +16,12 @@ function mixed(text, course) {
   const clean = String(text).replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|\s)\*(\S.*?)\*(?=\s|$)/g, '$1$2').replace(/^#+\s*/gm, '');
   if (state.ui !== 'he') return clean;
   return clean.split(/([A-Za-z\u00C0-\u024F\u0400-\u04FF¿¡"«»„“][^\u0590-\u05FF\n]*[A-Za-z\u00C0-\u024F\u0400-\u04FF.!?"»”]|[A-Za-z\u00C0-\u024F\u0400-\u04FF])/)
-    .map((part, i) => (i % 2 ? h('bdi', { lang: course.lang, dir: 'ltr' }, part) : part));
+    .flatMap((part, i) => {
+      if (!(i % 2)) return [part];
+      // A single foreign word that ends a Hebrew sentence ("…על ה-ó.") keeps its full stop on the Hebrew side.
+      const stop = /^\S*[^\s.]\.$/.test(part) ? '.' : '';
+      return [h('bdi', { lang: course.lang, dir: 'ltr' }, stop ? part.slice(0, -1) : part), stop];
+    });
 }
 
 export function tutorView() {
