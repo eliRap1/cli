@@ -118,7 +118,7 @@ export default {
     'es22:que_quereis': ['es06:dos_cafes', { t: 'Queremos dos cafés, por favor.', en: 'We want two coffees, please.', he: 'אנחנו רוצים פעמיים קפה, בבקשה.', alt: ['Queremos dos cafés con leche, por favor.'] }, 'es04:cafe_con_leche', { t: 'Una cerveza, por favor.', en: 'A beer, please.', he: 'בירה, בבקשה.', alt: ['Una cerveza.'] }, 'es04:quiero_cafe', 'es04:quiero_cerveza', 'es04:no_quiero_nada', { t: 'Un café, por favor.', en: 'A coffee, please.', he: 'קפה, בבקשה.', alt: ['Café, por favor.'] }, { t: 'Agua, por favor.', en: 'Water, please.', he: 'מים, בבקשה.' }, 'es15:otra'],
     'es22:adonde_vais': [{ t: 'Vamos a la playa.', en: "We're going to the beach.", he: 'אנחנו הולכים לים.', alt: ['A la playa.', 'Nos vamos a la playa.'] }, { t: 'Vamos al centro.', en: "We're going to the centre.", he: 'אנחנו נוסעים למרכז העיר.', alt: ['Al centro.', 'Nos vamos al centro.'] }, { t: 'Vamos a casa.', en: "We're going home.", he: 'אנחנו הולכים הביתה.', alt: ['A casa.', 'Nos vamos a casa.'] }, 'es08:voy_a_casa', 'es08:voy_al_trabajo', 'es20:aeropuerto'],
     'es23:te_levantas': ['es23:me_levanto', { t: 'A las siete.', en: 'At seven.', he: 'בשבע.' }],
-    'es23:como_se_llama': ['es23:se_llama'],
+    'es23:como_se_llama': ['es23:se_llama', { t: 'Luis.', en: 'Luis. (his name)', he: 'לואיס. (השם שלו)' }],
     'es24:que_estas_haciendo': ['es24:viendo_serie', 'es24:esperando_marta', 'es24:te_espero', 'es07:estudio', { t: 'Nada.', en: 'Nothing.', he: 'כלום.' }],
     'es24:que_serie': ['es24:viendo_serie'],
     'es24:que_haces_aqui': ['es24:esperando_marta', 'es24:te_espero'],

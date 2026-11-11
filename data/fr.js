@@ -28,7 +28,7 @@ export default {
   // Besides item ids, short answers people really give ({ t, en, he }), built only from words taught by the
   // question's unit. A yes / no in front and "et toi ? / merci" after are added by the app.
   replies: {
-    'fr02:comment_tu_tappelles': ['fr02:je_mappelle', 'fr02:je_suis'],
+    'fr02:comment_tu_tappelles': ['fr02:je_mappelle', 'fr02:je_suis', { t: 'Dani.', en: 'Dani. (your name)', he: 'דני. (השם שלכם)' }],
     'fr02:tu_es_d_ici': ['fr02:je_suis_d_israel', { t: "Je suis d'ici.", en: "I'm from here.", he: 'אני מכאן.' }],
     'fr02:parlez_anglais': ['fr07:je_parle_anglais', 'fr07:un_peu'],
     'fr03:ca_va': ['fr03:ca_va_bien', 'fr03:tres_bien', 'fr03:pas_mal', 'fr03:je_suis_fatigue', 'fr03:je_suis_fatiguee', { t: 'Pas très bien.', en: 'Not very well.', he: 'לא כל כך טוב.' }],

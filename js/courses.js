@@ -28,7 +28,15 @@ const FIRST_PERSON = {
   es: { re: /(\b(?:[Ee]stoy|[Ss]oy|[Dd]e(?= pequeñ)) (?:muy |un poco )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
   it: { re: /(\b(?:[Ss]ono|[Ss]to) (?:molto |un po' )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
   pt: { re: /(\b(?:[Ee]stou|[Ss]ou|[Tt]ô) (?:muito |um pouco )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
+  // Russian endings are not regular enough (согласен / согласна, шёл / шла): the forms are listed.
+  // (\b knows no Cyrillic letters: the boundary is spelled out)
+  ru: { re: /((?:^|[^\p{L}])[Яя] (?:очень |так |уже |не |тоже )?)(\p{L}+)/u, fem: (w) => RU_GENDER.get(w) || null },
 };
+const RU_GENDER = new Map([['занят', 'занята'], ['рад', 'рада'], ['готов', 'готова'], ['устал', 'устала'], ['согласен', 'согласна'], ['должен', 'должна'],
+  ['болен', 'больна'], ['голоден', 'голодна'], ['был', 'была'], ['пришёл', 'пришла'], ['шёл', 'шла'], ['мог', 'могла'], ['покормил', 'покормила'],
+  ['позвонил', 'позвонила'], ['сказал', 'сказала'], ['купил', 'купила'], ['видел', 'видела'], ['знал', 'знала'], ['забыл', 'забыла'], ['понял', 'поняла'],
+  ['сделал', 'сделала'], ['приготовил', 'приготовила'], ['написал', 'написала'], ['работал', 'работала'], ['думал', 'думала']]
+  .flatMap(([m, f]) => [[m, f], [f, m]]));
 // Words that carry no content of their own in a story line.
 const INTERJECTIONS = new Set(['ok', 'okay', 'oh', 'ah', 'eh', 'euh', 'hm', 'hmm', 'mmm', 'ay', 'uf', 'uff', 'oi', 'ops', 'ой', 'ах', 'ну']);
 const STORIES = { es: esStories, de: deStories, ru: ruStories, fr: frStories, it: itStories, pt: ptStories };
@@ -131,6 +139,8 @@ function build(raw) {
   for (const a of single) for (const b of single) {
     if (a !== b && gender(a, b)) (pairs.get(a) || pairs.set(a, new Map()).get(a)).set(b, true);
   }
+  // Real word forms of the language the course does not teach (ótima, занята): a gender swap may land on one.
+  const formsSet = new Set(wordsOf(FORMS[raw.id] || '', raw.lang).split(' ').filter(Boolean));
   const altsOf = (line) => {
     const out = [];
     for (const { core, alts } of withAlts) {
@@ -158,11 +168,17 @@ function build(raw) {
         out.push(line.slice(0, at) + a + line.slice(at + core.length));
       }
     }
+    // Every occurrence at once, keeping each one's capital ("Obrigada, obrigada!", never "Obrigada, obrigado").
     for (const [a, others] of pairs) {
-      const re = new RegExp(`(^|[^\\p{L}])${esc(a)}(?=$|[^\\p{L}])`, 'u');
-      const m = re.exec(line);
+      const re = new RegExp(`(^|[^\\p{L}])${esc(a)}(?=$|[^\\p{L}])`, 'giu');
+      const m = new RegExp(re.source, 'iu').exec(line);
       if (!m) continue;
-      for (const [b, own] of others) if (allowed(a, b, line, m.index + m[1].length, own)) out.push(line.replace(re, `$1${b}`));
+      // (Perdona is "tú": not in a line that speaks to "usted")
+      const usted = /\b(usted|puede|podría|quiere|sabe|tiene)\b/i.test(line);
+      for (const [b, own] of others) {
+        if (!allowed(a, b, line, m.index + m[1].length, own) || (usted && /^perdona$/i.test(b))) continue;
+        out.push(line.replace(re, (all, pre, at, src) => pre + (all.slice(pre.length)[0] === all.slice(pre.length)[0].toUpperCase() ? b[0].toUpperCase() + b.slice(1) : b.toLowerCase())));
+      }
     }
     // After "I am" the learner speaks of themselves: a woman's ending is right too (Je suis contente).
     // Only an adjective: a lowercase word of four letters or more whose feminine is itself a real word
@@ -170,16 +186,21 @@ function build(raw) {
     const me = FIRST_PERSON[raw.id];
     if (me) {
       const re = new RegExp(me.re.source, 'gu');
-      let swapped = line;
-      for (const m of line.matchAll(re)) {
-        const w = m[2], fem = me.fem(w);
-        if (!fem || w.length < 4 || w[0] !== w[0].toLowerCase() || !course.lexicon.has(normalize(fem, raw.lang))) continue;
-        const at = m.index + m[1].length;
-        swapped = swapped.slice(0, at) + fem + swapped.slice(at + w.length);
-      }
-      if (swapped !== line) out.push(swapped);
+      const real = (w) => course.lexicon.has(normalize(w, raw.lang)) || formsSet.has(normalize(w, raw.lang)) || (raw.id === 'ru' && RU_GENDER.has(w));
+      const swap = (text) => {
+        let swapped = text;
+        for (const m of text.matchAll(re)) {
+          const w = m[2], fem = me.fem(w);
+          if (!fem || w.length < 3 || w[0] !== w[0].toLowerCase() || !real(fem)) continue;
+          const at = m.index + m[1].length;
+          swapped = swapped.slice(0, at) + fem + swapped.slice(at + w.length);
+        }
+        return swapped;
+      };
+      // (the line itself, and each other wording of it: "Je suis fatiguée. J'aimerais un café.")
+      for (const text of [line, ...out]) { const x = swap(text); if (x !== text) out.push(x); }
     }
-    return [...new Set(out)].slice(0, 8);
+    return [...new Set(out)].filter((x) => x !== line).slice(0, 12);
   };
   const taken = { t: new Set(course.items.map((i) => normalize(i.t, raw.lang))), en: new Set(course.items.map((i) => i.en)), he: new Set(course.items.map((i) => i.he)) };
   for (const unit of course.units) {
