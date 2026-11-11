@@ -1199,3 +1199,32 @@ test('grading (adversarial check): heard questions — articles are not numbers,
   assert.equal(produce('es', 'es02:me_llamo', 'Me llamo Noa Cohen.'), 'ok', 'first name and surname');
   assert.equal(produce('es', 'es02:me_llamo', 'me llamo hola'), 'wrong');
 });
+
+test('grading (adversarial check): Spanish h-less verbs, contradicting yes / no, Russian hyphens, Portuguese você, gap fills', async () => {
+  const typed = (c, id, input, extra = {}) => { const C = COURSES[c], it = C.byId[id]; return checkTyped(input, [it.t, ...it.alt], { lang: C.lang, lexicon: C.lexicon, typos: !C.script, pronouns: true, prompt: it.en, hyphens: true, ...extra }).result; };
+  // a missing h that makes another word (ha → a, he → e, hecho → echo) is grammar; elsewhere it is spelling
+  assert.equal(typed('es', 'es33:que_ha_pasado', '¿Qué a pasado?'), 'wrong');
+  assert.equal(typed('es', 'es33:hoy_en_casa', 'Hoy e estado todo el día en casa.'), 'wrong');
+  assert.equal(typed('es', 'es33:que_has_hecho', '¿Qué has echo hoy?'), 'wrong');
+  assert.equal(typed('es', 'es01:hasta_luego', 'asta luego'), 'spelling');
+  assert.equal(typed('es', 'es24:ocupado', 'Ahora estoy ocupando, te llamo luego.'), 'wrong', 'a gerund is not a slip');
+  // yes before a negated answer, no before agreement
+  assert.equal(await answerIt('es', 'es05:tienes_hambre', 'Sí, no tengo hambre'), 'wrong');
+  assert.equal(await answerIt('de', 'de05:hast_du_hunger', 'Ja, ich habe keinen Hunger'), 'wrong');
+  assert.equal(await answerIt('es', 'es05:tienes_hambre', 'No, no tengo hambre'), 'ok');
+  assert.equal(await answerIt('es', 'es05:tienes_hambre', 'Sí, tengo hambre'), 'ok');
+  const { answerForms } = await import('../js/grade.js');
+  const forms = answerForms(['Claro, dime.', 'No tengo tiempo.', 'Sí, por favor.'], 'es');
+  assert.ok(forms.includes('sí, claro, dime') && !forms.includes('no, claro, dime'));
+  assert.ok(forms.includes('no, no tengo tiempo') && !forms.includes('sí, no tengo tiempo'));
+  assert.ok(!forms.some((f) => /^(no|sí), sí, por favor/.test(f)));
+  // Russian: typed, the hyphen of кто-то is spelling; spoken, the recogniser's spelling does not count
+  assert.equal(typed('ru', 'ru16:kto_to_zvonil', 'Тебе кто то звонил.'), 'wrong');
+  assert.equal(typed('ru', 'ru16:kto_to_zvonil', 'Тебе ктото звонил.'), 'wrong');
+  assert.equal(typed('ru', 'ru16:kto_to_zvonil', 'Тебе кто-то звонил.'), 'ok');
+  const C = COURSES.ru, it = C.byId['ru16:kto_to_zvonil'];
+  assert.ok(checkSpoken(['тебе кто то звонил'], [it.t, ...it.alt], C.lang, C.lexicon).ok);
+  // Portuguese drops você before a verb
+  assert.equal(typed('pt', 'pt05:voce_tem_tempo', 'Tem tempo?'), 'ok');
+  assert.equal(typed('pt', 'pt07:voce_entende', 'Entende?'), 'ok');
+});

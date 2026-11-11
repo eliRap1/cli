@@ -63,7 +63,9 @@ export function distance(a, b) {
 // ("¿Y tú quién eres?" → "¿Y quién eres?") — but only where it really is the subject of a verb that
 // follows: at the head of its clause (after at most a linking word), with at least two more words after
 // it. So "Marta y yo vamos", "¿Y tú, Luis?", "Yo tampoco" and "con noi" keep their pronoun.
-const PRONOUNS = { es: ['yo', 'tú', 'nosotros', 'nosotras'], it: ['io', 'tu', 'noi'], pt: ['eu', 'nós'], ru: ['я', 'ты', 'мы', 'вы'] };
+const PRONOUNS = { es: ['yo', 'tú', 'nosotros', 'nosotras'], it: ['io', 'tu', 'noi'], pt: ['eu', 'nós', 'você'], ru: ['я', 'ты', 'мы', 'вы'] };
+// Brazilians drop "você" before a verb even when only the verb is left ("Entende?", "Quer água?").
+const SHORT_DROP = { pt: ['você'] };
 const LINKS = { es: ['y', 'e', 'o', 'pero'], it: ['e', 'o', 'ma'], pt: ['e', 'ou', 'mas'], ru: ['и', 'а', 'но'] };
 
 // The other direction: a subject pronoun the target leaves out but the learner added ("¿Tú quieres
@@ -131,7 +133,8 @@ function pronounVariants(target, lang) {
   const spots = [];
   clauses.forEach((w, ci) => {
     const k = set.includes(w[0]) ? 0 : LINKS[id].includes(w[0]) && set.includes(w[1]) ? 1 : -1;
-    if (k >= 0 && w.length - k - 1 >= 2 && spots.length < 4) spots.push([ci, k]);
+    const min = (SHORT_DROP[id] || []).includes(w[k]) ? 1 : 2;
+    if (k >= 0 && w.length - k - 1 >= min && spots.length < 4) spots.push([ci, k]);
   });
   const out = [];
   for (let mask = 1; mask < 1 << spots.length; mask++) {
@@ -197,6 +200,15 @@ function fingerSlip(a, b) {
 // Spellings that sound the same, per language.
 const SOUNDS = {
   es: (s) => s.replace(/(^|[^c])h/g, '$1').replace(/v/g, 'b').replace(/ll/g, 'y'),
+};
+// …but not where what was typed is another everyday word that sounds the same: "a pasado" for "ha
+// pasado", "e estado" for "he estado", "echo" for "hecho", "ay" for "hay", "bienes" for "vienes" are a
+// different word, not a spelling. (Rare words that happen to match, like "asta" in "asta luego", are
+// still spelling.)
+const OTHER_WORD = {
+  es: new Set(['a', 'ha', 'e', 'he', 'as', 'has', 'an', 'han', 'emos', 'hemos', 'ay', 'hay', 'ahí', 'echo', 'hecho', 'echa', 'hecha', 'echas', 'hechas',
+    'vienes', 'bienes', 'tuvo', 'tubo', 'vaca', 'baca', 'bello', 'vello', 'botar', 'votar', 'haya', 'halla', 'aya', 'cayó', 'calló', 'cayo', 'callo',
+    'abría', 'habría', 'hora', 'ora', 'onda', 'honda']),
 };
 
 // Accent-insensitive view of a lexicon, built once per (set, language).
@@ -331,13 +343,17 @@ function maskNumbers(s, lang) {
 
 // ownName: the stand-in name (Dani) may be the learner's own — only in sentences about the learner, not
 // in a conversation line where Dani is a character, and not in dictation, where it is what was said.
-export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false, ownName = true, slots = false } = {}) {
+// hyphens: a hyphen inside a Russian word is spelling (кто-то, что-нибудь, по-русски), taught as a rule:
+// typed without it ("кто то", "ктото") the word is wrong. Not for speech, where the recogniser spells.
+export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false, ownName = true, slots = false, hyphens = false } = {}) {
   // (names and places first: number masking lowercases the answers, and a slot is found by its capital)
   if (slots) targets = withSlots(targets.filter(Boolean), input, lang, lexicon);
   if (anyNumber) {
     input = maskNumbers(input, lang);
     targets = targets.filter(Boolean).map((t) => maskNumbers(t, lang));
   }
+  const keepHyphens = hyphens && lang.startsWith('ru');
+  if (keepHyphens) input = joinHyphens(input);
   const u = normalize(input, lang);
   const us = words(input, lang);
   // What was typed, and the same with one added subject pronoun of the prompt's person left out.
@@ -348,7 +364,8 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
     return w.map((x, k) => (fold(x, lang) === fold(p, lang) && w.length > 2 && pronounFits(w, k, p, prompt, lang) ? w.filter((_, j) => j !== k).join(' ') : null)).filter(Boolean);
   })];
   const added = typedForms.slice(1);
-  const list = ownName ? withOwnName(targets.filter(Boolean), input, lang, lexicon) : targets.filter(Boolean);
+  const shown = ownName ? withOwnName(targets.filter(Boolean), input, lang, lexicon) : targets.filter(Boolean);
+  const list = keepHyphens ? shown.map(joinHyphens) : shown;
   const exactForms = list.map((t) => normalize(t, lang));
   const spaced = list.map((t) => words(t, lang));
   let best = 0, bestDist = Infinity;
@@ -356,7 +373,7 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
     const d = distance(us, t);
     if (d < bestDist) { bestDist = d; best = i; }
   });
-  const out = (result, i = best) => ({ result, best: list[i], input: u });
+  const out = (result, i = best) => ({ result, best: shown[i], input: u });
   if (!us) return out('wrong');
 
   const exact = spaced.findIndex((t, i) => t === us || exactForms[i] === u);
@@ -404,19 +421,32 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
       const fa = loose ? fold(a, lang) : a, fb = loose ? fold(b, lang) : b;
       // (b for v in Spanish sits next to it on the keyboard, but sounds the same: a spelling slip, below)
       const heard = SOUNDS[lang.slice(0, 2)];
-      if (fb.length >= 5 && fingerSlip(fa, fb) && !known(a) && !(heard && heard(fa) === heard(fb))) return out('typo', i);
+      // (nor a gerund for a participle, "ocupando" for "ocupado": grammar, one letter apart)
+      const gerund = /^(es|pt|it)/.test(lang) && [[fa, fb], [fb, fa]].some(([x, y]) => x.endsWith('ndo') && y === x.slice(0, -3) + 'do');
+      if (fb.length >= 5 && fingerSlip(fa, fb) && !known(a) && !gerund && !(heard && heard(fa) === heard(fb))) return out('typo', i);
     }
   }
   // Spelled the way it sounds (Spanish: a silent h left out, b for v, y for ll): the learner knows the
   // phrase; only the spelling is off. Counted, with the spelling shown. Not with strict accents.
   const sounds = SOUNDS[lang.slice(0, 2)];
   if (sounds && !strict && typos) {
-    const su = sounds(fold(us, lang));
-    const hit = forms.findIndex((f) => f.some((t) => sounds(fold(t, lang)) === su));
+    const fus = fold(us, lang), su = sounds(fus);
+    const other = OTHER_WORD[lang.slice(0, 2)] || new Set();
+    // (each word that differs must not be another word: compared word by word)
+    const heardRight = (t) => {
+      const ft = fold(t, lang);
+      if (sounds(ft) !== su) return false;
+      const tw = ft.split(' '), uw = fus.split(' ');
+      return tw.length !== uw.length || !uw.some((w, k) => w !== tw[k] && other.has(w));
+    };
+    const hit = forms.findIndex((f) => f.some(heardRight));
     if (hit >= 0) return out('spelling', hit);
   }
   return out('wrong');
 }
+
+// A hyphen between two letters becomes a non-breaking hyphen, which the comparison keeps as a letter.
+const joinHyphens = (s) => String(s).replace(/(\p{L})[-‐‑](?=\p{L})/gu, '$1\u2011');
 
 // Splits a line into the pieces that are compared one by one: words, and the halves of hyphenated or
 // elided words ("Excusez-" + "moi,", "m'" + "appelle"). glue = no space before this piece.
@@ -590,20 +620,37 @@ const BACK = {
   de: ['und du', 'und dir', 'danke', 'danke und dir', 'danke und du'], it: ['e tu', 'grazie', 'grazie e tu'],
   pt: ['e você', 'obrigado', 'obrigada', 'obrigado e você', 'obrigada e você'], ru: ['а ты', 'спасибо', 'спасибо а ты'],
 };
+// A "yes" does not go before a negated answer ("Sí, no tengo hambre"), a "no" not before agreement
+// ("No, claro"), and neither before an answer that already starts with one ("No, sí, por favor").
+const NEGATED = {
+  es: /(^|\s)(no|nunca|nada|tampoco)(?!\p{L})/u, it: /(^|\s)(no|non|mai|niente)(?!\p{L})/u, pt: /(^|\s)(não|nunca|nada)(?!\p{L})/u,
+  ru: /(^|\s)(не|нет|никогда|ничего)(?!\p{L})/u, de: /(^|\s)(nicht|kein\p{L}*|nein|nie|nichts)(?!\p{L})/u, fr: /(^|\s)((ne|pas|non|jamais|rien)(?!\p{L})|n['’])/u,
+};
+const AGREEING = {
+  es: ['claro', 'vale', 'por supuesto', 'perfecto', 'genial', 'bueno', 'de acuerdo'], fr: ['bien sûr', 'd’accord', "d'accord", 'volontiers', 'avec plaisir'],
+  de: ['klar', 'gern', 'gerne', 'natürlich', 'okay', 'genau'], it: ['certo', 'volentieri', 'va bene', 'perfetto', 'certamente'],
+  pt: ['claro', 'com certeza', 'perfeito', 'beleza'], ru: ['конечно', 'хорошо', 'давай', 'ладно', 'с удовольствием'],
+};
 export function answerForms(answers, lang = '') {
   const id = lang.slice(0, 2);
-  const lead = YES_NO[id] || [], tail = BACK[id] || [];
+  const yesNo = YES_NO[id] || [], tail = BACK[id] || [];
   const out = new Set();
   for (const a of answers) {
     const core = a.replace(/[.!?¡¿…]+\s*$/u, '').replace(/^[¡¿]/u, '');
     out.add(a);
-    // (after "No," the answer's first word is no longer capitalised — unless it is a name)
+    const plain = core.toLocaleLowerCase();
     const first = core.split(/\s+/)[0].replace(/[^\p{L}]/gu, '');
+    // (an answer that is a yes or a no, "No." or "Sí, por favor", already has its lead; "No tengo hambre" does not)
+    const opens = yesNo.includes(first.toLocaleLowerCase()) && (!/\s/.test(core.trim()) || /^\p{L}+\s*,/u.test(core));
+    const yes = yesNo.filter((y, i) => i === 0 || y === 'si' || y === 'doch'), no = yesNo.filter((y) => !yes.includes(y));
+    const agreeing = (AGREEING[id] || []).some((w) => plain === w || plain.startsWith(`${w} `) || plain.startsWith(`${w},`));
+    const leads = opens ? [] : NEGATED[id]?.test(plain) ? no : agreeing ? yes : yesNo;
+    // (after "No," the answer's first word is no longer capitalised — unless it is a name)
     const low = SLOT_NAMES.has(first) ? core : core[0].toLocaleLowerCase() + core.slice(1);
-    for (const y of lead) out.add(`${y}, ${low}`);
+    for (const y of leads) out.add(`${y}, ${low}`);
     for (const b of tail) {
       out.add(`${core}, ${b}`);
-      for (const y of lead) out.add(`${y}, ${low}, ${b}`);
+      for (const y of leads) out.add(`${y}, ${low}, ${b}`);
     }
   }
   return [...out];
@@ -651,6 +698,13 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
   if (!u.length) return null;
   const q = norm(question).split(' ').filter(Boolean);
   if (q.length && (u.join(' ') === q.join(' ') || u.join(' ') === q.slice(1).join(' '))) return targets[0] || null;
+  // A yes or no put before a listed answer it contradicts ("Sí, no tengo hambre", "No, sí, por favor"):
+  // the answer without it is listed, with it is not — wrong, compared with that answer.
+  if (u.length > 1 && (YES_NO[lang.slice(0, 2)] || []).includes(u[0])) {
+    const rest = u.slice(1).join(' ');
+    const t = targets.find((x) => norm(x) === rest);
+    if (t) return t;
+  }
   const f = (w) => fold(w, lang);
   const genderSwap = (a, b) => [[a, b], [b, a]].some(([x, y]) => (x.length >= 3 && /o$/.test(x) && y === x.slice(0, -1) + 'a')
     || (/os$/.test(x) && y === x.slice(0, -2) + 'as') || (lang.startsWith('fr') && x.length >= 3 && y === x + 'e'));

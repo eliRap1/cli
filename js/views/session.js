@@ -285,7 +285,10 @@ export function sessionView({ mode = 'daily', min }) {
         break;
       case 'cloze': {
         const gap = step.gap || item.c;
-        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item, gap))], [...gapAnswers(item, gap, course.lang), ...targets], false);
+        // The gap filled, or the whole sentence typed — but not a short alternative ("Regular" for "Más o
+        // ____."), which fills no gap.
+        const whole = targets.filter((x, i) => i === 0 || normalize(x, course.lang).split(' ').length > 2);
+        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item, gap))], [...gapAnswers(item, gap, course.lang), ...whole], false);
         break;
       }
       case 'speak':
@@ -374,7 +377,7 @@ export function sessionView({ mode = 'daily', min }) {
       // In a literacy course spelling is the skill: no slip is waved through as a typo.
       const r = checkTyped(input.value, targets, {
         lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: answerIt ? '' : step.item.en, anyNumber,
-        ownName: !step.item.x && step.ex !== 'dictation', slots: answerIt,
+        ownName: !step.item.x && step.ex !== 'dictation', slots: answerIt, hyphens: true,
       });
       const correct = r.result !== 'wrong';
       input.disabled = true;
