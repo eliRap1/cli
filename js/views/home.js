@@ -58,8 +58,9 @@ export function homeView() {
     back
       ? [h('button.btn.primary.wide', { type: 'button', onclick: () => go('session?mode=daily&min=3') }, t('startShort')),
         h('button.btn.link', { type: 'button', onclick: () => go('session?mode=daily') }, t('fullSession', { n: state.settings.minutes }))]
-      // Goal met: "Practise a bit more" brings new items too, as the summary's "5 more minutes" does.
-      : h('button.btn.primary.wide', { type: 'button', onclick: () => go(met ? 'session?mode=daily&more=1' : 'session?mode=daily') }, label),
+      // Goal met: "Practise a bit more" brings new items too, as the summary's "5 more minutes" does. Some of
+      // today's time done: "Continue" runs what is left of the goal, not a whole new session on top of it.
+      : h('button.btn.primary.wide', { type: 'button', onclick: () => go(met ? 'session?mode=daily&more=1' : done > 30000 ? 'session?mode=daily&rest=1' : 'session?mode=daily') }, label),
     met ? h('p.hint', t(done >= goal ? 'goalMet' : 'allDone')) : null,
     perCourse);
 

@@ -712,7 +712,7 @@ export default {
     "he": "סליחה, את מדברת אנגלית? אני צריך עזרה."
    },
    {
-    "who": "Tamar",
+    "who": "Yael",
     "t": "¿Cómo? ¿Puedes repetir más despacio?",
     "en": "Sorry? Can you say that again more slowly?",
     "he": "מה? אתה יכול לחזור על זה יותר לאט?"
@@ -724,7 +724,7 @@ export default {
     "he": "אנגלית… את מדברת אנגלית?"
    },
    {
-    "who": "Tamar",
+    "who": "Yael",
     "t": "No, no hablo inglés. Y español, un poco.",
     "en": "No, I don't speak English. And Spanish, a little.",
     "he": "לא, אני לא מדברת אנגלית. וספרדית, קצת."
@@ -736,7 +736,7 @@ export default {
     "he": "קצת? את לא מכאן?"
    },
    {
-    "who": "Tamar",
+    "who": "Yael",
     "t": "No, soy de Israel. Estudio español aquí.",
     "en": "No, I'm from Israel. I'm studying Spanish here.",
     "he": "לא, אני מישראל. אני לומדת כאן ספרדית."
@@ -748,7 +748,7 @@ export default {
     "he": "מישראל? אני מישראל! אני מדבר עברית!"
    },
    {
-    "who": "Tamar",
+    "who": "Yael",
     "t": "¡Muy bien! Perdón… ¿qué significa «ayuda»?",
     "en": "Great! Sorry… what does “ayuda” mean?",
     "he": "מעולה! סליחה… מה הפירוש של \"ayuda\"?"
@@ -757,8 +757,8 @@ export default {
   "questions": [
    {
     "q": {
-     "en": "How does Tamar react when Tomer first speaks to her?",
-     "he": "איך תמר מגיבה כשתומר פונה אליה בהתחלה?"
+     "en": "How does Yael react when Tomer first speaks to her?",
+     "he": "איך יעל מגיבה כשתומר פונה אליה בהתחלה?"
     },
     "options": [
      {
@@ -781,8 +781,8 @@ export default {
    },
    {
     "q": {
-     "en": "What does Tamar say about English and Spanish?",
-     "he": "מה תמר אומרת על אנגלית ועל ספרדית?"
+     "en": "What does Yael say about English and Spanish?",
+     "he": "מה יעל אומרת על אנגלית ועל ספרדית?"
     },
     "options": [
      {
@@ -805,8 +805,8 @@ export default {
    },
    {
     "q": {
-     "en": "What does Tamar want to know at the very end?",
-     "he": "מה תמר רוצה לדעת ממש בסוף?"
+     "en": "What does Yael want to know at the very end?",
+     "he": "מה יעל רוצה לדעת ממש בסוף?"
     },
     "options": [
      {

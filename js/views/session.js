@@ -2,7 +2,7 @@
 
 import { h, icon, tl, rich, meaning, say, playBtn, toast, go, leave, mixed } from '../ui.js';
 import { t } from '../i18n.js';
-import { state, save, courseState, addTime, logAttempt, countNew, newToday, recentAccuracy, pace } from '../store.js';
+import { state, save, courseState, addTime, logAttempt, countNew, newToday, recentAccuracy, pace, todayMs } from '../store.js';
 import { COURSES } from '../courses.js';
 import { Session, buildChoices, exSkills } from '../engine.js';
 import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown, gapAnswers, nearMiss } from '../grade.js';
@@ -23,22 +23,26 @@ const NEW_CUTOFF = 90000;
 // counts a right answer as hard (it comes back a little sooner), never as wrong.
 const SLOW_AFTER = 21, SLOW_MS = 8000;
 
-export function sessionView({ mode = 'daily', min, more }) {
+export function sessionView({ mode = 'daily', min, more, rest }) {
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
   const ui = state.ui;
   const tog = { audio: state.settings.audio, mic: state.settings.mic };
   // ?min=3 gives a short catch-up session (offered after days away). ?more=1 is "Practise a bit more" once
   // today's goal is met: the same five minutes, with new items, as "5 more minutes" on the summary.
+  // ?rest=1 continues today's session: only what is left of the day's goal in this language (at least two
+  // minutes), so "Continue to 10 minutes" after a 3-minute catch-up runs 7 minutes, not 10 more.
   const extra = more === '1' && mode === 'daily';
-  const minutes = Math.min(30, Math.max(2, Number(min) || (extra ? 5 : state.settings.minutes)));
+  const left = rest === '1' && mode === 'daily'
+    ? Math.max(2 * 60000, state.settings.minutes * 60000 - todayMs(Date.now(), course.id)) : 0;
+  const minutes = left ? Math.ceil(left / 60000) : Math.min(30, Math.max(2, Number(min) || (extra ? 5 : state.settings.minutes)));
   const session = new Session({
     course, cs, mode, tog,
     minutes,
     recentAccuracy: recentAccuracy(course.id),
     pace: pace(course.id),
     newToday: newToday(course.id),
-    catchUp: !!min && Number(min) < 5,
+    catchUp: !left && !!min && Number(min) < 5,
     onLog: ({ step, correct, rating, review, now }) => logAttempt({
       courseId: course.id, cardId: step.cid, ex: step.ex, skills: exSkills(step.ex, course), correct, rating, review, now,
     }),
@@ -47,7 +51,7 @@ export function sessionView({ mode = 'daily', min, more }) {
   // Asked for explicitly: new items even past the day's ceiling, as the summary's "5 more minutes" does.
   if (extra) session.extend(Date.now(), { force: true });
 
-  let limit = minutes * 60000;
+  let limit = left || minutes * 60000;
   // stepCtl: { stop, mute } of a step that plays sound by itself (a story, a package's step).
   let step = null, stepStart = 0, onEnter = null, listening = null, stepCtl = null;
   let pending = null; // an answer that has been judged but not yet confirmed with Continue

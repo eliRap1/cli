@@ -47,6 +47,26 @@ test('A3: a listed answer missed by a learner who reached for it is wrong, not "
   assert.equal(nearMiss('Quiero comer, tengo hambre', es, 'es-ES', { question: '¿Tienes hambre?' }), null);
   // the answer to compare with is a listed one
   assert.equal(nearMiss('Estoy hambre', answerForms(['Tengo hambre.', 'Quiero comer.'], 'es-ES'), 'es-ES', { question: '¿Tienes hambre?' }), 'Tengo hambre.');
+  // narrow (review of W0-B): a short answer without its verb is how people answer — only a "have" idiom's
+  // bare noun is the trap; and words in another order are wrong only when a negation left its place
+  for (const [c, q, s] of [['es', 'es11:tienes_hijos', 'Sí, dos hijos'], ['es', 'es02:eres_de_aqui', 'No, de Israel'],
+    ['de', 'de05:hast_du_zeit', 'Nein, keine Zeit'], ['de', 'de04:moechtest_du_ein_bier', 'Ja, ein Bier'], ['de', 'de03:bist_du_muede', 'Nein, nicht müde'],
+    ['pt', 'pt12:voce_tem_filhos', 'Sim, dois filhos'], ['it', 'it02:sei_di_qui', 'No, di Tel Aviv'], ['es', 'es05:tienes_hambre', 'Sí, tengo'],
+    ['es', 'es12:puedes_venir', 'No puedo mañana'], ['it', 'it15:domani_alle_otto_va_bene', 'Non posso domani'],
+    ['it', 'it15:che_giorno_e_oggi', 'È venerdì oggi'], ['es', 'es21:que_dia', 'Es miércoles hoy'], ['pt', 'pt15:que_dia_e_hoje', 'É sexta hoje']]) {
+    assert.equal(answerIt(c, q, s), 'free', `${q}: ${s}`);
+  }
+  for (const [c, q, s] of [['fr', 'fr05:tu_as_faim', 'Oui, faim'], ['it', 'it05:hai_fame', 'Ho non fame'], ['de', 'de03:bist_du_muede', 'Ich nicht bin müde']]) {
+    assert.equal(answerIt(c, q, s), 'wrong', `${q}: ${s}`);
+  }
+  const yn = { question: '¿Tienes hijos?' };
+  // a number, an article, "none" or "much" after a dropped "have" is an answer of its own
+  for (const s of ['Sí, uno', 'Sí, una', 'Sí, muchos']) assert.equal(nearMiss(s, answerForms(['Tengo uno.', 'Tengo una.', 'Tengo muchos.'], 'es-ES'), 'es-ES', yn), null, s);
+  assert.equal(nearMiss('Nein, keine', answerForms(['Ich habe keine.'], 'de-DE'), 'de-DE', { question: 'Hast du Kinder?' }), null);
+  // the no of "No, gracias" is an answer, not a negation; Brazilian "Sei não" for "Não sei" is right
+  assert.equal(nearMiss('Gracias no', answerForms(['No, gracias.'], 'es-ES'), 'es-ES', { question: '¿Quieres más?' }), null);
+  assert.equal(nearMiss('Sei não', answerForms(['Não sei.'], 'pt-BR'), 'pt-BR', { question: 'Você sabe?' }), null);
+  assert.equal(nearMiss('Je ne pas suis fatigué', answerForms(['Je ne suis pas fatigué.'], 'fr-FR'), 'fr-FR', { question: 'Tu es fatigué ?' }), 'Je ne suis pas fatigué.');
 });
 
 test('A4: a finger slip anywhere is a typo; Italian and Portuguese sound slips are wrong, with the reason', () => {
@@ -60,7 +80,13 @@ test('A4: a finger slip anywhere is a typo; Italian and Portuguese sound slips a
   assert.ok(vorei.why.en && /[֐-׿]/.test(vorei.why.he));
   // a double is heard between vowels only: elsewhere a doubled letter is still a finger slip
   const it = (a, b) => checkTyped(a, [b], { lang: 'it-IT', lexicon: new Set() }).result;
-  assert.equal(it('Grazzie', 'Grazie'), 'wrong');
+  assert.equal(it('Sono sola', 'Sono solla'), 'wrong');
+  // …and z between vowels is always said long, one z or two: it sounds right, only the spelling is off
+  for (const [a, b] of [['Grazzie', 'Grazie'], ['Una piza', 'Una pizza'], ['Azzione', 'Azione']]) {
+    const r = checkTyped(a, [b], { lang: 'it-IT', lexicon: new Set() });
+    assert.equal(r.result, 'spelling', a);
+    assert.equal(r.why, undefined, a);
+  }
   assert.equal(it('Grrazie', 'Grazie'), 'typo');
   assert.equal(it('Buonngiorno', 'Buongiorno'), 'typo');
   assert.equal(it('Arivederci', 'Arrivederci'), 'wrong');
@@ -84,16 +110,17 @@ test('A4: a finger slip anywhere is a typo; Italian and Portuguese sound slips a
 });
 
 test('A5: a polite word at the edge of an exact answer, and digits, are right — with a note', () => {
+  // (digits count as 'spelling': the answer reads right, the word is still to learn — rated below a clean answer)
   const cases = [
-    ['es', 'es04:quiero_cafe', 'Quiero un café, por favor', 'polite'],
-    ['es', 'es01:gracias', 'Muchas gracias', 'polite'],
-    ['fr', 'fr03:tres_bien', 'Très bien, merci.', 'polite'],
-    ['it', 'it08:dove_e_il_bagno', "Scusi, dov'è il bagno?", 'polite'],
-    ['fr', 'fr06:ca_coute_cinq_euros', 'Ça coûte 5 euros.', 'digits'],
+    ['es', 'es04:quiero_cafe', 'Quiero un café, por favor', 'polite', 'ok'],
+    ['es', 'es01:gracias', 'Muchas gracias', 'polite', 'ok'],
+    ['fr', 'fr03:tres_bien', 'Très bien, merci.', 'polite', 'ok'],
+    ['it', 'it08:dove_e_il_bagno', "Scusi, dov'è il bagno?", 'polite', 'ok'],
+    ['fr', 'fr06:ca_coute_cinq_euros', 'Ça coûte 5 euros.', 'digits', 'spelling'],
   ];
-  for (const [c, id, s, code] of cases) {
+  for (const [c, id, s, code, result] of cases) {
     const r = produce(c, id, s);
-    assert.equal(r.result, 'ok', s);
+    assert.equal(r.result, result, s);
     assert.equal(r.note?.code, code, s);
     assert.ok(r.note.en && /[֐-׿]/.test(r.note.he), `${s}: a note in both languages`);
   }
@@ -108,6 +135,8 @@ test('A5: a polite word at the edge of an exact answer, and digits, are right �
   assert.equal(checkTyped('Non, oui', ['Oui.'], { lang: 'fr-FR', lexicon: none }).result, 'wrong');
   assert.equal(checkTyped('Oui, je ne parle pas français', ['Je ne parle pas français.'], { lang: 'fr-FR', lexicon: none }).result, 'wrong', 'no yes before a no');
   assert.equal(checkTyped('Ja, ich spreche Deutsch', ['Ich spreche Deutsch.'], { lang: 'de-DE', lexicon: none }).result, 'ok');
+  // dictation: the number word was what was said
+  assert.equal(produce('es', 'es06:uno_dos_tres', 'uno, 2, 3', { pronouns: false }).result, 'wrong');
   // a literacy course: writing the number is the skill
   assert.equal(checkTyped('Мне 5 лет', ['Мне пять лет.'], { lang: 'ru-RU', lexicon: COURSES.ru.lexicon, typos: false }).result, 'wrong');
 });

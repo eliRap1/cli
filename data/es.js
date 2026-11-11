@@ -554,7 +554,7 @@ export default {
         ['cuando_vas', '¿Cuándo vas a venir?', 'When are you going to come? (informal)', 'מתי אתה מתכוון לבוא?', { c: 'Cuándo' }],
         ['por_que', '¿Por qué?', 'Why?', 'למה?'],
         ['porque', 'Porque tengo hambre.', "Because I'm hungry.", 'כי אני רעב.', { c: 'Porque' }],
-        ['como_q', '¿Cómo vas a ir?', 'How are you going to get there? (informal)', 'איך אתה מתכוון להגיע לשם?', { c: 'Cómo', n: { en: 'Alone, [[¿Cómo?]] also means "Sorry, what?"', he: 'לבד, [[¿Cómo?]] פירושו גם "סליחה, מה?"' } }],
+        ['como_q', '¿Cómo vas a ir?', 'How are you going to get there? (informal)', 'איך אתה מתכוון להגיע לשם?', { c: 'Cómo', alt: ['¿Cómo vas a ir allí?', '¿Cómo vas a ir allá?', '¿Cómo vas a ir ahí?', '¿Cómo vas a llegar?', '¿Cómo vas a llegar allí?', '¿Cómo vas a llegar allá?', '¿Cómo vas a llegar ahí?'], n: { en: 'Alone, [[¿Cómo?]] also means "Sorry, what?"', he: 'לבד, [[¿Cómo?]] פירושו גם "סליחה, מה?"' } }],
         ['cual', '¿Cuál quieres?', 'Which one do you want? (informal)', 'איזה אתה רוצה?'],
         ['con_quien', '¿Con quién vas?', 'Who are you going with? (informal)', 'עם מי אתה הולך?', { c: 'quién' }],
         ['cuantos_anos', '¿Cuántos años tienes?', 'How old are you? (informal)', 'בן כמה אתה?', { alt: ['¿Qué edad tienes?'], c: 'años', n: { en: 'Literally "how many years do you have?"', he: 'מילולית "כמה שנים יש לך?"' } }],

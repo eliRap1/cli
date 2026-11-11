@@ -44,9 +44,14 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
     body.replaceChildren(...[bodyKids].flat().filter(Boolean));
     foot.replaceChildren(...[footKids].flat().filter(Boolean));
     body.scrollTop = 0;
-    // Each phase starts at its question or heading, for a screen reader and the keyboard.
+    // Each phase starts at its question or heading, for a screen reader and the keyboard. The first phase
+    // of the course map's story screen is drawn before that screen is in the page: it is focused once it is
+    // (unless the learner has already moved into the story, or on to another phase).
     const head = body.querySelector('.prompt .label, h2');
-    if (head && body.isConnected) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
+    if (!head) return;
+    head.tabIndex = -1;
+    if (body.isConnected) head.focus({ preventScroll: true });
+    else requestAnimationFrame(() => { if (head.isConnected && !body.contains(document.activeElement)) head.focus({ preventScroll: true }); });
   };
   const head = () => [
     h('div.eyebrow', t(course.script ? 'storyText' : 'storyTalk')),

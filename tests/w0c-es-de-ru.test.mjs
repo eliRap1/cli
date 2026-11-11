@@ -42,6 +42,12 @@ test('A-C es: "¿Cómo?" is taught inside a sentence, which is no longer kept ap
   assert.match(it.en, /\(informal\)/);
   assert.equal(produce('es', 'es16:como_q', '¿Cómo vas a ir?'), 'ok');
   assert.equal(produce('es', 'es16:como_q', '¿Cómo?'), 'wrong');
+  // The prompt says "get there" / "להגיע לשם": its literal translations are right too — allí, allá and ahí are taught
+  // in es08, and llegar is how a learner who knows it (from es25, when this item comes back) says "get there".
+  for (const s of ['¿Cómo vas a ir allí?', '¿Cómo vas a ir allá?', '¿Cómo vas a ir ahí?', '¿Cómo vas a llegar?', '¿Cómo vas a llegar allí?', '¿Cómo vas a llegar ahí?']) {
+    assert.equal(produce('es', 'es16:como_q', s), 'ok', s);
+  }
+  assert.equal(produce('es', 'es16:como_q', '¿Cómo vas?'), 'wrong', 'not "how is it going?"');
   assert.ok(!COURSES.es.similar['es16:como_q']?.has('es07:como_dices'), 'not "similar" to es07:como_dices any more');
 });
 
@@ -76,17 +82,55 @@ test('A-C es: one cast, one story — and "Dani" is only ever the learner', () =
     }
   }
   const es07 = COURSES.es.unitById.es07.story, es16 = COURSES.es.unitById.es16.story;
-  assert.ok(speakers(es07).has('Tamar') && !speakers(es07).has('Marta'));
+  // The Israeli student of es07 talks to Tomer: Yael, not Tamar, which is Tomer with other vowels (תמר / תומר).
+  assert.deepEqual([...speakers(es07)].sort(), ['Tomer', 'Yael']);
   assert.ok(speakers(es16).has('Carmen') && !speakers(es16).has('Marta'));
   // renamed in the questions too, in both languages
   for (const s of [es07, es16]) assert.ok(!storyTexts(s).some((t) => /\bMarta\b/.test(t) || heWord('מרתה').test(t)));
-  assert.ok(storyTexts(es07).some((t) => heWord('תמר').test(t)) && storyTexts(es16).some((t) => heWord('כרמן').test(t)));
+  assert.ok(!storyTexts(es07).some((t) => /\bTamar\b/.test(t) || heWord('תמר').test(t)));
+  assert.ok(storyTexts(es07).some((t) => heWord('יעל').test(t)) && storyTexts(es16).some((t) => heWord('כרמן').test(t)));
   // Ana learns Hebrew for her Israeli boyfriend (es26), so she did not grow up in Tel Aviv (es36). (In es37 she
   // knows that it never snows there, which anyone may know.)
   const es36 = COURSES.es.unitById.es36.story.lines;
   for (const l of es36.filter((x) => x.who === 'Ana')) assert.ok(!/Tel Aviv/.test(l.t), `es36: Ana says "${l.t}"`);
   assert.equal(es36[1].t, 'En Valencia. ¿Y tú?');
   assert.match(es36[1].he, /בוולנסיה/);
+});
+
+test('A-C es de ru: two speakers of one conversation are easy to tell apart', () => {
+  // Same consonants, other vowels (Tomer / Tamar) sound alike in a voice and look alike in Hebrew (תומר / תמר).
+  const skeleton = (n) => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[aeiouyаеёиоуыэюяьъй]/g, '');
+  for (const c of ['es', 'de', 'ru']) {
+    for (const [id, s] of stories(c)) {
+      const names = [...speakers(s)].filter(Boolean);
+      for (const a of names) for (const b of names) {
+        if (a < b) assert.notEqual(skeleton(a), skeleton(b), `${c} ${id}: ${a} / ${b}`);
+      }
+    }
+  }
+});
+
+test('A-C de: "Dani" is only ever the learner — the Israeli of the conversations is Tomer', () => {
+  // The items teach that Dani stands for the learner ("Ich bin Dani." — any name is right). A practised conversation
+  // line is graded as written (its name is a character's), so a line with Dani in it would mark the learner's own
+  // name wrong in the very sentence where the course said any name goes.
+  for (const [id, s] of stories('de')) {
+    const texts = storyTexts(s);
+    assert.ok(!texts.some((t) => new RegExp(`\\b${STAND_IN}\\b`).test(t)), `${id}: ${STAND_IN} is a character`);
+    assert.ok(!texts.some((t) => heWord('דני').test(t)), `${id}: דני in the Hebrew`);
+  }
+  for (const c of ['es', 'de', 'ru']) {
+    for (const it of COURSES[c].transfer) assert.ok(!it.t.includes(STAND_IN), `${it.id}: "${it.t}"`);
+  }
+  const tomer = stories('de').filter(([, s]) => speakers(s).has('Tomer')).map(([id]) => id);
+  assert.ok(tomer.length >= 10 && tomer.includes('de01') && tomer.includes('de15'), tomer.join(' '));
+  const de02 = COURSES.de.transfer.find((x) => x.id === 'de02:~0');
+  assert.equal(de02.t, 'Hallo, ich bin Tomer. Wie heißt du?');
+  assert.match(de02.en, /Tomer/);
+  assert.match(de02.he, /תומר/);
+  // the items still use Dani for the learner, where any name is right
+  const C = COURSES.de, item = C.byId['de02:ich_bin_dana'];
+  assert.equal(checkTyped('Ich bin Noa.', [item.t, ...item.alt], { lang: C.lang, lexicon: C.lexicon, prompt: item.en }).result, 'ok');
 });
 
 test('A-C de: natural Hebrew, and Frau Weber is one person', () => {

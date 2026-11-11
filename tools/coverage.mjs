@@ -22,11 +22,15 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 // ── Known words ──────────────────────────────────────────────────────────────
 const tokens = (s, lang) => words(s, lang).split(' ').filter(Boolean);
 
-// Number words count as known (they are drilled apart from the units).
+// Number words count as known (they are drilled apart from the units). Italian drops the last vowel of a
+// tens word before a vowel (trent'anni, quarant'anni, cinquant'euro): those count too.
 const numbersCache = {};
 function numberSet(lang) {
   const id = lang.slice(0, 2);
-  return (numbersCache[id] ||= new Set(Array.from({ length: 101 }, (_, n) => numberWords(n, lang)).flat().flatMap((w) => tokens(w, lang))));
+  if (numbersCache[id]) return numbersCache[id];
+  const set = new Set(Array.from({ length: 101 }, (_, n) => numberWords(n, lang)).flat().flatMap((w) => tokens(w, lang)));
+  if (id === 'it') for (let n = 20; n <= 90; n += 10) for (const w of numberWords(n, lang)) set.add(w.slice(0, -1));
+  return (numbersCache[id] = set);
 }
 
 // The word forms a learner knows after the unit at `index`: taught items up to and including it,
@@ -57,23 +61,28 @@ function speakers(course) {
 // first word of a sentence marks a name — except in German, where every noun has one: there a capitalised
 // word is a name only when the subtitle list does not have it as a common word.
 export function unknownIn(text, known, course, { names = speakers(course), freq = null } = {}) {
-  const lang = course.lang, nums = numberSet(lang), german = lang.startsWith('de');
-  const common = freq ? new Set(freq.rows.map((r) => r.w)) : null;
+  const nums = numberSet(course.lang), common = freq ? new Set(freq.rows.map((r) => r.w)) : null;
   const out = [];
   let total = 0;
-  for (const sentence of String(text).split(/(?<=[.!?…])\s+/)) {
-    const raw = sentence.split(/\s+/).filter(Boolean);
-    raw.forEach((tok, i) => {
-      for (const w of tokens(tok, lang)) {
-        total++;
-        if (known.has(w) || /^\d/.test(w) || nums.has(w) || names.has(w)) continue;
-        const bare = tok.replace(/^[^\p{L}]+/u, '');
-        if (i > 0 && /^\p{Lu}/u.test(bare) && (!german || (common && !common.has(w)))) continue;
-        out.push(w);
-      }
-    });
+  for (const { w, name } of wordsOf(text, course.lang, common)) {
+    total++;
+    if (known.has(w) || /^\d/.test(w) || nums.has(w) || names.has(w) || name) continue;
+    out.push(w);
   }
   return { unknown: out, total, pct: total ? (100 * (total - out.length)) / total : 100 };
+}
+
+// The words of a text, each with whether it is written as a name: capitalised after the first word of its
+// sentence — in German only when the subtitle list (common) does not have it, since nouns are capitalised.
+function wordsOf(text, lang, common = null) {
+  const german = lang.startsWith('de'), out = [];
+  for (const sentence of String(text).split(/(?<=[.!?…])\s+/)) {
+    sentence.split(/\s+/).filter(Boolean).forEach((tok, i) => {
+      const cap = i > 0 && /^\p{Lu}/u.test(tok.replace(/^[^\p{L}]+/u, ''));
+      for (const w of tokens(tok, lang)) out.push({ w, name: cap && (!german || (!!common && !common.has(w))) });
+    });
+  }
+  return out;
 }
 
 // ── Library checks ───────────────────────────────────────────────────────────
@@ -258,16 +267,23 @@ export function report(course, { freq = loadFreq(course.id), missing = 300 } = {
   // (a subtitle form is known when each of its pieces is: c'est → c + est)
   const covered = (known, w) => tokens(w, lang).every((p) => known.has(p) || nums.has(p));
   const taughtOf = (u) => u.items.filter((it) => it.k !== 'l').flatMap((it) => [it.t, ...it.alt, ...it.hom]).flatMap((s) => tokens(s, lang));
-  const taught = new Set();
+  // (the item targets alone, without alternatives, homophones, numbers and names: how course sizes are
+  // given elsewhere — lemmas of the target sentences — so the two can be compared)
+  const common = freq ? new Set(freq.rows.map((r) => r.w)) : null;
+  const targetsOf = (u) => u.items.filter((it) => it.k !== 'l').flatMap((it) => wordsOf(it.t, lang, common))
+    .filter(({ w, name }) => !name && !names.has(w) && !/\d/.test(w)).map(({ w }) => w);
+  const taught = new Set(), targets = new Set();
   const rows = [];
   let storyTotal = 0;
   for (const u of course.units) {
     const before = taught.size;
     for (const w of taughtOf(u)) if (!names.has(w) && !/^\d/.test(w)) taught.add(w);
+    for (const w of targetsOf(u)) targets.add(w);
     const known = knownAfter(course, u.index, { stories: 'through' });
     const storyWords = u.story ? u.story.lines.reduce((n, l) => n + tokens(l.t, lang).length, 0) : 0;
     storyTotal += storyWords;
-    const row = { unit: u.id, newForms: taught.size - before, forms: taught.size, lemmas: new Set([...taught].map((w) => lemma(w, lang))).size, storyWords, storyTotal };
+    const row = { unit: u.id, newForms: taught.size - before, forms: taught.size, lemmas: new Set([...taught].map((w) => lemma(w, lang))).size,
+      targetLemmas: new Set([...targets].map((w) => lemma(w, lang))).size, storyWords, storyTotal };
     if (freq) {
       const share = (n) => (100 * freq.rows.slice(0, n).filter((r) => covered(known, r.w)).length) / Math.min(n, freq.rows.length);
       row.top1k = share(1000);
@@ -292,7 +308,8 @@ export function printReport(course, out = console.log) {
   }
   const end = r.rows[r.rows.length - 1];
   if (end) {
-    out(`total: ${end.forms} forms, about ${end.lemmas} lemmas (A1 ≈ 700–800 reachable lemmas, A2 ≈ 1,500: judgement, research-sla);`);
+    out(`total: ${end.forms} forms, about ${end.lemmas} lemmas with the alternatives (A1 ≈ 700–800 reachable lemmas, A2 ≈ 1,500: judgement, research-sla);`);
+    out(`       about ${end.targetLemmas} lemmas in the item targets alone (no alternatives, no names: the measure behind the word counts in README.md);`);
     out(`       ${end.storyTotal} words of conversation${r.freq ? `; ${end.text.toFixed(1)}% of running subtitle text known (comfortable listening needs ~95%)` : ''}.`);
   }
   if (!r.freq) {

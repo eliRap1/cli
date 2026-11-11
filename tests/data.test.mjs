@@ -9,8 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { COURSES, COURSE_LIST } from '../js/courses.js';
-import { knownAfter, unknownIn, checkLibrary, checkWords, checkDrills, lemma, loadFreq, report, lettersAfter } from '../tools/coverage.mjs';
-import { words } from '../js/grade.js';
+import { knownAfter, unknownIn, checkLibrary, checkWords, checkDrills, lemma, loadFreq, report, printReport, lettersAfter } from '../tools/coverage.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -141,6 +140,9 @@ test('coverage: what a learner knows at a unit, and whether a text is readable t
   const r = unknownIn('Hola, Marta. Tengo hambre: 3 y 5.', known, es);
   assert.equal(r.unknown.length, 0, 'names and numbers count as known');
   assert.deepEqual(unknownIn('Hola, aeropuerto.', known, es).unknown, ['aeropuerto']);
+  // Italian drops a tens word's last vowel before a vowel: still a number
+  const it = COURSES.it, itKnown = knownAfter(it, it.units[0].index);
+  assert.deepEqual(unknownIn("Ho quarant'anni, lei vent'anni.", new Set([...itKnown, 'ho', 'anni', 'lei']), it).unknown, []);
   // the library gate: a readable text passes, one full of new words does not
   const text = (id, t) => ({ id, after: 'es05', level: 1, kind: 'message', title: { en: 't', he }, lines: [{ t, en: 'x', he }] });
   const easy = { ...es, library: [text('esL001', 'Hola, Ana. ¿Tienes tiempo? Tengo hambre y no tengo dinero.')] };
@@ -174,19 +176,19 @@ test('coverage: lemmas are folded by ending and a few irregular forms', () => {
 });
 
 // content-es-de measured es01–es40 and de01–de15 (vocab.py / vocab2.py, ROADMAP §1): 385 and 158 lemmas in
-// item targets (simplemma), and 64.5% and 49.5% of running subtitle text in known forms. The report must
-// come within ±10% of both, on those same units.
+// item targets (simplemma), and 64.5% and 49.5% of running subtitle text in known forms. The printed report
+// must come within ±10% of both, on those same units.
 test('coverage: the report reproduces content-es-de\'s figures within ±10%', (t) => {
   if (!loadFreq('es') || !loadFreq('de')) return t.skip('tools/freq lists missing');
-  const NAMES = new Set(['dani', 'luis', 'marta', 'ana', 'lukas', 'anna', 'tom', 'weber', 'frau', 'israel', 'españa', 'tel', 'aviv', 'berlin', 'deutschland', 'hugo', 'pedro']);
   for (const [id, last, lemmas, text] of [['es', 40, 385, 64.5], ['de', 15, 158, 49.5]]) {
     const full = COURSES[id];
     const units = full.units.filter((u) => Number(u.id.slice(2)) <= last);
     const c = { ...full, units };
-    const forms = new Set(units.flatMap((u) => u.items).filter((it) => it.k !== 'l').flatMap((it) => words(it.t, c.lang).split(' ')).filter((w) => w && !NAMES.has(w) && !/\d/.test(w)));
-    const est = new Set([...forms].map((w) => lemma(w, c.lang))).size;
-    assert.ok(Math.abs(est - lemmas) <= lemmas * 0.1, `${id}: ${est} lemmas estimated, ${lemmas} measured`);
-    const r = report(c);
+    const printed = [];
+    const r = printReport(c, (line) => printed.push(line));
+    const est = Number(/about (\d+) lemmas in the item targets alone/.exec(printed.join('\n'))?.[1]);
+    assert.equal(est, r.rows.at(-1).targetLemmas);
+    assert.ok(Math.abs(est - lemmas) <= lemmas * 0.1, `${id}: ${est} lemmas printed, ${lemmas} measured`);
     const cov = r.rows.at(-1).text;
     assert.ok(Math.abs(cov - text) <= text * 0.1, `${id}: ${cov.toFixed(1)}% running-text coverage, ${text}% measured`);
     assert.equal(r.gaps.length, 300);

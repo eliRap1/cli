@@ -139,6 +139,16 @@ const DAY = 86400000;
   if (unnamed.length) errors.push('A11: settings controls without a label: ' + unnamed.join(' | '));
   if (await page.locator('.seg:not([aria-labelledby])').count()) errors.push('A11: a settings switch without a name');
   if (await page.locator('.chip:not([aria-pressed])').count()) errors.push('A11: a choice chip without aria-pressed');
+  // A11: a setting that redraws the screen (the theme) leaves the keyboard on the button that was pressed.
+  {
+    const was = page.locator('.seg button[aria-pressed="true"]', { hasText: /^(Auto|Light|Dark)$/ });
+    const before = await was.innerText();
+    await page.locator('.seg button', { hasText: /^Dark$/ }).focus();
+    await page.keyboard.press('Enter');
+    const f = await page.evaluate(() => { const a = document.activeElement; return a.tagName + ' ' + a.textContent + ' ' + a.getAttribute('aria-pressed'); });
+    if (f !== 'BUTTON Dark true') errors.push('A11: focus after choosing a theme is on ' + f);
+    await page.locator('.seg button', { hasText: new RegExp('^' + before + '$') }).click();
+  }
 
   // Hebrew interface + Russian literacy track.
   await page.goto(base + '#/settings');
@@ -184,6 +194,9 @@ const DAY = 86400000;
   await page.locator('.page').first().waitFor();
   await page.evaluate(() => { location.hash = '#/story?unit=ru07'; });
   await page.locator('.card.story').waitFor();
+  // A11: the story screen starts at its heading too (it is drawn before it is in the page).
+  await page.waitForTimeout(100);
+  if (!/^(H2|DIV|P|SPAN)\./.test(await focusName()) || !(await page.evaluate(() => document.querySelector('.card.story').contains(document.activeElement)))) errors.push('A11: the story screen does not start at its heading: ' + await focusName());
   await shot('16b-story-read');
   await page.locator('.s-foot .btn.primary').click();
   for (let q = 0; q < 3; q++) {
@@ -302,8 +315,11 @@ const DAY = 86400000;
     if (ring !== '0') errors.push('A1: German shows ' + ring + ' minutes after nine minutes of Spanish');
     const line = await page.locator('.per-course').innerText().catch(() => '');
     if (!/9 min Spanish/.test(line) || !/0 min German/.test(line)) errors.push('A1: no per-language line: ' + line);
-    await page.locator('.chip', { hasText: 'Spanish' }).click();
+    // (by keyboard: the redrawn Home keeps the focus on the chip that was pressed — A11)
+    await page.locator('.chip', { hasText: 'Spanish' }).focus();
+    await page.keyboard.press('Enter');
     await page.locator('.hero').waitFor();
+    if (await page.evaluate(() => document.activeElement.className + ' ' + document.activeElement.textContent) !== 'chip on Spanish') errors.push('A11: focus after choosing a language chip is on ' + await focusName());
     if (await page.locator('.ring-text b').innerText() !== '9') errors.push('A1: Spanish does not show its nine minutes');
     if (await page.locator('.chip[aria-pressed="true"]').innerText() !== 'Spanish') errors.push('A11: the chosen language chip is not pressed');
     // Spanish: goal met (and the day's new items used up): "Practise a bit more" still brings something new.
@@ -358,6 +374,28 @@ const DAY = 86400000;
     await page.reload();
     await page.locator('.hero').waitFor();
     if (await page.locator('.callout.accent', { hasText: 'Welcome back' }).count()) errors.push('A2: a catch-up offered although one session holds what is due');
+    // After a 3-minute catch-up, "Continue to 10 minutes" runs the 7 minutes left, not 10 more: 42 s of it is
+    // a tenth of the bar (of a fresh 10-minute session it would be 7 %).
+    await setAway(3, 80);
+    await page.evaluate(() => {
+      const st = JSON.parse(localStorage.getItem('daber.v1'));
+      const d = new Date(Date.now() - 4 * 3600000); const p = (n) => String(n).padStart(2, '0');
+      st.days[`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`] = { ms: 180000, n: 20, ok: 18, new: 0, by: { es: 180000 } };
+      localStorage.setItem('daber.v1', JSON.stringify(st));
+    });
+    await page.reload();
+    await page.locator('.hero').waitFor();
+    const cont = await page.locator('.hero .btn.primary').innerText();
+    if (cont !== 'Continue to 10 minutes') errors.push('A2: after a catch-up the button reads ' + cont);
+    await page.locator('.hero .btn.primary').click();
+    await page.locator('.s-body > *').first().waitFor();
+    await page.evaluate(() => { window.__skew += 42000; });
+    await playStep(1);
+    await page.waitForFunction(() => document.querySelector('.bar')?.getAttribute('aria-valuenow') !== '0', null, { timeout: 5000 }).catch(() => {});
+    const pct = Number(await page.locator('.bar').getAttribute('aria-valuenow'));
+    if (pct < 9 || pct > 11) errors.push(`A2: "Continue to 10 minutes" after 3 minutes is not a 7-minute session (42 s = ${pct} %)`);
+    await page.locator('.s-top .icon-btn').first().click();
+    await page.locator('.hero').waitFor();
   }
 
   await browser.close();

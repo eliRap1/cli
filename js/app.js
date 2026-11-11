@@ -65,8 +65,34 @@ const main = document.getElementById('app');
 const nav = document.getElementById('nav');
 let current = null;
 
+// A redraw of the same screen (a language chip, a theme) replaces every element, the focused one too. The
+// control is noted by what it is and says, so the keyboard and a screen reader stay on it in the new screen
+// instead of falling back to <body> and the top of the page.
+const focusSig = (el) => [el.tagName, el.type || '', el.id, el.getAttribute('aria-label') || '', (el.textContent || '').trim().slice(0, 80)].join('|');
+function focusMark() {
+  const el = document.activeElement;
+  if (!el || el === main || !main.contains(el)) return null;
+  const sig = focusSig(el);
+  return { tag: el.tagName, sig, nth: [...main.querySelectorAll(el.tagName)].filter((e) => focusSig(e) === sig).indexOf(el) };
+}
+function focusHeading() {
+  const head = main.querySelector('h1');
+  if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
+}
+function refocus(mark) {
+  const same = [...main.querySelectorAll(mark.tag)].filter((e) => focusSig(e) === mark.sig);
+  const el = same[Math.min(mark.nth, same.length - 1)];
+  if (el) {
+    if (el.tabIndex < 0) el.tabIndex = -1; // a heading that had the focus
+    el.focus({ preventScroll: true });
+  }
+  // Gone (a note that closed itself) or disabled now: the screen's heading.
+  if (document.activeElement !== el) focusHeading();
+}
+
 function render(keepScroll = false) {
   const scroll = keepScroll === true ? window.scrollY : 0;
+  const mark = keepScroll === true ? focusMark() : null;
   current?._cleanup?.();
   restoreDailySwitches();
   const ui = state.ui || 'en';
@@ -99,11 +125,8 @@ function render(keepScroll = false) {
     h('a' + (p === here ? '.on' : ''), { href: '#/' + p, 'aria-current': p === here ? 'page' : null }, icon(ico), h('span', t(key))))));
   // A new screen starts at its heading, so a screen reader reads it from the top and the keyboard is not
   // left on <body>. A session or story moves the focus itself, step by step; a refresh of the same screen
-  // (keepScroll) leaves it alone.
-  if (keepScroll !== true && !main.contains(document.activeElement)) {
-    const head = main.querySelector('h1');
-    if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
-  }
+  // (keepScroll) puts it back on the control that had it.
+  if (keepScroll === true) { if (mark) refocus(mark); } else if (!main.contains(document.activeElement)) focusHeading();
 }
 
 window.addEventListener('hashchange', () => { window.__daberNav = (window.__daberNav || 0) + 1; render(); });

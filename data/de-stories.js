@@ -8,47 +8,47 @@ export default {
   },
   "lines": [
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Guten Morgen, Frau Weber!",
     "en": "Good morning, Mrs. Weber!",
     "he": "בוקר טוב, גברת ובר!"
    },
    {
     "who": "Frau Weber",
-    "t": "Morgen? Nein, Dani. Guten Tag!",
-    "en": "Morning? No, Dani. Good day!",
-    "he": "בוקר? לא, דני. צהריים טובים!"
+    "t": "Morgen? Nein, Tomer. Guten Tag!",
+    "en": "Morning? No, Tomer. Good day!",
+    "he": "בוקר? לא, תומר. צהריים טובים!"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Entschuldigung! Guten Tag, Frau Weber. Danke!",
     "en": "Sorry! Good day, Mrs. Weber. Thanks!",
     "he": "סליחה! צהריים טובים, גברת ובר. תודה!"
    },
    {
     "who": "Frau Weber",
-    "t": "Bitte schön. Tschüss, Dani!",
-    "en": "You're welcome. Bye, Dani!",
-    "he": "בבקשה. ביי, דני!"
+    "t": "Bitte schön. Tschüss, Tomer!",
+    "en": "You're welcome. Bye, Tomer!",
+    "he": "בבקשה. ביי, תומר!"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Tschüss! Gute Nacht!",
     "en": "Bye! Good night!",
     "he": "ביי! לילה טוב!"
    },
    {
     "who": "Frau Weber",
-    "t": "Nacht? Nein, nein, Dani …",
-    "en": "Night? No, no, Dani…",
-    "he": "לילה? לא, לא, דני…"
+    "t": "Nacht? Nein, nein, Tomer …",
+    "en": "Night? No, no, Tomer…",
+    "he": "לילה? לא, לא, תומר…"
    }
   ],
   "questions": [
    {
     "q": {
-     "en": "Why does Mrs. Weber correct Dani?",
-     "he": "למה גברת ובר מתקנת את דני?"
+     "en": "Why does Mrs. Weber correct Tomer?",
+     "he": "למה גברת ובר מתקנת את תומר?"
     },
     "options": [
      {
@@ -71,8 +71,8 @@ export default {
    },
    {
     "q": {
-     "en": "What does Dani get wrong when they say goodbye?",
-     "he": "במה דני טועה כשהם נפרדים?"
+     "en": "What does Tomer get wrong when they say goodbye?",
+     "he": "במה תומר טועה כשהם נפרדים?"
     },
     "options": [
      {
@@ -103,19 +103,19 @@ export default {
   },
   "lines": [
    {
-    "who": "Dani",
-    "t": "Hallo, ich bin Dani. Wie heißt du?",
-    "en": "Hi, I'm Dani. What's your name?",
-    "he": "שלום, אני דני. איך קוראים לך?"
+    "who": "Tomer",
+    "t": "Hallo, ich bin Tomer. Wie heißt du?",
+    "en": "Hi, I'm Tomer. What's your name?",
+    "he": "שלום, אני תומר. איך קוראים לך?"
    },
    {
     "who": "Anna",
-    "t": "Ich heiße Anna. Freut mich, Dani!",
-    "en": "My name is Anna. Nice to meet you, Dani!",
-    "he": "קוראים לי אנה. נעים מאוד, דני!"
+    "t": "Ich heiße Anna. Freut mich, Tomer!",
+    "en": "My name is Anna. Nice to meet you, Tomer!",
+    "he": "קוראים לי אנה. נעים מאוד, תומר!"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Kommst du aus Berlin?",
     "en": "Are you from Berlin?",
     "he": "את מברלין?"
@@ -127,7 +127,7 @@ export default {
     "he": "לא, אני מישראל. ואתה?"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Ich auch! Und wer ist das?",
     "en": "Me too! And who is that?",
     "he": "גם אני! ומי זה?"
@@ -142,8 +142,8 @@ export default {
   "questions": [
    {
     "q": {
-     "en": "What do Dani and Anna have in common?",
-     "he": "מה משותף לדני ולאנה?"
+     "en": "What do Tomer and Anna have in common?",
+     "he": "מה משותף לתומר ולאנה?"
     },
     "options": [
      {
@@ -180,8 +180,8 @@ export default {
       "he": "אנה"
      },
      {
-      "en": "Dani",
-      "he": "דני"
+      "en": "Tomer",
+      "he": "תומר"
      }
     ],
     "answer": 0,
@@ -316,7 +316,7 @@ export default {
   },
   "lines": [
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Was möchtest du, Anna? Einen Kaffee?",
     "en": "What would you like, Anna? A coffee?",
     "he": "מה היית רוצה, אנה? קפה?"
@@ -328,7 +328,7 @@ export default {
     "he": "לא, תודה. הייתי רוצה מים."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Okay. Ich will eine Pizza und ein Bier.",
     "en": "Okay. I want a pizza and a beer.",
     "he": "בסדר. אני רוצה פיצה ובירה."
@@ -340,7 +340,7 @@ export default {
     "he": "הפיצה טובה?"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Ja, sehr gut! Willst du auch eine Pizza?",
     "en": "Yes, very good! Do you want a pizza too?",
     "he": "כן, טובה מאוד! גם את רוצה פיצה?"
@@ -352,7 +352,7 @@ export default {
     "he": "לא… טוב, כן. גם אני רוצה פיצה."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Und das Wasser?",
     "en": "And the water?",
     "he": "והמים?"
@@ -391,8 +391,8 @@ export default {
    },
    {
     "q": {
-     "en": "What does Dani want for himself?",
-     "he": "מה דני רוצה לעצמו?"
+     "en": "What does Tomer want for himself?",
+     "he": "מה תומר רוצה לעצמו?"
     },
     "options": [
      {
@@ -447,19 +447,19 @@ export default {
   },
   "lines": [
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Hallo, Anna! Hast du Zeit?",
     "en": "Hello, Anna! Do you have time?",
     "he": "שלום, אנה! יש לך זמן?"
    },
    {
     "who": "Anna",
-    "t": "Nein, Dani. Ich habe keine Zeit.",
-    "en": "No, Dani. I don't have time.",
-    "he": "לא, דני. אין לי זמן."
+    "t": "Nein, Tomer. Ich habe keine Zeit.",
+    "en": "No, Tomer. I don't have time.",
+    "he": "לא, תומר. אין לי זמן."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Ich habe Hunger. Ich will eine Pizza!",
     "en": "I'm hungry. I want a pizza!",
     "he": "אני רעב. אני רוצה פיצה!"
@@ -471,19 +471,19 @@ export default {
     "he": "פיצה? גם אני רעבה!"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Und hast du auch Zeit?",
     "en": "And do you have time, too?",
     "he": "ויש לך גם זמן?"
    },
    {
     "who": "Anna",
-    "t": "Ja, ich habe Zeit! Wir haben Hunger, Dani.",
-    "en": "Yes, I have time! We're hungry, Dani.",
-    "he": "כן, יש לי זמן! אנחנו רעבים, דני."
+    "t": "Ja, ich habe Zeit! Wir haben Hunger, Tomer.",
+    "en": "Yes, I have time! We're hungry, Tomer.",
+    "he": "כן, יש לי זמן! אנחנו רעבים, תומר."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Sehr gut! Hast du Geld? Ich habe kein Geld.",
     "en": "Very good! Do you have money? I don't have any money.",
     "he": "מצוין! יש לך כסף? לי אין כסף."
@@ -527,8 +527,8 @@ export default {
     },
     "options": [
      {
-      "en": "Dani offers to pay",
-      "he": "דני מציע לשלם"
+      "en": "Tomer offers to pay",
+      "he": "תומר מציע לשלם"
      },
      {
       "en": "She is hungry too",
@@ -551,16 +551,16 @@ export default {
     },
     "options": [
      {
-      "en": "Dani isn't hungry any more",
-      "he": "דני כבר לא רעב"
+      "en": "Tomer isn't hungry any more",
+      "he": "תומר כבר לא רעב"
      },
      {
-      "en": "Dani has no time",
-      "he": "לדני אין זמן"
+      "en": "Tomer has no time",
+      "he": "לתומר אין זמן"
      },
      {
-      "en": "Dani has no money",
-      "he": "לדני אין כסף"
+      "en": "Tomer has no money",
+      "he": "לתומר אין כסף"
      }
     ],
     "answer": 2,
@@ -577,19 +577,19 @@ export default {
   },
   "lines": [
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Hallo, Lukas! Ein Bier, bitte.",
     "en": "Hello, Lukas! A beer, please.",
     "he": "שלום, לוקאס! בירה אחת, בבקשה."
    },
    {
     "who": "Lukas",
-    "t": "Hallo, Dani! Sechs Euro, bitte.",
-    "en": "Hello, Dani! Six euros, please.",
-    "he": "שלום, דני! שישה אירו, בבקשה."
+    "t": "Hallo, Tomer! Sechs Euro, bitte.",
+    "en": "Hello, Tomer! Six euros, please.",
+    "he": "שלום, תומר! שישה אירו, בבקשה."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Sechs Euro? Das ist viel Geld!",
     "en": "Six euros? That's a lot of money!",
     "he": "שישה אירו? זה הרבה כסף!"
@@ -601,7 +601,7 @@ export default {
     "he": "בשעה שמונה בירה עולה שלושה אירו."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Um acht? Und wie spät ist es?",
     "en": "At eight? And what time is it?",
     "he": "בשמונה? ומה השעה?"
@@ -613,7 +613,7 @@ export default {
     "he": "השעה שבע וחצי."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Ich habe Zeit. Um acht möchte ich zwei Bier!",
     "en": "I have time. At eight I'd like two beers!",
     "he": "יש לי זמן. בשמונה הייתי רוצה שתי בירות!"
@@ -676,8 +676,8 @@ export default {
    },
    {
     "q": {
-     "en": "What does Dani decide?",
-     "he": "מה דני מחליט?"
+     "en": "What does Tomer decide?",
+     "he": "מה תומר מחליט?"
     },
     "options": [
      {
@@ -713,7 +713,7 @@ export default {
     "he": "שלום! יש לך זמן בשבע וחצי?"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Entschuldigung, ich verstehe das nicht.",
     "en": "Sorry, I don't understand that.",
     "he": "סליחה, אני לא מבין את זה."
@@ -725,7 +725,7 @@ export default {
     "he": "אתה מדבר אנגלית? אני מדברת אנגלית טוב."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Bitte kein Englisch! Ich lerne Deutsch.",
     "en": "Please, no English! I'm learning German.",
     "he": "בבקשה, בלי אנגלית! אני לומד גרמנית."
@@ -737,7 +737,7 @@ export default {
     "he": "טוב. עוד פעם: יש לך זמן בשבע וחצי?"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Langsamer, bitte! Was bedeutet „halb acht“?",
     "en": "More slowly, please! What does \"halb acht\" mean?",
     "he": "יותר לאט, בבקשה! מה זה אומר \"halb acht\"?"
@@ -749,7 +749,7 @@ export default {
     "he": "זה אומר: שבע שלושים."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Ich verstehe! Um halb acht habe ich keine Zeit.",
     "en": "I understand! At half past seven I don't have time.",
     "he": "אני מבין! בשבע וחצי אין לי זמן."
@@ -758,8 +758,8 @@ export default {
   "questions": [
    {
     "q": {
-     "en": "What does Frau Weber ask Dani at the start?",
-     "he": "מה גברת ובר שואלת את דני בהתחלה?"
+     "en": "What does Frau Weber ask Tomer at the start?",
+     "he": "מה גברת ובר שואלת את תומר בהתחלה?"
     },
     "options": [
      {
@@ -767,12 +767,12 @@ export default {
       "he": "מה השעה"
      },
      {
-      "en": "Whether Dani speaks German",
-      "he": "אם דני מדבר גרמנית"
+      "en": "Whether Tomer speaks German",
+      "he": "אם תומר מדבר גרמנית"
      },
      {
-      "en": "Whether Dani has time at a certain hour",
-      "he": "אם לדני יש זמן בשעה מסוימת"
+      "en": "Whether Tomer has time at a certain hour",
+      "he": "אם לתומר יש זמן בשעה מסוימת"
      }
     ],
     "answer": 2,
@@ -782,8 +782,8 @@ export default {
    },
    {
     "q": {
-     "en": "Frau Weber offers to switch to English. How does Dani react?",
-     "he": "גברת ובר מציעה לעבור לאנגלית. איך דני מגיב?"
+     "en": "Frau Weber offers to switch to English. How does Tomer react?",
+     "he": "גברת ובר מציעה לעבור לאנגלית. איך תומר מגיב?"
     },
     "options": [
      {
@@ -806,8 +806,8 @@ export default {
    },
    {
     "q": {
-     "en": "What is Dani's answer in the end?",
-     "he": "מה דני עונה בסוף?"
+     "en": "What is Tomer's answer in the end?",
+     "he": "מה תומר עונה בסוף?"
     },
     "options": [
      {
@@ -850,15 +850,15 @@ export default {
    },
    {
     "who": "Lukas",
-    "t": "Du arbeitest viel! Morgen kommt Dani aus Israel.",
-    "en": "You work a lot! Tomorrow Dani is coming from Israel.",
-    "he": "את עובדת הרבה! מחר דני מגיע מישראל."
+    "t": "Du arbeitest viel! Morgen kommt Tomer aus Israel.",
+    "en": "You work a lot! Tomorrow Tomer is coming from Israel.",
+    "he": "את עובדת הרבה! מחר תומר מגיע מישראל."
    },
    {
     "who": "Anna",
-    "t": "Dani kommt? Morgen? Um wie viel Uhr?",
-    "en": "Dani is coming? Tomorrow? At what time?",
-    "he": "דני מגיע? מחר? באיזו שעה?"
+    "t": "Tomer kommt? Morgen? Um wie viel Uhr?",
+    "en": "Tomer is coming? Tomorrow? At what time?",
+    "he": "תומר מגיע? מחר? באיזו שעה?"
    },
    {
     "who": "Lukas",
@@ -893,16 +893,16 @@ export default {
     },
     "options": [
      {
-      "en": "Dani is working tomorrow",
-      "he": "דני עובד מחר"
+      "en": "Tomer is working tomorrow",
+      "he": "תומר עובד מחר"
      },
      {
-      "en": "Dani is arriving tomorrow",
-      "he": "דני מגיע מחר"
+      "en": "Tomer is arriving tomorrow",
+      "he": "תומר מגיע מחר"
      },
      {
-      "en": "Dani isn't coming after all",
-      "he": "דני בסוף לא מגיע"
+      "en": "Tomer isn't coming after all",
+      "he": "תומר בסוף לא מגיע"
      }
     ],
     "answer": 1,
@@ -967,7 +967,7 @@ export default {
   },
   "lines": [
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Hallo, Anna! Wohin gehst du?",
     "en": "Hi, Anna! Where are you going?",
     "he": "שלום, אנה! לאן את הולכת?"
@@ -979,7 +979,7 @@ export default {
     "he": "לתחנת הרכבת. בעשר אני נוסעת לברלין."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Zum Bahnhof? Der Bahnhof ist links, nicht rechts!",
     "en": "To the station? The station is to the left, not to the right!",
     "he": "לתחנת הרכבת? התחנה משמאל, לא מימין!"
@@ -991,7 +991,7 @@ export default {
     "he": "מה? מה השעה עכשיו?"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Halb zehn. Du hast keine Zeit. Taxi!",
     "en": "Half past nine. You don't have time. Taxi!",
     "he": "תשע וחצי. אין לך זמן. מונית!"
@@ -1003,16 +1003,16 @@ export default {
     "he": "מונית? אין לי כסף!"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Ich habe zwölf Euro. Bitte!",
     "en": "I have twelve euros. Here you go!",
     "he": "יש לי שנים־עשר אירו. בבקשה!"
    },
    {
     "who": "Anna",
-    "t": "Vielen Dank, Dani! Zum Bahnhof, bitte!",
-    "en": "Thank you so much, Dani! To the train station, please!",
-    "he": "תודה רבה, דני! לתחנת הרכבת, בבקשה!"
+    "t": "Vielen Dank, Tomer! Zum Bahnhof, bitte!",
+    "en": "Thank you so much, Tomer! To the train station, please!",
+    "he": "תודה רבה, תומר! לתחנת הרכבת, בבקשה!"
    }
   ],
   "questions": [
@@ -1042,8 +1042,8 @@ export default {
    },
    {
     "q": {
-     "en": "According to Dani, where is the station?",
-     "he": "לפי דני, איפה תחנת הרכבת?"
+     "en": "According to Tomer, where is the station?",
+     "he": "לפי תומר, איפה תחנת הרכבת?"
     },
     "options": [
      {
@@ -1079,8 +1079,8 @@ export default {
       "he": "היא לא תשלם: היא הולכת ברגל"
      },
      {
-      "en": "With money Dani gives her",
-      "he": "בכסף שדני נותן לה"
+      "en": "With money Tomer gives her",
+      "he": "בכסף שתומר נותן לה"
      }
     ],
     "answer": 2,
@@ -1507,12 +1507,12 @@ export default {
   "lines": [
    {
     "who": "Anna",
-    "t": "Dani, wir müssen jetzt zum Bahnhof.",
-    "en": "Dani, we have to go to the station now.",
-    "he": "דני, אנחנו צריכים לצאת עכשיו לתחנת הרכבת."
+    "t": "Tomer, wir müssen jetzt zum Bahnhof.",
+    "en": "Tomer, we have to go to the station now.",
+    "he": "תומר, אנחנו צריכים לצאת עכשיו לתחנת הרכבת."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Einen Moment! Ich brauche noch einen Tee.",
     "en": "Just a moment! I still need a tea.",
     "he": "רגע אחד! אני עוד צריך תה."
@@ -1524,7 +1524,7 @@ export default {
     "he": "אין לנו זמן. האוטובוס מגיע בשמונה."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Dann nehmen wir ein Taxi. Ich kann zahlen.",
     "en": "Then we'll take a taxi. I can pay.",
     "he": "אז ניקח מונית. אני יכול לשלם."
@@ -1536,7 +1536,7 @@ export default {
     "he": "אתה? מונית עולה שנים־עשר אירו."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Zwölf? Ich habe einen Euro.",
     "en": "Twelve? I have one euro.",
     "he": "שנים־עשר? יש לי אירו אחד."
@@ -1548,7 +1548,7 @@ export default {
     "he": "אז ניקח את האוטובוס. זה עולה שני אירו."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Zwei? Dann brauche ich noch einen Euro.",
     "en": "Two? Then I need one more euro.",
     "he": "שניים? אז אני צריך עוד אירו אחד."
@@ -1560,7 +1560,7 @@ export default {
     "he": "ואתה רוצה מונית ותה!"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Okay, okay. Ich brauche keinen Tee.",
     "en": "Okay, okay. I don't need a tea.",
     "he": "טוב, טוב. אני לא צריך תה."
@@ -1569,8 +1569,8 @@ export default {
   "questions": [
    {
     "q": {
-     "en": "What does Dani suggest when Anna says there is no time?",
-     "he": "מה דני מציע כשאנה אומרת שאין זמן?"
+     "en": "What does Tomer suggest when Anna says there is no time?",
+     "he": "מה תומר מציע כשאנה אומרת שאין זמן?"
     },
     "options": [
      {
@@ -1593,8 +1593,8 @@ export default {
    },
    {
     "q": {
-     "en": "How much money does Dani have?",
-     "he": "כמה כסף יש לדני?"
+     "en": "How much money does Tomer have?",
+     "he": "כמה כסף יש לתומר?"
     },
     "options": [
      {
@@ -1622,16 +1622,16 @@ export default {
     },
     "options": [
      {
-      "en": "They take the bus, and Dani is one euro short",
-      "he": "הם לוקחים את האוטובוס, ולדני חסר אירו אחד"
+      "en": "They take the bus, and Tomer is one euro short",
+      "he": "הם לוקחים את האוטובוס, ולתומר חסר אירו אחד"
      },
      {
       "en": "They take a taxi, and Anna pays",
       "he": "הם לוקחים מונית, ואנה משלמת"
      },
      {
-      "en": "They stay, and Dani has his tea",
-      "he": "הם נשארים, ודני שותה תה"
+      "en": "They stay, and Tomer has his tea",
+      "he": "הם נשארים, ותומר שותה תה"
      }
     ],
     "answer": 0,
@@ -1649,7 +1649,7 @@ export default {
   },
   "lines": [
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Entschuldigung! Wie kommen wir zum Bahnhof?",
     "en": "Excuse me! How do we get to the train station?",
     "he": "סליחה! איך מגיעים לתחנת הרכבת?"
@@ -1661,19 +1661,19 @@ export default {
     "he": "ישר, אחר כך שמאלה, אחר כך ימינה ועוד פעם ימינה."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Ach so! Alles klar. Vielen Dank!",
     "en": "Oh, I see! Got it. Thank you very much!",
     "he": "אה, הבנתי! הכול ברור. תודה רבה!"
    },
    {
     "who": "Anna",
-    "t": "Also, Dani, wohin müssen wir jetzt gehen?",
-    "en": "So, Dani, where do we have to go now?",
-    "he": "אז, דני, לאן אנחנו צריכים ללכת עכשיו?"
+    "t": "Also, Tomer, wohin müssen wir jetzt gehen?",
+    "en": "So, Tomer, where do we have to go now?",
+    "he": "אז, תומר, לאן אנחנו צריכים ללכת עכשיו?"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Geradeaus. Und dann … keine Ahnung.",
     "en": "Straight ahead. And then… no idea.",
     "he": "ישר. ואחר כך… אין לי מושג."
@@ -1685,7 +1685,7 @@ export default {
     "he": "באמת? אתה לא מבין את זה?"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Doch! Na ja … eigentlich nicht.",
     "en": "Yes, I do! Well… actually, no.",
     "he": "דווקא כן! נו, טוב… בעצם לא."
@@ -1703,7 +1703,7 @@ export default {
     "he": "אין בעיה. אז: ישר, אחר כך שמאלה…"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Genau, geradeaus! Stimmt!",
     "en": "Exactly, straight ahead! That's right!",
     "he": "בדיוק, ישר! נכון!"
@@ -1712,8 +1712,8 @@ export default {
   "questions": [
    {
     "q": {
-     "en": "How does Dani react right after the man explains the way?",
-     "he": "איך דני מגיב מיד אחרי שהאיש מסביר את הדרך?"
+     "en": "How does Tomer react right after the man explains the way?",
+     "he": "איך תומר מגיב מיד אחרי שהאיש מסביר את הדרך?"
     },
     "options": [
      {
@@ -1736,8 +1736,8 @@ export default {
    },
    {
     "q": {
-     "en": "How much of the directions did Dani really catch?",
-     "he": "כמה מההסבר דני באמת קלט?"
+     "en": "How much of the directions did Tomer really catch?",
+     "he": "כמה מההסבר תומר באמת קלט?"
     },
     "options": [
      {
@@ -1765,8 +1765,8 @@ export default {
     },
     "options": [
      {
-      "en": "She explains the way to Dani herself",
-      "he": "היא מסבירה לדני את הדרך בעצמה"
+      "en": "She explains the way to Tomer herself",
+      "he": "היא מסבירה לתומר את הדרך בעצמה"
      },
      {
       "en": "She asks the man to say it again",
@@ -1791,7 +1791,7 @@ export default {
   },
   "lines": [
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Hallo, Anna! Wie war dein Wochenende?",
     "en": "Hi, Anna! How was your weekend?",
     "he": "היי, אנה! איך היה סוף השבוע שלך?"
@@ -1803,7 +1803,7 @@ export default {
     "he": "מעולה! אנחנו נסענו לברלין."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Wir? Wer ist „wir“?",
     "en": "We? Who's \"we\"?",
     "he": "אנחנו? מי זה \"אנחנו\"?"
@@ -1815,7 +1815,7 @@ export default {
     "he": "לוקאס ואני. ראינו סרט."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Lukas? Er hatte keine Zeit. Er hat gearbeitet!",
     "en": "Lukas? He didn't have time. He was working!",
     "he": "לוקאס? לא היה לו זמן. הוא עבד!"
@@ -1833,7 +1833,7 @@ export default {
     "he": "היי! עבדתי הרבה אתמול."
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Echt? In Berlin?",
     "en": "Really? In Berlin?",
     "he": "באמת? בברלין?"
@@ -1845,7 +1845,7 @@ export default {
     "he": "נו, טוב… בעצם, הסרט היה מעולה!"
    },
    {
-    "who": "Dani",
+    "who": "Tomer",
     "t": "Ich war zu Hause. Das finde ich nicht gut!",
     "en": "I was at home. I don't think that's OK!",
     "he": "ואני הייתי בבית. זה לא בסדר בעיניי!"
@@ -1878,8 +1878,8 @@ export default {
    },
    {
     "q": {
-     "en": "What did Dani think Lukas did at the weekend?",
-     "he": "מה דני חשב שלוקאס עשה בסוף השבוע?"
+     "en": "What did Tomer think Lukas did at the weekend?",
+     "he": "מה תומר חשב שלוקאס עשה בסוף השבוע?"
     },
     "options": [
      {
@@ -1902,8 +1902,8 @@ export default {
    },
    {
     "q": {
-     "en": "Why is Dani unhappy at the end?",
-     "he": "למה דני לא מרוצה בסוף?"
+     "en": "Why is Tomer unhappy at the end?",
+     "he": "למה תומר לא מרוצה בסוף?"
     },
     "options": [
      {

@@ -226,4 +226,6 @@ export default [
 `node tools/validate.mjs <id> --coverage` prints, unit by unit in teaching order: new and total word forms,
 estimated lemmas, the share of the 1,000 and 2,000 most frequent subtitle forms known, running-text coverage
 (the share of all words heard in subtitles that are known), conversation words, and the 300 most frequent forms
-still missing. Paste it into the commit message of a content change.
+still missing. The total gives two lemma estimates: with the alternatives (everything a learner meets), and in the
+item targets alone, without names — the figure to quote as a course's size. Number words count as known (with
+the Italian elided tens, *quarant'anni*). Paste it into the commit message of a content change.

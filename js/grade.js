@@ -222,7 +222,9 @@ function soundSlip(a, b, lang) {
     const at = long[i - 1] === x ? i - 1 : i;
     const doubled = CONSONANT.test(x) && long[at + 1] === x && isVowel(long[at - 1]) && (isVowel(long[at + 2]) || (id === 'it' && /^[lr]$/.test(long[at + 2] || '')));
     if (id === 'it') {
-      if (doubled) return 'it-double';
+      // (but not z: between vowels it is always said long, written once or twice — grazie, pizza —
+      // so "grazzie" sounds right and is a spelling slip, below)
+      if (doubled && x !== 'z') return 'it-double';
       if (x === 'h' && /[cg]/.test(long[i - 1] || '') && /[eiéèì]/.test(long[i + 1] || '')) return 'it-ch';
     } else {
       if (doubled && x === 'r') return 'pt-rr';
@@ -247,9 +249,11 @@ export const SOUND_NOTES = {
   'pt-lh': { en: 'In Portuguese [[lh]] (like the lli in million) and [[nh]] (like the ny in canyon) are one sound each, written with two letters: [[filho]], [[vinho]].', he: 'בפורטוגזית [[lh]] (כמו לְי) ו-[[nh]] (כמו נְי) הם צליל אחד שנכתב בשתי אותיות: [[filho]], [[vinho]].' },
 };
 
-// Spellings that sound the same, per language.
+// Spellings that sound the same, per language (on folded text).
 const SOUNDS = {
   es: (s) => s.replace(/(^|[^c])h/g, '$1').replace(/v/g, 'b').replace(/ll/g, 'y'),
+  // Italian z between vowels is always long, whether written z (grazie, azione) or zz (pizza).
+  it: (s) => s.replace(/([aeiou])zz?(?=[aeiou])/g, '$1zz'),
 };
 // …but not where what was typed is another everyday word that sounds the same: "a pasado" for "ha
 // pasado", "e estado" for "he estado", "echo" for "hecho", "ay" for "hay", "bienes" for "vienes" are a
@@ -451,15 +455,18 @@ function politeCores(input, lang) {
 // polite: a polite word at the edge of an otherwise exactly right answer is fine (above): 'ok' (or 'accent'),
 // with a note. Off where the exact words were given (pronouns: false — dictation, reading aloud): there a
 // word that was not said is a mistake.
-// digits: a number typed as digits ("Ça coûte 5 euros.") is right, with a nudge to learn to write the word.
-// Not in a literacy course (typos: false), where writing the word is the skill.
+// digits: a number typed as digits ("Ça coûte 5 euros.") counts, as 'spelling' — the answer reads right, the
+// word is still to learn: the session then shows the word against the digit and rates it below a clean
+// answer — with a nudge to learn to write the word. Not in a literacy course (typos: false), where writing
+// the word is the skill, and not where the words were given (pronouns: false — dictation): there the
+// number word was what was said.
 // A right answer may carry note: { code: 'polite' | 'digits', en, he } and a wrong one why: { code, en, he }
 // (a sound slip, see soundSlip) — one line to show under the verdict. [[…]] marks the target language.
 export function checkTyped(input, targets, opts = {}) {
   const r = grade(input, targets, opts);
   if (r.result !== 'wrong') return r;
   const { lang = '', pronouns = true, typos = true, anyNumber = false } = opts;
-  const { polite = pronouns, digits = typos } = opts;
+  const { polite = pronouns, digits = typos && pronouns } = opts;
   const inner = { ...opts, polite: false, digits: false };
   if (digits && !anyNumber && /\d/.test(String(input))) {
     for (const text of spelledOut(String(input), lang).slice(1)) {
@@ -467,7 +474,7 @@ export function checkTyped(input, targets, opts = {}) {
       if (d.result === 'wrong') continue;
       const typed = new Set(words(input, lang).split(' ').map((w) => fold(w, lang)));
       const learn = words(d.best, lang).split(' ').filter((w) => w && !typed.has(fold(w, lang))).join(' ');
-      return { ...d, input: r.input, note: { code: 'digits', en: `Right. Learn to write it in words too: [[${learn}]].`, he: `נכון. כדאי ללמוד לכתוב את זה גם במילים: [[${learn}]].` } };
+      return { ...d, result: 'spelling', input: r.input, note: { code: 'digits', en: `Right. Learn to write it in words too: [[${learn}]].`, he: `נכון. כדאי ללמוד לכתוב את זה גם במילים: [[${learn}]].` } };
     }
   }
   if (polite) {
@@ -857,17 +864,38 @@ const WH = {
   ru: /(^|[^\p{L}])(что|где|куда|откуда|когда|как|кто|сколько|какой|какая|какое|какие|почему|зачем)(?!\p{L})/iu,
 };
 
+// Negations with a fixed place. Before the verb (es no, it non, pt não, ru не, fr ne): "Tengo no hambre"
+// for "No tengo hambre" is wrong. After it, never between the subject and the verb (de nicht, fr pas):
+// "Ich nicht bin müde", "Je ne pas suis".
+const NEG_BEFORE = { es: ['no'], it: ['non'], pt: ['não'], ru: ['не'], fr: ['ne', 'n'] };
+const NEG_AFTER = { de: ['nicht'], fr: ['pas'] };
+// "To have" with a bare noun is the idiom learners carry over as "to be" (tener hambre, avoir faim, avere
+// fame, ter fome, Hunger haben): its noun alone is no answer ("No hambre"). Words that do make a short
+// answer on their own after a dropped "have" — a number, an article, none, much, a little ("Sí, dos",
+// "Nein, keine", "Sí, mucho") — never count as that noun.
+const HAVE = { es: 'tener', pt: 'ter', fr: 'avoir', it: 'avere', de: 'haben' };
+const ON_THEIR_OWN = {
+  es: 'un una uno unos unas el la los las mucho mucha muchos muchas poco poca pocos pocas bastante algo nada ninguno ninguna demasiado',
+  pt: 'um uma uns umas o a os as muito muita muitos muitas pouco pouca poucos poucas bastante algum alguma nada nenhum nenhuma demais',
+  fr: 'un une des le la les l beaucoup peu assez trop rien',
+  it: 'un uno una le la il lo i gli l molto molta molti molte poco poca pochi poche abbastanza troppo niente nulla qualche',
+  de: 'ein eine einen der die das den viel viele wenig wenige etwas nichts genug',
+};
+const ON_THEIR_OWN_SET = Object.fromEntries(Object.entries(ON_THEIR_OWN).map(([id, list]) => [id, new Set(list.split(' '))]));
+
 // A heard question answered with a listed answer that has one or two words wrong only in their ending
 // or article ("Quiero una café", "Tengo dos hijo", "Ich heißt Noa"), or with the question itself said
 // back: wrong, compared with that answer — not an answer of the learner's own to grade themselves.
 // A change of gender (cansado / cansada) is not a near miss: it can be right for the speaker.
 // Three more, where the learner reaches for a listed answer and misses it:
 //   · "to be" for "to have" or the other way round, the rest as listed ("Estoy hambre", "No soy hambre");
-//   · exactly the words of a listed answer in another order ("Tengo no hambre");
-//   · to a yes / no question, a listed answer with its verb left out, its other words kept in any order
-//     ("No hambre", "Hambre sí", "Nein, Hunger"). Not to a question word: "Un café" answers "¿Qué
-//     quieres?". And not a shorter answer that keeps the verb ("Sí, quiero"), nor anything with a word of
-//     its own ("Sí, un poco", "Quiero agua"): those are the learner's own.
+//   · a listed answer with its negation moved out of its place ("Tengo no hambre", "Ich nicht bin
+//     müde"). Any other order is the learner's own: Romance adverbs move freely ("No puedo mañana" for
+//     "Mañana no puedo", "È venerdì oggi"), and so does Brazilian não ("Sei não");
+//   · to a yes / no question, a listed "have" idiom answered with its noun alone ("No hambre", "Hambre
+//     sí", "Nein, Hunger"). Not to a question word ("Hambre" can answer "¿Qué tienes?"), and not any other
+//     short answer: dropping the verb is how people answer ("Sí, dos hijos", "No, de Israel", "Ja, ein
+//     Bier", "Nein, keine Zeit", "Sí, un poco") — those are the learner's own.
 // Returns the listed answer to compare with, or null.
 export function nearMiss(input, targets, lang = '', { question = '', anyNumber = true } = {}) {
   const norm = (s) => (anyNumber ? maskNumbers(s, lang) : words(s, lang));
@@ -911,26 +939,50 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
     const hit = listed.find(({ w }) => key(w) === said && which(w) !== which(u));
     if (hit) return hit.t;
   }
-  // The listed answers' own words, in another order or with the verb left out.
+  const said = u.map(f), saidKey = said.join(' ');
+  const subject = new Set([...(PRONOUNS[id] || []), ...(SUBJECTS[id] || [])].map(f));
+  // A negation out of its place: the listed answer with the negation and its neighbour swapped.
+  const before = new Set((NEG_BEFORE[id] || []).map(f)), after = new Set((NEG_AFTER[id] || []).map(f));
+  if (before.size || after.size) {
+    for (const t of targets) {
+      // (a comma or a stop after a word is kept as §: the no of "No, gracias" is an answer, not a
+      // negation, and "Gracias, no" is fine)
+      const ws = [], pause = new Set();
+      for (const x of norm(String(t).replace(/[,;:.!?…]/g, ' § ')).split(' ').filter(Boolean)) {
+        if (x !== '§') ws.push(f(x));
+        else if (ws.length) pause.add(ws.length - 1);
+      }
+      if (ws.length !== said.length) continue;
+      const swapped = (k) => [...ws.slice(0, k), ws[k + 1], ws[k], ...ws.slice(k + 2)].join(' ');
+      for (let k = 0; k + 1 < ws.length; k++) {
+        // before the verb: moved after it, with more to come (Brazilian "Sei não" for "Não sei" is right)
+        if (before.has(ws[k]) && !pause.has(k) && k + 2 < ws.length && swapped(k) === saidKey) return t;
+        // after the verb: moved in front of it, between the subject (or ne) and the verb
+        if (after.has(ws[k + 1]) && k > 0 && (subject.has(ws[k - 1]) || before.has(ws[k - 1])) && swapped(k) === saidKey) return t;
+      }
+    }
+  }
+  // To a yes / no question, a "have" idiom answered with its noun alone. The noun is the one word said
+  // besides yes, no, thanks and a subject; the listed answer has it right after its "have", and nothing
+  // else of it was left out.
+  const yesNo = question && !(WH[id] && WH[id].test(question));
+  if (!yesNo || !verbOf || !HAVE[id]) return null;
   const filler = new Set([...(YES_NO[id] || []), ...(BACK[id] || []).flatMap((b) => b.split(' ')), ...(POLITE[id] || []).flatMap((p) => words(p, lang).split(' '))].map(f));
-  const said = u.map(f);
-  if (!said.some((w) => w.length >= 4 && !filler.has(w))) return null;
+  const content = said.filter((x) => !filler.has(x) && !subject.has(x));
+  const noun = content[0];
+  if (content.length !== 1 || !/^\p{L}{2,}$/u.test(noun) || ON_THEIR_OWN_SET[id]?.has(noun) || /^kein/.test(noun)) return null;
+  const have = new Set([...verbOf].filter(([, v]) => v === HAVE[id]).map(([x]) => f(x)));
   const count = (ws) => ws.reduce((m, w) => m.set(w, (m.get(w) || 0) + 1), new Map());
   const mine = count(said);
-  // (a verb: to be / to have, or a word of the question in another form — quiero for quieres)
-  const asked = norm(question).split(' ').filter(Boolean).map(f);
-  const verbish = (w) => (verbOf ? [...verbOf.keys()] : []).some((v) => f(v) === w) || asked.some((q) => q !== w && q.length >= 3 && w.length >= 3 && q.slice(0, 3) === w.slice(0, 3));
-  const yesNo = question && !(WH[id] && WH[id].test(question));
-  const subject = new Set([...(PRONOUNS[id] || []), ...(SUBJECTS[id] || [])].map(f));
   for (const { t, w } of listed) {
     const ws = w.map(f), theirs = count(ws);
     if ([...mine].some(([x, n]) => (theirs.get(x) || 0) < n)) continue;
-    // (the listed answer's words that were not said)
+    // (the listed answer's words that were not said: its "have", and perhaps a subject or a yes / no)
     const unsaid = new Map(mine);
     const left = ws.filter((x) => !(unsaid.get(x) > 0 && unsaid.set(x, unsaid.get(x) - 1)));
-    if (!left.length && ws.join(' ') !== said.join(' ')) return t;
-    // (the verb may go with its subject: "Nein, Hunger" for "Nein, ich habe Hunger")
-    if (yesNo && left.some(verbish) && left.every((x) => verbish(x) || filler.has(x) || subject.has(x))) return t;
+    const verbs = left.filter((x) => have.has(x));
+    if (verbs.length !== 1 || !left.every((x) => have.has(x) || filler.has(x) || subject.has(x))) continue;
+    if (ws[ws.indexOf(verbs[0]) + 1] === noun) return t;
   }
   return null;
 }
