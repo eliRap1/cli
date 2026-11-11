@@ -1,8 +1,8 @@
 // Persistent state. Everything lives on the device (localStorage); nothing is sent anywhere.
 
-import { dayKey, dayStart, addDays, DAY } from './srs.js';
+import { dayKey, dayStart, addDays, DAY, RETENTION, RETENTIONS } from './srs.js';
 import { streakInfo } from './motivation.js';
-import { sanitizer, onSanitizer } from './registry.js';
+import { sanitizer, onSanitizer, registerSanitizer } from './registry.js';
 
 const KEY = 'daber.v1';
 const LOG_MAX = 4000;
@@ -20,6 +20,7 @@ function blank() {
     settings: {
       minutes: 10, strictAccents: false, rate: 1, voices: {}, theme: 'auto',
       audio: true, mic: true, aiKey: '', aiModel: 'claude-opus-5-5',
+      retention: RETENTION, // pace (ROADMAP B20): 0.9 steady, 0.85 faster
     },
     courses: {},
     days: {},
@@ -34,6 +35,53 @@ function blank() {
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = (x, d = 0) => (Number.isFinite(x) ? x : d);
 const SAFE = /^[a-z][a-z0-9_-]{0,31}$/i;
+const CARD_ID = /\|[cp]$/;
+
+// ── the engine's own saved data (W1-E, ROADMAP B3, B16, B25) ─────────────────────────────────────────
+// cs.miss[cardId] = { input, ts, ex, c? }: the last wrong answer per card, for the contrast card before a
+// leech's next showing (c: when that contrast was shown) and for the mistakes notebook (B16). The newest
+// MISS_MAX are kept: an old slip says little about what is hard now.
+export const MISS_MAX = 300;
+export function cleanMiss(raw) {
+  const rows = Object.entries(isObj(raw) ? raw : {})
+    .filter(([id, m]) => CARD_ID.test(id) && isObj(m) && Number.isFinite(m.ts))
+    .map(([id, m]) => {
+      const row = { input: typeof m.input === 'string' ? m.input.slice(0, 300) : '', ts: m.ts, ex: typeof m.ex === 'string' ? m.ex.slice(0, 32) : '' };
+      if (Number.isFinite(m.c)) row.c = m.c;
+      return [id, row];
+    })
+    .sort((a, b) => b[1].ts - a[1].ts)
+    .slice(0, MISS_MAX);
+  return Object.fromEntries(rows);
+}
+// cs.track: the units to teach first, in this order, for a goal the learner chose (B25); null = course order.
+const UNIT_ID = /^[a-z0-9-]{1,32}$/;
+export function cleanTrack(raw) {
+  if (!Array.isArray(raw)) return null;
+  const ids = [...new Set(raw.filter((x) => typeof x === 'string' && UNIT_ID.test(x)))].slice(0, 300);
+  return ids.length ? ids : null;
+}
+// cs.ext.lat[cardId]: rolling median of the milliseconds from a prompt being ready to the first keystroke or
+// the first sound of an answer (B3, used by fluency B15). cs.ext.sched: the engine's bookkeeping —
+// credits (implied comprehension credits so far: every third may be kept as a real listening check),
+// dict[cardId] (right dictations, Russian literacy), lat5[cardId] (the last few latencies the median is of).
+const msOk = (v) => Number.isFinite(v) && v > 0 && v < 3600000;
+registerSanitizer('lat', (raw) => {
+  if (!isObj(raw)) return undefined;
+  return Object.fromEntries(Object.entries(raw).filter(([id, v]) => CARD_ID.test(id) && msOk(v)).map(([id, v]) => [id, Math.round(v)]));
+});
+registerSanitizer('sched', (raw) => {
+  if (!isObj(raw)) return undefined;
+  const counts = (o) => Object.fromEntries(Object.entries(isObj(o) ? o : {}).filter(([id, v]) => CARD_ID.test(id) && Number.isInteger(v) && v > 0));
+  return {
+    credits: Number.isInteger(raw.credits) && raw.credits > 0 ? raw.credits : 0,
+    dict: counts(raw.dict),
+    lat5: Object.fromEntries(Object.entries(isObj(raw.lat5) ? raw.lat5 : {})
+      .filter(([id, v]) => CARD_ID.test(id) && Array.isArray(v))
+      .map(([id, v]) => [id, v.filter(msOk).map(Math.round).slice(-5)])
+      .filter(([, v]) => v.length)),
+  };
+});
 
 // Time is also booked by kind, so Progress can say where it went (ROADMAP B19). Other names are accepted
 // as long as they are plain, so a later package does not have to change this file.
@@ -80,6 +128,7 @@ export function sanitize(raw) {
     sysKb: !!st.sysKb,
     aiKey: typeof st.aiKey === 'string' ? st.aiKey : '',
     aiModel: typeof st.aiModel === 'string' ? st.aiModel : b.settings.aiModel,
+    retention: RETENTIONS.includes(st.retention) ? st.retention : RETENTION,
   };
   for (const [id, c] of Object.entries(isObj(raw.courses) ? raw.courses : {})) {
     if (!isObj(c)) continue;
@@ -87,7 +136,7 @@ export function sanitize(raw) {
     const lvl = (v) => ([0, 1, 2].includes(v) ? v : 0);
     const cards = {};
     for (const [cardId, k] of Object.entries(isObj(c.cards) ? c.cards : {})) {
-      if (!isObj(k) || !/\|[cp]$/.test(cardId)) continue;
+      if (!isObj(k) || !CARD_ID.test(cardId)) continue;
       cards[cardId] = { s: num(k.s), d: num(k.d), due: num(k.due), last: num(k.last), reps: num(k.reps), lapses: num(k.lapses) };
       if (k.k === 1) cards[cardId].k = 1; // marked known at placement, not yet reviewed
     }
@@ -108,11 +157,18 @@ export function sanitize(raw) {
       stories: Object.fromEntries(Object.entries(isObj(c.stories) ? c.stories : {}).filter(([, v]) => isObj(v))),
       ext: cleanExt(c.ext, 'course', id),
     };
+    // (only when there is something: a state without them stays exactly as it was)
+    const miss = cleanMiss(c.miss);
+    if (Object.keys(miss).length) s.courses[id].miss = miss;
+    const track = cleanTrack(c.track);
+    if (track) s.courses[id].track = track;
   }
   for (const [k, d] of Object.entries(isObj(raw.days) ? raw.days : {})) {
     if (!isObj(d) || !/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
     s.days[k] = { ms: Math.max(0, num(d.ms)), n: num(d.n), ok: num(d.ok), new: num(d.new), by: stamps(d.by) };
     if (isObj(d.newBy)) s.days[k].newBy = stamps(d.newBy);
+    if (isObj(d.freeBy)) s.days[k].freeBy = stamps(d.freeBy);
+    if (isObj(d.wordsBy)) s.days[k].wordsBy = stamps(d.wordsBy);
     if (isObj(d.doneBy)) s.days[k].doneBy = stamps(d.doneBy);
     if (isObj(d.kinds)) {
       const kinds = {};
@@ -227,15 +283,33 @@ export function logAttempt({ courseId, cardId, ex, skills, correct, rating, revi
   if (state.log.length > LOG_MAX) state.log.splice(0, state.log.length - LOG_MAX);
 }
 
-export function countNew(n, courseId, now = Date.now()) {
+// free: an item that costs next to nothing to learn (a letter or a word without a spelling trap in the
+// literacy course): counted as met, but not against the day's ceiling on new items (freeBy).
+export function countNew(n, courseId, now = Date.now(), { free = false } = {}) {
   const d = (state.days[dayKey(now)] ||= { ms: 0, n: 0, ok: 0, new: 0, by: {} });
   d.new += n;
   if (courseId) (d.newBy ||= {})[courseId] = (d.newBy[courseId] || 0) + n;
+  if (courseId && free) (d.freeBy ||= {})[courseId] = (d.freeBy[courseId] || 0) + n;
 }
 
-// New items met today in one course: the daily ceiling is per language.
+// New items met today in one course that count against the daily ceiling (it is per language).
 export function newToday(courseId, now = Date.now()) {
-  return state.days[dayKey(now)]?.newBy?.[courseId] || 0;
+  const d = state.days[dayKey(now)];
+  return Math.max(0, (d?.newBy?.[courseId] || 0) - (d?.freeBy?.[courseId] || 0));
+}
+
+// Letters and trap-free words met today in one course (literacy): on top of the ceiling, with a bound.
+export function freeToday(courseId, now = Date.now()) {
+  return state.days[dayKey(now)]?.freeBy?.[courseId] || 0;
+}
+
+// Words of the words lane (B24) met today in one course: they have a small ceiling of their own.
+export function countWords(n, courseId, now = Date.now()) {
+  const d = (state.days[dayKey(now)] ||= { ms: 0, n: 0, ok: 0, new: 0, by: {} });
+  (d.wordsBy ||= {})[courseId] = (d.wordsBy[courseId] || 0) + n;
+}
+export function wordsToday(courseId, now = Date.now()) {
+  return state.days[dayKey(now)]?.wordsBy?.[courseId] || 0;
 }
 
 export function streak(now = Date.now()) {

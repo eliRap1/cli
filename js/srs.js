@@ -12,6 +12,9 @@ const C = -0.5;
 export const DAY = 86400000;
 const ROLLOVER = 4 * 3600000; // a "day" runs 04:00 → 04:00 so late-night sessions count for the same day
 export const RETENTION = 0.9;
+// The pace setting (ROADMAP B20): "Steady" schedules for 90% recall, "Faster" for 85% — intervals about
+// 60% longer, so more time goes to new material and a few more things are forgotten.
+export const RETENTIONS = [0.9, 0.85];
 export const MAX_INTERVAL = 365;
 export const RELEARN_DELAY = 10 * 60000;
 
@@ -55,7 +58,9 @@ export function cardR(card, now) {
 }
 
 // g: 1 = forgot, 2 = hard, 3 = good, 4 = easy. Returns a new card; never mutates.
-export function review(card, g, now, rng = Math.random) {
+// retention: the recall probability the next interval aims for (RETENTIONS); the memory model itself
+// (stability, difficulty) does not depend on it.
+export function review(card, g, now, rng = Math.random, { retention = RETENTION } = {}) {
   let s, d;
   // A card without a usable memory state (never reviewed, or repaired after a damaged save) starts fresh.
   if (!card.reps || !(card.s > 0)) {
@@ -82,7 +87,7 @@ export function review(card, g, now, rng = Math.random) {
   if (g === 1) {
     due = now + RELEARN_DELAY;
   } else {
-    let iv = intervalFor(s);
+    let iv = intervalFor(s, RETENTIONS.includes(retention) ? retention : RETENTION);
     if (iv > 4) iv *= 0.95 + rng() * 0.1; // small fuzz so cards learned together don't stay clumped forever
     iv = Math.min(MAX_INTERVAL, Math.max(1, Math.round(iv)));
     due = dayStart(now) + iv * DAY;

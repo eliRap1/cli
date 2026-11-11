@@ -1,5 +1,102 @@
-/* Styles of the listen package. Linked once from index.html, after css/app.css.
-   Use only the :root tokens of css/app.css (colours, type, space, radius, shadow, motion), so light and dark
-   both work without rules of their own. Put any RTL rule here too, preferably with logical properties
-   (margin-inline-start, inset-inline-end, text-align: start) instead of html[dir="rtl"] overrides.
-   Prefix every selector with the package's own class, so nothing here restyles another screen. */
+/* Styles of the listen package (W1-L): the listen screen, the re-listen and library steps, playing in a row.
+   Linked once from index.html, after css/app.css. Only the :root tokens of css/app.css (light and dark both
+   follow them), logical properties for right-to-left, and every selector starts with an ls- class.
+   The step cards reuse the story classes of app.css (.story, .story-row, .story-who…), so a text heard
+   again looks like the conversation it was the first time. */
+
+/* ── the listen screen ─────────────────────────────────────── */
+.ls-page .lead { margin-top: calc(-1 * var(--s2)); }
+.ls-week {
+  display: flex; align-items: center; gap: var(--s2);
+  color: var(--muted); font-size: var(--t-md); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.ls-week .ico { color: var(--accent); }
+.ls-allbtn { width: 100%; }
+.ls-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.ls-item {
+  display: flex; flex-direction: column; gap: var(--s2);
+  padding: var(--s4); border-radius: var(--r-lg);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--e1);
+}
+/* Ready to be heard again: a quiet marker on the starting edge, not an alarm. */
+.ls-item.due { border-inline-start: 3px solid var(--accent); }
+.ls-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ls-title { font-weight: 700; font-size: var(--t-lg); line-height: 1.3; overflow-wrap: anywhere; }
+.ls-kind { color: var(--muted); font-size: var(--t-sm); }
+.ls-meta {
+  display: flex; flex-wrap: wrap; gap: 4px var(--s3);
+  color: var(--muted); font-size: var(--t-sm); font-variant-numeric: tabular-nums;
+}
+.ls-meta > span + span::before { content: "·"; margin-inline-end: var(--s3); color: var(--faint); }
+.ls-due { color: var(--accent); font-weight: 650; font-size: var(--t-sm); margin-top: -4px; }
+.ls-btns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.ls-btns .btn { flex: 1 1 8rem; min-height: 44px; padding: 6px 14px; font-size: var(--t-md); }
+.ls-empty p { color: var(--muted); line-height: 1.5; }
+
+/* ── the steps ─────────────────────────────────────────────── */
+.ls-card .story-rows { margin-top: var(--s1); }
+.ls-rate, .ls-next {
+  display: flex; align-items: center; gap: var(--s2); margin: 0;
+  color: var(--muted); font-size: var(--t-sm); font-weight: 600;
+}
+.ls-rate .ico, .ls-next .ico { color: var(--accent); flex: none; }
+.ls-rate bdi { font-variant-numeric: tabular-nums; }
+.ls-card > .hint { text-align: start; }
+.ls-along-btns { gap: var(--s2); }
+.ls-along-btns .btn { flex: 1 1 10rem; min-height: 44px; font-size: var(--t-md); }
+.ls-card > .btn.link.small[aria-pressed] { margin-block: -2px; }
+
+/* A line read while it is heard: the voice's line is marked; the play button sits at the line's end. */
+.ls-line { align-items: flex-start; }
+.ls-line .story-text { flex: 1; }
+.ls-line .ls-say { width: 36px; height: 36px; align-self: center; }
+.ls-line .sub[hidden] { display: none; }
+
+/* A glossed word: underlined with dots, tappable (44px of touch target through its padding and a halo). */
+.ls-word {
+  position: relative; display: inline; padding: 0; margin: 0; border: 0; background: none;
+  font: inherit; color: inherit; cursor: pointer;
+  text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px;
+  border-radius: 4px;
+}
+.ls-word::after { content: ""; position: absolute; inset: -12px -4px; }
+.ls-word:active, .ls-word:focus-visible { background: var(--accent-soft); }
+.ls-gloss {
+  min-height: 1.6em; padding: 10px 14px; border-radius: var(--r-md);
+  background: var(--accent-soft); color: var(--ink); font-size: var(--t-md);
+}
+.ls-gloss:empty { display: none; }
+
+/* Shadow 2 lines: a closed block under the text, opened by the learner. */
+.ls-shadow {
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--raised);
+  padding: 0 var(--s4);
+}
+.ls-shadow > summary {
+  min-height: 44px; display: flex; align-items: center; gap: var(--s2);
+  color: var(--accent); font-weight: 650; font-size: var(--t-md); cursor: pointer;
+}
+.ls-shadow[open] { padding-bottom: var(--s3); }
+.ls-shadow .hint { text-align: start; margin: 0 0 var(--s2); }
+.ls-shadow-row {
+  display: flex; align-items: center; gap: var(--s3); padding: var(--s2) 0;
+  border-top: 1px solid var(--line);
+}
+.ls-shadow-row > bdi { flex: 1; min-width: 0; }
+.ls-shadow-row .tl { display: block; direction: ltr; text-align: left; font-size: var(--t-lg); }
+
+/* A solid item's review in another voice: where the voice is from, and how fast. */
+.ls-voice {
+  display: inline-flex; align-items: center; gap: 6px; align-self: center;
+  padding: 4px 12px; border-radius: var(--r-pill); background: var(--sunken);
+  color: var(--muted); font-size: var(--t-sm); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+
+/* ── playing everything in a row ───────────────────────────── */
+.ls-all { align-items: stretch; }
+.ls-now { display: flex; flex-direction: column; gap: 4px; }
+.ls-now .eyebrow { align-self: flex-start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-word, .ls-item { transition: none; }
+}

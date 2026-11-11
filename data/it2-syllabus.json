@@ -1,6 +1,6 @@
 {
- "note": "Syllabus for Italian units it09–it16 (stage 1, block 1), the plan for data/it2.js. A unit may use only words taught in it01–it08 (item targets and alternatives) plus the new_vocab of the units up to its own, in the order of the \"units\" array below, which is the teaching order (data/it2.js keeps the same order). Every prompt that uses tu or Lei is labelled (informal) / (formal) in English and (לא רשמי) / (רשמי) in Hebrew; a prompt to a group says (to a group).",
- "characters": "Dani: Israeli, from Tel Aviv, 30, learning Italian, has two brothers and an 18-year-old sister, not married. Giulia: Italian, 28, has a dog, works on Tuesdays; her sister Sara (23) is Marco's girlfriend (revealed in it13). Marco: from Rome, lives here, speaks a little Hebrew, always sends people to the right when it is the left. Signora Rossi: runs the café, about seventy, uses Lei with Dani and tu with Giulia; has an unmarried son of thirty and a daughter. New in this block: Anna (a stranger at the station, it09), a waiter (it14), Paola (a host who writes to Dani, reply tasks).",
+ "note": "Syllabus for Italian units it09–it24 (stage 1, blocks 1 and 2), the plan for data/it2.js. A unit may use only words taught in it01–it08 (item targets and alternatives) plus the new_vocab of the units up to its own, in the order of the \"units\" array below, which is the teaching order (data/it2.js keeps the same order). Every prompt that uses tu or Lei is labelled (informal) / (formal) in English and (לא רשמי) / (רשמי) in Hebrew; a prompt to a group says (to a group); a question to one person whose ending shows their gender says (to a man) / (to a woman).",
+ "characters": "Dani: Israeli, from Tel Aviv, 30, learning Italian, has two brothers and an 18-year-old sister, not married. Giulia: Italian, 28, has a dog, works on Tuesdays; her sister Sara (23) is Marco's girlfriend (revealed in it13). Marco: from Rome, lives here, speaks a little Hebrew, always sends people to the right when it is the left. Signora Rossi: runs the café, about seventy, uses Lei with Dani and tu with Giulia; has an unmarried son of thirty and a daughter. New in this block: Anna (a stranger at the station, it09), a waiter (it14), Paola (a host who writes to Dani, reply tasks). Block 2 (it17–it24): Marco never pays and keeps losing things (keys, phone); he misses trains and still sends everyone right; Signora Rossi uses tu with Marco. New: a greengrocer (Fruttivendolo, it23), a ticket clerk (Impiegata, it24), a lady in Rome (Una signora, it24).",
  "units": [
   {
    "id": "it09",
@@ -81,6 +81,86 @@
    "new_vocab": ["piace, piacciono", "ti, Le (to you)", "Italia with the article (l'Italia)", "cani", "ballare", "cucinare", "anche, a me", "neanche", "adoro", "te (a te)"],
    "items": ["mi_piace: Mi piace.", "ti_piace: Ti piace?", "le_piace_l_italia: Le piace l'Italia?", "mi_piace_molto_il_caffe: Mi piace molto il caffè italiano.", "non_mi_piace_la_birra: Non mi piace la birra.", "mi_piacciono_i_cani: Mi piacciono i cani.", "ti_piace_ballare: Ti piace ballare?", "mi_piace_cucinare: Mi piace cucinare.", "anche_a_me: Anche a me.", "a_me_no: A me no.", "neanche_a_me: Neanche a me.", "cosa_ti_piace_fare: Cosa ti piace fare?", "adoro_la_pizza: Adoro la pizza!", "e_a_te: E a te?"],
    "story": "Giulia asks Dani what he likes; he does not like dogs — until he remembers that Giulia has one, which is now eating his pizza."
+  },
+  {
+   "id": "it17",
+   "title_en": "Conversation glue",
+   "title_he": "מילות דבק לשיחה",
+   "situation": "Real conversation: starting and buying time, reacting to news, pushing a friend, shrugging, putting a plan off.",
+   "pattern": "Conversation glue, learnt as whole chunks: allora / beh to start or buy time, comunque to wrap up or get back to the point; davvero?, ma dai!, che bello!, che peccato!, meno male!, infatti! to react; dai! to push; boh! to shrug; magari! = I wish!, magari + a plan = maybe. Senti (informal) / Senta (formal) to get attention.",
+   "new_vocab": ["allora", "facciamo (fare, noi)", "beh", "dai (come on)", "ma dai", "davvero", "boh", "magari", "comunque", "che bello (bello)", "che peccato (peccato)", "meno male", "senti", "infatti"],
+   "items": ["allora_che_facciamo: Allora, che facciamo?", "beh_non_lo_so: Beh, non lo so.", "dai_vieni: Dai, vieni!", "ma_dai: Ma dai!", "davvero: Davvero?", "boh: Boh!", "magari: Magari!", "magari_domani: Magari domani.", "comunque_non_ho_tempo: Comunque, non ho tempo.", "che_bello: Che bello!", "che_peccato: Che peccato!", "meno_male: Meno male!", "senti_ho_una_domanda: Senti, ho una domanda.", "infatti: Infatti!"],
+   "story": "Giulia wants to go dancing; Dani says maybe pizza, then that he works tomorrow — but tomorrow is Sunday. Marco and Sara are coming too, so Dani gives in: maybe tonight he will like dancing? Magari!"
+  },
+  {
+   "id": "it18",
+   "title_en": "Yesterday",
+   "title_he": "אתמול",
+   "situation": "Saying what you did yesterday; asking whether someone has eaten or slept well; excuses.",
+   "pattern": "Passato prossimo with avere: ho / hai / ha / abbiamo / avete / hanno + participle; -are → -ato, -ere → -uto, -ire → -ito; non before ho; già between ho and the participle. Non ho capito (known since it10) explained.",
+   "new_vocab": ["ieri, ieri sera", "lavorato (lavorare)", "tutto il giorno", "mangiato (mangiare)", "già", "dormito (dormire)", "comprato (comprare), il pane", "parlato", "avuto (avere)", "conosciuto (conoscere)", "potuto (potere)", "chiamato (chiamare)", "pagato (pagare)"],
+   "items": ["ieri_ho_lavorato: Ieri ho lavorato tutto il giorno.", "hai_mangiato: Hai mangiato?", "ho_gia_mangiato: Ho già mangiato, grazie.", "non_ho_mangiato_niente: Non ho mangiato niente.", "ieri_sera_abbiamo_mangiato: Ieri sera abbiamo mangiato una pizza.", "ho_dormito_male: Ho dormito male.", "ha_dormito_bene: Ha dormito bene?", "ho_comprato_il_pane: Ho comprato il pane.", "abbiamo_parlato_tanto: Abbiamo parlato tanto.", "avete_capito: Avete capito?", "non_ho_avuto_tempo: Non ho avuto tempo.", "ieri_ho_conosciuto_sara: Ieri ho conosciuto Sara.", "scusa_non_ho_potuto: Scusa, non ho potuto.", "hai_chiamato_tua_madre: Hai chiamato tua madre?", "ho_pagato_io: Ho pagato io."],
+   "story": "Monday morning at the café: Dani slept badly — pizza with Marco and Sara, too much talking, and Dani paid as always. He has not eaten; Signora Rossi brings a coffee, already paid for… by Marco."
+  },
+  {
+   "id": "it19",
+   "title_en": "Where did you go?",
+   "title_he": "לאן הלכת?",
+   "situation": "Where did you go, when did you arrive, where were you born; talking about the weekend.",
+   "pattern": "Passato prossimo with essere for going, coming and staying (andare, venire, arrivare, partire, tornare, uscire, rimanere, nascere); the participle agrees: andato / andata / andati / andate, as in Hebrew הלך / הלכה. With Lei it agrees with the person addressed. Irregular: venuto, rimasto, nato.",
+   "new_vocab": ["andato / andata", "uscita / usciti (uscire)", "insieme", "arrivato / arrivata / arrivati (arrivare)", "partita (partire), stamattina", "tornato (tornare)", "venuti (venire), in treno", "rimasti (rimanere)", "nato / nata (nascere)"],
+   "items": ["dove_sei_andato: Dove sei andato ieri?", "sono_andato_al_mare: Sono andato al mare. (g: m)", "sono_andata_al_mare: Sono andata al mare. (g: f)", "sei_uscita_ieri_sera: Sei uscita ieri sera?", "siamo_usciti_insieme: Siamo usciti insieme.", "quando_e_arrivata: Quando è arrivata, signora?", "sono_arrivato_ieri: Sono arrivato ieri. (g: m)", "sono_arrivata_ieri: Sono arrivata ieri. (g: f)", "i_miei_genitori_sono_arrivati: I miei genitori sono arrivati.", "giulia_e_partita: Giulia è partita stamattina.", "marco_e_tornato_a_roma: Marco è tornato a Roma.", "siete_venuti_in_treno: Siete venuti in treno?", "siamo_rimasti_a_casa: Siamo rimasti a casa.", "sono_nato_a_tel_aviv: Sono nato a Tel Aviv. (g: m)", "sono_nata_a_tel_aviv: Sono nata a Tel Aviv. (g: f)"],
+   "story": "Giulia went to the beach with Sara; Dani worked all day; Marco was supposed to go back to Rome this morning — but here he is: he reached the station at nine, the train left at half past eight. Beach on Saturday together — the train is at eight, Marco!"
+  },
+  {
+   "id": "it20",
+   "title_en": "Did, took, saw",
+   "title_he": "עשיתי, לקחתי, ראיתי",
+   "situation": "Telling what you did, saw, took, wrote and read; have you ever been…?",
+   "pattern": "Irregular participles, learnt as words: fatto, preso, visto, detto, scritto, letto, messo; stato with essere (sono stato / stata); È stato bellissimo!; mai = ever in a question.",
+   "new_vocab": ["fatto (fare)", "preso (prendere)", "visto (vedere), un film", "detto (dire), dire di no", "mai (ever)", "stato / stata, due volte", "scritto (scrivere), un messaggio", "letto (leggere)", "messo (mettere), le chiavi", "bellissimo"],
+   "items": ["che_cosa_hai_fatto_ieri: Che cosa hai fatto ieri?", "non_ho_fatto_niente: Non ho fatto niente.", "ho_preso_un_caffe: Ho preso un caffè con Giulia.", "abbiamo_preso_il_treno: Abbiamo preso il treno.", "hai_visto_marco: Hai visto Marco?", "ieri_sera_ho_visto_un_film: Ieri sera ho visto un film.", "scusi_cosa_ha_detto: Scusi, cosa ha detto?", "ha_detto_di_no: Ha detto di no.", "sei_mai_stato_in_italia: Sei mai stato in Italia?", "sono_stato_a_roma: Sono stato a Roma due volte. (g: m)", "sono_stata_a_roma: Sono stata a Roma due volte. (g: f)", "ho_scritto_un_messaggio: Ho scritto un messaggio a Giulia.", "ho_letto_il_tuo_messaggio: Ho letto il tuo messaggio.", "dove_hai_messo_le_chiavi: Dove hai messo le chiavi?", "e_stato_bellissimo: È stato bellissimo!"],
+   "story": "Marco has lost his keys. Sara asks what he did yesterday: coffee with Dani, a film at Dani's place. Signora Rossi has written to Dani: the keys are at her place. Problem solved — but where has Marco put his phone?"
+  },
+  {
+   "id": "it21",
+   "title_en": "There is, there are",
+   "title_he": "יש",
+   "situation": "Finding out what there is around: a café, a pharmacy, wifi, free seats; asking for someone at the door; saying what is wrong.",
+   "pattern": "c'è (one thing) / ci sono (several); non c'è / non ci sono; c'è = exists or is present, è = describes; C'è Marco? — Non c'è; Che cosa c'è? = what's up.",
+   "new_vocab": ["c'è, ci sono", "un bar, qui vicino", "una farmacia", "la gente (singular), tanta", "i turisti, tanti", "posti liberi", "problema (masculine)", "da mangiare", "il frigo", "il wifi", "persone, quante"],
+   "items": ["ce_un_bar_qui_vicino: C'è un bar qui vicino?", "scusi_ce_una_farmacia: Scusi, c'è una farmacia?", "ce_tanta_gente: C'è tanta gente!", "oggi_ci_sono_tanti_turisti: Oggi ci sono tanti turisti.", "ci_sono_posti_liberi: Ci sono posti liberi?", "non_ce_problema: Non c'è problema.", "ce_un_problema: C'è un problema.", "che_cosa_ce: Che cosa c'è?", "ce_marco: C'è Marco?", "no_non_ce: No, non c'è.", "cosa_ce_da_mangiare: Cosa c'è da mangiare?", "in_frigo_non_ce_niente: In frigo non c'è niente.", "ce_il_wifi: C'è il wifi?", "quante_persone_ci_sono: Quante persone ci sono?"],
+   "story": "Dani is hungry and there is nothing in the fridge; the café nearby (on the right… no, the left) is full of tourists and has no free seats. Back home Giulia rings: she has a pizza — and her dog."
+  },
+  {
+   "id": "it22",
+   "title_en": "Can I…? Must I…?",
+   "title_he": "אפשר…? צריך…?",
+   "situation": "Asking whether you may do something, saying what you must do, turning down an invitation, understanding rules.",
+   "pattern": "posso / devo + whole verb (the potere and dovere forms); si può = it is allowed (Si può entrare? Qui non si può fumare); the Lei forms può / deve.",
+   "new_vocab": ["Posso? (pointing at a chair)", "pagare con la carta", "usare il bagno", "si può, entrare", "fumare", "Si può fare!", "devo, devi, deve, dobbiamo", "andare, lavorare, venire (infinitives)", "provare", "la cassa", "prenotare", "aspettare, un momento"],
+   "items": ["posso: Posso?", "posso_pagare_con_la_carta: Posso pagare con la carta?", "posso_usare_il_bagno: Posso usare il bagno?", "si_puo_entrare: Si può entrare?", "qui_non_si_puo_fumare: Qui non si può fumare.", "si_puo_fare: Si può fare!", "scusa_devo_andare: Scusa, devo andare.", "domani_devo_lavorare: Domani devo lavorare.", "cosa_devo_fare: Cosa devo fare?", "devi_provare_questa_pizza: Devi provare questa pizza!", "deve_pagare_alla_cassa: Deve pagare alla cassa. (k: r)", "dobbiamo_prenotare: Dobbiamo prenotare?", "stasera_non_posso_venire: Stasera non posso venire.", "puoi_venire_domani: Puoi venire domani?", "puo_aspettare_un_momento: Può aspettare un momento?"],
+   "story": "Marco wants to pay by card at Signora Rossi's — not possible here. He asks Dani to pay, then has to rush off; Signora Rossi stops him: he must pay. He has nothing, so Dani pays, and Marco must come and work at the café tomorrow. Tomorrow he can't!"
+  },
+  {
+   "id": "it23",
+   "title_en": "Food shopping",
+   "title_he": "קניות אוכל",
+   "situation": "Buying food at the market and the deli; being asked \"anything else?\" or \"still or sparkling?\".",
+   "pattern": "Partitive di + article: del, della, dell', dei, delle (some); after an amount plain di: un chilo di, due etti di, una bottiglia di, mezzo chilo di. Mi dà…? (formal); Altro? — Basta così.",
+   "new_vocab": ["del, della, dell', dei, delle", "il pane, il latte, la frutta, i pomodori, le banane, le mele, le patate, il formaggio, il vino rosso, l'acqua naturale / frizzante", "prendo (I'll take)", "un chilo, mezzo chilo, due etti, una bottiglia", "dà (formal: you give)", "costano, al chilo", "altro", "basta così", "un sacchetto"],
+   "items": ["vorrei_del_pane: Vorrei del pane.", "ce_del_latte: C'è del latte?", "ho_comprato_della_frutta: Ho comprato della frutta.", "prendiamo_dei_pomodori: Prendiamo dei pomodori?", "prendo_anche_delle_banane: Prendo anche delle banane.", "dell_acqua_naturale: Dell'acqua naturale, per favore.", "naturale_o_frizzante: Naturale o frizzante? (k: r)", "un_chilo_di_patate: Un chilo di patate, per favore.", "due_etti_di_formaggio: Due etti di formaggio, per favore.", "una_bottiglia_di_vino_rosso: Una bottiglia di vino rosso.", "mi_da_mezzo_chilo_di_mele: Mi dà mezzo chilo di mele?", "quanto_costano_al_chilo: Quanto costano al chilo?", "altro: Altro? (k: r)", "basta_cosi: Basta così, grazie.", "mi_puo_dare_un_sacchetto: Mi può dare un sacchetto?"],
+   "story": "Dani is making pizza: at the greengrocer's he buys a kilo of tomatoes and half a kilo of apples (two euros a kilo), then asks for cheese — at a fruit stall. Giulia will get the cheese and the wine."
+  },
+  {
+   "id": "it24",
+   "title_en": "Getting around",
+   "title_he": "להתנייד",
+   "situation": "Asking the way and following directions; buying a train ticket; platform, departure time, delays, changes.",
+   "pattern": "The Lei command: -are verbs → -i (giri, attraversi), the others → -a (prenda, scenda); andare → vada. To a friend it is the other way round (gira, prendi, scendi, vai). Station words: biglietto per, solo andata / andata e ritorno, binario, in ritardo, cambiare.",
+   "new_vocab": ["per + a place (Scusi, per la stazione?)", "lontano", "cinque minuti a piedi", "giri (girare)", "prenda, la seconda", "vada", "attraversi, la piazza", "scenda, la prossima fermata", "un biglietto per", "solo andata, andata e ritorno", "il binario, parte (partire)", "il prossimo treno", "in ritardo", "cambiare"],
+   "items": ["scusi_per_la_stazione: Scusi, per la stazione?", "e_lontano: È lontano?", "sono_cinque_minuti_a_piedi: Sono cinque minuti a piedi.", "giri_a_destra: Giri a destra.", "prenda_la_seconda_a_sinistra: Prenda la seconda a sinistra.", "vada_sempre_dritto: Vada sempre dritto.", "attraversi_la_piazza: Attraversi la piazza.", "scenda_alla_prossima_fermata: Scenda alla prossima fermata.", "un_biglietto_per_roma: Un biglietto per Roma, per favore.", "solo_andata_o_andata_e_ritorno: Solo andata o andata e ritorno? (k: r)", "andata_e_ritorno: Andata e ritorno, per favore.", "da_che_binario_parte: Da che binario parte il treno per Roma?", "a_che_ora_parte_il_prossimo_treno: A che ora parte il prossimo treno?", "il_treno_e_in_ritardo: Il treno è in ritardo.", "devo_cambiare: Devo cambiare?"],
+   "story": "Dani buys a return ticket to Rome; the train is late — thank goodness. In Rome a lady gives directions to Piazza Navona (straight on, across the square, second on the left); Marco's message says right. Always right, Marco: they go left."
   }
  ]
 }

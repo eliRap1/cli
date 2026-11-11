@@ -760,4 +760,8 @@ boules foule foules moule moules roule coule soûl pêcher pêcheur pécher péc
 menthe coûts coût chœur pleur pleurs mûr mûre mûres crû
 répétition épeler épelles épellent épelons épelez épelé épelée signifier signifient signifié zéros âges papa
 maman retards dommages galette galettes pizzas croissants
+mangeai passa rater rate rates ratez ratent ratée ratés ratées manquer manque manquez réserve réserves réservez
+réservent réservons réservée réservés réservées réservation naissance course textos fume fumes fumez fumé puits
+retours directe directs directes fièvres pie gorgée forge tète têtu lièvre médecine mail pin ballet digne tare
+comprit agent caste contrer dot dose frit onde bise
 `;

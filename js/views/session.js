@@ -1,10 +1,10 @@
 // The practice session: one screen that walks through the steps the engine hands out.
 
-import { h, icon, tl, rich, meaning, say, playBtn, toast, go, leave, mixed } from '../ui.js';
+import { h, icon, tl, rich, say, playBtn, toast, go, leave, mixed } from '../ui.js';
 import { t } from '../i18n.js';
-import { state, save, courseState, addTime, logAttempt, countNew, newToday, recentAccuracy, pace, todayMs } from '../store.js';
+import { state, save, courseState, addTime, logAttempt, countNew, newToday, freeToday, countWords, wordsToday, recentAccuracy, pace, todayMs } from '../store.js';
 import { COURSES } from '../courses.js';
-import { Session, buildChoices, exSkills } from '../engine.js';
+import { Session, buildChoices, exSkills, promptOf, contrastOf, retryHint } from '../engine.js';
 import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown, gapAnswers, nearMiss } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake, aiProblem } from '../ai.js';
@@ -16,12 +16,14 @@ import { keyRow } from './parts.js';
 import { explainSlips } from '../slips.js';
 import { stepView, exerciseView } from '../registry.js';
 
-const AUDIO_ONLY = ['listen-mc', 'dictation'];
+const AUDIO_ONLY = ['listen-mc', 'dictation', 'listen-recall'];
 // Nothing new is introduced in the last stretch of a session: there would be no time to practise it.
 const NEW_CUTOFF = 90000;
-// Speaking a sentence known for three weeks or more is timed: starting to speak after more than this
-// counts a right answer as hard (it comes back a little sooner), never as wrong.
+// Saying a sentence known for three weeks or more — or answering a heard question about one — is timed:
+// starting to answer after more than this counts a right answer as hard (it comes back a little sooner),
+// never as wrong. The clock starts when the prompt is ready: shown, or for a heard one, once it was heard.
 const SLOW_AFTER = 21, SLOW_MS = 8000;
+const TIMED = ['speak', 'answer-it'];
 
 export function sessionView({ mode = 'daily', min, more, rest }) {
   const course = COURSES[state.course];
@@ -42,6 +44,11 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     recentAccuracy: recentAccuracy(course.id),
     pace: pace(course.id),
     newToday: newToday(course.id),
+    wordsToday: wordsToday(course.id),
+    freeToday: freeToday(course.id),
+    // the learner's own details (About me: gender for the prompts and the sentences practised) and pace
+    me: state.ext.me || {},
+    retention: state.settings.retention,
     catchUp: !left && !!min && Number(min) < 5,
     onLog: ({ step, correct, rating, review, now }) => logAttempt({
       courseId: course.id, cardId: step.cid, ex: step.ex, skills: exSkills(step.ex, course), correct, rating, review, now,
@@ -165,7 +172,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
   // language may take minutes; a package's step can set its own cap (maxMs) and the kind of time (timeKind).
   function tick() {
     const now = Date.now();
-    const long = step && (step.kind === 'story' || !['ex', 'intro', 'pattern'].includes(step.kind));
+    const long = step && (step.kind === 'story' || !['ex', 'intro', 'pattern', 'contrast'].includes(step.kind));
     const cap = step && Number.isFinite(step.maxMs) ? step.maxMs : long ? 240000 : 60000;
     const dt = Math.max(0, Math.min(now - stepStart, cap));
     stepStart = now;
@@ -205,6 +212,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       else if (step.kind === 'story') storyStep();
       else if (step.kind === 'intro') intro();
       else if (step.kind === 'ex') exercise();
+      else if (step.kind === 'contrast') contrastStep();
       else packageStep();
       // A screen reader hears the new question, and keyboard focus is not lost on <body>. (Once the screen
       // is in the page: the first step is drawn before it is.)
@@ -229,7 +237,21 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
   }
 
   const primary = (label, fn) => h('button.btn.primary', { type: 'button', onclick: fn }, label);
-  const autoSay = () => { if (tog.audio) say(step.item, course); };
+  // Plays the item; resolves when it has been heard (at once when the sound is off).
+  const autoSay = () => (tog.audio ? say(step.item, course) : Promise.resolve(false));
+  // The prompt the learner works from: in Hebrew, in the feminine for a woman where the item has it (hf).
+  const mean = (it) => promptOf(it, ui, session.me);
+  // A heard prompt is ready once it has been heard: the time to the first keystroke or sound starts then.
+  const heardThen = (current) => autoSay().then(() => { if (step === current && !current.firstInput) current.shownAt = Date.now(); });
+
+  // Word-by-word comparison rows (the feedback sheet, the contrast card).
+  // A misspelled word shows exactly which letters were wrong; a wrong word is marked as a whole.
+  const word = (w, tag) => (w.ok ? h('span', w.w)
+    : w.letters ? h('span.near', w.letters.map((x) => (x.ok ? x.t : h(tag + '.ch', x.t))))
+      : h(tag, w.w));
+  // (French: a narrow no-break space before ? ! : ; so the mark never wraps onto a line of its own)
+  const space = (w) => (course.id === 'fr' && /^[?!:;»]/.test(w.w) ? '\u202F' : ' ');
+  const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? space(w) : '', word(w, tag)]);
 
   // ── non-graded steps ───────────────────────────────────────────────────────
 
@@ -277,18 +299,22 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
 
   function intro() {
     const { item } = step;
+    const lane = item.lane === 'words';
     body.append(h('div.card.intro',
-      h('div.eyebrow', t('newItem')),
+      h('div.eyebrow', t(lane ? 'newWord' : item.k === 'r' ? 'newHeard' : 'newItem')),
       h('div.big-tl' + (item.k === 'l' ? '.letter' : ''), { onclick: () => say(item, course) }, tl(item.st || item.t, course)),
       h('div.row.center', playBtn(item, course), playBtn(item, course, { slow: true })),
-      h('div.meaning', meaning(item)),
+      h('div.meaning', mean(item)),
+      // a word of the words lane is met inside a sentence the learner already knows
+      lane ? h('div.word-frame', frameLine(item)) : null,
       item.k === 'l' && item.say ? h('div.note', t('asIn'), ' ', h('bdi', tl(item.say, course, 'b'))) : null,
       item.n ? h('div.note', rich(item.n[ui], course)) : null,
       item.t.includes('Dani') ? h('div.note', t('ownName')) : null),
-      h('p.hint', t(item.k === 'l' ? 'lookLetter' : 'sayAloud')));
+      h('p.hint', t(item.k === 'l' ? 'lookLetter' : item.k === 'r' ? 'hearOnly' : 'sayAloud')));
     const done = (known) => {
-      session.finishIntro(step, { known });
-      if (!known) countNew(1, course.id);
+      const kind = session.finishIntro(step, { known });
+      if (kind === 'new' || kind === 'free') countNew(1, course.id, Date.now(), { free: kind === 'free' });
+      else if (kind === 'word') countWords(1, course.id);
       advance();
     };
     foot.append(
@@ -298,17 +324,58 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     autoSay();
   }
 
+  // A words-lane word inside its known sentence, the word marked.
+  function frameLine(item) {
+    const [a, b] = String(item.frame || '').split('___');
+    return h('span.tl', { lang: course.lang, dir: 'ltr' }, a || '', h('b', item.t), b || '');
+  }
+
+  // Before a leech's next showing (missed four times or more): the last wrong answer against the right one,
+  // the unit's rule in one line, and — when only a name or another wording differed — a way to say the
+  // answer was right. The exercise itself follows a little later (engine finishContrast).
+  function contrastStep() {
+    const current = step;
+    const { item } = current;
+    const c = contrastOf(course, item, current.miss);
+    const unit = course.unitById[item.unit];
+    const rule = unit?.pattern?.[ui] ? unit.pattern[ui].split('\n').find((x) => x.trim()) : null;
+    const target = c.diff ? line(c.diff.target, 'mark') : [item.st || item.t];
+    body.append(h('div.card.contrast',
+      h('div.eyebrow', t('contrastEyebrow')),
+      h('h2', t('contrastTitle')),
+      c.input
+        ? h('div.ct-row', h('span.fb-k', t('lastTime')), h('span.tl.ct-yours', { lang: course.lang, dir: 'ltr' }, line(c.diff.input, 'span.miss')))
+        : h('p.hint', t('contrastNone')),
+      h('div.ct-row', h('span.fb-k', t('rightAnswer')), h('span.tl.ct-answer', { lang: course.lang, dir: 'ltr' }, target), playBtn(item, course)),
+      h('div.ct-meaning', mean(item)),
+      rule ? h('div.note.ct-rule', rich(rule, course)) : item.frame ? h('div.note.ct-rule', frameLine(item)) : null),
+      h('p.hint', t('contrastSoon')));
+    const done = (right) => {
+      if (step !== current) return;
+      session.finishContrast(current, { right });
+      advance();
+    };
+    foot.append(
+      c.right ? h('button.btn.link', { type: 'button', onclick: () => done(true) }, t('wasRight')) : null,
+      primary(t('gotIt'), () => done(false)));
+    onEnter = () => done(false);
+    if (tog.audio) say(item, course);
+  }
+
   // ── graded exercises ───────────────────────────────────────────────────────
 
   function exercise() {
     const { item, ex } = step;
+    const current = step;
     const targets = [item.t, ...item.alt];
+    // (kept across a redraw — a keyboard switch, the sound toggled — so the clock is not reset)
+    if (!step.shownAt) step.shownAt = Date.now();
     if (step.retry) body.append(h('div.eyebrow.retry', t('again')));
     // A line from a conversation says where it comes from (it was never taught as an item).
     else if (item.x && course.unitById[item.unit]?.story) body.append(h('div.eyebrow', t('fromStory', { title: course.unitById[item.unit].story.title[ui] })));
     switch (ex) {
       case 'listen-mc':
-        choices(t('whatHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })));
+        choices(t(item.lane === 'words' ? 'whatWordMean' : 'whatHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })));
         autoSay();
         break;
       case 'read-mc':
@@ -318,42 +385,54 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         // A known sentence is understood from memory, not picked out of four: think of the meaning,
         // then compare and say honestly whether you had it.
         body.append(h('div.prompt', h('div.label', t('whatMean')), h('div.big-tl', tl(item.t, course)), h('p.hint', t('recallHint'))));
-        const reveal = () => feedback({ selfGrade: true });
+        const reveal = () => feedback({ selfGrade: true, recall: true });
         foot.append(primary(t('showMeaning'), reveal));
         onEnter = reveal;
+        break;
+      }
+      case 'listen-recall': {
+        // Heard, not read: what people say to you is understood from the sound alone. Recall the meaning,
+        // then see the text and the meaning and say honestly whether you had it (B3).
+        body.append(h('div.prompt.listen-recall', h('div.label', t(item.lane === 'words' ? 'whatWordMean' : 'whatHear')),
+          h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })),
+          h('p.hint', t('hearRecallHint'))));
+        const reveal = () => feedback({ selfGrade: true, recall: true });
+        foot.append(primary(t('showAnswer'), reveal));
+        onEnter = reveal;
+        autoSay();
         break;
       }
       case 'letter-mc':
         choices(t('whatSound'), h('div.big-tl.letter', tl(item.t, course)));
         break;
       case 'letter-rev':
-        choices(t('whichLetter'), h('div.meaning.big', meaning(item)), true);
+        choices(t('whichLetter'), h('div.meaning.big', mean(item)), true);
         break;
       case 'dictation':
         // Only what was actually said counts here, not other ways of expressing the same thing.
         // …plus spellings that sound exactly the same (French fatigué / fatiguée): the ear cannot tell.
         // In the spelling course the meaning is shown too: the ear alone cannot tell яблоко from яблока.
         typed(t('typeHear'), [h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })),
-          course.script ? h('div.meaning', meaning(item)) : null], [item.t, ...(item.hom || [])], false, { pronouns: false });
-        autoSay();
+          course.script ? h('div.meaning', mean(item)) : null], [item.t, ...(item.hom || [])], false, { pronouns: false });
+        heardThen(current);
         break;
       case 'cloze': {
         const gap = step.gap || item.c;
         // The gap filled, or the whole sentence typed — but not a short alternative ("Regular" for "Más o
         // ____."), which fills no gap.
         const whole = targets.filter((x, i) => i === 0 || normalize(x, course.lang).split(' ').length > 2);
-        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item, gap))], [...gapAnswers(item, gap, course.lang), ...whole], false);
+        typed(t('fillGap'), [h('div.meaning', mean(item)), h('div.cloze', clozeLine(item, gap))], [...gapAnswers(item, gap, course.lang), ...whole], false);
         break;
       }
       case 'speak':
         // Spoken, a spelling the ear cannot tell apart (fatigué / fatiguée) is the same answer.
-        speakEx(t('sayIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), [...targets, ...(item.hom || [])]);
+        speakEx(t('sayIn', { lang: course.name[ui] }), h('div.meaning.big', mean(item)), [...targets, ...(item.hom || [])]);
         break;
       case 'answer-it': {
         // A question is heard, not read, and answered in the language — the step a conversation needs.
         // Any listed answer counts, met or not, also with a yes / no before it or "and you?" after it.
         const answers = answerForms((step.accept || step.replies || []).flatMap((r) => [r.t, ...r.alt, ...(r.hom || [])]), course.lang);
-        const question = h('div.answer-q', { hidden: true }, h('div.big-tl', tl(item.t, course)), h('div.sub', meaning(item)));
+        const question = h('div.answer-q', { hidden: true }, h('div.big-tl', tl(item.t, course)), h('div.sub', mean(item)));
         const peek = h('button.btn.link.small.peek', {
           type: 'button',
           onclick: () => { step.peeked = true; question.hidden = false; peek.remove(); },
@@ -361,7 +440,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         const prompt = h('div', h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), peek, question);
         if (canRecognize && tog.mic && !micRefused) speakEx(t('answerIn', { lang: course.name[ui] }), prompt, answers, { anyNumber: true, answerIt: true });
         else typed(t('answerIn', { lang: course.name[ui] }), prompt, answers, false, { anyNumber: true, answerIt: true });
-        autoSay();
+        heardThen(current);
         break;
       }
       case 'read-aloud':
@@ -377,7 +456,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
           });
           break;
         }
-        typed(t('writeIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), targets, true);
+        typed(t('writeIn', { lang: course.name[ui] }), h('div.meaning.big', mean(item)), targets, true);
       }
     }
   }
@@ -407,7 +486,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
   }
 
   function choices(label, promptNode, reverse = false) {
-    const opts = buildChoices(step.item, { course, cs, ui, rng: Math.random, reverse });
+    const opts = buildChoices(step.item, { course, cs, ui, rng: Math.random, reverse, me: session.me });
     const grid = h('div.choices' + (reverse ? '.letters' : ''));
     opts.forEach((o) => {
       const btn = h('button.choice', { type: 'button' }, reverse ? tl(o.text, course) : o.text);
@@ -430,6 +509,10 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       autocorrect: 'off', spellcheck: false, enterKeyHint: 'done', maxLength: 300, 'aria-label': label,
     });
     if (draft) { input.value = draft; draft = ''; }
+    // The first keystroke ends the search for the words (latency, and the slow-answer rule for a heard question).
+    input.addEventListener('input', () => { if (!step.firstInput && input.value.trim()) step.firstInput = Date.now(); });
+    const card = cs.cards[step.cid];
+    const timed = TIMED.includes(step.ex) && step.ex !== 'speak' && !step.retry && card && card.s >= SLOW_AFTER;
     const hintBox = h('div.hint-box');
     const showHint = () => {
       step.hinted = true;
@@ -456,7 +539,9 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         feedback({ correct: false, rating: 1, input: input.value, typedAnswer: true, saidOther: other });
         return;
       }
-      feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted && !step.peeked ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: !answerIt, answerIt, best: r.best });
+      step.latency = step.firstInput && step.shownAt ? step.firstInput - step.shownAt : null;
+      const slow = timed && correct && step.latency > SLOW_MS;
+      feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted && !step.peeked && !slow ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: !answerIt, answerIt, best: r.best, slow });
     };
     const giveUp = () => {
       input.disabled = true;
@@ -481,8 +566,8 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     // is noted (from the prompt to the first sound heard), and a slow right answer counts as hard, never
     // as wrong. New, missed and retried items are not timed.
     const card = cs.cards[step.cid];
-    const timed = step.ex === 'speak' && !step.retry && card && card.s >= SLOW_AFTER;
-    if (timed && !step.shownAt) step.shownAt = Date.now();
+    const timed = TIMED.includes(step.ex) && !step.retry && card && card.s >= SLOW_AFTER;
+    if (!step.shownAt) step.shownAt = Date.now();
     const mic = h('button.mic', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 42));
     mic.onclick = () => {
       if (revealed) return; // the answer is on screen now: saying it again proves nothing
@@ -492,7 +577,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       status.textContent = t('listening');
       const tapped = Date.now();
       let firstSound = 0;
-      const mine = (listening = recognize(course.lang, (interim) => { firstSound ||= Date.now(); status.textContent = interim; }));
+      const mine = (listening = recognize(course.lang, (interim) => { firstSound ||= Date.now(); step.firstInput ||= firstSound; status.textContent = interim; }));
       mine.promise.then((guesses) => {
         if (listening !== mine) return;
         listening = null;
@@ -510,11 +595,16 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         }
         // A clear answer of the learner's own (real words, not on the list) cannot be checked: no retry for it.
         const own = answerIt && !r.ok && allKnown(r.heard, course.lexicon, course.lang) && !nearMiss(r.heard, targets, course.lang, { question: step.item.t });
-        // The recogniser is a rough judge: one free second try before anything is marked.
+        // The recogniser is a rough judge: one free second try before anything is marked. When the first
+        // try was real words and close (one word off), the retry says which word — and for a "to be" /
+        // "to have" mix-up or a changed ending, which contrast — instead of a neutral "try again".
         if (!r.ok && !step.spokenOnce && !own) {
           step.spokenOnce = true;
+          const near = retryHint(r.heard, targets, course);
           status.className = 'heard retry';
-          status.textContent = t('heardRetry', { heard: r.heard });
+          status.textContent = near
+            ? t(near.kind === 'verb' ? 'retryVerb' : near.kind === 'ending' ? 'retryEnding' : 'retryWord', { heard: r.heard, w: near.said, pair: near.pair || '' })
+            : t('heardRetry', { heard: r.heard });
           return;
         }
         status.className = 'heard';
@@ -526,6 +616,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         }
         // Right only at the second try, or after peeking at the question: remembered, but not easily.
         // Right, but only after a long search for a sentence known for weeks: the same.
+        if (!step.spokenOnce) step.latency = (firstSound || tapped) - step.shownAt;
         const slow = timed && r.ok && !step.spokenOnce && (firstSound || tapped) - step.shownAt > SLOW_MS;
         feedback({ correct: r.ok, rating: r.ok ? (step.spokenOnce || step.peeked || slow ? 2 : 3) : 1, input: r.heard, spoken: !answerIt, answerIt, heardIt: answerIt, slow });
       }).catch((e) => {
@@ -551,7 +642,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
 
   // ── feedback ───────────────────────────────────────────────────────────────
 
-  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false, slow = false, free = false }) {
+  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false, slow = false, free = false, recall = false }) {
     const current = step;
     const { item } = current;
     stopListening();
@@ -564,7 +655,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     const box = h('div.fb');
     const paint = () => {
       box.className = 'fb ' + (selfGrade ? 'neutral' : res.correct ? (res.rating < 3 && (verdict === 'accent' || verdict === 'typo' || verdict === 'spelling') ? 'warn' : 'ok') : 'bad');
-      title.textContent = selfGrade ? t(free ? 'freeTitle' : 'compare')
+      title.textContent = selfGrade ? t(free ? 'freeTitle' : recall ? 'recallTitle' : 'compare')
         : !res.correct ? t(gaveUp ? 'hereItIs' : 'notQuite')
         : verdict === 'accent' ? t('almostAccent') : verdict === 'typo' ? t('almostTypo') : verdict === 'spelling' ? t('almostSpelling') : t('correct');
     };
@@ -577,28 +668,21 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     const near = verdict === 'accent' || verdict === 'typo' || verdict === 'spelling';
     const compared = typedAnswer || (spoken && !correct);
     const d = compared ? diffWords(input, near && best ? best : item.t, course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
-    // A misspelled word shows exactly which letters were wrong; a wrong word is marked as a whole.
-    const word = (w, tag) => (w.ok ? h('span', w.w)
-      : w.letters ? h('span.near', w.letters.map((x) => (x.ok ? x.t : h(tag + '.ch', x.t))))
-        : h(tag, w.w));
-    // (French: a narrow no-break space before ? ! : ; so the mark never wraps onto a line of its own)
-    const space = (w) => (course.id === 'fr' && /^[?!:;»]/.test(w.w) ? '\u202F' : ' ');
-    const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? space(w) : '', word(w, tag)]);
     if (free) rows.push(h('p.hint', t('freeAnswer')));
     if (answerIt) {
       // The question as text now, what was answered, and answers that would have been right.
       if (input) rows.push(h('div.fb-yours', h('span.fb-k', t(heardIt ? 'heard' : 'yourAnswer')), ' ', h('bdi', tl(input, course))));
       rows.push(h('div.fb-answer', tl(item.st || item.t, course), playBtn(item, course)));
-      rows.push(h('div.fb-meaning', meaning(item)));
+      rows.push(h('div.fb-meaning', mean(item)));
       rows.push(h('div.fb-replies', h('span.fb-k', t('couldAnswer')),
-        (current.replies || []).slice(0, 4).map((r) => h('div', h('bdi', tl(r.st || r.t, course, 'b')), meaning(r) ? [' — ', meaning(r)] : null))));
+        (current.replies || []).slice(0, 4).map((r) => h('div', h('bdi', tl(r.st || r.t, course, 'b')), mean(r) ? [' — ', mean(r)] : null))));
     } else if (saidOther) {
       // Heard clearly, and it was a different phrase: say which, so the two are told apart.
-      rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'youSaid' : 'youWrote')), ' ', h('bdi', tl(saidOther.t, course)), ' = ', meaning(saidOther)));
+      rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'youSaid' : 'youWrote')), ' ', h('bdi', tl(saidOther.t, course)), ' = ', mean(saidOther)));
     }
     if (picked) {
       // The option chosen was itself something: say what, so the confusion is cleared up.
-      rows.push(h('div.fb-yours', h('span.fb-k', t('youPicked')), ' ', h('bdi', tl(picked.st || picked.t, course)), ' = ', meaning(picked)));
+      rows.push(h('div.fb-yours', h('span.fb-k', t('youPicked')), ' ', h('bdi', tl(picked.st || picked.t, course)), ' = ', mean(picked)));
     }
     // (an answer that was another known phrase is shown once, above, with its meaning)
     if (answerIt) { /* rows done above */ } else if (compared && !saidOther && current.ex !== 'cloze' && (!correct || near)) {
@@ -611,7 +695,9 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       }
       rows.push(h('div.fb-answer', tl(item.st || item.t, course), playBtn(item, course)));
     }
-    if (!answerIt) rows.push(h('div.fb-meaning', meaning(item)));
+    if (!answerIt) rows.push(h('div.fb-meaning', mean(item)));
+    // A word of the words lane: the sentence it was heard in.
+    if (item.lane === 'words') rows.push(h('div.word-frame', frameLine(item)));
     if (slow) rows.push(h('p.hint', t('startSooner')));
     // In the spelling course a misspelling is explained by the rule it breaks, in one line.
     // Each misspelled word with its stress-marked form, so a slip under stress is not blamed on a vowel rule.
@@ -635,7 +721,8 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     const rule = h('div.fb-rule', { hidden: true });
     const extra = h('div.fb-extra');
     let committed = false;
-    const commit = () => { if (!committed) { committed = true; session.answer(current, res); } };
+    // (the miss kept for the card: what was typed or heard, or the phrase picked in its place — B16)
+    const commit = () => { if (!committed) { committed = true; session.answer(current, { ...res, input: picked ? picked.t : input, latency: current.latency ?? null }); } };
     const cont = () => { pending = null; commit(); advance(); };
     const actions = [];
     if (selfGrade) {
@@ -660,9 +747,11 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         side.push(b);
       }
       // What was wrong is shown above; this is the why — the unit's rule, one tap away, no AI needed.
-      if (!correct) {
+      // (a word of the words lane belongs to no unit: it has no rule to show)
+      const ruleUnit = course.unitById[why[0]?.unit] || course.unitById[item.unit];
+      if (!correct && ruleUnit) {
         // The rule behind the slip when there is one; otherwise the unit this item belongs to.
-        const unit = course.unitById[why[0]?.unit] || course.unitById[item.unit];
+        const unit = ruleUnit;
         const fillRule = () => { if (!rule.childNodes.length) rule.append(h('div.eyebrow', t('ruleOf', { n: unit.index + 1 }), ' · ', unit.title[ui]), ...rich(unit.pattern[ui], course)); };
         const ruleBtn = h('button.btn.link', {
           type: 'button', 'aria-expanded': 'false',
@@ -736,13 +825,14 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       // What went wrong comes first: it is the one thing on this screen worth acting on.
       s.mistakes.length ? h('div.card',
         h('h3', t('toReview')),
-        h('ul.items', s.mistakes.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it))))))) : null,
+        h('ul.items', s.mistakes.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', mean(it))))))) : null,
       any ? h('div.stats',
         s.story ? stat(`${s.story.correct}/${s.story.total}`, t('sStory'), '.hl.wide') : null,
         stat(mins, t(mins === 1 ? 'sMinutes1' : 'sMinutes')),
         stat(s.n, t(s.n === 1 ? 'sExercises1' : 'sExercises')),
         stat(s.n ? Math.round((s.ok / s.n) * 100) + '%' : '–', t('sAccuracy')),
-        stat(s.newItems, t(s.newItems === 1 ? 'sNew1' : 'sNew')),
+        // (letters, words of the words lane: met today too, though not against the day's ceiling)
+        stat(s.newItems + s.freeNew + s.newWords, t(s.newItems + s.freeNew + s.newWords === 1 ? 'sNew1' : 'sNew')),
         s.xp ? stat('+' + s.xp, t('sPoints')) : null) : null,
       levelNow > levelAtStart ? h('div.callout', icon('trend'), h('div', h('b', t('levelUp', { n: levelNow })))) : null,
       // (a level reached is already said just above: not again as a badge)

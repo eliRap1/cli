@@ -14,6 +14,7 @@ import fluency from './strings/fluency.js';
 import reference from './strings/reference.js';
 import progress2 from './strings/progress2.js';
 import checkpoint from './strings/checkpoint.js';
+import engine from './strings/engine.js';
 
 const S = {
   // navigation
@@ -560,7 +561,7 @@ export const SCENARIOS = [
 // A package's key that is already taken keeps the first meaning (a package never silently changes another
 // screen's text) and is listed here, so the tests name it.
 export const DUPLICATES = [];
-const PACKS = { listen, talk, sounds, numbers, kit, me, reading, walk, fluency, reference, progress2, checkpoint };
+const PACKS = { listen, talk, sounds, numbers, kit, me, reading, walk, fluency, reference, progress2, checkpoint, engine };
 for (const [pack, rows] of Object.entries(PACKS)) {
   for (const [key, row] of Object.entries(rows || {})) {
     if (key in S) DUPLICATES.push(`${pack}:${key}`);

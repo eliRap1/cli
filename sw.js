@@ -3,7 +3,7 @@ const VERSION = 'daber-30';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'css/listen.css', 'css/talk.css', 'css/sounds.css', 'css/numbers.css', 'css/kit.css', 'css/me.css',
-  'css/reading.css', 'css/walk.css', 'css/fluency.css', 'css/reference.css', 'css/progress2.css', 'css/checkpoint.css',
+  'css/reading.css', 'css/walk.css', 'css/fluency.css', 'css/reference.css', 'css/progress2.css', 'css/checkpoint.css', 'css/engine.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'js/app.js', 'js/ui.js', 'js/i18n.js', 'js/store.js', 'js/srs.js', 'js/grade.js', 'js/engine.js',
   'js/courses.js', 'js/tts.js', 'js/ai.js', 'js/motivation.js', 'js/numbers.js', 'js/slips.js',
@@ -11,7 +11,7 @@ const FILES = [
   'js/listen.js', 'js/scenes.js', 'js/sounds.js', 'js/record.js', 'js/numdrill.js', 'js/kit.js',
   'js/punct.js', 'js/reading.js', 'js/checkpoint.js', 'js/walk.js', 'js/fluency.js', 'js/search.js',
   'js/strings/listen.js', 'js/strings/talk.js', 'js/strings/sounds.js', 'js/strings/numbers.js', 'js/strings/kit.js', 'js/strings/me.js',
-  'js/strings/reading.js', 'js/strings/walk.js', 'js/strings/fluency.js', 'js/strings/reference.js', 'js/strings/progress2.js', 'js/strings/checkpoint.js',
+  'js/strings/reading.js', 'js/strings/walk.js', 'js/strings/fluency.js', 'js/strings/reference.js', 'js/strings/progress2.js', 'js/strings/checkpoint.js', 'js/strings/engine.js',
   'js/views/home.js', 'js/views/session.js', 'js/views/progress.js', 'js/views/course.js',
   'js/views/tutor.js', 'js/views/settings.js', 'js/views/method.js', 'js/views/onboarding.js', 'js/views/parts.js', 'js/views/story.js', 'js/views/motiv.js', 'js/views/placement.js',
   'js/views/listen.js', 'js/views/talk.js', 'js/views/scene.js', 'js/views/sounds.js', 'js/views/numbers.js', 'js/views/kit.js',

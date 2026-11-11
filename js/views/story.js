@@ -1,19 +1,53 @@
 // A unit's story: connected language made of words the learner already knows.
 // Order matters: understand it cold (listen, or read for script courses) → answer questions about what
 // happened → only then see the text with translations and say it along. Used inside a session and
-// from the course map.
+// from the course map. The text rows of the reveal and the "Shadow 2 lines" block are shared with the
+// re-listen and library steps (js/views/listen.js).
 
 import { h, icon, tl, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime } from '../store.js';
 import { COURSES } from '../courses.js';
 import { completeStory, storyUnlocked } from '../engine.js';
-import { speak, stopSpeaking, canRecognize, recognize } from '../tts.js';
+import { speak, stopSpeaking, canRecognize, recognize, speakerVoice } from '../tts.js';
+import { recordButton } from '../record.js';
+import { heardStory, syncCards, shadowLines } from '../listen.js';
 import { checkSpoken } from '../grade.js';
 import { aiReady } from '../ai.js';
 
 const pick = (o) => o[state.ui] || o.en;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// The speech options of each speaker of a text: a different installed voice per speaker where the phone has
+// several, otherwise the learner's voice with a small pitch shift (tts.js speakerVoice). rate: × the learner's.
+export function castOf(lines, course, rate = 1) {
+  const cast = [...new Set(lines.map((l) => l.who || ''))];
+  const chosen = state.settings.voices[course.id] || '';
+  return (who) => ({ rate: state.settings.rate * rate, ...speakerVoice(course.lang, who || '', cast, { chosen }) });
+}
+
+// The text with its translation, one row per line, a tap on a line plays it (play(line)). missed: the lines
+// that answer a question answered wrongly, marked "the answer is here".
+export function textRows({ lines, course, missed = new Set(), play = null }) {
+  return lines.map((l, n) => h('button.story-row.full' + (missed.has(n) ? '.missed' : ''), {
+    type: 'button',
+    onclick: () => play?.(l),
+  }, l.who ? h('span.story-who', l.who) : null,
+  h('span.story-text', h('bdi', tl(l.st || l.t, course, 'b')), h('span.sub', pick(l)),
+    missed.has(n) ? h('span.story-tag', t('storyAnswerHere')) : null)));
+}
+
+// "Shadow 2 lines" (ROADMAP B6): two lines to say right after the voice, each with the record-and-compare
+// button of js/record.js. Nothing is shown while recording is not possible (recordButton returns null).
+export function shadowBlock({ lines, course, missed = new Set() }) {
+  if (course.script) return null; // the literacy course trains reading and spelling, not pronunciation
+  const rows = shadowLines(lines, missed, course.lang).map((i) => {
+    const btn = recordButton({ text: lines[i].t, lang: course.lang, rate: state.settings.rate });
+    return btn ? h('div.ls-shadow-row', h('bdi', tl(lines[i].st || lines[i].t, course)), btn) : null;
+  }).filter(Boolean);
+  if (!rows.length) return null;
+  return h('details.ls-shadow', h('summary', t('lsShadow')), h('p.hint', t('lsShadowHint')), rows);
+}
 
 // body / foot: containers to render into. audio: whether sound may be used — a value, or a function
 // when the setting can change while the story is open. setEnter(fn): binds the Enter key to the current
@@ -24,12 +58,8 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
   const audioOn = () => (typeof audio === 'function' ? audio() : audio);
   let phase = '';
   const speakers = [...new Set(story.lines.map((l) => l.who).filter(Boolean))];
-  const voice = (who) => ({
-    rate: state.settings.rate,
-    voice: state.settings.voices[course.id] || '',
-    // One device voice has to play everyone: a small pitch shift is enough to tell speakers apart.
-    pitch: speakers.indexOf(who) % 2 ? 0.8 : 1.1,
-  });
+  // Each speaker in a voice of their own where the phone has several; otherwise a pitch shift tells them apart.
+  const voice = castOf(story.lines, course);
   let token = 0;
   let correct = 0;
   const missed = new Set(); // lines that answer a question that was answered wrongly
@@ -119,12 +149,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
   function reveal() {
     phase = 'reveal';
     const total = story.questions.length;
-    const rows = story.lines.map((l, n) => h('button.story-row.full' + (missed.has(n) ? '.missed' : ''), {
-      type: 'button',
-      onclick: () => { if (audioOn()) speak(l.t, course.lang, voice(l.who)); },
-    }, l.who ? h('span.story-who', l.who) : null,
-    h('span.story-text', h('bdi', tl(l.st || l.t, course, 'b')), h('span.sub', pick(l)),
-      missed.has(n) ? h('span.story-tag', t('storyAnswerHere')) : null)));
+    const rows = textRows({ lines: story.lines, course, missed, play: (l) => { if (audioOn()) speak(l.t, course.lang, voice(l.who)); } });
     // Speaking the conversation: the device plays the others, the learner says one character's lines.
     const cast = speakers.filter((who) => story.lines.filter((l) => l.who === who).length >= 2);
     const roles = !course.script && cast.length >= 2 ? h('div.story-roles', h('div.label', t('storyRolesLead')),
@@ -138,7 +163,8 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
         course.script && writeBack && !story.noReply ? h('div.story-roles.write-back', h('div.label', t('writeBackLead')),
           h('button.btn.ghost', { type: 'button', onclick: () => { stop(); writeBack({ correct, total }); } }, icon('pen', 18), ' ', t('writeBack'))) : null,
         h('p.hint', t('storyShadow')),
-        h('div.story-rows', rows)),
+        h('div.story-rows', rows),
+        shadowBlock({ lines: story.lines, course, missed })),
       // When the text scrolls to a missed line, the offer to play a part (or to write back) stays one tap away.
       (roles || (course.script && writeBack && !story.noReply)) && missed.size ? h('div.row',
         roles ? h('button.btn.link', { type: 'button', onclick: () => roles.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, t('storyPlayPart'))
@@ -290,21 +316,29 @@ export function storyView({ unit: unitId }) {
     enter();
   };
   document.addEventListener('keydown', onKey);
-  // Time spent with a story counts as practice (capped like a session step), also from the course map.
+  // Time spent with a story counts as practice (capped like a session step), also from the course map — as
+  // connected listening (reading, in the literacy course).
   let since = Date.now();
-  const book = () => { const now = Date.now(); addTime(Math.min(240000, Math.max(0, now - since)), course.id); since = now; save(); };
+  const book = () => { const now = Date.now(); addTime(Math.min(240000, Math.max(0, now - since)), course.id, now, course.script ? 'reading' : 'listen'); since = now; save(); };
+  // A story heard again from here is a re-listen: its card is rated from the questions (js/listen.js).
+  syncCards(course, cs);
+  const finish = ({ correct, total }) => {
+    const first = !cs.stories?.[unit.id];
+    completeStory(course, cs, unit, { correct, total });
+    heardStory(course, cs, unit.id, { correct, total }, { first });
+  };
   const ctl = renderStory({
     unit, course, body, foot, audio: state.settings.audio,
     setEnter: (fn) => { enter = fn; },
     done: ({ correct, total }) => {
       book();
-      completeStory(course, cs, unit, { correct, total });
+      finish({ correct, total });
       save();
       leave('course?unit=' + unit.id);
     },
     writeBack: aiReady() ? ({ correct, total }) => {
       book();
-      completeStory(course, cs, unit, { correct, total });
+      finish({ correct, total });
       save();
       go('tutor?reply=' + unit.id);
     } : null,

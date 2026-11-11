@@ -1,4 +1,498 @@
-// View module for the listen screen (#/listen) and the `listen` / `text` session steps (W1-L, ROADMAP B1).
-// Stub created in Wave 0: js/app.js already imports it once, so the owning package only fills this file and
-// registers itself through js/registry.js — registerRoute('listen', …), registerStep('listen' | 'text', …), registerSlot('listen', …).
-export {};
+// Connected listening on screen (W1-L, ROADMAP B1): the `listen` step (a story or text heard again), the
+// `text` step (a library text's first round), the listen screen (#/listen) and its player (#/listen-play).
+// Everything plugs in through js/registry.js; what to hear and when is decided in js/listen.js.
+//
+// Order matters, as in a story: hear it with no text → answer gist questions → only then the text (with
+// the answer lines marked after a miss). A library text is then heard once more while it is read, with
+// the current line marked and its few new words a tap away.
+
+import { h, icon, tl, toast, go, leave } from '../ui.js';
+import { t } from '../i18n.js';
+import { state, save, courseState, addTime, timeOf } from '../store.js';
+import { COURSES } from '../courses.js';
+import { registerStep, registerRoute } from '../registry.js';
+import { speak, stopSpeaking, reviewVoice, regionName } from '../tts.js';
+import { words } from '../grade.js';
+import { DAY, dayStart } from '../srs.js';
+import * as L from '../listen.js';
+import { castOf, textRows, shadowBlock } from './story.js';
+
+const pick = (o) => (o ? o[state.ui] || o.en : '');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const KINDS = ['dialogue', 'message', 'voicemail', 'notice', 'menu', 'monologue', 'story', 'news'];
+
+// What a source is called: "Conversation · unit 3", "Voicemail · after unit 8".
+function kindLabel(course, src) {
+  if (src.kind === 'story') return `${t(course.script ? 'storyText' : 'storyTalk')} · ${t('lsUnit', { n: src.unit.index + 1 })}`;
+  return `${t(KINDS.includes(src.type) ? 'lsKind_' + src.type : 'lsKind_story')} · ${t('lsAfter', { n: src.unit.index + 1 })}`;
+}
+
+// Days between two moments, by calendar day (04:00 rollover): 0 today, 1 yesterday.
+const daysBetween = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY);
+// "tomorrow", "in 2 days" (Hebrew has a dual: בעוד יומיים), "in 5 days"; and back: "yesterday", "2 days ago".
+const inDays = (n) => (n <= 1 ? t('lsIn1') : n === 2 ? t('lsIn2') : t('lsInN', { n }));
+const agoDays = (n) => (n <= 0 ? t('lsToday') : n === 1 ? t('lsYesterday') : n === 2 ? t('lsAgo2') : t('lsAgoN', { n }));
+
+// The tab bar's icon set has no pause: drawn here in the same style (24px grid, 1.75 stroke).
+function pauseIcon(size = 34) {
+  const span = document.createElement('span');
+  span.className = 'ico';
+  span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></svg>`;
+  return span;
+}
+
+// ── The flow: hear → questions → text ────────────────────────────────────────
+// kind: 'listen' (heard again: two gist questions, rated), 'text' (a library text's first round: up to three
+// questions, then heard while read, then on the schedule) or 'read' (the text to read along, nothing rated).
+// onDone({ xp, correct, total }). Returns { stop, mute }.
+export function runListen({ src, course, cs, body, foot, audio, setEnter, kind = 'listen', onDone }) {
+  const audioOn = () => (typeof audio === 'function' ? audio() : audio) !== false;
+  // The literacy course reads its texts: the voice is a help there, never the test.
+  const reads = !!course.script;
+  const meta = L.metaOf(cs, src.id);
+  // A re-listen is a little faster from the second one on (js/listen.js listenRate).
+  const speed = kind === 'listen' ? L.listenRate(cs, src.id, 1) : 1;
+  let voice = castOf(src.lines, course, speed);
+  const qs = kind === 'listen' ? L.gistQuestions(src.questions, meta.q)
+    : kind === 'text' ? src.questions.slice(0, L.TEXT_QS).map((_, i) => i) : [];
+  let token = 0, phase = '', correct = 0, finished = null;
+  const missed = new Set();
+
+  const primary = (label, fn, disabled = false) => {
+    const b = h('button.btn.primary', { type: 'button', onclick: () => fn(), disabled }, label);
+    setEnter(() => { if (!b.disabled) fn(); });
+    return b;
+  };
+  // As in a story: each phase starts at its heading or question, for a screen reader and the keyboard.
+  const show = (bodyKids, footKids) => {
+    body.replaceChildren(...[bodyKids].flat().filter(Boolean));
+    foot.replaceChildren(...[footKids].flat().filter(Boolean));
+    body.scrollTop = 0;
+    const head = body.querySelector('.prompt .label, h2');
+    if (!head) return;
+    head.tabIndex = -1;
+    if (body.isConnected) head.focus({ preventScroll: true });
+    else requestAnimationFrame(() => { if (head.isConnected && !body.contains(document.activeElement)) head.focus({ preventScroll: true }); });
+  };
+  const eyebrow = () => {
+    if (kind === 'text') return t('lsNewText');
+    if (kind === 'read') return kindLabel(course, src);
+    return meta.n ? t('lsAgainN', { n: meta.n + 1 }) : t('lsAgain');
+  };
+  const head = () => [h('div.eyebrow', eyebrow()), h('h2', h('bdi', pick(src.title)))];
+
+  // Plays the lines one after another; onLine(i) marks the line being heard. Resolves 'done', 'stopped'
+  // (another play or a stop took over) or 'silent' (no voice: nothing was heard).
+  async function play(onLine = () => {}) {
+    const mine = ++token;
+    stopSpeaking();
+    for (let i = 0; i < src.lines.length; i++) {
+      onLine(i);
+      const l = src.lines[i];
+      const ok = await speak(l.t, course.lang, voice(l.who));
+      if (mine !== token) return 'stopped';
+      if (!ok && i === 0) { stop(); return 'silent'; }
+      await wait(350);
+      if (mine !== token) return 'stopped';
+    }
+    onLine(-1);
+    return 'done';
+  }
+
+  // 1. Heard with no text (read, in the literacy course or with sound off).
+  function hear() {
+    if (reads || !audioOn()) return readCold();
+    phase = 'hear';
+    const rows = src.lines.map((l) => h('div.story-row', l.who ? h('span.story-who', l.who) : null, h('span.story-dots', '· · ·')));
+    const next = primary(t('storyToQuestions'), () => { stop(); toQuestions(); }, true);
+    const playBtn = h('button.icon-btn.big', { type: 'button', 'aria-label': t('storyPlay') }, icon('play', 34));
+    const go1 = async () => {
+      const r = await play((i) => rows.forEach((row, k) => row.classList.toggle('on', k === i)));
+      if (r === 'silent') { toast(t('noSound')); readCold(); return; }
+      if (r === 'done') next.disabled = false;
+    };
+    playBtn.onclick = go1;
+    show(h('div.card.story.ls-card', head(),
+      h('p.hint', t(kind === 'text' ? 'lsTextHint' : qs.length ? 'lsHint' : 'lsHintNoQ')),
+      speed > 1 ? h('p.ls-rate', icon('trend', 18), h('span', t('lsFaster'), ' ', h('bdi', { dir: 'ltr' }, `${+speed.toFixed(2)}×`))) : null,
+      h('div.row.center', playBtn), h('div.story-rows', rows)),
+    [next, h('button.btn.link', { type: 'button', onclick: () => { stop(); readCold(); } }, t('storyReadInstead'))]);
+    go1();
+  }
+
+  // 1b. Read first, without translation.
+  function readCold() {
+    phase = 'read-cold';
+    show(h('div.card.story.ls-card', head(), h('p.hint', t('storyReadHint')),
+      h('div.story-rows', src.lines.map((l) => h('div.story-row.text', l.who ? h('span.story-who', l.who) : null, h('bdi', tl(l.st || l.t, course)))))),
+    primary(t('storyToQuestions'), toQuestions));
+  }
+
+  const toQuestions = () => (qs.length ? question(0) : selfCheck());
+
+  // 2. Gist questions (rotating through the story's questions on every re-listen).
+  function question(i) {
+    phase = 'questions';
+    if (i >= qs.length) return afterQuestions();
+    const q = src.questions[qs[i]];
+    const next = primary(t('continue'), () => question(i + 1), true);
+    const grid = h('div.choices');
+    q.options.forEach((o, k) => {
+      const b = h('button.choice', { type: 'button' }, pick(o));
+      b.onclick = () => {
+        [...grid.children].forEach((c, n) => { c.disabled = true; if (n === q.answer) c.classList.add('right'); });
+        if (k === q.answer) correct++;
+        else { b.classList.add('wrong'); (q.lines || []).forEach((n) => missed.add(n)); }
+        next.disabled = false;
+      };
+      grid.append(b);
+    });
+    const again = audioOn() && !reads ? h('button.btn.link.small', { type: 'button', onclick: () => play() }, t('lsHearAgain')) : null;
+    show([h('div.prompt', h('div.label', t('storyQ', { i: i + 1, n: qs.length })), h('div.meaning.big', pick(q.q)), again), grid], next);
+  }
+
+  // A text without questions: the learner says whether they followed it.
+  function selfCheck() {
+    phase = 'questions';
+    const answer = (ok) => { correct = ok ? 1 : 0; afterQuestions(ok ? 0 : 1); };
+    show(h('div.prompt', h('div.label', t('lsFollowQ')), h('p.hint', t('lsFollowHint'))),
+      [h('button.btn.bad', { type: 'button', onclick: () => answer(false) }, t('lsFollowNo')),
+        h('button.btn.good', { type: 'button', onclick: () => answer(true) }, t('lsFollowYes'))]);
+  }
+
+  // After the questions: a re-listen is rated now (leaving later keeps the rating); a text goes on to be heard while read.
+  function afterQuestions(selfTotal = 0) {
+    const total = qs.length || selfTotal;
+    if (kind === 'listen') {
+      finished = L.finishListen(course, cs, src.id, { correct, total, asked: qs.length }, Date.now());
+      save();
+      return result(total);
+    }
+    return along(total);
+  }
+
+  // 3a. A re-listen's result: the score, when it comes back, and the text — with the answer lines marked after a miss.
+  function result(total) {
+    phase = 'result';
+    const days = Math.max(1, daysBetween(Date.now(), finished.card.due));
+    const rows = textRows({ lines: src.lines, course, missed, play: (l) => { if (audioOn()) speak(l.t, course.lang, voice(l.who)); } });
+    const text = h('div.story-rows', rows);
+    const allRight = correct >= total;
+    if (allRight) text.hidden = true;
+    const showText = allRight ? h('button.btn.link.small', { type: 'button', onclick: (e) => { text.hidden = false; e.currentTarget.remove(); } }, t('lsShowText')) : null;
+    show(h('div.card.story.ls-card', head(),
+      total ? h('div.story-score', t('storyScore', { ok: correct, n: total })) : null,
+      h('p.ls-next', icon('calendar', 18), h('span', t('lsNext', { when: inDays(days) }))),
+      h('p.hint', t(allRight ? 'lsAllRight' : 'lsMissed')),
+      showText, text,
+      shadowBlock({ lines: src.lines, course, missed })),
+    primary(t('continue'), () => end({ xp: finished.xp, correct, total })));
+    const first = rows.find((r, n) => missed.has(n));
+    if (first) requestAnimationFrame(() => first.scrollIntoView?.({ block: 'center' }));
+  }
+
+  // 3b. Heard while read: the line being heard is marked; a glossed word (or a one-word item) is a tap away;
+  // the translation is one tap away too. Once more at 1.15× is offered.
+  function along(total) {
+    phase = 'along';
+    const gloss = glossMap(src, course, cs);
+    const out = h('div.ls-gloss', { 'aria-live': 'polite' });
+    const showGloss = (w, g) => out.replaceChildren(h('bdi', tl(w, course, 'b')), ' — ', pick(g));
+    const rows = src.lines.map((l, n) => h('div.story-row.text.ls-line' + (missed.has(n) ? '.missed' : ''),
+      l.who ? h('span.story-who', l.who) : null,
+      h('span.story-text', h('bdi', lineWithGloss(l.st || l.t, course, gloss, showGloss)), h('span.sub.ls-tr', { hidden: true }, pick(l)),
+        missed.has(n) ? h('span.story-tag', t('storyAnswerHere')) : null),
+      audioOn() ? h('button.icon-btn.ls-say', { type: 'button', 'aria-label': t('lsPlayLine'), onclick: () => speak(l.t, course.lang, voice(l.who)) }, icon('play', 20)) : null));
+    const mark = (i) => rows.forEach((r, k) => r.classList.toggle('on', k === i));
+    const playing = h('div.row.wrap.ls-along-btns');
+    const playAlong = async (rate = 1) => {
+      voice = castOf(src.lines, course, rate);
+      const r = await play(mark);
+      voice = castOf(src.lines, course, speed);
+      if (r === 'silent') toast(t('noSound'));
+    };
+    if (audioOn()) {
+      playing.append(
+        h('button.btn.ghost', { type: 'button', onclick: () => playAlong(1) }, icon('play', 18), ' ', t('lsPlayAlong')),
+        h('button.btn.ghost', { type: 'button', onclick: () => playAlong(L.FASTER) }, h('bdi', { dir: 'ltr' }, '1.15×'), ' ', t('lsOnceMore')));
+    }
+    const trBtn = h('button.btn.link.small', {
+      type: 'button', 'aria-pressed': 'false',
+      onclick: () => {
+        const on = trBtn.getAttribute('aria-pressed') !== 'true';
+        trBtn.setAttribute('aria-pressed', String(on));
+        trBtn.textContent = t(on ? 'lsHideTr' : 'lsShowTr');
+        rows.forEach((r) => { const tr = r.querySelector('.ls-tr'); if (tr) tr.hidden = !on; });
+      },
+    }, t('lsShowTr'));
+    show(h('div.card.story.ls-card', head(),
+      kind === 'text' && total ? h('div.story-score', t('storyScore', { ok: correct, n: total })) : null,
+      h('p.hint', t(audioOn() ? (reads ? 'lsAlongRead' : 'lsAlong') : 'lsAlongSilent')),
+      playing, trBtn,
+      h('div.story-rows', rows), out,
+      shadowBlock({ lines: src.lines, course, missed })),
+    primary(t(kind === 'read' ? 'done' : 'continue'), () => {
+      if (kind === 'read') return end({ xp: 0 });
+      const r = L.finishText(course, cs, src.id, { correct, total }, Date.now());
+      save();
+      end({ xp: r.xp, correct, total });
+    }));
+    // The first round of a text goes straight on to being heard while read.
+    if (kind === 'text' && audioOn() && !reads) playAlong(1);
+  }
+
+  function end(res) {
+    stop();
+    onDone(res);
+  }
+
+  function stop() {
+    token++;
+    stopSpeaking();
+  }
+
+  // Sound switched off: what plays stops, and a text that was being heard is read instead.
+  function mute() {
+    stop();
+    if (phase === 'hear') readCold();
+  }
+
+  if (kind === 'read') along(0);
+  else hear();
+  return { stop, mute };
+}
+
+// The glossary of a text, by word form: its own glosses, and a one-word item of the course for a word this
+// learner has not met yet (skipped units). Words the learner knows are not marked: only the few new ones are.
+function glossMap(src, course, cs) {
+  const map = new Map();
+  const norm = (w) => words(w, course.lang).trim();
+  const unknown = new Set(L.coverage(course, cs, src).unknown);
+  for (const it of course.items) if (it.k !== 'l' && it.words === 1 && unknown.has(norm(it.t))) map.set(norm(it.t), it);
+  for (const [w, g] of Object.entries(src.gloss || {})) if (g) map.set(norm(w), g);
+  return map;
+}
+
+// A line of the text with each glossed word a small button; the rest is plain text. Left to right in its language.
+function lineWithGloss(text, course, gloss, onGloss) {
+  const shown = course.id === 'fr' ? text.replace(/ ([?!:;»])/g, ' $1').replace(/« /g, '« ') : text;
+  const parts = shown.split(/(\s+)/).map((chunk) => {
+    const m = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u.exec(chunk);
+    const core = m ? m[2] : '';
+    const key = core ? words(core, course.lang).trim() : '';
+    const g = key ? gloss.get(key) : null;
+    if (!g) return chunk;
+    return [m[1], h('button.ls-word', { type: 'button', onclick: () => onGloss(core, g) }, core), m[3]];
+  });
+  return h('span.tl.b', { lang: course.lang, dir: 'ltr' }, parts.flat());
+}
+
+// ── A solid item heard in another voice (for the session, W1-E) ─────────────────
+// A listening review of an item stable for three weeks or more is heard in another installed voice, at
+// 1.15–1.25× (tts.js rotateVoice), labelled with where the voice is from. Returns null for anything else
+// (new and learning items keep the learner's voice and speed), or { play(), button(big), label }.
+// In session.js, for listen-mc, dictation and answer-it:
+//   const rv = listenReview(step.item, course, cs.cards[step.cid]);
+//   rv ? rv.play() : autoSay();   and   rv ? [rv.button(true), rv.label] : playBtn(item, course, { big: true })
+export function listenReview(item, course, card) {
+  const opts = reviewVoice(card, course.lang, { chosen: state.settings.voices[course.id] || '', base: state.settings.rate });
+  if (!opts) return null;
+  const text = item.say || item.t;
+  const play = () => speak(text, course.lang, opts);
+  const name = regionName(opts.region, state.ui);
+  return {
+    opts,
+    play,
+    button: (big = false) => h('button.icon-btn' + (big ? '.big' : ''), { type: 'button', 'aria-label': t('aPlay'), onclick: (e) => { e.stopPropagation(); play(); } }, icon('play', big ? 34 : 22)),
+    label: h('div.ls-voice', icon('ear', 16), h('span', name ? t('lsVoiceFrom', { region: name }) : t('lsVoiceOther')), ' · ', h('bdi', { dir: 'ltr' }, `${opts.rate}×`)),
+  };
+}
+
+// ── In a session ─────────────────────────────────────────────────────────────
+function sessionStep(ctx) {
+  const { step, course, cs, body, foot, setEnter, done, audio } = ctx;
+  const src = L.sourceById(course, step.id);
+  // Content that is gone (a text renamed in the data) is passed over, never a blank screen.
+  if (!src) { queueMicrotask(() => done({})); return null; }
+  const kind = src.kind === 'text' && !L.heard(cs, src) ? 'text' : 'listen';
+  return runListen({ src, course, cs, body, foot, audio, setEnter, kind, onDone: (res) => done({ xp: res.xp }) });
+}
+
+// ── Time on the listen screens ───────────────────────────────────────────────
+// Booked by kind ('listen', 'reading' in the literacy course, 'listen-extra' for playing in a row), capped
+// per stretch like a session step, and not while the app is in the background.
+function clock(courseId, kind, cap) {
+  let since = Date.now();
+  const book = () => {
+    const now = Date.now();
+    const ms = Math.min(cap, Math.max(0, now - since));
+    since = now;
+    if (ms > 0) { addTime(ms, courseId, now, kind); save(); }
+  };
+  const onVis = () => { if (document.visibilityState === 'hidden') book(); else since = Date.now(); };
+  document.addEventListener('visibilitychange', onVis);
+  return { book, stop() { book(); document.removeEventListener('visibilitychange', onVis); } };
+}
+
+// Enter runs the main action, unless a button or link has the focus (as in a session).
+function enterKey() {
+  let fn = null;
+  const onKey = (e) => {
+    if (e.key !== 'Enter' || !fn || e.repeat) return;
+    if (e.target.closest && e.target.closest('button, a, select, summary')) return;
+    e.preventDefault();
+    fn();
+  };
+  document.addEventListener('keydown', onKey);
+  return { set: (f) => { fn = f; }, off: () => document.removeEventListener('keydown', onKey) };
+}
+
+// ── #/listen-play: one text heard (or read) from the listen screen, or everything in a row ─────────
+function playView({ id = '', read = '', all = '' } = {}) {
+  const course = COURSES[state.course];
+  const cs = courseState(course.id, course.defaultProfile);
+  L.syncCards(course, cs);
+  const body = h('div.s-body');
+  const foot = h('div.s-foot');
+  const root = h('div.session.ls-play',
+    h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('listen') }, icon('x'))),
+    body, foot);
+  if (all === '1') return playAll(root, body, foot, course, cs);
+  const src = L.sourceById(course, id);
+  if (!src || !L.isOpen(course, cs, src)) { queueMicrotask(() => location.replace('#/listen')); return root; }
+  // A story not heard yet is met the first time as a story (questions, roles, its lines released).
+  if (src.kind === 'story' && !L.heard(cs, src)) { queueMicrotask(() => location.replace('#/story?unit=' + src.id)); return root; }
+  const kind = read === '1' ? 'read' : src.kind === 'text' && !L.heard(cs, src) ? 'text' : 'listen';
+  const keys = enterKey();
+  const time = clock(course.id, course.script ? 'reading' : 'listen', 360000);
+  const ctl = runListen({
+    src, course, cs, body, foot, audio: () => state.settings.audio, setEnter: keys.set, kind,
+    onDone: ({ xp = 0 } = {}) => {
+      time.book();
+      if (xp) cs.xp = (cs.xp || 0) + xp;
+      save();
+      leave('listen');
+    },
+  });
+  root._cleanup = () => { keys.off(); ctl.stop(); time.stop(); };
+  return root;
+}
+
+// Everything heard so far, one after another, audio only: the ones due soonest first. Nothing is rated (no
+// questions, no evidence), so the time counts as extra listening (ROADMAP B14, of which this is the start).
+function playAll(root, body, foot, course, cs) {
+  const list = L.openSources(course, cs).filter((s) => L.heard(cs, s))
+    .sort((a, b) => (L.dueAt(cs, a.id) ?? Infinity) - (L.dueAt(cs, b.id) ?? Infinity));
+  const time = clock(course.id, 'listen-extra', 240000);
+  let token = 0, at = 0, paused = false;
+  const status = h('div.ls-now', { 'aria-live': 'polite' });
+  const rowsBox = h('div.story-rows');
+  const pauseBtn = h('button.icon-btn.big', { type: 'button' });
+  const paint = () => {
+    pauseBtn.replaceChildren(paused ? icon('play', 34) : pauseIcon(34));
+    pauseBtn.setAttribute('aria-label', t(paused ? 'lsResume' : 'lsPause'));
+  };
+  async function run() {
+    const mine = ++token;
+    while (at < list.length && mine === token) {
+      const src = list[at];
+      status.replaceChildren(h('div.eyebrow', t('lsAllN', { i: at + 1, n: list.length })), h('h2', h('bdi', pick(src.title))), h('div.sub', kindLabel(course, src)));
+      const rows = src.lines.map((l) => h('div.story-row', l.who ? h('span.story-who', l.who) : null, h('span.story-dots', '· · ·')));
+      rowsBox.replaceChildren(...rows);
+      const voice = castOf(src.lines, course);
+      for (let i = 0; i < src.lines.length; i++) {
+        rows.forEach((r, k) => r.classList.toggle('on', k === i));
+        const ok = await speak(src.lines[i].t, course.lang, voice(src.lines[i].who));
+        if (mine !== token) return;
+        if (!ok && i === 0) { stopSpeaking(); toast(t('noSound')); paused = true; paint(); return; }
+        await wait(350);
+        if (mine !== token) return;
+      }
+      time.book();
+      await wait(1500);
+      if (mine !== token) return;
+      at++;
+    }
+    if (mine === token) {
+      status.replaceChildren(h('h2', t('lsAllDone')));
+      rowsBox.replaceChildren();
+      foot.replaceChildren(h('button.btn.primary', { type: 'button', onclick: () => leave('listen') }, t('done')));
+    }
+  }
+  pauseBtn.onclick = () => {
+    paused = !paused;
+    paint();
+    if (paused) { token++; stopSpeaking(); time.book(); } else run();
+  };
+  const skip = h('button.btn.ghost', { type: 'button', onclick: () => { token++; stopSpeaking(); time.book(); at++; paused = false; paint(); run(); } }, t('lsSkip'));
+  paint();
+  if (!list.length || state.settings.audio === false || course.script) {
+    body.append(h('div.card.story.ls-card', h('h2', t('lsTitle')), h('p.hint', t(course.script ? 'lsAllRead' : list.length ? 'lsAllNoSound' : 'lsEmpty'))));
+    foot.append(h('button.btn.primary', { type: 'button', onclick: () => leave('listen') }, t('continue')));
+    return root;
+  }
+  body.append(h('div.card.story.ls-card.ls-all', status, h('div.row.center', pauseBtn), rowsBox, h('p.hint', t('lsAllHint'))));
+  foot.append(skip);
+  root._cleanup = () => { token++; stopSpeaking(); time.stop(); };
+  run();
+  return root;
+}
+
+// ── #/listen: every story and text that is open, with its coverage, when it was heard, Play / Read ──────
+function listenView() {
+  const ui = state.ui;
+  const course = COURSES[state.course];
+  const cs = courseState(course.id, course.defaultProfile);
+  L.syncCards(course, cs);
+  const now = Date.now();
+  const open = L.openSources(course, cs);
+  const locked = L.sources(course).length - open.length;
+  const week = Math.round(timeOf(course.id, { kind: course.script ? 'reading' : 'listen', days: 7, now }) / 60000);
+  const anyHeard = open.some((s) => L.heard(cs, s));
+
+  const item = (src) => {
+    const isHeard = L.heard(cs, src);
+    // (the button's name starts with the word it shows, then says which text it is for)
+    const playWord = t(isHeard ? (course.script ? 'lsRead' : 'lsPlay') : 'lsStart');
+    const pct = Math.floor(L.coverage(course, cs, src).share * 100);
+    const last = L.lastHeard(cs, src.id);
+    const ago = last ? daysBetween(last, now) : -1;
+    const due = L.dueAt(cs, src.id);
+    const heardTxt = ago < 0 ? t('lsNotYet') : t('lsLast', { when: agoDays(ago) });
+    const dueTxt = due == null ? null : due <= now ? t('lsDueNow') : t('lsDueIn', { when: inDays(Math.max(1, daysBetween(now, due))) });
+    return h('li.ls-item' + (due != null && due <= now ? '.due' : ''),
+      h('div.ls-head',
+        h('div.ls-title', h('bdi', pick(src.title))),
+        h('div.ls-kind', kindLabel(course, src))),
+      h('div.ls-meta',
+        h('span', t('lsKnown', { pct })),
+        h('span', heardTxt)),
+      dueTxt ? h('div.ls-due', dueTxt) : null,
+      h('div.ls-btns',
+        h('button.btn.ghost.small', {
+          type: 'button',
+          'aria-label': `${playWord}: ${pick(src.title)}`,
+          onclick: () => go((src.kind === 'story' && !isHeard ? 'story?unit=' : 'listen-play?id=') + src.id),
+        }, icon(course.script ? 'eye' : 'play', 18), ' ', playWord),
+        isHeard ? h('button.btn.ghost.small', {
+          type: 'button',
+          'aria-label': `${t('lsText')}: ${pick(src.title)}`,
+          onclick: () => go('listen-play?read=1&id=' + src.id),
+        }, icon('book', 18), ' ', t('lsText')) : null));
+  };
+
+  return h('div.page.ls-page',
+    h('header.top', h('h1', t('lsTitle')), h('div.sub', course.name[ui])),
+    h('p.lead', t(course.script ? 'lsLeadRead' : 'lsLead')),
+    h('div.ls-week', icon(course.script ? 'eye' : 'ear', 20), h('span', t(course.script ? 'lsWeekRead' : 'lsWeek', { n: week }))),
+    anyHeard && !course.script ? h('button.btn.primary.ls-allbtn', { type: 'button', onclick: () => go('listen-play?all=1') }, icon('play', 20), ' ', t('lsPlayAll')) : null,
+    open.length ? h('ul.ls-list', open.map(item)) : h('div.card.ls-empty', h('p', t('lsEmpty'))),
+    locked > 0 && open.length ? h('p.hint', t('lsLocked', { n: locked })) : null);
+}
+
+L.registerListening();
+registerStep('listen', sessionStep);
+registerStep('text', sessionStep);
+// A tab of its own (the registry's nav entry), so the screen is one tap from the Course screen and every other.
+registerRoute('listen', listenView, { title: 'lsTitle', nav: { icon: 'ear', label: 'navListen' } });
+registerRoute('listen-play', playView, { bare: true, title: 'lsTitle' });

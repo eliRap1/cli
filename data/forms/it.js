@@ -765,4 +765,9 @@ antichissimo antichissima antichissimi antichissime elegantissimo elegantissima 
 famosissimo famosissima famosissimi famosissime
 israele italia vuol adoro adori adora adoriamo adorate adorano adorare adorato ventun trentun quarantun cinquantun sessantun
 settantun ottantun novantun suocera suocero suoceri sorellina fratellino coperto menu
+ritornare ritorna ritorniamo ritornate ritornano ritornato ritornata ritornati ritornavo ritornava ritornerò ritornerà fumare fuma
+fumiamo fumate fumano fumato fumavo fumava girare gira giriamo girate girano girato girata girati attraversare attraversi
+attraversa attraversiamo attraversate attraversano attraversato attraversata attraversati desiderare desidero desidera
+desideriamo desiderate desiderano desiderato frigo wifi password vietato vietata vietati vietate frizzante frizzanti
+gassata gassato gassate gassati chilo chili grammo grammi litro litri fruttivendolo fruttivendola fruttivendoli bellezza
 `;

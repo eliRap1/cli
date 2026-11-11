@@ -47,7 +47,7 @@ import deForms from '../data/forms/de.js';
 import frForms from '../data/forms/fr.js';
 import itForms from '../data/forms/it.js';
 import ptForms from '../data/forms/pt.js';
-import { normalize, words as wordsOf } from './grade.js';
+import { normalize, words as wordsOf, distance } from './grade.js';
 
 const MORE_UNITS = { es: [es2], de: [de2], fr: [fr2], it: [it2], pt: [pt2], ru: [ru2] };
 // "I am" + an adjective (with an optional "very"), per language, and the adjective's feminine.
@@ -82,12 +82,13 @@ const WORDS = { es: esWords, de: deWords, ru: ruWords, fr: frWords, it: itWords,
 const PRONOUN_Q = new Set(['yo', 'tú', 'él', 'ella', 'usted', 'moi', 'toi', 'lui', 'elle', 'vous', 'io', 'tu', 'lei', 'eu', 'você', 'ele', 'ela',
   'ich', 'du', 'er', 'sie', 'я', 'ты', 'он', 'она', 'вы', 'мы']);
 
-function build(raw) {
+// extra.words: the words lane in place of data/<id>-words.js (tests use fixtures; the data files fill up later).
+export function buildCourse(raw, extra = {}) {
   const course = {
     ...raw, units: [], items: [], byId: {}, unitById: {}, lexicon: new Set(),
     // Course-level extras (data/FORMAT.md), always present so that the screens can read them unchecked.
     repair: raw.repair || [], tracks: raw.tracks || {}, look: raw.look || [], verbs: raw.verbs || null,
-    library: LIBRARY[raw.id] || [], scenes: SCENES[raw.id] || [], sounds: SOUNDS[raw.id] || [], words: WORDS[raw.id] || [],
+    library: LIBRARY[raw.id] || [], scenes: SCENES[raw.id] || [], sounds: SOUNDS[raw.id] || [], words: extra.words || WORDS[raw.id] || [],
   };
   let all = raw.units.concat(...(MORE_UNITS[raw.id] || []).map((part) => part.units));
   // order: the teaching order, when it differs from the order of the file (ids never change, so
@@ -130,6 +131,39 @@ function build(raw) {
     course.units.push(unit);
     course.unitById[unit.id] = unit;
   });
+
+  // A first-person item that differs by the speaker's gender (g: 'm' | 'f') and its twin of the other gender
+  // in the same unit ("Estou cansado." / "Estou cansada."): the learner practises saying only their own
+  // (engine typesFor). Several pairs in a unit are matched by the closest spelling.
+  for (const unit of course.units) {
+    const gendered = unit.items.filter((i) => i.g === 'm' || i.g === 'f');
+    for (const it of gendered) {
+      const others = gendered.filter((o) => o.g !== it.g);
+      if (!others.length) continue;
+      const near = (o) => distance(normalize(o.t, raw.lang), normalize(it.t, raw.lang));
+      it.twin = others.reduce((a, b) => (near(b) < near(a) ? b : a)).id;
+    }
+  }
+
+  // The words lane (data/<id>-words.js, ROADMAP B24): frequent words met inside a sentence the learner
+  // already knows. Each is understood, not produced (k: 'r', one comprehension card); the sentence is what
+  // is heard (say), the word and its meaning what is learned. Not unit items: they never count towards a
+  // unit or the course, and they have their own small daily ceiling (engine nextWords). Most frequent first.
+  const wordUnit = `${raw.id}-w`;
+  course.wordItems = (Array.isArray(course.words) ? course.words : [])
+    .filter((w) => w && /^[a-z0-9_]+$/.test(w.key) && typeof w.t === 'string' && w.t.trim() && typeof w.frame === 'string' && w.frame.includes('___'))
+    .map((w, i) => ({ w, i }))
+    .sort((a, b) => (Number.isFinite(a.w.rank) ? a.w.rank : 1e9) - (Number.isFinite(b.w.rank) ? b.w.rank : 1e9) || a.i - b.i)
+    .map(({ w }) => ({
+      id: `${wordUnit}:${w.key}`, unit: wordUnit, t: w.t.trim(), en: w.en || '', he: w.he || w.en || '',
+      n: null, alt: [], hom: [], st: null, g: null, hf: null, me: null, k: 'r', words: w.t.trim().split(/\s+/).length,
+      say: w.frame.replace('___', w.t.trim()), frame: w.frame, after: w.after || null, rank: Number.isFinite(w.rank) ? w.rank : null, lane: 'words',
+    }))
+    .filter((it, i, all) => !course.byId[it.id] && all.findIndex((o) => o.id === it.id) === i);
+  for (const it of course.wordItems) {
+    course.byId[it.id] = it;
+    wordsOf(it.t, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
+  }
 
   // Transfer items: lines of a unit's story, practised cold after the story has been read. They are
   // sentences the learner was never taught as items — known words in new combinations — which is where
@@ -339,5 +373,5 @@ export function pickLines(unit, course, lang, people = new Set(), taken = { t: n
   return scored.filter((x) => keep.has(x.i));
 }
 
-export const COURSE_LIST = [es, de, ru, fr, it, pt].map(build);
+export const COURSE_LIST = [es, de, ru, fr, it, pt].map((raw) => buildCourse(raw));
 export const COURSES = Object.fromEntries(COURSE_LIST.map((c) => [c.id, c]));

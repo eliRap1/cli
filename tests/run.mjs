@@ -212,8 +212,10 @@ test('focus and weak-spot modes only use what was learned', () => {
   for (const mode of ['listen', 'read', 'speak', 'write', 'weak']) {
     const s = new Session({ course, cs: structuredClone(cs), minutes: 10, mode, now, rng: rngFrom(2) });
     assert.ok(s.queue.length > 0, `${mode} has work`);
-    assert.ok(s.queue.every((st) => st.kind === 'ex'), `${mode} introduces nothing new and plays no story`);
-    const step = s.next();
+    // (a contrast card may come before an item missed four times or more: engine2.test.mjs)
+    assert.ok(s.queue.every((st) => st.kind === 'ex' || st.kind === 'contrast'), `${mode} introduces nothing new and plays no story`);
+    let step = s.next();
+    while (step && step.kind === 'contrast') { s.finishContrast(step, {}, now); step = s.next({ now: now + 600000 }); }
     const allowed = { listen: ['listen-mc', 'dictation'], read: ['read-mc'], speak: ['speak'], write: ['cloze', 'produce'], weak: null }[mode];
     if (allowed) assert.ok(allowed.includes(step.ex), `${mode} → ${step.ex}`);
   }
@@ -517,7 +519,7 @@ test('store: a real saved state survives the repair step unchanged', () => {
   const s = sanitize(JSON.parse(JSON.stringify(raw)));
   assert.equal(s.onboarded, true);
   assert.equal(s.course, 'es');
-  assert.deepEqual(s.settings, { ...raw.settings, sysKb: false });
+  assert.deepEqual(s.settings, { ...raw.settings, sysKb: false, retention: 0.9 }, 'the pace setting (B20) defaults to steady');
   assert.deepEqual(s.courses.es.cards, cs.cards);
   assert.deepEqual(s.courses.es.intro, cs.intro);
   assert.equal(s.courses.es.xp, 321);
