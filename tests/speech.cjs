@@ -84,7 +84,7 @@ const fakes = () => {
       if (!wrongTried) {
         wrongTried = 1;
         // Not words of the language (misheard): one free retry.
-        await page.evaluate(() => { window.__say = 'blorp zzx'; });
+        await page.evaluate(() => { window.__say = 'blorp zzx qwv xyzzy'; });
         await page.locator('.mic').click();
         await page.locator('.heard.retry').waitFor({ timeout: 4000 }).catch(() => errors.push('answer-it: no free retry after a misheard answer'));
       } else if (answered === 1) {
