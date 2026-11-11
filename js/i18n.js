@@ -342,6 +342,7 @@ const S = {
   sessionAllDone: ["That's everything due today", 'זה כל מה שיש להיום'],
   courseFinished: ['You have met everything in this course so far ({n} units). Nothing more is due today — replay a conversation, talk with the tutor, or watch something in the language.', 'פגשתם את כל מה שיש בקורס בינתיים ({n} יחידות). להיום אין עוד חזרות — אפשר לשמוע שוב שיחה, לדבר עם המורה, או לצפות במשהו בשפה.'],
   fromStory: ['From the conversation “{title}”', 'מתוך השיחה „{title}”'],
+  hyphenWord: ['[[{w}]] is written with a hyphen.', 'את [[{w}]] כותבים עם מקף.'],
   courseEndsStarter: ['This starter course ends here. To go on, talk with people and listen to real speech; more units may follow.', 'קורס המבוא הזה נגמר כאן. כדי להמשיך — שיחות עם אנשים והאזנה לדיבור אמיתי; ייתכן שיתווספו יחידות.'],
   starter: ['starter course', 'קורס מבוא'],
   courseEnds: ['This is where the course ends for now.', 'כאן הקורס נגמר בינתיים.'],

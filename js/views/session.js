@@ -554,6 +554,17 @@ export function sessionView({ mode = 'daily', min }) {
     const why = !correct && d ? explainSlips(course, d.target.filter((w) => w.typed)
       .map((w) => ({ typed: w.typed, target: w.w, st: stressed.get(w.w.toLowerCase().replace(/[^\p{L}]/gu, '')) })), { unit: item.unit }) : [];
     for (const w of why) rows.push(h('div.fb-why', ...rich(w.text[ui], course)));
+    // A Russian word typed without its hyphen ("кто то", "ктото"): every letter is right, so say why it is not.
+    if (!correct && typedAnswer && input && course.lang.startsWith('ru')) {
+      const said = ` ${normalize(input, course.lang)} `;
+      const bare = (x) => x.toLowerCase().replace(/\u0301/g, '');
+      for (const m of new Set(item.t.match(/[\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)+/gu) || [])) {
+        const parts = normalize(m.replace(/-/g, ' '), course.lang).split(' ');
+        if (!bare(input).includes(bare(m)) && (said.includes(` ${parts.join(' ')} `) || said.includes(` ${parts.join('')} `))) {
+          rows.push(h('div.fb-why', ...rich(t('hyphenWord', { w: m }), course)));
+        }
+      }
+    }
     if (item.n) rows.push(h('div.note', rich(item.n[ui], course)));
 
     const rule = h('div.fb-rule', { hidden: true });
