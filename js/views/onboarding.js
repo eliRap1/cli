@@ -59,7 +59,7 @@ export function onboardingView({ add = false } = {}) {
         h('div.ob-words', { 'aria-hidden': 'true' },
           [['es', 'Hola'], ['de', 'Hallo'], ['ru', 'Привет']].map(([lang, word]) => h('span.tl', { lang }, word)))),
       h('div.ob-sheet',
-        h('p.lead', 'Choose your language · בחרו שפה'),
+        h('p.lead', 'App language · שפת הממשק'),
         h('div.picker',
           h('button.pick', { type: 'button', onclick: () => pickUi('en') }, h('div.pick-native', 'English')),
           h('button.pick', { type: 'button', onclick: () => pickUi('he') }, h('div.pick-native', { lang: 'he', dir: 'rtl' }, 'עברית')))));

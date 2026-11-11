@@ -57,7 +57,7 @@ export function courseView({ unit: focus } = {}) {
           seen < unit.items.length
             ? h('button.btn.link', { type: 'button', onclick: () => skipUnit(unit) }, t('skipUnit')) : null));
     })),
-    h('p.hint', t('courseEnds')));
+    h('p.hint', t(course.units.length <= 10 ? 'courseEndsStarter' : 'courseEnds')));
   // Bring the unit asked for into view once the page is on screen.
   if (focus && course.unitById[focus]) {
     requestAnimationFrame(() => page.querySelector(`[data-unit="${focus}"]`)?.scrollIntoView({ block: 'start' }));

@@ -104,11 +104,21 @@ export function tl(text, course, cls = '') {
   return h('span.tl' + (cls ? '.' + cls : ''), { lang: course.lang, dir: 'ltr' }, shown);
 }
 
-// Renders course prose: newlines become paragraphs, [[snippets]] become target-language spans.
+// Renders course prose: newlines become paragraphs, [[snippets]] become target-language spans. A snippet
+// that is a whole word or phrase of the course can be tapped to hear it (a single letter or a fragment
+// such as -tion is not: a voice would say the letter's name, not its sound).
 export function rich(text, course) {
+  const speakable = (x) => state.settings.audio !== false && course.lexicon && /\p{L}{2}/u.test(x) && !/^[-–]|[-–]$/.test(x)
+    && x.toLowerCase().replace(/[\u0301]/g, '').split(/[^\p{L}'’]+/u).filter(Boolean).every((w) => course.lexicon.has(w.replace(/['’]/g, '')) || course.lexicon.has(w));
+  const chip = (x) => (speakable(x)
+    ? h('bdi', h('span.say-chip', {
+      role: 'button', tabIndex: 0, title: t('aPlay'),
+      onclick: (e) => { e.stopPropagation(); speak(x.replace(/\u0301/g, ''), course.lang, { rate: state.settings.rate, voice: state.settings.voices[course.id] || '' }); },
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } },
+    }, tl(x, course, 'b')))
+    : h('bdi', tl(x, course, 'b')));
   return String(text).split('\n').filter(Boolean).map((line) =>
-    h('p', line.split(/(\[\[.*?\]\])/).map((part) =>
-      part.startsWith('[[') ? h('bdi', tl(part.slice(2, -2), course, 'b')) : part)));
+    h('p', line.split(/(\[\[.*?\]\])/).map((part) => (part.startsWith('[[') ? chip(part.slice(2, -2)) : part))));
 }
 
 export const meaning = (item) => item[state.ui] || item.en;

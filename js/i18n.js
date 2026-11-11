@@ -50,7 +50,7 @@ const S = {
   startContinue: ['Continue today\'s session', 'להמשיך את התרגול של היום'],
   startExtra: ['Practise a bit more', 'לתרגל עוד קצת'],
   goalMet: ['Today\'s goal is done. Anything more is a bonus.', 'היעד של היום הושלם. כל השאר בונוס.'],
-  allDone: ['Everything for today is done — there is nothing more to practise right now.', 'סיימתם את כל מה שיש להיום — כרגע אין עוד מה לתרגל.'],
+  allDone: ['Today\'s plan is done. Extra practice is optional.', 'התוכנית של היום הושלמה. תרגול נוסף הוא בונוס, לא חובה.'],
   ofMin: ['of {n} min', 'מתוך {n} דק׳'],
   streak0: ['Start your streak today', 'מתחילים רצף היום'],
   streak1: ['1 day in a row', 'יום אחד ברצף'],
@@ -91,6 +91,7 @@ const S = {
   startSooner: ['Right — next time try to start sooner. In a conversation the words need to come quickly.', 'נכון — בפעם הבאה נסו להתחיל מהר יותר. בשיחה המילים צריכות לבוא מהר.'],
   sayAloud: ['Listen, then say it out loud twice.', 'הקשיבו, ואז אמרו בקול פעמיים.'],
   lookLetter: ['Look at the shape and say the sound.', 'הסתכלו על הצורה ואמרו את הצליל.'],
+  canReadIt: ['I can already read this', 'את זה כבר קל לי לקרוא'],
   knowIt: ['I already know this', 'זה כבר מוכר לי'],
   again: ['Again — missed earlier', 'שוב — טעיתם בזה קודם'],
   whatHear: ['What does it mean?', 'מה זה אומר?'],
@@ -126,6 +127,8 @@ const S = {
   aiError: ['The tutor couldn\'t answer.', 'המורה לא הצליח לענות.'],
   aiBadKey: ['The API key was rejected. Check it in Settings.', 'מפתח ה-API נדחה. בדקו אותו בהגדרות.'],
   aiOffline: ['No connection — the tutor needs the internet.', 'אין חיבור — המורה צריך אינטרנט.'],
+  aiModel: ['This model is not available with your key. Choose another one in Settings.', 'המודל הזה לא זמין עם המפתח שלכם. בחרו מודל אחר בהגדרות.'],
+  aiCredit: ['Your Anthropic account has no credit left.', 'בחשבון Anthropic שלכם לא נשאר קרדיט.'],
   aiBusy: ['Too many requests right now, or the account has reached its limit. Try again in a minute.', 'יותר מדי בקשות כרגע, או שהחשבון הגיע למגבלה שלו. נסו שוב בעוד דקה.'],
   aiDown: ['The AI service is having trouble right now. Try again later.', 'שירות הבינה המלאכותית נתקל כרגע בבעיה. נסו שוב מאוחר יותר.'],
   aiRefused: ['The tutor declined that message. Try another one.', 'אי אפשר לענות על ההודעה הזאת. נסו הודעה אחרת.'],
@@ -307,6 +310,7 @@ const S = {
   answerIn: ['Answer in {lang}', 'ענו ב{lang}'],
   showQuestion: ['Show the question', 'להראות את השאלה'],
   couldAnswer: ['You could answer:', 'אפשר לענות:'],
+  youWrote: ['You wrote:', 'כתבתם:'],
   youSaid: ['You said:', 'אמרתם:'],
   storyHearAgain: ['Hear the conversation again', 'לשמוע שוב את השיחה'],
   storyAnswerHere: ['the answer is here', 'כאן התשובה'],
@@ -321,6 +325,9 @@ const S = {
   plNothingScript: ['All the alphabet groups have already been checked or started. To skip a spelling unit you already know, open it on the course map and tap "I know this unit — skip it".', 'כל קבוצות האותיות כבר נבדקו או התחילו. כדי לדלג על יחידת כתיב שאתם כבר יודעים, פתחו אותה במפת הקורס והקישו "היחידה מוכרת לי — לדלג".'],
   sessionAllDone: ["That's everything due today", 'זה כל מה שיש להיום'],
   courseFinished: ['You have met everything in this course so far ({n} units). Nothing more is due today — replay a conversation, talk with the tutor, or watch something in the language.', 'פגשתם את כל מה שיש בקורס בינתיים ({n} יחידות). להיום אין עוד חזרות — אפשר לשמוע שוב שיחה, לדבר עם המורה, או לצפות במשהו בשפה.'],
+  fromStory: ['From the conversation “{title}”', 'מתוך השיחה „{title}”'],
+  courseEndsStarter: ['This starter course ends here. To go on, talk with people and listen to real speech; more units may follow.', 'קורס המבוא הזה נגמר כאן. כדי להמשיך — שיחות עם אנשים והאזנה לדיבור אמיתי; ייתכן שיתווספו יחידות.'],
+  starter: ['starter course', 'קורס מבוא'],
   courseEnds: ['This is where the course ends for now.', 'כאן הקורס נגמר בינתיים.'],
   ownName: ['Dani stands for you: use your own name — any name is accepted.', 'דני הוא בשבילכם: השתמשו בשם שלכם — כל שם יתקבל.'],
   recUnused: ['Not practised yet — try it', 'עוד לא תרגלתם — כדאי לנסות'],
@@ -363,7 +370,7 @@ const S = {
   comebackBody: ['A gap is normal. Start with three minutes of the most overdue reviews; you can keep going afterwards.', 'הפסקה היא דבר רגיל. התחילו בשלוש דקות של החזרות שהכי התעכבו; אחר כך אפשר להמשיך.'],
   comebackGo: ['3-minute catch-up', 'השלמה של 3 דקות'],
   pOutlook: ['Where this is going', 'לאן זה מתקדם'],
-  pPace: ['Lately about {n} new items a day. At this pace the rest of this course takes about {weeks} weeks.', 'לאחרונה בערך {n} פריטים חדשים ביום. בקצב הזה שאר הקורס ייקח בערך {weeks} שבועות.'],
+  pPace: ['Lately about {n} new items a day. At this pace the rest of this course takes at least {weeks} weeks — new items slow down as reviews build up.', 'לאחרונה בערך {n} פריטים חדשים ביום. בקצב הזה שאר הקורס ייקח לפחות {weeks} שבועות — פריטים חדשים מאטים כשהחזרות מצטברות.'],
   pHonest: ['Ten minutes a day is about 60 hours a year: enough for real beginner progress, not for fluency. Commonly published estimates for a basic conversational level are roughly 200 to 300 hours of study, so extra minutes and listening outside the app both count.', 'עשר דקות ביום הן בערך 60 שעות בשנה: מספיק להתקדמות אמיתית של מתחילים, לא לשטף. הערכות מקובלות לרמת שיחה בסיסית הן בערך 200 עד 300 שעות לימוד, ולכן גם דקות נוספות וגם הקשבה מחוץ לאפליקציה נחשבות.'],
 
   // method
@@ -397,6 +404,13 @@ export const METHOD = [
   },
   {
     title: { en: 'Ears first', he: 'קודם האוזן' },
+    script: {
+      title: { en: 'Read first, then spell', he: 'קודם קוראים, אחר כך מאייתים' },
+      body: {
+        en: 'You already understand the language by ear, so every word here is one you can say. You first learn to read it — the letters, then whole words — and then to spell it from dictation. When a spelling rule explains a mistake, it is shown right there.',
+        he: 'את השפה אתם כבר מבינים מהאוזן, ולכן כל מילה כאן היא מילה שאתם יודעים לומר. קודם לומדים לקרוא אותה — את האותיות, ואז מילים שלמות — ואחר כך לאיית אותה מהכתבה. כשכלל כתיב מסביר טעות, הוא מופיע מיד.',
+      },
+    },
     body: {
       en: 'You hear every item, and many exercises are audio only. Understanding speech usually lags behind reading, for classroom and app learners alike, so it gets its own practice here. Device voices are clearer than real speech, so add real recordings once the first units feel easy.',
       he: 'שומעים כל פריט, ותרגילים רבים הם קוליים בלבד. הבנת דיבור מפגרת בדרך כלל אחרי הקריאה, גם אצל מי שלומד בכיתה וגם אצל מי שלומד באפליקציה, ולכן היא מקבלת כאן תרגול משלה. הקולות של המכשיר ברורים יותר מדיבור אמיתי, אז כשהיחידות הראשונות מרגישות קלות, הוסיפו הקלטות אמיתיות.',
@@ -404,6 +418,13 @@ export const METHOD = [
   },
   {
     title: { en: 'Out loud', he: 'בקול רם' },
+    script: {
+      title: { en: 'Read aloud to check', he: 'קוראים בקול כדי לבדוק' },
+      body: {
+        en: 'Reading aloud shows whether you really read a word or guessed it from its shape. With the microphone on, reading exercises ask you to read the sentence aloud; the microphone checks that the words were recognised.',
+        he: 'קריאה בקול מראה אם באמת קראתם מילה או ניחשתם אותה לפי הצורה. כשהמיקרופון פועל, תרגילי הקריאה מבקשים לקרוא את המשפט בקול; המיקרופון בודק שהמילים זוהו.',
+      },
+    },
     body: {
       en: 'Speaking needs its own practice: you get better at saying sentences by saying them, not only by hearing and reading them. That is why new items ask you to say them aloud twice and speaking exercises ask for the whole sentence from its meaning. The microphone checks that your words were recognised, not your accent.',
       he: 'דיבור צריך תרגול משלו: משתפרים באמירת משפטים כשאומרים אותם, לא רק כששומעים וקוראים אותם. לכן פריטים חדשים מבקשים מכם לומר אותם בקול פעמיים, ותרגילי הדיבור מבקשים את המשפט כולו מתוך המשמעות שלו. המיקרופון בודק שהמילים שלכם זוהו, לא את המבטא.',
@@ -419,8 +440,8 @@ export const METHOD = [
   {
     title: { en: 'Mistakes are the lesson', he: 'הטעויות הן השיעור' },
     body: {
-      en: 'A missed item returns a few steps later in the same session, in an easier form, until you get it. You always see exactly which word was off. Items you keep missing are collected under "Weak spots" for targeted drilling.',
-      he: 'פריט שפספסתם חוזר כמה צעדים אחר כך באותו תרגול, בצורה קלה יותר, עד שמצליחים. תמיד רואים בדיוק איזו מילה הייתה שגויה. פריטים שחוזרים וטועים בהם נאספים ב"נקודות חולשה" לתרגול ממוקד.',
+      en: 'A missed item comes back a few steps later in the same session, up to three times, and again in the next days. You always see exactly which word was off. Items you keep missing are collected under "Weak spots" for targeted drilling.',
+      he: 'פריט שפספסתם חוזר כמה צעדים אחר כך באותו תרגול, עד שלוש פעמים, ושוב בימים הבאים. תמיד רואים בדיוק איזו מילה הייתה שגויה. פריטים שחוזרים וטועים בהם נאספים ב"נקודות חולשה" לתרגול ממוקד.',
     },
   },
   {

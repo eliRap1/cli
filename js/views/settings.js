@@ -67,7 +67,7 @@ export function settingsView() {
       [...cueRow.children].forEach((b) => b.classList.toggle('on', b === e.currentTarget));
     },
   }, t('cue_' + c))));
-  const timeInput = h('input.time', { type: 'time', value: plan.time, onchange: (e) => { plan.time = e.target.value || '08:00'; e.target.value = plan.time; state.plan = plan; save(); } });
+  const timeInput = h('input.time', { type: 'time', value: plan.time, onchange: (e) => { plan.time = e.target.value || plan.time || '08:00'; e.target.value = plan.time; state.plan = plan; save(); } });
   const addReminder = () => {
     const ics = reminderIcs({
       time: plan.time, minutes: state.settings.minutes,
@@ -106,7 +106,9 @@ export function settingsView() {
       row(t('setRate'), segmented([[0.8, '0.8×'], [1, '1×'], [1.15, '1.15×']], state.settings.rate, (v) => set('rate', v))),
       row(t('setAudio'), segmented([[true, t('on')], [false, t('off')]], state.settings.audio, (v) => { set('audio', v); set('audioOff', ''); }), t('setAudioSub')),
       row(t('setMic'), segmented([[true, t('on')], [false, t('off')]], state.settings.mic, (v) => { set('mic', v); set('micOff', ''); }), t('setMicSub')),
-      row(t('setStrict'), segmented([[false, t('off')], [true, t('on')]], state.settings.strictAccents, (v) => set('strictAccents', v)), t('setStrictSub'))),
+      // Only courses written with accent marks have something for this switch to change.
+      Object.keys(state.courses).some((id) => ['es', 'fr', 'it', 'pt'].includes(id))
+        ? row(t('setStrict'), segmented([[false, t('off')], [true, t('on')]], state.settings.strictAccents, (v) => set('strictAccents', v)), t('setStrictSub')) : null),
     h('section.card',
       h('h3', t('setAi')),
       h('p.hint', t('setAiSub')),

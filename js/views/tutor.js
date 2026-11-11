@@ -36,7 +36,7 @@ export function tutorView() {
     list.replaceChildren(...chat.turns.filter((m) => !m.hidden).map((m) => {
       if (m.role === 'error') {
         return h('div.bubble.them.error', h('div', t(m.key), m.detail ? ' ' + m.detail : ''),
-          m.key === 'aiBadKey' ? h('button.btn.link.small', { type: 'button', onclick: () => go('settings') }, t('openSettings')) : null);
+          ['aiBadKey', 'aiModel'].includes(m.key) ? h('button.btn.link.small', { type: 'button', onclick: () => go('settings') }, t('openSettings')) : null);
       }
       if (m.role === 'user') {
         return h('div.bubble.me', h('bdi', m.text),

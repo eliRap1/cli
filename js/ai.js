@@ -72,7 +72,11 @@ export function aiProblem(e) {
   if (e.status >= 500) return ['aiDown', ''];
   if (e.message === 'refusal') return ['aiRefused', ''];
   if (e.message === 'empty') return ['aiError', ''];
-  return ['aiError', e.message || ''];
+  // The server's own text is English and technical: it goes to the console, never into the message.
+  if (e.message) console.warn('AI request failed:', e.status || '', e.message);
+  if (e.status === 404) return ['aiModel', ''];
+  if (e.status === 400 && /credit|billing|balance/i.test(e.message || '')) return ['aiCredit', ''];
+  return ['aiError', ''];
 }
 
 const UI_NAME = { en: 'English', he: 'Hebrew' };
@@ -107,6 +111,7 @@ The learner's own language for explanations is ${UI_NAME[ui]}.
 
 Scenario for this conversation: ${scenario}
 Play the other person in the scenario and stay in that role; keep the facts about yourself consistent.${you ? ` Address the learner with ${you}.` : ''}
+"Dani" in the material below is a placeholder for the learner's own name: do not call the learner Dani; ask their name if the scenario needs it.
 
 How to reply:
 - Stay in ${lang}. Keep each turn to one or two short sentences and end with a simple question so the learner has something to answer, unless they are saying goodbye.

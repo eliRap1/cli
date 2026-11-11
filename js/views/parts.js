@@ -44,7 +44,7 @@ export function coursePicker(onPick, exclude = []) {
       icon('chev', 20),
       h('div.pick-body',
         h('div.sub', c.blurb[state.ui]),
-        h('div.sub.count', t('courseSize', { units: c.units.length, items: c.items.length }))))));
+        h('div.sub.count', t('courseSize', { units: c.units.length, items: c.items.length }), c.units.length <= 10 ? ` · ${t('starter')}` : '')))));
 }
 
 // The keys a course needs under an answer box: accented letters, or for a new alphabet a whole on-screen

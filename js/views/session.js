@@ -100,10 +100,14 @@ export function sessionView({ mode = 'daily', min }) {
     // A question that can only be answered by ear (or by voice) is swapped for one that can be done now —
     // unless its answer is already on screen.
     const stuck = step && step.kind === 'ex' && !revealed &&
-      ((key === 'audio' && !tog.audio && AUDIO_ONLY.includes(step.ex)) || (key === 'mic' && !tog.mic && ['speak', 'read-aloud'].includes(step.ex)));
+      ((key === 'audio' && !tog.audio && [...AUDIO_ONLY, 'answer-it'].includes(step.ex)) || (key === 'mic' && !tog.mic && ['speak', 'read-aloud'].includes(step.ex)));
     if (stuck) {
       stopListening();
       session.pick(step);
+      redraw();
+    } else if (key === 'mic' && step && step.ex === 'answer-it' && !revealed) {
+      // The heard question stays; it is answered by typing now (or aloud again).
+      stopListening();
       redraw();
     }
   }
@@ -227,7 +231,7 @@ export function sessionView({ mode = 'daily', min }) {
       advance();
     };
     foot.append(
-      h('button.btn.link', { type: 'button', onclick: () => done(true) }, t('knowIt')),
+      h('button.btn.link', { type: 'button', onclick: () => done(true) }, t(course.script && item.k !== 'l' ? 'canReadIt' : 'knowIt')),
       primary(t('continue'), () => done(false)));
     onEnter = () => done(false);
     autoSay();
@@ -239,6 +243,8 @@ export function sessionView({ mode = 'daily', min }) {
     const { item, ex } = step;
     const targets = [item.t, ...item.alt];
     if (step.retry) body.append(h('div.eyebrow.retry', t('again')));
+    // A line from a conversation says where it comes from (it was never taught as an item).
+    else if (item.x && course.unitById[item.unit]?.story) body.append(h('div.eyebrow', t('fromStory', { title: course.unitById[item.unit].story.title[ui] })));
     switch (ex) {
       case 'listen-mc':
         choices(t('whatHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })));
@@ -287,7 +293,7 @@ export function sessionView({ mode = 'daily', min }) {
         // Any listed answer counts, met or not, also with a yes / no before it or "and you?" after it.
         const answers = answerForms((step.accept || step.replies || []).flatMap((r) => [r.t, ...r.alt, ...(r.hom || [])]), course.lang);
         const question = h('div.answer-q', { hidden: true }, h('div.big-tl', tl(item.t, course)), h('div.sub', meaning(item)));
-        const peek = h('button.btn.link.small', {
+        const peek = h('button.btn.link.small.peek', {
           type: 'button',
           onclick: () => { step.peeked = true; question.hidden = false; peek.remove(); },
         }, t('showQuestion'));
@@ -364,11 +370,19 @@ export function sessionView({ mode = 'daily', min }) {
       // In a literacy course spelling is the skill: no slip is waved through as a typo.
       const r = checkTyped(input.value, targets, {
         lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: answerIt ? '' : step.item.en, anyNumber,
+        ownName: !step.item.x && step.ex !== 'dictation',
       });
       const correct = r.result !== 'wrong';
       input.disabled = true;
       if (answerIt && !correct && allKnown(input.value, course.lexicon, course.lang)) {
         feedback({ selfGrade: true, input: input.value, answerIt: true, free: true });
+        return;
+      }
+      // Typed another phrase the learner knows: say which, so the two are told apart.
+      const other = !correct && !answerIt ? course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
+        && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(input.value, [o.t, ...o.alt], { lang: course.lang, lexicon: course.lexicon }).result)) : null;
+      if (other) {
+        feedback({ correct: false, rating: 1, input: input.value, typedAnswer: true, saidOther: other });
         return;
       }
       feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted && !step.peeked ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: !answerIt, answerIt, best: r.best });
@@ -413,7 +427,7 @@ export function sessionView({ mode = 'daily', min }) {
         listening = null;
         mic.classList.remove('live');
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
-        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: answerIt ? '' : step.item.en, anyNumber });
+        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: answerIt ? '' : step.item.en, anyNumber, ownName: !step.item.x });
         // Heard clearly, and it is another phrase the learner knows: no retry, but a contrast.
         const other = r.ok ? null : course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
           && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(r.heard, [o.t, ...o.alt, ...o.hom], { lang: course.lang, lexicon: course.lexicon }).result));
@@ -470,6 +484,7 @@ export function sessionView({ mode = 'daily', min }) {
     stopListening();
     revealed = true;
     onEnter = null;
+    body.querySelector('.peek')?.remove(); // the question is in the sheet now
     let res = { correct, rating };
     const title = h('div.fb-title');
     const box = h('div.fb');
@@ -503,7 +518,7 @@ export function sessionView({ mode = 'daily', min }) {
         (current.replies || []).slice(0, 4).map((r) => h('div', h('bdi', tl(r.st || r.t, course, 'b')), meaning(r) ? [' — ', meaning(r)] : null))));
     } else if (saidOther) {
       // Heard clearly, and it was a different phrase: say which, so the two are told apart.
-      rows.push(h('div.fb-yours', h('span.fb-k', t('youSaid')), ' ', h('bdi', tl(saidOther.t, course)), ' = ', meaning(saidOther)));
+      rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'youSaid' : 'youWrote')), ' ', h('bdi', tl(saidOther.t, course)), ' = ', meaning(saidOther)));
     }
     if (picked) {
       // The option chosen was itself something: say what, so the confusion is cleared up.
@@ -542,7 +557,9 @@ export function sessionView({ mode = 'daily', min }) {
     } else {
       pending = commit;
       const side = [];
-      const overrulable = !correct && !gaveUp && !saidOther && (typedAnswer || spoken || answerIt);
+      // In the spelling course a typed answer is judged letter by letter: nothing for a person to overrule
+      // (reading aloud can still be misheard).
+      const overrulable = !correct && !gaveUp && !saidOther && (typedAnswer || spoken || answerIt) && !(course.script && typedAnswer);
       commit.settled = !overrulable;
       if (overrulable) {
         const b = h('button.btn.link', {
@@ -617,7 +634,7 @@ export function sessionView({ mode = 'daily', min }) {
     const any = s.n || s.newItems || s.story;
     const ranOut = mode === 'daily' && s.elapsed < limit;
     const finished = ranOut && course.items.every((i) => cs.intro[i.id]);
-    const mins = Math.max(1, Math.round(s.elapsed / 60000));
+    const mins = Math.max(1, Math.floor(s.elapsed / 60000));
     root.classList.add('done');
     body.replaceChildren(h('div.card.summary',
       h('div.sum-head',
@@ -636,7 +653,8 @@ export function sessionView({ mode = 'daily', min }) {
         stat(s.newItems, t(s.newItems === 1 ? 'sNew1' : 'sNew')),
         s.xp ? stat('+' + s.xp, t('sPoints')) : null) : null,
       levelNow > levelAtStart ? h('div.callout', icon('trend'), h('div', h('b', t('levelUp', { n: levelNow })))) : null,
-      earned.length ? h('div.badges.stack', earned.map((m) => badge(m, '.new'))) : null,
+      // (a level reached is already said just above: not again as a badge)
+      earned.filter((m) => m.kind !== 'level').length ? h('div.badges.stack', earned.filter((m) => m.kind !== 'level').map((m) => badge(m, '.new'))) : null,
       s.n ? h('p.hint', t(tomorrow === 1 ? 'tomorrow1' : 'tomorrow', { n: tomorrow })) : null));
     foot.replaceChildren(
       h('button.btn.ghost', {

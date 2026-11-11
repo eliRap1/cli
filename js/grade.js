@@ -187,7 +187,9 @@ function withOwnName(list, input, lang, lexicon) {
   if (!list.some((t) => has.test(t))) return list;
   const names = [...new Set(String(input).split(/[\s.,!?¿¡;:]+/).filter((w) => w.length >= 2 && /^\p{L}+$/u.test(w)
     && !(lexicon && lexicon.has(normalize(w, lang)))))].slice(0, 4);
-  return [...list, ...list.flatMap((t) => (has.test(t) ? names.map((n) => t.replace(re, n)) : []))];
+  // (shown as a name: "Me llamo Noa", whatever the case it was typed in)
+  const cap = (n) => n[0].toLocaleUpperCase(lang || undefined) + n.slice(1);
+  return [...list, ...list.flatMap((t) => (has.test(t) ? names.map((n) => t.replace(re, cap(n))) : []))];
 }
 
 // prompt: the English meaning the learner answered, used to allow an added subject pronoun of that person.
@@ -203,7 +205,9 @@ function maskNumbers(s, lang) {
   return out.replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#').replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#');
 }
 
-export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false } = {}) {
+// ownName: the stand-in name (Dani) may be the learner's own — only in sentences about the learner, not
+// in a conversation line where Dani is a character, and not in dictation, where it is what was said.
+export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false, ownName = true } = {}) {
   if (anyNumber) {
     input = maskNumbers(input, lang);
     targets = targets.filter(Boolean).map((t) => maskNumbers(t, lang));
@@ -216,7 +220,7 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
     const w = us.split(' ');
     return w.map((x, k) => (fold(x, lang) === fold(p, lang) && w.length > 2 ? w.filter((_, j) => j !== k).join(' ') : null)).filter(Boolean);
   })];
-  const list = withOwnName(targets.filter(Boolean), input, lang, lexicon);
+  const list = ownName ? withOwnName(targets.filter(Boolean), input, lang, lexicon) : targets.filter(Boolean);
   const exactForms = list.map((t) => normalize(t, lang));
   const spaced = list.map((t) => words(t, lang));
   let best = 0, bestDist = Infinity;
@@ -268,7 +272,9 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
       // A slip counts as a typo only in a long enough word, when it is the kind of slip a finger makes
       // (see fingerSlip) and what was typed is not itself a word of the language.
       const fa = loose ? fold(a, lang) : a, fb = loose ? fold(b, lang) : b;
-      if (fb.length >= 5 && fingerSlip(fa, fb) && !known(a)) return out('typo', i);
+      // (b for v in Spanish sits next to it on the keyboard, but sounds the same: a spelling slip, below)
+      const heard = SOUNDS[lang.slice(0, 2)];
+      if (fb.length >= 5 && fingerSlip(fa, fb) && !known(a) && !(heard && heard(fa) === heard(fb))) return out('typo', i);
     }
   }
   // Spelled the way it sounds (Spanish: a silent h left out, b for v, y for ll): the learner knows the
@@ -433,10 +439,10 @@ function spelledOut(said, lang) {
 // Speech recognisers return real words without reliable accents or punctuation, so a spoken answer
 // passes when every word matches once accents are ignored — and not otherwise: "mi padre" is not
 // "mi madre". The learner can still overrule a recogniser that misheard.
-export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { pronouns = true, prompt = '', anyNumber = false } = {}) {
+export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { pronouns = true, prompt = '', anyNumber = false, ownName = true } = {}) {
   for (const said of transcripts) {
     for (const text of spelledOut(said, lang)) {
-      const r = checkTyped(text, targets, { lang, lexicon, typos: false, pronouns, prompt, anyNumber });
+      const r = checkTyped(text, targets, { lang, lexicon, typos: false, pronouns, prompt, anyNumber, ownName });
       if (r.result === 'ok' || r.result === 'accent') return { ok: true, heard: said };
     }
   }

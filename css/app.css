@@ -192,6 +192,10 @@ body.bare #app { padding-bottom: 0; }
 }
 .tl.b { font-weight: 650; }
 .tl.mono { font-family: var(--font-mono); font-size: 1em; letter-spacing: .12em; color: var(--muted); }
+/* a snippet that is a word or phrase of the course can be tapped to hear it */
+.say-chip { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.say-chip:active .tl.b { filter: brightness(.92); }
+.say-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 /* snippets inside prose read as marked text in a textbook */
 p .tl.b, .note .tl.b {
   font-weight: 600; padding: .06em .32em; border-radius: 6px;

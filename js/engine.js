@@ -3,6 +3,7 @@
 
 import { review, cardR, newCard, DAY, dayStart } from './srs.js';
 import { pointsFor } from './motivation.js';
+import { spellingTrap } from './slips.js';
 
 export const SKILLS = ['listen', 'read', 'speak', 'write'];
 export const MODES = ['daily', 'listen', 'read', 'speak', 'write', 'weak'];
@@ -97,7 +98,8 @@ export function pickExercise(item, type, card, { course, profile, tog, rng, forc
     if (mod === 'speak' && force && tog.mic) return 'read-aloud';
     return tog.audio ? 'dictation' : 'produce';
   }
-  if (mod === 'speak' && (card.reps >= 1 || profile.write === 2 || force)) return 'speak';
+  // A short new word may be said the first time it is recalled, so day one already has a spoken answer.
+  if (mod === 'speak' && (card.reps >= 1 || profile.write === 2 || force || item.words <= 2)) return 'speak';
   if (fresh && item.c && item.words >= 3) return 'cloze';
   return 'produce';
 }
@@ -395,7 +397,9 @@ export class Session {
     const met = unit.items.filter((i) => this.cs.intro[i.id]).length;
     // Read, and either several of its items followed or it was read today with at least one: otherwise
     // the explanation has gone cold (read at the very end of a session, items days later) and comes again.
-    const explained = read && (met >= 3 || met === unit.items.length || (met > 0 && dayStart(read) === dayStart(this.started)));
+    // Read within the last three days with an item of it met since: no need to show the whole card again
+    // when new items of the unit trickle in one a day.
+    const explained = read && (met >= 3 || met === unit.items.length || (met > 0 && dayStart(read) >= dayStart(this.started) - 2 * DAY));
     if (!explained && !this.patterns.has(unit.id)) {
       this.patterns.add(unit.id);
       steps.push({ kind: 'pattern', unit });
@@ -435,8 +439,11 @@ export class Session {
       if (!(c.reps > 0) || !activeCard(this.course, this.cs, id)) return false;
       if (!broad && c.due > now + 2 * DAY) return false;
       // Marked as known at placement: not used as filler before it is due (in a literacy course its
-      // spelling still is — placement only checked reading).
-      if (c.k && c.due > now && !(this.course.script && parseCid(id).type === 'prod')) return false;
+      // spelling still is — placement only checked reading — when the word holds a spelling trap).
+      if (c.k && c.due > now) {
+        const it = this.course.byId[parseCid(id).itemId];
+        if (!(this.course.script && parseCid(id).type === 'prod' && it && spellingTrap(it.t, it.st))) return false;
+      }
       // Recall before recognition here too, so the answer is never on screen shortly before it has to
       // be produced: a recognition card waits while the item's production card could still come up,
       // and a production card is left alone once the item's recognition is part of this session.
@@ -510,6 +517,12 @@ export class Session {
     else this.stats.newItems++;
     if (known) {
       for (const id of ids) {
+        // In a literacy course "known" means "I can read it": spelling it is still to learn, from
+        // tomorrow (today it would be copied from the screen).
+        if (this.course.script && item.k !== 'l' && parseCid(id).type === 'prod') {
+          this.cs.cards[id] = { ...this.cs.cards[id], due: dayStart(now) + DAY };
+          continue;
+        }
         this.cs.cards[id] = review(this.cs.cards[id], 4, now, this.rng);
         this.graded.add(id);
       }

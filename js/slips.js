@@ -7,7 +7,8 @@
 const VOICED = { б: 'п', в: 'ф', г: 'к', д: 'т', ж: 'ш', з: 'с' };
 const VOICELESS = new Set('пфктшсхцчщ');
 const HUSH = new Set('жшчщц');
-const SILENT = /вств|стн|здн|лнц|рдц|здц/;
+// Written one way, said another: silent letters, and сч / жч said as щ (счастье, мужчина).
+const SILENT = /вств|стн|здн|лнц|рдц|здц|сч|жч|зч/;
 
 // Edit operations turning `typed` into `target` (both lower case): sub / del (letter missing in what was
 // typed) / ins (letter typed that is not in the word), each with its position in the target.
@@ -69,6 +70,7 @@ function ruleFor(e, word, stress = -1) {
     if (e.t === 'г' && e.u === 'в' && /[ое]г[ое]/.test(word.slice(e.at - 1, e.at + 2))) return 'ru13';
     if ((e.t === 'и' && e.u === 'ы') || (e.t === 'ы' && e.u === 'и') || (e.t === 'е' && e.u === 'э') || (e.t === 'э' && e.u === 'е')) return 'ru15';
     if (e.t === 'ч' && e.u === 'ш') return 'ru14';
+    if ('сзж'.includes(e.t) && e.u === 'щ' && word[e.at + 1] === 'ч') return 'ru14';
     return null;
   }
   const letter = e.op === 'del' ? e.t : e.u;
@@ -107,4 +109,20 @@ export function explainSlips(course, pairs) {
     }
   }
   return out.slice(0, 2);
+}
+
+// Does this word or sentence hold a spelling trap — something the ear does not settle? An unstressed о, е
+// or я in a word of two or more syllables, ь or ъ, a voiced consonant where it sounds voiceless, a
+// doubled letter, a silent cluster. (мама, там, кот hold none: there is nothing to practise in them.)
+export function spellingTrap(text, st = '') {
+  const plain = String(text).toLowerCase();
+  if (/[ьъ]/.test(plain) || SILENT.test(plain) || /([бвгджзклмнпрстфхцчшщ])\1/.test(plain)) return true;
+  if (/[бвгдзж](?=[^а-яё]|$)|[бвгдзж](?=[пфктшсхцчщ])/.test(plain)) return true;
+  const words = (st || text).toLowerCase().split(/[^а-яё́]+/).filter(Boolean);
+  return words.some((w) => {
+    const vowels = (w.match(/[аоуыэяёюие]/g) || []).length;
+    if (vowels < 2) return false;
+    if (!/́/.test(w) && !w.includes('ё')) return /[оея]/.test(w); // no stress mark: assume a trap
+    return [...w].some((ch, k) => /[оея]/.test(ch) && w[k + 1] !== '́');
+  });
 }

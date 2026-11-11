@@ -36,7 +36,7 @@ export function homeView() {
   const label = met ? t('startExtra') : done > 30000 ? t('startContinue') : t('startSession', { n: state.settings.minutes });
   const heroFor = (back) => h('section.card.hero',
     h('div.hero-ring', ring(done / goal),
-      h('div.ring-text', h('b', Math.round(done / 60000)), h('span', t('ofMin', { n: state.settings.minutes })))),
+      h('div.ring-text', h('b', Math.floor(done / 60000)), h('span', t('ofMin', { n: state.settings.minutes })))),
     h('div.hero-side',
       h('div.streak' + (days ? '.on' : ''), icon('flame', 20), ' ', t(days === 0 ? 'streak0' : days === 1 ? 'streak1' : 'streakN', { n: days })),
       h('div.kv', h('b', due), ' ', t('dueNow')),
@@ -92,7 +92,7 @@ export function homeView() {
   const hero = heroFor(back);
   // The week, the habit and what is in long-term memory — only once there is something to show.
   const motiv = info.total ? h('section.card.motiv',
-    h('div.kv', h('b', solid), ' ', t('pSolid'), ' · ', t('weekMin', { n: Math.round(weekMs / 60000), goal: state.settings.minutes * 7 })),
+    h('div.kv', h('b', solid), ' ', t('pSolid'), ' · ', t('weekMin', { n: Math.floor(weekMs / 60000), goal: state.settings.minutes * 7 })),
     weekStrip(now),
     info.current > 0 ? h('p.hint', t(!info.doneToday ? 'streakSave' : info.restUsed ? 'restUsed' : 'restLeft')) : null,
     h('button.btn.link.small', { type: 'button', onclick: () => go('settings') },

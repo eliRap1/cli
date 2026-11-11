@@ -73,8 +73,8 @@ use the browser's speech recognition where available and fall back to checking y
 
 ### Optional AI tutor
 
-Paste an Anthropic API key in *Settings* to unlock the Tutor tab (conversation limited to what you have
-studied, with corrections) and "Explain my mistake". The key stays on the device and requests go straight
+Paste an Anthropic API key in *Settings* to unlock the Tutor tab (a conversation partner that builds mainly on
+what you have studied, with corrections) and "Explain my mistake". The key stays on the device and requests go straight
 from the browser to the Anthropic API. Everything else works without it.
 
 ## Project layout

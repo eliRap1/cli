@@ -122,8 +122,10 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
     show(
       h('div.card.story', head(),
         total ? h('div.story-score', t('storyScore', { ok: correct, n: total })) : null,
+        // Playing a part is the closest thing to a real conversation here: offered before the text, in view.
+        roles,
         h('p.hint', t('storyShadow')),
-        h('div.story-rows', rows), roles),
+        h('div.story-rows', rows)),
       primary(t('continue'), () => { stop(); done({ correct, total }); }));
     const first = rows.find((r, n) => missed.has(n));
     if (first) requestAnimationFrame(() => first.scrollIntoView({ block: 'center' }));
