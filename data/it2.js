@@ -21,11 +21,12 @@ export default {
         ['come_sta', 'Come sta?', 'How are you? (formal)', 'מה שלומך? (רשמי)', { c: 'sta', alt: ['Lei come sta?'], n: { en: 'To a friend: [[Come stai?]]', he: 'לחבר: [[Come stai?]]' } }],
         ['di_dove_e', "Di dov'è?", 'Where are you from? (formal)', 'מאיפה אתה? (רשמי)', { alt: ['Di dove è?', "Lei di dov'è?", 'Da dove viene?'], n: { en: '[[dov\'è]] = [[dove]] + [[è]]: the formal "you are" is the same word as "he / she is".', he: '[[dov\'è]] = [[dove]] + [[è]]: "אתה" ברשמי הוא אותה מילה כמו "הוא / היא".' } }],
         ['e_di_qui', 'È di qui?', 'Are you from here? (formal)', 'אתה מכאן? (רשמי)', { c: 'qui', alt: ['È di qua?', 'Lei è di qui?'] }],
-        ['sono_israeliano', 'Sono israeliano.', "I'm Israeli.", 'אני ישראלי/ת.', { alt: ['Sono israeliana.', 'Io sono israeliano.', 'Io sono israeliana.'], n: { en: 'A woman says [[Sono israeliana]]. Nationalities take a small letter.', he: 'אישה אומרת [[Sono israeliana]]. לאומים נכתבים באות קטנה.' } }],
+        ['sono_israeliano', 'Sono israeliano.', "I'm Israeli. (man speaking)", 'אני ישראלי.', { g: 'm', alt: ['Io sono israeliano.'], n: { en: 'A woman says [[Sono israeliana]]. Nationalities take a small letter.', he: 'אישה אומרת [[Sono israeliana]]. לאומים נכתבים באות קטנה.' } }],
+        ['sono_israeliana', 'Sono israeliana.', "I'm Israeli. (woman speaking)", 'אני ישראלית.', { g: 'f', alt: ['Io sono israeliana.'] }],
         ['ha_un_minuto', 'Scusi, ha un minuto?', 'Excuse me, have you got a minute? (formal)', 'סליחה, יש לך דקה? (רשמי)', { c: 'minuto', alt: ['Mi scusi, ha un minuto?', 'Scusi, ha un momento?', 'Scusi, Lei ha un minuto?'] }],
         ['cosa_prende', 'Cosa prende?', 'What will you have? (formal — a waiter asking)', 'מה תיקח? (רשמי — המלצר שואל)', { alt: ['Che cosa prende?', 'Che prende?'], n: { en: '[[prende]] = you take / have, to [[Lei]]. Answer: [[Un caffè, per favore]].', he: '[[prende]] = אתה לוקח, בפנייה ב־[[Lei]]. עונים: [[Un caffè, per favore]].' } }],
         ['e_molto_gentile', 'Grazie, è molto gentile.', "Thank you, that's very kind of you. (formal)", 'תודה, זה מאוד נחמד מצדך. (רשמי)', { c: 'gentile', alt: ['Grazie, Lei è molto gentile.', 'Grazie, molto gentile.', 'Grazie mille, è molto gentile.'] }],
-        ['lui_come_si_chiama', 'Come si chiama lui?', "What's his name?", 'איך קוראים לו?', { c: 'lui', alt: ['Lui come si chiama?'] }],
+        ['lui_come_si_chiama', 'Come si chiama lui?', "What's his name?", 'איך קוראים לו?', { c: 'lui', alt: ['Lui come si chiama?', 'Come si chiama?'] }],
         ['si_chiama_marco', 'Si chiama Marco.', 'His name is Marco.', 'קוראים לו מרקו.', { c: 'chiama', alt: ['Lui si chiama Marco.'] }],
       ],
       cando: [
@@ -46,7 +47,7 @@ export default {
         from: { who: 'Paola', t: "Buongiorno, sono Paola. Lei come si chiama? E di dov'è?", en: "Good morning, I'm Paola. What's your name? And where are you from?", he: 'בוקר טוב, אני פאולה. איך קוראים לך? ומאיפה אתה?' },
         task: { en: 'Your host for the week writes to you. Answer politely: your name and where you are from, and ask how she is.', he: 'בעלת הדירה שלכם לשבוע כותבת לכם. ענו בנימוס: איך קוראים לכם ומאיפה אתם, ושאלו מה שלומה.' },
         models: [
-          { t: 'Buongiorno, signora! Mi chiamo Dani. Sono israeliano, di Tel Aviv. Come sta?', en: "Good morning! My name is Dani. I'm Israeli, from Tel Aviv. How are you?", he: 'בוקר טוב, גברתי! קוראים לי דני. אני ישראלי, מתל אביב. מה שלומך?' },
+          { t: 'Buongiorno, signora! Mi chiamo Dani. Sono israeliano, di Tel Aviv. Come sta?', en: "Good morning, madam! My name is Dani. I'm Israeli, from Tel Aviv. How are you?", he: 'בוקר טוב, גברתי! קוראים לי דני. אני ישראלי, מתל אביב. מה שלומך?' },
         ],
       },
       drills: [
@@ -68,7 +69,7 @@ export default {
     },
     {
       id: 'it10',
-      title: { en: 'Sorry, can you repeat?', he: 'סליחה, אפשר לחזור?' },
+      title: { en: 'Sorry, can you repeat?', he: 'סליחה, אפשר לחזור על זה?' },
       topic: 'help',
       pattern: {
         en: '[[posso]] = I can, [[puoi]] = you can (informal), [[può]] = you can (formal), or he / she can.\nThe verb after it stays whole, ending in [[-are]], [[-ere]] or [[-ire]]: [[Può ripetere?]], [[Puoi parlare più piano?]], [[Mi può aiutare?]]\n[[si]] + a verb = "one…": [[Come si dice?]] = how does one say it? [[Come si scrive?]] = how is it written?\n[[Cosa vuol dire?]] = what does it mean? — literally "what does it want to say?"',
@@ -139,7 +140,7 @@ export default {
         ['sessanta_cento', 'sessanta, settanta, ottanta, novanta, cento', 'sixty, seventy, eighty, ninety, a hundred', 'שישים, שבעים, שמונים, תשעים, מאה', { k: 'w', c: 'settanta', n: { en: 'Hold the double consonants: [[sessanta]], [[settanta]], [[ottanta]]. [[cento]] = "chento".', he: 'מאריכים את העיצורים הכפולים: [[sessanta]], [[settanta]], [[ottanta]]. [[cento]] = "צ׳נטו".' } }],
         ['ventuno_ventitre', 'ventuno, ventidue, ventitré', 'twenty-one, twenty-two, twenty-three', 'עשרים ואחת, עשרים ושתיים, עשרים ושלוש', { k: 'w', c: 'ventuno', n: { en: 'One word each. [[venti]] + [[uno]] loses an i: [[ventuno]]. A final [[tre]] takes an accent: [[ventitré]].', he: 'כל מספר הוא מילה אחת. [[venti]] + [[uno]] מאבד i: [[ventuno]]. [[tre]] בסוף מקבל סימן: [[ventitré]].' } }],
         ['quanti_anni_hai', 'Quanti anni hai?', 'How old are you? (informal)', 'בן כמה אתה? (לא רשמי)', { c: 'anni', alt: ['Tu quanti anni hai?'], n: { en: 'Literally "how many years do you have?" To [[Lei]]: [[Quanti anni ha?]]', he: 'מילולית "כמה שנים יש לך?" בפנייה ב־[[Lei]]: [[Quanti anni ha?]]' } }],
-        ['ho_trentanni', "Ho trent'anni.", "I'm thirty.", 'אני בן שלושים.', { hf: 'אני בת שלושים.', alt: ['Ho trenta anni.', "Io ho trent'anni.", 'Io ho trenta anni.'], n: { en: 'Age goes with [[ho]] (I have). [[trenta anni]] is usually cut to [[trent\'anni]].', he: 'גיל אומרים עם [[ho]] (יש לי). את [[trenta anni]] מקצרים בדרך כלל ל־[[trent\'anni]].' } }],
+        ['ho_trentanni', "Ho trent'anni.", "I'm thirty.", 'אני בן שלושים.', { hf: 'אני בת שלושים.', me: 'age', alt: ['Ho trenta anni.', "Io ho trent'anni.", 'Io ho trenta anni.'], n: { en: 'Age goes with [[ho]] (I have). [[trenta anni]] is usually cut to [[trent\'anni]].', he: 'גיל אומרים עם [[ho]] (יש לי). את [[trenta anni]] מקצרים בדרך כלל ל־[[trent\'anni]].' } }],
         ['lei_ha_ventotto_anni', 'Lei ha ventotto anni.', "She's twenty-eight.", 'היא בת עשרים ושמונה.', { c: 'ventotto', alt: ['Ha ventotto anni.'], n: { en: '[[venti]] + [[otto]] loses an i too: [[ventotto]], and [[trentotto]].', he: 'גם [[venti]] + [[otto]] מאבד i: [[ventotto]], וגם [[trentotto]].' } }],
         ['quanto_fa', 'Quanto fa?', 'How much is it altogether?', 'כמה זה יוצא בסך הכול?', { alt: ['Quanto fa in tutto?', "Quant'è?", "Quant'è in tutto?", 'Quanto viene in tutto?'], n: { en: 'At the till, for the total. [[fa]] = it makes, from [[fare]].', he: 'בקופה, על הסכום הכולל. [[fa]] = עושה, מ־[[fare]].' } }],
         ['sono_trentotto_euro', 'Sono trentotto euro.', "That's thirty-eight euros.", 'זה שלושים ושמונה אירו.', { c: 'trentotto', alt: ['Fanno trentotto euro.'], n: { en: 'A total is plural: [[Sono…]] or [[Fanno…]] — "they make".', he: 'סכום כולל בא ברבים: [[Sono…]] או [[Fanno…]] — "הם עושים".' } }],
@@ -154,7 +155,7 @@ export default {
       ],
       talk: {
         en: 'You hit it off with someone at a party. Swap ages and phone numbers.',
-        he: 'הסתדרתם יפה עם מישהו במסיבה. ספרו בני כמה אתם והחליפו מספרי טלפון.',
+        he: 'היה לכם קליק עם מישהו במסיבה. ספרו בני כמה אתם והחליפו מספרי טלפון.',
         q: [
           { en: 'How old are you? Ask how old they are.', he: 'בני כמה אתם? שאלו בן כמה הוא.' },
           { en: 'What is your phone number? Say it in pairs of digits.', he: 'מה מספר הטלפון שלכם? אמרו אותו בזוגות של ספרות.' },
@@ -181,8 +182,8 @@ export default {
         { id: 'euro_19', cue: { en: 'The total is €19', he: 'הסכום הוא 19 אירו' }, from: 'Sono trentotto euro.', to: 'Sono diciannove euro.', alt: ['Fanno diciannove euro.'] },
       ],
       culture: {
-        en: 'Italian mobile numbers start with 3 and have ten digits; people read them in small groups, often [[tre tre otto…]] and then pairs.',
-        he: 'מספרי נייד באיטליה מתחילים ב־3 ויש בהם עשר ספרות; קוראים אותם בקבוצות קטנות, לרוב [[tre tre otto…]] ואחר כך בזוגות.',
+        en: 'Italian mobile numbers start with 3; people read them in small groups, often [[tre tre otto…]] and then pairs.',
+        he: 'מספרי נייד באיטליה מתחילים ב־3; קוראים אותם בקבוצות קטנות, לרוב [[tre tre otto…]] ואחר כך בזוגות.',
       },
     },
     {
@@ -202,7 +203,7 @@ export default {
         ['la_mia_famiglia', 'la mia famiglia', 'my family', 'המשפחה שלי', { k: 'w', c: 'famiglia', n: { en: '[[famiglia]] is not one relative, so it keeps the article: [[la mia famiglia]]. [[gli]] = "ly".', he: '[[famiglia]] היא לא קרוב משפחה אחד, ולכן נשאר [[la]]: [[la mia famiglia]]. [[gli]] = "לי".' } }],
         ['mio_marito', 'mio marito', 'my husband', 'בעלי'],
         ['mia_moglie', 'mia moglie', 'my wife', 'אשתי', { n: { en: '[[gli]] is a soft "ly": "MO-lye".', he: '[[gli]] נשמע כמו "לי" רכה: "מוליֶה".' } }],
-        ['la_mia_ragazza', 'la mia ragazza', 'my girlfriend', 'החברה שלי (בת זוג)', { k: 'w', c: 'ragazza', n: { en: 'My boyfriend: [[il mio ragazzo]]. A partner is not "family" here, so the article stays.', he: 'החבר שלי: [[il mio ragazzo]]. בן או בת זוג לא נחשבים כאן "משפחה", ולכן ה־[[il]] / [[la]] נשאר.' } }],
+        ['la_mia_ragazza', 'la mia ragazza', 'my girlfriend', 'החברה שלי (בת זוג)', { k: 'w', c: 'ragazza', n: { en: 'My boyfriend: [[il mio ragazzo]]. A boyfriend or girlfriend is not family (a husband or wife is: [[mio marito]]), so the article stays.', he: 'החבר שלי: [[il mio ragazzo]]. חבר או חברה לא נחשבים משפחה (בעל ואישה כן: [[mio marito]]), ולכן ה־[[il]] / [[la]] נשאר.' } }],
         ['ho_due_fratelli', 'Ho due fratelli e una sorella.', 'I have two brothers and a sister.', 'יש לי שני אחים ואחות.', { c: 'fratelli', alt: ['Io ho due fratelli e una sorella.'] }],
         ['hai_figli', 'Hai figli?', 'Do you have children? (informal)', 'יש לך ילדים? (לא רשמי)', { alt: ['Tu hai figli?'], n: { en: '[[figli]] = sons, or children of both sexes; [[figlio]] = son, [[figlia]] = daughter.', he: '[[figli]] = בנים, או ילדים משני המינים; [[figlio]] = בן, [[figlia]] = בת.' } }],
         ['ho_un_figlio_e_una_figlia', 'Ho un figlio e una figlia.', 'I have a son and a daughter.', 'יש לי בן ובת.', { c: 'figlia', alt: ['Io ho un figlio e una figlia.'] }],
@@ -219,7 +220,7 @@ export default {
         he: 'הראו לחבר תמונה משפחתית בטלפון וספרו על האנשים שבה.',
         q: [
           { en: 'Who is in the photo, and how old are they?', he: 'מי בתמונה, ובני כמה הם?' },
-          { en: 'Do you have brothers and sisters? Where do your parents live?', he: 'יש לכם אחים ואחיות? איפה ההורים שלכם?' },
+          { en: 'Do you have brothers and sisters? Where do your parents live?', he: 'יש לכם אחים ואחיות? איפה ההורים שלכם גרים?' },
           { en: 'Are you married? Do you have children? Ask your friend too.', he: 'אתם נשואים? יש לכם ילדים? שאלו גם את החבר.' },
         ],
       },
@@ -255,10 +256,10 @@ export default {
       items: [
         ['perche', 'Perché?', 'Why?', 'למה?', { n: { en: 'Stress and accent on the end: "per-KE". The same word means "because".', he: 'הטעם והסימן בסוף: "פֶּרקֶה". אותה מילה פירושה גם "כי".' } }],
         ['perche_studi_italiano', 'Perché studi italiano?', 'Why are you studying Italian? (informal)', 'למה אתה לומד איטלקית? (לא רשמי)', { c: 'Perché', alt: ["Perché studi l'italiano?", "Perché impari l'italiano?", 'Perché impari italiano?', 'Tu perché studi italiano?'] }],
-        ['perche_vado_in_italia', 'Perché vado in Italia.', "Because I'm going to Italy.", 'כי אני נוסע לאיטליה.', { c: 'Italia', n: { en: 'Countries take [[in]]: [[in Italia]]. Cities take [[a]]: [[a Roma]].', he: 'לפני ארץ בא [[in]]: [[in Italia]]. לפני עיר [[a]]: [[a Roma]].' } }],
-        ['quando_vieni', 'Quando vieni?', 'When are you coming? (informal)', 'מתי אתה בא? (לא רשמי)', { alt: ['Tu quando vieni?'] }],
+        ['perche_vado_in_italia', 'Perché vado in Italia.', "Because I'm going to Italy.", 'כי אני נוסע לאיטליה.', { hf: 'כי אני נוסעת לאיטליה.', c: 'Italia', n: { en: 'Countries take [[in]]: [[in Italia]]. Cities take [[a]]: [[a Roma]].', he: 'לפני ארץ בא [[in]]: [[in Italia]]. לפני עיר [[a]]: [[a Roma]].' } }],
+        ['quando_vieni', 'Quando vieni?', 'When are you coming? (informal)', 'מתי אתה בא? (לא רשמי)', { alt: ['Tu quando vieni?'], n: { en: '[[vieni]] = you come; [[vengo]] = I come (from [[venire]]).', he: '[[vieni]] = אתה בא / את באה; [[vengo]] = אני בא/ה (מ־[[venire]]).' } }],
         ['dove_abiti', 'Dove abiti?', 'Where do you live? (informal)', 'איפה אתה גר? (לא רשמי)', { alt: ['Dove vivi?', 'Tu dove abiti?'], n: { en: '[[abitare]] and [[vivere]] both mean "to live". Stress at the start: "A-bi-ti".', he: '[[abitare]] ו־[[vivere]] פירושם "לגור". הטעם בהתחלה: "אָבּיטי".' } }],
-        ['abito_a_tel_aviv', 'Abito a Tel Aviv.', 'I live in Tel Aviv.', 'אני גר בתל אביב.', { hf: 'אני גרה בתל אביב.', c: 'Abito', alt: ['Vivo a Tel Aviv.', 'Io abito a Tel Aviv.', 'Io vivo a Tel Aviv.'] }],
+        ['abito_a_tel_aviv', 'Abito a Tel Aviv.', 'I live in Tel Aviv.', 'אני גר בתל אביב.', { hf: 'אני גרה בתל אביב.', me: 'city', c: 'Abito', alt: ['Vivo a Tel Aviv.', 'Io abito a Tel Aviv.', 'Io vivo a Tel Aviv.'] }],
         ['dove_sei', 'Dove sei?', 'Where are you? (informal)', 'איפה אתה? (לא רשמי)', { alt: ['Tu dove sei?'], n: { en: 'Where someone is: [[sei]] (you are). Where someone goes: [[Dove vai?]]', he: 'איפה מישהו נמצא: [[sei]] (אתה). לאן הוא הולך: [[Dove vai?]]' } }],
         ['sono_a_casa', 'Sono a casa.', "I'm at home.", 'אני בבית.', { c: 'casa', alt: ['Io sono a casa.', 'Sono in casa.'] }],
         ['chi_e_lui', 'Chi è lui?', "Who's he?", 'מי הוא?', { c: 'lui', alt: ['Lui chi è?'] }],
@@ -308,8 +309,8 @@ export default {
       title: { en: 'We and they', he: 'אנחנו והם' },
       topic: 'restaurant',
       pattern: {
-        en: '"We" ends in [[-iamo]] for every verb: [[parliamo]], [[prendiamo]], [[capiamo]].\n"You" to a group ([[voi]]) swaps the [[-re]] of the infinitive for [[-te]]: [[parlate]], [[prendete]], [[capite]].\n"They" ends in [[-ano]] for [[-are]] verbs and [[-ono]] for the rest: [[parlano]], [[prendono]] — and [[capiscono]], like [[capisco]].\nLearn these by heart: [[siamo]], [[siete]], [[sono]] · [[abbiamo]], [[avete]], [[hanno]] · [[andiamo]], [[andate]], [[vanno]]. [[noi]], [[voi]], [[loro]] are usually left out.',
-        he: '"אנחנו" מסתיים ב־[[-iamo]] בכל הפעלים: [[parliamo]], [[prendiamo]], [[capiamo]].\n"אתם" ([[voi]]): מחליפים את ה־[[-re]] של צורת המקור ב־[[-te]]: [[parlate]], [[prendete]], [[capite]].\n"הם" מסתיים ב־[[-ano]] בפעלי [[-are]] וב־[[-ono]] בשאר: [[parlano]], [[prendono]] — וגם [[capiscono]], כמו [[capisco]].\nאת אלה לומדים בעל פה: [[siamo]], [[siete]], [[sono]] · [[abbiamo]], [[avete]], [[hanno]] · [[andiamo]], [[andate]], [[vanno]]. את [[noi]], [[voi]], [[loro]] בדרך כלל משמיטים.',
+        en: '"We" ends in [[-iamo]] for every verb: [[parliamo]], [[prendiamo]], [[capiamo]].\n"You" to a group ([[voi]]) swaps the [[-re]] of the infinitive for [[-te]]: [[parlate]], [[prendete]], [[capite]].\n"They" ends in [[-ano]] for [[-are]] verbs and [[-ono]] for the rest: [[parlano]], [[prendono]] — and [[capiscono]], like [[capisco]].\nIrregular, learn by heart: [[siamo]], [[siete]], [[sono]] (essere) · [[abbiamo]], [[hanno]] (avere) · [[vanno]] (andare); [[avete]], [[andiamo]], [[andate]] follow the rules. [[noi]], [[voi]], [[loro]] are usually left out.',
+        he: '"אנחנו" מסתיים ב־[[-iamo]] בכל הפעלים: [[parliamo]], [[prendiamo]], [[capiamo]].\n"אתם" ([[voi]]): מחליפים את ה־[[-re]] של צורת המקור ב־[[-te]]: [[parlate]], [[prendete]], [[capite]].\n"הם" מסתיים ב־[[-ano]] בפעלי [[-are]] וב־[[-ono]] בשאר: [[parlano]], [[prendono]] — וגם [[capiscono]], כמו [[capisco]].\nחריגים, לומדים בעל פה: [[siamo]], [[siete]], [[sono]] (essere) · [[abbiamo]], [[hanno]] (avere) · [[vanno]] (andare); [[avete]], [[andiamo]], [[andate]] לפי הכלל. את [[noi]], [[voi]], [[loro]] בדרך כלל משמיטים.',
       },
       items: [
         ['siamo_israeliani', 'Siamo israeliani.', "We're Israeli.", 'אנחנו ישראלים.', { alt: ['Noi siamo israeliani.', 'Siamo israeliane.', 'Noi siamo israeliane.'], n: { en: 'The describing word goes plural: [[israeliani]] — [[israeliane]] for a group of women.', he: 'גם התואר עובר לרבים: [[israeliani]] — ו־[[israeliane]] לקבוצת נשים.' } }],
@@ -392,7 +393,7 @@ export default {
         ['domani_alle_otto_va_bene', 'Domani alle otto va bene?', 'Is tomorrow at eight OK?', 'מחר בשמונה זה בסדר?', { c: 'bene', alt: ['Va bene domani alle otto?', 'Domani alle otto, va bene?'], n: { en: '[[va bene]] = it\'s fine, OK — the everyday yes to a plan: [[Va bene!]]', he: '[[va bene]] = זה בסדר — ה"כן" היומיומי לתוכנית: [[Va bene!]]' } }],
       ],
       cando: [
-        { en: 'I can say the day and the time, with half past, quarter past and quarter to.', he: 'אני יכול/ה להגיד את היום ואת השעה, עם וחצי, ורבע ורבע ל־.' },
+        { en: 'I can say the day and the time, with half past, quarter past and quarter to.', he: 'אני יכול/ה להגיד איזה יום היום ומה השעה, גם עם "וחצי", "ורבע" ו"רבע ל־".' },
         { en: 'I can agree on a day and a time to meet, and ask when a place opens.', he: 'אני יכול/ה לקבוע יום ושעה לפגישה, ולשאול מתי מקום נפתח.' },
       ],
       talk: {

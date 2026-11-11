@@ -987,9 +987,9 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "Un café, s'il vous plaît. Et ça, c'est quoi ?",
-    "en": "A coffee, please. And what's that?",
-    "he": "קפה, בבקשה. ומה זה?",
+    "t": "Un café, s'il vous plaît. C'est quoi, ça ?",
+    "en": "A coffee, please. What's that?",
+    "he": "קפה, בבקשה. מה זה?",
     "use": true
    },
    {
@@ -1015,12 +1015,11 @@ export default {
     "who": "Dani",
     "t": "Un moment… Vous pouvez l'écrire, s'il vous plaît ?",
     "en": "Just a moment… Can you write it down, please?",
-    "he": "רק רגע… את יכולה לכתוב לי את זה, בבקשה?",
-    "use": true
+    "he": "רק רגע… את יכולה לכתוב לי את זה, בבקשה?"
    },
    {
     "who": "Madame Martin",
-    "t": "Pas de problème. Et en hébreu, comment on dit ça ?",
+    "t": "Pas de problème. Et comment on dit ça en hébreu ?",
     "en": "No problem. And how do you say that in Hebrew?",
     "he": "אין בעיה. ואיך אומרים את זה בעברית?",
     "use": true
@@ -1396,6 +1395,8 @@ export default {
     ],
     "answer": 0,
     "lines": [
+     4,
+     5,
      6
     ]
    },
@@ -1436,21 +1437,20 @@ export default {
     "who": "Hugo",
     "t": "Dani, ta sœur arrive quand ?",
     "en": "Dani, when is your sister arriving?",
-    "he": "דני, מתי אחותך מגיעה?",
-    "use": true
+    "he": "דני, מתי אחותך מגיעה?"
    },
    {
     "who": "Dani",
     "t": "Demain, à huit heures.",
     "en": "Tomorrow, at eight o'clock.",
-    "he": "מחר, בשמונה."
+    "he": "מחר, בשמונה.",
+    "use": true
    },
    {
     "who": "Hugo",
     "t": "Et elle habite où, ta sœur ?",
     "en": "And where does your sister live?",
-    "he": "ואיפה אחותך גרה?",
-    "use": true
+    "he": "ואיפה אחותך גרה?"
    },
    {
     "who": "Dani",
@@ -1462,26 +1462,25 @@ export default {
     "who": "Hugo",
     "t": "Pourquoi pas ? Elle parle quelles langues ?",
     "en": "Why not? What languages does she speak?",
-    "he": "למה לא? אילו שפות היא מדברת?",
-    "use": true
+    "he": "למה לא? אילו שפות היא מדברת?"
    },
    {
     "who": "Dani",
     "t": "Hébreu, anglais et un peu français.",
     "en": "Hebrew, English and a little French.",
-    "he": "עברית, אנגלית וקצת צרפתית."
+    "he": "עברית, אנגלית וקצת צרפתית.",
+    "use": true
    },
    {
     "who": "Hugo",
     "t": "Et qu'est-ce qu'elle fait demain soir ?",
     "en": "And what is she doing tomorrow evening?",
-    "he": "ומה היא עושה מחר בערב?",
-    "use": true
+    "he": "ומה היא עושה מחר בערב?"
    },
    {
     "who": "Dani",
-    "t": "Je ne sais pas. Hugo… tu veux un café avec ma sœur ?",
-    "en": "I don't know. Hugo… do you want a coffee with my sister?",
+    "t": "Je ne sais pas. Hugo… tu veux prendre un café avec ma sœur ?",
+    "en": "I don't know. Hugo… do you want to have a coffee with my sister?",
     "he": "אני לא יודע. הוגו… אתה רוצה לשתות קפה עם אחותי?"
    },
    {
@@ -1500,7 +1499,8 @@ export default {
     "who": "Hugo",
     "t": "Non, ce n'est pas loin ! J'arrive !",
     "en": "No, it's not far! I'll be there!",
-    "he": "לא, זה לא רחוק! אני בא!"
+    "he": "לא, זה לא רחוק! אני בא!",
+    "use": true
    }
   ],
   "questions": [
@@ -1632,10 +1632,9 @@ export default {
    },
    {
     "who": "Noa",
-    "t": "Un peu. Dani et moi, nous parlons hébreu.",
+    "t": "Un peu. Dani et moi, on parle hébreu.",
     "en": "A little. Dani and I speak Hebrew.",
-    "he": "קצת. דני ואני מדברים עברית.",
-    "use": true
+    "he": "קצת. דני ואני מדברים עברית."
    },
    {
     "who": "Hugo",
@@ -1861,7 +1860,8 @@ export default {
     "answer": 0,
     "lines": [
      7,
-     8
+     8,
+     9
     ]
    },
    {

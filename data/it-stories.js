@@ -983,23 +983,23 @@ export default {
    },
    {
     "who": "Anna",
-    "t": "Buongiorno. Lei è di qui? Dov'è la stazione?",
-    "en": "Good morning. Are you from here? Where's the station?",
-    "he": "בוקר טוב. אתה מכאן? איפה תחנת הרכבת?",
+    "t": "Buongiorno. È di qui? Dov'è la stazione?",
+    "en": "Good morning. Are you from here? Where's the station? (formal)",
+    "he": "בוקר טוב. אתה מכאן? איפה תחנת הרכבת? (רשמי)",
     "use": true
    },
    {
     "who": "Dani",
     "t": "Non sono di qui, scusi. Parla inglese?",
-    "en": "I'm not from here, sorry. Do you speak English?",
-    "he": "אני לא מכאן, סליחה. את מדברת אנגלית?",
+    "en": "I'm not from here, sorry. Do you speak English? (formal)",
+    "he": "אני לא מכאן, סליחה. את מדברת אנגלית? (רשמי)",
     "use": true
    },
    {
     "who": "Anna",
     "t": "Inglese? No. E Lei, di dov'è?",
-    "en": "English? No. And you, where are you from?",
-    "he": "אנגלית? לא. ואתה, מאיפה אתה?",
+    "en": "English? No. And you, where are you from? (formal)",
+    "he": "אנגלית? לא. ואתה, מאיפה אתה? (רשמי)",
     "use": true
    },
    {
@@ -1035,9 +1035,9 @@ export default {
    },
    {
     "who": "Anna",
-    "t": "A sinistra. Grazie, Lei è molto gentile. Arrivederci!",
-    "en": "To the left. Thank you, that's very kind of you. Goodbye!",
-    "he": "שמאלה. תודה, זה מאוד נחמד מצדך. להתראות!",
+    "t": "A sinistra. Grazie, è molto gentile. Arrivederci!",
+    "en": "To the left. Thank you, that's very kind of you. Goodbye! (formal)",
+    "he": "שמאלה. תודה, זה מאוד נחמד מצדך. להתראות! (רשמי)",
     "use": true
    }
   ],
@@ -1132,8 +1132,8 @@ export default {
    {
     "who": "Dani",
     "t": "Scusa, Marco, non ho capito. Puoi ripetere?",
-    "en": "Sorry, Marco, I didn't get that. Can you repeat it?",
-    "he": "סליחה, מרקו, לא הבנתי. אתה יכול לחזור על זה?",
+    "en": "Sorry, Marco, I didn't get that. Can you repeat it? (informal)",
+    "he": "סליחה, מרקו, לא הבנתי. אתה יכול לחזור על זה? (לא רשמי)",
     "use": true
    },
    {
@@ -1145,15 +1145,15 @@ export default {
    {
     "who": "Dani",
     "t": "Sì, ho tempo. Puoi parlare più piano?",
-    "en": "Yes, I have time. Can you speak more slowly?",
-    "he": "כן, יש לי זמן. אתה יכול לדבר יותר לאט?",
+    "en": "Yes, I have time. Can you speak more slowly? (informal)",
+    "he": "כן, יש לי זמן. אתה יכול לדבר יותר לאט? (לא רשמי)",
     "use": true
    },
    {
     "who": "Marco",
     "t": "Mi puoi aiutare? Dov'è la stazione?",
-    "en": "Can you help me? Where's the station?",
-    "he": "אתה יכול לעזור לי? איפה התחנה?",
+    "en": "Can you help me? Where's the station? (informal)",
+    "he": "אתה יכול לעזור לי? איפה התחנה? (לא רשמי)",
     "use": true
    },
    {
@@ -1170,7 +1170,7 @@ export default {
     "use": true
    },
    {
-    "who": "Marco",
+    "who": "Dani",
     "t": "Sempre dritto? Cosa vuol dire?",
     "en": "\"Sempre dritto\"? What does that mean?",
     "he": "\"Sempre dritto\"? מה זה אומר?",
@@ -1281,8 +1281,8 @@ export default {
    {
     "who": "Giulia",
     "t": "Dani, mi dai il tuo numero?",
-    "en": "Dani, can I have your number?",
-    "he": "דני, תיתן לי את המספר שלך?",
+    "en": "Dani, can I have your number? (informal)",
+    "he": "דני, תיתן לי את המספר שלך? (לא רשמי)",
     "use": true
    },
    {
@@ -1306,15 +1306,15 @@ export default {
    {
     "who": "Giulia",
     "t": "Grazie! E quanti anni hai, Dani?",
-    "en": "Thanks! And how old are you, Dani?",
-    "he": "תודה! ובן כמה אתה, דני?",
+    "en": "Thanks! And how old are you, Dani? (informal)",
+    "he": "תודה! ובן כמה אתה, דני? (לא רשמי)",
     "use": true
    },
    {
     "who": "Dani",
     "t": "Ho trent'anni. E tu?",
-    "en": "I'm thirty. And you?",
-    "he": "אני בן שלושים. ואת?",
+    "en": "I'm thirty. And you? (informal)",
+    "he": "אני בן שלושים. ואת? (לא רשמי)",
     "use": true
    },
    {
@@ -1331,9 +1331,9 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "Settanta? Lei sta molto bene, signora!",
-    "en": "Seventy? You look very well, signora!",
-    "he": "שבעים? את נראית מצוין, גברתי!",
+    "t": "Settanta? Sta molto bene, signora!",
+    "en": "Seventy? You look very well, signora! (formal)",
+    "he": "שבעים? את נראית מצוין, גברתי! (רשמי)",
     "use": true
    },
    {
@@ -1442,8 +1442,8 @@ export default {
    {
     "who": "Signora Rossi",
     "t": "E Lei ha fratelli?",
-    "en": "And do you have any brothers?",
-    "he": "ויש לך אחים?",
+    "en": "And you (formal), do you have any brothers?",
+    "he": "ולך יש אחים? (רשמי)",
     "use": true
    },
    {
@@ -1455,8 +1455,8 @@ export default {
    {
     "who": "Signora Rossi",
     "t": "E quanti anni ha sua sorella?",
-    "en": "And how old is your sister?",
-    "he": "ובת כמה אחותך?",
+    "en": "And how old is your sister? (formal)",
+    "he": "ובת כמה אחותך? (רשמי)",
     "use": true
    },
    {
@@ -1577,8 +1577,8 @@ export default {
    {
     "who": "Giulia",
     "t": "Dani, che cosa fai stasera?",
-    "en": "Dani, what are you doing this evening?",
-    "he": "דני, מה אתה עושה הערב?",
+    "en": "Dani, what are you doing this evening? (informal)",
+    "he": "דני, מה אתה עושה הערב? (לא רשמי)",
     "use": true
    },
    {
@@ -1773,8 +1773,8 @@ export default {
    {
     "who": "Dani",
     "t": "Scusi, avete un tavolo per quattro?",
-    "en": "Excuse me, do you have a table for four?",
-    "he": "סליחה, יש לכם שולחן לארבעה?",
+    "en": "Excuse me, do you have a table for four? (formal)",
+    "he": "סליחה, יש לכם שולחן לארבעה? (רשמי)",
     "use": true
    },
    {
@@ -1902,8 +1902,8 @@ export default {
    {
     "who": "Dani",
     "t": "Domani vado al museo. Vieni?",
-    "en": "Tomorrow I'm going to the museum. Are you coming?",
-    "he": "מחר אני הולך למוזיאון. את באה?",
+    "en": "Tomorrow I'm going to the museum. Are you coming? (informal)",
+    "he": "מחר אני הולך למוזיאון. את באה? (לא רשמי)",
     "use": true
    },
    {
@@ -2069,8 +2069,8 @@ export default {
    {
     "who": "Giulia",
     "t": "Anche a me! E ti piacciono i cani?",
-    "en": "Me too! And do you like dogs?",
-    "he": "גם אני! ואתה אוהב כלבים?",
+    "en": "Me too! And do you like dogs? (informal)",
+    "he": "גם אני! ואתה אוהב כלבים? (לא רשמי)",
     "use": true
    },
    {
@@ -2100,8 +2100,8 @@ export default {
    {
     "who": "Dani",
     "t": "La mia pizza! Giulia, non mi piace il tuo cane!",
-    "en": "My pizza! Giulia, I don't like your dog!",
-    "he": "הפיצה שלי! ג׳וליה, הכלב שלך לא מוצא חן בעיניי!",
+    "en": "My pizza! Giulia, I don't like your dog! (informal)",
+    "he": "הפיצה שלי! ג׳וליה, הכלב שלך לא מוצא חן בעיניי! (לא רשמי)",
     "use": true
    }
   ],

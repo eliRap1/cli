@@ -17,6 +17,10 @@ export default {
     ['pt09:o_que_quer_dizer', 'pt13:o_que_e_isso'],
     ['pt01:tchau', 'pt10:ate_logo'],
     ['pt09:nao_sei', 'pt13:ainda_nao_sei'],
+    ['pt09:pode_me_ajudar', 'pt14:a_senhora_pode'],
+    ['pt09:o_que_quer_dizer', 'pt13:como_assim'],
+    // "Oi?" is also an accepted "Pardon?" (pt09:como), so "Oi" is never a wrong option for it.
+    ['pt01:oi', 'pt09:como'],
   ],
   // Repair phrases (asking for a repeat, slower speech, a spelling, a meaning): the "Before you talk" card
   // and the accepted answers of a scene's repair turn. Questions among them need no replies.
@@ -66,7 +70,7 @@ export default {
     'pt10:vou_querer_cerveja': ['pt09:claro', 'pt10:mais_alguma_coisa'],
     'pt10:me_ve_pao_de_queijo': ['pt09:claro', 'pt10:mais_alguma_coisa'],
     'pt10:com_ou_sem': ['pt04:sem_acucar', { t: 'Sem açúcar, por favor.', en: 'Without sugar, please.', he: 'בלי סוכר, בבקשה.', alt: ['Sem, por favor.'] }, { t: 'Com açúcar.', en: 'With sugar.', he: 'עם סוכר.', alt: ['Com.'] }],
-    'pt10:mais_alguma_coisa': ['pt10:so_isso', 'pt10:pode_trazer_a_conta', { t: 'Não, obrigado.', en: 'No, thanks.', he: 'לא, תודה.', alt: ['Não, obrigada.'] }],
+    'pt10:mais_alguma_coisa': ['pt10:so_isso', 'pt10:so_isso_f', 'pt10:pode_trazer_a_conta', { t: 'Não, obrigado.', en: 'No, thanks.', he: 'לא, תודה.', alt: ['Não, obrigada.'] }],
     'pt10:pode_trazer_a_conta': ['pt09:claro', 'pt09:um_momento'],
     'pt10:tem_mesa': ['pt09:claro', 'pt01:sim', 'pt01:nao', 'pt09:um_momento', { t: 'Tem, sim.', en: 'Yes, there is.', he: 'כן, יש.' }, { t: 'Não tem.', en: "No, there isn't.", he: 'אין.' }],
     'pt10:ate_logo': ['pt10:ate_logo', 'pt01:tchau'],

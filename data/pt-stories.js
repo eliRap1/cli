@@ -1136,7 +1136,7 @@ export default {
    },
    {
     "who": "dona Lúcia",
-    "t": "Com açúcar ou sem açúcar?",
+    "t": "Com ou sem açúcar?",
     "en": "With or without sugar?",
     "he": "עם סוכר או בלי?"
    },
@@ -1281,9 +1281,9 @@ export default {
    },
    {
     "who": "Pedro",
-    "t": "Nove, nove, seis, três...",
-    "en": "Nine, nine, six, three...",
-    "he": "תשע, תשע, שש, שלוש..."
+    "t": "Nove, nove, seis, seis, três...",
+    "en": "Nine, nine, six, six, three...",
+    "he": "תשע, תשע, שש, שש, שלוש..."
    },
    {
     "who": "Ana",
@@ -2132,9 +2132,9 @@ export default {
    },
    {
     "who": "Ana",
-    "t": "Dani! Eu entendo português!",
-    "en": "Dani! I understand Portuguese!",
-    "he": "דני! אני מבינה פורטוגזית!"
+    "t": "Dani! Eu tô aqui!",
+    "en": "Dani! I'm right here!",
+    "he": "דני! אני פה!"
    }
   ],
   "questions": [
@@ -2189,8 +2189,8 @@ export default {
    },
    {
     "q": {
-     "en": "Why does Ana say \"I understand Portuguese!\"?",
-     "he": "למה אנה אומרת \"אני מבינה פורטוגזית!\"?"
+     "en": "Why does Ana say \"I'm right here!\"?",
+     "he": "למה אנה אומרת \"אני פה!\"?"
     },
     "options": [
      {
@@ -2198,8 +2198,8 @@ export default {
       "he": "דני מדבר איתה אנגלית"
      },
      {
-      "en": "Pedro thinks she's not Brazilian",
-      "he": "פדרו חושב שהיא לא ברזילאית"
+      "en": "Pedro can't find her",
+      "he": "פדרו לא מוצא אותה"
      },
      {
       "en": "She heard Dani say that Pedro likes her",

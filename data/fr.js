@@ -19,6 +19,7 @@ export default {
     ['fr09:je_ne_sais_pas', 'fr16:euh_je_ne_sais_pas'],
     ['fr13:on_y_va', 'fr16:bon_on_y_va'],
     ['fr16:ah_bon', 'fr16:c_est_vrai_q'],
+    ['fr07:je_comprends', 'fr16:ah_je_vois'],
   ],
   // Repair phrases (asking for a repeat, slower speech, a spelling, a meaning): the "Before you talk" card
   // and the accepted answers of a scene's repair turn.
@@ -87,7 +88,7 @@ export default {
     'fr12:j_arrive_demain': ['fr14:a_demain', 'fr16:c_est_super'],
     'fr12:parce_que_j_ai_faim': ['fr13:on_mange_ensemble'],
     'fr12:ce_n_est_pas_loin': ['fr13:on_y_va', 'fr01:merci'],
-    'fr13:on_mange_ensemble': ['fr12:pourquoi_pas', 'fr05:je_n_ai_pas_faim', { t: 'Oui, on mange !', en: "Yes, let's eat!", he: 'כן, בוא נאכל!' }],
+    'fr13:on_mange_ensemble': ['fr12:pourquoi_pas', 'fr05:je_n_ai_pas_faim', { t: 'Oui, on mange !', en: "Yes, let's eat!", he: 'כן, נאכל!' }],
     'fr13:vous_etes_combien': ['fr13:on_est_deux', { t: 'Nous sommes trois.', en: 'There are three of us.', he: 'אנחנו שלושה.', alt: ['On est trois.'] }, { t: 'Quatre.', en: 'Four.', he: 'ארבעה.' }],
     'fr13:on_y_va': ['fr09:un_moment', 'fr16:d_accord'],
     'fr13:ils_sont_en_retard': ['fr12:pourquoi', 'fr16:ah_bon'],
