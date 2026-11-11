@@ -12,7 +12,8 @@ const SILENT = /вств|стн|здн|лнц|рдц|здц|сч|жч|зч/;
 
 // Edit operations turning `typed` into `target` (both lower case): sub / del (letter missing in what was
 // typed) / ins (letter typed that is not in the word), each with its position in the target.
-export function edits(typed, target) {
+// prefer: which of two equally short alignments to take — 'sub' (a changed letter) or 'del' (a missing one).
+export function edits(typed, target, prefer = 'sub') {
   const a = [...typed], b = [...target];
   const m = a.length, n = b.length;
   const D = Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => (i ? (j ? 0 : i) : j)));
@@ -25,8 +26,9 @@ export function edits(typed, target) {
   let i = m, j = n;
   while (i > 0 || j > 0) {
     if (i && j && a[i - 1] === b[j - 1] && D[i][j] === D[i - 1][j - 1]) { i--; j--; continue; }
-    if (i && j && D[i][j] === D[i - 1][j - 1] + 1) { ops.push({ op: 'sub', u: a[i - 1], t: b[j - 1], at: j - 1 }); i--; j--; continue; }
-    if (j && D[i][j] === D[i][j - 1] + 1) { ops.push({ op: 'del', t: b[j - 1], at: j - 1 }); j--; continue; }
+    const sub = i && j && D[i][j] === D[i - 1][j - 1] + 1, del = j && D[i][j] === D[i][j - 1] + 1;
+    if (sub && !(prefer === 'del' && del)) { ops.push({ op: 'sub', u: a[i - 1], t: b[j - 1], at: j - 1 }); i--; j--; continue; }
+    if (del) { ops.push({ op: 'del', t: b[j - 1], at: j - 1 }); j--; continue; }
     ops.push({ op: 'ins', u: a[i - 1], at: j }); i--;
   }
   return ops.reverse();
@@ -86,6 +88,8 @@ function ruleFor(e, word, stress = -1) {
   if (letter === 'ъ') return 'ru06';
   if (e.op === 'del' && (word[e.at - 1] === e.t || word[e.at + 1] === e.t)) return 'ru15';
   if (e.op === 'del' && SILENT.test(word.slice(Math.max(0, e.at - 3), e.at + 4))) return 'ru14';
+  // й before a consonant is often not heard at all: пожа(й)ста.
+  if (e.op === 'del' && e.t === 'й' && word[e.at + 1] && !VOWEL.test(word[e.at + 1])) return 'ru14';
   return null;
 }
 
@@ -101,9 +105,13 @@ export function explainSlips(course, pairs, { unit = '' } = {}) {
   const seen = new Set(), out = [];
   for (const { typed, target, st } of pairs) {
     const word = target.toLowerCase().replace(/[^\p{L}]/gu, '');
-    const ops = edits(typed.toLowerCase().replace(/[^\p{L}]/gu, ''), word);
-    if (!ops.length || ops.length > 3) continue;
+    const u = typed.toLowerCase().replace(/[^\p{L}]/gu, '');
     const stress = stressAt(word, st ? st.toLowerCase().replace(/[^\p{L}\u0301]/gu, '') : '');
+    // Two equally short readings of the slip (любоф: в→ф and no ь, or no в and ь→ф): the one the rules explain.
+    const explained = (list) => list.filter((e) => ruleFor(e, word, stress)).length;
+    const [x, y] = [edits(u, word, 'sub'), edits(u, word, 'del')];
+    const ops = explained(y) > explained(x) ? y : x;
+    if (!ops.length || ops.length > 3) continue;
     for (const e of ops) {
       let rule = ruleFor(e, word, stress);
       // Before unit 17 the ending is just an unstressed vowel (units 7 and 8).

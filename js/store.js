@@ -1,6 +1,6 @@
 // Persistent state. Everything lives on the device (localStorage); nothing is sent anywhere.
 
-import { dayKey, DAY } from './srs.js';
+import { dayKey, dayStart, DAY } from './srs.js';
 import { streakInfo } from './motivation.js';
 
 const KEY = 'daber.v1';
@@ -196,8 +196,9 @@ export function todayMs(now = Date.now()) {
 // Exercises a minute this learner really does in a course, over the last week of practice: plans built
 // on a fixed 5 a minute overloaded slower learners. 5 until there is enough to measure; kept within 2-6.
 export function pace(courseId, now = Date.now()) {
-  const since = now - 7 * DAY;
-  const n = state.log.filter((r) => r[1] === courseId && r[0] > since).length;
+  // (the same seven calendar days as the minutes: from the start of the day six days ago)
+  const since = dayStart(now - 6 * DAY);
+  const n = state.log.filter((r) => r[1] === courseId && r[0] >= since).length;
   let ms = 0;
   for (let i = 0; i < 7; i++) ms += state.days[dayKey(now - i * DAY)]?.by?.[courseId] || 0;
   if (n < 30 || ms < 10 * 60000) return 5;

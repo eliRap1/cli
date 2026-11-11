@@ -48,7 +48,8 @@ export function homeView() {
       : h('button.btn.primary.wide', { type: 'button', onclick: () => go('session?mode=daily') }, label),
     met ? h('p.hint', t(done >= goal ? 'goalMet' : 'allDone')) : null);
 
-  const drills = [['listen', 'ear'], ['read', 'eye'], ['speak', 'mic'], ['write', 'pen'], ['weak', 'target']]
+  // A reading-and-spelling course has no listening drill of its own (it would be the writing one again).
+  const drills = [['listen', 'ear'], ['read', 'eye'], ['speak', 'mic'], ['write', 'pen'], ['weak', 'target']].filter(([m]) => !(course.script && m === 'listen'))
     .map(([m, ico]) => [m, ico, drillCount(course, cs, m)]);
   // A reading-and-spelling course trains reading and writing; its "speaking" drill is reading aloud.
   const weak = weakestSkill(cs, { mic: state.settings.mic !== false, skills: course.script ? ['read', 'write'] : undefined });

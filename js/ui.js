@@ -108,8 +108,12 @@ export function tl(text, course, cls = '') {
 // that is a whole word or phrase of the course can be tapped to hear it (a single letter or a fragment
 // such as -tion is not: a voice would say the letter's name, not its sound).
 export function rich(text, course) {
-  const speakable = (x) => state.settings.audio !== false && course.lexicon && /\p{L}{2}/u.test(x) && !/^[-–]|[-–]$/.test(x)
-    && x.toLowerCase().replace(/[\u0301]/g, '').split(/[^\p{L}'’]+/u).filter(Boolean).every((w) => course.lexicon.has(w.replace(/['’]/g, '')) || course.lexicon.has(w));
+  // Words of the course (s'il vous plaît as well: apostrophes split words), with at least one of three
+  // letters or more, or a whole taught item — so a sound fragment such as [[eu]] or [[qu]] stays text.
+  const parts = (x) => x.toLowerCase().replace(/[\u0301]/g, '').split(/[^\p{L}]+/u).filter(Boolean);
+  const isItem = (x) => course.items?.some((i) => i.t.toLowerCase().replace(/[.!?¡¿…,\s]+/g, ' ').trim() === x.toLowerCase().replace(/[.!?¡¿…,\s]+/g, ' ').trim());
+  const speakable = (x) => state.settings.audio !== false && course.lexicon && !/^[-–]|[-–]$/.test(x)
+    && parts(x).length > 0 && parts(x).every((w) => course.lexicon.has(w)) && (parts(x).some((w) => w.length >= 3) || isItem(x));
   const chip = (x) => (speakable(x)
     ? h('bdi', h('span.say-chip', {
       role: 'button', tabIndex: 0, title: t('aPlay'),

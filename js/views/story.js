@@ -131,7 +131,11 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
           h('button.btn.ghost', { type: 'button', onclick: () => { stop(); writeBack({ correct, total }); } }, icon('pen', 18), ' ', t('writeBack'))) : null,
         h('p.hint', t('storyShadow')),
         h('div.story-rows', rows)),
-      primary(t('continue'), () => { stop(); done({ correct, total }); }));
+      // When the text scrolls to a missed line, the offer to play a part stays one tap away.
+      roles && missed.size ? h('div.row',
+        h('button.btn.link', { type: 'button', onclick: () => roles.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, t('storyPlayPart')),
+        primary(t('continue'), () => { stop(); done({ correct, total }); }))
+        : primary(t('continue'), () => { stop(); done({ correct, total }); }));
     const first = rows.find((r, n) => missed.has(n));
     if (first) requestAnimationFrame(() => first.scrollIntoView({ block: 'center' }));
   }

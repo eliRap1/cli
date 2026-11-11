@@ -37,7 +37,7 @@ export function tutorView({ reply = '' } = {}) {
     list.replaceChildren(...chat.turns.filter((m) => !m.hidden).map((m) => {
       if (m.role === 'error') {
         return h('div.bubble.them.error', h('div', t(m.key), m.detail ? ' ' + m.detail : ''),
-          ['aiBadKey', 'aiModel'].includes(m.key) ? h('button.btn.link.small', { type: 'button', onclick: () => go('settings') }, t('openSettings')) : null);
+          ['aiBadKey', 'aiModel'].includes(m.key) ? h('button.btn.link.small', { type: 'button', onclick: () => go('settings') }, t(m.key === 'aiModel' ? 'goSettings' : 'openSettings')) : null);
       }
       if (m.role === 'user') {
         return h('div.bubble.me', h('bdi', m.text),
@@ -139,7 +139,9 @@ export function tutorView({ reply = '' } = {}) {
   if (story && chat.reply !== reply) {
     chat.reply = reply;
     chat.scenario = -1;
-    chat.custom = { en: `The learner has just read this text message and now writes a reply to it, as if they had received it: "${story.lines.map((l) => (l.who ? l.who + ': ' : '') + l.t).join(' ')}". Answer their reply as the person who wrote the message.` };
+    // Whom the reply goes to: the writer of the last message (a diary has none: then its writer).
+    const writer = [...story.lines].reverse().find((l) => l.who)?.who;
+    chat.custom = { en: `The learner has just read this text: "${story.lines.map((l) => (l.who ? l.who + ': ' : '') + l.t).join(' ')}". They now write a reply to ${writer ? writer + ', who wrote the last message' : 'the person who wrote it'}, as if they had received it. Answer their reply as ${writer || 'that person'}.` };
     chat.turns = [];
     chat.run = (chat.run || 0) + 1;
     chat.busy = false;

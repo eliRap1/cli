@@ -71,7 +71,7 @@ const fakes = () => {
   await page.goto(base + '#/session?mode=listen');
   let answered = 0, wrongTried = 0;
   const kinds = [];
-  for (let i = 0; i < 60 && answered < 2; i++) {
+  for (let i = 0; i < 80 && answered < 3; i++) {
     await page.locator('.s-body > *').first().waitFor();
     if (await page.locator('.summary').count()) { kinds.push('SUMMARY'); break; }
     kinds.push(await page.evaluate(() => (document.querySelector('.prompt .label')?.textContent || document.querySelector('.s-body')?.firstElementChild?.className || '?') + ' :: ' + window.__spoken.slice(-1)[0]));
@@ -83,9 +83,19 @@ const fakes = () => {
       // First a reply that is wrong (the question itself), then (second try) a right one.
       if (!wrongTried) {
         wrongTried = 1;
+        // Not words of the language (misheard): one free retry.
+        await page.evaluate(() => { window.__say = 'blorp zzx'; });
+        await page.locator('.mic').click();
+        await page.locator('.heard.retry').waitFor({ timeout: 4000 }).catch(() => errors.push('answer-it: no free retry after a misheard answer'));
+      } else if (answered === 1) {
+        // An answer of the learner's own in real words: straight to the compare sheet, graded by the learner.
         await page.evaluate(() => { window.__say = 'zapato rojo'; });
         await page.locator('.mic').click();
-        await page.locator('.heard.retry').waitFor({ timeout: 4000 }).catch(() => errors.push('answer-it: no free retry after a wrong answer'));
+        await page.locator('.fb.neutral').waitFor({ timeout: 4000 }).catch(() => errors.push('answer-it: an own answer did not reach the compare sheet'));
+        if (!/own answer/i.test(await page.locator('.fb').innerText())) errors.push('answer-it: compare sheet not titled as the learner\'s own answer');
+        await page.locator('.fb .btn.good').click();
+        answered++;
+        continue;
       }
       await page.evaluate((s) => { window.__say = s; }, it.replies[0]);
       await page.locator('.mic').click();

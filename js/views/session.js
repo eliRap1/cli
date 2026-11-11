@@ -206,7 +206,7 @@ export function sessionView({ mode = 'daily', min }) {
   function pattern() {
     const { unit } = step;
     body.append(h('div.card.pattern',
-      h('div.eyebrow', t('newPattern')),
+      h('div.eyebrow', t(cs.units[unit.id] ? 'patternAgain' : 'newPattern')),
       h('h2', unit.title[ui]),
       rich(unit.pattern[ui], course)));
     const done = () => { session.finishPattern(step); advance(); };
@@ -290,7 +290,12 @@ export function sessionView({ mode = 'daily', min }) {
         const g = normalize(gap, course.lang);
         const whole = item.t.split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
           .find((w) => /['’-]/.test(w) && w.split(/['’-]/).some((part) => normalize(part, course.lang) === g));
-        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item, gap))], [gap, whole, ...targets], false);
+        // The same place in an accepted alternative of the same length counts too (cansado / cansada).
+        const strip = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+        const tw = item.t.split(/\s+/).map(strip);
+        const k = tw.findIndex((w) => normalize(w, course.lang) === g);
+        const same = k < 0 ? [] : item.alt.map((a) => a.split(/\s+/).map(strip)).filter((aw) => aw.length === tw.length).map((aw) => aw[k]);
+        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item, gap))], [gap, whole, ...same, ...targets], false);
         break;
       }
       case 'speak':
@@ -446,8 +451,10 @@ export function sessionView({ mode = 'daily', min }) {
           feedback({ correct: false, rating: 1, input: r.heard, spoken: true, saidOther: other });
           return;
         }
+        // A clear answer of the learner's own (real words, not on the list) cannot be checked: no retry for it.
+        const own = answerIt && !r.ok && allKnown(r.heard, course.lexicon, course.lang);
         // The recogniser is a rough judge: one free second try before anything is marked.
-        if (!r.ok && !step.spokenOnce) {
+        if (!r.ok && !step.spokenOnce && !own) {
           step.spokenOnce = true;
           status.className = 'heard retry';
           status.textContent = t('heardRetry', { heard: r.heard });
@@ -456,7 +463,7 @@ export function sessionView({ mode = 'daily', min }) {
         status.className = 'heard';
         status.textContent = '';
         // An answer of the learner's own, in real words of the language, cannot be checked: compare instead.
-        if (answerIt && !r.ok && allKnown(r.heard, course.lexicon, course.lang)) {
+        if (own) {
           feedback({ selfGrade: true, input: r.heard, answerIt: true, heardIt: true, free: true });
           return;
         }
@@ -499,7 +506,7 @@ export function sessionView({ mode = 'daily', min }) {
     const box = h('div.fb');
     const paint = () => {
       box.className = 'fb ' + (selfGrade ? 'neutral' : res.correct ? (res.rating < 3 && (verdict === 'accent' || verdict === 'typo' || verdict === 'spelling') ? 'warn' : 'ok') : 'bad');
-      title.textContent = selfGrade ? t('compare')
+      title.textContent = selfGrade ? t(free ? 'freeTitle' : 'compare')
         : !res.correct ? t(gaveUp ? 'hereItIs' : 'notQuite')
         : verdict === 'accent' ? t('almostAccent') : verdict === 'typo' ? t('almostTypo') : verdict === 'spelling' ? t('almostSpelling') : t('correct');
     };
@@ -516,7 +523,9 @@ export function sessionView({ mode = 'daily', min }) {
     const word = (w, tag) => (w.ok ? h('span', w.w)
       : w.letters ? h('span.near', w.letters.map((x) => (x.ok ? x.t : h(tag + '.ch', x.t))))
         : h(tag, w.w));
-    const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? ' ' : '', word(w, tag)]);
+    // (French: a narrow no-break space before ? ! : ; so the mark never wraps onto a line of its own)
+    const space = (w) => (course.id === 'fr' && /^[?!:;»]/.test(w.w) ? '\u202F' : ' ');
+    const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? space(w) : '', word(w, tag)]);
     if (free) rows.push(h('p.hint', t('freeAnswer')));
     if (answerIt) {
       // The question as text now, what was answered, and answers that would have been right.
@@ -533,12 +542,13 @@ export function sessionView({ mode = 'daily', min }) {
       // The option chosen was itself something: say what, so the confusion is cleared up.
       rows.push(h('div.fb-yours', h('span.fb-k', t('youPicked')), ' ', h('bdi', tl(picked.st || picked.t, course)), ' = ', meaning(picked)));
     }
-    if (answerIt) { /* rows done above */ } else if (compared && current.ex !== 'cloze' && (!correct || near)) {
+    // (an answer that was another known phrase is shown once, above, with its meaning)
+    if (answerIt) { /* rows done above */ } else if (compared && !saidOther && current.ex !== 'cloze' && (!correct || near)) {
       rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'heard' : 'yourAnswer')), ' ',
         h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.input, 'span.miss'))));
       rows.push(h('div.fb-answer', h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.target, 'mark')), playBtn(item, course)));
     } else {
-      if (input && (spoken || (!correct && typedAnswer))) {
+      if (input && !saidOther && (spoken || (!correct && typedAnswer))) {
         rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'heard' : 'yourAnswer')), ' ', h('bdi', tl(input, course))));
       }
       rows.push(h('div.fb-answer', tl(item.st || item.t, course), playBtn(item, course)));
@@ -561,8 +571,8 @@ export function sessionView({ mode = 'daily', min }) {
     const actions = [];
     if (selfGrade) {
       actions.push(h('div.row',
-        h('button.btn.bad', { type: 'button', onclick: () => { res = { correct: false, rating: 1, self: true }; cont(); } }, t('notYet')),
-        h('button.btn.good', { type: 'button', onclick: () => { res = { correct: true, rating: 3, self: true }; cont(); } }, t('gotItSelf'))));
+        h('button.btn.bad', { type: 'button', onclick: () => { res = { correct: false, rating: 1, self: true }; cont(); } }, t(free ? 'freeNo' : 'notYet')),
+        h('button.btn.good', { type: 'button', onclick: () => { res = { correct: true, rating: 3, self: true }; cont(); } }, t(free ? 'freeYes' : 'gotItSelf'))));
     } else {
       pending = commit;
       const side = [];
@@ -650,6 +660,8 @@ export function sessionView({ mode = 'daily', min }) {
         h('div.medal' + (any ? '' : '.quiet'), icon(any ? 'check' : 'moon', 44)),
         h('h2', t(!any ? (mode === 'daily' ? 'emptyDaily' : 'emptyFocus') : ranOut ? 'sessionAllDone' : 'sessionDone'))),
       finished ? h('p.lead', t('courseFinished', { n: course.units.length })) : null,
+      // With nothing new left, the conversations are the best thing to go back to.
+      finished && course.units.some((u) => u.story) ? h('button.btn.ghost', { type: 'button', onclick: () => go('course') }, t('replayStory')) : null,
       // What went wrong comes first: it is the one thing on this screen worth acting on.
       s.mistakes.length ? h('div.card',
         h('h3', t('toReview')),
