@@ -3,6 +3,7 @@
 import { dayKey, dayStart, addDays, DAY, RETENTION, RETENTIONS } from './srs.js';
 import { streakInfo } from './motivation.js';
 import { sanitizer, onSanitizer, registerSanitizer } from './registry.js';
+import { cleanPseudoCards } from './pseudo.js';
 
 const KEY = 'daber.v1';
 const LOG_MAX = 4000;
@@ -82,6 +83,34 @@ registerSanitizer('sched', (raw) => {
       .filter(([, v]) => v.length)),
   };
 });
+
+// cs.ext.own.items: the learner's own sentences (B3, B8; engine addOwnItem), { key, t, en, he, from, ts },
+// the newest OWN_MAX kept. Other fields of cs.ext.own (a package's notes about them) are kept as stored.
+export const OWN_MAX = 500;
+const OWN_KEY = /^[a-z0-9_]{1,40}$/;
+const text = (v, n = 200) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+export function cleanOwn(raw) {
+  if (!isObj(raw)) return undefined;
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) if (k !== 'items' && SAFE.test(k) && v !== undefined) out[k] = v;
+  const seen = new Set();
+  out.items = (Array.isArray(raw.items) ? raw.items : [])
+    .filter((o) => isObj(o) && OWN_KEY.test(o.key) && text(o.t) && !seen.has(o.key) && seen.add(o.key))
+    .slice(-OWN_MAX)
+    .map((o) => ({ key: o.key, t: text(o.t), en: text(o.en), he: text(o.he), from: text(o.from, 32), ts: num(o.ts) }));
+  return out;
+}
+// cs.ext.reply: when each unit's message to answer is due again (pseudo-cards, by unit id) and when the
+// last one was answered (B10).
+export function cleanReply(raw) {
+  if (!isObj(raw)) return undefined;
+  const out = { cards: Object.fromEntries(Object.entries(cleanPseudoCards(raw.cards)).filter(([id]) => UNIT_ID.test(id))) };
+  if (Number.isFinite(raw.last)) out.last = raw.last;
+  return out;
+}
+// (a package that registered the same name first keeps it: its module loaded before this one)
+if (!sanitizer('own')) registerSanitizer('own', cleanOwn);
+if (!sanitizer('reply')) registerSanitizer('reply', cleanReply);
 
 // Time is also booked by kind, so Progress can say where it went (ROADMAP B19). Other names are accepted
 // as long as they are plain, so a later package does not have to change this file.
@@ -345,10 +374,11 @@ export function pace(courseId, now = Date.now()) {
   return Math.min(6, Math.max(2, n / (ms / 60000)));
 }
 
-// Conversation lines (transfer, `unit:~n`) are excluded: they are new sentences never taught as items, so
-// missing them says nothing about whether the learner is overloaded — and must not slow new items down.
+// Conversation lines (transfer, `unit:~n`) and transformation drills (`unit:d:id`) are excluded: they are
+// new sentences never taught as items, so missing them says nothing about whether the learner is overloaded
+// — and must not slow new items down.
 export function recentAccuracy(courseId, n = 40) {
-  const rows = state.log.filter((r) => r[1] === courseId && !String(r[2]).includes(':~')).slice(-n);
+  const rows = state.log.filter((r) => r[1] === courseId && !/:~|:d:/.test(String(r[2]))).slice(-n);
   if (rows.length < 15) return null;
   return rows.filter((r) => r[4] > 1).length / rows.length;
 }

@@ -103,16 +103,29 @@ export function rankVoices(list, lang, chosen = '') {
 
 const hash = (s) => [...String(s).toLowerCase()].reduce((a, ch) => (a * 31 + ch.codePointAt(0)) >>> 0, 7);
 
-// Speech options for each speaker of a conversation: { [who]: { voice, pitch } }. With two voices or more,
-// each speaker gets a different one, from as many of the best voices as there are speakers; a name keeps
-// its voice whenever the cast allows (Marta sounds like Marta). With one voice, a small pitch shift tells
-// the speakers apart, as before.
+// The voices one conversation is cast from: those of a single variety — the region of the voice the learner
+// hears everywhere else (their choice, else the course's own region, else the best voice there is). The
+// characters of a story are neighbours: a Brazilian course must not put an unlabelled Lisbon voice into a
+// São Paulo conversation, where the learner would copy its lines as Brazilian. Other regions are heard only
+// in the labelled review voice (rotateVoice).
+export function castPool(list, lang, chosen = '') {
+  const ranked = rankVoices(list, lang, chosen);
+  if (!ranked.length) return [];
+  const region = tag(ranked[0]);
+  return ranked.filter((v) => tag(v) === region);
+}
+
+// Speech options for each speaker of a conversation: { [who]: { voice, pitch } }. With two voices or more
+// of the variety, each speaker gets a different one, from as many of the best voices as there are speakers;
+// a name keeps its voice whenever the cast allows (Marta sounds like Marta). With one voice, a small pitch
+// shift tells the speakers apart, as before. (Not by gender: a device voice says nothing about its gender,
+// and the course data none about its characters'.)
 export function castVoices(list, lang, cast, chosen = '') {
   const names = [...new Set(cast.map((w) => w || ''))];
-  const ranked = rankVoices(list, lang, chosen);
+  const ranked = castPool(list, lang, chosen);
   const out = {};
   if (ranked.length < 2) {
-    names.forEach((who, i) => { out[who] = { voice: chosen, pitch: i % 2 ? 0.8 : 1.1 }; });
+    names.forEach((who, i) => { out[who] = { voice: ranked[0]?.name || chosen, pitch: i % 2 ? 0.8 : 1.1 }; });
     return out;
   }
   const pool = ranked.slice(0, Math.max(2, Math.min(ranked.length, names.length)));
@@ -129,11 +142,37 @@ export function castVoices(list, lang, cast, chosen = '') {
   return out;
 }
 
-// Contract: the voice of one speaker of a conversation, stable for that cast. cast: the conversation's
-// speakers (default: this one alone). Returns speak() options { voice, pitch }.
-export function speakerVoice(lang, who, cast = [who], { chosen = '' } = {}) {
-  const all = cast.includes(who) ? cast : [...cast, who];
-  return castVoices(voicesFor(lang), lang, all, chosen)[who || ''];
+// The k-th speaker of a roster (in the order they were first heard): the k-th voice of the variety, so
+// speakers never share a voice while there are enough, and a speaker's voice never changes when another
+// joins. Beyond that, voices are reused with a pitch shift; with one voice, the pitch shift alone.
+export function rosterVoice(list, lang, k, chosen = '') {
+  const pool = castPool(list, lang, chosen);
+  if (pool.length < 2) return { voice: pool[0]?.name || chosen, pitch: k % 2 ? 0.8 : 1.1 };
+  const round = Math.floor(k / pool.length);
+  return { voice: pool[k % pool.length].name, pitch: round === 0 ? 1 : round % 2 ? 0.85 : 1.15 };
+}
+
+// Speakers met so far, per language, in the order first asked for (for as long as the app runs).
+const rosters = new Map();
+
+// Contract (ROADMAP B1; the story views, the Audio walk W2-H): the voice of one speaker, as speak() options
+// { voice, pitch }. Different speakers get different installed voices of the course's variety, stable:
+//   speakerVoice(lang, who, cast) — cast: the conversation's speakers. Stable for that cast, and a name keeps
+//     its voice across conversations where the cast allows. The story views pass it.
+//   speakerVoice(lang, who) — no cast: speakers get voices in the order they are first asked for, per
+//     language, so a caller that asks line by line still gives every speaker of a conversation their own.
+export function speakerVoice(lang, who, cast = null, { chosen = '', list = null } = {}) {
+  const name = who || '';
+  const voices = list || voicesFor(lang);
+  if (Array.isArray(cast)) {
+    const all = cast.includes(name) ? cast : [...cast, name];
+    return castVoices(voices, lang, all, chosen)[name];
+  }
+  const key = String(lang).toLowerCase();
+  if (!rosters.has(key)) rosters.set(key, []);
+  const roster = rosters.get(key);
+  if (!roster.includes(name)) roster.push(name);
+  return rosterVoice(voices, lang, roster.indexOf(name), chosen);
 }
 
 // 'es-MX' → 'MX'; '' when the voice names no region.

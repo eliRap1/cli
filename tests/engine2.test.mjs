@@ -10,11 +10,16 @@ import {
   Session, typesFor, activeCard, pickExercise, dueCards, nextNewItems, nextWords, unitOrder, buildChoices, cid, parseCid,
   creditable, creditCard, recordMiss, needsContrast, contrastOf, retryHint, noteLatency, literacyWriting, freeItem,
   otherGender, promptOf, exSkills, SOLID, MAX_RETRIES, LEECH, WORDS_CAP,
+  MODES, DRILLS_A_DAY, REPLY_EVERY, releaseDrills, drillsReady, quickQuestions, quickSteps, drillCount, syncReplies, nextReply,
+  addOwnItem, removeOwnItem, syncOwn, withName, meaningWithName, lookAlikes,
 } from '../js/engine.js';
-import { COURSES, buildCourse } from '../js/courses.js';
+import { COURSES, buildCourse, registerOwn } from '../js/courses.js';
 import { review, newCard, intervalFor, cardR, DAY, dayStart } from '../js/srs.js';
-import { sanitize, state, countNew, newToday, countWords, wordsToday, MISS_MAX } from '../js/store.js';
+import { sanitize, state, countNew, newToday, countWords, wordsToday, MISS_MAX, OWN_MAX, recentAccuracy } from '../js/store.js';
+import { checkTyped } from '../js/grade.js';
 import esRaw from '../data/es.js';
+import ptRaw from '../data/pt.js';
+import deRaw from '../data/de.js';
 
 const rngFrom = (seed) => { let s = seed; return () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296); };
 const NOW = new Date('2026-03-02T08:00:00').getTime();
@@ -328,6 +333,18 @@ test('Russian: letters and trap-free words do not count against the day\'s ceili
   assert.ok(kinds.free > 0 && s.stats.freeNew === kinds.free);
   assert.equal(s.stats.newItems, kinds.new);
   assert.ok(s.stats.newItems <= s.newCap, 'the ceiling holds for the rest');
+  // …but not without end: with the clock standing still (every first recall waits), at most as many again
+  const still = blank(ru);
+  const t = new Session({ course: ru, cs: still, minutes: 10, now: NOW, rng: rngFrom(5), me: ME });
+  for (let i = 0; i < 300; i++) {
+    const st = t.next({ now: NOW }) || (t.extend(NOW) ? t.next({ now: NOW }) : null);
+    if (!st) break;
+    if (st.kind === 'pattern') t.finishPattern(st, NOW);
+    else if (st.kind === 'intro') t.finishIntro(st, {}, NOW);
+    else if (st.kind === 'ex') t.answer(st, { correct: true, rating: 3 }, NOW);
+  }
+  assert.ok(t.stats.freeNew <= t.newCap && t.stats.newItems <= t.newCap, `free ${t.stats.freeNew}, counted ${t.stats.newItems}, ceiling ${t.newCap}`);
+  assert.equal(new Session({ course: ru, cs: blank(ru), minutes: 10, now: NOW, me: ME, freeToday: 99 }).queue.filter((x) => x.free).length, 0, 'and per day');
   // the day's count: met, but the ceiling only sees the ones that count
   const k = new Date(NOW).toISOString();
   const saved = structuredClone(state.days);
@@ -484,7 +501,7 @@ test('words lane: three a day on top of the unit items, never in their place', (
 // A learner who does ten minutes a day, every day: a reviewed card is remembered with the probability the
 // model gives it, a first recall with 0.85; every step costs a fixed number of seconds. (The full-year run
 // against the previous engine is in the W1-E report: months 3–12, 2.02 → 2.40 new items a day.)
-const COST = { 'listen-mc': 9, 'read-mc': 8, 'letter-mc': 6, 'letter-rev': 6, 'read-recall': 8, 'listen-recall': 10, cloze: 14, dictation: 16, produce: 18, speak: 12, 'answer-it': 15, 'read-aloud': 10 };
+const COST = { 'listen-mc': 9, 'read-mc': 8, 'letter-mc': 6, 'letter-rev': 6, 'read-recall': 8, 'listen-recall': 10, cloze: 14, dictation: 16, produce: 18, speak: 12, 'answer-it': 15, 'read-aloud': 10, transform: 18 };
 function simulate(course, days, { seed = 1, retention = null } = {}) {
   const rng = rngFrom(seed), memory = rngFrom(seed * 7 + 3);
   const cs = blank(course);
@@ -506,6 +523,7 @@ function simulate(course, days, { seed = 1, retention = null } = {}) {
       else if (step.kind === 'story') { s.finishStory(step, { correct: 2, total: 3 }, now); sec = 120; }
       else if (step.kind === 'intro') { s.finishIntro(step, {}, now); intros++; sec = 12; }
       else if (step.kind === 'contrast') { s.finishContrast(step, {}, now); sec = 12; }
+      else if (step.kind === 'reply') { s.finishReply(step, { rating: 3 }, now); sec = 100; }
       else {
         const c = cs.cards[step.cid];
         const ok = memory() < (c.reps ? cardR(c, now) : 0.85);
@@ -534,4 +552,416 @@ test('simulation: at ten minutes a day, comprehension of solid items is credited
   assert.ok(out.every((x) => x.ms <= 11 * 60000), 'ten minutes a day');
   // (the faster pace, 0.85, adds more again over a year — 2.69 a day in months 3–12 — but within three months
   // one run is too noisy to show it: the pace test above checks the intervals instead)
+});
+
+// ════ Pass 2: new practice kinds (B2 answer-it and Quick questions, B8 own items, B9 the learner's name,
+// B10 a message to answer, B12 transformation drills) and the courses.js pair-swap fix ══════════════════
+
+// A small course of its own with drills, a message to answer, questions with answers and a conversation.
+const YY_STORIES = {
+  yy01: {
+    title: { en: 'Hello', he: 'שלום' },
+    lines: [
+      { who: 'Ana', t: 'Oi, Pedro! Tudo bem?', en: 'Hi, Pedro! All good?', he: 'היי, פדרו! הכול טוב?' },
+      { who: 'Pedro', t: 'Tudo bem. Fala mais devagar, por favor!', en: 'All good. Speak more slowly, please!', he: 'הכול טוב. דברי לאט יותר, בבקשה!', use: true },
+    ],
+    questions: [],
+  },
+};
+const YY = buildCourse({
+  id: 'yy', lang: 'pt-BR', name: { en: 'Test', he: 'בדיקה' }, script: false, defaultProfile: { listen: 0, read: 0, speak: 0, write: 0 },
+  replies: {
+    'yy01:como_vai': ['yy01:tudo_bem', { t: 'Bem, obrigado.', en: 'Fine, thanks.', he: 'טוב, תודה.' }],
+    'yy01:estou_cansada': ['yy01:por_que'],
+    'yy02:onde_mora': ['yy02:moro_em'],
+  },
+  units: [
+    {
+      id: 'yy01', title: { en: 'One', he: 'אחת' }, pattern: { en: '[[falo]] = I speak.', he: '[[falo]] = אני מדבר.' },
+      items: [
+        ['como_vai', 'Como vai?', 'How are you?', 'מה שלומך?'],
+        ['tudo_bem', 'Tudo bem.', 'All good.', 'הכול טוב.'],
+        ['estou_cansada', 'Estou cansada.', "I'm tired. (woman speaking)", 'אני עייפה.'],
+        ['por_que', 'Por quê?', 'Why?', 'למה?'],
+        ['fala_devagar', 'Fala mais devagar, por favor.', 'Speak more slowly, please.', 'דבר לאט יותר, בבקשה.', { alt: ['Fale mais devagar, por favor.'] }],
+        ['me_chamo', 'Me chamo Dani.', 'My name is Dani.', 'קוראים לי דני.'],
+      ],
+      drills: [
+        { id: 'eu_falo', cue: { en: 'Say it about yourself.', he: 'אמרו את זה על עצמכם.' }, from: 'Ele fala português.', to: 'Eu falo português.' },
+        { id: 'eu_moro', cue: { en: 'Say it about yourself.', he: 'אמרו את זה על עצמכם.' }, from: 'Ele mora aqui.', to: 'Eu moro aqui.', alt: ['Moro aqui.'] },
+        { id: 'nao', cue: { en: 'Say the opposite.', he: 'אמרו את ההפך.' }, from: 'Eu falo inglês.', to: 'Eu não falo inglês.' },
+        { id: 'voce', cue: { en: 'Ask Ana.', he: 'שאלו את אנה.' }, from: 'Ele fala inglês.', to: 'Você fala inglês?' },
+        { id: 'BAD id', from: 'x', to: 'y' },
+      ],
+      reply: {
+        from: { who: 'Ana', t: 'Oi! Tudo bem? Você fala português?', en: 'Hi! All good? Do you speak Portuguese?', he: 'היי! הכול טוב? אתה מדבר פורטוגזית?' },
+        task: { en: 'Say you speak a little, and ask how she is.', he: 'כתבו שאתם מדברים קצת, ושאלו מה שלומה.' },
+        models: ['Falo um pouco. E você, tudo bem?', { t: 'Sim, um pouco! Como vai?', en: 'Yes, a little! How are you?', he: 'כן, קצת! מה שלומך?' }],
+      },
+    },
+    {
+      id: 'yy02', title: { en: 'Two', he: 'שתיים' }, pattern: { en: 'Two.', he: 'שתיים.' },
+      items: [
+        ['onde_mora', 'Onde você mora?', 'Where do you live?', 'איפה אתה גר?'],
+        ['moro_em', 'Moro em Tel Aviv.', 'I live in Tel Aviv.', 'אני גר בתל אביב.'],
+      ],
+      drills: [{ id: 'ela', cue: { en: 'Say it about Ana.', he: 'אמרו את זה על אנה.' }, from: 'Eu moro aqui.', to: 'Ela mora aqui.' }],
+      reply: { from: { who: 'Ana', t: 'Onde você mora?', en: 'Where do you live?', he: 'איפה אתה גר?' }, task: { en: 'Answer.', he: 'ענו.' }, models: ['Moro em Tel Aviv.'] },
+    },
+  ],
+}, { stories: YY_STORIES });
+const metAll = (course, cs, at = NOW - 30 * DAY) => {
+  for (const it of course.items) {
+    cs.intro[it.id] = at;
+    cs.units[it.unit] = at;
+    for (const ty of typesFor(it, cs.profile, course, ME)) cs.cards[cid(it.id, ty)] = card({ s: 40, due: NOW + 20 * DAY, last: NOW - 20 * DAY });
+  }
+  return cs;
+};
+const playAll = (s, now, { right = () => true, max = 200 } = {}) => {
+  const served = [];
+  let step;
+  while (max-- > 0 && (step = s.next({ now }))) {
+    served.push(step);
+    if (step.kind === 'pattern') s.finishPattern(step, now);
+    else if (step.kind === 'intro') s.finishIntro(step, {}, now);
+    else if (step.kind === 'story') s.finishStory(step, { correct: 1, total: 1 }, now);
+    else if (step.kind === 'contrast') s.finishContrast(step, {}, now);
+    else if (step.kind === 'reply') s.finishReply(step, { rating: 3 }, now);
+    else if (step.kind === 'ex') { const ok = right(step); s.answer(step, { correct: ok, rating: ok ? 3 : 1, input: ok ? '' : 'x' }, now); }
+  }
+  return served;
+};
+
+// ── transformation drills (B12) ───────────────────────────────────────────────────────────────────────
+test('drills: each row is an item of its own — one production card, the sentence to change and the cue as prompt', () => {
+  const ids = YY.drillItems.map((it) => it.id);
+  assert.deepEqual(ids, ['yy01:d:eu_falo', 'yy01:d:eu_moro', 'yy01:d:nao', 'yy01:d:voce', 'yy02:d:ela'], 'a row without a proper id is left out');
+  const d = YY.byId['yy01:d:eu_moro'];
+  assert.equal(d.k, 'd');
+  assert.equal(d.t, 'Eu moro aqui.');
+  assert.equal(d.from, 'Ele mora aqui.');
+  assert.deepEqual(d.alt, ['Moro aqui.']);
+  assert.equal(promptOf(d, 'he', ME), 'אמרו את זה על עצמכם.', 'the cue is the prompt');
+  assert.ok(!YY.items.includes(d) && !YY.unitById.yy01.items.includes(d), 'never a unit item: never introduced');
+  for (const profile of [{ listen: 0, read: 0, speak: 0, write: 0 }, { listen: 2, read: 2, speak: 2, write: 2 }, { listen: 0, read: 0, speak: 2, write: 0 }]) {
+    assert.deepEqual(typesFor(d, profile, YY, ME), ['prod'], JSON.stringify(profile));
+  }
+  for (const force of [undefined, 'speak', 'write']) {
+    assert.equal(pickExercise(d, 'prod', { reps: 0, s: 0 }, { course: YY, profile: YY.defaultProfile, tog: TOG, rng: rngFrom(1), force }), 'transform');
+  }
+  assert.deepEqual(exSkills('transform', YY, 'speak'), ['speak']);
+  assert.deepEqual(exSkills('transform', YY, 'write'), ['write']);
+  // the real content: French, Italian and Portuguese units from 09 have drills
+  for (const id of ['fr', 'it', 'pt']) {
+    const c = COURSES[id];
+    assert.ok(c.drillItems.length >= 8, `${id}: ${c.drillItems.length} drills`);
+    assert.ok(c.drillItems.every((it) => /^[a-z]{2}\d\d:d:[a-z0-9_]+$/.test(it.id) && c.byId[it.id] === it && it.t && it.from && it.cue.en && it.cue.he));
+  }
+  // a drill answer is graded like any production: the to-sentence or an alternative
+  assert.equal(checkTyped('moro aqui', [d.t, ...d.alt], { lang: YY.lang, lexicon: YY.lexicon }).result, 'ok');
+  assert.equal(checkTyped('Ele mora aqui.', [d.t, ...d.alt], { lang: YY.lang, lexicon: YY.lexicon }).result, 'wrong');
+});
+
+test('drills: released once the unit\'s story is done, three a day in teaching order, never in a catch-up or an overloaded day', () => {
+  const cs = metAll(YY, blank(YY));
+  cs.intro['yy02:moro_em'] = NOW; // (yy02 has no story: its drills wait for the day after its last item)
+  const unit = YY.unitById.yy01;
+  assert.equal(drillsReady(unit, cs, NOW), false, 'the story is not done yet');
+  let s = new Session({ course: YY, cs, minutes: 10, now: NOW, rng: rngFrom(1), me: ME });
+  assert.ok(!s.queue.some((x) => x.item?.k === 'd'), 'no drill before the story');
+  cs.stories = { yy01: { ts: NOW - 2 * DAY, ok: 1, n: 1 } };
+  // a unit without a story: the day after its last item was met
+  assert.equal(drillsReady(YY.unitById.yy02, cs, NOW), false);
+  assert.equal(drillsReady(YY.unitById.yy02, cs, NOW + DAY), true);
+  // the short way back after days away releases nothing
+  new Session({ course: YY, cs, minutes: 3, now: NOW, rng: rngFrom(1), me: ME, catchUp: true });
+  assert.ok(!YY.drillItems.some((it) => cs.intro[it.id]));
+  // (a few reviews are due: the warm-up)
+  for (const it of YY.items.slice(0, 5)) cs.cards[cid(it.id, 'prod')] = card({ s: 6, reps: 3 });
+  s = new Session({ course: YY, cs, minutes: 10, now: NOW, rng: rngFrom(1), me: ME });
+  const drills = s.queue.filter((x) => x.kind === 'ex' && x.item.k === 'd');
+  assert.deepEqual(drills.map((x) => x.item.id), ['yy01:d:eu_falo', 'yy01:d:eu_moro', 'yy01:d:nao'], 'three, in order');
+  assert.equal(s.stats.drills, DRILLS_A_DAY);
+  assert.ok(drills.every((x) => x.type === 'prod' && cs.cards[x.cid].reps === 0));
+  assert.ok(s.queue.indexOf(drills[0]) >= 3, 'not the first thing of the day');
+  // released means met: the same day, nothing more; the next day the next three
+  new Session({ course: YY, cs, minutes: 10, now: NOW + 3600e3, rng: rngFrom(1), me: ME });
+  assert.equal(YY.drillItems.filter((it) => cs.intro[it.id]).length, 3);
+  assert.deepEqual(releaseDrills(YY, cs, NOW + DAY).map((x) => x.id), ['yy01:d:voce', 'yy02:d:ela']);
+  // played: said or written, graded, rescheduled; a miss comes back in the session
+  const cs2 = metAll(YY, blank(YY));
+  cs2.stories = { yy01: { ts: NOW - 2 * DAY, ok: 1, n: 1 } };
+  const s2 = new Session({ course: YY, cs: cs2, minutes: 10, now: NOW, rng: rngFrom(3), me: ME });
+  const served = playAll(s2, NOW, { right: (st) => st.item.id !== 'yy01:d:nao' });
+  const seen = served.filter((x) => x.kind === 'ex' && x.item.k === 'd');
+  assert.ok(seen.every((x) => x.ex === 'transform' && ['speak', 'write'].includes(x.how)), seen.map((x) => `${x.ex}/${x.how}`).join(' '));
+  assert.equal(seen.filter((x) => x.item.id === 'yy01:d:nao').length, 1 + MAX_RETRIES, 'a missed drill comes back, at most twice');
+  assert.ok(cs2.cards['yy01:d:eu_falo|p'].due > NOW && cs2.cards['yy01:d:eu_falo|p'].reps === 1);
+  // an overloaded day releases nothing
+  const cs3 = metAll(YY, blank(YY));
+  cs3.stories = { yy01: { ts: NOW - 2 * DAY, ok: 1, n: 1 } };
+  for (let i = 0; i < 60; i++) cs3.cards[`yy01:x${i}|p`] = card();
+  const heavy = new Session({ course: YY, cs: cs3, minutes: 10, now: NOW, rng: rngFrom(1), me: ME, recentAccuracy: 0.5 });
+  assert.equal(heavy.stats.drills, 0);
+  // drills say nothing about overload: left out of the accuracy that slows new items down
+  const saved = state.log;
+  state.log = Array.from({ length: 20 }, (_, i) => [NOW + i, 'yy', 'yy01:d:nao|p', 'transform', 1, 1]);
+  assert.equal(recentAccuracy('yy'), null);
+  state.log = saved;
+  // the cards survive the repair step
+  const back = sanitize(JSON.parse(JSON.stringify({ v: 1, ui: 'en', course: 'yy', courses: { yy: cs2 } }))).courses.yy;
+  assert.ok(back.cards['yy01:d:eu_falo|p'] && back.intro['yy01:d:eu_falo']);
+});
+
+// ── answer-it for solid items (B2) ────────────────────────────────────────────────────────────────────
+test('answer-it: about half of the speaking reviews of a solid item with a met answer are the heard question, answered', () => {
+  const q = YY.byId['yy01:como_vai'];
+  const replies = [YY.byId['yy01:tudo_bem']];
+  const pick = (c, o = {}) => pickExercise(q, 'prod', c, { course: YY, profile: { listen: 2, read: 2, speak: 0, write: 2 }, tog: TOG, rng: rngFrom(1), replies, ...o });
+  const solid = Array.from({ length: 10 }, (_, reps) => pick({ reps, lapses: 0, s: 30 }));
+  assert.equal(solid.filter((x) => x === 'answer-it').length, 5, solid.join(' '));
+  assert.ok(solid.every((x) => ['answer-it', 'speak'].includes(x)), 'the other half is said from the meaning');
+  for (const [c, o, why] of [
+    [{ reps: 4, lapses: 0, s: SOLID - 1 }, {}, 'not yet solid'],
+    [{ reps: 4, lapses: 0, s: 30 }, { replies: [] }, 'no answer met'],
+    [{ reps: 4, lapses: 0, s: 30 }, { tog: { audio: false, mic: true } }, 'no sound'],
+    [{ reps: 4, lapses: 0, s: 30 }, { force: 'write' }, 'a writing drill'],
+  ]) assert.notEqual(pick(c, o), 'answer-it', why);
+  // a statement with rejoinders counts as well ("Estou cansada." → "Por quê?")
+  assert.equal(pickExercise(YY.byId['yy01:estou_cansada'], 'prod', { reps: 2, lapses: 0, s: 30 }, { course: YY, profile: { listen: 2, read: 2, speak: 0, write: 2 }, tog: TOG, rng: rngFrom(1), replies: [YY.byId['yy01:por_que']] }), 'answer-it');
+  // in a session: the step carries what can be said and what is accepted
+  const cs = metAll(YY, blank(YY, { listen: 2, read: 2, speak: 0, write: 2 }));
+  cs.cards[cid(q.id, 'prod')] = card({ s: 30, reps: 6, lapses: 0 });
+  const s = new Session({ course: YY, cs, minutes: 10, now: NOW, rng: rngFrom(1), me: ME });
+  const step = s.queue.find((x) => x.cid === cid(q.id, 'prod'));
+  s.pick(step);
+  assert.equal(step.ex, 'answer-it');
+  assert.deepEqual(step.replies.map((r) => r.t), ['Tudo bem.', 'Bem, obrigado.']);
+});
+
+// ── Quick questions (B2, mode qa) ─────────────────────────────────────────────────────────────────────
+test('quick questions: every met question with a met answer, due or not, heard and answered, with a normal review', () => {
+  assert.ok(MODES.includes('qa'));
+  const cs = metAll(YY, blank(YY));
+  delete cs.intro['yy02:moro_em']; // its question has no answer the learner has met
+  delete cs.cards['yy02:moro_em|c']; delete cs.cards['yy02:moro_em|p'];
+  delete cs.intro['yy01:fala_devagar']; // (not a question: never in the list anyway)
+  const list = quickQuestions(YY, cs, ME, NOW).map((x) => x.item.id);
+  assert.deepEqual(list.sort(), ['yy01:como_vai', 'yy01:estou_cansada']);
+  assert.equal(drillCount(YY, cs, 'qa', ME), 2);
+  const before = structuredClone(cs.cards);
+  const s = new Session({ course: YY, cs, minutes: 5, mode: 'qa', now: NOW, rng: rngFrom(1), me: ME });
+  assert.equal(s.mode, 'qa');
+  assert.ok(s.queue.every((x) => x.kind === 'ex'), 'nothing new, no story, no message');
+  const served = playAll(s, NOW);
+  assert.deepEqual(served.map((x) => x.ex), ['answer-it', 'answer-it']);
+  for (const x of served) {
+    assert.equal(x.type, 'comp', 'the card a heard question reviews');
+    assert.ok(cs.cards[x.cid].reps === before[x.cid].reps + 1 && cs.cards[x.cid].last === NOW, 'reviewed although not due');
+  }
+  // with the sound off the step stays (the question is read), and the comprehension card is used
+  // unless the profile has none: then the production card
+  const quiet = new Session({ course: YY, cs: metAll(YY, blank(YY)), minutes: 5, mode: 'qa', now: NOW, rng: rngFrom(1), me: ME, tog: { audio: false, mic: false } });
+  assert.ok(playAll(quiet, NOW).every((x) => x.ex === 'answer-it'));
+  const talker = metAll(YY, blank(YY, { listen: 2, read: 2, speak: 0, write: 0 }));
+  assert.ok(quickQuestions(YY, talker, ME, NOW).every((x) => parseCid(x.id).type === 'prod'));
+  // nothing met yet: an empty round
+  assert.equal(new Session({ course: YY, cs: blank(YY), minutes: 5, mode: 'qa', now: NOW, rng: rngFrom(1), me: ME }).queue.length, 0);
+  // as steps for another screen's plan (a Talk tab filler): answered by ear in a daily session too
+  const steps = quickSteps(YY, metAll(YY, blank(YY)), { me: ME, now: NOW, n: 1 });
+  assert.equal(steps.length, 1);
+  assert.ok(steps[0].qa && steps[0].kind === 'ex');
+  const daily = new Session({ course: YY, cs: metAll(YY, blank(YY)), minutes: 10, now: NOW, rng: rngFrom(1), me: ME });
+  assert.equal(daily.pick({ ...steps[0] }).ex, 'answer-it');
+});
+
+// ── a message to answer in writing (B10) ──────────────────────────────────────────────────────────────
+test('reply: the unit\'s message the day after its story, then every few days; the comparison reschedules it', () => {
+  const u = YY.unitById.yy01;
+  assert.equal(u.reply.from.who, 'Ana');
+  assert.deepEqual(u.reply.models.map((m) => m.t), ['Falo um pouco. E você, tudo bem?', 'Sim, um pouco! Como vai?'], 'a model may be a plain string');
+  assert.equal(u.reply.models[0].en, '');
+  const cs = metAll(YY, blank(YY));
+  // yy02 has no story: its message waits for the day after its last item
+  cs.intro['yy02:moro_em'] = NOW;
+  assert.equal(nextReply(YY, cs, NOW), null, 'the story is not done yet');
+  cs.stories = { yy01: { ts: NOW, ok: 1, n: 1 } };
+  assert.equal(nextReply(YY, cs, NOW), null, 'not on the day of the story');
+  const tomorrow = dayStart(NOW) + DAY + 9 * 3600e3;
+  assert.equal(nextReply(YY, cs, tomorrow)?.id, 'yy01');
+  // in the plan: one step, in the middle, about two minutes
+  const s = new Session({ course: YY, cs, minutes: 10, now: tomorrow, rng: rngFrom(1), me: ME });
+  const steps = s.queue.filter((x) => x.kind === 'reply');
+  assert.equal(steps.length, 1);
+  assert.equal(steps[0].unit.id, 'yy01');
+  assert.ok(steps[0].ms >= 60000);
+  // answering it: it fits → back in REPLY_EVERY days at the earliest; points as for a self-checked answer
+  s.answer(steps[0], { correct: true, rating: 3 }, tomorrow); // (not a card: nothing happens)
+  const xp = s.finishReply(steps[0], { rating: 3 }, tomorrow);
+  assert.equal(xp, 4);
+  assert.equal(s.stats.replies, 1);
+  assert.equal(s.stats.steps.reply, 1);
+  const c = cs.ext.reply.cards.yy01;
+  assert.ok(c.reps === 1 && c.due >= dayStart(tomorrow) + REPLY_EVERY * DAY, 'every few days');
+  assert.equal(cs.ext.reply.last, tomorrow);
+  // no other message for REPLY_EVERY days, even though yy02's is due by then
+  assert.equal(nextReply(YY, cs, tomorrow + DAY), null);
+  assert.equal(nextReply(YY, cs, tomorrow + REPLY_EVERY * DAY)?.id, 'yy02');
+  // "it does not fit" also waits a few days (the message itself is the same)
+  s.finishReply({ kind: 'reply', unit: YY.unitById.yy02 }, { rating: 1 }, tomorrow + REPLY_EVERY * DAY);
+  assert.ok(cs.ext.reply.cards.yy02.due >= dayStart(tomorrow + REPLY_EVERY * DAY) + REPLY_EVERY * DAY);
+  // not in a catch-up, not in a short session, not for a learner who speaks and writes well already
+  const fresh = () => { const x = metAll(YY, blank(YY)); x.stories = { yy01: { ts: NOW - 3 * DAY, ok: 1, n: 1 } }; return x; };
+  assert.ok(!new Session({ course: YY, cs: fresh(), minutes: 3, now: NOW, rng: rngFrom(1), me: ME, catchUp: true }).queue.some((x) => x.kind === 'reply'));
+  assert.ok(!new Session({ course: YY, cs: fresh(), minutes: 4, now: NOW, rng: rngFrom(1), me: ME }).queue.some((x) => x.kind === 'reply'));
+  const fluent = fresh(); fluent.profile = { listen: 0, read: 0, speak: 2, write: 2 };
+  assert.equal(nextReply(YY, fluent, NOW), null);
+  // the schedule survives the repair step; damaged entries do not
+  const raw = JSON.parse(JSON.stringify({ v: 1, ui: 'en', course: 'yy', courses: { yy: cs } }));
+  raw.courses.yy.ext.reply.cards['bad id!'] = { s: 1 };
+  raw.courses.yy.ext.reply.cards.yy09 = 'x';
+  const back = sanitize(raw).courses.yy.ext.reply;
+  assert.deepEqual(Object.keys(back.cards).sort(), ['yy01', 'yy02']);
+  assert.equal(back.last, cs.ext.reply.last);
+  assert.equal(sanitize({ v: 1, courses: { yy: { ext: { reply: 7 } } } }).courses.yy.ext.reply, undefined);
+  // the real content: every French, Italian and Portuguese unit from 09 has a message with models
+  for (const id of ['fr', 'it', 'pt']) assert.ok(COURSES[id].units.filter((x) => x.reply).every((x) => x.reply.models.length && x.reply.from.t && x.reply.task.en && x.reply.task.he));
+});
+
+// ── the learner's own sentences (B3, B8) ──────────────────────────────────────────────────────────────
+test('own items: a sentence of the learner\'s own becomes an item with both cards, marked as theirs, and survives the repair step', () => {
+  const es = buildCourse(esRaw, { words: [] }); // (a course object of its own: registering changes it)
+  const cs = blank(es);
+  assert.equal(addOwnItem(es, { t: '   ' }, { cs, now: NOW }), null, 'no text, no item');
+  const it = addOwnItem(es, { t: 'Necesito  un médico.', en: 'I need a doctor.', he: 'אני צריך רופא.', from: 'talk' }, { cs, now: NOW });
+  assert.match(it.id, /^es-own:[a-z0-9_]+$/);
+  assert.equal(it.unit, 'es-own');
+  assert.equal(it.t, 'Necesito un médico.');
+  assert.ok(it.own && it.from === 'talk' && it.k === 's');
+  assert.ok(!es.items.includes(it) && es.byId[it.id] === it);
+  for (const ty of ['comp', 'prod']) {
+    const c = cs.cards[cid(it.id, ty)];
+    assert.ok(c && c.reps === 0 && c.due === dayStart(NOW) + DAY, `${ty}: due tomorrow — today it would be copied`);
+    assert.match(cid(it.id, ty), /\|[cp]$/);
+  }
+  assert.ok(!dueCards(es, cs, NOW, ME).some((d) => d.id.startsWith('es-own')));
+  assert.equal(dueCards(es, cs, dayStart(NOW) + DAY + 3600e3, ME).filter((d) => d.id.startsWith('es-own')).length, 2);
+  // the same sentence again is the same item; a meaning given later fills in a missing one
+  const bare = addOwnItem(es, { t: 'Me duele la cabeza.' }, { cs, now: NOW + 1000 });
+  assert.equal(addOwnItem(es, { t: 'me duele la cabeza' }, { cs, now: NOW + 2000 }).id, bare.id);
+  assert.equal(cs.ext.own.items.length, 2);
+  // without a meaning it cannot be asked from the meaning: heard and written down (or read aloud)
+  assert.deepEqual(typesFor(bare, cs.profile, es, ME), ['comp']);
+  assert.equal(pickExercise(bare, 'comp', { reps: 2, s: 3 }, { course: es, profile: cs.profile, tog: TOG, rng: rngFrom(1) }), 'dictation');
+  assert.equal(pickExercise(bare, 'comp', { reps: 2, s: 3 }, { course: es, profile: cs.profile, tog: { audio: false, mic: true }, rng: rngFrom(1) }), 'read-aloud');
+  const named = addOwnItem(es, { t: 'Me duele la cabeza.', he: 'כואב לי הראש.' }, { cs, now: NOW + 3000 });
+  assert.equal(named.he, 'כואב לי הראש.');
+  assert.equal(named.en, 'כואב לי הראש.', 'one meaning stands in for the other');
+  assert.deepEqual(typesFor(named, cs.profile, es, ME), ['comp', 'prod']);
+  // played tomorrow like any item
+  const later = dayStart(NOW) + DAY + 3600e3;
+  const s = new Session({ course: es, cs, minutes: 10, now: later, rng: rngFrom(2), me: ME });
+  assert.ok(s.queue.some((x) => x.kind === 'ex' && x.item.own));
+  playAll(s, later);
+  assert.ok(cs.cards[cid(it.id, 'prod')].reps === 1);
+  // through the repair step (a backup, a reload), then rebuilt on a fresh course object
+  const back = sanitize(JSON.parse(JSON.stringify({ v: 1, ui: 'en', course: 'es', courses: { es: cs } }))).courses.es;
+  assert.deepEqual(back.ext.own.items.map((o) => o.t), ['Necesito un médico.', 'Me duele la cabeza.']);
+  assert.ok(back.cards[cid(it.id, 'prod')] && back.intro[it.id]);
+  const es2 = buildCourse(esRaw, { words: [] });
+  assert.equal(es2.byId[it.id], undefined);
+  syncOwn(es2, back);
+  assert.equal(es2.byId[it.id].t, 'Necesito un médico.');
+  assert.ok(dueCards(es2, back, later + 30 * DAY, ME).some((d) => d.id === cid(it.id, 'prod')), 'counted wherever cards are counted');
+  // damaged rows are dropped; other notes of the package are kept
+  const dirty = sanitize({ v: 1, courses: { es: { ext: { own: { items: [{ key: 'ok1', t: 'Hola.' }, { key: 'BAD', t: 'x' }, { key: 'ok2' }, { key: 'ok1', t: 'dup' }], note: 'kept' } } } } }).courses.es.ext.own;
+  assert.deepEqual(dirty.items.map((o) => o.key), ['ok1']);
+  assert.equal(dirty.note, 'kept');
+  // taken away again: item, cards and miss
+  cs.miss = { [cid(it.id, 'prod')]: { input: 'x', ts: NOW, ex: 'produce' } };
+  assert.ok(removeOwnItem(es, it.key ?? it.id.split(':')[1], { cs }));
+  assert.ok(!es.byId[it.id] && !cs.cards[cid(it.id, 'prod')] && !cs.intro[it.id] && !cs.miss[cid(it.id, 'prod')]);
+  // the Wave 0 stub's argument order still works
+  const old = addOwnItem(es, cs, { t: 'Una vez más.', en: 'Once more.' }, NOW + 5000);
+  assert.ok(old && old.own && cs.cards[cid(old.id, 'prod')]);
+  // the list is bounded
+  assert.equal(OWN_MAX, 500);
+  const many = blank(es);
+  for (let i = 0; i < OWN_MAX + 3; i++) addOwnItem(es, { t: `Frase ${i}.`, en: `Sentence ${i}.` }, { cs: many, now: NOW + i * 1000 });
+  assert.equal(many.ext.own.items.length, OWN_MAX);
+  assert.equal(many.ext.own.items[0].t, 'Frase 3.', 'the oldest went first');
+  assert.equal(Object.keys(many.cards).length, 2 * OWN_MAX);
+  // with a course id it uses the saved state, and saves it
+  const kept = state.courses.es;
+  const got = addOwnItem('es', { t: 'Hasta pronto.', en: 'See you soon.', from: 'kit' }, { now: NOW });
+  assert.ok(got && state.courses.es.ext.own.items.some((o) => o.t === 'Hasta pronto.'));
+  removeOwnItem('es', got.id.split(':')[1]);
+  assert.ok(!COURSES.es.byId[got.id]);
+  if (kept) state.courses.es = kept; else delete state.courses.es;
+  registerOwn(COURSES.es, []);
+});
+
+// ── the learner's own name (B9) ───────────────────────────────────────────────────────────────────────
+test('name: "Dani" is shown as the learner\'s own name where it is written in the course\'s script', () => {
+  const es = COURSES.es, ru = COURSES.ru;
+  const item = es.byId['es02:me_llamo'] || es.items.find((i) => /\bDani\b/.test(i.t));
+  assert.equal(withName('Me llamo Dani.', es, { name: 'Noa' }), 'Me llamo Noa.');
+  assert.equal(withName('Me llamo Dani.', es, { name: 'נועה' }), 'Me llamo Dani.', 'a Hebrew-script name stays out of a Spanish sentence');
+  assert.equal(withName('Me llamo Dani.', es, {}), 'Me llamo Dani.');
+  assert.equal(withName('¿Dani? ¡Hola!', es, { name: 'Noa' }, { x: true }), '¿Dani? ¡Hola!', 'in a conversation line Dani is a character');
+  assert.equal(withName('Меня зовут Dani.', ru, { name: 'Лена' }), 'Меня зовут Лена.');
+  assert.equal(withName('Меня зовут Dani.', ru, { name: 'Lena' }), 'Меня зовут Dani.');
+  // … and in a meaning, where the name is written in the interface language's script
+  assert.equal(meaningWithName('My name is Dani.', 'en', { name: 'Noa' }), 'My name is Noa.');
+  assert.equal(meaningWithName('קוראים לי דני.', 'he', { name: 'נועה' }), 'קוראים לי נועה.');
+  assert.equal(meaningWithName('קוראים לי דני.', 'he', { name: 'Noa' }), 'קוראים לי דני.');
+  assert.equal(meaningWithName('דניאל ודני', 'he', { name: 'נועה' }), 'דניאל ונועה', 'the word דני, with a joined prefix — not inside another word');
+  assert.equal(meaningWithName('הדני', 'he', { name: 'נועה' }), 'הדני');
+  // the contrast card compares with the learner's own name
+  const c = contrastOf(es, item, { input: 'Me lamo Noa.', ts: NOW, ex: 'produce' }, { name: 'Noa' });
+  assert.ok(c.diff.target.some((w) => /Noa/.test(w.w)) && !c.diff.target.some((w) => /Dani/.test(w.w)));
+  assert.deepEqual(c.diff.target.filter((w) => !w.ok).map((w) => w.w.replace(/[^\p{L}]/gu, '')), ['llamo']);
+});
+
+// ── courses.js: pair swaps only where the word stands as in its item ──────────────────────────────────
+test('courses: a one-word pair (Fala / Fale) is swapped only where the word stands as in its item, never into every line', () => {
+  const story = (lines) => ({ title: { en: 't', he: 't' }, lines: lines.map((t, i) => ({ who: i % 2 ? 'Ana' : 'Rui', t, en: `line ${i} ${t}`, he: `שורה ${i}`, use: true })), questions: [] });
+  const pt = buildCourse(ptRaw, { stories: { pt01: story(['E por que você fala português tão bem?', 'Desculpa. Fala mais devagar, por favor!', 'Fala inglês? Eu falo um pouco.']) } });
+  const alts = Object.fromEntries(pt.unitById.pt01.transfer.map((it) => [it.t, it.alt]));
+  assert.ok(alts['E por que você fala português tão bem?'], 'the line is practised');
+  assert.ok(!alts['E por que você fala português tão bem?'].some((a) => /\bfale\b/i.test(a)), 'você fala is never "você fale"');
+  assert.ok(alts['Desculpa. Fala mais devagar, por favor!'].includes('Desculpa. Fale mais devagar, por favor!'), 'the request may be either');
+  assert.ok(!(alts['Fala inglês? Eu falo um pouco.'] || []).some((a) => /\bFale inglês/.test(a)), 'a question with the subject left out is not a request');
+  // the same rule keeps the variants that belong: after the same word (ich hab / ich habe) …
+  const de = buildCourse(deRaw, { stories: { de05: story(['Ich hab Zeit, und du?', 'Hab keine Angst, das ist gut.']) } });
+  const dealts = Object.fromEntries(de.unitById.de05.transfer.map((it) => [it.t, it.alt]));
+  assert.ok(dealts['Ich hab Zeit, und du?'].includes('Ich habe Zeit, und du?'));
+  // … and a one-word item's other form anywhere (allí / allá)
+  const es = buildCourse(esRaw, { stories: { es08: story(['Mi casa está allí, a la derecha.', 'Bueno, la estación está cerca.']) } });
+  const esalts = Object.fromEntries(es.unitById.es08.transfer.map((it) => [it.t, it.alt]));
+  assert.ok(esalts['Mi casa está allí, a la derecha.'].includes('Mi casa está allá, a la derecha.'));
+});
+
+// ── Russian look-alikes (B3, B11: course.look) ─────────────────────────────────────────────────────────
+test('look-alikes: once the other word is taught it is always one of the options when reading', () => {
+  const ru = COURSES.ru;
+  const words = ru.items.filter((i) => i.k !== 'l' && i.words === 1).slice(0, 12);
+  const [a, b] = words;
+  const course = { ...ru, look: [[a.t.replace(/[.!?]/g, ''), b.t.replace(/[.!?]/g, '').toUpperCase()]] };
+  assert.deepEqual([...lookAlikes(course, a)], [b.t.replace(/[.!?]/g, '').toLowerCase()]);
+  assert.equal(lookAlikes(course, words[5]), null);
+  assert.equal(lookAlikes(ru, a), ru.look.length ? lookAlikes(ru, a) : null);
+  const cs = blank(ru);
+  for (const it of ru.items.slice(0, 60)) cs.intro[it.id] = NOW - DAY;
+  cs.intro[b.id] = NOW - DAY;
+  for (let seed = 1; seed <= 12; seed++) {
+    const opts = buildChoices(a, { course, cs, ui: 'en', rng: rngFrom(seed), me: ME });
+    assert.ok(opts.some((o) => o.item.id === b.id), `seed ${seed}: the look-alike is an option`);
+  }
+  // not taught yet: not forced in
+  delete cs.intro[b.id];
+  let forced = 0;
+  for (let seed = 1; seed <= 12; seed++) if (buildChoices(a, { course, cs, ui: 'en', rng: rngFrom(seed), me: ME }).some((o) => o.item.id === b.id)) forced++;
+  assert.ok(forced < 12);
 });

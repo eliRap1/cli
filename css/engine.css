@@ -1,5 +1,6 @@
 /* Styles of the practice engine's round-2 steps (W1-E, ROADMAP B3, B24): the contrast card before an item
-   missed four times or more, the heard-and-recalled exercise, and a words-lane word inside its sentence.
+   missed four times or more, the heard-and-recalled exercise, a words-lane word inside its sentence, the
+   transformation drill (B12), the learner's own sentence (B8) and the message to answer in writing (B10).
    Linked once from index.html, after css/app.css. Only the :root tokens of css/app.css (light and dark both
    follow them), logical properties for right-to-left; text in the language learned is an isolated
    left-to-right .tl span, so its word marks stay in place inside the Hebrew interface. */
@@ -40,3 +41,49 @@
 }
 .word-frame b { color: var(--ink); font-weight: 700; }
 .fb .word-frame { text-align: start; background: var(--scrim); }
+
+/* ── transformation drill: the sentence to start from, what to change ───────── */
+.drill { display: flex; flex-direction: column; align-items: center; gap: var(--s2); width: 100%; }
+.drill-from { display: flex; align-items: center; justify-content: center; gap: var(--s3); flex-wrap: wrap; }
+.drill-from .big-tl { font-size: var(--t-2xl); }
+.drill-arrow::before { content: "↓"; display: block; font-size: var(--t-xl); line-height: 1; color: var(--faint); }
+.drill-cue {
+  display: flex; flex-direction: column; align-items: center; gap: var(--s1);
+  font-size: var(--t-lg); line-height: 1.4; font-weight: 600; text-wrap: balance;
+}
+.drill-cue > span:last-child { padding: 6px 14px; border-radius: var(--r-md); background: var(--accent-soft); color: var(--ink); }
+.fb-from .tl { color: var(--muted); }
+.ct-from { font-size: var(--t-base); color: var(--muted); }
+
+/* ── the learner's own sentence: nobody has checked it ─────────────────────── */
+.eyebrow.own-tag {
+  align-self: center; padding: 4px 10px; border-radius: var(--r-pill);
+  background: var(--gold-soft); color: var(--gold-ink); text-transform: none; letter-spacing: 0;
+}
+.own-note { margin: 0; }
+
+/* ── a message to answer in writing ────────────────────────────────────────── */
+.card.reply {
+  gap: var(--s3); padding: var(--s5); border-radius: var(--r-xl); box-shadow: var(--e2); margin-top: auto;
+}
+.reply .eyebrow {
+  align-self: flex-start; padding: 5px 12px; border-radius: var(--r-pill); background: var(--accent-soft);
+}
+.rp-msg { display: flex; flex-direction: column; gap: var(--s1); }
+.rp-bubble {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+  padding: 12px 14px; border-radius: var(--r-lg); border-start-start-radius: 6px;
+  background: var(--sunken); font-size: var(--t-lg); line-height: 1.45;
+}
+.rp-bubble .tl { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.rp-meaning { color: var(--muted); font-size: var(--t-md); line-height: 1.45; }
+.rp-meaning[hidden] { display: none; }
+.rp-task { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-base); line-height: 1.45; }
+.rp-task p { margin: 0; }
+textarea.answer.rp-input {
+  min-height: 104px; padding: 12px 16px; line-height: 1.4; resize: vertical; font-size: 1.15rem;
+}
+.reply + .answer-wrap { margin-top: var(--s3); }
+.rp-models { gap: var(--s2); }
+.rp-model { display: flex; align-items: center; gap: var(--s3); }
+.rp-model-t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }

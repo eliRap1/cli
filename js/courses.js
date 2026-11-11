@@ -82,14 +82,49 @@ const WORDS = { es: esWords, de: deWords, ru: ruWords, fr: frWords, it: itWords,
 const PRONOUN_Q = new Set(['yo', 'tú', 'él', 'ella', 'usted', 'moi', 'toi', 'lui', 'elle', 'vous', 'io', 'tu', 'lei', 'eu', 'você', 'ele', 'ela',
   'ich', 'du', 'er', 'sie', 'я', 'ты', 'он', 'она', 'вы', 'мы']);
 
-// extra.words: the words lane in place of data/<id>-words.js (tests use fixtures; the data files fill up later).
+// The words on either side of the word at [at, at + len) of a line, in lower case — or null where a sentence
+// edge, a comma or a dash comes first: in "Não entendo. Fala mais devagar" Fala has { prev: null, next: 'mais' }.
+const EDGE = /[.,!?…:;—–]/;
+export function around(line, at, len) {
+  const left = /([\p{L}\p{M}'’-]+)([^\p{L}\p{M}]*)$/u.exec(line.slice(0, at));
+  const right = /^([^\p{L}\p{M}]*)([\p{L}\p{M}'’-]+)/u.exec(line.slice(at + len));
+  return {
+    prev: left && !EDGE.test(left[2]) ? left[1].toLowerCase() : null,
+    next: right && !EDGE.test(right[1]) ? right[2].toLowerCase() : null,
+  };
+}
+// The same for the k-th word (split at spaces) of a sentence.
+function wordAt(text, k) {
+  const tok = [...text.matchAll(/\S+/g)][k];
+  if (!tok) return null;
+  const lead = /^[^\p{L}\p{M}]*/u.exec(tok[0])[0].length;
+  const core = tok[0].slice(lead).replace(/[^\p{L}\p{M}'’-]+$/u, '');
+  return around(text, tok.index + lead, core.length);
+}
+
+// A unit's message to answer in writing (data/FORMAT.md, B10), with each model answer as { t, en, he } —
+// the data may give a model as a plain string.
+function replyOf(r) {
+  if (!r || typeof r !== 'object' || !r.from || typeof r.from.t !== 'string' || !r.from.t.trim()) return null;
+  const models = (Array.isArray(r.models) ? r.models : [])
+    .map((m) => (typeof m === 'string' ? { t: m, en: '', he: '' } : m && typeof m.t === 'string' ? { t: m.t, en: m.en || '', he: m.he || '' } : null))
+    .filter((m) => m && m.t.trim());
+  if (!models.length) return null;
+  return { from: { who: r.from.who || '', t: r.from.t, en: r.from.en || '', he: r.from.he || r.from.en || '' }, task: r.task || { en: '', he: '' }, models };
+}
+
+// extra.words: the words lane in place of data/<id>-words.js; extra.stories: the conversations in place of
+// data/<id>-stories.js (tests use fixtures; the data files fill up later).
 export function buildCourse(raw, extra = {}) {
   const course = {
     ...raw, units: [], items: [], byId: {}, unitById: {}, lexicon: new Set(),
     // Course-level extras (data/FORMAT.md), always present so that the screens can read them unchecked.
     repair: raw.repair || [], tracks: raw.tracks || {}, look: raw.look || [], verbs: raw.verbs || null,
     library: LIBRARY[raw.id] || [], scenes: SCENES[raw.id] || [], sounds: SOUNDS[raw.id] || [], words: extra.words || WORDS[raw.id] || [],
+    // the transformation drills of every unit as items (B12), and the learner's own sentences (registerOwn)
+    drillItems: [], ownItems: [],
   };
+  const stories = extra.stories || STORIES[raw.id] || {};
   let all = raw.units.concat(...(MORE_UNITS[raw.id] || []).map((part) => part.units));
   // order: the teaching order, when it differs from the order of the file (ids never change, so
   // progress is kept when units move).
@@ -100,10 +135,11 @@ export function buildCourse(raw, extra = {}) {
   all.forEach((u, index) => {
     // story: a short dialogue (or text) made of words taught so far, unlocked after the unit
     const unit = {
-      id: u.id, index, title: u.title, pattern: u.pattern, items: [], story: STORIES[raw.id]?.[u.id] || null,
+      id: u.id, index, title: u.title, pattern: u.pattern, items: [], story: stories[u.id] || null,
       // what the unit lets you do, a culture note, a speaking task, grammar drills, a message to answer, a
       // phrasebook topic (data/FORMAT.md, "Unit extras")
-      cando: u.cando || [], culture: u.culture || null, talk: u.talk || null, drills: u.drills || [], reply: u.reply || null, topic: u.topic || null,
+      cando: u.cando || [], culture: u.culture || null, talk: u.talk || null, drills: u.drills || [], reply: replyOf(u.reply), topic: u.topic || null,
+      drillItems: [],
     };
     for (const [key, t, en, he, x = {}] of u.items) {
       const words = t.trim().split(/\s+/);
@@ -127,6 +163,27 @@ export function buildCourse(raw, extra = {}) {
       unit.items.push(item);
       course.items.push(item);
       course.byId[item.id] = item;
+    }
+    // Transformation drills (B12): each row is an item of its own — one production card, the `from`
+    // sentence and the cue as the prompt, `to` (or an alt) as the answer. Like the lines of a conversation
+    // they are not unit items: never introduced, released once the unit's story is done (engine
+    // releaseDrills). The id keeps the row's own key: progress is stored under it.
+    for (const d of unit.drills) {
+      if (!d || !/^[a-z0-9_]+$/.test(d.id) || typeof d.from !== 'string' || typeof d.to !== 'string' || !d.from.trim() || !d.to.trim()) continue;
+      const id = `${u.id}:d:${d.id}`;
+      if (course.byId[id]) continue;
+      const cue = { en: d.cue?.en || '', he: d.cue?.he || d.cue?.en || '' };
+      const words = d.to.trim().split(/\s+/);
+      const item = {
+        id, unit: u.id, k: 'd', t: d.to.trim(), from: d.from.trim(), cue, en: cue.en, he: cue.he,
+        n: null, alt: (d.alt || []).filter((a) => typeof a === 'string' && a.trim()), hom: [], say: null, st: null, g: null, hf: null, me: null,
+        words: words.length,
+      };
+      // (the new forms a drill teaches are real words: a slip into one of them is a wrong word, not a typo)
+      for (const s of [item.t, ...item.alt]) wordsOf(s, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
+      unit.drillItems.push(item);
+      course.drillItems.push(item);
+      course.byId[id] = item;
     }
     course.units.push(unit);
     course.unitById[unit.id] = unit;
@@ -175,8 +232,19 @@ export function buildCourse(raw, extra = {}) {
     .map((it) => ({ core: it.t.replace(/[.!?¡¿…]+$/u, '').replace(/^[¡¿]/u, ''), alts: it.alt.map((a) => a.replace(/[.!?¡¿…]+$/u, '').replace(/^[¡¿]/u, '')) }));
   // One-word pairs the course itself accepts for each other — a man's and a woman's form, or two
   // spellings that sound the same (fatigué / fatiguée, contento / contenta, ami / amie): in a conversation
-  // line the learner may say either.
+  // line the learner may say either. A pair taught as a one-word item (allí / allá, Tschüs / Tschüss) is
+  // that word's other form anywhere (free). A pair from a word inside a longer item keeps where it was
+  // taught (ctx: the words on either side of it), because it may be right only there: "Fala mais devagar"
+  // may be "Fale mais devagar" (a request), but "Você fala português?" is never "Você fale…".
   const pairs = new Map();
+  const note = (x, y, own, ctx) => {
+    const m = pairs.get(x) || pairs.set(x, new Map()).get(x);
+    const p = m.get(y) || { own: false, free: false, ctx: [] };
+    p.own ||= own;
+    if (!ctx) p.free = true;
+    else if (!p.ctx.some((c) => c.prev === ctx.prev && c.next === ctx.next)) p.ctx.push(ctx);
+    m.set(y, p);
+  };
   for (const it of course.items) {
     const tw = it.t.split(/\s+/);
     for (const other of [...it.alt, ...it.hom]) {
@@ -190,10 +258,8 @@ export function buildCourse(raw, extra = {}) {
       if (!a || !b || a === b || a.slice(0, 3).toLowerCase() !== b.slice(0, 3).toLowerCase()) continue;
       // (from a one-word item such as "Enchanté." / "Obrigado.": a word about the speaker)
       const own = tw.length === 1;
-      for (const [x, y] of [[a, b], [b, a]]) {
-        const m = pairs.get(x) || pairs.set(x, new Map()).get(x);
-        m.set(y, own || m.get(y) || false);
-      }
+      const ctx = own ? null : wordAt(it.t, diff[0]);
+      for (const [x, y] of [[a, b], [b, a]]) note(x, y, own, ctx);
     }
   }
   const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -223,8 +289,18 @@ export function buildCourse(raw, extra = {}) {
   // One-word items that are each other's other gender (Obrigado / Obrigada) are words about the speaker.
   const single = course.items.filter((it) => it.k !== 'l' && it.t.trim().split(/\s+/).length === 1).map((it) => it.t.replace(/[.,!?¡¿…]/g, ''));
   for (const a of single) for (const b of single) {
-    if (a !== b && gender(a, b)) (pairs.get(a) || pairs.set(a, new Map()).get(a)).set(b, true);
+    if (a !== b && gender(a, b)) note(a, b, true, null);
   }
+  // Where a pair may be swapped in a line: a gender ending about the speaker, or a one-word item's other form,
+  // anywhere (allowed, below, still applies); any other pair only where the word stands as it did in the
+  // item — after the same word (ich hab / ich habe, una reserva / una reservación). At the start of a
+  // sentence the next word must be the item's too: there a request and a question look alike ("Fala mais
+  // devagar" → "Fale mais devagar", but "Fala inglês?" stays a question).
+  const inPlace = (a, b, p, line, at) => {
+    if (p.free || gender(a, b)) return true;
+    const here = around(line, at, a.length);
+    return p.ctx.some((c) => c.prev === here.prev && (c.prev !== null || c.next === here.next));
+  };
   // Real word forms of the language the course does not teach (ótima, занята): a gender swap may land on one.
   const formsSet = new Set(wordsOf(FORMS[raw.id] || '', raw.lang).split(' ').filter(Boolean));
   const altsOf = (line) => {
@@ -254,16 +330,23 @@ export function buildCourse(raw, extra = {}) {
         out.push(line.slice(0, at) + a + line.slice(at + core.length));
       }
     }
-    // Every occurrence at once, keeping each one's capital ("Obrigada, obrigada!", never "Obrigada, obrigado").
+    // Every occurrence where the pair fits at once, keeping each one's capital ("Obrigada, obrigada!",
+    // never "Obrigada, obrigado").
     for (const [a, others] of pairs) {
       const re = new RegExp(`(^|[^\\p{L}])${esc(a)}(?=$|[^\\p{L}])`, 'giu');
       const m = new RegExp(re.source, 'iu').exec(line);
       if (!m) continue;
       // (Perdona is "tú": not in a line that speaks to "usted")
       const usted = /\b(usted|puede|podría|quiere|sabe|tiene)\b/i.test(line);
-      for (const [b, own] of others) {
-        if (!allowed(a, b, line, m.index + m[1].length, own) || (usted && /^perdona$/i.test(b))) continue;
-        out.push(line.replace(re, (all, pre, at, src) => pre + (all.slice(pre.length)[0] === all.slice(pre.length)[0].toUpperCase() ? b[0].toUpperCase() + b.slice(1) : b.toLowerCase())));
+      for (const [b, p] of others) {
+        if (!allowed(a, b, line, m.index + m[1].length, p.own) || (usted && /^perdona$/i.test(b))) continue;
+        let swapped = false;
+        const next = line.replace(re, (all, pre, at) => {
+          if (!inPlace(a, b, p, line, at + pre.length)) return all;
+          swapped = true;
+          return pre + (all.slice(pre.length)[0] === all.slice(pre.length)[0].toUpperCase() ? b[0].toUpperCase() + b.slice(1) : b.toLowerCase());
+        });
+        if (swapped) out.push(next);
       }
     }
     // After "I am" the learner speaks of themselves: a woman's ending is right too (Je suis contente).
@@ -290,7 +373,7 @@ export function buildCourse(raw, extra = {}) {
   };
   const taken = { t: new Set(course.items.map((i) => normalize(i.t, raw.lang))), en: new Set(course.items.map((i) => i.en)), he: new Set(course.items.map((i) => i.he)) };
   // Everyone who speaks in a conversation of this course: a name in a line is not a word to practise.
-  const people = new Set(Object.values(STORIES[raw.id] || {}).flatMap((st) => st.lines.map((l) => normalize(l.who || '', raw.lang))).filter(Boolean));
+  const people = new Set(Object.values(stories).flatMap((st) => st.lines.map((l) => normalize(l.who || '', raw.lang))).filter(Boolean));
   for (const unit of course.units) {
     unit.transfer = [];
     if (!unit.story) continue;
@@ -371,6 +454,40 @@ export function pickLines(unit, course, lang, people = new Set(), taken = { t: n
   const limit = Math.min(5, Math.max(3, flagged.length));
   const keep = new Set([...flagged, ...others].slice(0, limit).map((x) => x.i));
   return scored.filter((x) => keep.has(x.i));
+}
+
+// The learner's own sentences (B3, B8: a correction from a real conversation, a "word I needed"), saved in
+// cs.ext.own.items as { key, t, en?, he?, from?, ts } by engine addOwnItem: made items of the course for this
+// learner — id `<course>-own:<key>`, unit `<course>-own` (no unit of the course: no explanation, no story).
+// Nobody has checked them, so they never join the lexicon that tells a wrong word from a typo, and the
+// screens mark them "yours, not checked" (own: true). A meaning in one interface language stands in for the
+// other. Called again whenever the list may have changed: cheap when it has not.
+const OWN_KEY = /^[a-z0-9_]{1,40}$/;
+export function registerOwn(course, items = []) {
+  const list = Array.isArray(items) ? items : [];
+  const sig = list.map((o) => (o && typeof o === 'object' ? [o.key, o.t, o.en, o.he].join('\u0001') : '')).join('\u0002');
+  if (course.ownSig === sig) return course.ownItems;
+  for (const it of course.ownItems || []) if (course.byId[it.id] === it) delete course.byId[it.id];
+  const unit = `${course.id}-own`;
+  course.ownItems = [];
+  for (const o of list) {
+    if (!o || !OWN_KEY.test(o.key) || typeof o.t !== 'string' || !o.t.trim()) continue;
+    const id = `${unit}:${o.key}`;
+    if (course.byId[id]) continue;
+    const t = o.t.trim().replace(/\s+/g, ' ');
+    const words = t.split(' ');
+    const en = (typeof o.en === 'string' && o.en.trim()) || (typeof o.he === 'string' && o.he.trim()) || '';
+    const he = (typeof o.he === 'string' && o.he.trim()) || en;
+    const item = {
+      id, unit, t, en, he, n: null, alt: [], hom: [], say: null, st: null, g: null, hf: null, me: null,
+      k: words.length <= 2 ? 'w' : 's', words: words.length, own: true, from: typeof o.from === 'string' ? o.from : '',
+    };
+    if (words.length >= 3) item.c = words.map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).reduce((a, b) => (b.length >= a.length ? b : a), '');
+    course.byId[id] = item;
+    course.ownItems.push(item);
+  }
+  course.ownSig = sig;
+  return course.ownItems;
 }
 
 export const COURSE_LIST = [es, de, ru, fr, it, pt].map((raw) => buildCourse(raw));

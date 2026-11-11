@@ -4,7 +4,7 @@ import { h, icon, tl, rich, say, playBtn, toast, go, leave, mixed } from '../ui.
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime, logAttempt, countNew, newToday, freeToday, countWords, wordsToday, recentAccuracy, pace, todayMs } from '../store.js';
 import { COURSES } from '../courses.js';
-import { Session, buildChoices, exSkills, promptOf, contrastOf, retryHint } from '../engine.js';
+import { Session, buildChoices, exSkills, promptOf, contrastOf, retryHint, withName, meaningWithName } from '../engine.js';
 import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown, gapAnswers, nearMiss } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake, aiProblem } from '../ai.js';
@@ -14,6 +14,7 @@ import { levelBox, badge } from './motiv.js';
 import { renderStory } from './story.js';
 import { keyRow } from './parts.js';
 import { explainSlips } from '../slips.js';
+import { recordButton } from '../record.js';
 import { stepView, exerciseView } from '../registry.js';
 
 const AUDIO_ONLY = ['listen-mc', 'dictation', 'listen-recall'];
@@ -51,7 +52,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     retention: state.settings.retention,
     catchUp: !left && !!min && Number(min) < 5,
     onLog: ({ step, correct, rating, review, now }) => logAttempt({
-      courseId: course.id, cardId: step.cid, ex: step.ex, skills: exSkills(step.ex, course), correct, rating, review, now,
+      courseId: course.id, cardId: step.cid, ex: step.ex, skills: exSkills(step.ex, course, step.how), correct, rating, review, now,
     }),
   });
   mode = session.mode; // an unknown mode in the address falls back to the daily session
@@ -119,7 +120,8 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     // A question that can only be answered by ear (or by voice) is swapped for one that can be done now —
     // unless its answer is already on screen.
     const stuck = step && step.kind === 'ex' && !revealed &&
-      ((key === 'audio' && !tog.audio && [...AUDIO_ONLY, 'answer-it'].includes(step.ex)) || (key === 'mic' && !tog.mic && ['speak', 'read-aloud'].includes(step.ex)));
+      ((key === 'audio' && !tog.audio && [...AUDIO_ONLY, 'answer-it'].includes(step.ex))
+        || (key === 'mic' && !tog.mic && (['speak', 'read-aloud'].includes(step.ex) || (step.ex === 'transform' && step.how === 'speak'))));
     if (stuck) {
       stopListening();
       session.pick(step);
@@ -213,6 +215,8 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       else if (step.kind === 'intro') intro();
       else if (step.kind === 'ex') exercise();
       else if (step.kind === 'contrast') contrastStep();
+      // (the engine's own message to answer; a package's step of that name, from a slot, draws itself)
+      else if (step.kind === 'reply' && !step.slot) replyStep();
       else packageStep();
       // A screen reader hears the new question, and keyboard focus is not lost on <body>. (Once the screen
       // is in the page: the first step is drawn before it is.)
@@ -239,8 +243,11 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
   const primary = (label, fn) => h('button.btn.primary', { type: 'button', onclick: fn }, label);
   // Plays the item; resolves when it has been heard (at once when the sound is off).
   const autoSay = () => (tog.audio ? say(step.item, course) : Promise.resolve(false));
-  // The prompt the learner works from: in Hebrew, in the feminine for a woman where the item has it (hf).
-  const mean = (it) => promptOf(it, ui, session.me);
+  // The prompt the learner works from: in Hebrew, in the feminine for a woman where the item has it (hf); and
+  // "Dani" as the learner's own name where About me has one (any name is accepted in the answer anyway).
+  const mean = (it) => meaningWithName(promptOf(it, ui, session.me), ui, session.me, it);
+  // A sentence as shown in feedback: "Dani" is the learner's own name, where About me has one (B9).
+  const named = (it, text = it.st || it.t) => withName(text, course, session.me, it);
   // A heard prompt is ready once it has been heard: the time to the first keystroke or sound starts then.
   const heardThen = (current) => autoSay().then(() => { if (step === current && !current.firstInput) current.shownAt = Date.now(); });
 
@@ -309,7 +316,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       lane ? h('div.word-frame', frameLine(item)) : null,
       item.k === 'l' && item.say ? h('div.note', t('asIn'), ' ', h('bdi', tl(item.say, course, 'b'))) : null,
       item.n ? h('div.note', rich(item.n[ui], course)) : null,
-      item.t.includes('Dani') ? h('div.note', t('ownName')) : null),
+      item.t.includes('Dani') ? h('div.note', named(item, 'Dani') !== 'Dani' ? t('ownNameIs', { name: named(item, 'Dani') }) : t('ownName')) : null),
       h('p.hint', t(item.k === 'l' ? 'lookLetter' : item.k === 'r' ? 'hearOnly' : 'sayAloud')));
     const done = (known) => {
       const kind = session.finishIntro(step, { known });
@@ -336,10 +343,10 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
   function contrastStep() {
     const current = step;
     const { item } = current;
-    const c = contrastOf(course, item, current.miss);
+    const c = contrastOf(course, item, current.miss, session.me);
     const unit = course.unitById[item.unit];
     const rule = unit?.pattern?.[ui] ? unit.pattern[ui].split('\n').find((x) => x.trim()) : null;
-    const target = c.diff ? line(c.diff.target, 'mark') : [item.st || item.t];
+    const target = c.diff ? line(c.diff.target, 'mark') : [named(item)];
     body.append(h('div.card.contrast',
       h('div.eyebrow', t('contrastEyebrow')),
       h('h2', t('contrastTitle')),
@@ -347,6 +354,8 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         ? h('div.ct-row', h('span.fb-k', t('lastTime')), h('span.tl.ct-yours', { lang: course.lang, dir: 'ltr' }, line(c.diff.input, 'span.miss')))
         : h('p.hint', t('contrastNone')),
       h('div.ct-row', h('span.fb-k', t('rightAnswer')), h('span.tl.ct-answer', { lang: course.lang, dir: 'ltr' }, target), playBtn(item, course)),
+      // (a drill: the sentence it starts from, then what to change)
+      item.k === 'd' ? h('div.ct-row.ct-from', h('span.fb-k', t('drillFrom')), h('span.tl', { lang: course.lang, dir: 'ltr' }, item.from)) : null,
       h('div.ct-meaning', mean(item)),
       rule ? h('div.note.ct-rule', rich(rule, course)) : item.frame ? h('div.note.ct-rule', frameLine(item)) : null),
       h('p.hint', t('contrastSoon')));
@@ -362,6 +371,92 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     if (tog.audio) say(item, course);
   }
 
+  // A message to answer in writing (B10): a unit's message, heard and shown (its meaning one tap away), a
+  // task in the interface language, a free answer typed in the language — then the model answers beside it
+  // and the learner's own honest comparison, as for any free answer. The app cannot check free writing;
+  // with an AI key the tutor can comment on it.
+  function replyStep() {
+    const current = step;
+    const { unit } = current;
+    const r = unit.reply;
+    const msg = r.from;
+    const heardMsg = { t: msg.t };
+    const meaningBox = h('div.rp-meaning', { hidden: true }, msg[ui] || msg.en);
+    const meaningBtn = h('button.btn.link.small', {
+      type: 'button', 'aria-expanded': 'false',
+      onclick: () => { meaningBox.hidden = !meaningBox.hidden; meaningBtn.setAttribute('aria-expanded', String(!meaningBox.hidden)); },
+    }, t('replyMeaning'));
+    const input = h('textarea.answer.rp-input', {
+      lang: course.lang, dir: 'ltr', rows: 3, maxLength: 400, autocomplete: 'off', autocapitalize: 'sentences',
+      autocorrect: 'off', spellcheck: false, enterKeyHint: 'done', 'aria-label': t('replyLabel'), placeholder: t('replyPlaceholder'),
+    });
+    if (draft) { input.value = draft; draft = ''; }
+    body.append(h('div.card.reply',
+      h('div.eyebrow', { 'data-focus': '' }, t('replyEyebrow', { who: msg.who || '…' })),
+      h('div.rp-msg',
+        h('div.rp-bubble', h('span.tl', { lang: course.lang, dir: 'ltr' }, msg.t), playBtn(heardMsg, course)),
+        meaningBtn, meaningBox),
+      h('div.rp-task', h('span.fb-k', t('replyTask')), h('div', ...rich(r.task?.[ui] || r.task?.en || '', course)))),
+      h('div.answer-wrap', input, keyRow(input, course, (sys) => { draft = input.value; state.settings.sysKb = sys; save(); redraw(); })));
+    const compare = () => {
+      if (step !== current || revealed) return;
+      const text = input.value.trim();
+      input.disabled = true;
+      revealed = true;
+      onEnter = null;
+      const title = h('div.fb-title', { role: 'status', tabIndex: -1 }, t(text ? 'freeTitle' : 'hereItIs'));
+      const extra = h('div.fb-extra');
+      const done = (rating) => {
+        if (step !== current) return;
+        session.finishReply(current, { rating });
+        advance();
+      };
+      const rows = [
+        text ? h('div.fb-yours', h('span.fb-k', t('replyYours')), ' ', h('bdi', tl(text, course))) : h('p.hint', t('replyEmpty')),
+        h('div.fb-replies.rp-models', h('span.fb-k', t('replyModels')),
+          r.models.slice(0, 3).map((m) => h('div.rp-model',
+            h('div.rp-model-t', h('bdi', tl(withName(m.t, course, session.me), course, 'b')), m[ui] || m.en ? h('div.sub', m[ui] || m.en) : null),
+            playBtn({ t: m.t }, course)))),
+        text ? h('p.hint', t('replyHint')) : null,
+      ];
+      const actions = [];
+      if (text && aiReady()) {
+        // The tutor comments on the answer: what is wrong, or that it is right.
+        const b = h('button.btn.link', {
+          type: 'button',
+          onclick: async () => {
+            b.disabled = true;
+            extra.textContent = t('thinking');
+            try {
+              const item = { t: r.models[0].t, en: `${r.task?.en || ''} (a reply to: "${msg.t}")` };
+              extra.replaceChildren(...mixed(await explainMistake({ course, item, answer: text, ex: 'reply', ui }), course));
+            } catch (e) {
+              const [key, detail] = aiProblem(e);
+              extra.textContent = t(key) + (detail ? ' ' + detail : '');
+              b.disabled = false;
+            }
+          },
+        }, t('replyTutor'));
+        actions.push(h('div.row.wrap', b));
+      }
+      if (text) {
+        actions.push(h('div.row',
+          h('button.btn.bad', { type: 'button', onclick: () => done(1) }, t('freeNo')),
+          h('button.btn.good', { type: 'button', onclick: () => done(3) }, t('freeYes'))));
+      } else {
+        actions.push(primary(t('continue'), () => done(1)));
+        onEnter = () => done(1);
+      }
+      const box = h('div.fb.neutral', h('div.fb-head', h('span.fb-ico', { 'aria-hidden': 'true' }), title), ...rows.filter(Boolean), extra, h('div.fb-actions', ...actions));
+      foot.replaceChildren(box);
+      title.focus({ preventScroll: true });
+    };
+    foot.append(primary(t('replyCompare'), compare));
+    onEnter = compare;
+    // (the answer box is not focused at once: on a phone the keyboard would cover the message)
+    if (tog.audio) say(heardMsg, course);
+  }
+
   // ── graded exercises ───────────────────────────────────────────────────────
 
   function exercise() {
@@ -373,6 +468,10 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     if (step.retry) body.append(h('div.eyebrow.retry', t('again')));
     // A line from a conversation says where it comes from (it was never taught as an item).
     else if (item.x && course.unitById[item.unit]?.story) body.append(h('div.eyebrow', t('fromStory', { title: course.unitById[item.unit].story.title[ui] })));
+    // A drill says which unit's pattern it practises.
+    else if (item.k === 'd' && course.unitById[item.unit]) body.append(h('div.eyebrow', t('drillEyebrow', { title: course.unitById[item.unit].title[ui] })));
+    // The learner's own sentence: nobody has checked it (B8).
+    if (item.own) body.append(h('div.eyebrow.own-tag', t('ownItem')));
     switch (ex) {
       case 'listen-mc':
         choices(t(item.lane === 'words' ? 'whatWordMean' : 'whatHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })));
@@ -432,12 +531,13 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         // A question is heard, not read, and answered in the language — the step a conversation needs.
         // Any listed answer counts, met or not, also with a yes / no before it or "and you?" after it.
         const answers = answerForms((step.accept || step.replies || []).flatMap((r) => [r.t, ...r.alt, ...(r.hom || [])]), course.lang);
-        const question = h('div.answer-q', { hidden: true }, h('div.big-tl', tl(item.t, course)), h('div.sub', mean(item)));
-        const peek = h('button.btn.link.small.peek', {
+        // (with the sound off — Quick questions keep this step — the question is read: there is no other way)
+        const question = h('div.answer-q', { hidden: tog.audio }, h('div.big-tl', tl(item.t, course)), h('div.sub', mean(item)));
+        const peek = tog.audio ? h('button.btn.link.small.peek', {
           type: 'button',
           onclick: () => { step.peeked = true; question.hidden = false; peek.remove(); },
-        }, t('showQuestion'));
-        const prompt = h('div', h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), peek, question);
+        }, t('showQuestion')) : null;
+        const prompt = h('div', tog.audio ? h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })) : null, peek, question);
         if (canRecognize && tog.mic && !micRefused) speakEx(t('answerIn', { lang: course.name[ui] }), prompt, answers, { anyNumber: true, answerIt: true });
         else typed(t('answerIn', { lang: course.name[ui] }), prompt, answers, false, { anyNumber: true, answerIt: true });
         heardThen(current);
@@ -446,6 +546,22 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       case 'read-aloud':
         speakEx(t('readAloud'), h('div.big-tl', tl(item.t, course)), [item.t], { pronouns: false });
         break;
+      case 'transform': {
+        // A pattern drill (B12): the sentence to start from, heard and shown, and what to change in it; the
+        // changed sentence is said or written. (The pattern is one tap away after a miss, as anywhere.)
+        const from = { t: item.from };
+        const prompt = h('div.drill',
+          h('div.drill-from', h('div.big-tl', tl(item.from, course)), playBtn(from, course)),
+          h('div.drill-cue', h('span.drill-arrow', { 'aria-hidden': 'true' }), h('span', ...rich(item.cue?.[ui] || item.cue?.en || '', course))));
+        const targets = [item.t, ...item.alt];
+        if (step.how === 'speak' && canRecognize && tog.mic && !micRefused) speakEx(t('drillSay'), prompt, targets, { prompt: '' });
+        else {
+          step.how = 'write';
+          typed(t('drillWrite'), prompt, targets, true, { prompt: '', drill: true });
+        }
+        if (tog.audio) say(from, course);
+        break;
+      }
       default: {
         // An exercise form of a feature package (js/registry.js), drawn with the session's own helpers.
         const custom = exerciseView(ex);
@@ -503,7 +619,8 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     body.append(h('div.prompt', h('div.label', label), promptNode), grid);
   }
 
-  function typed(label, promptNode, targets, hintable, { pronouns = true, anyNumber = false, answerIt = false } = {}) {
+  // prompt: the English meaning the pronoun rule reads (the item's, unless given); drill: a transformation.
+  function typed(label, promptNode, targets, hintable, { pronouns = true, anyNumber = false, answerIt = false, prompt = null, drill = false } = {}) {
     const input = h('input.answer', {
       type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off',
       autocorrect: 'off', spellcheck: false, enterKeyHint: 'done', maxLength: 300, 'aria-label': label,
@@ -523,7 +640,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       if (!input.value.trim()) return input.focus();
       // In a literacy course spelling is the skill: no slip is waved through as a typo.
       const r = checkTyped(input.value, targets, {
-        lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: answerIt ? '' : step.item.en, anyNumber,
+        lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: prompt ?? (answerIt ? '' : step.item.en), anyNumber,
         ownName: !step.item.x && step.ex !== 'dictation', slots: answerIt, hyphens: true,
       });
       const correct = r.result !== 'wrong';
@@ -532,8 +649,9 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         feedback({ selfGrade: true, input: input.value, answerIt: true, free: true });
         return;
       }
-      // Typed another phrase the learner knows: say which, so the two are told apart.
-      const other = !correct && !answerIt ? course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
+      // Typed another phrase the learner knows: say which, so the two are told apart. (Not in a drill: there
+      // the sentence started from is itself known, and the comparison below says what changed.)
+      const other = !correct && !answerIt && !drill ? course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
         && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(input.value, [o.t, ...o.alt], { lang: course.lang, lexicon: course.lexicon }).result)) : null;
       if (other) {
         feedback({ correct: false, rating: 1, input: input.value, typedAnswer: true, saidOther: other });
@@ -541,7 +659,13 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       }
       step.latency = step.firstInput && step.shownAt ? step.firstInput - step.shownAt : null;
       const slow = timed && correct && step.latency > SLOW_MS;
-      feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted && !step.peeked && !slow ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: !answerIt, answerIt, best: r.best, slow });
+      // The grader's one line: why a wrong answer is wrong (a sound slip), or a note on a right one (a polite
+      // word added, a number in digits) — and in a drill, an answer that changed nothing.
+      const unchanged = drill && !correct && normalize(input.value, course.lang) === normalize(step.item.from, course.lang);
+      feedback({
+        correct, rating: correct ? (r.result === 'ok' && !step.hinted && !step.peeked && !slow ? 3 : 2) : 1, verdict: r.result, input: input.value,
+        typedAnswer: !answerIt, answerIt, best: r.best, slow, why: unchanged ? { en: t('drillSame'), he: t('drillSame') } : r.why, note: r.note,
+      });
     };
     const giveUp = () => {
       input.disabled = true;
@@ -559,7 +683,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
   }
 
   // Saying it from the meaning (speak) or reading the written text aloud (read-aloud).
-  function speakEx(label, promptNode, targets, { pronouns = true, anyNumber = false, answerIt = false } = {}) {
+  function speakEx(label, promptNode, targets, { pronouns = true, anyNumber = false, answerIt = false, prompt = null } = {}) {
     const status = h('div.heard', { 'aria-live': 'polite' });
     const useMic = canRecognize && tog.mic && !micRefused;
     // A sentence known for weeks should come without a long search: how long it takes to start speaking
@@ -583,7 +707,8 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         listening = null;
         mic.classList.remove('live');
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
-        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: answerIt ? '' : step.item.en, anyNumber, ownName: !step.item.x, slots: answerIt });
+        const said = prompt ?? (answerIt ? '' : step.item.en);
+        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: said, anyNumber, ownName: !step.item.x, slots: answerIt });
         // Heard clearly, and it is another phrase the learner knows: no retry, but a contrast.
         const other = r.ok ? null : course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
           && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(r.heard, [o.t, ...o.alt, ...(o.hom || [])], { lang: course.lang, lexicon: course.lexicon }).result));
@@ -618,7 +743,10 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         // Right, but only after a long search for a sentence known for weeks: the same.
         if (!step.spokenOnce) step.latency = (firstSound || tapped) - step.shownAt;
         const slow = timed && r.ok && !step.spokenOnce && (firstSound || tapped) - step.shownAt > SLOW_MS;
-        feedback({ correct: r.ok, rating: r.ok ? (step.spokenOnce || step.peeked || slow ? 2 : 3) : 1, input: r.heard, spoken: !answerIt, answerIt, heardIt: answerIt, slow });
+        // The grader's line for what was heard: a polite word added to a right answer, or a sound the
+        // language tells apart that was missed (caro for carro).
+        const g = r.heard ? checkTyped(r.heard, targets, { lang: course.lang, lexicon: course.lexicon, typos: false, pronouns, prompt: said, anyNumber, ownName: !step.item.x, slots: answerIt }) : {};
+        feedback({ correct: r.ok, rating: r.ok ? (step.spokenOnce || step.peeked || slow ? 2 : 3) : 1, input: r.heard, spoken: !answerIt, answerIt, heardIt: answerIt, slow, why: r.ok ? null : g.why, note: r.ok ? g.note : null });
       }).catch((e) => {
         if (listening !== mine) return;
         listening = null;
@@ -642,7 +770,9 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
 
   // ── feedback ───────────────────────────────────────────────────────────────
 
-  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false, slow = false, free = false, recall = false }) {
+  // why / note: the grader's own line ({ en, he }, [[…]] in the language) — why a wrong answer is wrong (a
+  // sound slip), or a note on a right one (a polite word added, a number in digits).
+  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false, slow = false, free = false, recall = false, why: whyLine = null, note: noteLine = null }) {
     const current = step;
     const { item } = current;
     stopListening();
@@ -667,15 +797,24 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     // is compared exactly, against the answer it was taken for, so the learner sees what to fix.
     const near = verdict === 'accent' || verdict === 'typo' || verdict === 'spelling';
     const compared = typedAnswer || (spoken && !correct);
-    const d = compared ? diffWords(input, near && best ? best : item.t, course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
+    // After a sentence was said: record yourself and compare with the model (js/record.js, B6; null where
+    // recording is not possible).
+    const said = spoken || ['speak', 'read-aloud'].includes(current.ex) || (current.ex === 'transform' && current.how === 'speak');
+    const rec = said ? recordButton({ text: item.t, lang: course.lang, rate: state.settings.rate }) : null;
+    const d = compared ? diffWords(input, near && best ? best : named(item, item.t), course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
+    // One line under the verdict, as the grader gave it.
+    const graderLine = (x) => (x && (x[ui] || x.en) ? rich(x[ui] || x.en, course) : null);
+    if (whyLine && !correct && graderLine(whyLine)) rows.push(h('div.fb-why.fb-grader', ...graderLine(whyLine)));
+    if (noteLine && correct && graderLine(noteLine)) rows.push(h('div.fb-why.fb-note', ...graderLine(noteLine)));
     if (free) rows.push(h('p.hint', t('freeAnswer')));
     if (answerIt) {
-      // The question as text now, what was answered, and answers that would have been right.
+      // The question as text now, what was answered, and answers that would have been right — with the
+      // learner's own name where an answer says Dani.
       if (input) rows.push(h('div.fb-yours', h('span.fb-k', t(heardIt ? 'heard' : 'yourAnswer')), ' ', h('bdi', tl(input, course))));
-      rows.push(h('div.fb-answer', tl(item.st || item.t, course), playBtn(item, course)));
+      rows.push(h('div.fb-answer', tl(named(item), course), playBtn(item, course)));
       rows.push(h('div.fb-meaning', mean(item)));
       rows.push(h('div.fb-replies', h('span.fb-k', t('couldAnswer')),
-        (current.replies || []).slice(0, 4).map((r) => h('div', h('bdi', tl(r.st || r.t, course, 'b')), mean(r) ? [' — ', mean(r)] : null))));
+        (current.replies || []).slice(0, 4).map((r) => h('div', h('bdi', tl(named(r), course, 'b')), mean(r) ? [' — ', mean(r)] : null))));
     } else if (saidOther) {
       // Heard clearly, and it was a different phrase: say which, so the two are told apart.
       rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'youSaid' : 'youWrote')), ' ', h('bdi', tl(saidOther.t, course)), ' = ', mean(saidOther)));
@@ -688,14 +827,17 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     if (answerIt) { /* rows done above */ } else if (compared && !saidOther && current.ex !== 'cloze' && (!correct || near)) {
       rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'heard' : 'yourAnswer')), ' ',
         h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.input, 'span.miss'))));
-      rows.push(h('div.fb-answer', h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.target, 'mark')), playBtn(item, course)));
+      rows.push(h('div.fb-answer', h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.target, 'mark')), playBtn(item, course), rec));
     } else {
       if (input && !saidOther && (spoken || (!correct && typedAnswer))) {
         rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'heard' : 'yourAnswer')), ' ', h('bdi', tl(input, course))));
       }
-      rows.push(h('div.fb-answer', tl(item.st || item.t, course), playBtn(item, course)));
+      rows.push(h('div.fb-answer', tl(named(item), course), playBtn(item, course), rec));
     }
+    // A drill: the sentence it started from, then what was asked.
+    if (item.k === 'd') rows.push(h('div.fb-yours.fb-from', h('span.fb-k', t('drillFrom')), ' ', h('bdi', tl(item.from, course))));
     if (!answerIt) rows.push(h('div.fb-meaning', mean(item)));
+    if (item.own) rows.push(h('p.hint.own-note', t('ownNote')));
     // A word of the words lane: the sentence it was heard in.
     if (item.lane === 'words') rows.push(h('div.word-frame', frameLine(item)));
     if (slow) rows.push(h('p.hint', t('startSooner')));

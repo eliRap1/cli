@@ -11,8 +11,9 @@
 //     instead of the fixed +1/+3/+7… ladders the audits proposed (judgement).
 //   · the daily `listen` slot and the filler: what to hear today, within a quarter of the session.
 //
-// Stored per course: cs.ext.listen = { cards: { id: card }, meta: { id: { n, q, ts } } }
-//   n: times heard again (after the first hearing), q: where the gist questions continue, ts: last heard.
+// Stored per course: cs.ext.listen = { cards: { id: card }, meta: { id: { n, q, ts, first? } } }
+//   n: times heard again (after the first hearing), q: where the gist questions continue, ts: last heard,
+//   first: when a story was first finished (cs.stories[id].ts moves with every replay from the course map).
 
 import { DAY, dayStart, cardR } from './srs.js';
 import { words } from './grade.js';
@@ -85,7 +86,9 @@ export function cleanListen(raw) {
   const meta = {};
   for (const [id, m] of Object.entries(isObj(raw.meta) ? raw.meta : {})) {
     if (!isObj(m) || id.length > 120) continue;
-    meta[id] = { n: nat(m.n), q: nat(m.q), ts: Number.isFinite(m.ts) && m.ts > 0 ? m.ts : 0 };
+    const time = (x) => (Number.isFinite(x) && x > 0 ? x : 0);
+    meta[id] = { n: nat(m.n), q: nat(m.q), ts: time(m.ts) };
+    if (time(m.first)) meta[id].first = m.first;
   }
   return { cards: cleanPseudoCards(raw.cards), meta };
 }
@@ -101,8 +104,21 @@ export function lastHeard(cs, id) {
   return Math.max(cs.stories?.[id]?.ts || 0, cardOf(cs, id)?.last || 0, metaOf(cs, id).ts || 0);
 }
 export const heardToday = (cs, id, now) => lastHeard(cs, id) >= dayStart(now);
+
+// When a story was first finished (0: unknown or never). Kept in meta.first when its card is made; a story
+// not synced yet has only its one finish; a card made before `first` was kept is due two days after the
+// day of that finish until it is first rated — and once rated, the story is not new anyway.
+export function firstHeard(cs, id) {
+  const m = metaOf(cs, id);
+  if (m.first) return m.first;
+  const card = cardOf(cs, id);
+  if (card) return card.reps ? 0 : card.due - FIRST_DAYS * DAY;
+  const st = cs.stories?.[id];
+  return isObj(st) && Number.isFinite(st.ts) ? st.ts : 0;
+}
 // A new story was met today (in this or an earlier session): the day already has its connected listening.
-export const storyToday = (cs, now) => Object.values(cs.stories || {}).some((s) => isObj(s) && s.ts >= dayStart(now));
+// A replay of an old story from the course map is a re-listen, not a new story: it does not count.
+export const storyToday = (cs, now) => Object.keys(cs.stories || {}).some((id) => isObj(cs.stories[id]) && firstHeard(cs, id) >= dayStart(now));
 
 // Stories finished before their card exists (in a session, or before this feature) get one: due two days
 // after the story, so the card is the same whenever it is first looked at. Returns how many were added.
@@ -114,6 +130,7 @@ export function syncCards(course, cs) {
     if (!isObj(st) || cardOf(cs, src.id)) continue;
     const ts = Number.isFinite(st.ts) ? st.ts : Date.now();
     addPseudo(cs, PKG, src.id, ts, { due: dayStart(ts) + FIRST_DAYS * DAY });
+    listenBox(cs).meta[src.id] = { ...metaOf(cs, src.id), first: ts };
     added++;
   }
   return added;
@@ -272,20 +289,46 @@ export function gistQuestions(questions, offset = 0, k = GIST) {
 }
 
 // All right = 3 (good), one wrong = 2 (hard), otherwise 1 (forgot). No questions: heard through, good.
-export function gistRating(correct, total) {
-  if (!(total > 0)) return 3;
+// read: the learner read it instead of listening (outside the literacy course) — weaker evidence that it
+// can be followed by ear, so at most 2: it comes back sooner.
+export function gistRating(correct, total, { read = false } = {}) {
+  const cap = read ? 2 : 3;
+  if (!(total > 0)) return cap;
   const wrong = total - Math.max(0, Math.min(total, correct));
-  if (wrong === 0) return 3;
+  if (wrong === 0) return cap;
   return wrong === 1 && total >= 2 ? 2 : 1;
 }
+
+// The order the options of a gist question are shown in: a stable shuffle of 0…n-1 for a seed. A story has
+// about three questions and is heard again about nine times in three months, so each question comes back
+// often; in a fixed order its answer would be remembered by position, and the rating would drift up to
+// "good" whatever was understood.
+export function optionOrder(n, seed) {
+  let x = (Number(seed) >>> 0) || 1;
+  const rnd = () => { // mulberry32
+    x = (x + 0x6d2b79f5) >>> 0;
+    let r = Math.imul(x ^ (x >>> 15), 1 | x);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+  const out = Array.from({ length: Math.max(0, n | 0) }, (_, i) => i);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+// The seed for one showing of a question: the text, the question, and which re-listen this is.
+export const optionSeed = (id, question, round) => [...`${id}#${question}#${round}`].reduce((a, ch) => (Math.imul(a, 31) + ch.codePointAt(0)) >>> 0, 17);
 
 // The rate of a re-listen: the learner's own on the first one, a little faster after that.
 export const listenRate = (cs, id, base = 1) => Math.min(1.5, base * (metaOf(cs, id).n >= 1 ? FASTER : 1));
 
 // A re-listen is done: the card is rated from the gist score and held to 2–90 days. `asked`: how many of
-// the questions were used, so the next re-listen asks the following ones. Returns { rating, card, xp }.
-export function finishListen(course, cs, id, { correct = 0, total = 0, asked = total } = {}, now = Date.now(), rng = Math.random) {
-  const rating = gistRating(correct, total);
+// the questions were used, so the next re-listen asks the following ones; `read`: read instead of heard
+// (see gistRating). Returns { rating, card, xp }.
+export function finishListen(course, cs, id, { correct = 0, total = 0, asked = total, read = false } = {}, now = Date.now(), rng = Math.random) {
+  const rating = gistRating(correct, total, { read: read && !course.script });
   const card = ratePseudo(cs, PKG, id, rating, now, { rng, minDays: MIN_DAYS, maxDays: MAX_DAYS });
   const meta = listenBox(cs).meta;
   const m = (meta[id] = { ...metaOf(cs, id) });
@@ -326,12 +369,18 @@ export function estimateMs(course, src, kind = 'listen', rate = 1) {
   return once + Math.min(GIST, src.questions.length) * Q_MS + 15000;
 }
 
+// The most time one step books: two and a half times its estimate (a slow reader, a question heard again),
+// at least a minute and a half, and never more than a new story's 4 minutes (6 for a text's first round,
+// which is heard twice). Time left idle on its screen beyond that is not listening, and must not count as
+// such (ROADMAP B19) nor push the session past its minutes.
+export const capMs = (kind, est) => Math.round(Math.min(kind === 'text' ? 360000 : 240000, Math.max(90000, 2.5 * est)));
+
 // The step a session plays for a source: a re-listen, or a library text's first round.
 export function stepFor(course, cs, src, { rate = 1 } = {}) {
   const kind = src.kind === 'text' && !heard(cs, src) ? 'text' : 'listen';
   const est = estimateMs(course, src, kind, kind === 'listen' ? listenRate(cs, src.id, rate) : rate);
-  // Time is booked as connected listening (reading, in the literacy course), never more than 6 minutes a step.
-  return { kind, id: src.id, ms: est, timeKind: course.script ? 'reading' : 'listen', maxMs: 360000 };
+  // Time is booked as connected listening (reading, in the literacy course).
+  return { kind, id: src.id, ms: est, timeKind: course.script ? 'reading' : 'listen', maxMs: capMs(kind, est) };
 }
 
 // What to hear in a session, within budgetMs: listen cards that are due (most forgotten first), then a
@@ -363,6 +412,7 @@ export function planListening(course, cs, now, { budgetMs = Infinity, rate = 1, 
 // in the literacy course (where the texts are read).
 export function provideListening(ctx) {
   const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, story = null, tog = null, budgetMs = Infinity } = ctx;
+  tagStory(ctx);
   if (mode !== 'daily' || catchUp || story) return null;
   if (!course.script && tog && tog.audio === false) return null;
   if (storyToday(cs, now)) return null;
@@ -373,6 +423,18 @@ export function provideListening(ctx) {
   // enough to be reached once retries and new items' first recalls have been slotted in before it.
   const later = Math.round((ctx.steps?.length || 0) * 0.4);
   return steps.map((s) => (s.at === 'later' ? { ...s, at: later } : s));
+}
+
+// The day's new story is the biggest share of connected listening (ROADMAP B19), but engine.js plans it
+// without a kind of time. The slot is asked right after, and is handed the plan's own step objects: it tags
+// the story step, so its minutes are booked as listening (reading, in the literacy course). Only a story
+// step with no kind yet is touched. A bridge until engine.js tags it where it plans it (W1-E):
+//   steps.splice(…, 0, { kind: 'story', unit: story, timeKind: course.script ? 'reading' : 'listen' })
+export function tagStory(ctx) {
+  if (!ctx?.story || !Array.isArray(ctx.steps)) return;
+  for (const st of ctx.steps) {
+    if (isObj(st) && st.kind === 'story' && st.unit === ctx.story && !st.timeKind) st.timeKind = ctx.course?.script ? 'reading' : 'listen';
+  }
 }
 
 // Filler, when the day's plan has run out: the listen card due soonest (heard again, also early), else a

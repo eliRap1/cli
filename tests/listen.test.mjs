@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import * as L from '../js/listen.js';
-import { castVoices, rankVoices, rotateVoice, reviewVoice, regionOf, regionName, speakerVoice, ROTATE_RATES } from '../js/tts.js';
+import { castVoices, castPool, rankVoices, rosterVoice, rotateVoice, reviewVoice, regionOf, regionName, speakerVoice, ROTATE_RATES } from '../js/tts.js';
 import { Session } from '../js/engine.js';
 import { COURSES } from '../js/courses.js';
 import { sanitize, state } from '../js/store.js';
@@ -120,6 +120,41 @@ test('gist score → rating: all right 3, one wrong 2, otherwise 1', () => {
   assert.equal(L.gistRating(1, 3), 1);
   assert.equal(L.gistRating(0, 1), 1, 'the only question missed is not "one wrong out of several"');
   assert.equal(L.gistRating(0, 0), 3, 'no questions: heard through');
+  // Read instead of heard: weaker evidence of following it by ear, so "hard" at best — it comes back sooner.
+  assert.equal(L.gistRating(2, 2, { read: true }), 2);
+  assert.equal(L.gistRating(0, 2, { read: true }), 1);
+  assert.equal(L.gistRating(0, 0, { read: true }), 2);
+  const c = fixture();
+  const cs = learner(c, ['xx01'], { stories: { xx01: { ts: NOW - 5 * DAY } } });
+  L.syncCards(c, cs);
+  assert.equal(L.finishListen(c, cs, 'xx01', { correct: 2, total: 2, read: true }, NOW, () => 0.5).rating, 2);
+  // The literacy course reads by design: reading is its full evidence.
+  const ru = fixture({ script: true });
+  const csr = learner(ru, ['xx01'], { stories: { xx01: { ts: NOW - 5 * DAY } } });
+  L.syncCards(ru, csr);
+  assert.equal(L.finishListen(ru, csr, 'xx01', { correct: 2, total: 2, read: true }, NOW, () => 0.5).rating, 3);
+});
+
+test('gist options are shuffled anew on each showing, stably, so an answer is not remembered by its place', () => {
+  for (const n of [2, 3, 4]) {
+    const o = L.optionOrder(n, 12345);
+    assert.deepEqual([...o].sort(), Array.from({ length: n }, (_, i) => i), 'a permutation');
+    assert.deepEqual(L.optionOrder(n, 12345), o, 'stable for a seed');
+  }
+  assert.deepEqual(L.optionOrder(0, 1), []);
+  // The right answer (option 0) over twelve showings of each question of real stories: it moves around,
+  // and over all of them it sits in each place about as often.
+  const count = [0, 0, 0];
+  for (const src of L.sources(COURSES.es).slice(0, 20)) {
+    src.questions.forEach((_, qi) => {
+      const places = Array.from({ length: 12 }, (_, round) => L.optionOrder(3, L.optionSeed(src.id, qi, round)).indexOf(0));
+      assert.ok(new Set(places).size >= 2, `${src.id} q${qi}: the answer stays put: ${places}`);
+      places.forEach((p) => count[p]++);
+    });
+  }
+  const all = count.reduce((a, b) => a + b, 0);
+  assert.ok(count.every((n) => n / all > 0.28 && n / all < 0.39), `places: ${count}`);
+  assert.notEqual(L.optionSeed('es04', 1, 2), L.optionSeed('es04', 2, 1));
 });
 
 test('a finished story gets a listen card due two days later, outside the item cards', () => {
@@ -172,6 +207,55 @@ test('a replay from the course map is a re-listen; the first hearing makes the c
   assert.equal(r.rating, 3);
   assert.equal(cs.ext.listen.cards.xx01.reps, 1);
   assert.equal(L.metaOf(cs, 'xx01').q, 0, 'a replay asks all questions: the rotation stays where it was');
+});
+
+test('a replay of an old story is not a new story: the day keeps its listen slot', () => {
+  const es = COURSES.es;
+  const ids = ['es01', 'es02', 'es03', 'es04', 'es05'];
+  const cs = learner(es, ids);
+  for (const id of ids) cs.stories[id] = { ts: NOW - 5 * DAY, ok: 3, n: 3 };
+  // Opening the course map's story makes the cards (story.js), then the replay overwrites the story's time.
+  L.syncCards(es, cs);
+  assert.equal(L.firstHeard(cs, 'es01'), NOW - 5 * DAY);
+  cs.stories.es01 = { ts: NOW, ok: 3, n: 3 };
+  L.heardStory(es, cs, 'es01', { correct: 3, total: 3 }, { first: false }, NOW, () => 0.5);
+  assert.equal(cs.ext.listen.cards.es01.reps, 1, 'rated as a re-listen');
+  assert.equal(L.storyToday(cs, NOW), false);
+  const ctx = { course: es, cs, now: NOW + 3600000, budgetMs: 150000, steps: [], mode: 'daily', tog: { audio: true } };
+  assert.ok(L.provideListening(ctx)?.length, 'the rest of the day still has its re-listens');
+  // A story met for the first time today does count — before and after its card is made.
+  cs.stories.es06 = { ts: NOW, ok: 3, n: 3 };
+  assert.equal(L.storyToday(cs, NOW), true);
+  L.syncCards(es, cs);
+  assert.equal(L.firstHeard(cs, 'es06'), NOW);
+  assert.equal(L.storyToday(cs, NOW), true);
+  assert.equal(L.storyToday(cs, NOW + DAY), false);
+  // A card kept before `first` was stored: known from its first due date until it is rated.
+  delete cs.ext.listen.meta.es06.first;
+  assert.equal(L.firstHeard(cs, 'es06'), dayStart(NOW));
+  assert.equal(L.storyToday(cs, NOW), true);
+});
+
+test('a listen step books at most 2.5× its estimate (1½–4 minutes; 6 for a text\'s first round)', () => {
+  const c = fixture();
+  const cs = learner(c, ['xx01', 'xx02'], { stories: { xx01: { ts: NOW - 5 * DAY } } });
+  L.syncCards(c, cs);
+  const st = L.stepFor(c, cs, L.sourceById(c, 'xx01'));
+  assert.equal(st.kind, 'listen');
+  assert.equal(st.maxMs, Math.round(Math.min(240000, Math.max(90000, 2.5 * st.ms))));
+  assert.ok(st.maxMs <= 240000 && st.maxMs >= 90000);
+  assert.equal(L.capMs('listen', 55000), 137500, 'a typical re-listen: about 2¼ minutes, not 6');
+  assert.equal(L.capMs('listen', 10000), 90000);
+  assert.equal(L.capMs('listen', 200000), 240000, 'never more than a new story');
+  assert.equal(L.capMs('text', 200000), 360000);
+  const tx = L.stepFor(c, cs, L.sourceById(c, 'xxL001'));
+  assert.equal(tx.kind, 'text');
+  assert.ok(tx.maxMs > tx.ms && tx.maxMs <= 360000);
+  // Every real story's re-listen is capped below a new story's 4 minutes.
+  for (const src of L.sources(COURSES.es).slice(0, 20)) {
+    const s2 = L.stepFor(COURSES.es, { stories: { [src.id]: { ts: 1 } }, ext: {} }, src);
+    assert.ok(s2.maxMs <= 240000 && s2.maxMs >= s2.ms, `${src.id}: ${s2.ms} → ${s2.maxMs}`);
+  }
 });
 
 // ── library texts ────────────────────────────────────────────────────────────
@@ -275,6 +359,17 @@ test('in a real session: the listen step comes after the warm-up, within a quart
   const s4 = new Session({ course: es, cs: cs4, minutes: 10, now: NOW, rng: rngFrom(3) });
   assert.ok(s4.queue.some((st) => st.kind === 'story'));
   assert.equal(s4.queue.filter((st) => st.slot === 'listen').length, 0);
+  // The new story is connected listening too: its time is booked as such (B19).
+  assert.equal(s4.queue.find((st) => st.kind === 'story').timeKind, 'listen');
+  const ru = COURSES.ru;
+  const csr = learner(ru, ru.units.slice(0, 2).map((u) => u.id));
+  const sr = new Session({ course: ru, cs: csr, minutes: 10, now: NOW, rng: rngFrom(3) });
+  const rs = sr.queue.find((st) => st.kind === 'story');
+  if (rs) assert.equal(rs.timeKind, 'reading', 'the literacy course reads its story');
+  // A step that already has a kind is left alone.
+  const own = { kind: 'story', unit: es.unitById.es04, timeKind: 'x' };
+  L.tagStory({ course: es, story: es.unitById.es04, steps: [own] });
+  assert.equal(own.timeKind, 'x');
 });
 
 test('filler: when the plan runs out, a re-listen comes first — never one heard in the last two days', () => {
@@ -305,11 +400,11 @@ test('shadow lines: missed answer lines first, then lines marked use, never a li
 
 test('stored data: the sanitizer keeps clean cards and drops the rest, also through the store\'s repair', () => {
   assert.equal(typeof sanitizer('listen'), 'function');
-  const raw = { cards: { es03: { s: 3, d: 5, due: 5, last: 1, reps: 2, lapses: 0 }, bad: null, x: { s: 'no' } }, meta: { es03: { n: 2, q: 1, ts: 9 }, junk: 'x' }, extra: 1 };
+  const raw = { cards: { es03: { s: 3, d: 5, due: 5, last: 1, reps: 2, lapses: 0 }, bad: null, x: { s: 'no' } }, meta: { es03: { n: 2, q: 1, ts: 9 }, es04: { n: 0, q: 0, ts: 0, first: 7 }, es05: { first: 'x' }, junk: 'x' }, extra: 1 };
   const clean = L.cleanListen(raw);
   assert.deepEqual(Object.keys(clean.cards).sort(), ['es03', 'x']);
   assert.deepEqual(clean.cards.x, { s: 0, d: 0, due: 0, last: 0, reps: 0, lapses: 0 });
-  assert.deepEqual(clean.meta, { es03: { n: 2, q: 1, ts: 9 } });
+  assert.deepEqual(clean.meta, { es03: { n: 2, q: 1, ts: 9 }, es04: { n: 0, q: 0, ts: 0, first: 7 }, es05: { n: 0, q: 0, ts: 0 } });
   assert.equal(L.cleanListen('nope'), undefined);
   const s = sanitize({ v: 1, ui: 'en', onboarded: true, course: 'es', courses: { es: { profile: {}, cards: {}, intro: {}, ext: { listen: raw } } } });
   assert.deepEqual(s.courses.es.ext.listen, clean);
@@ -327,12 +422,53 @@ test('voices: each speaker a different installed voice, stable; one voice falls 
   assert.notEqual(two.Marta.voice, two.Luis.voice);
   assert.deepEqual(castVoices(VOICES, 'es-ES', ['Marta', 'Luis'], ''), two, 'the same every time');
   const four = castVoices(VOICES, 'es-ES', ['Marta', 'Luis', 'Ana', 'Pedro'], '');
-  assert.equal(new Set(Object.values(four).map((v) => v.voice)).size, 3, 'all three voices used');
+  assert.deepEqual(new Set(Object.values(four).map((v) => v.voice)), new Set(['Google español', 'Monica']), 'both Spanish voices used, the Mexican one never');
   assert.ok(Object.values(four).some((v) => v.pitch !== 1), 'a shared voice is pitched apart');
   const one = castVoices([VOICES[1]], 'es-ES', ['Marta', 'Luis'], 'Monica');
   assert.deepEqual(one, { Marta: { voice: 'Monica', pitch: 1.1 }, Luis: { voice: 'Monica', pitch: 0.8 } });
   // In Node there is no speech synthesis: speakerVoice falls back the same way.
   assert.deepEqual(speakerVoice('es-ES', 'Luis', ['Marta', 'Luis']), { voice: '', pitch: 0.8 });
+});
+
+// The voices an iPhone ships by default for Portuguese and French: one per country.
+const IOS = [
+  { name: 'Luciana', lang: 'pt-BR', localService: true }, { name: 'Joana', lang: 'pt-PT', localService: true },
+  { name: 'Thomas', lang: 'fr-FR', localService: true }, { name: 'Amélie', lang: 'fr-CA', localService: true },
+];
+test('voices: a conversation stays in one country\'s variety — another region only in the labelled review voice', () => {
+  // Brazilian Portuguese with one Brazilian voice: both speakers Luciana, pitched apart — never Joana (pt-PT).
+  assert.deepEqual(castVoices(IOS, 'pt-BR', ['Ana', 'Pedro']), { Ana: { voice: 'Luciana', pitch: 1.1 }, Pedro: { voice: 'Luciana', pitch: 0.8 } });
+  assert.deepEqual(castVoices(IOS, 'fr-FR', ['Léa', 'Hugo']), { Léa: { voice: 'Thomas', pitch: 1.1 }, Hugo: { voice: 'Thomas', pitch: 0.8 } });
+  assert.deepEqual(castPool(IOS, 'pt-BR').map((v) => v.name), ['Luciana']);
+  // Two Brazilian voices: one each.
+  const two = castVoices([...IOS, { name: 'Felipe', lang: 'pt_BR' }], 'pt-BR', ['Ana', 'Pedro']);
+  assert.deepEqual(new Set([two.Ana.voice, two.Pedro.voice]), new Set(['Luciana', 'Felipe']));
+  // The learner chose a voice from another region for the whole course: the conversation follows that choice.
+  assert.deepEqual(castPool(IOS, 'pt-BR', 'Joana').map((v) => v.name), ['Joana']);
+  // No voice of the course's own region at all: the best one there is, still one variety.
+  assert.deepEqual(castPool(IOS.slice(1), 'pt-BR').map((v) => v.name), ['Joana']);
+  // The other region is heard only as a solid item's review, labelled with where it is from.
+  const rv = rotateVoice('pt-BR', { list: IOS, turn: 0 });
+  assert.deepEqual([rv.voice, rv.region], ['Joana', 'PT']);
+});
+
+test('voices: speakerVoice(lang, who) with no cast still gives each speaker their own voice, stable', () => {
+  const V = [{ name: 'Lucia', lang: 'es-ES' }, { name: 'Jorge', lang: 'es-ES' }, { name: 'Paulina', lang: 'es-MX' }];
+  // (the reviewer's case: Marta and Luis both got Lucia when each was cast alone)
+  const marta = speakerVoice('es-ES', 'Marta', null, { list: V });
+  const luis = speakerVoice('es-ES', 'Luis', null, { list: V });
+  assert.notEqual(marta.voice, luis.voice);
+  assert.deepEqual(speakerVoice('es-ES', 'Marta', null, { list: V }), marta, 'Marta keeps her voice');
+  assert.ok(![marta.voice, luis.voice].includes('Paulina'), 'never another region');
+  // A third speaker with two voices: a voice is reused with a pitch shift; the first two never change.
+  const ana = speakerVoice('es-ES', 'Ana', null, { list: V });
+  assert.notEqual(ana.pitch, 1);
+  assert.deepEqual([speakerVoice('es-ES', 'Marta', null, { list: V }), speakerVoice('es-ES', 'Luis', null, { list: V })], [marta, luis]);
+  // The roster rule itself: the k-th speaker the k-th voice; one voice, a pitch shift.
+  assert.deepEqual([0, 1, 2].map((k) => rosterVoice(V, 'es-ES', k).voice), ['Lucia', 'Jorge', 'Lucia']);
+  assert.deepEqual([0, 1].map((k) => rosterVoice(V.slice(0, 1), 'es-ES', k)), [{ voice: 'Lucia', pitch: 1.1 }, { voice: 'Lucia', pitch: 0.8 }]);
+  // With a cast, as the story views call it: the same answer as castVoices.
+  assert.deepEqual(speakerVoice('es-ES', 'Luis', ['Marta', 'Luis'], { list: V }), castVoices(V, 'es-ES', ['Marta', 'Luis']).Luis);
 });
 
 test('voices: a solid item\'s review rotates through the other voices at 1.15–1.25×, labelled by region', () => {

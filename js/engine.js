@@ -5,11 +5,14 @@ import { review, cardR, newCard, DAY, dayStart, dayKey, addDays, RETENTION, RETE
 import { pointsFor, practised } from './motivation.js';
 import { spellingTrap } from './slips.js';
 import { slots, exerciseSkills } from './registry.js';
-import { state, MISS_MAX } from './store.js';
+import { state, MISS_MAX, OWN_MAX, courseState, save } from './store.js';
 import { diffWords, normalize, fold, STAND_IN } from './grade.js';
+import { COURSES, registerOwn } from './courses.js';
+import { addPseudo, ratePseudo, duePseudo } from './pseudo.js';
 
 export const SKILLS = ['listen', 'read', 'speak', 'write'];
-export const MODES = ['daily', 'listen', 'read', 'speak', 'write', 'weak'];
+// qa: Quick questions — only heard questions (and statements with rejoinders) answered in the language (B2).
+export const MODES = ['daily', 'listen', 'read', 'speak', 'write', 'weak', 'qa'];
 // How much practice a skill needs for each self-rated level: 0 = none yet, 1 = some, 2 = strong.
 const NEED = [1, 0.55, 0];
 
@@ -26,6 +29,12 @@ export const MAX_RETRIES = 2;
 export const LEECH = 4;
 // New words of the words lane a day (B24, judgement): on top of the unit items, never in their place.
 export const WORDS_CAP = 3;
+// Transformation drills released a day once a unit's story is done (B12, judgement: "2–3 a day").
+export const DRILLS_A_DAY = 3;
+// A message to answer in writing comes back at most once in this many days per course (B10, judgement):
+// about two minutes of a ten-minute day, every few days.
+export const REPLY_EVERY = 3;
+const REPLY_MS = 120000;
 
 // The learner's own details (state.ext.me, written by "About me"): { name?, gender?: 'f' | 'm' | 'x', … }.
 // Every function that needs them takes them as an argument and falls back to the saved state.
@@ -47,6 +56,30 @@ export function promptOf(item, ui = state.ui || 'en', me) {
   return item[ui] || item.en;
 }
 
+// A sentence of the course that says "Dani" means the learner: shown with the learner's own name (About
+// me) where it is written in the course's script — a name typed in Hebrew letters is not put into a
+// Spanish sentence. Not for a conversation line (x), where Dani is a character.
+export function withName(text, course, me, item = null) {
+  const name = String(learner(me).name || '').trim();
+  if (!text || !name || name.length > 30 || item?.x || !new RegExp(`\\b${STAND_IN}\\b`).test(text)) return text;
+  const script = /^ru/.test(course?.lang || '') ? /^\p{Script=Cyrillic}[\p{Script=Cyrillic}'’ -]*$/u : /^\p{Script=Latin}[\p{Script=Latin}'’ -]*$/u;
+  return script.test(name) ? text.replace(new RegExp(`\\b${STAND_IN}\\b`, 'g'), name) : text;
+}
+
+// The same in a meaning shown in the interface language ("My name is Dani.", "קוראים לי דני."): the learner's
+// name where it is written in that language's script — Latin letters for English, Hebrew letters for Hebrew
+// (with a joined "and", "to", "in", "that", "as" in front: ודני → ונועה; not הדני, "the Dane").
+export function meaningWithName(text, ui, me, item = null) {
+  const name = String(learner(me).name || '').trim();
+  if (!text || !name || name.length > 30 || item?.x) return text;
+  if (ui === 'he') return /^\p{Script=Hebrew}[\p{Script=Hebrew}'’" -]*$/u.test(name) ? text.replace(/(^|[^\p{Script=Hebrew}])([ובלשכ]?)דני(?![\p{Script=Hebrew}])/gu, `$1$2${name}`) : text;
+  return /^\p{Script=Latin}[\p{Script=Latin}'’ -]*$/u.test(name) ? text.replace(new RegExp(`\\b${STAND_IN}\\b`, 'g'), name) : text;
+}
+
+// An own sentence saved without a meaning (a correction typed in the language): it cannot be asked from
+// the meaning, only heard and written down, or read aloud.
+const bare = (item) => !!item.own && !item.en && !item.he;
+
 // Every item has up to two memory traces: understanding it (comp) and producing it (prod).
 // A trace is dropped when the learner already has both of its skills.
 export function cardTypes(profile) {
@@ -59,7 +92,9 @@ export function cardTypes(profile) {
 // A letter is one fact (shape ↔ sound), so it gets one trace, not two. What people say to the learner
 // (k: 'r', the words lane too) is understood, never produced: one comprehension trace, whatever the profile.
 export function typesFor(item, profile, course, me) {
-  if (item.k === 'r') return ['comp'];
+  if (item.k === 'r' || bare(item)) return ['comp'];
+  // A transformation drill is one production: the sentence changed as asked (B12).
+  if (item.k === 'd') return ['prod'];
   const types = cardTypes(profile);
   // A conversation line comes back to be said or written (spelled, in a literacy course) — one card: the
   // conversation itself was the listening, and producing the line shows it is understood.
@@ -105,6 +140,9 @@ export function pickModality(type, profile, tog, rng) {
 // dictations: right dictations of this card so far (the literacy course moves on from them, B3).
 export function pickExercise(item, type, card, { course, profile, tog, rng, force, replies = [], dictations = 0 }) {
   if (item.k === 'l') return type === 'comp' ? 'letter-mc' : 'letter-rev';
+  // From one sentence to another (said or written: Session.pick decides, as for any production).
+  if (item.k === 'd') return 'transform';
+  if (bare(item)) return tog.audio && force !== 'read' && force !== 'speak' ? 'dictation' : 'read-aloud';
   if (item.k === 'r' && !course.script) {
     // What people say to you is recognised by ear the first time, then recalled from the sound alone;
     // a question of that kind, once an answer to it is known, is answered.
@@ -148,6 +186,10 @@ export function pickExercise(item, type, card, { course, profile, tog, rng, forc
     if (!force) return literacyWriting(card, tog, dictations);
     return tog.audio ? 'dictation' : 'produce';
   }
+  // A sentence said for three weeks and more, that has an answer the learner has met: every other speaking
+  // review is the heard sentence, answered (B2) — saying it from the meaning again adds little by now, and
+  // a conversation needs the answer. By the card's own count, so it alternates.
+  if (mod === 'speak' && card.s >= SOLID && replies.length && tog.audio && force !== 'write' && (card.reps + card.lapses) % 2 === 0) return 'answer-it';
   // A short new word may be said the first time it is recalled, so day one already has a spoken answer.
   if (mod === 'speak' && (card.reps >= 1 || profile.write === 2 || force || item.words <= 2)) return 'speak';
   if (fresh && item.c && item.words >= 3) return 'cloze';
@@ -178,8 +220,10 @@ export function clozeGap(item, card) {
   return order[(card.reps + card.lapses) % order.length] || item.c;
 }
 
-export function exSkills(ex, course) {
+// how: for a transformation drill, whether it was said ('speak') or written.
+export function exSkills(ex, course, how) {
   switch (ex) {
+    case 'transform': return [how === 'speak' ? 'speak' : 'write'];
     case 'listen-mc': case 'listen-recall': return ['listen'];
     case 'read-mc': case 'read-recall': case 'letter-mc': case 'letter-rev': case 'read-aloud': return ['read'];
     case 'dictation': return course.script ? ['write'] : ['listen', 'write'];
@@ -235,12 +279,23 @@ export function buildChoices(item, { course, cs, ui, rng, reverse = false, me: l
   untaught.sort(byScore);
   // Untaught material is used only while fewer than three taught candidates exist.
   const pool = taught.length >= 3 ? taught.slice(0, 6) : [...taught, ...untaught.slice(0, 6 - taught.length)];
-  // A letter's look-alike (Ц / Ч, Ш / Щ), once taught, is always one of the options: that is the
-  // distinction the exercise is for.
-  const twin = letter ? taught.find((p) => CONFUSABLE.some((pair) => pair.includes(me) && pair.includes(p.o.t[0]))) : null;
+  // A letter's look-alike (Ц / Ч, Ш / Щ), or a word's (course.look: брат / брать), once taught, is always one
+  // of the options: that is the distinction the exercise is for.
+  const looks = letter ? null : lookAlikes(course, item);
+  const twin = letter ? taught.find((p) => CONFUSABLE.some((pair) => pair.includes(me) && pair.includes(p.o.t[0])))
+    : looks ? taught.find((p) => looks.has(normalize(p.o.t, course.lang))) : null;
   const rest = shuffle(pool.filter((p) => p !== twin), rng);
   const wrong = (twin ? [twin, ...rest] : rest).slice(0, 3).map((p) => p.o);
   return shuffle([item, ...wrong], rng).map((o) => ({ text: text(o), correct: o.id === item.id, item: o }));
+}
+
+// The words that look like this item's (course.look pairs, data/FORMAT.md), normalised — or null.
+export function lookAlikes(course, item) {
+  if (!course.look?.length) return null;
+  const w = normalize(item.t, course.lang);
+  const out = new Set();
+  for (const pair of course.look) if (Array.isArray(pair) && pair.some((x) => normalize(String(x), course.lang) === w)) for (const x of pair) if (normalize(String(x), course.lang) !== w) out.add(normalize(String(x), course.lang));
+  return out.size ? out : null;
 }
 
 // The order units are taught in: the learner's track first when they chose a goal (cs.track, unit ids,
@@ -358,6 +413,7 @@ export function completeStory(course, cs, unit, { correct = 0, total = 0 } = {},
 }
 
 export function dueCards(course, cs, now, me) {
+  syncOwn(course, cs);
   const due = [];
   for (const [id, card] of Object.entries(cs.cards)) {
     if (card.due <= now && activeCard(course, cs, id, me)) due.push({ id, card, r: cardR(card, now) });
@@ -413,10 +469,11 @@ export function needsContrast(cs, id) {
 // What the contrast card shows: the last wrong answer against the target, word by word, and whether the
 // only difference is a name (the learner's own, or Dani's stand-in) or one of the item's alternatives —
 // then the learner may say their answer was right.
-export function contrastOf(course, item, miss) {
+// me: the learner's details — their own name stands in the target where it says Dani (withName).
+export function contrastOf(course, item, miss, me) {
   const input = String(miss?.input || '').trim();
   if (!input) return { input: '', diff: null, right: false };
-  const diff = diffWords(input, item.t, course.lang);
+  const diff = diffWords(input, withName(item.t, course, me, item), course.lang);
   // (in a dictation only what was said is right: neither another name nor another wording)
   if (miss.ex === 'dictation') return { input, diff, right: false };
   const core = (w) => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
@@ -533,15 +590,158 @@ export function offerCatchUp({ missed, due, minutes, pace = 5 }) {
   return missed >= 2 && due > minutes * pace;
 }
 
-// Contract for W1-E (ROADMAP B3, B8): saves a sentence of the learner's own (a correction from a real
-// conversation, a "word I needed") as their own item in cs.ext.own.items and returns that item — or null
-// while it is not built yet, so callers (W1-K, W1-T) can be wired up before it lands. (W1-E, second pass.)
-export function addOwnItem(course, cs, { t, en = '', he = '', src = '' } = {}, now = Date.now()) {
-  return null;
+// ── The learner's own sentences (B3, B8) ─────────────────────────────────────────────────────────────
+
+// The course object knows this learner's own items (courses.js registerOwn): called wherever cards are
+// counted or planned, since a screen may count cards before any session has run. Cheap when nothing changed.
+export function syncOwn(course, cs) {
+  if (course && cs) registerOwn(course, cs.ext?.own?.items || []);
+}
+
+// Contract (ROADMAP §5.3, B8): addOwnItem(courseId, { t, en?, he?, from }) saves a sentence of the learner's
+// own — a correction from a real conversation, a "word I needed" — as an item of unit `<course>-own`, with
+// both its cards in cs.cards, due from tomorrow (today it would be copied from what was just typed). Returns
+// the item, or null when there is no text. The same sentence twice is one item (a meaning given the second
+// time fills in a missing one). Saved on the device at once.
+// (opts.cs and opts.now for tests and callers that hold the course state; the Wave 0 stub's argument order,
+// (course, cs, fields, now), is accepted too.)
+export function addOwnItem(courseOrId, fields = {}, opts = {}, stubNow = undefined) {
+  // (course, cs, fields, now): the stub's order
+  if (fields && fields.cards && typeof fields.cards === 'object' && !Array.isArray(fields.cards)) return addOwnItem(courseOrId, opts, { cs: fields, now: stubNow });
+  const course = typeof courseOrId === 'string' ? COURSES[courseOrId] : courseOrId;
+  if (!course || !fields || typeof fields !== 'object') return null;
+  const t = String(fields.t || '').trim().replace(/\s+/g, ' ').slice(0, 200);
+  if (!t) return null;
+  const clip = (x) => (typeof x === 'string' ? x.trim().replace(/\s+/g, ' ').slice(0, 200) : '');
+  const now = Number.isFinite(opts.now) ? opts.now : Date.now();
+  const cs = opts.cs || courseState(course.id, course.defaultProfile);
+  const own = ((cs.ext ||= {}).own ||= {});
+  const items = Array.isArray(own.items) ? own.items : (own.items = []);
+  const same = items.find((o) => normalize(o.t, course.lang) === normalize(t, course.lang));
+  let row = same;
+  if (same) {
+    if (!same.en && clip(fields.en)) same.en = clip(fields.en);
+    if (!same.he && clip(fields.he)) same.he = clip(fields.he);
+  } else {
+    // a key of its own, never reused: progress is stored under it
+    let key = 'o' + Math.max(0, Math.floor(now)).toString(36);
+    while (items.some((o) => o.key === key) || course.byId[`${course.id}-own:${key}`]) key += 'x';
+    row = { key, t, en: clip(fields.en), he: clip(fields.he), from: clip(fields.from || fields.src).slice(0, 32), ts: now };
+    items.push(row);
+    // the oldest go first when the list is full
+    while (items.length > OWN_MAX) removeOwnItem(course, items[0].key, { cs, save: false });
+  }
+  syncOwn(course, cs);
+  const item = course.byId[`${course.id}-own:${row.key}`];
+  if (!item) return null;
+  cs.intro[item.id] ??= now;
+  for (const type of ['comp', 'prod']) cs.cards[cid(item.id, type)] ??= { ...newCard(now), due: dayStart(now) + DAY };
+  if (!opts.cs) save();
+  return item;
+}
+
+// Takes an own sentence away again, with its cards and its last miss.
+export function removeOwnItem(courseOrId, key, opts = {}) {
+  const course = typeof courseOrId === 'string' ? COURSES[courseOrId] : courseOrId;
+  if (!course) return false;
+  const cs = opts.cs || state.courses[course.id];
+  const items = cs?.ext?.own?.items;
+  const k = Array.isArray(items) ? items.findIndex((o) => o.key === key) : -1;
+  if (k < 0) return false;
+  items.splice(k, 1);
+  const id = `${course.id}-own:${key}`;
+  delete cs.intro[id];
+  for (const type of ['comp', 'prod']) { delete cs.cards[cid(id, type)]; if (cs.miss) delete cs.miss[cid(id, type)]; }
+  syncOwn(course, cs);
+  if (!opts.cs && opts.save !== false) save();
+  return true;
 }
 
 export function drillCount(course, cs, mode, me) {
+  syncOwn(course, cs);
+  if (mode === 'qa') return quickQuestions(course, cs, me).length;
   return Object.entries(cs.cards).filter(([id, c]) => drillable(course, cs, id, c, mode, me)).length;
+}
+
+// ── Transformation drills (B12) ──────────────────────────────────────────────────────────────────────
+
+// A unit's drills are released once its story is done (the day after its last item, like the story
+// itself, when the unit has no story): the pattern has been met in use by then.
+export function drillsReady(unit, cs, now) {
+  if (!unit.drillItems?.length) return false;
+  if (unit.story) return !!cs.stories?.[unit.id];
+  if (!unit.items.length || !unit.items.every((i) => cs.intro[i.id])) return false;
+  return Math.max(...unit.items.map((i) => cs.intro[i.id])) < dayStart(now);
+}
+
+// Releases up to `room` drills — DRILLS_A_DAY a day in all, in teaching order — as production cards due
+// now. Returns the items released. (Released, not introduced: a drill is its own prompt.)
+export function releaseDrills(course, cs, now, room = DRILLS_A_DAY) {
+  const today = dayStart(now);
+  const done = (course.drillItems || []).filter((it) => cs.intro[it.id] >= today).length;
+  let n = Math.min(room, DRILLS_A_DAY - done);
+  const out = [];
+  if (n <= 0) return out;
+  for (const unit of unitOrder(course, cs)) {
+    if (!drillsReady(unit, cs, now)) continue;
+    for (const item of unit.drillItems) {
+      if (cs.intro[item.id]) continue;
+      cs.intro[item.id] = now;
+      cs.cards[cid(item.id, 'prod')] ||= newCard(now);
+      out.push(item);
+      if (--n <= 0) return out;
+    }
+  }
+  return out;
+}
+
+// ── Quick questions (B2, mode qa) ────────────────────────────────────────────────────────────────────
+
+// Every met item that is a question — or a statement with rejoinders — the learner can already answer
+// (an answer of it met), due or not, with the card its heard answer reviews: the comprehension card when it
+// is active, else the production card. Most forgotten first.
+export function quickQuestions(course, cs, me, now = Date.now()) {
+  const out = [];
+  for (const q of Object.keys(course.replies || {})) {
+    const item = course.byId[q];
+    if (!item || !cs.intro[item.id] || !answerable(course, cs, item)) continue;
+    const id = ['comp', 'prod'].map((ty) => cid(item.id, ty)).find((x) => cs.cards[x] && cs.cards[x].reps > 0 && activeCard(course, cs, x, me));
+    if (id) out.push({ id, item, r: cardR(cs.cards[id], now) });
+  }
+  return out.sort((a, b) => a.r - b.r);
+}
+
+// Quick questions as exercise steps, for another screen's plan (a Talk tab filler): each is answered by
+// ear, whatever the card's usual exercise would be (step.qa).
+export function quickSteps(course, cs, { me, now = Date.now(), n = 6 } = {}) {
+  return quickQuestions(course, cs, me, now).slice(0, n).map(({ id, item }) => ({ kind: 'ex', cid: id, item, type: parseCid(id).type, qa: true }));
+}
+
+// ── Reply to a message (B10) ─────────────────────────────────────────────────────────────────────────
+
+// A unit's message (unit.reply) is answered in writing the day after its story (or after its last item,
+// without a story), then again every few days: a pseudo-card per unit in cs.ext.reply.cards, the last
+// one answered in cs.ext.reply.last.
+export function syncReplies(course, cs, now) {
+  for (const unit of course.units) {
+    if (!unit.reply) continue;
+    const ready = unit.story ? cs.stories?.[unit.id]?.ts : unit.items.length && unit.items.every((i) => cs.intro[i.id]) ? Math.max(...unit.items.map((i) => cs.intro[i.id])) : null;
+    if (!Number.isFinite(ready)) continue;
+    if (!cs.ext?.reply?.cards?.[unit.id]) addPseudo(cs, 'reply', unit.id, now, { due: dayStart(ready) + DAY });
+  }
+}
+
+// The unit whose message is to be answered now, or null: one every REPLY_EVERY days at most, the most
+// forgotten first, and only for a learner who practises producing the language.
+export function nextReply(course, cs, now) {
+  if (!(NEED[cs.profile.write] + NEED[cs.profile.speak] > 0)) return null;
+  syncReplies(course, cs, now);
+  const last = cs.ext?.reply?.last;
+  if (Number.isFinite(last) && dayStart(now) - dayStart(last) < REPLY_EVERY * DAY) return null;
+  // (the most forgotten first; among new ones, in teaching order)
+  const at = (id) => course.unitById[id]?.index ?? 1e9;
+  const due = duePseudo(cs, 'reply', now).filter(({ id }) => course.unitById[id]?.reply).sort((a, b) => a.r - b.r || at(a.id) - at(b.id));
+  return due.length ? course.unitById[due[0].id] : null;
 }
 
 // Literacy course: a letter, or a word whose spelling holds no trap (мама, кот), costs next to nothing to
@@ -601,7 +801,9 @@ export class Session {
     this.contrasted = new Set();
     // implied: comprehension credited after a right recall in this session; credited: credited at the start
     // without being asked (solid production); kept: of those, kept as a real listening check instead.
-    this.stats = { n: 0, ok: 0, newItems: 0, freeNew: 0, newWords: 0, mistakes: [], elapsed: 0, xp: 0, implied: 0, credited: 0, kept: 0, contrasts: 0 };
+    // drills: transformation drills released today (this session and earlier ones); replies: messages answered.
+    this.stats = { n: 0, ok: 0, newItems: 0, freeNew: 0, newWords: 0, mistakes: [], elapsed: 0, xp: 0, implied: 0, credited: 0, kept: 0, contrasts: 0, drills: 0, replies: 0 };
+    syncOwn(course, cs);
     this.started = now;
     this.build(now, recentAccuracy);
   }
@@ -676,11 +878,26 @@ export class Session {
     let kept = new Set();
     let freeIds = new Set();
 
+    let reply = null;
     if (mode === 'daily') {
       this.backfill(now);
       kept = this.creditDue(now);
-      const due = dueCards(course, cs, now, this.me);
+      let due = dueCards(course, cs, now, this.me);
+      const overloaded = due.length >= capacity || (recentAccuracy != null && recentAccuracy < 0.7);
+      // Transformation drills of the units whose story is done, a few a day, while the reviews fit.
+      if (!this.catchUp && !overloaded && releaseDrills(course, cs, now, capacity - due.length).length) {
+        this.stats.drills = (course.drillItems || []).filter((it) => cs.intro[it.id] >= dayStart(now)).length;
+        due = dueCards(course, cs, now, this.me);
+      }
+      // A message to answer in writing, every few days: about two minutes, so not in a short session.
+      if (!this.catchUp && !overloaded && minutes >= 5) reply = nextReply(course, cs, now);
       picks = due.slice(0, capacity);
+      // A drill met for the first time is not the first thing of the day: after a warm-up, one in four.
+      const newDrills = picks.filter((p) => p.card.reps === 0 && course.byId[parseCid(p.id).itemId]?.k === 'd');
+      if (newDrills.length) {
+        picks = picks.filter((p) => !newDrills.includes(p));
+        newDrills.forEach((p, i) => picks.splice(Math.min(picks.length, 3 + 4 * i), 0, p));
+      }
       // Plan against the heavier of today and the average of the next three days — counting only the
       // reviews the learner will actually get (not the comprehension that will be credited).
       const soon = Object.entries(cs.cards).filter(([id, c]) => c.due <= now + 3 * DAY && activeCard(course, cs, id, this.me)
@@ -690,8 +907,11 @@ export class Session {
       fresh = this.catchUp ? [] : nextNewItems(course, cs, n, { free: (it) => freeItem(course, it), maxFree: Math.min(n, this.freeRoom) });
       freeIds = fresh.free || new Set();
       // The words lane: after the unit items, never in their place, and only while the reviews fit.
-      const overloaded = due.length >= capacity || (recentAccuracy != null && recentAccuracy < 0.7);
       if (!this.catchUp && !overloaded) fresh = [...fresh, ...nextWords(course, cs, this.wordRoom)];
+    } else if (mode === 'qa') {
+      // Quick questions: every question the learner can answer, heard and answered, due or not (FSRS
+      // takes an early review in its stride). Nothing new, no story.
+      picks = quickQuestions(course, cs, this.me, now).slice(0, capacity).map((q) => ({ id: q.id, card: cs.cards[q.id], r: q.r }));
     } else {
       picks = Object.entries(cs.cards)
         .filter(([id, c]) => drillable(course, cs, id, c, mode, this.me))
@@ -717,6 +937,8 @@ export class Session {
     // One piece of connected language per session, after a short warm-up of reviews.
     const story = mode === 'daily' && !this.catchUp ? nextStory(course, cs, now) : null;
     if (story) steps.splice(Math.min(steps.length, 6), 0, { kind: 'story', unit: story });
+    // The message to answer goes in the middle of the plan, where the time will not have run out.
+    if (reply) steps.splice(slotIndex(steps, Math.min(steps.length, 9)), 0, { kind: 'reply', unit: reply, ms: REPLY_MS });
     this.planSlots(steps, now, story);
     this.queue = steps;
     this.planned = steps.length;
@@ -893,12 +1115,16 @@ export class Session {
     // (met items and short answers); accepted: every listed answer, met or not.
     const all = this.course.replies?.[step.item.id] || [];
     const replies = all.some((r) => !r.lit && this.cs.intro[r.id]) ? all.filter((r) => r.lit || this.cs.intro[r.id]) : [];
-    step.ex = pickExercise(step.item, step.type, card, {
+    const force = (f && f.mod) || step.check || undefined;
+    // Quick questions: always the heard question, answered (with the sound off, it is read).
+    step.ex = (this.mode === 'qa' || step.qa) && replies.length ? 'answer-it' : pickExercise(step.item, step.type, card, {
       course: this.course, profile: this.cs.profile, tog: this.tog, rng: this.rng, replies,
       // (a comprehension review kept from implied credit is a listening check: step.check)
-      force: (f && f.mod) || step.check || undefined,
+      force,
       dictations: this.cs.ext?.sched?.dict?.[step.cid] || 0,
     });
+    // A drill is said or written, as any production is (the speaking / writing balance of the profile).
+    step.how = step.ex === 'transform' ? ((force || pickModality('prod', this.cs.profile, this.tog, this.rng)) === 'speak' && this.tog.mic ? 'speak' : 'write') : null;
     step.replies = step.ex === 'answer-it' ? replies : null;
     step.accept = step.ex === 'answer-it' ? all : null;
     // A retry of a gap asks for the same word again: the point is to recall what was missed.
@@ -963,6 +1189,16 @@ export class Session {
     this.stats.xp += xp;
     this.stats.story = { unit: step.unit, correct, total };
     return xp;
+  }
+
+  // A message answered in writing (B10), and the learner's honest comparison with the model answers:
+  // rating 3 it fits, 1 it does not (or nothing was written). The message comes back in REPLY_EVERY days
+  // at the earliest, and within two months. Points as for any self-checked answer.
+  finishReply(step, { rating = 1 } = {}, now = Date.now()) {
+    ratePseudo(this.cs, 'reply', step.unit.id, rating >= 3 ? 3 : 1, now, { rng: this.rng, minDays: REPLY_EVERY, maxDays: 60 });
+    this.cs.ext.reply.last = now;
+    this.stats.replies++;
+    return this.finishStep(step, { xp: pointsFor({ ex: 'reply', correct: rating >= 3, selfGraded: true }) });
   }
 
   // The contrast card before a leech was read. right: the learner says their answer was right after all
@@ -1041,6 +1277,8 @@ export class Session {
   // from the prompt being ready to the first keystroke or sound (kept for a right first answer, cs.ext.lat).
   answer(step, { correct, rating, self = false, input = '', latency = null }, now = Date.now()) {
     const id = step.cid;
+    // (only a card's exercise is graded: a step of another kind has its own finish)
+    if (!id || !this.cs.cards[id]) return;
     const first = !this.graded.has(id);
     if (first) {
       this.graded.add(id);

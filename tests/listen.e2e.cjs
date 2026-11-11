@@ -2,7 +2,9 @@
 // voices): the listen screen and its tab, a story heard again (one voice per speaker, gist questions, the
 // answer lines marked after a miss, the card rescheduled), the re-listen step inside a session (time booked
 // as listening), a library text from a fixture (heard, questions, read along with tap-to-gloss, then
-// scheduled), playing everything in a row, the Hebrew interface and dark mode.
+// scheduled), playing everything in a row, the Hebrew interface and dark mode; the voices stay in the
+// course's variety, a faster replay started mid-play stays faster, idle time is capped, reading instead of
+// listening is booked as reading, and the literacy course (Russian) says "read" throughout.
 //   BASE=http://localhost:8093/ node tests/listen.e2e.cjs [screenshot-folder]
 const { chromium } = require('playwright');
 const OUT = process.argv[2] || null;
@@ -12,6 +14,10 @@ const errors = [];
 const check = (ok, msg) => { if (!ok) errors.push(msg); };
 
 const fakes = () => {
+  // Lets the test move the app's clock forward (window.__skew, in ms) without waiting.
+  const real = Date.now.bind(Date);
+  window.__skew = 0;
+  Date.now = () => real() + window.__skew;
   window.__spoken = [];
   class Utt { constructor(text) { this.text = text; } }
   window.SpeechSynthesisUtterance = Utt;
@@ -54,24 +60,36 @@ async function seed(page, { ui = 'en', newToday = 99 } = {}) {
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('daber.v1')));
 const shot = (page, n) => (OUT ? page.screenshot({ path: `${OUT}/${n}.png`, animations: 'disabled', fullPage: true }) : null);
 
-// Answers the gist questions on screen: the first one wrong (when `miss`), the rest right.
-async function answerQuestions(page, { miss = false } = {}) {
+// Answers the gist questions on screen: the first one wrong (when `miss`), the rest right. The options of a
+// re-listen are shuffled, so the right one is found by its text. Returns whether every answer was marked as
+// the data says (the right option marked right, whatever its place).
+async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
+  let marked = true;
   for (let i = 0; i < 4; i++) {
     const grid = page.locator('.choices');
     if (!(await grid.count())) break;
-    const right = await page.evaluate(async () => {
+    const right = await page.evaluate(async (id) => {
       // The right option, read from the course data by the question shown.
       const { COURSES } = await import('./js/courses.js');
       const qText = document.querySelector('.prompt .meaning')?.textContent;
-      for (const src of [...COURSES.es.units.map((u) => u.story).filter(Boolean), ...COURSES.es.library]) {
-        for (const q of src.questions || []) if (q.q.en === qText || q.q.he === qText) return q.answer;
+      const shown = [...document.querySelectorAll('.choice')].map((b) => b.textContent);
+      for (const src of [...COURSES[id].units.map((u) => u.story).filter(Boolean), ...(COURSES[id].library || [])]) {
+        for (const q of src.questions || []) {
+          if (q.q.en !== qText && q.q.he !== qText) continue;
+          const o = q.options[q.answer];
+          const k = shown.findIndex((x) => x === o.en || x === o.he);
+          if (k >= 0) return k;
+        }
       }
       return 0;
-    });
-    const k = miss && i === 0 ? (right + 1) % 3 : right;
+    }, course);
+    const n = await page.locator('.choice').count();
+    const k = miss && i === 0 ? (right + 1) % n : right;
     await page.locator('.choice').nth(k).click();
+    marked = marked && await page.locator('.choice').nth(right).evaluate((b) => b.classList.contains('right'));
     await page.locator('.s-foot .btn.primary:not([disabled])').click();
   }
+  return marked;
 }
 
 (async () => {
@@ -117,10 +135,11 @@ async function answerQuestions(page, { miss = false } = {}) {
   const speakers = Object.keys(byWho);
   check(speakers.length >= 2 && new Set(speakers.map((w) => [...byWho[w]][0])).size === speakers.length, 'speakers do not get different voices: ' + JSON.stringify(Object.fromEntries(speakers.map((w) => [w, [...byWho[w]]]))));
   check(speakers.every((w) => byWho[w].size === 1), 'a speaker changes voice inside the conversation');
+  check(speakers.every((w) => !byWho[w].has('Paulina')), 'a Mexican voice speaks in a conversation from Spain: ' + JSON.stringify(Object.fromEntries(speakers.map((w) => [w, [...byWho[w]]]))));
   await shot(page, 'l2-hear');
   await page.locator('.s-foot .btn.primary').click();
   check(await page.locator('.prompt .label').innerText() === 'Question 1 of 2', 'not two gist questions');
-  await answerQuestions(page, { miss: true });
+  check(await answerQuestions(page, { miss: true }), 'a shuffled option is marked wrongly');
   await page.locator('.story-score').waitFor();
   check(/1 of 2/.test(await page.locator('.story-score').innerText()), 'score after one miss');
   check(await page.locator('.story-row.missed').count() >= 1, 'the answer line is not marked after a miss');
@@ -154,11 +173,14 @@ async function answerQuestions(page, { miss = false } = {}) {
   check(await page.locator('.story-row.missed').count() === 0, 'no lines marked when all is right');
   await page.getByRole('button', { name: 'Show the text' }).click();
   check(await page.locator('.ls-card .story-row .tl').count() > 0, 'the text cannot be shown after all right');
+  // Left on its result screen for five minutes: only up to the step's cap (2.5× its estimate, ≤ 4 min) counts.
+  await page.evaluate(() => { window.__skew += 300000; });
   await page.locator('.s-foot .btn.primary').click();
   await page.locator('.s-body > *').first().waitFor();
   st = await stored(page);
   const sessionListen = Object.values(st.days).map((d) => d.kinds?.es?.listen || 0).reduce((a, b) => a + b, 0);
   check(sessionListen > kinds, 'the session step\'s time is not booked as listening');
+  check(sessionListen - kinds <= 240000, `idle time on a re-listen booked as listening: ${sessionListen - kinds} ms`);
   const rated = Object.values(st.courses.es.ext.listen.cards).filter((c) => c.reps >= 1).length;
   check(rated >= 2, 'the session re-listen was not rated');
   await page.evaluate(() => { location.hash = '#/'; });
@@ -200,9 +222,14 @@ async function answerQuestions(page, { miss = false } = {}) {
   check(await page.locator('.ls-tr:not([hidden])').count() === 2, 'translation toggle');
   await page.waitForTimeout(400);
   check(await page.evaluate(() => window.__spoken.some((s) => s.rate >= 1)), 'the text is not heard while read');
+  // "Once more, faster" while the first read-along is still playing: every line after it at 1.15×.
+  await page.getByRole('button', { name: 'Listen while reading' }).click();
+  await page.waitForTimeout(30);
+  const before = await page.evaluate(() => window.__spoken.length);
   await page.getByRole('button', { name: /Once more, faster/ }).click();
-  await page.waitForTimeout(200);
-  check(await page.evaluate(() => window.__spoken.slice(-1)[0]?.rate) === 1.15, 'once more is not at 1.15×');
+  await page.waitForTimeout(1200);
+  const rates = await page.evaluate((n) => window.__spoken.slice(n).map((u) => u.rate), before);
+  check(rates.length === 2 && rates.every((r) => r === 1.15), 'once more, faster (tapped mid-play): ' + JSON.stringify(rates));
   await page.locator('.s-foot .btn.primary').click();
   await page.locator('.ls-page h1').waitFor();
   st = await stored(page);
@@ -255,6 +282,66 @@ async function answerQuestions(page, { miss = false } = {}) {
     check(r.spoken && r.spoken.voice !== 'Lucia' && r.spoken.rate >= 1.15 && r.spoken.rate <= 1.25, 'review voice: ' + JSON.stringify(r.spoken));
   }
   check(rv.out[0].spoken?.voice !== rv.out[1].spoken?.voice, 'the review voice does not rotate');
+
+  // 5c. Read instead of heard: its time is reading, not listening.
+  await seed(page);
+  await page.evaluate(() => { location.hash = '#/listen-play?id=es02'; });
+  await page.locator('.ls-card .story-dots').first().waitFor();
+  await page.getByRole('button', { name: 'Read it instead' }).click();
+  await page.locator('.ls-card .story-row.text').first().waitFor();
+  await page.locator('.s-foot .btn.primary').click();
+  check(await answerQuestions(page), 'read instead: an option is marked wrongly');
+  await page.locator('.story-score').waitFor();
+  await page.locator('.s-foot .btn.primary').click();
+  await page.locator('.ls-page h1').waitFor();
+  st = await stored(page);
+  const sum = (k) => Object.values(st.days).map((d) => d.kinds?.es?.[k] || 0).reduce((a, b) => a + b, 0);
+  check(sum('reading') > 0 && sum('listen') === 0, `read instead booked as listening: listen ${sum('listen')}, reading ${sum('reading')}`);
+  check(st.courses.es.ext.listen.cards.es02?.reps === 1, 'read instead: not rated');
+
+  // 5d. The literacy course (Russian, Hebrew interface): its tab, screen and re-reading say "read", not "listen".
+  await page.evaluate(async (DAY) => {
+    const { COURSES } = await import('./js/courses.js');
+    const s = JSON.parse(localStorage.getItem('daber.v1'));
+    const now = Date.now();
+    const c = COURSES.ru;
+    const cs = { started: now - 30 * DAY, profile: { ...c.defaultProfile }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: {} };
+    for (const u of c.units.slice(0, 12)) {
+      cs.units[u.id] = now - 21 * DAY;
+      for (const it of u.items) cs.intro[it.id] = now - 21 * DAY;
+      if (u.story) cs.stories[u.id] = { ts: now - 5 * DAY, ok: 3, n: 3 };
+    }
+    s.ui = 'he';
+    s.course = 'ru';
+    s.courses.ru = cs;
+    localStorage.setItem('daber.v1', JSON.stringify(s));
+  }, DAY);
+  await page.reload();
+  await page.evaluate(() => { location.hash = '#/listen'; });
+  await page.locator('.ls-page h1').waitFor();
+  check(await page.locator('#nav a[href="#/listen"]').innerText() === 'קריאה', 'Russian tab: ' + await page.locator('#nav a[href="#/listen"]').innerText());
+  check(await page.title() === 'קריאה · Daber', 'Russian title: ' + await page.title());
+  check(await page.locator('.ls-page h1').innerText() === 'קריאה', 'Russian heading');
+  const ruItem = await page.locator('.ls-item').first().innerText();
+  check(/קריאה אחרונה/.test(ruItem) && /הגיע הזמן לקרוא שוב/.test(ruItem), 'Russian entry: ' + ruItem.replace(/\n/g, ' | '));
+  check(!/האזנה|הקשבה|להקשיב/.test(await page.locator('.ls-page').innerText()), 'the Russian listen screen talks of listening');
+  await page.locator('.ls-item').first().getByRole('button', { name: /^קריאה/ }).click();
+  await page.locator('.ls-card .eyebrow').waitFor();
+  check(await page.locator('.ls-card .eyebrow').innerText() === 'קריאה חוזרת', 'Russian eyebrow: ' + await page.locator('.ls-card .eyebrow').innerText());
+  await page.locator('.s-foot .btn.primary').click();
+  check(await answerQuestions(page, { course: 'ru' }), 'Russian: an option is marked wrongly');
+  await page.locator('.ls-next').waitFor();
+  check(/הקריאה הבאה/.test(await page.locator('.ls-next').innerText()), 'Russian next line: ' + await page.locator('.ls-next').innerText());
+  await shot(page, 'l5d-ru-result');
+  await page.locator('.s-foot .btn.primary').click();
+  await page.locator('.ls-page h1').waitFor();
+  st = await stored(page);
+  check(Object.values(st.days).some((d) => d.kinds?.ru?.reading > 0), 'Russian: time not booked as reading');
+  // Switching back to Spanish switches the tab back.
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('daber.v1')); s.course = 'es'; s.ui = 'en'; localStorage.setItem('daber.v1', JSON.stringify(s)); });
+  await page.reload();
+  await page.locator('#nav a[href="#/listen"]').waitFor();
+  check(await page.locator('#nav a[href="#/listen"]').innerText() === 'Listen', 'Spanish tab after Russian');
 
   // 6. Hebrew interface (right to left) and dark mode: no sideways scrolling, target language left to right.
   await seed(page, { ui: 'he' });

@@ -19,7 +19,8 @@ const pick = (o) => o[state.ui] || o.en;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The speech options of each speaker of a text: a different installed voice per speaker where the phone has
-// several, otherwise the learner's voice with a small pitch shift (tts.js speakerVoice). rate: × the learner's.
+// several of the course's variety (never a voice from another country, unlabelled), otherwise the learner's
+// voice with a small pitch shift (tts.js speakerVoice). rate: × the learner's.
 export function castOf(lines, course, rate = 1) {
   const cast = [...new Set(lines.map((l) => l.who || ''))];
   const chosen = state.settings.voices[course.id] || '';
