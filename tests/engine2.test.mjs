@@ -1,7 +1,9 @@
 // The engine's round-2 scheduling (W1-E, ROADMAP B3 with the engine sides of B9, B20, B24, B25): receptive
 // items, implied credit, leeches and the contrast card, the last miss and latency per card, retries never
 // rated good, the Russian dictation / writing alternation and free letters, gender, the pace setting, the
-// learner's track, and the words lane — plus a time-based simulation of the gain.
+// learner's track, and the words lane — plus a time-based simulation of the gain. Pass 2 (B2, B8, B9, B10,
+// B11, B12): transformation drills, answer-it for solid items and Quick questions, the message to answer,
+// the learner's own sentences and name, Russian look-alikes, and pair swaps in conversation lines.
 //   node --test tests/engine2.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
