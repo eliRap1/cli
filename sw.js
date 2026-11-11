@@ -1,15 +1,29 @@
 // Offline support. Bump VERSION whenever any file changes so phones pick up the new build.
-const VERSION = 'daber-28';
+const VERSION = 'daber-29';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
+  'css/listen.css', 'css/talk.css', 'css/sounds.css', 'css/numbers.css', 'css/kit.css', 'css/me.css',
+  'css/reading.css', 'css/walk.css', 'css/fluency.css', 'css/reference.css', 'css/progress2.css', 'css/checkpoint.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'js/app.js', 'js/ui.js', 'js/i18n.js', 'js/store.js', 'js/srs.js', 'js/grade.js', 'js/engine.js',
   'js/courses.js', 'js/tts.js', 'js/ai.js', 'js/motivation.js', 'js/numbers.js', 'js/slips.js',
+  'js/registry.js', 'js/pseudo.js',
+  'js/listen.js', 'js/scenes.js', 'js/sounds.js', 'js/record.js', 'js/numdrill.js', 'js/kit.js',
+  'js/punct.js', 'js/reading.js', 'js/checkpoint.js', 'js/walk.js', 'js/fluency.js', 'js/search.js',
+  'js/strings/listen.js', 'js/strings/talk.js', 'js/strings/sounds.js', 'js/strings/numbers.js', 'js/strings/kit.js', 'js/strings/me.js',
+  'js/strings/reading.js', 'js/strings/walk.js', 'js/strings/fluency.js', 'js/strings/reference.js', 'js/strings/progress2.js', 'js/strings/checkpoint.js',
   'js/views/home.js', 'js/views/session.js', 'js/views/progress.js', 'js/views/course.js',
   'js/views/tutor.js', 'js/views/settings.js', 'js/views/method.js', 'js/views/onboarding.js', 'js/views/parts.js', 'js/views/story.js', 'js/views/motiv.js', 'js/views/placement.js',
+  'js/views/listen.js', 'js/views/talk.js', 'js/views/scene.js', 'js/views/sounds.js', 'js/views/numbers.js', 'js/views/kit.js',
+  'js/views/me.js', 'js/views/reading.js', 'js/views/checkpoint.js', 'js/views/walk.js', 'js/views/fluency.js', 'js/views/reference.js',
+  'js/views/mistakes.js',
   'data/es.js', 'data/de.js', 'data/ru.js', 'data/es2.js', 'data/fr.js', 'data/pt.js', 'data/it.js',
   'data/de2.js', 'data/fr2.js', 'data/it2.js', 'data/pt2.js', 'data/ru2.js',
   'data/es-stories.js', 'data/de-stories.js', 'data/ru-stories.js', 'data/fr-stories.js', 'data/it-stories.js', 'data/pt-stories.js',
+  'data/es-library.js', 'data/de-library.js', 'data/ru-library.js', 'data/fr-library.js', 'data/it-library.js', 'data/pt-library.js',
+  'data/es-scenes.js', 'data/de-scenes.js', 'data/ru-scenes.js', 'data/fr-scenes.js', 'data/it-scenes.js', 'data/pt-scenes.js',
+  'data/es-sounds.js', 'data/de-sounds.js', 'data/ru-sounds.js', 'data/fr-sounds.js', 'data/it-sounds.js', 'data/pt-sounds.js',
+  'data/es-words.js', 'data/de-words.js', 'data/ru-words.js', 'data/fr-words.js', 'data/it-words.js', 'data/pt-words.js',
   'data/forms/es.js', 'data/forms/de.js', 'data/forms/fr.js', 'data/forms/it.js', 'data/forms/pt.js',
 ];
 

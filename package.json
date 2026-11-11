@@ -5,7 +5,7 @@
   "description": "Language-learning PWA: spaced recall, listening and speaking in ten minutes a day.",
   "scripts": {
     "start": "python3 -m http.server 8080",
-    "test": "node --test tests/run.mjs",
+    "test": "node --test tests/run.mjs tests/*.test.mjs",
     "validate": "node tools/validate.mjs"
   }
 }

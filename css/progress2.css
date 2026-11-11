@@ -1,0 +1,5 @@
+/* Styles of the progress2 package. Linked once from index.html, after css/app.css.
+   Use only the :root tokens of css/app.css (colours, type, space, radius, shadow, motion), so light and dark
+   both work without rules of their own. Put any RTL rule here too, preferably with logical properties
+   (margin-inline-start, inset-inline-end, text-align: start) instead of html[dir="rtl"] overrides.
+   Prefix every selector with the package's own class, so nothing here restyles another screen. */

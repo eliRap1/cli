@@ -175,6 +175,13 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Headings, questions and verdicts take the focus from the app (screen readers, keyboard): they are not
+   controls, so no ring. */
+[tabindex="-1"]:focus { outline: none; }
+/* A [[snippet]] and the punctuation after it stay together (the break between them is the span's, nowrap);
+   a long snippet still wraps inside itself. */
+.nw { white-space: nowrap; }
+.nw > * { white-space: normal; }
 ::selection { background: var(--accent-soft); }
 noscript { display: block; padding: 40px 20px; text-align: center; }
 
@@ -296,7 +303,8 @@ body.bare #nav { display: none; }
 }
 [dir="rtl"] .card.tip { padding: 4px var(--s4) 4px 0; }
 .card.tip p { font-size: var(--t-lg); line-height: 1.5; }
-.card.tip:not([onclick]) { cursor: default; }
+a.card { color: inherit; text-decoration: none; }
+.card.tip:not(a) { cursor: default; }
 .link { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 650; font-size: var(--t-md); }
 .row { display: flex; gap: 10px; align-items: center; }
 .row.center { justify-content: center; }
@@ -804,7 +812,7 @@ html[dir="rtl"] .story-row.mine.bad { box-shadow: inset -3px 0 0 var(--bad); }
 .items li:first-child { border-top: 0; }
 .items li > div { flex: 1; min-width: 0; line-height: 1.35; }
 .items li .tl { font-size: 1.125rem; }
-.items li.unseen > div, .items li.unseen .icon-btn { opacity: .62; }
+.items li.unseen .tl { color: var(--muted); } /* (not opacity: the meaning under it keeps its contrast) */
 
 /* ── motivation components ──────────────────────────────────── */
 .level { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -1112,5 +1120,7 @@ html[dir="rtl"] .pl-words { justify-content: flex-end; }
 .pl-sum .hint { text-align: start; }
 .placement .btn.primary { margin-top: var(--s2); }
 .story-text { flex: 1; }
-.story-text .tl, .story-row.text .tl { display: block; text-align: left; }
-html[dir="rtl"] .story-text .tl, html[dir="rtl"] .story-row.text .tl { text-align: right; }
+.story-text .tl, .story-row.text .tl { display: block; direction: ltr; text-align: left; }
+/* A line in the language is one left-to-right block, also in the Hebrew interface: right-aligned, a
+   multi-line Russian sentence reads as if it were broken up. */
+.story-row.text > bdi { flex: 1; min-width: 0; }

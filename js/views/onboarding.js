@@ -119,11 +119,14 @@ export function onboardingView({ add = false } = {}) {
   }
 
   function stepMinutes() {
+    // The four buttons are named by the question above them.
+    const minutes = segmented([5, 10, 15, 20].map((m) => [m, t('nMin', { n: m })]), state.settings.minutes, (v) => { state.settings.minutes = v; }, '.wide');
+    minutes.setAttribute('aria-labelledby', 'ob-minutes');
     page(
       h('div.ob-bar', steps(2), backBtn(() => (hasPlacement() ? stepPlacement : stepProfile)())),
-      h('h1', t('obMinutes')),
+      h('h1#ob-minutes', t('obMinutes')),
       h('p.lead', t('obMinutesSub')),
-      segmented([5, 10, 15, 20].map((m) => [m, t('nMin', { n: m })]), state.settings.minutes, (v) => { state.settings.minutes = v; }, '.wide'),
+      minutes,
       h('p.hint', t('obMinutesHint')),
       next(t('obStart'), finish));
   }

@@ -14,6 +14,7 @@ import { levelBox, badge } from './motiv.js';
 import { renderStory } from './story.js';
 import { keyRow } from './parts.js';
 import { explainSlips } from '../slips.js';
+import { stepView, exerciseView } from '../registry.js';
 
 const AUDIO_ONLY = ['listen-mc', 'dictation'];
 // Nothing new is introduced in the last stretch of a session: there would be no time to practise it.
@@ -22,13 +23,15 @@ const NEW_CUTOFF = 90000;
 // counts a right answer as hard (it comes back a little sooner), never as wrong.
 const SLOW_AFTER = 21, SLOW_MS = 8000;
 
-export function sessionView({ mode = 'daily', min }) {
+export function sessionView({ mode = 'daily', min, more }) {
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
   const ui = state.ui;
   const tog = { audio: state.settings.audio, mic: state.settings.mic };
-  // ?min=3 gives a short catch-up session (offered after days away).
-  const minutes = Math.min(30, Math.max(2, Number(min) || state.settings.minutes));
+  // ?min=3 gives a short catch-up session (offered after days away). ?more=1 is "Practise a bit more" once
+  // today's goal is met: the same five minutes, with new items, as "5 more minutes" on the summary.
+  const extra = more === '1' && mode === 'daily';
+  const minutes = Math.min(30, Math.max(2, Number(min) || (extra ? 5 : state.settings.minutes)));
   const session = new Session({
     course, cs, mode, tog,
     minutes,
@@ -41,9 +44,12 @@ export function sessionView({ mode = 'daily', min }) {
     }),
   });
   mode = session.mode; // an unknown mode in the address falls back to the daily session
+  // Asked for explicitly: new items even past the day's ceiling, as the summary's "5 more minutes" does.
+  if (extra) session.extend(Date.now(), { force: true });
 
   let limit = minutes * 60000;
-  let step = null, stepStart = 0, onEnter = null, listening = null, storyCtl = null;
+  // stepCtl: { stop, mute } of a step that plays sound by itself (a story, a package's step).
+  let step = null, stepStart = 0, onEnter = null, listening = null, stepCtl = null;
   let pending = null; // an answer that has been judged but not yet confirmed with Continue
   let revealed = false; // the answer to the current step is on screen
   let micRefused = false; // permission denied or no microphone: say it aloud and check yourself instead
@@ -53,6 +59,7 @@ export function sessionView({ mode = 'daily', min }) {
   const levelAtStart = levelInfo(cs.xp || 0).level;
 
   const fill = h('div.bar-fill');
+  const bar = h('div.bar', { role: 'progressbar', 'aria-label': t('sessionProgress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, fill);
   const body = h('div.s-body');
   const foot = h('div.s-foot');
   // Sound and speaking are switched in a small labelled panel, not with two bare icons that look like
@@ -70,7 +77,7 @@ export function sessionView({ mode = 'daily', min }) {
   const root = h('div.session',
     h('header.s-top',
       h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('') }, icon('x')),
-      h('div.bar', fill), optsBtn),
+      bar, optsBtn),
     opts,
     body, foot);
 
@@ -96,7 +103,7 @@ export function sessionView({ mode = 'daily', min }) {
     paintToggles();
     save();
     toast(t(key === 'audio' ? (tog.audio ? 'audioOn' : 'audioOff') : (tog.mic ? 'micOn' : 'micOff')));
-    if (key === 'audio' && !tog.audio && step && step.kind === 'story') storyCtl?.mute();
+    if (key === 'audio' && !tog.audio && step && step.kind !== 'ex') stepCtl?.mute?.();
     if (key === 'mic' && !tog.mic) stopListening();
     // A question that can only be answered by ear (or by voice) is swapped for one that can be done now —
     // unless its answer is already on screen.
@@ -145,19 +152,24 @@ export function sessionView({ mode = 'daily', min }) {
     window.removeEventListener('pagehide', onHide);
     document.removeEventListener('visibilitychange', onVisibility);
     stopListening();
-    storyCtl?.stop();
+    stepCtl?.stop?.();
     stopSpeaking();
     persist(true);
   };
 
-  // Books the time spent on the current step so far (so it can be called more than once per step).
+  // Books the time spent on the current step so far (so it can be called more than once per step). Connected
+  // language may take minutes; a package's step can set its own cap (maxMs) and the kind of time (timeKind).
   function tick() {
     const now = Date.now();
-    const dt = Math.max(0, Math.min(now - stepStart, step && step.kind === 'story' ? 240000 : 60000));
+    const long = step && (step.kind === 'story' || !['ex', 'intro', 'pattern'].includes(step.kind));
+    const cap = step && Number.isFinite(step.maxMs) ? step.maxMs : long ? 240000 : 60000;
+    const dt = Math.max(0, Math.min(now - stepStart, cap));
     stepStart = now;
     session.stats.elapsed += dt;
-    addTime(dt, course.id);
-    fill.style.width = Math.min(100, (session.stats.elapsed / limit) * 100) + '%';
+    addTime(dt, course.id, now, step?.timeKind || null);
+    const pct = Math.min(100, (session.stats.elapsed / limit) * 100);
+    fill.style.width = pct + '%';
+    bar.setAttribute('aria-valuenow', String(Math.round(pct)));
   }
 
   function advance() {
@@ -171,7 +183,7 @@ export function sessionView({ mode = 'daily', min }) {
     save();
     if (session.stats.elapsed >= limit && !afterPattern) return summary();
     const allowNew = afterPattern || limit - session.stats.elapsed > NEW_CUTOFF;
-    const next = session.next({ allowNew }) || (session.extend(Date.now(), { allowNew }) ? session.next({ allowNew }) : null);
+    const next = session.next({ allowNew, now: Date.now() }) || (session.extend(Date.now(), { allowNew }) ? session.next({ allowNew, now: Date.now() }) : null);
     if (!next) return summary();
     step = next;
     stepStart = Date.now();
@@ -188,7 +200,12 @@ export function sessionView({ mode = 'daily', min }) {
       if (step.kind === 'pattern') pattern();
       else if (step.kind === 'story') storyStep();
       else if (step.kind === 'intro') intro();
-      else exercise();
+      else if (step.kind === 'ex') exercise();
+      else packageStep();
+      // A screen reader hears the new question, and keyboard focus is not lost on <body>. (Once the screen
+      // is in the page: the first step is drawn before it is.)
+      const shown = step;
+      requestAnimationFrame(() => { if (step === shown) focusStep(); });
     } catch (e) {
       // A step that cannot be drawn must never leave the learner on a blank screen: it is skipped.
       console.error('Step could not be shown, skipped:', step && (step.cid || step.kind), e);
@@ -197,6 +214,15 @@ export function sessionView({ mode = 'daily', min }) {
     }
   }
   let skips = 0;
+
+  // Focus goes to the step's question (an answer box takes it itself: its name is the question).
+  function focusStep() {
+    if (body.querySelector('input.answer') || foot.querySelector('.fb')) return;
+    const target = body.querySelector('[data-focus], .prompt .label, .card h2, .big-tl, h2');
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
 
   const primary = (label, fn) => h('button.btn.primary', { type: 'button', onclick: fn }, label);
   const autoSay = () => { if (tog.audio) say(step.item, course); };
@@ -216,11 +242,33 @@ export function sessionView({ mode = 'daily', min }) {
 
   function storyStep() {
     const current = step;
-    storyCtl = renderStory({
+    stepCtl = renderStory({
       unit: current.unit, course, body, foot, audio: () => tog.audio,
       setEnter: (fn) => { onEnter = fn; },
-      done: (res) => { storyCtl = null; session.finishStory(current, res); advance(); },
+      done: (res) => { stepCtl = null; session.finishStory(current, res); advance(); },
     });
+  }
+
+  // A step of a feature package (js/registry.js): it draws itself into body and foot and calls done().
+  function packageStep() {
+    const current = step;
+    const view = stepView(current.kind);
+    if (!view) throw new Error('no view registered for step ' + current.kind);
+    let finished = false;
+    const ctl = view({
+      step: current, session, course, cs, ui, body, foot, tog, primary,
+      audio: () => tog.audio,
+      mic: () => tog.mic && !micRefused,
+      setEnter: (fn) => { onEnter = fn; },
+      done: (result = {}) => {
+        if (finished || step !== current) return;
+        finished = true;
+        stepCtl = null;
+        session.finishStep(current, result);
+        advance();
+      },
+    });
+    if (!finished) stepCtl = ctl && typeof ctl === 'object' ? ctl : null;
   }
 
   function intro() {
@@ -280,7 +328,9 @@ export function sessionView({ mode = 'daily', min }) {
       case 'dictation':
         // Only what was actually said counts here, not other ways of expressing the same thing.
         // …plus spellings that sound exactly the same (French fatigué / fatiguée): the ear cannot tell.
-        typed(t('typeHear'), h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), [item.t, ...(item.hom || [])], false, { pronouns: false });
+        // In the spelling course the meaning is shown too: the ear alone cannot tell яблоко from яблока.
+        typed(t('typeHear'), [h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })),
+          course.script ? h('div.meaning', meaning(item)) : null], [item.t, ...(item.hom || [])], false, { pronouns: false });
         autoSay();
         break;
       case 'cloze': {
@@ -313,8 +363,18 @@ export function sessionView({ mode = 'daily', min }) {
       case 'read-aloud':
         speakEx(t('readAloud'), h('div.big-tl', tl(item.t, course)), [item.t], { pronouns: false });
         break;
-      default:
+      default: {
+        // An exercise form of a feature package (js/registry.js), drawn with the session's own helpers.
+        const custom = exerciseView(ex);
+        if (custom) {
+          custom({
+            step, item, course, cs, ui, tog, body, foot, primary, feedback, typed, speakEx, choices, autoSay,
+            setEnter: (fn) => { onEnter = fn; },
+          });
+          break;
+        }
         typed(t('writeIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), targets, true);
+      }
     }
   }
 
@@ -411,7 +471,7 @@ export function sessionView({ mode = 'daily', min }) {
 
   // Saying it from the meaning (speak) or reading the written text aloud (read-aloud).
   function speakEx(label, promptNode, targets, { pronouns = true, anyNumber = false, answerIt = false } = {}) {
-    const status = h('div.heard');
+    const status = h('div.heard', { 'aria-live': 'polite' });
     const useMic = canRecognize && tog.mic && !micRefused;
     // A sentence known for weeks should come without a long search: how long it takes to start speaking
     // is noted (from the prompt to the first sound heard), and a slow right answer counts as hard, never
@@ -495,7 +555,8 @@ export function sessionView({ mode = 'daily', min }) {
     onEnter = null;
     body.querySelector('.peek')?.remove(); // the question is in the sheet now
     let res = { correct, rating };
-    const title = h('div.fb-title');
+    // The verdict is announced and takes the focus, so it is heard and the keyboard stays in the sheet.
+    const title = h('div.fb-title', { role: 'status', tabIndex: -1 });
     const box = h('div.fb');
     const paint = () => {
       box.className = 'fb ' + (selfGrade ? 'neutral' : res.correct ? (res.rating < 3 && (verdict === 'accent' || verdict === 'typo' || verdict === 'spelling') ? 'warn' : 'ok') : 'bad');
@@ -636,6 +697,7 @@ export function sessionView({ mode = 'daily', min }) {
     // The buttons stay at the bottom of the sheet, reachable however long the explanation above them is.
     box.append(h('div.fb-head', h('span.fb-ico', { 'aria-hidden': 'true' }), title), ...rows, rule, extra, h('div.fb-actions', ...actions));
     foot.replaceChildren(box);
+    title.focus({ preventScroll: true });
     if (tog.audio) say(item, course);
   }
 
@@ -654,7 +716,7 @@ export function sessionView({ mode = 'daily', min }) {
     const stat = (v, k, cls = '') => h('div.stat' + cls, h('div.stat-v', v), h('div.stat-k', k));
     const earned = headline(newMilestones({ course, cs, days: state.days, earned: state.milestones }));
     const levelNow = levelInfo(cs.xp || 0).level;
-    const any = s.n || s.newItems || s.story;
+    const any = s.n || s.newItems || s.story || Object.keys(s.steps || {}).length;
     const ranOut = mode === 'daily' && s.elapsed < limit;
     const finished = ranOut && course.items.every((i) => cs.intro[i.id]);
     const mins = Math.max(1, Math.floor(s.elapsed / 60000));

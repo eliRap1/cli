@@ -1,0 +1,86 @@
+{
+ "note": "Syllabus for Italian units it09–it16 (stage 1, block 1), the plan for data/it2.js. A unit may use only words taught in it01–it08 (item targets and alternatives) plus the new_vocab of the units up to its own, in the order of the \"units\" array below, which is the teaching order (data/it2.js keeps the same order). Every prompt that uses tu or Lei is labelled (informal) / (formal) in English and (לא רשמי) / (רשמי) in Hebrew; a prompt to a group says (to a group).",
+ "characters": "Dani: Israeli, from Tel Aviv, 30, learning Italian, has two brothers and an 18-year-old sister, not married. Giulia: Italian, 28, has a dog, works on Tuesdays; her sister Sara (23) is Marco's girlfriend (revealed in it13). Marco: from Rome, lives here, speaks a little Hebrew, always sends people to the right when it is the left. Signora Rossi: runs the café, about seventy, uses Lei with Dani and tu with Giulia; has an unmarried son of thirty and a daughter. New in this block: Anna (a stranger at the station, it09), a waiter (it14), Paola (a host who writes to Dani, reply tasks).",
+ "units": [
+  {
+   "id": "it09",
+   "title_en": "Polite \"you\"",
+   "title_he": "פנייה מנומסת",
+   "situation": "Stopping a stranger, a shop assistant, a waiter or an older neighbour: getting their attention and the first questions.",
+   "pattern": "Lei = polite you, with the he / she form of the verb: Parla inglese? Come sta? Di dov'è? Ha un minuto? So Come si chiama? = what's your name (formal) or what's his / her name. Scusi! to stop someone, Senta! to call a waiter. Your own answers do not change.",
+   "new_vocab": ["Scusi! (Mi scusi!)", "Senta!", "signore (signor before a surname); signora known from the it08 story", "parla — you speak (formal) / he, she speaks", "si chiama — your name is (formal) / his, her name is", "Lei — you (formal)", "sta — you are (formal, how)", "è — you are (formal)", "israeliano / israeliana", "minuto", "prende — you take / have (formal)", "gentile"],
+   "items": ["scusi: Scusi!", "senta: Senta!", "buongiorno_signore: Buongiorno, signore.", "parla_inglese: Scusi, parla inglese?", "come_si_chiama: Come si chiama?", "e_lei: E Lei?", "come_sta: Come sta?", "di_dove_e: Di dov'è?", "e_di_qui: È di qui?", "sono_israeliano: Sono israeliano.", "ha_un_minuto: Scusi, ha un minuto?", "cosa_prende: Cosa prende?", "e_molto_gentile: Grazie, è molto gentile.", "lui_come_si_chiama: Come si chiama lui?", "si_chiama_marco: Si chiama Marco."],
+   "story": "At the station a lady (Anna) stops Dani to ask the way; both use Lei; Marco sends her right, Dani corrects him: left."
+  },
+  {
+   "id": "it10",
+   "title_en": "Sorry, can you repeat?",
+   "title_he": "סליחה, אפשר לחזור?",
+   "situation": "Keeping a conversation going when you do not understand: asking to repeat, to slow down, to write it down; asking for a word or a meaning.",
+   "pattern": "posso / puoi / può + a whole verb (-are, -ere, -ire): Può ripetere? Puoi parlare più piano? Mi può aiutare? si + verb = one…: Come si dice? Come si scrive? Cosa vuol dire? = what does it mean.",
+   "new_vocab": ["può — you can (formal) / he, she can", "puoi — you can (informal)", "posso — I can", "ripetere", "parlare", "scrivere, scriverlo (lo = it)", "aiutare", "fare (una domanda)", "si dice", "vuol dire", "si scrive", "ho capito / non ho capito (chunk)", "non lo so (so = I know)", "certo", "ah"],
+   "items": ["puo_ripetere: Può ripetere, per favore?", "puoi_ripetere: Puoi ripetere?", "puo_parlare_piu_piano: Può parlare più piano?", "puoi_parlare_piu_piano: Puoi parlare più piano?", "come_si_dice: Come si dice in italiano?", "cosa_vuol_dire: Cosa vuol dire?", "come_si_scrive: Come si scrive?", "puo_scriverlo: Può scriverlo, per favore?", "non_ho_capito: Non ho capito.", "ho_capito: Ah, ho capito!", "mi_puo_aiutare: Mi può aiutare?", "posso_fare_una_domanda: Posso fare una domanda?", "come_scusi: Come, scusi?", "non_lo_so: Non lo so.", "certo: Certo!"],
+   "story": "Marco talks too fast; Dani asks him to repeat and slow down; Marco asks where the station is, Giulia explains sempre dritto in other words, Marco still says right."
+  },
+  {
+   "id": "it11",
+   "title_en": "Numbers to 100, age, phone",
+   "title_he": "מספרים עד 100, גיל וטלפון",
+   "situation": "Prices at the till, saying and asking age, swapping phone numbers.",
+   "pattern": "11–19; tens; tens + digit in one word (ventidue), with the vowel dropped before uno and otto (ventuno, ventotto) and an accent on a final tre (ventitré). Age with avere: Ho trent'anni. Phone numbers in digits or pairs.",
+   "new_vocab": ["undici … diciannove", "venti, trenta, quaranta, cinquanta, sessanta, settanta, ottanta, novanta, cento", "ventuno, ventidue, ventitré, ventotto, trentotto", "anni (Quanti anni…?)", "fa (Quanto fa?)", "qual è", "tuo / mio (il tuo numero, il mio numero)", "numero, telefono", "dai (Mi dai…?)", "ecco"],
+   "items": ["undici_quindici: undici, dodici, tredici, quattordici, quindici", "sedici_diciannove: sedici, diciassette, diciotto, diciannove", "venti_cinquanta: venti, trenta, quaranta, cinquanta", "sessanta_cento: sessanta, settanta, ottanta, novanta, cento", "ventuno_ventitre: ventuno, ventidue, ventitré", "quanti_anni_hai: Quanti anni hai?", "ho_trentanni: Ho trent'anni.", "lei_ha_ventotto_anni: Lei ha ventotto anni.", "quanto_fa: Quanto fa?", "sono_trentotto_euro: Sono trentotto euro.", "qual_e_il_tuo_numero: Qual è il tuo numero di telefono?", "mi_dai_il_tuo_numero: Mi dai il tuo numero?", "ecco_il_mio_numero: Ecco il mio numero."],
+   "story": "Giulia asks for Dani's number and age; she jokes that Signora Rossi is a hundred; Signora Rossi: seventy, and Giulia's coffee now costs a hundred euros."
+  },
+  {
+   "id": "it12",
+   "title_en": "Family",
+   "title_he": "משפחה",
+   "situation": "Talking about your family and asking about someone else's.",
+   "pattern": "mio / mia, tuo / tua, suo / sua agree with the thing owned. Normally with an article (il mio numero, la mia famiglia, la mia ragazza), but one family member in the singular takes none (mia madre, mio marito); the plural takes it back (i miei genitori).",
+   "new_vocab": ["madre (mamma), padre (papà)", "fratello / fratelli, sorella", "genitori", "famiglia", "marito, moglie", "ragazza (ragazzo)", "figli, figlio, figlia", "sposato", "tua, sua, miei", "vive (vivere)", "con"],
+   "items": ["mia_madre: mia madre", "mio_padre: mio padre", "mio_fratello: mio fratello", "mia_sorella: mia sorella", "i_miei_genitori: i miei genitori", "la_mia_famiglia: la mia famiglia", "mio_marito: mio marito", "mia_moglie: mia moglie", "la_mia_ragazza: la mia ragazza", "ho_due_fratelli: Ho due fratelli e una sorella.", "hai_figli: Hai figli?", "ho_un_figlio_e_una_figlia: Ho un figlio e una figlia.", "sei_sposato: Sei sposato?", "come_sta_tua_madre: Come sta tua madre?", "giulia_vive_con_sua_madre: Giulia vive con sua madre."],
+   "story": "Dani shows Signora Rossi a family photo; she asks about his sister for her unmarried son, then about Dani for her daughter; Dani asks for the bill."
+  },
+  {
+   "id": "it13",
+   "title_en": "Where, when, why?",
+   "title_he": "איפה, מתי, למה?",
+   "situation": "Getting to know someone and making plans: the question words.",
+   "pattern": "Question word first, then the verb; a noun subject after the verb. dove, quando, chi, che cosa / cosa, quale (qual è), quanto / quanti; perché = why and because; Come mai? = how come.",
+   "new_vocab": ["perché", "studi (you study)", "Italia", "quando", "abiti / abito (abitare)", "chi (con chi)", "stasera", "fai (fare)", "quale", "quanti (agreeing)", "come mai"],
+   "items": ["perche: Perché?", "perche_studi_italiano: Perché studi italiano?", "perche_vado_in_italia: Perché vado in Italia.", "quando_vieni: Quando vieni?", "dove_abiti: Dove abiti?", "abito_a_tel_aviv: Abito a Tel Aviv.", "dove_sei: Dove sei?", "sono_a_casa: Sono a casa.", "chi_e_lui: Chi è lui?", "con_chi_vai: Con chi vai?", "vado_con_mia_sorella: Vado con mia sorella.", "che_cosa_fai_stasera: Che cosa fai stasera?", "quale_vuoi: Quale vuoi?", "quanti_fratelli_hai: Quanti fratelli hai?", "come_mai: Come mai?"],
+   "story": "Dani is going to Rome tonight because Marco is there with his girlfriend; Giulia asks question after question: the girlfriend, Sara, is her sister."
+  },
+  {
+   "id": "it14",
+   "title_en": "We and they",
+   "title_he": "אנחנו והם",
+   "situation": "Speaking for a group (at a restaurant, about your family) and to a group.",
+   "pattern": "noi -iamo for every verb; voi -ate / -ete / -ite (infinitive -re → -te); loro -ano (-are verbs) / -ono (the rest), capire → capiscono. By heart: siamo, siete, sono; abbiamo, avete, hanno; andiamo, andate, vanno.",
+   "new_vocab": ["siamo, siete", "israeliani", "parliamo, parlate, parlano", "in due (Siamo in due)", "avete, abbiamo, hanno", "tavolo", "prenotazione", "prendete, prendiamo", "abitano (vivono)", "capiscono", "andate", "loro, voi"],
+   "items": ["siamo_israeliani: Siamo israeliani.", "di_dove_siete: Di dove siete?", "a_casa_parliamo_ebraico: A casa parliamo ebraico.", "parlate_inglese: Parlate inglese?", "siamo_in_due: Siamo in due.", "quanti_siete: Quanti siete?", "avete_un_tavolo: Avete un tavolo per due?", "abbiamo_una_prenotazione: Abbiamo una prenotazione.", "cosa_prendete: Cosa prendete?", "prendiamo_due_caffe: Prendiamo due caffè.", "i_miei_genitori_abitano: I miei genitori abitano a Tel Aviv.", "non_parlano_inglese: Non parlano inglese.", "capiscono_un_po: Capiscono un po' di italiano.", "hanno_due_figli: Hanno due figli.", "dove_andate: Dove andate?"],
+   "story": "Dani, Giulia, Marco and Sara at a restaurant: Marco's 'reservation' does not exist; Dani asks for a table for four; the waiter asks where they are from."
+  },
+  {
+   "id": "it15",
+   "title_en": "Days and times",
+   "title_he": "ימים ושעות",
+   "situation": "Making a plan for a day and a time; opening days and hours.",
+   "pattern": "Days without 'on': sabato = this Saturday, il sabato = every Saturday. alle tre e mezza, e un quarto, alle nove meno un quarto; È l'una / all'una (singular). oggi, domani, stasera; va bene.",
+   "new_vocab": ["lunedì … domenica", "giorno, oggi, domani", "a che ora", "apre", "e mezza, e un quarto, meno un quarto", "all'una", "lavoro (I work)", "al mare", "museo, chiuso", "ma (but)", "A domani!", "va bene"],
+   "items": ["lunedi_mercoledi: lunedì, martedì, mercoledì", "giovedi_domenica: giovedì, venerdì, sabato, domenica", "che_giorno_e_oggi: Che giorno è oggi?", "oggi_e_venerdi: Oggi è venerdì.", "a_che_ora_apre: A che ora apre?", "alle_tre_e_mezza: alle tre e mezza", "sono_le_otto_e_un_quarto: Sono le otto e un quarto.", "alle_nove_meno_un_quarto: alle nove meno un quarto", "all_una: all'una", "il_sabato_non_lavoro: Il sabato non lavoro.", "sabato_vado_al_mare: Sabato vado al mare.", "il_museo_e_chiuso: Il museo è chiuso il lunedì.", "martedi_no_mercoledi_si: Martedì no, ma mercoledì sì.", "a_domani: A domani!", "domani_alle_otto_va_bene: Domani alle otto va bene?"],
+   "story": "Dani wants to go to the museum tomorrow, but it is Monday and the museum is closed; Giulia works on Tuesdays; they settle on Wednesday at a quarter to nine at the station."
+  },
+  {
+   "id": "it16",
+   "title_en": "Likes",
+   "title_he": "מה אני אוהב/ת",
+   "situation": "Getting to know someone through what you like and don't like, and reacting.",
+   "pattern": "mi piace + one thing or a verb, mi piacciono + several things; ti piace? (informal), Le piace? (formal); the thing keeps its article; Anche a me / A me no / Neanche a me; E a te?",
+   "new_vocab": ["piace, piacciono", "ti, Le (to you)", "Italia with the article (l'Italia)", "cani", "ballare", "cucinare", "anche, a me", "neanche", "adoro", "te (a te)"],
+   "items": ["mi_piace: Mi piace.", "ti_piace: Ti piace?", "le_piace_l_italia: Le piace l'Italia?", "mi_piace_molto_il_caffe: Mi piace molto il caffè italiano.", "non_mi_piace_la_birra: Non mi piace la birra.", "mi_piacciono_i_cani: Mi piacciono i cani.", "ti_piace_ballare: Ti piace ballare?", "mi_piace_cucinare: Mi piace cucinare.", "anche_a_me: Anche a me.", "a_me_no: A me no.", "neanche_a_me: Neanche a me.", "cosa_ti_piace_fare: Cosa ti piace fare?", "adoro_la_pizza: Adoro la pizza!", "e_a_te: E a te?"],
+   "story": "Giulia asks Dani what he likes; he does not like dogs — until he remembers that Giulia has one, which is now eating his pizza."
+  }
+ ]
+}

@@ -6,7 +6,11 @@
 
 const VOICED = { б: 'п', в: 'ф', г: 'к', д: 'т', ж: 'ш', з: 'с' };
 const VOICELESS = new Set('пфктшсхцчщ');
-const HUSH = new Set('жшчщц');
+// ж ш ч щ, after which и/ы, а/я, у/ю are fixed (жи ши, ча ща, чу щу). Not ц: цирк / цыган is its own rule.
+const HUSH = new Set('жшчщ');
+// -тся / -ться, and the way it is heard and sometimes written: ца, тса, цца (нравица, учица, нравитса).
+const TSA = /ть?ся$/;
+const TSA_HEARD = /(?:ц|тс|тц|цц|тьс|тьц)[ая]$/;
 // Written one way, said another: silent letters, and сч / жч said as щ (счастье, мужчина).
 const SILENT = /вств|стн|здн|лнц|рдц|здц|сч|жч|зч/;
 
@@ -61,9 +65,13 @@ function ruleFor(e, word, stress = -1) {
   const prev = word[e.at - 1], next = word[e.at + 1];
   if (e.op === 'sub') {
     const vowels = VOWEL.test(e.t) && VOWEL.test(e.u);
-    if (vowels && e.at === stress) return null;
+    // Spelling rules that hold under stress as well, so they come before the stressed-vowel exit:
+    // жи ши / ча ща / чу щу (машына, хочю, ищю), ц with и or ы (цырк, цыган), and ь for ъ (сьел, подьезд).
     const hush = HUSH.has(prev) && ((e.t === 'и' && e.u === 'ы') || (e.t === 'а' && e.u === 'я') || (e.t === 'у' && e.u === 'ю'));
     if (hush) return 'ru10';
+    if (prev === 'ц' && ((e.t === 'и' && e.u === 'ы') || (e.t === 'ы' && e.u === 'и'))) return 'ru15';
+    if ((e.t === 'ъ' && e.u === 'ь') || (e.t === 'ь' && e.u === 'ъ')) return 'ru06';
+    if (vowels && e.at === stress) return null;
     // An unstressed inflected ending in a longer word (с мамой, на работе, помнишь): unit 17.
     if (vowels && word.length >= 4 && ENDINGS.has(word.slice(e.at)) && VOWEL.test(word.slice(0, e.at))) return VERB_ENDINGS.has(word.slice(e.at)) ? 'ru17:verb' : 'ru17';
     if (e.t === 'о' && e.u === 'а') return 'ru07';
@@ -108,6 +116,11 @@ export function explainSlips(course, pairs, { unit = '' } = {}) {
     const u = typed.toLowerCase().replace(/[^\p{L}]/gu, '');
     const stress = stressAt(word, st ? st.toLowerCase().replace(/[^\p{L}\u0301]/gu, '') : '');
     // Two equally short readings of the slip (любоф: в→ф and no ь, or no в and ь→ф): the one the rules explain.
+    // -тся / -ться written as heard (нравица, учица, нравитса): the -тся rule, whatever the letters.
+    if (TSA.test(word) && TSA_HEARD.test(u) && u.replace(TSA_HEARD, '') === word.replace(TSA, '')) {
+      if (!seen.has('ru12') && course.slips.ru12?.en) { seen.add('ru12'); out.push({ unit: 'ru12', text: { en: course.slips.ru12.en, he: course.slips.ru12.he } }); }
+      continue;
+    }
     const explained = (list) => list.filter((e) => ruleFor(e, word, stress)).length;
     const [x, y] = [edits(u, word, 'sub'), edits(u, word, 'del')];
     const ops = explained(y) > explained(x) ? y : x;
@@ -143,4 +156,20 @@ export function spellingTrap(text, st = '') {
     if (!/́/.test(w) && !w.includes('ё')) return /[оея]/.test(w); // no stress mark: assume a trap
     return [...w].some((ch, k) => /[оея]/.test(ch) && w[k + 1] !== '́');
   });
+}
+
+// Words run together or split apart: не with a verb (незнаю for не знаю, or не плохо for неплохо) is unit
+// ru22's rule, any other (вшколе, тоже / то же, в месте for вместе) unit ru23's — once the course has those
+// units; until then nothing is said. input: what was typed; target: the sentence it should have been. Word
+// by word comparisons (explainSlips) cannot see these: the two answers have a different number of words.
+export function boundarySlips(course, input, target) {
+  if (!course.slips) return [];
+  const toks = (s) => String(s).toLowerCase().replace(/́/g, '').replace(/ё/g, 'е').split(/[^\p{L}-]+/u).filter(Boolean);
+  const t = toks(target), u = toks(input);
+  const found = [];
+  // run together: two words of the target typed as one
+  for (let i = 0; i + 1 < t.length; i++) if (u.includes(t[i] + t[i + 1]) && !t.includes(t[i] + t[i + 1])) found.push(t[i] === 'не' ? 'ru22' : 'ru23');
+  // split apart: one word of the target typed as two
+  for (let i = 0; i + 1 < u.length; i++) if (t.includes(u[i] + u[i + 1]) && !u.includes(u[i] + u[i + 1])) found.push(u[i] === 'не' ? 'ru22' : 'ru23');
+  return [...new Set(found)].filter((x) => course.slips[x]?.en).map((x) => ({ unit: x, text: { en: course.slips[x].en, he: course.slips[x].he } })).slice(0, 2);
 }

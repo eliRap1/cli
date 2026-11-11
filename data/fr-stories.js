@@ -103,7 +103,7 @@ export default {
   "lines": [
    {
     "who": "Léa",
-    "t": "Bonjour ! Tu es Dani ? Tu es d'Israël ?",
+    "t": "Bonjour ! Vous êtes Dani ? Vous êtes d'Israël ?",
     "en": "Hello! Are you Dani? Are you from Israel?",
     "he": "שלום! אתה דני? אתה מישראל?"
    },
@@ -615,13 +615,13 @@ export default {
     "who": "Madame Martin",
     "t": "Deux cafés, c'est six euros.",
     "en": "Two coffees, that's six euros.",
-    "he": "שני קפה, זה שישה יורו."
+    "he": "שני קפה, זה שישה אירו."
    },
    {
     "who": "Dani",
     "t": "Six euros ? Léa, tu as six euros ?",
     "en": "Six euros? Léa, do you have six euros?",
-    "he": "שישה יורו? לאה, יש לך שישה יורו?"
+    "he": "שישה אירו? לאה, יש לך שישה אירו?"
    }
   ],
   "questions": [
@@ -957,6 +957,1257 @@ export default {
     "lines": [
      6,
      7
+    ]
+   }
+  ]
+ },
+ "fr09": {
+  "title": {
+   "en": "Too fast for me",
+   "he": "מהר מדי בשבילי"
+  },
+  "lines": [
+   {
+    "who": "Madame Martin",
+    "t": "Bonjour ! Vous voulez un café, une bière, une pizza ?",
+    "en": "Hello! Would you like a coffee, a beer, a pizza?",
+    "he": "שלום! אתה רוצה קפה, בירה, פיצה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Pardon ? Vous parlez trop vite pour moi. Vous pouvez répéter, s'il vous plaît ?",
+    "en": "Sorry? You speak too fast for me. Can you repeat that, please?",
+    "he": "סליחה? את מדברת מהר מדי בשבילי. את יכולה לחזור על זה, בבקשה?"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Un café ? Une bière ? Une pizza ?",
+    "en": "A coffee? A beer? A pizza?",
+    "he": "קפה? בירה? פיצה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Un café, s'il vous plaît. Et ça, c'est quoi ?",
+    "en": "A coffee, please. And what's that?",
+    "he": "קפה, בבקשה. ומה זה?",
+    "use": true
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Ça ? C'est un croissant.",
+    "en": "That? It's a croissant.",
+    "he": "זה? זה קרואסון."
+   },
+   {
+    "who": "Dani",
+    "t": "Un croissant ? Ça s'écrit comment ?",
+    "en": "A croissant? How do you spell that?",
+    "he": "קרואסון? איך כותבים את זה?",
+    "use": true
+   },
+   {
+    "who": "Madame Martin",
+    "t": "C, R, O, I, deux S, A, N, T.",
+    "en": "C, R, O, I, double S, A, N, T.",
+    "he": "C, R, O, I, שתי S, A, N, T."
+   },
+   {
+    "who": "Dani",
+    "t": "Un moment… Vous pouvez l'écrire, s'il vous plaît ?",
+    "en": "Just a moment… Can you write it down, please?",
+    "he": "רק רגע… את יכולה לכתוב לי את זה, בבקשה?",
+    "use": true
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Pas de problème. Et en hébreu, comment on dit ça ?",
+    "en": "No problem. And how do you say that in Hebrew?",
+    "he": "אין בעיה. ואיך אומרים את זה בעברית?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "En hébreu ? On dit croissant !",
+    "en": "In Hebrew? We say croissant!",
+    "he": "בעברית? אומרים קרואסון!"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Croissant ? C'est français, ça !",
+    "en": "Croissant? But that's French!",
+    "he": "קרואסון? אבל זאת צרפתית!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does Dani ask Madame Martin to repeat?",
+     "he": "למה דני מבקש ממדאם מרטן לחזור על מה שאמרה?"
+    },
+    "options": [
+     {
+      "en": "She speaks too fast for him",
+      "he": "היא מדברת מהר מדי בשבילו"
+     },
+     {
+      "en": "He wants something else",
+      "he": "הוא רוצה משהו אחר"
+     },
+     {
+      "en": "The café is too noisy",
+      "he": "יש רעש בבית הקפה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "How does Madame Martin help Dani with the new word?",
+     "he": "איך מדאם מרטן עוזרת לדני עם המילה החדשה?"
+    },
+    "options": [
+     {
+      "en": "She says it in English",
+      "he": "היא אומרת אותה באנגלית"
+     },
+     {
+      "en": "She spells it, letter by letter",
+      "he": "היא מאייתת אותה, אות אחרי אות"
+     },
+     {
+      "en": "She gives him a croissant",
+      "he": "היא נותנת לו קרואסון"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "What is funny at the end?",
+     "he": "מה מצחיק בסוף?"
+    },
+    "options": [
+     {
+      "en": "Madame Martin speaks Hebrew",
+      "he": "מדאם מרטן מדברת עברית"
+     },
+     {
+      "en": "Dani does not like croissants",
+      "he": "דני לא אוהב קרואסונים"
+     },
+     {
+      "en": "In Hebrew the word is croissant too",
+      "he": "גם בעברית המילה היא קרואסון"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fr10": {
+  "title": {
+   "en": "Ninety or nineteen?",
+   "he": "תשעים או תשע-עשרה?"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "L'addition, s'il vous plaît !",
+    "en": "The bill, please!",
+    "he": "את החשבון, בבקשה!"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Deux cafés et une pizza… Ça fait quatre-vingt-dix euros.",
+    "en": "Two coffees and a pizza… That comes to ninety euros.",
+    "he": "שני קפה ופיצה… זה יוצא תשעים אירו."
+   },
+   {
+    "who": "Dani",
+    "t": "Quatre-vingt-dix euros ? Pour deux cafés et une pizza ?",
+    "en": "Ninety euros? For two coffees and a pizza?",
+    "he": "תשעים אירו? על שני קפה ופיצה?",
+    "use": true
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Pardon ! Dix-neuf euros. Pas quatre-vingt-dix, dix-neuf !",
+    "en": "Sorry! Nineteen euros. Not ninety, nineteen!",
+    "he": "סליחה! תשעה-עשר אירו. לא תשעים, תשעה-עשר!"
+   },
+   {
+    "who": "Hugo",
+    "t": "Dani, tu as quel âge ? Quatre-vingt-dix ans ?",
+    "en": "Dani, how old are you? Ninety?",
+    "he": "דני, בן כמה אתה? תשעים?"
+   },
+   {
+    "who": "Dani",
+    "t": "Non ! J'ai trente-deux ans. Et toi ?",
+    "en": "No! I'm thirty-two. And you?",
+    "he": "לא! אני בן שלושים ושתיים. ואתה?",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Moi ? J'ai vingt-neuf ans. Et Madame Martin a quatre-vingts ans !",
+    "en": "Me? I'm twenty-nine. And Madame Martin is eighty!",
+    "he": "אני? אני בן עשרים ותשע. ומדאם מרטן בת שמונים!"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Quatre-vingts ans ? Non ! J'ai soixante et onze ans !",
+    "en": "Eighty? No! I'm seventy-one!",
+    "he": "שמונים? לא! אני בת שבעים ואחת!",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Pardon ! Soixante et onze, pas quatre-vingts.",
+    "en": "Sorry! Seventy-one, not eighty.",
+    "he": "סליחה! שבעים ואחת, לא שמונים."
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Et pour vous, Hugo, l'addition, c'est vingt-neuf euros !",
+    "en": "And for you, Hugo, the bill is twenty-nine euros!",
+    "he": "ובשבילך, הוגו, החשבון הוא עשרים ותשעה אירו!"
+   },
+   {
+    "who": "Hugo",
+    "t": "Vingt-neuf euros ? C'est mon âge !",
+    "en": "Twenty-nine euros? That's my age!",
+    "he": "עשרים ותשעה אירו? זה הגיל שלי!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "How much do the coffees and the pizza really cost?",
+     "he": "כמה באמת עולים הקפה והפיצה?"
+    },
+    "options": [
+     {
+      "en": "Ninety euros",
+      "he": "תשעים אירו"
+     },
+     {
+      "en": "Nineteen euros",
+      "he": "תשעה-עשר אירו"
+     },
+     {
+      "en": "Twenty-nine euros",
+      "he": "עשרים ותשעה אירו"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "How old is Madame Martin?",
+     "he": "בת כמה מדאם מרטן?"
+    },
+    "options": [
+     {
+      "en": "Seventy-one",
+      "he": "שבעים ואחת"
+     },
+     {
+      "en": "Eighty",
+      "he": "שמונים"
+     },
+     {
+      "en": "Ninety",
+      "he": "תשעים"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Hugo get a bill of twenty-nine euros?",
+     "he": "למה הוגו מקבל חשבון של עשרים ותשעה אירו?"
+    },
+    "options": [
+     {
+      "en": "He ordered another pizza",
+      "he": "הוא הזמין עוד פיצה"
+     },
+     {
+      "en": "It is his birthday",
+      "he": "יש לו יום הולדת"
+     },
+     {
+      "en": "He made Madame Martin older than she is",
+      "he": "הוא אמר שמדאם מרטן מבוגרת ממה שהיא"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6,
+     7,
+     9
+    ]
+   }
+  ]
+ },
+ "fr11": {
+  "title": {
+   "en": "Léa's family",
+   "he": "המשפחה של לאה"
+  },
+  "lines": [
+   {
+    "who": "Léa",
+    "t": "Dani, c'est ma famille.",
+    "en": "Dani, this is my family.",
+    "he": "דני, זאת המשפחה שלי."
+   },
+   {
+    "who": "Dani",
+    "t": "C'est ton père ?",
+    "en": "Is that your father?",
+    "he": "זה אבא שלך?",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Oui, c'est mon père, et c'est ma mère. Mes parents habitent à Lyon.",
+    "en": "Yes, that's my father, and that's my mother. My parents live in Lyon.",
+    "he": "כן, זה אבא שלי, וזאת אמא שלי. ההורים שלי גרים בליון."
+   },
+   {
+    "who": "Dani",
+    "t": "Et ça, c'est ton frère ? Il a quel âge ?",
+    "en": "And is that your brother? How old is he?",
+    "he": "וזה אח שלך? בן כמה הוא?",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "C'est mon frère, Thomas. Il a trente-cinq ans. Il a deux enfants, un fils et une fille.",
+    "en": "That's my brother, Thomas. He's thirty-five. He has two children, a son and a daughter.",
+    "he": "זה אח שלי, תומא. הוא בן שלושים וחמש. יש לו שני ילדים, בן ובת."
+   },
+   {
+    "who": "Dani",
+    "t": "Et sa femme ?",
+    "en": "And his wife?",
+    "he": "ואשתו?"
+   },
+   {
+    "who": "Léa",
+    "t": "Sa femme est d'Israël ! Elle parle hébreu avec ses enfants.",
+    "en": "His wife is from Israel! She speaks Hebrew with her children.",
+    "he": "אשתו מישראל! היא מדברת עברית עם הילדים שלה.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "D'Israël ? Et son fils parle hébreu ?",
+    "en": "From Israel? And does his son speak Hebrew?",
+    "he": "מישראל? והבן שלו מדבר עברית?",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Oui, un peu. Et toi, Dani ? Tu as des frères et sœurs ?",
+    "en": "Yes, a little. And you, Dani? Do you have brothers and sisters?",
+    "he": "כן, קצת. ואתה, דני? יש לך אחים ואחיות?"
+   },
+   {
+    "who": "Dani",
+    "t": "J'ai une sœur, Noa. Elle a vingt-huit ans. Elle habite à Londres.",
+    "en": "I have a sister, Noa. She's twenty-eight. She lives in London.",
+    "he": "יש לי אחות, נועה. היא בת עשרים ושמונה. היא גרה בלונדון."
+   },
+   {
+    "who": "Léa",
+    "t": "À Londres ? Avec son mari ?",
+    "en": "In London? With her husband?",
+    "he": "בלונדון? עם בעלה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Non, non ! Ma sœur n'a pas de mari.",
+    "en": "No, no! My sister doesn't have a husband.",
+    "he": "לא, לא! לאחותי אין בעל."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where do Léa's parents live?",
+     "he": "איפה גרים ההורים של לאה?"
+    },
+    "options": [
+     {
+      "en": "In Paris",
+      "he": "בפריז"
+     },
+     {
+      "en": "In Lyon",
+      "he": "בליון"
+     },
+     {
+      "en": "In Israel",
+      "he": "בישראל"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "Who in Léa's family is from Israel?",
+     "he": "מי במשפחה של לאה מישראל?"
+    },
+    "options": [
+     {
+      "en": "Her brother's wife",
+      "he": "אשתו של אחיה"
+     },
+     {
+      "en": "Her mother",
+      "he": "אמא שלה"
+     },
+     {
+      "en": "Her brother",
+      "he": "אח שלה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "What do we learn about Dani's sister?",
+     "he": "מה אנחנו לומדים על האחות של דני?"
+    },
+    "options": [
+     {
+      "en": "She lives in Lyon with her husband",
+      "he": "היא גרה בליון עם בעלה"
+     },
+     {
+      "en": "She is thirty-five",
+      "he": "היא בת שלושים וחמש"
+     },
+     {
+      "en": "She lives in London and isn't married",
+      "he": "היא גרה בלונדון ואינה נשואה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9,
+     11
+    ]
+   }
+  ]
+ },
+ "fr12": {
+  "title": {
+   "en": "So many questions",
+   "he": "כל כך הרבה שאלות"
+  },
+  "lines": [
+   {
+    "who": "Hugo",
+    "t": "Dani, ta sœur arrive quand ?",
+    "en": "Dani, when is your sister arriving?",
+    "he": "דני, מתי אחותך מגיעה?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Demain, à huit heures.",
+    "en": "Tomorrow, at eight o'clock.",
+    "he": "מחר, בשמונה."
+   },
+   {
+    "who": "Hugo",
+    "t": "Et elle habite où, ta sœur ?",
+    "en": "And where does your sister live?",
+    "he": "ואיפה אחותך גרה?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "À Londres. Pourquoi ?",
+    "en": "In London. Why?",
+    "he": "בלונדון. למה?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Pourquoi pas ? Elle parle quelles langues ?",
+    "en": "Why not? What languages does she speak?",
+    "he": "למה לא? אילו שפות היא מדברת?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Hébreu, anglais et un peu français.",
+    "en": "Hebrew, English and a little French.",
+    "he": "עברית, אנגלית וקצת צרפתית."
+   },
+   {
+    "who": "Hugo",
+    "t": "Et qu'est-ce qu'elle fait demain soir ?",
+    "en": "And what is she doing tomorrow evening?",
+    "he": "ומה היא עושה מחר בערב?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Je ne sais pas. Hugo… tu veux un café avec ma sœur ?",
+    "en": "I don't know. Hugo… do you want a coffee with my sister?",
+    "he": "אני לא יודע. הוגו… אתה רוצה לשתות קפה עם אחותי?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Moi ? Non, non… Oui.",
+    "en": "Me? No, no… Yes.",
+    "he": "אני? לא, לא… כן."
+   },
+   {
+    "who": "Dani",
+    "t": "Elle arrive à la gare à huit heures. Est-ce que c'est loin pour toi ?",
+    "en": "She's arriving at the station at eight. Is it far for you?",
+    "he": "היא מגיעה לתחנה בשמונה. זה רחוק בשבילך?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Non, ce n'est pas loin ! J'arrive !",
+    "en": "No, it's not far! I'll be there!",
+    "he": "לא, זה לא רחוק! אני בא!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where does Dani's sister live?",
+     "he": "איפה גרה האחות של דני?"
+    },
+    "options": [
+     {
+      "en": "In Paris",
+      "he": "בפריז"
+     },
+     {
+      "en": "In London",
+      "he": "בלונדון"
+     },
+     {
+      "en": "In Tel Aviv",
+      "he": "בתל אביב"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Which languages does she speak?",
+     "he": "אילו שפות היא מדברת?"
+    },
+    "options": [
+     {
+      "en": "Hebrew, English and a little French",
+      "he": "עברית, אנגלית וקצת צרפתית"
+     },
+     {
+      "en": "Only Hebrew and English",
+      "he": "רק עברית ואנגלית"
+     },
+     {
+      "en": "French and English",
+      "he": "צרפתית ואנגלית"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Hugo ask so many questions?",
+     "he": "למה הוגו שואל כל כך הרבה שאלות?"
+    },
+    "options": [
+     {
+      "en": "He needs a lift from the station",
+      "he": "הוא צריך הסעה מהתחנה"
+     },
+     {
+      "en": "He is learning Hebrew",
+      "he": "הוא לומד עברית"
+     },
+     {
+      "en": "He wants to meet Dani's sister",
+      "he": "הוא רוצה להכיר את האחות של דני"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     7,
+     8
+    ]
+   }
+  ]
+ },
+ "fr13": {
+  "title": {
+   "en": "A table for four",
+   "he": "שולחן לארבעה"
+  },
+  "lines": [
+   {
+    "who": "Madame Martin",
+    "t": "Bonsoir ! Vous êtes combien ?",
+    "en": "Good evening! How many of you are there?",
+    "he": "ערב טוב! כמה אתם?"
+   },
+   {
+    "who": "Dani",
+    "t": "On est deux… Non, quatre ! Hugo et Léa vont arriver.",
+    "en": "There are two of us… No, four! Hugo and Léa are going to come.",
+    "he": "אנחנו שניים… לא, ארבעה! הוגו ולאה יגיעו.",
+    "use": true
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Ils sont en retard ?",
+    "en": "Are they late?",
+    "he": "הם מאחרים?"
+   },
+   {
+    "who": "Noa",
+    "t": "Oui, ils sont en retard. On attend ?",
+    "en": "Yes, they are late. Shall we wait?",
+    "he": "כן, הם מאחרים. נחכה?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Non, on mange ! J'ai faim.",
+    "en": "No, let's eat! I'm hungry.",
+    "he": "לא, אוכלים! אני רעב."
+   },
+   {
+    "who": "Hugo",
+    "t": "Bonsoir ! Pardon, on est en retard !",
+    "en": "Good evening! Sorry, we're late!",
+    "he": "ערב טוב! סליחה, איחרנו!",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Bonsoir ! Tu es Noa ? Enchantée ! Tu parles français ?",
+    "en": "Good evening! Are you Noa? Nice to meet you! Do you speak French?",
+    "he": "ערב טוב! את נועה? נעים מאוד! את מדברת צרפתית?"
+   },
+   {
+    "who": "Noa",
+    "t": "Un peu. Dani et moi, nous parlons hébreu.",
+    "en": "A little. Dani and I speak Hebrew.",
+    "he": "קצת. דני ואני מדברים עברית.",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Et moi, je parle un peu hébreu !",
+    "en": "And I speak a little Hebrew!",
+    "he": "ואני מדבר קצת עברית!"
+   },
+   {
+    "who": "Dani",
+    "t": "Très peu !",
+    "en": "Very little!",
+    "he": "ממש קצת!"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Bon, vous êtes quatre. Qu'est-ce que vous voulez ?",
+    "en": "Right, there are four of you. What would you like?",
+    "he": "טוב, אתם ארבעה. מה אתם רוצים?"
+   },
+   {
+    "who": "Noa",
+    "t": "Pour moi, une pizza et une bière, s'il vous plaît !",
+    "en": "For me, a pizza and a beer, please!",
+    "he": "בשבילי פיצה ובירה, בבקשה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does Dani say \"four\" and not \"two\"?",
+     "he": "למה דני אומר \"ארבעה\" ולא \"שניים\"?"
+    },
+    "options": [
+     {
+      "en": "Hugo and Léa are coming later",
+      "he": "הוגו ולאה מגיעים מאוחר יותר"
+     },
+     {
+      "en": "Noa is very hungry",
+      "he": "נועה רעבה מאוד"
+     },
+     {
+      "en": "Madame Martin asks twice",
+      "he": "מדאם מרטן שואלת פעמיים"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Dani want to do while they wait?",
+     "he": "מה דני רוצה לעשות בזמן שהם מחכים?"
+    },
+    "options": [
+     {
+      "en": "Wait for the others",
+      "he": "לחכות לאחרים"
+     },
+     {
+      "en": "Go to Hugo's place",
+      "he": "ללכת להוגו"
+     },
+     {
+      "en": "Eat right away",
+      "he": "לאכול מיד"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Which language do Dani and Noa speak together?",
+     "he": "באיזו שפה דני ונועה מדברים ביניהם?"
+    },
+    "options": [
+     {
+      "en": "French",
+      "he": "צרפתית"
+     },
+     {
+      "en": "Hebrew",
+      "he": "עברית"
+     },
+     {
+      "en": "English",
+      "he": "אנגלית"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7
+    ]
+   }
+  ]
+ },
+ "fr14": {
+  "title": {
+   "en": "Are you free on Saturday?",
+   "he": "את פנויה בשבת?"
+  },
+  "lines": [
+   {
+    "who": "Hugo",
+    "t": "Noa, tu es libre samedi ?",
+    "en": "Noa, are you free on Saturday?",
+    "he": "נועה, את פנויה בשבת?",
+    "use": true
+   },
+   {
+    "who": "Noa",
+    "t": "Samedi ? Non, je vais à Lyon avec Léa.",
+    "en": "Saturday? No, I'm going to Lyon with Léa.",
+    "he": "בשבת? לא, אני נוסעת לליון עם לאה."
+   },
+   {
+    "who": "Hugo",
+    "t": "Et dimanche ?",
+    "en": "And Sunday?",
+    "he": "וביום ראשון?"
+   },
+   {
+    "who": "Noa",
+    "t": "Dimanche, je suis libre. Pourquoi ?",
+    "en": "On Sunday I'm free. Why?",
+    "he": "ביום ראשון אני פנויה. למה?"
+   },
+   {
+    "who": "Hugo",
+    "t": "On mange ensemble dimanche ? Chez moi, à midi ?",
+    "en": "Shall we eat together on Sunday? At my place, at noon?",
+    "he": "נאכל ביחד ביום ראשון? אצלי, ב-12 בצהריים?",
+    "use": true
+   },
+   {
+    "who": "Noa",
+    "t": "À midi ? Le dimanche, je mange à une heure.",
+    "en": "At noon? On Sundays I eat at one.",
+    "he": "ב-12? בימי ראשון אני אוכלת באחת.",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Pas de problème. À une heure et demie ?",
+    "en": "No problem. At half past one?",
+    "he": "אין בעיה. באחת וחצי?"
+   },
+   {
+    "who": "Noa",
+    "t": "Une heure et demie… Mon train part à quatre heures moins le quart.",
+    "en": "Half past one… My train leaves at a quarter to four.",
+    "he": "אחת וחצי… הרכבת שלי יוצאת ברבע לארבע."
+   },
+   {
+    "who": "Hugo",
+    "t": "Ton train pour Londres ? Dimanche ?",
+    "en": "Your train to London? On Sunday?",
+    "he": "הרכבת שלך ללונדון? ביום ראשון?"
+   },
+   {
+    "who": "Noa",
+    "t": "Oui. Lundi matin, je travaille !",
+    "en": "Yes. On Monday morning I'm working!",
+    "he": "כן. ביום שני בבוקר אני עובדת!"
+   },
+   {
+    "who": "Hugo",
+    "t": "Bon. Dimanche, à une heure. À dimanche !",
+    "en": "Right. Sunday, at one. See you on Sunday!",
+    "he": "טוב. ביום ראשון, באחת. נתראה ביום ראשון!",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why isn't Noa free on Saturday?",
+     "he": "למה נועה לא פנויה בשבת?"
+    },
+    "options": [
+     {
+      "en": "She is working",
+      "he": "היא עובדת"
+     },
+     {
+      "en": "She is going to Lyon with Léa",
+      "he": "היא נוסעת לליון עם לאה"
+     },
+     {
+      "en": "Her train leaves",
+      "he": "הרכבת שלה יוצאת"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "When does Noa's train leave?",
+     "he": "מתי יוצאת הרכבת של נועה?"
+    },
+    "options": [
+     {
+      "en": "On Sunday at a quarter to four",
+      "he": "ביום ראשון ברבע לארבע"
+     },
+     {
+      "en": "On Monday morning",
+      "he": "ביום שני בבוקר"
+     },
+     {
+      "en": "On Sunday at noon",
+      "he": "ביום ראשון ב-12 בצהריים"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7,
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "What time do they finally meet on Sunday?",
+     "he": "באיזו שעה הם נפגשים בסוף ביום ראשון?"
+    },
+    "options": [
+     {
+      "en": "At noon",
+      "he": "ב-12 בצהריים"
+     },
+     {
+      "en": "At half past one",
+      "he": "באחת וחצי"
+     },
+     {
+      "en": "At one o'clock",
+      "he": "באחת"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     10
+    ]
+   }
+  ]
+ },
+ "fr15": {
+  "title": {
+   "en": "No cheese?",
+   "he": "בלי גבינה?"
+  },
+  "lines": [
+   {
+    "who": "Hugo",
+    "t": "Noa, tu aimes le fromage ?",
+    "en": "Noa, do you like cheese?",
+    "he": "נועה, את אוהבת גבינה?",
+    "use": true
+   },
+   {
+    "who": "Noa",
+    "t": "Le fromage ? Non. Je n'aime pas le fromage.",
+    "en": "Cheese? No. I don't like cheese.",
+    "he": "גבינה? לא. אני לא אוהבת גבינה.",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Tu n'aimes pas le fromage ? Pourquoi ?",
+    "en": "You don't like cheese? Why?",
+    "he": "את לא אוהבת גבינה? למה?"
+   },
+   {
+    "who": "Noa",
+    "t": "Je ne sais pas. Je préfère la pizza !",
+    "en": "I don't know. I prefer pizza!",
+    "he": "אני לא יודעת. אני מעדיפה פיצה!"
+   },
+   {
+    "who": "Hugo",
+    "t": "Moi aussi, j'adore la pizza ! Et tu préfères le café ou le thé ?",
+    "en": "Me too, I love pizza! And do you prefer coffee or tea?",
+    "he": "גם אני, אני מת על פיצה! ואת מעדיפה קפה או תה?"
+   },
+   {
+    "who": "Noa",
+    "t": "Le thé. Je n'aime pas le café.",
+    "en": "Tea. I don't like coffee.",
+    "he": "תה. אני לא אוהבת קפה."
+   },
+   {
+    "who": "Hugo",
+    "t": "Moi non plus ! Je préfère le thé.",
+    "en": "Me neither! I prefer tea.",
+    "he": "גם אני לא! אני מעדיף תה.",
+    "use": true
+   },
+   {
+    "who": "Noa",
+    "t": "Et qu'est-ce que tu aimes faire, le week-end ?",
+    "en": "And what do you like doing at the weekend?",
+    "he": "ומה אתה אוהב לעשות בסוף השבוע?",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "J'aime lire, et j'adore la mer.",
+    "en": "I like reading, and I love the sea.",
+    "he": "אני אוהב לקרוא, ואני מת על הים."
+   },
+   {
+    "who": "Noa",
+    "t": "Moi aussi ! J'aime beaucoup la mer à Tel-Aviv.",
+    "en": "Me too! I really like the sea in Tel Aviv.",
+    "he": "גם אני! אני מאוד אוהבת את הים בתל אביב."
+   },
+   {
+    "who": "Dani",
+    "t": "Hugo ? Tu n'aimes pas le café ? Toi ?",
+    "en": "Hugo? You don't like coffee? You?",
+    "he": "הוגו? אתה לא אוהב קפה? אתה?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Moi ? Non… Je préfère le thé… aujourd'hui !",
+    "en": "Me? No… I prefer tea… today!",
+    "he": "אני? לא… אני מעדיף תה… היום!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What doesn't Noa like?",
+     "he": "מה נועה לא אוהבת?"
+    },
+    "options": [
+     {
+      "en": "Pizza and tea",
+      "he": "פיצה ותה"
+     },
+     {
+      "en": "Cheese and coffee",
+      "he": "גבינה וקפה"
+     },
+     {
+      "en": "The sea",
+      "he": "את הים"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1,
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Hugo like doing at the weekend?",
+     "he": "מה הוגו אוהב לעשות בסוף השבוע?"
+    },
+    "options": [
+     {
+      "en": "Reading, and going to the sea",
+      "he": "לקרוא, וללכת לים"
+     },
+     {
+      "en": "Eating cheese",
+      "he": "לאכול גבינה"
+     },
+     {
+      "en": "Travelling to Tel Aviv",
+      "he": "לטוס לתל אביב"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "Why is Dani surprised?",
+     "he": "למה דני מופתע?"
+    },
+    "options": [
+     {
+      "en": "Noa doesn't like cheese",
+      "he": "נועה לא אוהבת גבינה"
+     },
+     {
+      "en": "Hugo likes reading",
+      "he": "הוגו אוהב לקרוא"
+     },
+     {
+      "en": "Hugo says he doesn't like coffee",
+      "he": "הוגו אומר שהוא לא אוהב קפה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6,
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "fr16": {
+  "title": {
+   "en": "You know what?",
+   "he": "אתה יודע מה?"
+  },
+  "lines": [
+   {
+    "who": "Léa",
+    "t": "Dani, tu sais quoi ?",
+    "en": "Dani, you know what?",
+    "he": "דני, אתה יודע מה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Non, quoi ?",
+    "en": "No, what?",
+    "he": "לא, מה?"
+   },
+   {
+    "who": "Léa",
+    "t": "Hugo et ta sœur… ils sont ensemble !",
+    "en": "Hugo and your sister… they are together!",
+    "he": "הוגו ואחותך… הם ביחד!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Ah bon ? C'est vrai ?",
+    "en": "Oh, really? Is that true?",
+    "he": "באמת? זה נכון?",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Oui, c'est vrai. Ils parlent beaucoup… en anglais !",
+    "en": "Yes, it's true. They talk a lot… in English!",
+    "he": "כן, זה נכון. הם מדברים הרבה… באנגלית!"
+   },
+   {
+    "who": "Dani",
+    "t": "Je vois… En fait, Noa habite à Londres, pas à Paris.",
+    "en": "I see… Actually, Noa lives in London, not in Paris.",
+    "he": "הבנתי… בעצם, נועה גרה בלונדון, לא בפריז.",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "C'est dommage. Bref, Hugo va à Londres samedi !",
+    "en": "That's a pity. Anyway, Hugo is going to London on Saturday!",
+    "he": "חבל. בקיצור, הוגו נוסע ללונדון בשבת!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "À Londres ? Hugo ? Il ne parle pas anglais !",
+    "en": "To London? Hugo? He doesn't speak English!",
+    "he": "ללונדון? הוגו? הוא לא מדבר אנגלית!"
+   },
+   {
+    "who": "Léa",
+    "t": "Euh… un peu.",
+    "en": "Um… a little.",
+    "he": "אממ… קצת."
+   },
+   {
+    "who": "Dani",
+    "t": "Bon. Alors… c'est super !",
+    "en": "Right. Well then… that's great!",
+    "he": "טוב. אז… זה מעולה!",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Tu es content ?",
+    "en": "Are you happy?",
+    "he": "אתה שמח?"
+   },
+   {
+    "who": "Dani",
+    "t": "Oui ! En fait, j'aime bien Hugo.",
+    "en": "Yes! Actually, I like Hugo.",
+    "he": "כן! בעצם, אני מחבב את הוגו."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What is Léa's news?",
+     "he": "מה החדשות של לאה?"
+    },
+    "options": [
+     {
+      "en": "Hugo and Noa are together",
+      "he": "הוגו ונועה ביחד"
+     },
+     {
+      "en": "Hugo is moving to Lyon",
+      "he": "הוגו עובר לליון"
+     },
+     {
+      "en": "Noa is coming to live in Paris",
+      "he": "נועה באה לגור בפריז"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "What problem does Dani see?",
+     "he": "איזו בעיה דני רואה?"
+    },
+    "options": [
+     {
+      "en": "Hugo doesn't like Noa",
+      "he": "הוגו לא אוהב את נועה"
+     },
+     {
+      "en": "Noa lives in London",
+      "he": "נועה גרה בלונדון"
+     },
+     {
+      "en": "Noa doesn't speak French",
+      "he": "נועה לא מדברת צרפתית"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "How does Dani feel at the end?",
+     "he": "איך דני מרגיש בסוף?"
+    },
+    "options": [
+     {
+      "en": "Angry with Hugo",
+      "he": "כועס על הוגו"
+     },
+     {
+      "en": "Worried about the trip",
+      "he": "מודאג מהנסיעה"
+     },
+     {
+      "en": "Happy — he likes Hugo",
+      "he": "שמח — הוא מחבב את הוגו"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9,
+     10,
+     11
     ]
    }
   ]

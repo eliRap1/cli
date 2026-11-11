@@ -173,29 +173,79 @@ const NEAR = (() => {
 // Is typed word `a` one finger slip away from target word `b` — and a slip that cannot be grammar?
 // Grammar lives in vowels and endings (habla/hablo, fahrt/fährt, puedo/pudo, sprecht/spricht, nehmen/
 // nahmen) and in first letters (meine/seine/deine), so the rule is narrow on purpose:
-//   · the first letter and the last two are right;
-//   · a consonant too many or too few (posible/possible), a doubled letter (necesiito), or a vowel
-//     too many or too few where it cannot make or break a diphthong (pelicla for pelicula, but not
-//     pudo for puedo);
-//   · a consonant replaced by a neighbouring key (trabaho for trabajo) — never a changed vowel;
-//   · two letters swapped, unless both are vowels (schreiben/schrieben are both words).
+//   · the first letter is right;
+//   · two neighbouring letters swapped, anywhere after it (Bueons, Buenso), unless both are vowels
+//     (schreiben/schrieben are both words);
+//   · the last letter typed twice (Buenoss);
+//   · otherwise the last two letters are right, and: a consonant too many or too few (posible/possible),
+//     a doubled letter (necesiito), or a vowel too many or too few where it cannot make or break a
+//     diphthong (pelicla for pelicula, but not pudo for puedo);
+//   · or a consonant replaced by a neighbouring key (trabaho for trabajo) — never a changed vowel.
+// Whatever the slip, a typed word that is itself a word of the language is never one (checkTyped).
 function fingerSlip(a, b) {
-  if (a === b || commonSuffix(a, b) < 2) return false;
+  if (a === b) return false;
   let i = 0;
   while (i < a.length && i < b.length && a[i] === b[i]) i++;
   if (i === 0) return false;
+  if (a.length === b.length && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)) return !(isVowel(a[i]) && isVowel(a[i + 1]));
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  if (long.length === short.length + 1 && long === short + short[short.length - 1]) return true;
+  if (commonSuffix(a, b) < 2) return false;
   if (a.length === b.length) {
     if (a.slice(i + 1) === b.slice(i + 1)) return !isVowel(a[i]) && !isVowel(b[i]) && NEAR.has(a[i] + b[i]);
-    if (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)) return !(isVowel(a[i]) && isVowel(a[i + 1]));
     return false;
   }
-  const [long, short] = a.length > b.length ? [a, b] : [b, a];
   if (long.length - short.length !== 1 || long.slice(i + 1) !== short.slice(i)) return false;
   // A consonant, or any letter typed twice (necesiito), is a slip; a single vowel only where it has no
   // vowel next to it.
   if (!isVowel(long[i]) || long[i] === long[i - 1] || long[i] === long[i + 1]) return true;
   return !isVowel(long[i - 1]) && !isVowel(long[i + 1]);
 }
+
+// Slips that are sounds, not fingers: in Italian a single or double consonant (vorei for vorrei) and a
+// missing or extra h after c or g (ciamo for chiamo) are heard differently, and in Portuguese r / rr,
+// s / ss and lh / nh / l / n are. Never a typo there — wrong, with the reason. a: typed, b: target
+// (both lower case and folded). Returns a SOUND_NOTES key or ''.
+const CONSONANT = /^[bcdfghjklmnpqrstvwxz]$/;
+function soundSlip(a, b, lang) {
+  const id = lang.slice(0, 2);
+  if (id !== 'it' && id !== 'pt') return '';
+  if (Math.abs(a.length - b.length) === 1) {
+    const [long, short] = a.length > b.length ? [a, b] : [b, a];
+    let i = 0;
+    while (i < short.length && long[i] === short[i]) i++;
+    if (long.slice(i + 1) !== short.slice(i)) return '';
+    const x = long[i];
+    // (the letter added or left out, and whether it doubles its neighbour where a double consonant is
+    // heard: after a vowel, before a vowel — or, in Italian, before l or r: doppio, sopra. Elsewhere,
+    // "Grrazie" or "Buonngiorno", a doubled letter is a finger slip.)
+    const at = long[i - 1] === x ? i - 1 : i;
+    const doubled = CONSONANT.test(x) && long[at + 1] === x && isVowel(long[at - 1]) && (isVowel(long[at + 2]) || (id === 'it' && /^[lr]$/.test(long[at + 2] || '')));
+    if (id === 'it') {
+      if (doubled) return 'it-double';
+      if (x === 'h' && /[cg]/.test(long[i - 1] || '') && /[eiéèì]/.test(long[i + 1] || '')) return 'it-ch';
+    } else {
+      if (doubled && x === 'r') return 'pt-rr';
+      if (doubled && x === 's') return 'pt-ss';
+      if (x === 'h' && /[ln]/.test(long[i - 1] || '') && isVowel(long[i + 1])) return 'pt-lh';
+    }
+    return '';
+  }
+  // Portuguese lh for nh (or the other way round): one letter changed, the h after it kept.
+  if (id === 'pt' && a.length === b.length) {
+    const k = [...a].findIndex((ch, j) => ch !== b[j]);
+    if (k >= 0 && a.slice(k + 1) === b.slice(k + 1) && /^[ln]$/.test(a[k]) && /^[ln]$/.test(b[k]) && a[k + 1] === 'h') return 'pt-lh';
+  }
+  return '';
+}
+// What the learner is told about such a slip, in the interface language. [[…]] marks the target language.
+export const SOUND_NOTES = {
+  'it-double': { en: 'In Italian a double consonant is a different sound: hold it a little longer ([[vorrei]], [[caffè]]).', he: 'באיטלקית עיצור כפול הוא צליל אחר: מחזיקים אותו קצת יותר זמן ([[vorrei]], [[caffè]]).' },
+  'it-ch': { en: 'Before e and i, [[ch]] and [[gh]] sound like k and g ([[chiamo]], [[spaghetti]]); without the h they sound like ch and j ([[ciao]], [[gelato]]).', he: 'לפני e ו-i, הצירופים [[ch]] ו-[[gh]] נשמעים כמו ק ו-ג ([[chiamo]], [[spaghetti]]); בלי ה-h הם נשמעים כמו צ׳ ו-ג׳ ([[ciao]], [[gelato]]).' },
+  'pt-rr': { en: 'In Portuguese [[r]] between vowels is a light tap ([[caro]]) and [[rr]] a throaty sound ([[carro]]): two different words.', he: 'בפורטוגזית [[r]] בין תנועות היא נקישה קלה ([[caro]]), ו-[[rr]] היא צליל גרוני ([[carro]]): אלה שתי מילים שונות.' },
+  'pt-ss': { en: 'In Portuguese [[s]] between vowels sounds like z ([[casa]]); [[ss]] keeps the s sound ([[passa]]).', he: 'בפורטוגזית [[s]] בין תנועות נשמעת כמו ז ([[casa]]); [[ss]] נשמעת כמו ס ([[passa]]).' },
+  'pt-lh': { en: 'In Portuguese [[lh]] (like the lli in million) and [[nh]] (like the ny in canyon) are one sound each, written with two letters: [[filho]], [[vinho]].', he: 'בפורטוגזית [[lh]] (כמו לְי) ו-[[nh]] (כמו נְי) הם צליל אחד שנכתב בשתי אותיות: [[filho]], [[vinho]].' },
+};
 
 // Spellings that sound the same, per language.
 const SOUNDS = {
@@ -341,11 +391,102 @@ function maskNumbers(s, lang) {
   return out.replace(tail, '#').replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#').replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#');
 }
 
+// ── Right answers with a little more ─────────────────────────────────────────
+// People add a polite word at the edge of what they say ("Quiero un café, por favor", "Scusi, dov'è il
+// bagno?", "Très bien, merci."): the answer is still right. Narrow on purpose: only these words, only at the
+// start or the end, around an answer that is otherwise exactly right (accents aside) and at least two words
+// long — "Bueno" with "pues" before it is not "Bueno". Yes / no only before the answer, and a yes never
+// before a negated one. A warmer thanks ("Muchas gracias", "Grazie mille") is right for a plain one.
+const POLITE = {
+  es: ['por favor', 'gracias', 'muchas gracias', 'perdona', 'perdone', 'oye', 'oiga', 'pues', 'bueno'],
+  fr: ["s'il vous plaît", "s'il te plaît", 'merci', 'merci beaucoup', 'excusez-moi', 'pardon'],
+  it: ['per favore', 'grazie', 'grazie mille', 'scusi', 'scusa'],
+  pt: ['por favor', 'obrigado', 'obrigada', 'muito obrigado', 'muito obrigada', 'desculpa', 'desculpe'],
+  de: ['bitte', 'danke', 'danke schön', 'vielen Dank'],
+};
+const POLITE_LEAD = { fr: ['oui', 'non'], de: ['ja', 'nein'] };
+const WARMER = {
+  es: [['muchas gracias', 'gracias'], ['muchísimas gracias', 'gracias']], fr: [['merci beaucoup', 'merci']],
+  it: [['grazie mille', 'grazie'], ['grazie tante', 'grazie']], pt: [['muito obrigado', 'obrigado'], ['muito obrigada', 'obrigada']],
+  de: [['danke schön', 'danke'], ['danke sehr', 'danke'], ['vielen Dank', 'danke']],
+};
+// The answer without its polite edges: [{ core, extra, single }] — single: the core may be one word.
+function politeCores(input, lang) {
+  const id = lang.slice(0, 2);
+  if (!POLITE[id]) return [];
+  const key = (x) => fold(x, lang);
+  const raw = words(input, lang).split(' ').filter(Boolean), toks = raw.map(key);
+  const out = [];
+  for (const [warm, plain] of WARMER[id] || []) if (toks.join(' ') === key(words(warm, lang))) out.push({ core: plain, extra: warm, single: true, plain });
+  // Each phrase both with its apostrophe as a break and without it (s il vous plait, sil vous plait),
+  // kept with its written form for the note.
+  const phrases = POLITE[id].flatMap((p) => [key(words(p, lang)), key(normalize(p, lang))].map((k) => ({ w: k.split(' '), p })));
+  const leads = [...phrases, ...(POLITE_LEAD[id] || []).map((p) => ({ w: [p], p }))];
+  const longest = (list) => list.reduce((x, y) => (y.w.length > x.w.length ? y : x), { w: [], p: '' });
+  const at = (from) => longest(leads.filter(({ w }) => w.every((x, k) => toks[from + k] === x)));
+  const back = (to) => longest(phrases.filter(({ w }) => w.length <= to && w.every((x, k) => toks[to - w.length + k] === x)));
+  const starts = [{ n: 0, said: [] }], ends = [{ n: toks.length, said: [] }];
+  for (let k = 0; k < 2; k++) {
+    const m = at(starts[k].n);
+    if (!m.w.length) break;
+    starts.push({ n: starts[k].n + m.w.length, said: [...starts[k].said, m.p] });
+  }
+  for (let k = 0; k < 2; k++) {
+    const m = back(ends[k].n);
+    if (!m.w.length) break;
+    ends.push({ n: ends[k].n - m.w.length, said: [m.p, ...ends[k].said] });
+  }
+  const yes = (YES_NO[id] || []).filter((y, i) => i === 0 || y === 'si' || y === 'doch'), lead = new Set(YES_NO[id] || []);
+  for (const { n: a, said: pre } of starts) for (const { n: b, said: post } of ends) {
+    if ((!a && b === toks.length) || b - a < 1) continue;
+    const core = raw.slice(a, b);
+    // (no yes before a negated answer, and no yes / no before an answer that is one: "Non, oui")
+    const before = toks.slice(0, a);
+    if (before.some((w) => lead.has(w)) && (lead.has(toks[a]) || (before.some((w) => yes.includes(w)) && NEGATED[id]?.test(core.join(' '))))) continue;
+    out.push({ core: core.join(' '), extra: [...pre, ...post].join(', '), single: false });
+  }
+  return out;
+}
+
+// polite: a polite word at the edge of an otherwise exactly right answer is fine (above): 'ok' (or 'accent'),
+// with a note. Off where the exact words were given (pronouns: false — dictation, reading aloud): there a
+// word that was not said is a mistake.
+// digits: a number typed as digits ("Ça coûte 5 euros.") is right, with a nudge to learn to write the word.
+// Not in a literacy course (typos: false), where writing the word is the skill.
+// A right answer may carry note: { code: 'polite' | 'digits', en, he } and a wrong one why: { code, en, he }
+// (a sound slip, see soundSlip) — one line to show under the verdict. [[…]] marks the target language.
+export function checkTyped(input, targets, opts = {}) {
+  const r = grade(input, targets, opts);
+  if (r.result !== 'wrong') return r;
+  const { lang = '', pronouns = true, typos = true, anyNumber = false } = opts;
+  const { polite = pronouns, digits = typos } = opts;
+  const inner = { ...opts, polite: false, digits: false };
+  if (digits && !anyNumber && /\d/.test(String(input))) {
+    for (const text of spelledOut(String(input), lang).slice(1)) {
+      const d = grade(text, targets, inner);
+      if (d.result === 'wrong') continue;
+      const typed = new Set(words(input, lang).split(' ').map((w) => fold(w, lang)));
+      const learn = words(d.best, lang).split(' ').filter((w) => w && !typed.has(fold(w, lang))).join(' ');
+      return { ...d, input: r.input, note: { code: 'digits', en: `Right. Learn to write it in words too: [[${learn}]].`, he: `נכון. כדאי ללמוד לכתוב את זה גם במילים: [[${learn}]].` } };
+    }
+  }
+  if (polite) {
+    for (const { core, extra, single, plain } of politeCores(input, lang)) {
+      const p = grade(core, targets, inner);
+      if ((p.result !== 'ok' && p.result !== 'accent') || (!single && words(p.best, lang).split(' ').length < 2)) continue;
+      const note = plain ? { en: `Right — [[${extra}]] is a warmer [[${plain}]].`, he: `נכון — [[${extra}]] זה [[${plain}]] חם יותר.` }
+        : { en: `Right — and adding [[${extra}]] is fine.`, he: `נכון — וגם התוספת [[${extra}]] בסדר.` };
+      return { ...p, input: r.input, note: { code: 'polite', extra, ...note } };
+    }
+  }
+  return r;
+}
+
 // ownName: the stand-in name (Dani) may be the learner's own — only in sentences about the learner, not
 // in a conversation line where Dani is a character, and not in dictation, where it is what was said.
 // hyphens: a hyphen inside a Russian word is spelling (кто-то, что-нибудь, по-русски), taught as a rule:
 // typed without it ("кто то", "ктото") the word is wrong. Not for speech, where the recogniser spells.
-export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false, ownName = true, slots = false, hyphens = false } = {}) {
+function grade(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false, ownName = true, slots = false, hyphens = false } = {}) {
   // (names and places first: number masking lowercases the answers, and a slot is found by its capital)
   if (slots) targets = withSlots(targets.filter(Boolean), input, lang, lexicon);
   if (anyNumber) {
@@ -401,6 +542,7 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
   const known = (a) => !!lexicon && (lexicon.has(a) || (loose && foldedLexicon(lexicon, lang).has(fold(a, lang))));
   // Word by word, both with the apostrophes as word breaks and with them taken out.
   const pairs = [];
+  let why = null;
   for (let i = 0; i < forms.length; i++) {
     for (const form of forms[i]) pairs.push([i, form, us]);
     if (exactForms[i] !== spaced[i] && glueOk[i]) pairs.push([i, exactForms[i], u]);
@@ -423,6 +565,9 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
       const heard = SOUNDS[lang.slice(0, 2)];
       // (nor a gerund for a participle, "ocupando" for "ocupado": grammar, one letter apart)
       const gerund = /^(es|pt|it)/.test(lang) && [[fa, fb], [fb, fa]].some(([x, y]) => x.endsWith('ndo') && y === x.slice(0, -3) + 'do');
+      // (a sound the language tells apart is not a slip of the finger: vorei, ciamo, caro for carro)
+      const sound = soundSlip(fa, fb, lang);
+      if (sound) { why ||= { code: sound, ...SOUND_NOTES[sound], at: i }; continue; }
       if (fb.length >= 5 && fingerSlip(fa, fb) && !known(a) && !gerund && !(heard && heard(fa) === heard(fb))) return out('typo', i);
     }
   }
@@ -442,7 +587,7 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
     const hit = forms.findIndex((f) => f.some(heardRight));
     if (hit >= 0) return out('spelling', hit);
   }
-  return out('wrong');
+  return why ? { ...out('wrong', why.at), why: { code: why.code, en: why.en, he: why.he } } : out('wrong');
 }
 
 // A hyphen between two letters becomes a non-breaking hyphen, which the comparison keeps as a letter.
@@ -688,10 +833,42 @@ export function gapAnswers(item, gap, lang = '') {
   return [gap, whole, ...same].filter(Boolean);
 }
 
+// "To be" and "to have" (and Italian stare), which learners swap: "Estoy hambre" for "Tengo hambre",
+// "Sou cansada" for "Estou cansada", "Je suis faim" for "J'ai faim", "Sono fame" for "Ho fame".
+const BE_HAVE = {
+  es: { ser: 'soy eres es somos sois son', estar: 'estoy estás está estamos estáis están', tener: 'tengo tienes tiene tenemos tenéis tienen' },
+  pt: { ser: 'sou és é somos são', estar: 'estou está estás estamos estão tô tá', ter: 'tenho tem tens temos têm' },
+  fr: { être: 'suis es est sommes êtes sont', avoir: 'ai as a avons avez ont' },
+  it: { essere: 'sono sei è siamo siete', avere: 'ho hai ha abbiamo avete hanno', stare: 'sto stai sta stiamo state stanno' },
+  de: { sein: 'bin bist ist sind seid', haben: 'habe hab hast hat haben habt' },
+};
+// form → its verb, per language
+const BE_HAVE_OF = Object.fromEntries(Object.entries(BE_HAVE).map(([id, verbs]) => [id, new Map(Object.entries(verbs).flatMap(([v, forms]) => forms.split(' ').map((x) => [x, v])))]));
+const SUBJECTS = { fr: ['je', 'j', 'tu', 'il', 'elle', 'on', 'nous', 'vous'], de: ['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr'], es: ['usted'], it: ['lei'], ru: ['он', 'она'] };
+
+// Question words: a question that asks for a thing, a place or a time ("¿Qué quieres?") is answered with
+// just that ("Un café"), while one that asks yes or no ("¿Tienes hambre?") needs its verb ("Tengo hambre").
+const WH = {
+  es: /(^|[^\p{L}])(qu[eé]|cu[aá]l(es)?|d[oó]nde|ad[oó]nde|cu[aá]ndo|c[oó]mo|qui[eé]n(es)?|cu[aá]nt[oa]s?)(?!\p{L})/iu,
+  fr: /(^|[^\p{L}])(que|qu|quoi|où|quand|comment|qui|combien|quel(le)?s?|pourquoi)(?!\p{L})/iu,
+  it: /(^|[^\p{L}])(che|cosa|dove|quando|come|com|chi|quant[oaie]|qual(e|i)?|perch[eé])(?!\p{L})/iu,
+  pt: /(^|[^\p{L}])(que|qu[eê]|onde|aonde|quando|como|quem|quant[oa]s?|qua(l|is)|por que)(?!\p{L})/iu,
+  de: /(^|[^\p{L}])(was|wo|woher|wohin|wann|wie|wer|wen|wem|welche[rsnm]?|warum)(?!\p{L})/iu,
+  ru: /(^|[^\p{L}])(что|где|куда|откуда|когда|как|кто|сколько|какой|какая|какое|какие|почему|зачем)(?!\p{L})/iu,
+};
+
 // A heard question answered with a listed answer that has one or two words wrong only in their ending
 // or article ("Quiero una café", "Tengo dos hijo", "Ich heißt Noa"), or with the question itself said
 // back: wrong, compared with that answer — not an answer of the learner's own to grade themselves.
 // A change of gender (cansado / cansada) is not a near miss: it can be right for the speaker.
+// Three more, where the learner reaches for a listed answer and misses it:
+//   · "to be" for "to have" or the other way round, the rest as listed ("Estoy hambre", "No soy hambre");
+//   · exactly the words of a listed answer in another order ("Tengo no hambre");
+//   · to a yes / no question, a listed answer with its verb left out, its other words kept in any order
+//     ("No hambre", "Hambre sí", "Nein, Hunger"). Not to a question word: "Un café" answers "¿Qué
+//     quieres?". And not a shorter answer that keeps the verb ("Sí, quiero"), nor anything with a word of
+//     its own ("Sí, un poco", "Quiero agua"): those are the learner's own.
+// Returns the listed answer to compare with, or null.
 export function nearMiss(input, targets, lang = '', { question = '', anyNumber = true } = {}) {
   const norm = (s) => (anyNumber ? maskNumbers(s, lang) : words(s, lang));
   const u = norm(input).split(' ').filter(Boolean);
@@ -721,6 +898,39 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
     const diff = w.map((x, k) => k).filter((k) => f(w[k]) !== f(u[k]) && !slot(w[k]));
     if (!diff.length || diff.length > 2) continue;
     if (diff.every((k) => stem(f(u[k]), f(w[k])) && !genderSwap(f(u[k]), f(w[k])))) return t;
+  }
+  const id = lang.slice(0, 2);
+  const listed = targets.map((t) => ({ t, w: norm(t).split(' ').filter(Boolean) }));
+  // To be for to have: the same answer once both are one verb (j' counts as je), with another of the
+  // verbs in its place — not another form of the same one (tô for estou is right).
+  const verbOf = BE_HAVE_OF[id];
+  if (verbOf) {
+    const key = (ws) => ws.map((w) => (verbOf.has(w) ? '\u0001' : id === 'fr' && w === 'j' ? 'je' : f(w))).join(' ');
+    const which = (ws) => ws.filter((w) => verbOf.has(w)).map((w) => verbOf.get(w)).join(' ');
+    const said = key(u);
+    const hit = listed.find(({ w }) => key(w) === said && which(w) !== which(u));
+    if (hit) return hit.t;
+  }
+  // The listed answers' own words, in another order or with the verb left out.
+  const filler = new Set([...(YES_NO[id] || []), ...(BACK[id] || []).flatMap((b) => b.split(' ')), ...(POLITE[id] || []).flatMap((p) => words(p, lang).split(' '))].map(f));
+  const said = u.map(f);
+  if (!said.some((w) => w.length >= 4 && !filler.has(w))) return null;
+  const count = (ws) => ws.reduce((m, w) => m.set(w, (m.get(w) || 0) + 1), new Map());
+  const mine = count(said);
+  // (a verb: to be / to have, or a word of the question in another form — quiero for quieres)
+  const asked = norm(question).split(' ').filter(Boolean).map(f);
+  const verbish = (w) => (verbOf ? [...verbOf.keys()] : []).some((v) => f(v) === w) || asked.some((q) => q !== w && q.length >= 3 && w.length >= 3 && q.slice(0, 3) === w.slice(0, 3));
+  const yesNo = question && !(WH[id] && WH[id].test(question));
+  const subject = new Set([...(PRONOUNS[id] || []), ...(SUBJECTS[id] || [])].map(f));
+  for (const { t, w } of listed) {
+    const ws = w.map(f), theirs = count(ws);
+    if ([...mine].some(([x, n]) => (theirs.get(x) || 0) < n)) continue;
+    // (the listed answer's words that were not said)
+    const unsaid = new Map(mine);
+    const left = ws.filter((x) => !(unsaid.get(x) > 0 && unsaid.set(x, unsaid.get(x) - 1)));
+    if (!left.length && ws.join(' ') !== said.join(' ')) return t;
+    // (the verb may go with its subject: "Nein, Hunger" for "Nein, ich habe Hunger")
+    if (yesNo && left.some(verbish) && left.every((x) => verbish(x) || filler.has(x) || subject.has(x))) return t;
   }
   return null;
 }

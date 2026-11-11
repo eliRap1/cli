@@ -1,6 +1,19 @@
-// Interface strings: [English, Hebrew].
+// Interface strings: [English, Hebrew]. The core strings are here; each feature package keeps its own in
+// js/strings/<pkg>.js (same shape), merged below so that t() serves them all.
 
 import { state } from './store.js';
+import listen from './strings/listen.js';
+import talk from './strings/talk.js';
+import sounds from './strings/sounds.js';
+import numbers from './strings/numbers.js';
+import kit from './strings/kit.js';
+import me from './strings/me.js';
+import reading from './strings/reading.js';
+import walk from './strings/walk.js';
+import fluency from './strings/fluency.js';
+import reference from './strings/reference.js';
+import progress2 from './strings/progress2.js';
+import checkpoint from './strings/checkpoint.js';
 
 const S = {
   // navigation
@@ -9,6 +22,7 @@ const S = {
   navProgress: ['Progress', 'התקדמות'],
   navTutor: ['Tutor', 'מורה'],
   navSettings: ['Settings', 'הגדרות'],
+  navMain: ['Main', 'ראשי'],
   back: ['Back', 'חזרה'],
   close: ['Close', 'סגירה'],
   cancel: ['Cancel', 'ביטול'],
@@ -49,6 +63,9 @@ const S = {
   startSession: ['Start today\'s {n} minutes', 'להתחיל את {n} הדקות של היום'],
   startContinue: ['Continue today\'s session', 'להמשיך את התרגול של היום'],
   startExtra: ['Practise a bit more', 'לתרגל עוד קצת'],
+  continueTo: ['Continue to {n} minutes', 'להמשיך עד {n} דקות'],
+  todayBy: ['Today: {list}', 'היום: {list}'],
+  minLang: ['{n} min {lang}', '{n} דק׳ {lang}'],
   slowNew: ['Reviews fill your {min} minutes now, so about one new item a day gets in. With {longer} minutes: about {n} today.', 'החזרות ממלאות עכשיו את {min} הדקות, אז נכנס בערך פריט חדש אחד ביום. עם {longer} דקות: בערך {n} היום.'],
   slowPile: ['Reviews fill your practice time right now, so about one new item a day gets in until the pile shrinks. That is normal after a fast start: the reviews are what keeps the earlier words.', 'החזרות ממלאות עכשיו את זמן התרגול, אז נכנס בערך פריט חדש אחד ביום עד שהערימה תקטן. זה רגיל אחרי התחלה מהירה: החזרות הן מה ששומר את המילים הקודמות.'],
   slowTry: ['{longer} minutes today', '{longer} דקות היום'],
@@ -74,6 +91,10 @@ const S = {
   howWorks: ['How this app teaches', 'איך האפליקציה מלמדת'],
 
   // session
+  sessionTitle: ['Practice', 'תרגול'],
+  sessionProgress: ['Time practised in this session', 'הזמן שתורגל בתרגול הזה'],
+  keySpace: ['Space', 'רווח'],
+  keyBackspace: ['Delete a letter', 'מחיקת אות'],
   tAudio: ['Sound', 'קול'],
   tMic: ['Microphone', 'מיקרופון'],
   audioOn: ['Sound on', 'הקול פעיל'],
@@ -122,7 +143,7 @@ const S = {
   notYet: ['Not yet', 'עדיין לא'],
   gotItSelf: ['Yes, I had it', 'כן, ידעתי'],
   correct: ['Correct', 'נכון'],
-  almostAccent: ['Counted — mind the accent', 'נחשב נכון — שימו לב לסימן ההטעמה'],
+  almostAccent: ['Counted — mind the accent', 'נחשב נכון — שימו לב לסימן שעל האות (אקסנט)'],
   almostTypo: ['Counted — just a typo', 'נחשב נכון — רק שגיאת הקלדה'],
   notQuite: ['Not quite', 'לא בדיוק'],
   hereItIs: ['Here it is', 'הנה התשובה'],
@@ -217,8 +238,8 @@ const S = {
   voiceAuto: ['Best available', 'הטוב ביותר שזמין'],
   setVoiceNone: ['No voice for this language was found on this device.', 'לא נמצא במכשיר קול לשפה הזאת.'],
   setRate: ['Speech speed', 'מהירות דיבור'],
-  setStrict: ['Strict accents', 'הקפדה על סימני הטעמה'],
-  setStrictSub: ['Count a missing accent mark (á, ñ…) as a mistake', 'סימן הטעמה חסר (á, ñ…) ייחשב כטעות'],
+  setStrict: ['Strict accents', 'הקפדה על הסימנים שעל האותיות'],
+  setStrictSub: ['Count a missing accent mark (á, ñ…) as a mistake', 'סימן חסר על אות (á, ñ…) ייחשב כטעות'],
   setAi: ['AI tutor (optional)', 'מורה מבוסס בינה מלאכותית (אופציונלי)'],
   setAiSub: ['Paste an Anthropic API key to unlock conversation practice and mistake explanations. The key stays on this device and is only sent to Anthropic. Usage is billed to your account.', 'הדביקו מפתח API של Anthropic כדי לפתוח תרגול שיחה והסברי טעויות. המפתח נשמר במכשיר הזה בלבד ונשלח רק ל-Anthropic. השימוש מחויב בחשבון שלכם.'],
   setModel: ['Model', 'מודל'],
@@ -536,6 +557,17 @@ export const SCENARIOS = [
   { en: 'Making plans with a friend for the weekend', he: 'תכנון סוף שבוע עם חברים' },
 ];
 
+// A package's key that is already taken keeps the first meaning (a package never silently changes another
+// screen's text) and is listed here, so the tests name it.
+export const DUPLICATES = [];
+const PACKS = { listen, talk, sounds, numbers, kit, me, reading, walk, fluency, reference, progress2, checkpoint };
+for (const [pack, rows] of Object.entries(PACKS)) {
+  for (const [key, row] of Object.entries(rows || {})) {
+    if (key in S) DUPLICATES.push(`${pack}:${key}`);
+    else S[key] = row;
+  }
+}
+
 export function t(key, vars) {
   const row = S[key];
   if (!row) return key;
@@ -545,3 +577,5 @@ export function t(key, vars) {
 }
 
 export const KEYS = Object.keys(S);
+export const STRINGS = S;
+export const STRING_PACKS = Object.keys(PACKS);

@@ -213,7 +213,7 @@ export default {
     "who": "Anna",
     "t": "Mir geht's sehr gut. Bist du müde?",
     "en": "I'm doing very well. Are you tired?",
-    "he": "שלומי טוב מאוד. אתה עייף?"
+    "he": "אני בסדר גמור. אתה עייף?"
    },
    {
     "who": "Lukas",
@@ -295,7 +295,7 @@ export default {
      },
      {
       "en": "That he is doing very well",
-      "he": "ששלומו טוב מאוד"
+      "he": "שהוא מרגיש טוב מאוד"
      },
      {
       "en": "That he is very tired",
@@ -1655,7 +1655,7 @@ export default {
     "he": "סליחה! איך מגיעים לתחנת הרכבת?"
    },
    {
-    "who": "Frau Weber",
+    "who": "Herr Klein",
     "t": "Geradeaus, dann links, dann rechts und noch einmal rechts.",
     "en": "Straight ahead, then left, then right and right once more.",
     "he": "ישר, אחר כך שמאלה, אחר כך ימינה ועוד פעם ימינה."
@@ -1694,10 +1694,10 @@ export default {
     "who": "Anna",
     "t": "Entschuldigung! Können Sie das bitte noch einmal sagen?",
     "en": "Excuse me! Can you say that once more, please?",
-    "he": "סליחה! את יכולה להגיד את זה עוד פעם, בבקשה?"
+    "he": "סליחה! אתה יכול להגיד את זה עוד פעם, בבקשה?"
    },
    {
-    "who": "Frau Weber",
+    "who": "Herr Klein",
     "t": "Kein Problem. Also: geradeaus, dann links …",
     "en": "No problem. So: straight ahead, then left…",
     "he": "אין בעיה. אז: ישר, אחר כך שמאלה…"
@@ -1712,21 +1712,21 @@ export default {
   "questions": [
    {
     "q": {
-     "en": "How does Dani react right after the woman explains the way?",
-     "he": "איך דני מגיב מיד אחרי שהאישה מסבירה את הדרך?"
+     "en": "How does Dani react right after the man explains the way?",
+     "he": "איך דני מגיב מיד אחרי שהאיש מסביר את הדרך?"
     },
     "options": [
      {
-      "en": "He asks her to speak more slowly",
-      "he": "הוא מבקש ממנה לדבר יותר לאט"
+      "en": "He asks the man to speak more slowly",
+      "he": "הוא מבקש ממנו לדבר יותר לאט"
      },
      {
       "en": "He says he doesn't understand",
       "he": "הוא אומר שהוא לא מבין"
      },
      {
-      "en": "He says everything is clear and thanks her",
-      "he": "הוא אומר שהכול ברור ומודה לה"
+      "en": "He says everything is clear and thanks him",
+      "he": "הוא אומר שהכול ברור ומודה לו"
      }
     ],
     "answer": 2,
@@ -1769,8 +1769,8 @@ export default {
       "he": "היא מסבירה לדני את הדרך בעצמה"
      },
      {
-      "en": "She asks the woman to say it again",
-      "he": "היא מבקשת מהאישה לומר את זה שוב"
+      "en": "She asks the man to say it again",
+      "he": "היא מבקשת מהאיש לומר את זה שוב"
      },
      {
       "en": "She decides they should take a taxi",

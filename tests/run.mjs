@@ -7,9 +7,9 @@ import path from 'node:path';
 import { review, newCard, intervalFor, retrievability, DAY, dayStart } from '../js/srs.js';
 import { checkTyped, checkSpoken, diffWords, normalize } from '../js/grade.js';
 import { Session, cardTypes, typesFor, pickExercise, clozeGap, newBudget, buildChoices, dueCards, drillCount, markKnown, cid } from '../js/engine.js';
-import { sanitize } from '../js/store.js';
+import { sanitize, state, recentAccuracy, todayMs } from '../js/store.js';
 import { COURSES, COURSE_LIST } from '../js/courses.js';
-import { KEYS, METHOD, TIPS, SCENARIOS } from '../js/i18n.js';
+import { KEYS, METHOD, TIPS, SCENARIOS, STRINGS } from '../js/i18n.js';
 
 function rngFrom(seed) {
   let s = seed;
@@ -242,6 +242,9 @@ test('service worker caches every file the app loads', () => {
   for (const f of [...walk('js'), ...walk('css'), ...walk('data').filter((x) => x.endsWith('.js'))]) {
     assert.ok(sw.includes(`'${f.split(path.sep).join('/')}'`), `${f} is missing from sw.js`);
   }
+  // …and lists nothing that does not exist: one missing file fails the whole offline install.
+  const list = sw.slice(sw.indexOf('const FILES'), sw.indexOf('];'));
+  for (const [, f] of list.matchAll(/'([^']+)'/g)) if (f !== './') assert.ok(fs.existsSync(f), `sw.js lists ${f}, which does not exist`);
 });
 
 // ── motivation ────────────────────────────────────────────────────────────────
@@ -408,13 +411,17 @@ test('engine: the daily ceiling on new items holds across sessions', () => {
   const es = COURSES.es, cs = { profile: { ...es.defaultProfile }, cards: {}, intro: {}, units: {}, sk: {} };
   const now = new Date('2026-03-01T08:00:00').getTime();
   const first = new Session({ course: es, cs, minutes: 10, now, rng: rngFrom(1) });
-  assert.equal(first.newCap, 9);
-  const again = new Session({ course: es, cs, minutes: 10, now, rng: rngFrom(1), newToday: 9 });
+  // (the first days of a course, with nothing due, have a higher ceiling: see the "day one" test)
+  assert.equal(first.newCap, 14);
+  const again = new Session({ course: es, cs, minutes: 10, now, rng: rngFrom(1), newToday: 14 });
   assert.ok(!again.queue.some((s) => s.kind === 'intro'), 'no new items planned once the ceiling is reached');
   assert.equal(again.extend(now), false, 'and none sneak in when the queue runs dry');
   assert.equal(again.extend(now, { force: true }), true, 'unless the learner explicitly asks for more');
-  const partly = new Session({ course: es, cs, minutes: 10, now, rng: rngFrom(1), newToday: 7 });
+  const partly = new Session({ course: es, cs, minutes: 10, now, rng: rngFrom(1), newToday: 12 });
   assert.equal(partly.queue.filter((s) => s.kind === 'intro').length, 2);
+  // With reviews due, the ordinary ceiling.
+  const later = { ...structuredClone(cs), cards: { 'es01:hola|c': { s: 1, d: 5, due: now - 1, last: now - DAY, reps: 1, lapses: 0 } }, intro: { 'es01:hola': now - DAY } };
+  assert.equal(new Session({ course: es, cs: later, minutes: 10, now, rng: rngFrom(1) }).newCap, 9);
 });
 
 test('engine: recall comes before recognition, and a successful recall covers it', () => {
@@ -775,10 +782,13 @@ test('engine: the daily ceiling is exact, and extra practice does not move a sch
     play(s, now);
     assert.equal(s.stats.newItems, s.newCap, `${minutes} minutes: ${s.stats.newItems} new for a ceiling of ${s.newCap}`);
   }
-  // A finished course: nothing is due, so everything served is extra practice.
+  // A finished course: nothing is due, so everything served is extra practice. (The course grows: what a
+  // month of practice has not reached yet is marked known, and every story heard.)
   const sim = simulate('fr', 30, 1, 9);
   const { cs, course } = sim;
   const now = new Date('2026-04-02T08:00:00').getTime();
+  markKnown(course, cs, course.items.filter((i) => !cs.intro[i.id]), now - 10 * DAY, rngFrom(5));
+  for (const u of course.units) if (u.story) (cs.stories ||= {})[u.id] ||= { ts: now - 10 * DAY, ok: 3, n: 3 };
   for (const c of Object.values(cs.cards)) { if (c.due <= now) c.due = now + 5 * DAY; }
   const before = structuredClone(cs.cards);
   const s = new Session({ course, cs, minutes: 10, now, rng: rngFrom(4) });
@@ -1227,4 +1237,102 @@ test('grading (adversarial check): Spanish h-less verbs, contradicting yes / no,
   // Portuguese drops você before a verb
   assert.equal(typed('pt', 'pt05:voce_tem_tempo', 'Tem tempo?'), 'ok');
   assert.equal(typed('pt', 'pt07:voce_entende', 'Entende?'), 'ok');
+});
+
+// ── W0-A bug fixes (ROADMAP §A) ──────────────────────────────────────────────
+import { daysAway, offerCatchUp } from '../js/engine.js';
+import { addDays } from '../js/srs.js';
+
+test('A2: one missed day is not a comeback; the short way back needs two whole days away and a real backlog', () => {
+  const now = new Date('2026-06-15T12:00:00').getTime();
+  const day = (n) => dayKey(addDays(now, -n));
+  const did = { ms: 600000, n: 40, ok: 30, new: 3, by: { es: 600000 } };
+  // last practised `missed + 1` days ago (and once before that)
+  const days = (missed) => ({ [day(missed + 1)]: did, [day(missed + 4)]: did });
+  for (const missed of [0, 1, 2, 7]) assert.equal(daysAway(days(missed), now), missed, `${missed} missed`);
+  assert.equal(daysAway({ ...days(1), [day(0)]: did }, now), 1, 'today\'s practice does not change it, and it is never counted as missed');
+  assert.equal(daysAway({ [day(0)]: did }, now), 0, 'nothing before today: not away');
+  assert.equal(daysAway({}, now), 0);
+  assert.equal(daysAway({ [day(200)]: did }, now), 60, 'counted up to 60');
+  // Yoav, day 11: one missed day, 30 due, 10 minutes → the normal session, new items included.
+  assert.equal(offerCatchUp({ missed: 1, due: 30, minutes: 10, pace: 5 }), false);
+  assert.equal(offerCatchUp({ missed: 1, due: 500, minutes: 10, pace: 5 }), false, 'one missed day never');
+  assert.equal(offerCatchUp({ missed: 2, due: 50, minutes: 10, pace: 5 }), false, 'what is due fits one session');
+  assert.equal(offerCatchUp({ missed: 2, due: 51, minutes: 10, pace: 5 }), true);
+  assert.equal(offerCatchUp({ missed: 7, due: 41, minutes: 10, pace: 4 }), true, 'capacity uses the learner\'s pace');
+});
+
+test('A1: the daily goal is counted per language', () => {
+  const now = new Date('2026-06-15T12:00:00').getTime();
+  const k = dayKey(now);
+  const saved = state.days[k];
+  state.days[k] = { ms: 9 * 60000, n: 40, ok: 30, new: 3, by: { es: 9 * 60000 } };
+  assert.equal(todayMs(now, 'es'), 9 * 60000);
+  assert.equal(todayMs(now, 'de'), 0, 'nine minutes of Spanish leave German at zero');
+  assert.equal(todayMs(now), 9 * 60000, 'the day as a whole (streak) still counts them');
+  if (saved) state.days[k] = saved; else delete state.days[k];
+});
+
+test('A8: conversation lines do not count in the accuracy that slows new items', () => {
+  const saved = state.log;
+  const row = (card, rating) => [1, 'es', card, 'produce', rating, 1];
+  state.log = [...Array.from({ length: 20 }, () => row('es01:hola|p', 3)), ...Array.from({ length: 20 }, (_, i) => row(`es0${1 + (i % 5)}:~${i % 5}|p`, 1))];
+  assert.equal(recentAccuracy('es'), 1, 'twenty missed conversation lines do not halve the new items');
+  state.log = [...Array.from({ length: 30 }, (_, i) => row(`es01:~${i}|p`, 1))];
+  assert.equal(recentAccuracy('es'), null, 'only conversation lines: not enough to judge');
+  state.log = [...state.log, [2, 'es', undefined, 'produce', 1, 1]];
+  assert.equal(recentAccuracy('es'), null, 'a damaged row does not break it');
+  state.log = saved;
+});
+
+test('A10: day one fills the session, and a new item\'s first recall comes after other work', () => {
+  for (const id of ['es', 'de', 'fr', 'it', 'pt']) {
+    const course = COURSES[id];
+    const cs = blankCs(course);
+    const rng = rngFrom(4);
+    const start = new Date('2026-03-02T08:00:00').getTime();
+    let now = start, elapsed = 0, n = 0, step;
+    const limit = 10 * 60000;
+    const s = new Session({ course, cs, minutes: 10, now, rng });
+    assert.equal(s.newCap, 14, `${id}: nothing due on day one: a higher ceiling`);
+    // Seconds a step takes, as measured in the learner simulations of the audit.
+    const cost = (st) => (st.kind === 'pattern' ? 30 : st.kind === 'intro' ? 12 : 14) * 1000;
+    const intro = {}, firsts = [];
+    while (elapsed < limit) {
+      const allowNew = limit - elapsed > 90000; // as the session screen does
+      if (!(step = s.next({ allowNew, now }) || (s.extend(now, { allowNew }) ? s.next({ allowNew, now }) : null))) break;
+      if (step.kind === 'pattern') s.finishPattern(step, now);
+      else if (step.kind === 'intro') { intro[step.item.id] = { now, n }; s.finishIntro(step, {}, now); }
+      else {
+        if (step.first && !firsts.some((f) => f.id === step.item.id)) firsts.push({ id: step.item.id, steps: n - intro[step.item.id].n - 1, ms: now - intro[step.item.id].now });
+        const ok = rng() < 0.9;
+        s.answer(step, { correct: ok, rating: ok ? 3 : 1 }, now);
+      }
+      now += cost(step);
+      elapsed += cost(step);
+      n++;
+    }
+    assert.ok(elapsed >= 8 * 60000, `${id}: day one lasts ${(elapsed / 60000).toFixed(1)} of 10 minutes`);
+    assert.ok(firsts.length >= 10, `${id}: ${firsts.length} new items recalled`);
+    const early = firsts.filter((f) => f.steps < 2 || f.ms < 90000);
+    assert.deepEqual(early, [], `${id}: first recalls too close to their introduction`);
+  }
+  // Later, with reviews due, the ordinary ceiling; and a struggling start gets no extra.
+  const { cs, course } = simulate('es', 2, 0.9, 5);
+  assert.equal(new Session({ course, cs, minutes: 10, now: new Date('2026-03-03T09:00:00').getTime() }).newCap, 9);
+  assert.equal(new Session({ course, cs: blankCs(course), minutes: 10, now: Date.now(), recentAccuracy: 0.8 }).newCap, 9);
+});
+
+test('A9: asking for more brings new items even past the day\'s ceiling', () => {
+  const es = COURSES.es;
+  const now = new Date('2026-03-02T08:00:00').getTime();
+  const s = new Session({ course: es, cs: blankCs(es), minutes: 5, now, newToday: 99 });
+  assert.ok(!s.queue.some((x) => x.kind === 'intro'));
+  assert.equal(s.extend(now, { force: true }), true);
+  assert.ok(s.queue.some((x) => x.kind === 'intro'), 'what the home screen\'s "Practise a bit more" (more=1) asks for');
+});
+
+test('A13: the Hebrew for a missing accent mark does not say "stress"', () => {
+  for (const k of ['almostAccent', 'setStrict', 'setStrictSub']) assert.ok(!STRINGS[k][1].includes('הטעמה'), k);
+  assert.ok(STRINGS.almostAccent[1].includes('(אקסנט)'));
 });

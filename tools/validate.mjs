@@ -1,31 +1,71 @@
-// Validates course data files: node tools/validate.mjs [es de ru]
+// Validates course data files: node tools/validate.mjs [es de ru …] [--coverage]
+//
+// Checks the shape of every field documented in data/FORMAT.md — units and items, stories, the graded
+// library, scenes, sound contrasts and the words lane — that every id named resolves, that every prompt
+// shown has its Hebrew, and that each library text and words-lane frame is readable where it is placed.
+// --coverage also prints the coverage report (tools/coverage.mjs): word forms, estimated lemmas and the
+// share of everyday speech known after each unit.
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['es', 'de', 'ru', 'fr', 'it', 'pt'];
+const args = process.argv.slice(2);
+const coverage = args.includes('--coverage');
+const named = args.filter((a) => !a.startsWith('--'));
+const ids = named.length ? named : ['es', 'de', 'ru', 'fr', 'it', 'pt'];
 let failed = false;
 const strip = (s) => s.toLowerCase().replace(/[¿¡?!.,;:"'«»—–()…]/g, ' ').replace(/\s+/g, ' ').trim();
+const load = async (file) => (await import(pathToFileURL(path.resolve('data', file)).href)).default;
+const exists = (file) => fs.existsSync(path.resolve('data', file));
+
+const hebrew = (s) => typeof s === 'string' && /[֐-׿]/.test(s);
+const text = (s) => typeof s === 'string' && s.trim().length > 0;
+// An interface text: English and Hebrew.
+const pair = (x) => !!x && text(x.en) && hebrew(x.he);
+const strings = (a) => Array.isArray(a) && a.every(text);
+const KEY = /^[a-z0-9_]+$/, SLUG = /^[a-z][a-z0-9-]*$/, TOPIC = /^[a-z][a-z0-9 -]*$/;
+const ITEM_EXTRAS = ['n', 'alt', 'c', 'k', 'say', 'st', 'hom', 'g', 'hf', 'me'];
+const LIBRARY_KINDS = ['dialogue', 'message', 'voicemail', 'notice', 'menu', 'monologue', 'story', 'news'];
+const SLOTS = ['number', 'name', 'place', 'time'];
+// Units that existed before every question item had to come with its replies: questions in later units
+// need them (the answer-it step and Quick questions are built from replies). Russian has none yet (P3).
+const REPLIES_FROM = { es: 41, de: 16, fr: 9, it: 9, pt: 9 };
+
+// A conversation's or text's comprehension questions (also used by stories).
+function checkQuestions(qs, nLines, where, need) {
+  need(Array.isArray(qs), `${where}: questions must be a list`);
+  for (const [k, q] of (Array.isArray(qs) ? qs : []).entries()) {
+    const at = `${where} question ${k + 1}`;
+    need(pair(q?.q), `${at}: q needs en+he`);
+    need(Array.isArray(q?.options) && q.options.length >= 2 && q.options.length <= 4 && q.options.every(pair), `${at}: 2–4 options, each en+he`);
+    need(Number.isInteger(q?.answer) && q.answer >= 0 && q.answer < (q?.options?.length || 0), `${at}: answer must index an option`);
+    if (q?.lines !== undefined) need(Array.isArray(q.lines) && q.lines.every((i) => Number.isInteger(i) && i >= 0 && i < nLines), `${at}: lines must be line numbers of the text`);
+  }
+}
 
 for (const id of ids) {
-  const errs = [];
-  let c;
+  const errs = [], warns = [];
+  const need = (cond, msg) => { if (!cond) errs.push(msg); };
+  let c, stories = {}, library = [], scenes = [], sounds = [], words = [];
   try {
-    c = (await import(pathToFileURL(path.resolve('data', id + '.js')).href)).default;
+    c = await load(id + '.js');
     // Units in a second file (data/es2.js: es21 onward) belong to the same course, as in js/courses.js.
-    if (fs.existsSync(path.resolve('data', id + '2.js'))) {
-      const more = (await import(pathToFileURL(path.resolve('data', id + '2.js')).href)).default;
-      c = { ...c, units: [...c.units, ...more.units] };
+    if (exists(id + '2.js')) c = { ...c, units: [...c.units, ...(await load(id + '2.js')).units] };
+    if (exists(`${id}-stories.js`)) stories = await load(`${id}-stories.js`);
+    for (const [name, set] of [['library', (x) => (library = x)], ['scenes', (x) => (scenes = x)], ['sounds', (x) => (sounds = x)], ['words', (x) => (words = x)]]) {
+      if (exists(`${id}-${name}.js`)) set(await load(`${id}-${name}.js`));
+      else warns.push(`data/${id}-${name}.js is missing (an empty list is expected: export default [])`);
     }
   } catch (e) {
     console.error(`${id}: cannot load: ${e.message}`);
     failed = true;
     continue;
   }
-  const need = (cond, msg) => { if (!cond) errs.push(msg); };
   need(c.id === id, 'course id mismatch');
   for (const f of ['name', 'blurb']) need(c[f]?.en && c[f]?.he, `course.${f} needs en+he`);
   need(c.native && c.lang && Array.isArray(c.keys), 'course native/lang/keys');
+
+  // ── Units and items ──
   const unitIds = new Set(), targets = new Map();
   let n = 0;
   for (const u of c.units || []) {
@@ -45,32 +85,198 @@ for (const id of ids) {
       const nt = strip(t || '');
       if (targets.has(nt)) errs.push(`${where}: target duplicates ${targets.get(nt)} ("${t}")`);
       targets.set(nt, where);
-      const extra = Object.keys(x).filter((k) => !['n', 'alt', 'c', 'k', 'say', 'st', 'hom'].includes(k));
+      const extra = Object.keys(x).filter((k) => !ITEM_EXTRAS.includes(k));
       need(!extra.length, `${where}: unknown extra fields ${extra}`);
       if (x.c) need(strip(t).split(' ').includes(strip(x.c)), `${where}: cloze word "${x.c}" not a word of "${t}"`);
       if (x.n) need(x.n.en && x.n.he, `${where}: note needs en+he`);
       if (x.alt) need(Array.isArray(x.alt) && x.alt.every((a) => typeof a === 'string' && a && !/^\s*\[|", "/.test(a)), `${where}: alt must be string[] (no list written as a string)`);
       if (x.hom) need(Array.isArray(x.hom) && x.hom.every((a) => typeof a === 'string' && a), `${where}: hom must be string[]`);
-      if (x.k) need(['l', 'w', 's'].includes(x.k), `${where}: k must be l|w|s`);
+      if (x.k) need(['l', 'w', 's', 'r'].includes(x.k), `${where}: k must be l|w|s|r`);
+      if (x.g !== undefined) need(['m', 'f'].includes(x.g), `${where}: g must be m|f`);
+      if (x.hf !== undefined) need(hebrew(x.hf) && x.hf !== he, `${where}: hf must be the Hebrew prompt for a woman, different from he`);
+      if (x.me !== undefined) need(['city', 'job', 'age'].includes(x.me), `${where}: me must be city|job|age`);
     }
     need((u.items || []).length >= 6, `${u.id}: at least 6 items`);
   }
   const allIds = new Set((c.units || []).flatMap((u) => u.items.map((r) => `${u.id}:${r[0]}`)));
+
+  // ── Unit extras ──
+  for (const u of c.units || []) {
+    if (u.cando !== undefined) need(Array.isArray(u.cando) && u.cando.length >= 2 && u.cando.length <= 3 && u.cando.every(pair), `${u.id}: cando must be 2–3 statements, each en+he`);
+    if (u.culture !== undefined) need(pair(u.culture) && u.culture.en.split('\n').length <= 3 && u.culture.he.split('\n').length <= 3, `${u.id}: culture must be en+he, at most 3 lines`);
+    if (u.talk !== undefined) need(pair(u.talk) && Array.isArray(u.talk.q) && u.talk.q.length === 3 && u.talk.q.every(pair), `${u.id}: talk needs en+he and q: 3 questions, each en+he`);
+    if (u.topic !== undefined) need(typeof u.topic === 'string' && TOPIC.test(u.topic), `${u.id}: topic must be a short lower-case English tag ("food", "meeting people")`);
+    if (u.reply !== undefined) {
+      const r = u.reply || {};
+      need(r.from && text(r.from.t) && text(r.from.en) && hebrew(r.from.he) && (r.from.who === undefined || text(r.from.who)), `${u.id}: reply.from needs t, en, he (who optional)`);
+      need(pair(r.task), `${u.id}: reply.task needs en+he`);
+      need(Array.isArray(r.models) && r.models.length > 0 && r.models.every((m) => text(m) || (m && text(m.t) && (m.en === undefined || text(m.en)) && (m.he === undefined || hebrew(m.he)))),
+        `${u.id}: reply.models must be one or more model answers: "…" or { t, en, he }`);
+    }
+    if (u.drills !== undefined) {
+      need(Array.isArray(u.drills), `${u.id}: drills must be a list`);
+      const seen = new Set();
+      for (const d of Array.isArray(u.drills) ? u.drills : []) {
+        const at = `${u.id} drill ${d?.id}`;
+        need(typeof d?.id === 'string' && KEY.test(d.id) && !seen.has(d.id), `${at}: id must be [a-z0-9_]+, unique in the unit`); seen.add(d?.id);
+        need(pair(d?.cue), `${at}: cue needs en+he`);
+        need(text(d?.from) && text(d?.to) && d.from !== d.to, `${at}: from and to must be two different sentences`);
+        if (d?.alt !== undefined) need(strings(d.alt), `${at}: alt must be string[]`);
+      }
+    }
+  }
+
+  // ── Course fields ──
   for (const g of c.similar || []) for (const x of g) need(allIds.has(x), `similar: unknown item ${x}`);
   for (const [u, x] of Object.entries(c.slips || {})) need(c.units.some((v) => v.id === u) && x.en && x.he, `slips: ${u} needs a real unit and en + he`);
   if (c.order) {
     need(Array.isArray(c.order) && c.order.length === unitIds.size && c.order.every((u) => unitIds.has(u)), 'order must list every unit id exactly once');
     need(new Set(c.order).size === c.order.length, 'order has a duplicate');
   }
+  // replies: questions — and, as rejoinders, statements — with the items that answer them
   for (const [q, list] of Object.entries(c.replies || {})) {
-    need(allIds.has(q), `replies: unknown question ${q}`);
+    need(allIds.has(q), `replies: unknown item ${q}`);
     for (const r of list) {
       if (typeof r === 'string') need(allIds.has(r), `replies: unknown reply ${r} for ${q}`);
       else need(r && r.t && r.en && r.he && /[֐-׿]/.test(r.he), `replies: a short answer for ${q} needs t, en and he`);
     }
     need(list.some((r) => typeof r === 'string'), `replies: ${q} needs at least one item answer`);
   }
+  if (c.repair !== undefined) need(Array.isArray(c.repair) && c.repair.every((x) => allIds.has(x)), 'repair must list existing item ids');
+  if (c.tracks !== undefined) {
+    need(c.tracks && typeof c.tracks === 'object' && !Array.isArray(c.tracks), 'tracks must be { name: [unitIds] }');
+    for (const [name, list] of Object.entries(c.tracks || {})) {
+      need(SLUG.test(name), `tracks: name "${name}" must be a lower-case tag`);
+      need(Array.isArray(list) && list.length > 0 && list.every((u) => unitIds.has(u)) && new Set(list).size === list.length, `tracks.${name}: existing unit ids, each once`);
+    }
+  }
+  if (c.look !== undefined) need(Array.isArray(c.look) && c.look.every((p) => strings(p) && p.length === 2 && p[0] !== p[1]), 'look must be [[a, b], …] pairs of two different words');
+  if (c.verbs !== undefined) {
+    for (const [verb, tenses] of Object.entries(c.verbs || {})) {
+      for (const [tense, forms] of Object.entries(tenses || {})) need(strings(forms) && forms.length === 6, `verbs.${verb}.${tense}: 6 forms (I, you, he/she, we, you all, they)`);
+    }
+  }
+  // Every question of a new unit can be answered aloud: it needs replies.
+  if (REPLIES_FROM[id]) {
+    for (const u of c.units || []) {
+      if (Number(u.id.slice(2)) < REPLIES_FROM[id]) continue;
+      for (const [key, t, , , x = {}] of u.items || []) {
+        // (not a repair phrase — "Come, scusi?" asks for a repeat, not an answer — nor what is only understood)
+        const qid = `${u.id}:${key}`;
+        if (x.k !== 'l' && x.k !== 'r' && /\?\s*$/.test(t || '') && !(c.repair || []).includes(qid)) need(c.replies?.[qid], `${qid}: a question in a new unit needs replies ("${t}"), or a place in repair`);
+      }
+    }
+  }
+
+  // ── Stories ──
+  for (const [u, st] of Object.entries(stories || {})) {
+    need(unitIds.has(u), `stories: ${u} is not a unit`);
+    for (const [i, l] of (st?.lines || []).entries()) {
+      if (l.use !== undefined) need(l.use === true && !l.nx, `stories ${u} line ${i}: use must be true, and never with nx`);
+    }
+  }
+
+  // ── Library ──
+  need(Array.isArray(library), 'library must be a list');
+  const textIds = new Set();
+  for (const [k, tx] of (Array.isArray(library) ? library : []).entries()) {
+    const at = `library ${tx?.id || '#' + (k + 1)}`;
+    need(typeof tx?.id === 'string' && new RegExp(`^${id}L\\d{3}$`).test(tx.id) && !textIds.has(tx.id), `${at}: id must look like ${id}L001 and be unique`); textIds.add(tx?.id);
+    need(unitIds.has(tx?.after), `${at}: after must be a unit id`);
+    need(Number.isInteger(tx?.level) && tx.level >= 1 && tx.level <= 6, `${at}: level must be 1–6`);
+    need(LIBRARY_KINDS.includes(tx?.kind), `${at}: kind must be one of ${LIBRARY_KINDS.join(', ')}`);
+    need(pair(tx?.title), `${at}: title needs en+he`);
+    need(Array.isArray(tx?.lines) && tx.lines.length > 0, `${at}: needs lines`);
+    for (const [i, l] of (Array.isArray(tx?.lines) ? tx.lines : []).entries()) {
+      need(text(l?.t) && text(l?.en) && hebrew(l?.he), `${at} line ${i}: needs t, en and he`);
+      if (l?.who !== undefined) need(text(l.who), `${at} line ${i}: who must be a name`);
+    }
+    if (tx?.gloss !== undefined) need(tx.gloss && typeof tx.gloss === 'object' && Object.values(tx.gloss).every(pair), `${at}: gloss must be { word: {en, he} }`);
+    if (tx?.questions !== undefined) checkQuestions(tx.questions, tx.lines?.length || 0, at, need);
+    if (tx?.source !== undefined) need(text(tx.source), `${at}: source must be a text`);
+  }
+
+  // ── Scenes ──
+  need(Array.isArray(scenes), 'scenes must be a list');
+  const sceneIds = new Set();
+  for (const [k, sc] of (Array.isArray(scenes) ? scenes : []).entries()) {
+    const at = `scene ${sc?.id || '#' + (k + 1)}`;
+    need(typeof sc?.id === 'string' && /^[a-z0-9_-]+$/i.test(sc.id) && !sceneIds.has(sc.id), `${at}: id must be unique ([a-z0-9_-])`); sceneIds.add(sc?.id);
+    need(Array.isArray(sc?.unlock) && sc.unlock.length > 0 && sc.unlock.every((u) => unitIds.has(u)), `${at}: unlock must list unit ids`);
+    need(pair(sc?.title) && pair(sc?.role), `${at}: title and role need en+he`);
+    const turns = Array.isArray(sc?.turns) ? sc.turns : [];
+    need(turns.length > 0, `${at}: needs turns`);
+    for (const [i, tu] of turns.entries()) {
+      const tat = `${at} turn ${i}`;
+      need(strings(tu?.app) && tu.app.length > 0, `${tat}: app must be one or more lines`);
+      need(pair(tu?.task), `${tat}: task needs en+he`);
+      const groups = Array.isArray(tu?.accept) ? tu.accept : [];
+      need(groups.length > 0, `${tat}: accept needs at least one answer`);
+      for (const a of groups) {
+        if (typeof a === 'string') need(allIds.has(a), `${tat}: accept names an unknown item ${a}`);
+        else if (a && a.slot !== undefined) need(SLOTS.includes(a.slot), `${tat}: slot must be ${SLOTS.join('|')}`);
+        else need(a && text(a.t) && (a.alt === undefined || strings(a.alt)), `${tat}: an accepted answer is an item id, { t, alt? } or { slot }`);
+      }
+      if (tu?.next !== undefined) {
+        need(tu.next && typeof tu.next === 'object' && Object.entries(tu.next).every(([g, to]) => /^\d+$/.test(g) && +g < groups.length && Number.isInteger(to) && to >= 0 && to < turns.length),
+          `${tat}: next maps an accept group's index to a turn index`);
+      }
+      if (tu?.repair !== undefined) need(typeof tu.repair === 'boolean', `${tat}: repair must be true or false`);
+      need(text(tu?.model), `${tat}: model needs one good answer`);
+    }
+  }
+
+  // ── Sounds ──
+  need(Array.isArray(sounds), 'sounds must be a list');
+  const soundIds = new Set();
+  for (const [k, so] of (Array.isArray(sounds) ? sounds : []).entries()) {
+    const at = `sounds ${so?.id || '#' + (k + 1)}`;
+    need(typeof so?.id === 'string' && /^[a-z0-9_-]+$/i.test(so.id) && !soundIds.has(so.id), `${at}: id must be unique ([a-z0-9_-])`); soundIds.add(so?.id);
+    need(pair(so?.label) && pair(so?.tip), `${at}: label and tip need en+he`);
+    need(Array.isArray(so?.pairs) && so.pairs.length >= 10 && so.pairs.length <= 20 && so.pairs.every((p) => strings(p) && p.length === 2 && p[0] !== p[1]),
+      `${at}: pairs must be 10–20 pairs of two different words`);
+    need(unitIds.has(so?.until), `${at}: until must be a unit id`);
+  }
+
+  // ── Words lane ──
+  need(Array.isArray(words), 'words must be a list');
+  const wordKeys = new Set();
+  for (const [k, w] of (Array.isArray(words) ? words : []).entries()) {
+    const at = `words ${w?.key || '#' + (k + 1)}`;
+    need(typeof w?.key === 'string' && KEY.test(w.key) && !wordKeys.has(w.key), `${at}: key must be [a-z0-9_]+ and unique`); wordKeys.add(w?.key);
+    need(text(w?.t) && text(w?.en) && hebrew(w?.he), `${at}: needs t, en and he`);
+    need(typeof w?.frame === 'string' && w.frame.split('___').length === 2, `${at}: frame must hold one ___ where the word goes`);
+    need(Number.isInteger(w?.rank) && w.rank > 0, `${at}: rank must be its place in the frequency list`);
+    need(unitIds.has(w?.after), `${at}: after must be a unit id`);
+  }
+
+  // ── What the built course can tell: readable texts and frames, known words in drills ──
+  if (!errs.length) {
+    try {
+      const { COURSES } = await import('../js/courses.js');
+      const cov = await import('./coverage.mjs');
+      const built = COURSES[id];
+      if (built) {
+        errs.push(...cov.checkLibrary(built), ...cov.checkWords(built));
+        const d = cov.checkDrills(built);
+        errs.push(...d.errs);
+        warns.push(...d.warns);
+      }
+    } catch (e) {
+      errs.push(`cannot build the course: ${e.message}`);
+    }
+  }
+
+  for (const w of warns) console.warn(`${id}: note: ${w}`);
   if (errs.length) { failed = true; console.error(`${id}: ${errs.length} problem(s)\n  ` + errs.join('\n  ')); }
-  else console.log(`${id}: OK — ${c.units.length} units, ${n} items`);
+  else {
+    const extras = [library.length && `${library.length} texts`, scenes.length && `${scenes.length} scenes`, sounds.length && `${sounds.length} sound contrasts`, words.length && `${words.length} lane words`].filter(Boolean);
+    console.log(`${id}: OK — ${c.units.length} units, ${n} items${extras.length ? ', ' + extras.join(', ') : ''}`);
+  }
+  if (coverage) {
+    const { COURSES } = await import('../js/courses.js');
+    const { printReport } = await import('./coverage.mjs');
+    if (COURSES[id]) { console.log(''); printReport(COURSES[id]); console.log(''); }
+  }
 }
 process.exit(failed ? 1 : 0);

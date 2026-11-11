@@ -1,9 +1,10 @@
 // Session engine: decides what to practise next and in which form.
 // Pure logic (no DOM), so it can be tested in Node.
 
-import { review, cardR, newCard, DAY, dayStart } from './srs.js';
-import { pointsFor } from './motivation.js';
+import { review, cardR, newCard, DAY, dayStart, dayKey, addDays } from './srs.js';
+import { pointsFor, practised } from './motivation.js';
 import { spellingTrap } from './slips.js';
+import { slots, exerciseSkills } from './registry.js';
 
 export const SKILLS = ['listen', 'read', 'speak', 'write'];
 export const MODES = ['daily', 'listen', 'read', 'speak', 'write', 'weak'];
@@ -122,7 +123,8 @@ export function exSkills(ex, course) {
     case 'dictation': return course.script ? ['write'] : ['listen', 'write'];
     case 'speak': return ['speak'];
     case 'answer-it': return ['listen', 'speak'];
-    default: return ['write'];
+    // An exercise form a package registered says which skills it trains (js/registry.js).
+    default: return exerciseSkills(ex) || ['write'];
   }
 }
 
@@ -296,6 +298,30 @@ function drillable(course, cs, id, card, mode) {
   return type === f.type;
 }
 
+// Whole days without practice before today (yesterday first), across all languages: today does not count
+// as missed while it is still going on. 0 when nothing was practised before today; 60 at most.
+export function daysAway(days, now = Date.now()) {
+  const today = dayKey(now);
+  if (!Object.keys(days).some((k) => k < today && practised(days[k]))) return 0;
+  let n = 0;
+  while (n < 60 && !practised(days[dayKey(addDays(now, -(n + 1)))])) n++;
+  return n;
+}
+
+// The short way back (three minutes of the most overdue reviews, nothing new) is offered only after at
+// least two whole days away, and only when more is due than one session can hold: after a single missed
+// day the normal session, new items included, is still the right size.
+export function offerCatchUp({ missed, due, minutes, pace = 5 }) {
+  return missed >= 2 && due > minutes * pace;
+}
+
+// Contract for W1-E (ROADMAP B3, B8): saves a sentence of the learner's own (a correction from a real
+// conversation, a "word I needed") as their own item in cs.ext.own.items and returns that item — or null
+// while it is not built yet, so callers (W1-K, W1-T) can be wired up before it lands.
+export function addOwnItem(course, cs, { t, en = '', he = '', src = '' } = {}, now = Date.now()) {
+  return null;
+}
+
 export function drillCount(course, cs, mode) {
   return Object.entries(cs.cards).filter(([id, c]) => drillable(course, cs, id, c, mode)).length;
 }
@@ -303,6 +329,33 @@ export function drillCount(course, cs, mode) {
 // How many exercises should be waiting before a new item's first retrievals are slotted in, so that
 // they are separated from the introduction and from each other by other work.
 const SPACING = 8;
+// A new item's first recall comes at least this many other steps and this long after its introduction:
+// straight after it, the answer is still in short-term memory and the recall is an echo, not a retrieval.
+const FIRST_GAP_STEPS = 2, FIRST_GAP_MS = 90000;
+// The first days have no reviews to fill a session: the ceiling on new items is higher then, while it goes
+// well, so day one is a full session rather than five minutes.
+const START_DAYS = 3, START_CAP = 1.4, DAILY_CAP = 0.9;
+
+// Where a step from a package's slot goes in the plan (js/registry.js): after the warm-up (beside the
+// day's story, which comes first), after the first new item, at the end, or at a given index.
+function slotIndex(steps, at) {
+  let i;
+  if (Number.isInteger(at)) i = Math.max(0, Math.min(steps.length, at));
+  else if (at === 'end') i = steps.length;
+  else if (at === 'afterNew') {
+    const k = steps.findIndex((s) => s.kind === 'intro');
+    i = k < 0 ? steps.length : k + 1;
+  } else {
+    i = Math.min(steps.length, 6);
+    const story = steps.findIndex((s) => s.kind === 'story');
+    if (story >= 0 && story <= i) i = story + 1;
+  }
+  // Never between a unit's explanation and its first item; after other slots' steps at the same place.
+  while (i > 0 && i < steps.length && steps[i - 1].kind === 'pattern') i++;
+  while (i < steps.length && steps[i].slot) i++;
+  return i;
+}
+const slotSteps = (got) => [got].flat().filter((x) => x && typeof x === 'object' && typeof x.kind === 'string');
 
 export class Session {
   // catchUp: the short way back after days away — the most overdue reviews only, nothing new, no story.
@@ -311,14 +364,27 @@ export class Session {
     Object.assign(this, { course, cs, minutes, mode, tog, rng, onLog, recentAccuracy, newToday, catchUp, pace });
     // Ceiling on new items per day, across all of the day's sessions, so a keen day doesn't bury the
     // following days in reviews.
-    this.newCap = Math.max(1, Math.round(minutes * 0.9));
+    this.newCap = Math.max(1, Math.round(minutes * (this.startDay(now) ? START_CAP : DAILY_CAP)));
     this.queue = [];
+    this.served = 0;
+    this.filled = new Set();
     this.graded = new Set();
     this.retries = new Map();
     this.patterns = new Set();
     this.stats = { n: 0, ok: 0, newItems: 0, mistakes: [], elapsed: 0, xp: 0, implied: 0 };
     this.started = now;
     this.build(now, recentAccuracy);
+  }
+
+  // One of the first days of the course, nothing due and going well (or too early to tell)?
+  startDay(now) {
+    const { cs, course } = this;
+    if (this.mode !== 'daily' || this.catchUp) return false;
+    if (this.recentAccuracy != null && this.recentAccuracy < 0.9) return false;
+    const stamps = Object.values(cs.intro || {}).filter(Number.isFinite);
+    const began = Number.isFinite(cs.started) ? cs.started : stamps.length ? Math.min(...stamps) : now;
+    if (Math.round((dayStart(now) - dayStart(began)) / DAY) >= START_DAYS) return false;
+    return dueCards(course, cs, now).length === 0;
   }
 
   get newRoom() {
@@ -380,8 +446,71 @@ export class Session {
     // One piece of connected language per session, after a short warm-up of reviews.
     const story = mode === 'daily' && !this.catchUp ? nextStory(course, cs, now) : null;
     if (story) steps.splice(Math.min(steps.length, 6), 0, { kind: 'story', unit: story });
+    this.planSlots(steps, now, story);
     this.queue = steps;
     this.planned = steps.length;
+  }
+
+  // Feature packages add their own steps to the plan (js/registry.js), each within its share of the session's
+  // minutes, so that no package can crowd out the reviews and new items. A provider that fails is skipped.
+  planSlots(steps, now, story) {
+    const total = this.minutes * 60000;
+    for (const slot of slots()) {
+      if (!slot.provide || !slot.modes.includes(this.mode) || (this.catchUp && !slot.catchUp)) continue;
+      const budgetMs = slot.maxShare * total;
+      let got;
+      try {
+        got = slot.provide(this.slotContext(now, { story, steps: steps.slice(), budgetMs }));
+      } catch (e) {
+        console.error(`slot ${slot.name} failed:`, e);
+        continue;
+      }
+      let left = budgetMs;
+      for (const st of slotSteps(got)) {
+        const ms = Number.isFinite(st.ms) && st.ms > 0 ? st.ms : 60000;
+        if (ms > left) continue; // over the slot's share: dropped
+        left -= ms;
+        steps.splice(slotIndex(steps, st.at), 0, { ...st, ms, slot: slot.name });
+      }
+    }
+  }
+
+  slotContext(now, extra = {}) {
+    const { course, cs, mode, minutes, pace, rng, catchUp, tog } = this;
+    return { course, cs, mode, minutes, pace, rng, catchUp, tog, now, session: this, ...extra };
+  }
+
+  // When the day's plan has run out: the next package filler (a story heard again, a numbers round…) in
+  // priority order, each at most once per session. Returns how many steps were added.
+  fillFromSlots(now) {
+    for (const slot of slots()) {
+      if (!slot.fill || this.filled.has(slot.name) || !slot.modes.includes(this.mode) || (this.catchUp && !slot.catchUp)) continue;
+      this.filled.add(slot.name);
+      let got;
+      try {
+        got = slot.fill(this.slotContext(now, { steps: this.queue.slice() }));
+      } catch (e) {
+        console.error(`slot ${slot.name} failed:`, e);
+        continue;
+      }
+      const list = slotSteps(got);
+      if (!list.length) continue;
+      for (const st of list) this.queue.push({ ...st, slot: slot.name });
+      return list.length;
+    }
+    return 0;
+  }
+
+  // A package's step (js/registry.js) is done. result.xp: points it earned.
+  finishStep(step, result = {}) {
+    const xp = Number.isFinite(result?.xp) ? Math.max(0, Math.round(result.xp)) : 0;
+    if (xp) {
+      this.cs.xp = (this.cs.xp || 0) + xp;
+      this.stats.xp += xp;
+    }
+    const done = (this.stats.steps ||= {});
+    done[step.kind] = (done[step.kind] || 0) + 1;
+    return xp;
   }
 
   exStep(id, retry = false) {
@@ -422,9 +551,12 @@ export class Session {
         return true;
       }
     }
-    // Extra practice once today's plan is done: what is nearly due when the time runs on by itself,
-    // anything learned when the learner asked for more.
-    return this.pad(now, 10, { broad: force || this.mode !== 'daily' }) > 0;
+    if (this.mode !== 'daily') return this.pad(now, 10, { broad: true }) > 0;
+    // Extra practice once today's plan is done: what is nearly due when the time runs on by itself; then the
+    // packages' fillers (connected listening first); and anything learned when the learner asked for more.
+    if (!force && this.pad(now, 10, { broad: false }) > 0) return true;
+    if ((!this.catchUp || force) && this.fillFromSlots(now) > 0) return true;
+    return force && this.pad(now, 10, { broad: true }) > 0;
   }
 
   // Extra practice: up to n of the weakest memories that are not part of this session yet.
@@ -481,16 +613,50 @@ export class Session {
   }
 
   // allowNew = false near the end of the time: nothing new is introduced that could not be practised.
-  next({ allowNew = true } = {}) {
+  next({ allowNew = true, now = Date.now() } = {}) {
     if (!allowNew) {
       // Everything new that was planned is dropped together, so that it is planned again in course
       // order (pattern card first) if the learner carries on.
       for (const s of this.queue) if (s.kind === 'pattern') this.patterns.delete(s.unit.id);
       this.queue = this.queue.filter((s) => s.kind !== 'intro' && s.kind !== 'pattern');
     }
-    const step = this.queue.shift();
-    if (step && step.kind === 'ex' && !step.ex) this.pick(step);
-    return step || null;
+    // A first recall that would come too soon after its introduction waits while other work goes first;
+    // with nothing else waiting, more work is brought in, and only then does it come early.
+    let k = this.readyIndex(now);
+    if (k < 0 && this.queue.length) {
+      this.extend(now, { allowNew });
+      k = this.readyIndex(now);
+      if (k < 0) k = Math.max(0, this.readyIndex(now, false));
+    }
+    const step = this.queue.length ? this.queue.splice(k, 1)[0] : null;
+    if (!step) return null;
+    this.served++;
+    this.lastItem = step.item?.id ?? null;
+    this.lastKind = step.kind;
+    if (step.kind === 'ex' && !step.ex) this.pick(step);
+    return step;
+  }
+
+  // The first step that may be served now: not a first recall that is still too close to its introduction,
+  // not a step of an item whose earlier step is waiting (recall still comes before recognition), and — while
+  // anything else can go first — not the item that was just asked (its answer is still on screen).
+  // strict = false: the best step even if it has to come early.
+  readyIndex(now, strict = true) {
+    // A unit's explanation is followed by its first item, whatever else has become ready meanwhile.
+    if (this.lastKind === 'pattern') {
+      const k = this.queue.findIndex((s) => s.kind === 'intro');
+      if (k >= 0) return k;
+    }
+    let early = -1;
+    const held = new Set();
+    for (let i = 0; i < this.queue.length; i++) {
+      const s = this.queue[i];
+      const waits = s.wait && (this.served < s.wait.steps || now < s.wait.until || s.item?.id === this.lastItem);
+      if (waits) { if (early < 0) early = i; if (s.item) held.add(s.item.id); continue; }
+      if (s.item && held.has(s.item.id)) continue;
+      return i;
+    }
+    return strict ? -1 : early;
   }
 
   finishPattern(step, now = Date.now()) {
@@ -543,7 +709,7 @@ export class Session {
         const k = this.queue.findIndex((s) => s.first && s.type === 'prod');
         if (k >= 0) at = Math.min(at, k);
       }
-      this.queue.splice(this.slot(at), 0, { ...this.exStep(id), first: true });
+      this.queue.splice(this.slot(at), 0, { ...this.exStep(id), first: true, wait: { steps: this.served + FIRST_GAP_STEPS, until: now + FIRST_GAP_MS } });
     });
   }
 

@@ -25,10 +25,15 @@ export function segmented(options, value, onPick, cls = '') {
 // "What can you already do?" — drives which exercises the app gives.
 export function profileEditor(profile, onChange) {
   const levels = [[0, t('lvl0')], [1, t('lvl1')], [2, t('lvl2')]];
-  return h('div.profile', SKILLS.map((sk) => h('div.profile-row',
-    icon(SKILL_ICON[sk], 20),
-    h('div.profile-k', t('sk_' + sk), h('div.sub', t('skd_' + sk))),
-    segmented(levels, profile[sk], (v) => { profile[sk] = v; onChange?.(); }))));
+  return h('div.profile', SKILLS.map((sk) => {
+    // The three buttons are named by their skill, so "Not yet / A bit / Well" is never heard without it.
+    const seg = segmented(levels, profile[sk], (v) => { profile[sk] = v; onChange?.(); });
+    seg.setAttribute('aria-labelledby', 'skill-' + sk);
+    return h('div.profile-row',
+      icon(SKILL_ICON[sk], 20),
+      h('div.profile-k', h('span', { id: 'skill-' + sk }, t('sk_' + sk)), h('div.sub', t('skd_' + sk))),
+      seg);
+  }));
 }
 
 // A letter that only this language has stands in for a flag.
@@ -63,7 +68,7 @@ export function keyRow(input, course, onSwap) {
     if (a !== b) input.setRangeText('', a, b, 'end');
     else if (a > 0) input.setRangeText('', a - 1, a, 'end');
   });
-  const key = (ch, cls = '') => h('button.key' + cls, { type: 'button', tabIndex: -1, 'aria-label': ch === ' ' ? 'space' : null, ...on(put(ch)) }, ch === ' ' ? h('span.space-bar') : ch);
+  const key = (ch, cls = '') => h('button.key' + cls, { type: 'button', tabIndex: -1, 'aria-label': ch === ' ' ? t('keySpace') : null, ...on(put(ch)) }, ch === ' ' ? h('span.space-bar') : ch);
   const swap = (sys) => () => { if (!input.disabled) onSwap(sys); };
   if (course.script && course.keyboard && !state.settings.sysKb) {
     input.inputMode = 'none';
@@ -72,7 +77,7 @@ export function keyRow(input, course, onSwap) {
       h('div.kbd-row',
         h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': t('kbdSystem'), ...on(swap(true)) }, icon('kbd', 20)),
         key(','), key('?'), key(' ', '.space'), key('.'), key('!'), key('-'),
-        h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': 'backspace', ...on(back) }, icon('bksp', 22))));
+        h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': t('keyBackspace'), ...on(back) }, icon('bksp', 22))));
   }
   input.removeAttribute('inputmode');
   if (!course.keys.length && !course.script) return null;

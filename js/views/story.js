@@ -44,6 +44,9 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
     body.replaceChildren(...[bodyKids].flat().filter(Boolean));
     foot.replaceChildren(...[footKids].flat().filter(Boolean));
     body.scrollTop = 0;
+    // Each phase starts at its question or heading, for a screen reader and the keyboard.
+    const head = body.querySelector('.prompt .label, h2');
+    if (head && body.isConnected) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
   };
   const head = () => [
     h('div.eyebrow', t(course.script ? 'storyText' : 'storyTalk')),
@@ -147,7 +150,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
     phase = 'roleplay';
     const mine = ++token;
     const log = h('div.story-rows.roleplay');
-    const status = h('div.heard');
+    const status = h('div.heard', { 'aria-live': 'polite' });
     const foot2 = h('div.row.wrap');
     show(h('div.card.story', head(), h('p.hint', t('storyRoleHint', { who })), log, status), foot2);
     let said = 0, right = 0;
@@ -183,9 +186,22 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
       status.className = 'heard';
       status.textContent = '';
       const finish = (ok) => { listening?.stop(); listening = null; foot2.replaceChildren(); resolve(ok); };
+      // Said aloud, the learner judges: as without a microphone, and also after "Show answer" or when the
+      // recogniser fails (offline, no permission) — a broken recogniser must not fail every line.
+      const selfCheck = () => foot2.replaceChildren(
+        h('button.btn.bad', { type: 'button', onclick: () => finish(false) }, t('notYet')),
+        h('button.btn.good', { type: 'button', onclick: () => finish(true) }, t('gotItSelf')));
       if (canRecognize && state.settings.mic !== false) {
         let tries = 0;
         const mic = h('button.mic.small', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 30));
+        const showLine = () => {
+          listening?.stop();
+          listening = null;
+          mic.classList.remove('live');
+          status.className = 'heard';
+          status.replaceChildren(h('bdi', tl(l.st || l.t, course)));
+          selfCheck();
+        };
         mic.onclick = () => {
           if (listening) return listening.stop();
           stopSpeaking();
@@ -203,14 +219,19 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
             status.className = 'heard retry';
             status.textContent = t('heardRetry', { heard: r.heard });
             if (tries >= 2) finish(false);
-          }).catch(() => { listening = null; mic.classList.remove('live'); status.textContent = t('micError'); });
+          }).catch((e) => {
+            if (listening !== rec || mine !== token) return;
+            listening = null;
+            mic.classList.remove('live');
+            status.className = 'heard';
+            status.textContent = t(e.message === 'network' ? 'micNetwork' : 'micError');
+            selfCheck();
+          });
         };
-        foot2.replaceChildren(mic, h('button.btn.link', { type: 'button', onclick: () => finish(false) }, t('showAnswer')));
+        foot2.replaceChildren(mic, h('button.btn.link', { type: 'button', onclick: showLine }, t('showAnswer')));
       } else {
         status.textContent = t('storySayIt');
-        foot2.replaceChildren(
-          h('button.btn.bad', { type: 'button', onclick: () => finish(false) }, t('notYet')),
-          h('button.btn.good', { type: 'button', onclick: () => finish(true) }, t('gotItSelf')));
+        selfCheck();
       }
     });
   }

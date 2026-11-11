@@ -758,4 +758,6 @@ patte pattes ver pair pairs malle malles mâle mâles foi foie foies chant chant
 sainte saints saintes sein seins pré prés pot pots maux cane canne cannes selle selles bulle bulles boule
 boules foule foules moule moules roule coule soûl pêcher pêcheur pécher pécheur tente tentes vente ventes
 menthe coûts coût chœur pleur pleurs mûr mûre mûres crû
+répétition épeler épelles épellent épelons épelez épelé épelée signifier signifient signifié zéros âges papa
+maman retards dommages galette galettes pizzas croissants
 `;

@@ -5,7 +5,7 @@ import { t, TIPS } from '../i18n.js';
 import { state, save, courseState, streak, todayMs, storage, pace, recentAccuracy } from '../store.js';
 import { downloadBackup } from './settings.js';
 import { COURSES } from '../courses.js';
-import { dueCards, drillCount, newBudget } from '../engine.js';
+import { dueCards, drillCount, newBudget, daysAway, offerCatchUp } from '../engine.js';
 import { hasVoice } from '../tts.js';
 import { dayKey, addDays } from '../srs.js';
 import { streakInfo, practised, itemStrength } from '../motivation.js';
@@ -19,12 +19,14 @@ export function homeView() {
   const due = dueCards(course, cs, now).length;
   const fresh = course.items.filter((i) => !cs.intro[i.id]).length;
   const goal = state.settings.minutes * 60000;
-  const done = todayMs(now);
+  // The daily goal is per language: minutes of Spanish do not complete German. The streak stays global.
+  const done = todayMs(now, course.id);
   const days = streak(now);
+  const mine = Object.keys(state.courses).filter((id) => COURSES[id]);
 
   const chips = h('div.chips',
-    Object.keys(state.courses).filter((id) => COURSES[id]).map((id) => h('button.chip' + (id === course.id ? '.on' : ''), {
-      type: 'button',
+    mine.map((id) => h('button.chip' + (id === course.id ? '.on' : ''), {
+      type: 'button', 'aria-pressed': String(id === course.id),
       onclick: () => { state.course = id; save(); refresh(); },
     }, COURSES[id].name[ui])),
     Object.keys(state.courses).filter((id) => COURSES[id]).length < Object.keys(COURSES).length
@@ -33,7 +35,18 @@ export function homeView() {
   // The session can end before the time is up when nothing is left to practise: that day is done too.
   const allDone = !!state.days[dayKey(now)]?.doneBy?.[course.id];
   const met = done >= goal || allDone;
-  const label = met ? t('startExtra') : done > 30000 ? t('startContinue') : t('startSession', { n: state.settings.minutes });
+  const info = streakInfo(state.days, now);
+  // Whole days missed before today. The short way back is offered after two or more, and only when more is
+  // due than one session holds; once some of today's time is done, the button leads on to the full goal.
+  const missed = daysAway(state.days, now);
+  const back = !met && done <= 30000 && offerCatchUp({ missed, due, minutes: state.settings.minutes, pace: pace(course.id) });
+  const label = met ? t('startExtra')
+    : done > 30000 ? (missed >= 2 ? t('continueTo', { n: state.settings.minutes }) : t('startContinue'))
+      : t('startSession', { n: state.settings.minutes });
+  // With more than one language, today's minutes in each, so that one is never taken for the other.
+  const perCourse = mine.length > 1 ? h('p.hint.per-course', t('todayBy', {
+    list: mine.map((id) => t('minLang', { n: Math.floor(todayMs(now, id) / 60000), lang: COURSES[id].name[ui] })).join(' · '),
+  })) : null;
   const heroFor = (back) => h('section.card.hero',
     h('div.hero-ring', ring(done / goal),
       h('div.ring-text', h('b', Math.floor(done / 60000)), h('span', t('ofMin', { n: state.settings.minutes })))),
@@ -45,8 +58,10 @@ export function homeView() {
     back
       ? [h('button.btn.primary.wide', { type: 'button', onclick: () => go('session?mode=daily&min=3') }, t('startShort')),
         h('button.btn.link', { type: 'button', onclick: () => go('session?mode=daily') }, t('fullSession', { n: state.settings.minutes }))]
-      : h('button.btn.primary.wide', { type: 'button', onclick: () => go('session?mode=daily') }, label),
-    met ? h('p.hint', t(done >= goal ? 'goalMet' : 'allDone')) : null);
+      // Goal met: "Practise a bit more" brings new items too, as the summary's "5 more minutes" does.
+      : h('button.btn.primary.wide', { type: 'button', onclick: () => go(met ? 'session?mode=daily&more=1' : 'session?mode=daily') }, label),
+    met ? h('p.hint', t(done >= goal ? 'goalMet' : 'allDone')) : null,
+    perCourse);
 
   // A reading-and-spelling course has no listening drill of its own (it would be the writing one again).
   const drills = [['listen', 'ear'], ['read', 'eye'], ['speak', 'mic'], ['write', 'pen'], ['weak', 'target']].filter(([m]) => !(course.script && m === 'listen'))
@@ -77,19 +92,14 @@ export function homeView() {
         h('button.btn.link.small', { type: 'button', onclick: () => { state.settings.mic = true; state.settings.micOff = ''; save(); refresh(); } }, t('homeMicOn'))))
     : null;
 
-  const info = streakInfo(state.days, now);
   const backupDue = !unsaved && info.total >= 10 && now - (state.backupAt || 0) > 30 * 86400000
     ? h('section.card.callout', icon('shield'), h('div', h('div', t('backupNudge')),
       h('button.btn.link.small', { type: 'button', onclick: () => { downloadBackup(); refresh(); } }, t('backupNow')))) : null;
   const solid = course.items.filter((i) => cs.intro[i.id] && itemStrength(cs, i) >= 1).length;
   let weekMs = 0;
-  for (let i = 0; i < 7; i++) weekMs += state.days[dayKey(addDays(now, -i))]?.ms || 0;
-  // Days since the last practice: after a gap the first step back should be small.
-  let away = 0;
-  while (away < 60 && !practised(state.days[dayKey(addDays(now, -away))])) away++;
-  const back = info.total > 0 && away >= 2 && !met;
+  for (let i = 0; i < 7; i++) weekMs += state.days[dayKey(addDays(now, -i))]?.by?.[course.id] || 0;
   const comeback = back ? h('section.card.callout.accent',
-    h('div', h('b', t(away >= 60 ? 'comebackLong' : 'comebackTitle')), h('div.sub', t('comebackBody')))) : null;
+    h('div', h('b', t(missed >= 60 ? 'comebackLong' : 'comebackTitle')), h('div.sub', t('comebackBody')))) : null;
   const hero = heroFor(back);
   // Later weeks: when reviews fill the day and only one new item a day gets in, say so honestly, with what
   // a longer session would bring (a practised day with no new item at all counts too).
@@ -122,7 +132,7 @@ export function homeView() {
   const tip = tips[Math.abs(dayKey(now).split('-').reduce((a, b) => a + Number(b), 0)) % tips.length];
 
   return h('div.page',
-    h('header.top', h('div.logo.small', mark(30), 'Daber'), chips),
+    h('header.top', h('h1.logo.small', mark(30), 'Daber'), chips),
     unsaved,
     noVoice,
     comeback,
@@ -133,6 +143,6 @@ export function homeView() {
     h('h3.section', t('trainOne')),
     anyDrill ? drillGrid : h('p.hint', t('drillsLater')),
     backupDue,
-    h('section.card.tip', { role: 'link', tabIndex: 0, onclick: () => go('method'), onkeydown: (e) => { if (e.key === 'Enter') go('method'); } },
+    h('a.card.tip', { href: '#/method' },
       h('div.eyebrow', t('whyTitle')), h('p', tip[ui]), h('span.link', t('howWorks'), icon('chev', 16))));
 }

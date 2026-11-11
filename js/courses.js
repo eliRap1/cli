@@ -18,6 +18,30 @@ import ruStories from '../data/ru-stories.js';
 import frStories from '../data/fr-stories.js';
 import itStories from '../data/it-stories.js';
 import ptStories from '../data/pt-stories.js';
+import esLibrary from '../data/es-library.js';
+import deLibrary from '../data/de-library.js';
+import ruLibrary from '../data/ru-library.js';
+import frLibrary from '../data/fr-library.js';
+import itLibrary from '../data/it-library.js';
+import ptLibrary from '../data/pt-library.js';
+import esScenes from '../data/es-scenes.js';
+import deScenes from '../data/de-scenes.js';
+import ruScenes from '../data/ru-scenes.js';
+import frScenes from '../data/fr-scenes.js';
+import itScenes from '../data/it-scenes.js';
+import ptScenes from '../data/pt-scenes.js';
+import esSounds from '../data/es-sounds.js';
+import deSounds from '../data/de-sounds.js';
+import ruSounds from '../data/ru-sounds.js';
+import frSounds from '../data/fr-sounds.js';
+import itSounds from '../data/it-sounds.js';
+import ptSounds from '../data/pt-sounds.js';
+import esWords from '../data/es-words.js';
+import deWords from '../data/de-words.js';
+import ruWords from '../data/ru-words.js';
+import frWords from '../data/fr-words.js';
+import itWords from '../data/it-words.js';
+import ptWords from '../data/pt-words.js';
 import esForms from '../data/forms/es.js';
 import deForms from '../data/forms/de.js';
 import frForms from '../data/forms/fr.js';
@@ -48,9 +72,23 @@ const STORIES = { es: esStories, de: deStories, ru: ruStories, fr: frStories, it
 // Real word forms the course does not teach (other persons, tenses, plurals, look-alikes). They join
 // the lexicon, whose only job is to tell a wrong word from a typing slip.
 const FORMS = { es: esForms, de: deForms, fr: frForms, it: itForms, pt: ptForms };
+// The graded library (texts heard and read for meaning), scenes (spoken exchanges with branches), sound
+// contrasts and the words lane — one file of each per course (data/FORMAT.md).
+const LIBRARY = { es: esLibrary, de: deLibrary, ru: ruLibrary, fr: frLibrary, it: itLibrary, pt: ptLibrary };
+const SCENES = { es: esScenes, de: deScenes, ru: ruScenes, fr: frScenes, it: itScenes, pt: ptScenes };
+const SOUNDS = { es: esSounds, de: deSounds, ru: ruSounds, fr: frSounds, it: itSounds, pt: ptSounds };
+const WORDS = { es: esWords, de: deWords, ru: ruWords, fr: frWords, it: itWords, pt: ptWords };
+// Subject pronouns: a line that is only one of them asked back ("¿Yo?", "Moi ?") means nothing on its own.
+const PRONOUN_Q = new Set(['yo', 'tú', 'él', 'ella', 'usted', 'moi', 'toi', 'lui', 'elle', 'vous', 'io', 'tu', 'lei', 'eu', 'você', 'ele', 'ela',
+  'ich', 'du', 'er', 'sie', 'я', 'ты', 'он', 'она', 'вы', 'мы']);
 
 function build(raw) {
-  const course = { ...raw, units: [], items: [], byId: {}, unitById: {}, lexicon: new Set() };
+  const course = {
+    ...raw, units: [], items: [], byId: {}, unitById: {}, lexicon: new Set(),
+    // Course-level extras (data/FORMAT.md), always present so that the screens can read them unchecked.
+    repair: raw.repair || [], tracks: raw.tracks || {}, look: raw.look || [], verbs: raw.verbs || null,
+    library: LIBRARY[raw.id] || [], scenes: SCENES[raw.id] || [], sounds: SOUNDS[raw.id] || [], words: WORDS[raw.id] || [],
+  };
   let all = raw.units.concat(...(MORE_UNITS[raw.id] || []).map((part) => part.units));
   // order: the teaching order, when it differs from the order of the file (ids never change, so
   // progress is kept when units move).
@@ -60,13 +98,22 @@ function build(raw) {
   }
   all.forEach((u, index) => {
     // story: a short dialogue (or text) made of words taught so far, unlocked after the unit
-    const unit = { id: u.id, index, title: u.title, pattern: u.pattern, items: [], story: STORIES[raw.id]?.[u.id] || null };
+    const unit = {
+      id: u.id, index, title: u.title, pattern: u.pattern, items: [], story: STORIES[raw.id]?.[u.id] || null,
+      // what the unit lets you do, a culture note, a speaking task, grammar drills, a message to answer, a
+      // phrasebook topic (data/FORMAT.md, "Unit extras")
+      cando: u.cando || [], culture: u.culture || null, talk: u.talk || null, drills: u.drills || [], reply: u.reply || null, topic: u.topic || null,
+    };
     for (const [key, t, en, he, x = {}] of u.items) {
       const words = t.trim().split(/\s+/);
       const item = {
         id: `${u.id}:${key}`, unit: u.id, t, en, he,
         n: x.n || null, alt: x.alt || [], hom: x.hom || [], say: x.say || null, st: x.st || null,
+        // k: 'r' = understood, not produced (what people say to you); otherwise word or sentence
         k: x.k || (words.length <= 2 ? 'w' : 's'),
+        // g: whose item this is when it speaks of the speaker (m / f); hf: its Hebrew prompt for a woman;
+        // me: a slot the learner fills with their own city, job or age
+        g: x.g || null, hf: x.hf || null, me: x.me || null,
         words: words.length,
       };
       if (item.k !== 'l' && words.length >= 3) {
@@ -208,22 +255,14 @@ function build(raw) {
     return [...new Set(out)].filter((x) => x !== line).slice(0, 12);
   };
   const taken = { t: new Set(course.items.map((i) => normalize(i.t, raw.lang))), en: new Set(course.items.map((i) => i.en)), he: new Set(course.items.map((i) => i.he)) };
+  // Everyone who speaks in a conversation of this course: a name in a line is not a word to practise.
+  const people = new Set(Object.values(STORIES[raw.id] || {}).flatMap((st) => st.lines.map((l) => normalize(l.who || '', raw.lang))).filter(Boolean));
   for (const unit of course.units) {
     unit.transfer = [];
     if (!unit.story) continue;
-    // The lines worth saying yourself: most taught words, few names and interjections (not "No? Pizza,
-    // Hugo! Pizza!"), not wrong on purpose (nx), not quoting a word. At most three per conversation.
-    const cast = new Set(unit.story.lines.map((l) => normalize(l.who || '', raw.lang)).filter(Boolean));
-    const lines = unit.story.lines.map((l, i) => {
-      const toks = wordsOf(l.t, raw.lang).split(' ').filter(Boolean);
-      const filler = toks.filter((w) => cast.has(w) || INTERJECTIONS.has(w)).length + toks.length - new Set(toks).size;
-      const content = new Set(toks.filter((w) => w.length >= 2 && !cast.has(w) && !INTERJECTIONS.has(w) && course.lexicon.has(w))).size;
-      return { l, i, n: toks.length, filler, content };
-    }).filter(({ l, n, filler }) => n >= 3 && n <= 9 && filler * 3 <= n && !l.nx && !/[“”«»"„]/.test(l.t)
-        && !taken.t.has(normalize(l.t, raw.lang)) && !taken.en.has(l.en) && !taken.he.has(l.he));
-    const keep = new Set(lines.slice().sort((a, b) => b.content - a.content || b.n - a.n).slice(0, 3).map((x) => x.i));
-    for (const { l, i, n } of lines) {
-      if (!keep.has(i) || taken.t.has(normalize(l.t, raw.lang))) continue;
+    const picked = pickLines(unit, course, raw.lang, people, taken);
+    for (const { l, i, n } of picked) {
+      if (taken.t.has(normalize(l.t, raw.lang))) continue;
       taken.t.add(normalize(l.t, raw.lang)); taken.en.add(l.en); taken.he.add(l.he);
       const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: altsOf(l.t), hom: [], say: null, st: l.st || null, k: 's', words: n, x: true };
       // The gap word is a whole word of the line: Excusez or moi, not the hyphenated pair.
@@ -249,6 +288,55 @@ function build(raw) {
     if (course.byId[q] && answers.length) course.replies[q] = answers;
   }
   return course;
+}
+
+// Which lines of a unit's conversation come back as sentences to say or write yourself (at most three, or
+// as many as the data flags, up to five). A line flagged use: true is taken first: the content writer says
+// it is worth saying. The others are scored, so that a line built from what was taught wins over one that
+// only works inside the scene:
+//   + each taught item of two words or more said whole in the line ("De nada. ¡Hasta luego, Luis!"), the
+//     taught words in it, and a speaker saying how they are ("Estoy un poco perdido");
+//   − names, interjections and repeated words ("¡Dani, por favor!", "Sí, sí");
+//   − a one-word question ("¿Ahora?"), and more for a pronoun asked back ("¿Yo? No, Luis. Soy de aquí.");
+//   − a line that starts by asking back what was just said ("¿Buenos días? No, Luis. ¡Buenas tardes!",
+//     "¿Mañana? ¿No es hoy?"): that question only makes sense inside the scene, so the line is scored on
+//     what follows it alone ("A praia? Segue em frente e à direita." still earns its place).
+// Only a line that scores above zero is taken, and never one that is mostly names ("¡Dani, por favor!").
+// The lines left out stay in the conversation, heard and read, but are not practised as the learner's own.
+// Never: a line wrong on purpose (nx), one quoting a word, or one that repeats an item or its prompt.
+export function pickLines(unit, course, lang, people = new Set(), taken = { t: new Set(), en: new Set(), he: new Set() }) {
+  const lines = unit.story.lines;
+  const toks = (t) => wordsOf(t, lang).split(' ').filter(Boolean);
+  const cast = new Set([...people, ...lines.map((l) => normalize(l.who || '', lang)).filter(Boolean)]);
+  // taught items so far, as word sequences: those of two words or more, and single words
+  const upTo = course.items.filter((it) => it.k !== 'l' && course.unitById[it.unit].index <= unit.index).map((it) => toks(it.t));
+  const has = (ws, seq) => ws.some((_, k) => seq.every((w, j) => ws[k + j] === w));
+  const scored = lines.map((l, i) => {
+    const all = toks(l.t), n = all.length;
+    // the line's sentences; a first one that only asks back what was just said does not count for the line
+    const sentences = l.t.split(/(?<=[.!?…])\s+/).map((x) => ({ q: /\?\s*$/.test(x), ws: toks(x) })).filter((x) => x.ws.length);
+    const prev = i ? new Set(toks(lines[i - 1].t)) : new Set();
+    const echo = i > 0 && sentences.length > 0 && sentences[0].q && sentences[0].ws.every((w) => prev.has(w));
+    const ws = echo ? sentences.slice(1).flatMap((x) => x.ws) : all;
+    const names = all.filter((w) => cast.has(w)).length;
+    const filler = ws.filter((w) => cast.has(w) || INTERJECTIONS.has(w)).length + ws.length - new Set(ws).size;
+    const content = new Set(ws.filter((w) => w.length >= 2 && !cast.has(w) && !INTERJECTIONS.has(w) && course.lexicon.has(w))).size;
+    // (the two longest taught items in it, each worth its length plus one: a longer whole phrase counts more)
+    const chunks = upTo.filter((seq) => seq.length >= 2 && has(ws, seq)).map((seq) => seq.length + 1).sort((a, b) => b - a).slice(0, 2).reduce((a, b) => a + b, 0);
+    const askedBack = sentences.some((x) => x.q && x.ws.length === 1 && PRONOUN_Q.has(x.ws[0]));
+    const oneWordQ = sentences.filter((x) => x.q && x.ws.length === 1).length;
+    const odd = names * 3 >= n;
+    // (a line where the speaker says how they are is one the learner can say of themselves)
+    const aboutMe = FIRST_PERSON[course.id] && FIRST_PERSON[course.id].re.test(l.t) ? 2 : 0;
+    const score = chunks + content + aboutMe - 2 * filler - 2 * oneWordQ - (askedBack ? 4 : 0) - (echo ? sentences[0].ws.length : 0);
+    return { l, i, n, score, odd, use: l.use === true };
+  }).filter(({ l, n, use }) => !l.nx && !/[“”«»"„]/.test(l.t) && n >= (use ? 2 : 3) && (use || n <= 9)
+      && !taken.t.has(normalize(l.t, lang)) && !taken.en.has(l.en) && !taken.he.has(l.he));
+  const flagged = scored.filter((x) => x.use);
+  const others = scored.filter((x) => !x.use && !x.odd && x.score > 0).sort((a, b) => b.score - a.score || b.n - a.n);
+  const limit = Math.min(5, Math.max(3, flagged.length));
+  const keep = new Set([...flagged, ...others].slice(0, limit).map((x) => x.i));
+  return scored.filter((x) => keep.has(x.i));
 }
 
 export const COURSE_LIST = [es, de, ru, fr, it, pt].map(build);

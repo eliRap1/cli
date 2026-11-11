@@ -3,12 +3,16 @@
 A language-learning web app built for ten focused minutes a day. It installs on a phone like an app, works
 offline, keeps all progress on the device, and has an English and a Hebrew (right-to-left) interface.
 
-| Course | For | Size |
-| --- | --- | --- |
-| Spanish | starting from zero to about A2 | 40 units, 553 items, 40 conversations |
-| German | starting from zero | 15 units, 182 items, 15 conversations |
-| Russian | people who understand spoken Russian but can't read or write it | 18 units, 205 items, 12 reading texts |
-| French, Italian, Portuguese (Brazil) | starting from zero — starter courses | 8 units, 80–82 items, 8 conversations each |
+| Course | For | Where it takes you (judgement) | Size now |
+| --- | --- | --- | --- |
+| Spanish | starting from zero | from zero to A1, with most A2 grammar (about 400 words); growing | 40 units, 553 items, 40 conversations |
+| German | starting from zero | the first half of A1; growing | 15 units, 182 items, 15 conversations |
+| Russian | people who understand spoken Russian but can't read or write it | reading Cyrillic, the main spelling rules, short messages; growing | 18 units, 205 items, 12 reading texts |
+| French, Italian | starting from zero | starter courses, short of A1; more units are coming | 16 units, about 195 items, 16 conversations each |
+| Portuguese (Brazil) | starting from zero | a starter course: about 4 weeks at 10 minutes a day; more units are coming | 8 units, 80 items, 8 conversations |
+
+The levels are estimates from vocabulary and grammar covered, not from a test: no course reaches the roughly
+700–1,000 words of a solid A1 yet. `npm run validate -- --coverage` measures each course (below).
 
 ## How it teaches
 
@@ -35,17 +39,24 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
   have are skipped. Home points to your weakest skill, and single-skill and weak-spot drills are always there.
 - **Strict where it matters.** Only a real finger slip counts as a typo: a doubled or dropped letter, a
   neighbouring key, two letters swapped. A changed vowel, a wrong ending or first letter, or anything
-  that is itself a word of the language (`data/forms/`) is a wrong answer, and in the Russian spelling
-  course no misspelling is waved through. Spoken answers must match word for word. A missing accent
-  mark is a warning unless strict accents is on.
+  that is itself a word of the language (`data/forms/`) is a wrong answer, and so is a slip that is a
+  different sound — a single for a double consonant in Italian (*vorei*), a lost *h* in *chiamo*, *r* for
+  *rr* or *l* for *lh* in Portuguese — with the reason shown. In the Russian spelling course no misspelling
+  is waved through, and a misspelling is explained by the rule it breaks. Spoken answers must match word
+  for word. A missing accent mark is a warning unless strict accents is on.
+- **…and fair.** A polite word at the edge of an exact answer (*Quiero un café, por favor*; *Scusi, dov'è
+  il bagno?*) and a number typed as digits are right, with a note. A question you hear may be answered in
+  your own words, which you then compare with the model answers yourself — unless you reached for a listed
+  answer and missed it (*Estoy hambre*, *No hambre*): that is marked wrong and compared with the answer.
 - **Motivation that tells the truth.** Points for recall (most for producing, a bonus for remembering after a
   long gap), levels, milestones, a streak that forgives one missed day a week, and a "when will I practise"
   plan with a calendar reminder.
 
 ## What it will not do on its own
 
-Ten minutes a day builds the core sentences, the sound of the language and the habit. It does not make
-anyone fluent. Conversation is learned by having conversations: once the first units feel easy, talk with a
+Ten minutes a day is about 60 hours a year. That builds the core sentences, the sound of the language and
+the habit — in our judgement roughly a solid A1 in a year, once a course has the content for it. Courses
+that take adults to everyday conversation (A2) plan 150–250 hours. It does not make anyone fluent. Conversation is learned by having conversations: once the first units feel easy, talk with a
 person every week (a tutor, a language partner, a friend), use the sentences practised here, and ask to be
 corrected; and add real listening such as shows and podcasts. The app says so on its *How this works* page.
 
@@ -85,7 +96,8 @@ css/app.css                               design system and all styling (light/d
 js/srs.js          FSRS-5 scheduler
 js/engine.js       session builder: what to practise next and in which form
 js/grade.js        typed and spoken answer checking, word diff
-js/numbers.js      number words (a recogniser may write a spoken number as digits)
+js/slips.js        Russian spelling slips explained by the rule they break
+js/numbers.js      number words 0–9,999; times, prices, dates and phone numbers said as locals say them
 js/motivation.js   points, levels, streak, milestones, reminder file
 js/store.js        state (self-repairing), statistics, backup
 js/tts.js          speech synthesis and recognition
@@ -93,10 +105,13 @@ js/ai.js           optional tutor (Claude Messages API)
 js/i18n.js         interface strings, English and Hebrew
 js/views/          screens: home, session, story, course, progress, tutor, settings, onboarding
 data/              course content and stories — see data/FORMAT.md
+data/<id>-library.js, -scenes.js, -sounds.js, -words.js
+                   graded texts, spoken scenes, sound contrasts and the words lane (filled as content grows)
 data/forms/        real word forms per language, so a wrong form is never taken for a typo
-tests/run.mjs      logic tests, including simulated learners
+tests/run.mjs      logic tests, including simulated learners; tests/*.test.mjs, one file per feature
 tests/e2e.cjs      browser walkthrough (needs Playwright and a local server)
-tools/             course validator, proofreading-fix applier, icon generator
+tools/             course validator and coverage report, known-words checker, proofreading-fix applier, icon generator
+tools/freq/        subtitle word-frequency lists for the coverage report (CC BY-SA 4.0; see its README)
 ```
 
 ## Development
@@ -104,6 +119,7 @@ tools/             course validator, proofreading-fix applier, icon generator
 ```bash
 npm test              # logic tests
 npm run validate      # checks the course data files
+node tools/validate.mjs es --coverage   # …and measures a course: words, coverage of everyday speech, gaps
 BASE=http://localhost:8080/ node tests/e2e.cjs    # browser walkthrough
 ```
 

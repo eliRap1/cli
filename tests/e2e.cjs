@@ -1,7 +1,11 @@
 // Browser smoke test: node tests/e2e.cjs [screenshot-dir]   (needs Playwright + a server on :8080)
+// AXE=/path/to/axe.min.js also runs axe-core on the main screens (no critical violations allowed).
 const { chromium, devices } = require('playwright');
+const fs = require('fs');
 const out = process.argv[2] || null;
 const base = process.env.BASE || 'http://localhost:8080/';
+const AXE = process.env.AXE && fs.existsSync(process.env.AXE) ? fs.readFileSync(process.env.AXE, 'utf8') : null;
+const DAY = 86400000;
 
 (async () => {
   const browser = await chromium.launch();
@@ -16,6 +20,16 @@ const base = process.env.BASE || 'http://localhost:8080/';
   const shot = async (name) => { if (out) await page.screenshot({ path: `${out}/${name}.png`, animations: 'disabled' }); };
   const click = (text) => page.getByRole('button', { name: text, exact: false }).first().click();
   const seen = new Set();
+  let checkMeaning = false; // the Russian spelling course shows the meaning under a dictation (A14)
+  // Accessibility (A11): axe-core when it is available (AXE=…), on the screen as it is.
+  const axe = async (label) => {
+    if (!AXE) return;
+    await page.addScriptTag({ content: AXE });
+    const r = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }));
+    for (const v of r.violations.filter((x) => x.impact === 'critical')) errors.push(`axe ${label}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target}`);
+  };
+  // A11: the verdict is announced and focused; the step's question is focused when there is no answer box.
+  const focusName = () => page.evaluate(() => { const a = document.activeElement; return a ? a.tagName + '.' + a.className + (a.getAttribute('role') ? '[' + a.getAttribute('role') + ']' : '') : 'none'; });
 
   // One pass through whatever step is on screen. Answers right about 3 times out of 4.
   async function playStep(i) {
@@ -35,6 +49,10 @@ const base = process.env.BASE || 'http://localhost:8080/';
       const kind = (await page.locator('.cloze').count()) ? 'cloze' : (await page.locator('.prompt .icon-btn.big').count()) ? 'dictation' : 'produce';
       if (!seen.has(kind)) await shot('s-' + kind);
       seen.add(kind);
+      if (kind === 'dictation' && checkMeaning) {
+        if (!(await page.locator('.prompt .meaning').count())) errors.push('A14: a Russian dictation without its meaning');
+        seen.add('dictation-meaning');
+      }
       if (i % 5 === 4) await click(/I don't know|אין לי מושג/);
       else {
         const answer = await page.evaluate(() => window.__answer?.() || 'hola');
@@ -52,6 +70,11 @@ const base = process.env.BASE || 'http://localhost:8080/';
       return true;
     }
     await page.locator('.fb').waitFor({ timeout: 5000 }).catch(async (e) => { await shot('FAIL'); console.error('STUCK:', (await page.locator('.session').innerText()).slice(0, 400), errors); throw e; });
+    if (!seen.has('fb-focus')) {
+      seen.add('fb-focus');
+      const f = await focusName();
+      if (!/fb-title\[status\]/.test(f)) errors.push('A11: the verdict does not take the focus: ' + f);
+    }
     const cls = await page.locator('.fb').getAttribute('class');
     if (!seen.has(cls)) { seen.add(cls); await shot('s-' + cls.replace(/\s+/g, '-')); }
     await page.locator('.fb .btn.primary').click({ timeout: 5000 }).catch(async (e) => { await shot('FAIL'); console.error('STUCK2:', cls, '|', (await page.locator('.session').innerText()).slice(0, 500), errors); throw e; });
@@ -69,11 +92,21 @@ const base = process.env.BASE || 'http://localhost:8080/';
   await click('Start learning');
   await page.locator('.hero').waitFor();
   await shot('05-home');
+  // A11: each screen has its own title, starts at its heading, and the tip is a real link.
+  if (await page.title() !== 'Today · Daber') errors.push('A11: home title is ' + await page.title());
+  if (!(await page.locator('a.card.tip[href="#/method"]').count())) errors.push('A11: the home tip is not a link');
+  await axe('home');
 
   // Shorten the session so the run reaches the summary quickly.
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('daber.v1')); s.settings.minutes = 5; localStorage.setItem('daber.v1', JSON.stringify(s)); });
   await page.reload();
   await page.locator('.hero .btn.primary').click();
+  await page.locator('.s-body > *').first().waitFor();
+  if (await page.title() !== 'Practice · Daber') errors.push('A11: session title is ' + await page.title());
+  if (await page.locator('.bar[role="progressbar"][aria-valuenow]').count() !== 1) errors.push('A11: the session bar is not a progress bar');
+  await page.waitForTimeout(100);
+  if (!/^(H2|DIV)\./.test(await focusName())) errors.push('A11: the first step is not focused: ' + await focusName());
+  await axe('session');
   for (let i = 0; i < 45 && await playStep(i); i++);
   await page.locator('.s-top .icon-btn').first().click();
   await page.locator('.hero').waitFor();
@@ -90,11 +123,22 @@ const base = process.env.BASE || 'http://localhost:8080/';
   await page.locator('.hero').waitFor();
   await shot('07-home-after');
 
-  for (const [route, name] of [['course', '08-course'], ['progress', '09-progress'], ['settings', '10-settings'], ['method', '11-method'], ['tutor', '12-tutor']]) {
-    await page.goto(base + '#/' + route);
-    await page.locator('.page').waitFor();
+  for (const [route, name, title] of [['course', '08-course', 'Course'], ['progress', '09-progress', 'Progress'], ['settings', '10-settings', 'Settings'], ['method', '11-method', 'How this app teaches'], ['tutor', '12-tutor', 'Tutor']]) {
+    await page.evaluate((r) => { location.hash = '#/' + r; }, route);
+    await page.locator('.page h1').first().waitFor();
+    if (await page.title() !== `${title} · Daber`) errors.push(`A11: ${route} title is ${await page.title()}`);
+    if (!/^H1\./.test(await focusName())) errors.push(`A11: ${route} does not start at its heading: ${await focusName()}`);
     if (out) await page.screenshot({ path: `${out}/${name}.png`, fullPage: true, animations: 'disabled' });
+    await axe(route);
   }
+  // A11: every settings control has a name.
+  await page.evaluate(() => { location.hash = '#/settings'; });
+  await page.locator('.set-row').first().waitFor();
+  const unnamed = await page.evaluate(() => [...document.querySelectorAll('.page select, .page input:not([type=file])')]
+    .filter((el) => !el.labels?.length && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')).map((el) => el.outerHTML.slice(0, 60)));
+  if (unnamed.length) errors.push('A11: settings controls without a label: ' + unnamed.join(' | '));
+  if (await page.locator('.seg:not([aria-labelledby])').count()) errors.push('A11: a settings switch without a name');
+  if (await page.locator('.chip:not([aria-pressed])').count()) errors.push('A11: a choice chip without aria-pressed');
 
   // Hebrew interface + Russian literacy track.
   await page.goto(base + '#/settings');
@@ -116,8 +160,11 @@ const base = process.env.BASE || 'http://localhost:8080/';
   await page.locator('.onboard .btn.primary').click();
   await page.locator('.hero').waitFor();
   await shot('15-home-he');
+  if (await page.locator('#nav').getAttribute('aria-label') !== 'ראשי') errors.push('A11: the tab bar is not named in Hebrew');
   await page.locator('.hero .btn.primary').click();
+  checkMeaning = true;
   for (let i = 0; i < 60 && await playStep(i + 1); i++);
+  checkMeaning = false;
   await shot('16-ru-session');
   // A story stays closed until its unit has been learned, also when the address is typed by hand.
   // (the redirect replaces the history entry, so set the address from inside the page)
@@ -146,6 +193,9 @@ const base = process.env.BASE || 'http://localhost:8080/';
   }
   await page.locator('.story-score').waitFor();
   await shot('16d-story-text');
+  // A13: a line in the language is one left-to-right, left-aligned block in the Hebrew interface.
+  const align = await page.evaluate(() => [...document.querySelectorAll('.story-row .tl')].map((el) => getComputedStyle(el)).map((c) => c.direction + ' ' + c.textAlign + ' ' + c.display));
+  if (!align.length || align.some((a) => a !== 'ltr left block')) errors.push('A13: story text in the Hebrew interface: ' + [...new Set(align)].join(', '));
   await page.locator('.s-foot .btn.primary').click();
   await page.locator('.units, .page').first().waitFor();
   seen.add('story');
@@ -154,7 +204,8 @@ const base = process.env.BASE || 'http://localhost:8080/';
   await page.locator('.page').waitFor();
   if (out) await page.screenshot({ path: `${out}/17-progress-he.png`, fullPage: true, animations: 'disabled' });
 
-  for (const k of ['pattern', 'intro', 'mc', 'produce', 'kbd', 'story']) if (!seen.has(k)) errors.push('never saw step kind: ' + k);
+  for (const k of ['pattern', 'intro', 'mc', 'produce', 'kbd', 'story', 'dictation-meaning']) if (!seen.has(k)) errors.push('never saw step kind: ' + k);
+
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
 
   // The optional AI tutor, with the API stubbed: what the app sends, what it shows, how it fails.
@@ -202,6 +253,113 @@ const base = process.env.BASE || 'http://localhost:8080/';
     await page.unroute('https://api.anthropic.com/**');
     expectFailures = false;
   }
+  // A13: in Hebrew, "0.6×" keeps its order, and a colon after a snippet stays on the snippet's line.
+  {
+    const r = await page.evaluate(async () => {
+      const { playBtn, rich } = await import('./js/ui.js');
+      const { COURSES } = await import('./js/courses.js');
+      const es = COURSES.es;
+      const slow = playBtn(es.items[0], es, { slow: true }).querySelector('.slow');
+      const box = document.createElement('div');
+      box.style.cssText = 'width:230px;font-size:16px';
+      document.querySelector('.page, main').append(box);
+      // A long Hebrew line in which the snippet ends near the right edge.
+      box.append(...rich('כאן יש עוד כמה מילים בעברית ואז [[buenas noches]]: וזה ממשיך', es));
+      const nw = box.querySelector('.nw');
+      const res = { slow: slow && slow.tagName + ' ' + slow.getAttribute('dir') + ' ' + slow.textContent, glued: !!nw && nw.textContent.endsWith(':') };
+      if (nw) {
+        const range = document.createRange();
+        const colon = nw.lastChild;
+        range.setStart(colon, 0); range.setEnd(colon, 1);
+        const c = range.getBoundingClientRect(), w = nw.querySelector('.tl').getClientRects();
+        res.sameLine = Math.abs(c.top - w[w.length - 1].top) < 4;
+      }
+      box.remove();
+      return res;
+    });
+    if (r.slow !== 'BDI ltr 0.6×') errors.push('A13: the slow button is ' + r.slow);
+    if (!r.glued || !r.sameLine) errors.push('A13: a colon after a snippet can wrap away from it: ' + JSON.stringify(r));
+  }
+
+  // A1: the goal ring counts each language on its own; A9: "Practise a bit more" brings new items.
+  {
+    await page.evaluate((DAY) => {
+      const st = JSON.parse(localStorage.getItem('daber.v1'));
+      const now = Date.now();
+      const k = (t) => { const d = new Date(t - 4 * 3600000); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+      st.ui = 'en';
+      st.courses.es = { started: now - 3 * DAY, profile: { listen: 0, read: 0, speak: 0, write: 0 }, cards: {}, intro: {}, units: {}, sk: {} };
+      st.courses.de = { started: now - 3 * DAY, profile: { listen: 0, read: 0, speak: 0, write: 0 }, cards: {}, intro: {}, units: {}, sk: {} };
+      st.course = 'de';
+      st.days[k(now)] = { ms: 9 * 60000, n: 30, ok: 25, new: 9, by: { es: 9 * 60000 }, newBy: { es: 9 } };
+      st.settings.minutes = 10;
+      localStorage.setItem('daber.v1', JSON.stringify(st));
+    }, DAY);
+    await page.goto(base + '#/');
+    await page.reload();
+    await page.locator('.hero').waitFor();
+    const ring = await page.locator('.ring-text b').innerText();
+    if (ring !== '0') errors.push('A1: German shows ' + ring + ' minutes after nine minutes of Spanish');
+    const line = await page.locator('.per-course').innerText().catch(() => '');
+    if (!/9 min Spanish/.test(line) || !/0 min German/.test(line)) errors.push('A1: no per-language line: ' + line);
+    await page.locator('.chip', { hasText: 'Spanish' }).click();
+    await page.locator('.hero').waitFor();
+    if (await page.locator('.ring-text b').innerText() !== '9') errors.push('A1: Spanish does not show its nine minutes');
+    if (await page.locator('.chip[aria-pressed="true"]').innerText() !== 'Spanish') errors.push('A11: the chosen language chip is not pressed');
+    // Spanish: goal met (and the day's new items used up): "Practise a bit more" still brings something new.
+    await page.evaluate(() => {
+      const st = JSON.parse(localStorage.getItem('daber.v1'));
+      const day = Object.keys(st.days).sort().pop();
+      st.days[day].by.es = 11 * 60000; st.days[day].newBy.es = 99;
+      localStorage.setItem('daber.v1', JSON.stringify(st));
+    });
+    await page.reload();
+    await page.locator('.hero').waitFor();
+    await click('Practise a bit more');
+    await page.waitForFunction(() => location.hash.includes('more=1'));
+    let fresh = false;
+    for (let i = 0; i < 6 && !fresh; i++) {
+      await page.locator('.s-body > *').first().waitFor();
+      if (await page.locator('.card.intro, .card.pattern').count()) fresh = true;
+      else if (!(await playStep(i))) break;
+    }
+    if (!fresh) errors.push('A9: "Practise a bit more" brought nothing new');
+    await page.locator('.s-top .icon-btn').first().click();
+    await page.locator('.hero').waitFor();
+  }
+
+  // A2: one missed day is a normal day; several days away with a backlog offer the short way back.
+  {
+    const setAway = (missed, due) => page.evaluate(({ missed, due, DAY }) => {
+      const st = JSON.parse(localStorage.getItem('daber.v1'));
+      const now = Date.now();
+      const k = (t) => { const d = new Date(t - 4 * 3600000); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+      st.days = { [k(now - (missed + 1) * DAY)]: { ms: 600000, n: 50, ok: 40, new: 5, by: { es: 600000 } }, [k(now - (missed + 2) * DAY)]: { ms: 600000, n: 50, ok: 40, new: 5, by: { es: 600000 } } };
+      st.courses.es.cards = {};
+      st.log = [];
+      return import('./js/courses.js').then(({ COURSES }) => {
+        for (const it of COURSES.es.items.slice(0, due)) {
+          st.courses.es.intro[it.id] = now - 9 * DAY;
+          st.courses.es.cards[it.id + '|p'] = { s: 3, d: 5, due: now - DAY, last: now - 9 * DAY, reps: 2, lapses: 0 };
+        }
+        localStorage.setItem('daber.v1', JSON.stringify(st));
+      });
+    }, { missed, due, DAY });
+    await setAway(1, 80);
+    await page.reload();
+    await page.locator('.hero').waitFor();
+    if (await page.locator('.callout.accent', { hasText: 'Welcome back' }).count()) errors.push('A2: one missed day greeted as a comeback');
+    if (!/Start today/.test(await page.locator('.hero .btn.primary').innerText())) errors.push('A2: one missed day does not start the normal session');
+    await setAway(3, 80);
+    await page.reload();
+    await page.locator('.hero').waitFor();
+    if (!(await page.locator('.callout.accent', { hasText: 'Welcome back' }).count())) errors.push('A2: three days away with 80 due: no way back offered');
+    await setAway(3, 20);
+    await page.reload();
+    await page.locator('.hero').waitFor();
+    if (await page.locator('.callout.accent', { hasText: 'Welcome back' }).count()) errors.push('A2: a catch-up offered although one session holds what is due');
+  }
+
   await browser.close();
   console.log('step kinds seen:', [...seen].join(', '));
   if (overflow) errors.push('horizontal overflow on progress page');

@@ -24,8 +24,10 @@ const fakes = () => {
   class Rec {
     start() {
       window.__recStarts = (window.__recStarts || 0) + 1;
-      const say = window.__say, delay = window.__sayDelay || 100;
+      const say = window.__say, delay = window.__sayDelay || 100, fail = window.__recErr;
       setTimeout(() => {
+        // A recogniser that fails (offline: "network"; no permission: "not-allowed").
+        if (fail) { this.onerror && this.onerror({ error: fail }); return; }
         if (say == null) { this.onerror && this.onerror({ error: 'no-speech' }); return; }
         const a = [{ transcript: say }]; a.isFinal = false;
         this.onresult && this.onresult({ results: [a] });
@@ -173,6 +175,24 @@ const fakes = () => {
     await page.waitForFunction((k) => document.querySelectorAll('.story-row.mine.good, .story-row.mine.bad').length === k && document.querySelector('.story-row.mine:not(.good):not(.bad)'), k, { timeout: 8000 });
     await page.locator('.s-foot .mic').waitFor({ timeout: 8000 });
     if (k === 0) await shot('c2-roleplay');
+    // A12: the recogniser fails (offline): the learner can still say they had it.
+    if (k === 0) {
+      await page.evaluate(() => { window.__recErr = 'network'; });
+      await page.locator('.s-foot .mic').click();
+      await page.locator('.s-foot .btn.good').waitFor({ timeout: 4000 }).catch(() => errors.push('A12: no "Yes, I had it" after a recogniser error'));
+      if (!/internet/.test(await page.locator('.heard').innerText())) errors.push('A12: the recogniser error is not explained');
+      await page.evaluate(() => { window.__recErr = null; });
+      await page.locator('.s-foot .btn.good').click();
+      continue;
+    }
+    // A12: "Show answer" shows the line, then asks — it is not a fail by itself.
+    if (k === mine.length - 1 && k > 1) {
+      await page.getByRole('button', { name: 'Show answer' }).click();
+      await page.locator('.s-foot .btn.good').waitFor({ timeout: 4000 }).catch(() => errors.push('A12: no "Yes, I had it" after Show answer'));
+      if (!(await page.locator('.heard .tl').innerText()).includes(l.t.split(' ')[0])) errors.push('A12: Show answer does not show the line');
+      await page.locator('.s-foot .btn.good').click();
+      continue;
+    }
     await page.evaluate((s) => { window.__say = s; }, k === 1 ? 'algo distinto del todo' : l.t);
     await page.locator('.s-foot .mic').click();
     if (k === 1) {

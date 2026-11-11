@@ -763,4 +763,6 @@ vicinissimi vicinissime lontanissimo lontanissima lontanissimi lontanissime sicu
 sicurissime bruttissimo bruttissima bruttissimi bruttissime giovanissimo giovanissima giovanissimi giovanissime
 antichissimo antichissima antichissimi antichissime elegantissimo elegantissima elegantissimi elegantissime
 famosissimo famosissima famosissimi famosissime
+israele italia vuol adoro adori adora adoriamo adorate adorano adorare adorato ventun trentun quarantun cinquantun sessantun
+settantun ottantun novantun suocera suocero suoceri sorellina fratellino coperto menu
 `;

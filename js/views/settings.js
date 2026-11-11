@@ -24,7 +24,17 @@ export function settingsView() {
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
   const set = (k, v) => { state.settings[k] = v; save(); };
-  const row = (label, control, sub) => h('div.set-row', h('div.set-k', label, sub ? h('div.sub', sub) : null), control);
+  // Every control is named by its row: a <label for> for a field, aria-labelledby for a group of buttons;
+  // the line under it describes it.
+  let rowId = 0;
+  const row = (label, control, sub) => {
+    const id = `set-${++rowId}`;
+    const field = /^(INPUT|SELECT)$/.test(control.tagName);
+    if (field) control.id = id;
+    else control.setAttribute('aria-labelledby', id);
+    if (sub) control.setAttribute('aria-describedby', id + '-d');
+    return h('div.set-row', h('div.set-k', field ? h('label', { htmlFor: id }, label) : h('span', { id }, label), sub ? h('div.sub', { id: id + '-d' }, sub) : null), control);
+  };
 
   const voices = voicesFor(course.lang);
   const voiceSel = h('select', {
@@ -58,13 +68,13 @@ export function settingsView() {
 
   const CUES = ['coffee', 'commute', 'lunch', 'evening', 'bed'];
   const plan = state.plan || { cue: null, time: '08:00' };
-  const cueRow = h('div.chips', CUES.map((c) => h('button.chip' + (plan.cue === c ? '.on' : ''), {
-    type: 'button',
+  const cueRow = h('div.chips', { role: 'group', 'aria-label': t('planTitle') }, CUES.map((c) => h('button.chip' + (plan.cue === c ? '.on' : ''), {
+    type: 'button', 'aria-pressed': String(plan.cue === c),
     onclick: (e) => {
       plan.cue = c;
       state.plan = plan;
       save();
-      [...cueRow.children].forEach((b) => b.classList.toggle('on', b === e.currentTarget));
+      [...cueRow.children].forEach((b) => { b.classList.toggle('on', b === e.currentTarget); b.setAttribute('aria-pressed', String(b === e.currentTarget)); });
     },
   }, t('cue_' + c))));
   const timeInput = h('input.time', { type: 'time', value: plan.time, onchange: (e) => { plan.time = e.target.value || plan.time || '08:00'; e.target.value = plan.time; state.plan = plan; save(); } });

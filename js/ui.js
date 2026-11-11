@@ -134,7 +134,20 @@ export function rich(text, course) {
     const items = [...p.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => chip(m[1]));
     return h('bdi.chain', { dir: 'ltr' }, items.flatMap((c, k) => (k ? [' → ', c] : [c])));
   };
-  return String(text).split('\n').filter(Boolean).map((line) => h('p', line.split(CHAIN).map(part)));
+  return String(text).split('\n').filter(Boolean).map((line) => {
+    const parts = line.split(CHAIN);
+    const out = [];
+    parts.forEach((p, i) => {
+      if (i % 2 === 0) { out.push(p); return; }
+      // A colon or comma right after a snippet ("[[Hola]]: …") stays on its line: on its own, in a Hebrew
+      // paragraph, it wrapped to the start of the next one.
+      const glue = /^[:;,.!?)\]»”…]+/.exec(parts[i + 1] || '');
+      if (!glue) { out.push(part(p)); return; }
+      parts[i + 1] = parts[i + 1].slice(glue[0].length);
+      out.push(h('span.nw', part(p), glue[0]));
+    });
+    return h('p', out);
+  });
 }
 
 export const meaning = (item) => item[state.ui] || item.en;
@@ -172,7 +185,8 @@ export function playBtn(item, course, { slow = false, big = false } = {}) {
   return h('button.icon-btn' + (big ? '.big' : ''), {
     type: 'button', 'aria-label': t(slow ? 'aSlow' : 'aPlay'),
     onclick: (e) => { e.stopPropagation(); say(item, course, slow); },
-  }, slow ? h('span.slow', '0.6×') : icon('play', big ? 34 : 22));
+    // (isolated left-to-right: in a Hebrew line "0.6×" turned into "×0.6")
+  }, slow ? h('bdi.slow', { dir: 'ltr' }, '0.6×') : icon('play', big ? 34 : 22));
 }
 
 let toastTimer;
