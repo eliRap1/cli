@@ -8,8 +8,7 @@ offline, keeps all progress on the device, and has an English and a Hebrew (righ
 | Spanish | starting from zero | from zero to A1, with most A2 grammar (about 400 words); growing | 40 units, 553 items, 40 conversations |
 | German | starting from zero | the first half of A1; growing | 15 units, 182 items, 15 conversations |
 | Russian | people who understand spoken Russian but can't read or write it | reading Cyrillic, the main spelling rules, short messages; growing | 18 units, 205 items, 12 reading texts |
-| French, Italian | starting from zero | starter courses, short of A1; more units are coming | 16 units, about 195 items, 16 conversations each |
-| Portuguese (Brazil) | starting from zero | a starter course: about 4 weeks at 10 minutes a day; more units are coming | 8 units, 80 items, 8 conversations |
+| French, Italian, Portuguese (Brazil) | starting from zero | starter courses, short of A1; more units are coming | 16 units, 190–200 items, 16 conversations each |
 
 The levels are estimates from vocabulary and grammar covered, not from a test: no course reaches the roughly
 700–1,000 words of a solid A1 yet. `npm run validate -- --coverage` measures each course (below).
@@ -41,11 +40,14 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
   neighbouring key, two letters swapped. A changed vowel, a wrong ending or first letter, or anything
   that is itself a word of the language (`data/forms/`) is a wrong answer, and so is a slip that is a
   different sound — a single for a double consonant in Italian (*vorei*), a lost *h* in *chiamo*, *r* for
-  *rr* or *l* for *lh* in Portuguese — with the reason shown. In the Russian spelling course no misspelling
+  *rr* or *l* for *lh* in Portuguese; the letters that differ are marked (the grader also names the sound,
+  in English and Hebrew, for the answer screen to show). In the Russian spelling course no misspelling
   is waved through, and a misspelling is explained by the rule it breaks. Spoken answers must match word
   for word. A missing accent mark is a warning unless strict accents is on.
 - **…and fair.** A polite word at the edge of an exact answer (*Quiero un café, por favor*; *Scusi, dov'è
-  il bagno?*) and a number typed as digits are right, with a note. A question you hear may be answered in
+  il bagno?*) is right. A number typed as digits counts, but like a spelling slip: the word to learn is shown
+  against the digit and the review is rated below a clean answer (not in dictation, and not in the Russian
+  spelling course, where writing the word is the point). A question you hear may be answered in
   your own words, which you then compare with the model answers yourself — unless you reached for a listed
   answer and missed it (*Estoy hambre*, *No hambre*): that is marked wrong and compared with the answer.
 - **Motivation that tells the truth.** Points for recall (most for producing, a bonus for remembering after a

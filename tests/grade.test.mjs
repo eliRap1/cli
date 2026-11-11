@@ -80,7 +80,7 @@ test('A4: a finger slip anywhere is a typo; Italian and Portuguese sound slips a
   assert.ok(vorei.why.en && /[֐-׿]/.test(vorei.why.he));
   // a double is heard between vowels only: elsewhere a doubled letter is still a finger slip
   const it = (a, b) => checkTyped(a, [b], { lang: 'it-IT', lexicon: new Set() }).result;
-  assert.equal(it('Sono sola', 'Sono solla'), 'wrong');
+  assert.equal(it('Che bela città', 'Che bella città'), 'wrong');
   // …and z between vowels is always said long, one z or two: it sounds right, only the spelling is off
   for (const [a, b] of [['Grazzie', 'Grazie'], ['Una piza', 'Una pizza'], ['Azzione', 'Azione']]) {
     const r = checkTyped(a, [b], { lang: 'it-IT', lexicon: new Set() });
