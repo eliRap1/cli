@@ -18,28 +18,35 @@ export default {
     he: 'קוראים כמו שכותבים, ושימושית כבר מהאספרסו הראשון — סיומות הפעלים ידרשו סבלנות בהמשך.',
   },
   defaultProfile: { listen: 0, read: 0, speak: 0, write: 0 },
-  // Questions and the items that really answer them, for the "answer it" step (heard question, spoken answer).
+  // Questions and what really answers them, for the "answer it" step (heard question, spoken answer):
+  // item ids, and short answers people really give ({ t, en, he }), built only from words taught by the
+  // question's unit. A yes / no in front and "e tu? / grazie" after are added by the app.
   replies: {
-    'it02:come_ti_chiami': ['it02:mi_chiamo', 'it02:sono_dani'],
-    'it02:di_dove_sei': ['it02:sono_di_tel_aviv', 'it02:non_sono_di_qui'],
-    'it02:sei_di_qui': ['it02:non_sono_di_qui'],
-    'it03:come_stai': ['it03:sto_bene', 'it03:molto_bene', 'it03:cosi_cosi', 'it03:non_sto_bene', 'it03:sono_stanco', 'it03:sono_stanca'],
-    'it03:come_va': ['it03:sto_bene', 'it03:molto_bene', 'it03:cosi_cosi', 'it03:non_sto_bene'],
-    'it04:cosa_vuoi': ['it04:vorrei_un_caffe', 'it04:voglio_una_birra', 'it04:vorrei_una_pizza', 'it04:non_voglio_niente'],
-    'it05:hai_fame': ['it05:ho_fame', 'it05:non_ho_fame'],
-    'it05:hai_tempo': ['it05:non_ho_tempo'],
-    'it06:quanto_costa': ['it06:costa_cinque_euro'],
-    'it06:che_ore_sono': ['it06:sono_le_tre'],
-    'it07:capisci': ['it07:non_capisco'],
-    'it08:dove_vai': ['it08:vado_a_casa', 'it08:vado_alla_stazione'],
+    'it02:come_ti_chiami': ['it02:mi_chiamo', 'it02:sono_dani', { t: 'Dani.', en: 'Dani.', he: 'דני.' }],
+    'it02:di_dove_sei': ['it02:sono_di_tel_aviv', 'it02:non_sono_di_qui', { t: 'Di Tel Aviv.', en: 'From Tel Aviv.', he: 'מתל אביב.', alt: ['Da Tel Aviv.'] }],
+    'it02:sei_di_qui': ['it02:non_sono_di_qui', 'it02:sono_di_tel_aviv', { t: 'Sono di qui.', en: "I'm from here.", he: 'אני מכאן.', alt: ['Sono di qua.', 'Io sono di qui.'] }],
+    'it02:chi_e': ['it02:sono_dani', { t: 'Sono io.', en: "It's me.", he: 'זה אני.' }],
+    'it02:sos_parli_inglese': ['it07:un_po', 'it01:si', 'it01:no'],
+    'it03:come_stai': ['it03:sto_bene', 'it03:molto_bene', 'it03:cosi_cosi', 'it03:non_sto_bene', 'it03:sono_stanco', 'it03:sono_stanca', 'it03:sono_contento', { t: 'Bene.', en: 'Fine.', he: 'טוב.' }, { t: 'Molto bene.', en: 'Very well.', he: 'טוב מאוד.', alt: ['Benissimo.'] }],
+    'it03:e_tu': ['it03:sto_bene', 'it03:molto_bene', 'it03:cosi_cosi', 'it03:non_sto_bene', 'it03:sono_stanco', 'it03:sono_stanca', 'it03:sono_contento', { t: 'Bene.', en: 'Fine.', he: 'טוב.' }, { t: 'Molto bene.', en: 'Very well.', he: 'טוב מאוד.', alt: ['Benissimo.'] }],
+    'it03:come_va': ['it03:sto_bene', 'it03:molto_bene', 'it03:cosi_cosi', 'it03:non_sto_bene', 'it03:sono_stanco', 'it03:sono_stanca', 'it03:sono_contento', { t: 'Bene.', en: 'Fine.', he: 'טוב.' }, { t: 'Molto bene.', en: 'Very well.', he: 'טוב מאוד.', alt: ['Benissimo.'] }],
+    'it04:cosa_vuoi': ['it04:vorrei_un_caffe', 'it04:voglio_una_birra', 'it04:vorrei_una_pizza', 'it04:non_voglio_niente', 'it04:un_caffe', 'it04:una_birra', 'it06:due_caffe', { t: 'Un caffè, per favore.', en: 'A coffee, please.', he: 'קפה, בבקשה.' }, { t: 'Una birra, per favore.', en: 'A beer, please.', he: 'בירה, בבקשה.' }],
+    'it05:hai_fame': ['it05:ho_fame', 'it05:non_ho_fame', 'it05:ho_sete'],
+    'it05:hai_tempo': ['it05:non_ho_tempo', { t: 'Ho tempo.', en: 'I have time.', he: 'יש לי זמן.', alt: ['Io ho tempo.'] }],
+    'it06:quanto_costa': ['it06:costa_cinque_euro', { t: 'Cinque euro.', en: 'Five euros.', he: 'חמישה אירו.' }],
+    'it06:che_ore_sono': ['it06:sono_le_tre', { t: 'Le tre.', en: "Three o'clock.", he: 'שלוש.' }],
+    'it07:capisci': ['it01:sos_non_capisco', 'it07:un_po', { t: 'Capisco.', en: 'I understand.', he: 'אני מבין/ה.', alt: ['Io capisco.'] }],
+    'it08:dove_e_il_bagno': ['it08:il_bagno_e_a_destra', 'it08:a_destra', 'it08:a_sinistra', 'it08:sempre_dritto', 'it02:non_sono_di_qui', { t: 'È a destra.', en: "It's on the right.", he: 'זה מימין.' }, { t: 'È a sinistra.', en: "It's on the left.", he: 'זה משמאל.' }],
+    'it08:dove_e_la_stazione': ['it08:a_destra', 'it08:a_sinistra', 'it08:sempre_dritto', 'it02:non_sono_di_qui', { t: 'È a destra.', en: "It's on the right.", he: 'זה מימין.' }, { t: 'È a sinistra.', en: "It's on the left.", he: 'זה משמאל.' }],
+    'it08:dove_vai': ['it08:vado_a_casa', 'it08:vado_alla_stazione', { t: 'A casa.', en: 'Home.', he: 'הביתה.' }, { t: 'Alla stazione.', en: 'To the station.', he: 'לתחנת הרכבת.' }],
   },
   units: [
     {
       id: 'it01',
       title: { en: 'Hello', he: 'שלום' },
       pattern: {
-        en: 'Italian is read the way it is written. [[c]] and [[g]] turn soft before [[e]] / [[i]]: [[ciao]] = "chao", [[buongiorno]] = "bwon-jorno". Elsewhere they are hard, and [[ch]] / [[gh]] keep them hard: [[chi]] = "ki".\nDouble consonants are really held longer: [[arrivederci]], [[sette]].\nStress usually falls on the second-to-last syllable: [[buonasera]], [[favore]]. An accent mark on the last letter pulls it to the end: [[caffè]], [[così]].',
-        he: 'איטלקית קוראים כמו שכותבים. [[c]] ו-[[g]] מתרככות לפני [[e]] / [[i]]: [[ciao]] = "צ׳או", [[buongiorno]] = "בואונג׳ורנו". בשאר המקרים הן קשות, ו-[[ch]] / [[gh]] שומרות אותן קשות: [[chi]] = "קי".\nעיצור כפול באמת מאריכים: [[arrivederci]], [[sette]].\nהטעם נופל בדרך כלל על ההברה שלפני האחרונה: [[buonasera]], [[favore]]. סימן הטעמה על האות האחרונה מושך אותו לסוף: [[caffè]], [[così]].',
+        en: 'Italian is read the way it is written. [[c]] and [[g]] turn soft before [[e]] / [[i]]: [[ciao]] = "chao", [[buongiorno]] = "bwon-jorno". Elsewhere they are hard, and [[ch]] / [[gh]] keep them hard: [[chi]] = "ki".\nDouble consonants are really held longer: [[arrivederci]], [[sette]].\nStress usually falls on the second-to-last syllable: [[buonasera]], [[favore]]. An accent mark on the last letter pulls it to the end: [[caffè]], [[così]].\nTwo lifesavers, learnt as whole phrases for now: [[Non capisco]] (I don\'t understand) and [[Più piano, per favore]] (more slowly, please).',
+        he: 'איטלקית קוראים כמו שכותבים. [[c]] ו-[[g]] מתרככות לפני [[e]] / [[i]]: [[ciao]] = "צ׳או", [[buongiorno]] = "בואונג׳ורנו". בשאר המקרים הן קשות, ו-[[ch]] / [[gh]] שומרות אותן קשות: [[chi]] = "קי".\nעיצור כפול באמת מאריכים: [[arrivederci]], [[sette]].\nהטעם נופל בדרך כלל על ההברה שלפני האחרונה: [[buonasera]], [[favore]]. סימן הטעמה על האות האחרונה מושך אותו לסוף: [[caffè]], [[così]].\nשני ביטויים מצילי חיים, שלומדים בינתיים כמו שהם: [[Non capisco]] (אני לא מבין) ו-[[Più piano, per favore]] (יותר לאט, בבקשה).',
       },
       items: [
         ['ciao', 'Ciao', 'Hi / bye (informal)', 'היי / ביי', { n: { en: 'ci = "ch": "chao". Both hello and goodbye, among friends.', he: 'ci = צ׳: "צ׳או". גם שלום וגם להתראות, בין חברים.' } }],
@@ -52,14 +59,16 @@ export default {
         ['no', 'No', 'No', 'לא'],
         ['scusa', 'Scusa', 'Sorry / excuse me (informal)', 'סליחה (לא רשמי)', { alt: ['Scusami'], n: { en: 'To a stranger, politely: [[Scusi]].', he: 'לאדם זר, בנימוס: [[Scusi]].' } }],
         ['arrivederci', 'Arrivederci', 'Goodbye', 'להתראות', { n: { en: 'Hold the double r; ci = "chee": "ar-ree-ve-DER-chee".', he: 'מאריכים את ה-[[rr]]; [[ci]] = צ׳י: "אריוודרצ׳י".' } }],
+        ['sos_non_capisco', 'Non capisco.', "I don't understand.", 'אני לא מבין.', { alt: ['Io non capisco.'], c: 'capisco', n: { en: 'A lifesaver, learnt whole for now. [[non]] = not. sc before o = "sk": "kapisko".', he: 'ביטוי מציל חיים, שלומדים בינתיים כמו שהוא. [[non]] = לא. sc לפני o = סק: "קפיסקו".' } }],
+        ['sos_piu_piano', 'Più piano, per favore.', 'More slowly, please.', 'יותר לאט, בבקשה.', { n: { en: '[[piano]] means both "slowly" and "quietly"; [[più lentamente]] can only mean "more slowly".', he: '[[piano]] פירושו גם "לאט" וגם "בשקט"; [[più lentamente]] הוא רק "יותר לאט".' }, c: 'piano', alt: ['Più lentamente, per favore.', 'Più piano, per piacere.'] }],
       ],
     },
     {
       id: 'it02',
       title: { en: 'Who I am', he: 'מי אני' },
       pattern: {
-        en: '[[sono]] = I am, [[sei]] = you are, [[è]] = he / she / it is. Mind the accent: [[è]] is the verb, while plain [[e]] means "and".\nThe verb already says who, so [[io]] (I) and [[tu]] (you) are usually dropped: [[Sono Dani]].\n[[di]] = from (a city): [[Sono di Roma]].\n[[ch]] sounds like k: [[chiamo]] = "kyamo".',
-        he: 'בעברית אומרים "אני דני" בלי פועל; באיטלקית חייבים את הפועל "להיות", והוא משתנה לפי הגוף: [[sono]] (אני), [[sei]] (אתה / את), [[è]] (הוא / היא / זה). שימו לב לסימן: [[è]] הוא הפועל, ואילו [[e]] בלי סימן פירושו "ו־".\nהפועל כבר אומר מי, ולכן את [[io]] (אני) ואת [[tu]] (אתה / את) בדרך כלל משמיטים: [[Sono Dani]].\n[[di]] = מ־ (עיר): [[Sono di Roma]].\n[[ch]] נשמע כמו ק: [[chiamo]] = "קיאמו".',
+        en: '[[sono]] = I am, [[sei]] = you are, [[è]] = he / she / it is. Mind the accent: [[è]] is the verb, while plain [[e]] means "and".\nThe verb already says who, so [[io]] (I) and [[tu]] (you) are usually dropped: [[Sono Dani]].\n[[di]] = from (a city): [[Sono di Roma]].\n[[ch]] sounds like k: [[chiamo]] = "kyamo".\nA third lifesaver: [[Parli inglese?]] (do you speak English?) — [[parli]] = you speak.',
+        he: 'בעברית אומרים "אני דני" בלי פועל; באיטלקית חייבים את הפועל "להיות", והוא משתנה לפי הגוף: [[sono]] (אני), [[sei]] (אתה / את), [[è]] (הוא / היא / זה). שימו לב לסימן: [[è]] הוא הפועל, ואילו [[e]] בלי סימן פירושו "ו־".\nהפועל כבר אומר מי, ולכן את [[io]] (אני) ואת [[tu]] (אתה / את) בדרך כלל משמיטים: [[Sono Dani]].\n[[di]] = מ־ (עיר): [[Sono di Roma]].\n[[ch]] נשמע כמו ק: [[chiamo]] = "קיאמו".\nביטוי מציל חיים שלישי: [[Parli inglese?]] (אתה מדבר אנגלית?) — [[parli]] = אתה מדבר / את מדברת.',
       },
       items: [
         ['sono_dani', 'Sono Dani.', "I'm Dani.", 'אני דני.', { c: 'Sono', alt: ['Io sono Dani.'] }],
@@ -72,6 +81,7 @@ export default {
         ['non_sono_di_qui', 'Non sono di qui.', "I'm not from here.", 'אני לא מכאן.', { n: { en: '[[non]] = not; it goes right before the verb. The answer "no" is [[no]].', he: '[[non]] = "לא" שבא מיד לפני הפועל. התשובה "לא" היא [[no]].' }, c: 'sono', alt: ['Non sono di qua.', 'Io non sono di qui.'] }],
         ['lei_e_di_roma', 'Lei è di Roma.', 'She is from Rome.', 'היא מרומא.', { c: 'è', alt: ['È di Roma.'], n: { en: '[[lei]] = she, [[lui]] = he.', he: '[[lei]] = היא, [[lui]] = הוא.' } }],
         ['chi_e', 'Chi è?', 'Who is it?', 'מי זה?', { c: 'Chi', n: { en: 'ch = k: "ki e".', he: 'ch = ק: "קי אה".' } }],
+        ['sos_parli_inglese', 'Parli inglese?', 'Do you speak English? (informal)', 'אתה מדבר אנגלית?', { c: 'Parli', alt: ["Parli l'inglese?"], n: { en: 'A lifesaver. To a stranger, politely: [[Parla inglese?]]', he: 'ביטוי מציל חיים. לאדם זר, בנימוס: [[Parla inglese?]]' } }],
       ],
     },
     {
@@ -91,7 +101,7 @@ export default {
         ['non_sto_bene', 'Non sto bene.', "I'm not well.", 'אני לא מרגיש טוב.', { c: 'sto', alt: ['Io non sto bene.', 'Sto male.', 'Non mi sento bene.'] }],
         ['sono_stanco', 'Sono stanco.', "I'm tired. (man speaking)", 'אני עייף.', { alt: ['Io sono stanco.'], c: 'stanco' }],
         ['sono_stanca', 'Sono stanca.', "I'm tired. (woman speaking)", 'אני עייפה.', { alt: ['Io sono stanca.'], c: 'stanca' }],
-        ['sono_contento', 'Sono molto contento.', "I'm very happy. (man speaking)", 'אני מאוד שמח.', { c: 'contento', alt: ['Io sono molto contento.', 'Sono molto felice.', 'Sono contentissimo.'] }],
+        ['sono_contento', 'Sono molto contento.', "I'm very happy.", 'אני מאוד שמח/ה.', { c: 'molto', alt: ['Io sono molto contento.', 'Sono molto felice.', 'Sono contentissimo.', 'Sono molto contenta.', 'Io sono molto contenta.', 'Sono contentissima.'], n: { en: 'A woman says [[Sono molto contenta]]. [[felice]] (happy) is the same for both.', he: 'אישה אומרת [[Sono molto contenta]]. [[felice]] (שמח) זהה לשניהם.' } }],
       ],
     },
     {
@@ -158,19 +168,16 @@ export default {
       id: 'it07',
       title: { en: 'I speak, I understand', he: 'אני מדבר, אני מבין' },
       pattern: {
-        en: 'Verbs in [[-are]]: drop [[-are]] and add [[-o]] (I), [[-i]] (you), [[-a]] (he / she). [[parlare]]: [[parlo]], [[parli]], [[parla]].\n[[capire]] (to understand) is an [[-ire]] verb: [[capisco]], [[capisci]]. [[sc]] is "sk" before [[o]] but "sh" before [[i]]: "kapisko", "kapishi".\n[[non]] goes before the verb: [[Non capisco]].',
-        he: 'פעלים ב-[[-are]]: מורידים [[-are]] ומוסיפים [[-o]] (אני), [[-i]] (אתה / את), [[-a]] (הוא / היא). [[parlare]]: [[parlo]], [[parli]], [[parla]].\n[[capire]] (להבין) הוא פועל [[-ire]]: [[capisco]], [[capisci]]. [[sc]] נשמע "סק" לפני [[o]] אבל "ש" לפני [[i]]: "קפיסקו", "קפישי".\n[[non]] בא לפני הפועל: [[Non capisco]].\nהפועל לא משתנה לפי מין: [[parlo]] = אני מדבר / מדברת.',
+        en: 'Verbs in [[-are]]: drop [[-are]] and add [[-o]] (I), [[-i]] (you), [[-a]] (he / she). [[parlare]]: [[parlo]], [[parli]], [[parla]].\n[[capire]] (to understand) is an [[-ire]] verb: [[capisco]], [[capisci]]. [[sc]] is "sk" before [[o]] but "sh" before [[i]]: "kapisko", "kapishi".\n[[non]] goes before the verb, as in the lifesaver [[Non capisco]].',
+        he: 'פעלים ב-[[-are]]: מורידים [[-are]] ומוסיפים [[-o]] (אני), [[-i]] (אתה / את), [[-a]] (הוא / היא). [[parlare]]: [[parlo]], [[parli]], [[parla]].\n[[capire]] (להבין) הוא פועל [[-ire]]: [[capisco]], [[capisci]]. [[sc]] נשמע "סק" לפני [[o]] אבל "ש" לפני [[i]]: "קפיסקו", "קפישי".\n[[non]] בא לפני הפועל, כמו בביטוי מציל החיים [[Non capisco]].\nהפועל לא משתנה לפי מין: [[parlo]] = אני מדבר / מדברת.',
       },
       items: [
         ['parlo_italiano', 'Parlo italiano.', 'I speak Italian.', 'אני מדבר איטלקית.', { c: 'Parlo', alt: ["Parlo l'italiano.", 'Io parlo italiano.'] }],
-        ['parli_inglese', 'Parli inglese?', 'Do you speak English? (informal)', 'אתה מדבר אנגלית?', { c: 'Parli', alt: ["Parli l'inglese?"] }],
         ['un_po', "un po'", 'a little', 'קצת', { alt: ['un poco'], n: { en: 'Short for [[un poco]] — the apostrophe marks the cut.', he: 'קיצור של [[un poco]] — הגרש מסמן את הקיצור.' } }],
         ['parlo_un_po', "Parlo un po' di italiano.", 'I speak a little Italian.', 'אני מדבר קצת איטלקית.', { c: 'italiano', alt: ["Io parlo un po' di italiano.", "Parlo un po' d'italiano.", "Parlo un po' italiano.", 'Parlo un poco di italiano.'] }],
-        ['non_capisco', 'Non capisco.', "I don't understand.", 'אני לא מבין.', { alt: ['Io non capisco.'], c: 'capisco', n: { en: 'sc before o = "sk": "kapisko".', he: 'sc לפני o = סק: "קפיסקו".' } }],
         ['capisci', 'Capisci?', 'Do you understand? (informal)', 'אתה מבין?', { n: { en: 'sc before i = "sh": "kapishi".', he: 'sc לפני i = ש: "קפישי".' } }],
         ['non_parlo_bene', 'Non parlo bene italiano.', "I don't speak Italian well.", 'אני לא מדבר איטלקית טוב.', { c: 'bene', alt: ['Io non parlo bene italiano.', "Non parlo bene l'italiano.", 'Non parlo italiano bene.'] }],
         ['lei_parla_ebraico', 'Lei parla ebraico.', 'She speaks Hebrew.', 'היא מדברת עברית.', { c: 'parla', alt: ["Parla l'ebraico.", "Lei parla l'ebraico.", 'Parla ebraico.'] }],
-        ['piu_piano', 'Più piano, per favore.', 'More slowly, please.', 'יותר לאט, בבקשה.', { n: { en: '[[piano]] means both "slowly" and "quietly"; [[più lentamente]] can only mean "more slowly".', he: '[[piano]] פירושו גם "לאט" וגם "בשקט"; [[più lentamente]] הוא רק "יותר לאט".' }, c: 'piano', alt: ['Più lentamente, per favore.', 'Più piano, per piacere.'] }],
         ['studio_italiano', 'Studio italiano.', "I'm studying Italian.", 'אני לומד איטלקית.', { c: 'Studio', alt: ["Studio l'italiano.", 'Io studio italiano.', "Imparo l'italiano.", 'Imparo italiano.', "Sto studiando l'italiano.", 'Sto studiando italiano.'], n: { en: '[[studiare]] is another [[-are]] verb: [[studio]], [[studi]], [[studia]].', he: '[[studiare]] הוא עוד פועל ב-[[-are]]: [[studio]], [[studi]], [[studia]].' } }],
       ],
     },

@@ -34,7 +34,7 @@ export default {
     'fr03:ca_va': ['fr03:ca_va_bien', 'fr03:tres_bien', 'fr03:pas_mal', 'fr03:je_suis_fatigue', 'fr03:je_suis_fatiguee', { t: 'Pas très bien.', en: 'Not very well.', he: 'לא כל כך טוב.' }],
     'fr03:comment_allez_vous': ['fr03:tres_bien', 'fr03:ca_va_bien', 'fr03:pas_mal', 'fr03:je_suis_fatigue', 'fr03:je_suis_fatiguee', { t: 'Pas très bien.', en: 'Not very well.', he: 'לא כל כך טוב.' }],
     'fr03:tu_es_fatigue': ['fr03:je_suis_fatigue', 'fr03:je_suis_fatiguee', 'fr05:je_ne_suis_pas_fatigue', { t: 'Non, ça va.', en: "No, I'm fine.", he: 'לא, אני בסדר.' }],
-    'fr04:tu_veux_un_cafe': ['fr01:non_merci', 'fr04:cafe_sans_sucre', 'fr04:je_voudrais_un_cafe', { t: 'Oui, merci.', en: 'Yes, thanks.', he: 'כן, תודה.', alt: ["Oui, s'il vous plaît.", "Oui, s'il te plaît."] }, { t: 'Je veux bien.', en: "I'd like that.", he: 'בשמחה.' }],
+    'fr04:tu_veux_un_cafe': [{ t: 'Oui, merci.', en: 'Yes, thanks.', he: 'כן, תודה.', alt: ["Oui, s'il te plaît.", "Oui, s'il vous plaît."] }, 'fr01:non_merci', { t: 'Je veux bien.', en: "I'd like that.", he: 'בשמחה.' }, 'fr04:je_voudrais_un_cafe', 'fr04:cafe_sans_sucre'],
     'fr05:tu_as_faim': ['fr05:j_ai_faim', 'fr05:je_n_ai_pas_faim'],
     'fr06:c_est_combien': ['fr06:ca_coute_cinq_euros', { t: 'Cinq euros.', en: 'Five euros.', he: 'חמישה אירו.' }],
     'fr06:il_est_quelle_heure': ['fr06:il_est_trois_heures', { t: 'Trois heures.', en: "Three o'clock.", he: 'שלוש.' }],
@@ -139,7 +139,7 @@ export default {
         ['tu_as_faim', 'Tu as faim ?', 'Are you hungry? (informal)', 'אתה רעב? (לא רשמי)', { c: 'as', alt: ['Est-ce que tu as faim ?', 'As-tu faim ?', 'Vous avez faim ?', 'Est-ce que vous avez faim ?', 'Avez-vous faim ?'] }],
         ['je_n_ai_pas_faim', "Je n'ai pas faim.", "I'm not hungry.", 'אני לא רעב.', { c: 'pas', alt: ["J'ai pas faim."], n: { en: `[[ne]] becomes [[n']] before a vowel. In casual speech: [[J'ai pas faim]].`, he: `[[ne]] מתקצרת ל-[[n']] לפני תנועה. בדיבור יומיומי: [[J'ai pas faim]].` } }],
         ['j_ai_une_question', "J'ai une question.", 'I have a question.', 'יש לי שאלה.', { c: 'question', n: { en: '[[qu]] = k. After s, the t of [[-tion]] stays a t: "kes-tyon", not "syon" as in [[addition]]. Feminine.', he: '[[qu]] נשמע כמו ק. אחרי s, ה-t של [[-tion]] נשארת t: "קסטיון", ולא "סיון" כמו ב-[[addition]]. נקבה.' } }],
-        ['une_voiture', 'une voiture', 'a car', 'מכונית (אחת)', { c: 'voiture', n: { en: 'The French [[u]]: say "ee" with your lips rounded as for "oo". Feminine.', he: 'ה-[[u]] הצרפתית: אומרים "אי" בשפתיים מעוגלות כמו ל"אוּ". נקבה, כמו בעברית.' } }],
+        ['une_voiture', 'une voiture', 'a car', 'מכונית (אחת)', { c: 'voiture', n: { en: 'The French [[u]]: say "ee" with your lips rounded as for "oo". Feminine.', he: 'ה-[[u]] הצרפתית: אומרים "אי" בשפתיים מעוגלות, כמו כשאומרים "סוס". נקבה, כמו בעברית.' } }],
         ['il_a_une_voiture', 'Il a une voiture.', 'He has a car.', 'יש לו מכונית.', { c: 'a' }],
         ['elle_n_a_pas_de_voiture', "Elle n'a pas de voiture.", "She doesn't have a car.", 'אין לה מכונית.', { c: 'de', alt: ['Elle a pas de voiture.'], n: { en: 'After [[pas]], [[une]] becomes [[de]] — not [[pas une voiture]].', he: 'אחרי [[pas]], [[une]] הופכת ל-[[de]] — ולא [[pas une voiture]].' } }],
         ['je_ne_suis_pas_fatigue', 'Je ne suis pas fatigué.', "I'm not tired.", 'אני לא עייף.', { c: 'pas', alt: ['Je suis pas fatigué.', 'Je ne suis pas fatiguée.', 'Je suis pas fatiguée.'], n: { en: 'A woman says [[Je ne suis pas fatiguée]] — it sounds exactly the same.', he: 'אישה אומרת [[Je ne suis pas fatiguée]] — זה נשמע בדיוק אותו דבר.' } }],
@@ -187,7 +187,7 @@ export default {
       id: 'fr08',
       title: { en: 'Where, and where to', he: 'איפה ולאן' },
       pattern: {
-        en: `[[aller]] = to go: [[je vais]], [[tu vas]], [[il va]].\n[[Où est … ?]] = Where is …? [[où]] (where) carries an accent; [[ou]] without it means "or". For more than one: [[Où sont … ?]], as in [[Où sont les toilettes ?]]\n[[aller]] + a verb = the near future, exactly like "going to": [[Je vais manger]] = I'm going to eat. It is the everyday way to talk about the future.\nMind the pair: [[à droite]] = to the right, [[tout droit]] = straight ahead.`,
+        en: `[[aller]] = to go: [[je vais]], [[tu vas]], [[il va]].\n[[Où est … ?]] = Where is …? [[où]] (where) carries an accent; [[ou]] without it means "or". With a plural noun: [[Où sont … ?]], as in [[Où sont les toilettes ?]]\n[[aller]] + a verb = the near future, exactly like "going to": [[Je vais manger]] = I'm going to eat. It is the everyday way to talk about the future.\nMind the pair: [[à droite]] = to the right, [[tout droit]] = straight ahead.`,
         he: `[[aller]] = ללכת / לנסוע: [[je vais]], [[tu vas]], [[il va]].\n[[Où est … ?]] = איפה …? ל-[[où]] (איפה) יש סימן מעל ה-u; [[ou]] בלי הסימן פירושו "או". ברבים: [[Où sont … ?]], כמו ב-[[Où sont les toilettes ?]]\n[[aller]] + פועל = העתיד הקרוב, בדיוק כמו "הולך ל…" בעברית: [[Je vais manger]] = אני הולך לאכול. זו הדרך היומיומית לדבר על העתיד.\nשימו לב לצמד: [[à droite]] = ימינה, [[tout droit]] = ישר.`,
       },
       items: [

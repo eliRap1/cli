@@ -18,8 +18,8 @@ export default {
   // teaches (js/slips.js decides which). Russian inside the text is wrapped in [[ ]] as in notes.
   slips: {
     ru06: { en: 'The hard sign [[ъ]] marks a small break before [[е, ё, ю, я]] after a prefix: [[съел]], [[подъезд]].', he: 'הסימן הקשה [[ъ]] מסמן הפסקה קטנה לפני [[е, ё, ю, я]] אחרי תחילית: [[съел]], [[подъезд]].' },
-    ru07: { en: 'Without stress, [[о]] sounds like "a" — but it is still written [[о]].', he: 'בלי הטעמה, [[о]] נשמעת כמו "a" — אבל עדיין כותבים [[о]].' },
-    ru08: { en: 'Without stress, [[е]] and [[я]] sound like a short "i" — but they are still written [[е]] / [[я]].', he: 'בלי הטעמה, [[е]] ו-[[я]] נשמעות כמו "i" קצרה — אבל עדיין כותבים [[е]] / [[я]].' },
+    ru07: { en: 'Without stress, [[о]] sounds like "a" — but it is still written [[о]]. Check: find a form where it is stressed ([[вода́]] → [[во́ды]]); none? Learn how the word looks.', he: 'בלי הטעמה, [[о]] נשמעת כמו "a" — אבל עדיין כותבים [[о]]. בדיקה: מחפשים צורה שבה היא מוטעמת ([[вода́]] ← [[во́ды]]); אין כזאת? זוכרים איך המילה נראית.' },
+    ru08: { en: 'Without stress, [[е]] and [[я]] sound like a short "i" — but they are still written [[е]] / [[я]]. Check: find a form where the vowel is stressed ([[сестра́]] → [[сёстры]]); none? Learn how the word looks.', he: 'בלי הטעמה, [[е]] ו-[[я]] נשמעות כמו "i" קצרה — אבל עדיין כותבים [[е]] / [[я]]. בדיקה: מחפשים צורה שבה התנועה מוטעמת ([[сестра́]] ← [[сёстры]]); אין כזאת? זוכרים איך המילה נראית.' },
     ru09: { en: 'At the end of a word, or before a voiceless sound, [[б в г д ж з]] sound like [[п ф к т ш с]] — the spelling keeps the original letter.', he: 'בסוף מילה, או לפני צליל אטום, [[б в г д ж з]] נשמעות כמו [[п ф к т ш с]] — הכתיב שומר על האות המקורית.' },
     ru10: { en: 'After [[ж ш ч щ]] the spelling is fixed: [[жи ши]] (never [[ы]]), [[ча ща]] (never [[я]]), [[чу щу]] (never [[ю]]).', he: 'אחרי [[ж ш ч щ]] הכתיב קבוע: [[жи ши]] (אף פעם לא [[ы]]), [[ча ща]] (אף פעם לא [[я]]), [[чу щу]] (אף פעם לא [[ю]]).' },
     ru11: { en: 'The soft sign [[ь]] has no sound of its own: you hear the consonant before it go soft — that softness is written [[ь]].', he: 'לסימן הרך [[ь]] אין צליל משלו: שומעים שהעיצור שלפניו מתרכך — והריכוך הזה נכתב [[ь]].', hush: { en: 'After [[ж ш ч щ]] the [[ь]] changes nothing in the sound: at the end of a noun it marks the feminine — [[ночь]], [[по́мощь]] (but [[врач]], [[нож]]).', he: 'אחרי [[ж ш ч щ]] ה-[[ь]] לא משנה כלום בצליל: בסוף שם עצם הוא מסמן נקבה — [[ночь]], [[по́мощь]] (אבל [[врач]], [[нож]]).' } },
@@ -27,10 +27,19 @@ export default {
     ru13: { en: 'In [[-ого]] / [[-его]] the [[г]] is said like "v" but written [[г]]: [[его]], [[сегодня]].', he: 'ב-[[-ого]] / [[-его]] את [[г]] אומרים כמו "v" אבל כותבים [[г]]: [[его]], [[сегодня]].' },
     ru14: { en: 'Some letters are written but not said (or said differently): [[здравствуйте]], [[солнце]], [[что]] = "shto".', he: 'יש אותיות שכותבים ולא אומרים (או אומרים אחרת): [[здравствуйте]], [[солнце]], [[что]] = "שטו".' },
     ru15: { en: 'The ear does not tell you this one: double letters ([[русский]], [[класс]]) and [[и]] / [[ы]], [[е]] / [[э]] have to be learned with the word.', he: 'את זה האוזן לא מגלה: אותיות כפולות ([[русский]], [[класс]]) ו-[[и]] / [[ы]], [[е]] / [[э]] לומדים יחד עם המילה.' },
-    ru17: { en: 'An unstressed ending is not heard: copy a stressed one — [[с ма́мой]] like [[с сестро́й]]. Verbs: [[-ить]] (and a few like [[ви́деть]]) → [[-ишь]]; the rest → [[-ешь]].', he: 'סיומת לא מוטעמת לא נשמעת: מעתיקים סיומת מוטעמת — [[с ма́мой]] כמו [[с сестро́й]]. פעלים: [[-ить]] (ועוד כמה, כמו [[ви́деть]]) ← [[-ишь]]; כל השאר ← [[-ешь]].' },
+    ru17: { en: 'An unstressed ending is not heard: copy a stressed one — [[с ма́мой]] like [[с сестро́й]], [[на рабо́те]] like [[в стране́]]. But nouns in [[-ия]] take [[-ии]]: [[в Росси́и]].', he: 'סיומת לא מוטעמת לא נשמעת: מעתיקים סיומת מוטעמת — [[с ма́мой]] כמו [[с сестро́й]], [[на рабо́те]] כמו [[в стране́]]. אבל שמות עצם ב-[[-ия]] מקבלים [[-ии]]: [[в Росси́и]].' },
+    ru18: { en: 'An unstressed verb ending is not heard: verbs in [[-ить]] (and a few like [[ви́деть]]) take [[-ишь, -ит, -ят]]; all others [[-ешь, -ет, -ют]].', he: 'סיומת פועל לא מוטעמת לא נשמעת: פעלים ב-[[-ить]] (ועוד כמה, כמו [[ви́деть]]) מקבלים [[-ишь, -ит, -ят]]; כל השאר [[-ешь, -ет, -ют]].' },
   },
-  // Teaching order: the endings unit (ru17) comes before the everyday messages (ru16), which use it.
-  order: ['ru01', 'ru02', 'ru03', 'ru04', 'ru05', 'ru06', 'ru07', 'ru08', 'ru09', 'ru10', 'ru11', 'ru12', 'ru13', 'ru14', 'ru15', 'ru17', 'ru16'],
+  // Teaching order: the endings units (ru17 nouns, ru18 verbs) come before the everyday messages (ru16), which use them.
+  order: ['ru01', 'ru02', 'ru03', 'ru04', 'ru05', 'ru06', 'ru07', 'ru08', 'ru09', 'ru10', 'ru11', 'ru12', 'ru13', 'ru14', 'ru15', 'ru17', 'ru18', 'ru16'],
+  // Tutor situations for this course (instead of the general spoken ones): text messages with family and friends.
+  scenarios: [
+    { en: 'Grandma asks when you will call her', he: 'סבתא שואלת מתי תתקשרו אליה' },
+    { en: 'Mom asks if you are coming to dinner', he: 'אמא שואלת אם תבואו לארוחת ערב' },
+    { en: "A cousin's birthday — write your wishes", he: 'יום הולדת לבן דוד או לבת דודה — כותבים ברכה' },
+    { en: 'A friend asks about your weekend', he: 'חבר שואל איך עבר עליכם סוף השבוע' },
+    { en: 'Running late — let the family know', he: 'מאחרים — מודיעים למשפחה' },
+  ],
   // Reading check at the start: one row per alphabet unit. The words of a row cover that unit's new
   // letters and use no letter taught later, so "I can read this row" means "I can skip this unit".
   placement: {
@@ -280,7 +289,7 @@ export default {
       },
       items: [
         ['den', 'день', 'day', 'יום', { n: { en: 'Soft [[н]] at the end. Without [[ь]] it would be a hard "den".', he: 'כאן [[н]] רכה בסוף. בלי [[ь]] זה היה נשמע "den" קשה.' } }],
-        ['mat', 'мать', 'mother (the formal word)', 'אֵם (המילה הרשמית ל"אמא")', { n: { en: '[[мать]] is "mother"; [[мат]] is "swear words". The [[ь]] matters.', he: '[[мать]] זו "אם"; [[мат]] זה "קללות". ה-[[ь]] חשוב.' } }],
+        ['mat', 'мать', 'mother (the formal word)', 'אם (המילה הרשמית ל"אמא")', { n: { en: '[[мать]] is "mother"; [[мат]] is "swear words". The [[ь]] matters.', he: '[[мать]] זו "אם"; [[мат]] זה "קללות". ה-[[ь]] חשוב.' } }],
         ['ochen', 'очень', 'very', 'מאוד', { st: 'о́чень', n: { en: 'Sounds "ochin", but it is written [[е]] — and the soft n needs [[ь]] at the end.', he: 'נשמע "ochin", אבל כותבים [[е]] — וה-n הרכה צריכה [[ь]] בסוף.' } }],
         ['tolko', 'только', 'only', 'רק', { st: 'то́лько', n: { en: 'Soft [[л]] in the middle: [[ль]]. The final [[о]] is unstressed: "tolka".', he: 'כאן [[л]] רכה באמצע: [[ль]]. ה-[[о]] בסוף לא מוטעמת: "tolka".' } }],
         ['bolshoy', 'большой', 'big (masc.)', 'גדול (זכר)', { st: 'большо́й', n: { en: 'Sounds "balshoy", but the first vowel is [[о]] — check: [[бо́льше]]. Soft [[л]] is written [[ль]].', he: 'נשמע "balshoy", אבל התנועה הראשונה היא [[о]] — בדיקה: [[бо́льше]]. [[л]] רכה נכתבת [[ль]].' } }],
@@ -289,7 +298,7 @@ export default {
         ['sem', 'семь', 'seven', 'שבע', { n: { en: 'Soft [[м]] at the end. Add [[я]] and you get [[семья́]] — family.', he: 'כאן [[м]] רכה בסוף. מוסיפים [[я]] ומקבלים [[семья́]] — משפחה.' } }],
         ['noch', 'ночь', 'night', 'לילה', { n: { en: '[[Ч]] is soft anyway; here [[ь]] only marks a feminine noun. Compare [[врач]] (masc.).', he: '[[Ч]] רכה בכל מקרה; כאן [[ь]] רק מסמן שם עצם בנקבה. השוו: [[врач]] (זכר).' } }],
         ['nuzhna_pomoshch', 'Мне нужна помощь.', 'I need help.', 'אני צריך/ה עזרה.', { c: 'помощь', st: 'Мне нужна́ по́мощь.', n: { en: 'A feminine noun ending in [[щ]] takes [[ь]]. Sounds "pomashch", but has [[о]] — check: [[помо́чь]].', he: 'שם עצם בנקבה שנגמר ב-[[щ]] מקבל [[ь]]. נשמע "pomashch", אבל נכתב עם [[о]] — בדיקה: [[помо́чь]].' } }],
-        ['bud_zdorov', 'Будь здоров!', 'Bless you! (informal, to a man who sneezed)', 'לבריאות! (לא רשמי, לגבר שהתעטש)', { k: 's', c: 'Будь', st: 'Будь здоро́в!', n: { en: 'Commands often end in [[ь]]: [[будь]], [[встань]]. [[дь]] stays voiced before [[з]]. "zdarof" is written [[здоров]]; the final [[в]] shows in [[здоро́вье]].', he: 'ציווי נגמר לעיתים קרובות ב-[[ь]]: [[будь]], [[встань]]. [[дь]] נשארת קולית לפני [[з]]. את "zdarof" כותבים [[здоров]]; את ה-[[в]] שבסוף שומעים ב-[[здоро́вье]].' } }],
+        ['bud_zdorov', 'Будь здоров!', 'Bless you! (informal, to a man who sneezed)', 'לבריאות! (לא רשמי, לגבר שהתעטש)', { k: 's', c: 'Будь', st: 'Будь здоро́в!', n: { en: 'Commands often end in [[ь]]: [[будь]]. [[дь]] stays voiced before [[з]]. "zdarof" is written [[здоров]] — check: [[здоро́вье]].', he: 'ציווי נגמר לעיתים קרובות ב-[[ь]]: [[будь]]. [[дь]] נשארת קולית לפני [[з]]. את "zdarof" כותבים [[здоров]] — בדיקה: [[здоро́вье]].' } }],
       ],
     },
     {
@@ -378,8 +387,8 @@ export default {
       id: 'ru16',
       title: { en: 'Everyday messages', he: 'הודעות יומיומיות' },
       pattern: {
-        en: 'Time to write real messages. Everything from units 7–16 shows up here.\nPut a comma before [[что]], [[когда́]], [[е́сли]], [[потому́ что]] when they open a clause: [[Я ду́маю, что да.]]\nA comma always goes before [[но]] and [[а]]: [[Я хочу́, но не могу́.]]\n[[-то]] and [[-нибудь]] are joined with a hyphen: [[кто́-то]], [[что́-нибудь]], [[когда́-нибудь]].\nGreetings and names are set off by a comma: [[Приве́т, как дела́?]]\nCapital letters only start a sentence or a name — not days, months or languages: [[в суббо́ту]], [[по-ру́сски]].',
-        he: 'הגיע הזמן לכתוב הודעות אמיתיות. כל מה שלמדנו ביחידות 7–16 מופיע כאן.\nשמים פסיק לפני [[что]], [[когда́]], [[е́сли]], [[потому́ что]] כשהן פותחות פסוקית: [[Я ду́маю, что да.]]\nלפני [[но]] ו-[[а]] תמיד שמים פסיק: [[Я хочу́, но не могу́.]]\nאת [[-то]] ו-[[-нибудь]] מחברים במקף: [[кто́-то]], [[что́-нибудь]], [[когда́-нибудь]].\nברכות ושמות מופרדים בפסיק: [[Приве́т, как дела́?]]\nאות גדולה רק בתחילת משפט ובשמות פרטיים — לא בימים, בחודשים או בשפות: [[в суббо́ту]], [[по-ру́сски]].',
+        en: 'Time to write real messages. Everything from units 7–17 shows up here.\nPut a comma before [[что]], [[когда́]], [[е́сли]], [[потому́ что]] when they open a clause: [[Я ду́маю, что да.]]\nA comma always goes before [[но]] and [[а]]: [[Я хочу́, но не могу́.]]\n[[-то]] and [[-нибудь]] are joined with a hyphen: [[кто́-то]], [[что́-нибудь]], [[когда́-нибудь]].\nGreetings and names are set off by a comma: [[Приве́т, как дела́?]]\nCapital letters only start a sentence or a name — not days, months or languages: [[в суббо́ту]], [[по-ру́сски]].',
+        he: 'הגיע הזמן לכתוב הודעות אמיתיות. כל מה שלמדנו ביחידות 7–17 מופיע כאן.\nשמים פסיק לפני [[что]], [[когда́]], [[е́сли]], [[потому́ что]] כשהן פותחות פסוקית: [[Я ду́маю, что да.]]\nלפני [[но]] ו-[[а]] תמיד שמים פסיק: [[Я хочу́, но не могу́.]]\nאת [[-то]] ו-[[-нибудь]] מחברים במקף: [[кто́-то]], [[что́-нибудь]], [[когда́-нибудь]].\nברכות ושמות מופרדים בפסיק: [[Приве́т, как дела́?]]\nאות גדולה רק בתחילת משפט ובשמות פרטיים — לא בימים, בחודשים או בשפות: [[в суббо́ту]], [[по-ру́сски]].',
       },
       items: [
         ['privet_kak_dela', 'Привет, как дела?', 'Hi, how are you?', 'היי, מה נשמע?', { alt: ['Привет, как ты?'], c: 'дела', st: 'Приве́т, как дела́?', n: { en: 'Comma after [[Привет]]. [[дела]] sounds "dila", but is written [[е]] — check: [[де́ло]].', he: 'פסיק אחרי [[Привет]]. [[дела]] נשמע "dila", אבל נכתב עם [[е]] — בדיקה: [[де́ло]].' } }],
@@ -402,21 +411,36 @@ export default {
     // Taught before ru16 (see `order` above): the endings come up in every message.
     {
       id: 'ru17',
-      title: { en: 'Endings you cannot hear', he: 'סיומות שלא שומעים' },
+      title: { en: 'Noun endings you cannot hear', he: 'סיומות של שמות עצם שלא שומעים' },
       pattern: {
-        en: 'An unstressed ending cannot be heard: [[на рабо́те]] sounds "na raboti", [[с ма́мой]] sounds "s mamay".\nNouns: swap in a word of the same kind whose ending is stressed, and copy its letter — [[на рабо́те]] like [[в стране́]], [[с ма́мой]] like [[с сестро́й]], [[ба́бушке]] like [[сестре́]].\nNouns in [[-ия]] (and [[-ие]], [[-ий]]) are the exception: [[в Росси́и]], [[о Мари́и]], [[в зда́нии]] — [[-ии]], not [[-ие]].\nVerbs with an unstressed ending: look at the infinitive. Verbs in [[-ить]] (except [[брить]] and [[стели́ть]]), and also [[ви́деть]], [[смотре́ть]], [[слы́шать]], [[держа́ть]] and a few more, take [[-ишь, -ит, -ят / -ат]]: [[по́мнишь]], [[ви́дят]].\nAll other verbs take [[-ешь, -ет, -ют / -ут]]: [[де́лает]], [[зна́ют]]. A stressed ending you simply hear: [[говори́шь]], [[живёшь]].',
-        he: 'סיומת לא מוטעמת לא נשמעת: [[на рабо́те]] נשמע "na raboti", [[с ма́мой]] נשמע "s mamay".\nשמות עצם: מחליפים במילה מאותו סוג שהסיומת שלה מוטעמת, ומעתיקים את האות — [[на рабо́те]] כמו [[в стране́]], [[с ма́мой]] כמו [[с сестро́й]], [[ба́бушке]] כמו [[сестре́]].\nשמות עצם שנגמרים ב-[[-ия]] (וגם ב-[[-ие]], [[-ий]]) יוצאים מהכלל: [[в Росси́и]], [[о Мари́и]], [[в зда́нии]] — [[-ии]], לא [[-ие]].\nפעלים עם סיומת לא מוטעמת: מסתכלים על שם הפועל. פעלים ב-[[-ить]] (חוץ מ-[[брить]] ו-[[стели́ть]]), וגם [[ви́деть]], [[смотре́ть]], [[слы́шать]], [[держа́ть]] ועוד כמה, מקבלים [[-ишь, -ит, -ят / -ат]]: [[по́мнишь]], [[ви́дят]].\nכל שאר הפעלים מקבלים [[-ешь, -ет, -ют / -ут]]: [[де́лает]], [[зна́ют]]. סיומת מוטעמת פשוט שומעים: [[говори́шь]], [[живёшь]].',
+        en: 'An unstressed ending cannot be heard: [[на рабо́те]] sounds "na raboti", [[с ма́мой]] sounds "s mamay".\nTrick: swap in a word of the same kind whose ending is stressed, and copy its letter — [[на рабо́те]] like [[в стране́]], [[с ма́мой]] like [[с сестро́й]], [[ба́бушке]] like [[сестре́]].\nNouns in [[-ия]] (and [[-ие]], [[-ий]]) are the exception: [[в Росси́и]], [[в зда́нии]] — [[-ии]], not [[-ие]].',
+        he: 'סיומת לא מוטעמת לא נשמעת: [[на рабо́те]] נשמע "na raboti", [[с ма́мой]] נשמע "s mamay".\nטריק: מחליפים במילה מאותו סוג שהסיומת שלה מוטעמת, ומעתיקים את האות — [[на рабо́те]] כמו [[в стране́]], [[с ма́мой]] כמו [[с сестро́й]], [[ба́бушке]] כמו [[сестре́]].\nשמות עצם שנגמרים ב-[[-ия]] (וגם ב-[[-ие]], [[-ий]]) יוצאים מהכלל: [[в Росси́и]], [[в зда́нии]] — [[-ии]], לא [[-ие]].',
       },
       items: [
         ['na_rabote', 'Я на работе.', "I'm at work.", 'אני בעבודה.', { st: 'Я на рабо́те.', n: { en: 'Sounds "na raboti", but the ending is [[-е]] — check: [[в стране́]], where it is stressed.', he: 'נשמע "na raboti", אבל הסיומת היא [[-е]] — בדיקה: [[в стране́]], שם היא מוטעמת.' } }],
         ['byli_v_rossii', 'Мы были в России.', 'We were in Russia.', 'היינו ברוסיה.', { c: 'России', st: 'Мы бы́ли в Росси́и.', n: { en: 'Nouns in [[-ия]] take [[-ии]], not [[-ие]]: [[в Росси́и]], [[о Мари́и]].', he: 'שמות עצם ב-[[-ия]] מקבלים [[-ии]], לא [[-ие]]: [[в Росси́и]], [[о Мари́и]].' } }],
         ['s_mamoy', 'Я с мамой.', "I'm with Mom.", 'אני עם אמא.', { c: 'мамой', st: 'Я с ма́мой.', n: { en: 'Sounds "s mamay", but the ending is [[-ой]] — check: [[с сестро́й]].', he: 'נשמע "s mamay", אבל הסיומת היא [[-ой]] — בדיקה: [[с сестро́й]].' } }],
         ['pozvoni_babushke', 'Позвони бабушке.', 'Call Grandma. (informal)', 'תתקשר/י לסבתא. (לא רשמי)', { k: 's', c: 'бабушке', st: 'Позвони́ ба́бушке.', n: { en: 'Sounds "babushki", but the ending is [[-е]] — check: [[сестре́]].', he: 'נשמע "babushki", אבל הסיומת היא [[-е]] — בדיקה: [[сестре́]].' } }],
+        ['na_ulitse', 'Я на улице.', "I'm outside.", 'אני בחוץ.', { alt: ['Я снаружи.'], c: 'улице', st: 'Я на у́лице.', n: { en: 'Sounds "na ulitsy", but the ending is [[-е]] — check: [[в стране́]], where it is stressed.', he: 'נשמע "na ulitsy", אבל הסיומת היא [[-е]] — בדיקה: [[в стране́]], שם היא מוטעמת.' } }],
+        ['v_mashine', 'Я в машине.', "I'm in the car.", 'אני באוטו.', { c: 'машине', st: 'Я в маши́не.', n: { en: 'Sounds "v mashyni", but the ending is [[-е]] — check: [[в стране́]].', he: 'נשמע "v mashyni", אבל הסיומת היא [[-е]] — בדיקה: [[в стране́]].' } }],
+        ['s_sobakoy', 'Я гуляю с собакой.', "I'm walking the dog.", 'אני מוציא/ה את הכלב לטיול.', { alt: ['Я выгуливаю собаку.'], c: 'собакой', st: 'Я гуля́ю с соба́кой.', n: { en: 'Sounds "s sabakay", but the ending is [[-ой]] — check: [[с сестро́й]].', he: 'נשמע "s sabakay", אבל הסיומת היא [[-ой]] — בדיקה: [[с сестро́й]].' } }],
+      ],
+    },
+    {
+      id: 'ru18',
+      title: { en: 'Verb endings you cannot hear', he: 'סיומות של פעלים שלא שומעים' },
+      pattern: {
+        en: 'Verb endings are often unstressed too: [[по́мнишь]] and [[де́лаешь]] both end in a vague "ish".\nLook at the infinitive. Verbs in [[-ить]] (except [[брить]], [[стели́ть]]), plus [[ви́деть]], [[смотре́ть]], [[слы́шать]], [[держа́ть]] and a few more, take [[-ишь, -ит, -ят / -ат]]: [[по́мнишь]], [[ви́дят]].\nAll other verbs take [[-ешь, -ет, -ют / -ут]]: [[де́лает]], [[зна́ют]].\nA stressed ending you simply hear: [[говори́шь]], [[живёшь]].',
+        he: 'גם סיומות של פעלים לרוב לא מוטעמות: [[по́мнишь]] ו-[[де́лаешь]] נגמרים שניהם בצליל "ish" עמום.\nמסתכלים על שם הפועל. פעלים ב-[[-ить]] (חוץ מ-[[брить]] ו-[[стели́ть]]), וגם [[ви́деть]], [[смотре́ть]], [[слы́шать]], [[держа́ть]] ועוד כמה, מקבלים [[-ишь, -ит, -ят / -ат]]: [[по́мнишь]], [[ви́дят]].\nכל שאר הפעלים מקבלים [[-ешь, -ет, -ют / -ут]]: [[де́лает]], [[зна́ют]].\nסיומת מוטעמת פשוט שומעים: [[говори́шь]], [[живёшь]].',
+      },
+      items: [
         ['ty_pomnish', 'Ты помнишь?', 'Do you remember? (informal)', 'את/ה זוכר/ת? (לא רשמי)', { k: 's', c: 'помнишь', st: 'Ты по́мнишь?', alt: ['Помнишь?'], n: { en: '[[по́мнить]] ends in [[-ить]], so its endings are [[-ишь]], [[-ит]], [[-ят]]: [[по́мнишь]], [[по́мнит]], [[по́мнят]].', he: '[[по́мнить]] נגמר ב-[[-ить]], ולכן הסיומות [[-ишь]], [[-ит]], [[-ят]]: [[по́мнишь]], [[по́мнит]], [[по́мнят]].' } }],
         ['ty_vidish', 'Ты видишь?', 'Do you see? (informal)', 'את/ה רואה? (לא רשמי)', { k: 's', c: 'видишь', st: 'Ты ви́дишь?', alt: ['Видишь?'], n: { en: '[[ви́деть]] ends in [[-еть]], but it is one of the exceptions: [[ви́дишь]], [[ви́дит]], [[ви́дят]] — like [[смотре́ть]].', he: '[[ви́деть]] נגמר ב-[[-еть]], אבל הוא יוצא מהכלל: [[ви́дишь]], [[ви́дит]], [[ви́дят]] — כמו [[смотре́ть]].' } }],
         ['oni_ne_pomnyat', 'Они не помнят.', "They don't remember.", 'הם לא זוכרים.', { c: 'помнят', st: 'Они́ не по́мнят.', n: { en: 'Sounds like "pomnit", but "they" of an [[-ить]] verb ends in [[-ят]] ([[-ат]] after [[ж ш ч щ]]): [[по́мнят]], never [[по́мнют]].', he: 'נשמע כמו "pomnit", אבל "הם" של פועל ב-[[-ить]] נגמר ב-[[-ят]] ([[-ат]] אחרי [[ж ш ч щ]]): [[по́мнят]], לא [[по́мнют]].' } }],
         ['ona_delaet', 'Она делает уроки.', "She's doing her homework.", 'היא מכינה שיעורים.', { c: 'делает', st: 'Она́ де́лает уро́ки.', alt: ['Она делает домашнее задание.'], n: { en: 'Sounds "delait", but [[де́лать]] is not an [[-ить]] verb, so the ending is [[-ет]].', he: 'נשמע "delait", אבל [[де́лать]] הוא לא פועל ב-[[-ить]], ולכן הסיומת היא [[-ет]].' } }],
         ['oni_ne_znayut', 'Они не знают.', "They don't know.", 'הם לא יודעים.', { c: 'знают', st: 'Они́ не зна́ют.', n: { en: '[[знать]] is not an [[-ить]] verb, so "they" ends in [[-ют]] — as in [[зна́ешь]], [[зна́ет]].', he: '[[знать]] הוא לא פועל ב-[[-ить]], ולכן "הם" נגמר ב-[[-ют]] — כמו [[зна́ешь]], [[зна́ет]].' } }],
+        ['mama_gotovit', 'Мама готовит ужин.', "Mom is making dinner.", 'אמא מכינה ארוחת ערב.', { c: 'готовит', st: 'Ма́ма гото́вит у́жин.', n: { en: 'Sounds "gatovit": [[гото́вить]] ends in [[-ить]], so [[-ит]] — and "they" is [[гото́вят]].', he: 'נשמע "gatovit": [[гото́вить]] נגמר ב-[[-ить]], ולכן [[-ит]] — ו"הם" זה [[гото́вят]].' } }],
+        ['babushka_pishet', 'Бабушка мне пишет.', 'Grandma is texting me.', 'סבתא כותבת לי.', { alt: ['Бабушка пишет мне.', 'Мне пишет бабушка.'], c: 'пишет', st: 'Ба́бушка мне пи́шет.', n: { en: 'Sounds "pishit", but [[писа́ть]] is not an [[-ить]] verb, so the ending is [[-ет]]: [[пи́шет]], [[пи́шешь]].', he: 'נשמע "pishit", אבל [[писа́ть]] הוא לא פועל ב-[[-ить]], ולכן הסיומת היא [[-ет]]: [[пи́шет]], [[пи́шешь]].' } }],
       ],
     },
   ],

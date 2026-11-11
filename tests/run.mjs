@@ -1078,3 +1078,16 @@ test('engine: plans use the learner\'s measured pace (exercises a minute), 5 unt
     store.state.days = keep.days;
   }
 });
+
+test('transfer: a conversation line about the speaker accepts a woman\'s and a man\'s form', () => {
+  const ok = (c, re, said) => {
+    const it = COURSES[c].transfer.find((x) => re.test(x.t));
+    assert.ok(it, `line ${re}`);
+    return checkTyped(said, [it.t, ...it.alt], { lang: COURSES[c].lang, lexicon: COURSES[c].lexicon }).result !== 'wrong';
+  };
+  assert.ok(ok('fr', /Je suis content !/, 'Dani est mon ami ! Je suis contente !'));
+  assert.ok(ok('fr', /Je suis très fatigué/, 'Non, non... Oui. Je suis très fatiguée.'));
+  assert.ok(ok('es', /Estoy un poco perdido/, 'Perdón, ¿me puede ayudar? Estoy un poco perdida.'));
+  assert.ok(ok('it', /Sono molto stanca/, 'Io? Non sto bene. Sono molto stanco.'));
+  assert.ok(!COURSES.it.transfer.some((x) => x.alt.some((a) => /sono ia\b/.test(a))), 'only adjectives change');
+});

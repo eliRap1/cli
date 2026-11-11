@@ -21,6 +21,14 @@ import ptForms from '../data/forms/pt.js';
 import { normalize, words as wordsOf } from './grade.js';
 
 const MORE_UNITS = { es: [es2] };
+// "I am" + an adjective (with an optional "very"), per language, and the adjective's feminine.
+const FIRST_PERSON = {
+  // (fem: the other gender's form — feminine for a masculine word, masculine for a feminine one)
+  fr: { re: /(\b[Jj]e suis (?:très |pas |un peu )?)(\p{L}+)/u, fem: (w) => (/ée$|te$/.test(w) ? w.slice(0, -1) : /euse$/.test(w) ? w.slice(0, -3) + 'x' : /[éti]$/.test(w) ? w + 'e' : /eux$/.test(w) ? w.slice(0, -1) + 'se' : null) },
+  es: { re: /(\b(?:[Ee]stoy|[Ss]oy) (?:muy |un poco )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
+  it: { re: /(\b(?:[Ss]ono|[Ss]to) (?:molto |un po' )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
+  pt: { re: /(\b(?:[Ee]stou|[Ss]ou|[Tt]ô) (?:muito |um pouco )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
+};
 // Words that carry no content of their own in a story line.
 const INTERJECTIONS = new Set(['ok', 'okay', 'oh', 'ah', 'eh', 'euh', 'hm', 'hmm', 'mmm', 'ay', 'uf', 'uff', 'oi', 'ops', 'ой', 'ах', 'ну']);
 const STORIES = { es: esStories, de: deStories, ru: ruStories, fr: frStories, it: itStories, pt: ptStories };
@@ -71,6 +79,25 @@ function build(raw) {
   // ("Tengo que irme" ↔ "Me tengo que ir"). Only an item's alts — never "similar" groups, which can differ.
   const withAlts = course.items.filter((it) => it.alt.length && it.k !== 'l' && it.words >= 2)
     .map((it) => ({ core: it.t.replace(/[.!?¡¿…]+$/u, '').replace(/^[¡¿]/u, ''), alts: it.alt.map((a) => a.replace(/[.!?¡¿…]+$/u, '').replace(/^[¡¿]/u, '')) }));
+  // One-word pairs the course itself accepts for each other — a man's and a woman's form, or two
+  // spellings that sound the same (fatigué / fatiguée, contento / contenta, ami / amie): in a conversation
+  // line the learner may say either.
+  const pairs = new Map();
+  for (const it of course.items) {
+    const tw = it.t.split(/\s+/);
+    for (const other of [...it.alt, ...it.hom]) {
+      const ow = other.split(/\s+/);
+      if (ow.length !== tw.length) continue;
+      const diff = tw.map((w, k) => k).filter((k) => tw[k] !== ow[k]);
+      if (diff.length !== 1) continue;
+      const strip = (w) => w.replace(/[.,!?¡¿…]+/g, '');
+      const a = strip(tw[diff[0]]), b = strip(ow[diff[0]]);
+      // only a change at the end of the word (the gender ending), not a different word
+      if (!a || !b || a === b || a.slice(0, 3).toLowerCase() !== b.slice(0, 3).toLowerCase()) continue;
+      (pairs.get(a) || pairs.set(a, new Set()).get(a)).add(b);
+      (pairs.get(b) || pairs.set(b, new Set()).get(b)).add(a);
+    }
+  }
   const altsOf = (line) => {
     const out = [];
     for (const { core, alts } of withAlts) {
@@ -78,7 +105,26 @@ function build(raw) {
       if (at < 0) continue;
       for (const a of alts) out.push(line.slice(0, at) + a + line.slice(at + core.length));
     }
-    return [...new Set(out)].slice(0, 6);
+    for (const [a, others] of pairs) {
+      const re = new RegExp(`(^|[^\\p{L}])${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}])`, 'u');
+      if (re.test(line)) for (const b of others) out.push(line.replace(re, `$1${b}`));
+    }
+    // After "I am" the learner speaks of themselves: a woman's ending is right too (Je suis contente).
+    // Only an adjective: a lowercase word of four letters or more whose feminine is itself a real word
+    // (not "sono io" → "ia", "sou o Pedro" → "a Pedro", "sono otto" → "otta").
+    const me = FIRST_PERSON[raw.id];
+    if (me) {
+      const re = new RegExp(me.re.source, 'gu');
+      let swapped = line;
+      for (const m of line.matchAll(re)) {
+        const w = m[2], fem = me.fem(w);
+        if (!fem || w.length < 4 || w[0] !== w[0].toLowerCase() || !course.lexicon.has(normalize(fem, raw.lang))) continue;
+        const at = m.index + m[1].length;
+        swapped = swapped.slice(0, at) + fem + swapped.slice(at + w.length);
+      }
+      if (swapped !== line) out.push(swapped);
+    }
+    return [...new Set(out)].slice(0, 8);
   };
   const taken = { t: new Set(course.items.map((i) => normalize(i.t, raw.lang))), en: new Set(course.items.map((i) => i.en)), he: new Set(course.items.map((i) => i.he)) };
   for (const unit of course.units) {
