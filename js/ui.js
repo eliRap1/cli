@@ -15,6 +15,9 @@ export function h(sel, props, ...kids) {
     props = null;
   }
   for (const [k, v] of Object.entries(props || {})) {
+    // autocorrect / spellcheck are boolean DOM properties in some browsers ("off" would become true),
+    // and spellcheck: false must not be skipped: set both as attributes.
+    if (k === 'autocorrect' || k === 'spellcheck') { if (v != null) el.setAttribute(k, typeof v === 'boolean' ? String(v) : v); continue; }
     if (v == null || v === false) continue;
     if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
     else if (k === 'class') el.className += ' ' + v;

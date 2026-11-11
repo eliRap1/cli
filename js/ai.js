@@ -105,13 +105,15 @@ export function parseTutor(text) {
   return { reply: parts[0] || text, gloss: parts[1] || '', feedback: parts[2] || '' };
 }
 
-export function explainMistake({ course, item, answer, ex, ui }) {
+export function explainMistake({ course, item, answer, chosen = false, ex, ui }) {
   return ask({
     maxTokens: 4000,
     system: `You explain language mistakes to a beginner learning ${course.name.en}. Answer in ${UI_NAME[ui]}, in at most three short sentences, plain text without markdown. Say what was wrong and the rule or pattern that makes the correct form right. If the learner's answer is actually also correct, say so.`,
     messages: [{
       role: 'user',
-      content: `Exercise type: ${ex}\nMeaning to express: ${item.en}\nExpected answer: ${item.t}\nLearner's answer: ${answer || '(empty)'}`,
+      content: chosen
+        ? `Exercise type: ${ex} (pick the meaning out of four)\nSentence: ${item.t}\nRight meaning: ${item.en}\nLearner chose: ${answer}`
+        : `Exercise type: ${ex}\nMeaning to express: ${item.en}\nExpected answer: ${item.t}\nLearner's answer: ${answer || '(empty)'}`,
     }],
   });
 }

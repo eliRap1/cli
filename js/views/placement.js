@@ -2,7 +2,7 @@
 // A learner who reads four of the six alphabet groups skips those four and starts with the ones that
 // are missing. Used in onboarding and from the course map.
 
-import { h, icon, tl, meaning, toast, go } from '../ui.js';
+import { h, icon, tl, meaning, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState } from '../store.js';
 import { COURSES } from '../courses.js';
@@ -110,14 +110,14 @@ export function placementView() {
       save();
       toast(t('plDone', { n: units.length }));
     }
-    go('course');
+    leave('course');
   };
   const root = h('div.page.placement',
     h('header.top', h('h1', t(course.script ? 'plTitleRead' : 'plTitleKnow')), h('div.sub', course.name[state.ui])),
     list.count
       ? [h('p.lead', t(course.script ? 'plLeadRead' : 'plLeadKnow')), list.node,
         h('button.btn.primary', { type: 'button', onclick: apply }, t('plApply')),
-        h('button.btn.link', { type: 'button', onclick: () => { list.stop(); go('course'); } }, t('cancel'))]
+        h('button.btn.link', { type: 'button', onclick: () => { list.stop(); leave('course'); } }, t('cancel'))]
       : [h('p.lead', t('plNothing')), h('button.btn.primary', { type: 'button', onclick: () => go('course') }, t('back'))]);
   root._cleanup = () => list.stop();
   return root;

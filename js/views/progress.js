@@ -36,7 +36,7 @@ export function progressView() {
     stat(met.length, t('pMet'), t('ofN', { n: course.items.length })),
     stat(solid, t('pSolid'), t('pSolidSub')),
     stat(ret == null ? '–' : Math.round(ret * 100) + '%', t('pRetention'), t('pRetentionSub')),
-    stat(hours ? `${hours}:${String(mins).padStart(2, '0')}` : mins, hours ? t('pHours') : t('pMinutes'), t('pStreak', { n: streak(now) })));
+    stat(hours ? t('hoursMin', { h: hours, m: mins }) : mins, hours ? t('pTime') : t('pMinutes'), t('pStreak', { n: streak(now) })));
 
   const skills = h('div.card', h('h3', t('pSkills')), SKILLS.map((sk) => {
     const rec = cs.sk[sk];
@@ -48,17 +48,6 @@ export function progressView() {
       h('div.sub', rec ? t('nAttempts', { n: rec.n }) : t('notYetPractised')));
   }), h('p.hint', t('pSkillsHint')));
 
-  // Last 12 weeks, one square per day.
-  const goal = state.settings.minutes * 60000;
-  const cells = [];
-  for (let i = 83; i >= 0; i--) {
-    const ts = addDays(now, -i), d = state.days[dayKey(ts)];
-    const ms = d ? d.ms : 0;
-    const lvl = !ms ? 0 : ms < goal * 0.5 ? 1 : ms < goal ? 2 : 3;
-    cells.push(h('div.cell.l' + lvl, { title: `${dayKey(ts)} · ${Math.round(ms / 60000)}′` }));
-  }
-  const heat = h('div.card', h('h3', t('pActivity')), h('div.heat', { dir: 'ltr' }, cells),
-    h('div.legend', t('less'), h('div.cell.l0'), h('div.cell.l1'), h('div.cell.l2'), h('div.cell.l3'), t('more')));
 
   // Reviews coming up in the next 7 days.
   const start = dayStart(now);
@@ -74,51 +63,52 @@ export function progressView() {
     h('div.bar-col', h('div.bar-n', n || ''), h('div.bar-v', { style: `height:${Math.round((n / max) * 100)}%` }),
       h('div.bar-k', i === 0 ? t('today') : fmt.format(new Date(start + i * DAY + DAY / 2)))))));
 
-  const units = h('div.card', h('h3', t('pUnits')), course.units.map((u) => {
-    const seen = u.items.filter((i) => cs.intro[i.id]).length;
-    const strength = u.items.reduce((a, i) => a + itemStrength(cs, i), 0) / u.items.length;
-    return h('button.meter.unit', { type: 'button', onclick: () => go('course?unit=' + u.id) },
-      h('div.meter-k', `${u.index + 1}. ${u.title[ui]}`),
-      h('div.meter-bar', h('div.seen', { style: `width:${(seen / u.items.length) * 100}%` }), h('div', { style: `width:${strength * 100}%` })),
-      h('div.meter-v', `${seen}/${u.items.length}`));
-  }), h('p.hint', t('pUnitsHint')));
 
   const weak = Object.entries(cs.cards)
     .filter(([id, c]) => c.lapses > 0 && course.byId[parseCid(id).itemId])
     .sort((a, b) => b[1].lapses - a[1].lapses);
   const weakItems = [...new Set(weak.map(([id]) => course.byId[parseCid(id).itemId]))].slice(0, 6);
-  const weakCard = weakItems.length ? h('div.card', h('h3', t('pWeak')),
+  const weakCard = weakItems.length ? h('div.card', h('h3', t('drill_weak')),
     h('ul.items', weakItems.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it)))))),
-    h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=weak') }, t('drill_weak'))) : null;
+    h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=weak') }, t('practiseWeak'))) : null;
 
   // What the learner's own pace means for the rest of the course.
+  const span = Math.max(1, Math.min(14, Math.round((now - (cs.started || now)) / DAY) + 1));
   let recentNew = 0, activeDays = 0;
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < span; i++) {
     const d = state.days[dayKey(addDays(now, -i))];
     if (d && d.newBy && d.newBy[course.id] != null) { recentNew += d.newBy[course.id]; activeDays++; }
   }
   const left = course.items.length - met.length;
-  const pace = activeDays >= 3 && recentNew > 0 ? recentNew / 14 : 0;
+  const pace = activeDays >= 3 && recentNew > 0 ? recentNew / span : 0;
   const outlook = h('div.card',
     h('h3', t('pOutlook')),
     pace && left ? h('p', t('pPace', { n: (Math.round(pace * 10) / 10).toLocaleString(ui), weeks: Math.max(1, Math.ceil(left / pace / 7)) })) : null,
     h('p.hint', t('pHonest')));
 
   const info = streakInfo(state.days, now);
-  const reached = Object.entries(state.milestones || {}).sort((a, b) => b[1] - a[1])
-    .map(([id]) => milestoneFromId(id, course)).filter(Boolean).slice(0, 14);
+  // Of each kind of milestone only the highest reached: "100 met" already says "50 met".
+  const top = new Map();
+  for (const [id] of Object.entries(state.milestones || {})) {
+    const m = milestoneFromId(id, course);
+    if (!m) continue;
+    const key = m.kind === 'unit' ? 'unit' : m.kind;
+    if (!top.has(key) || top.get(key).n < m.n) top.set(key, m);
+  }
+  const reached = [...top.values()];
   const motiv = h('div.card',
-    levelBox(cs.xp || 0),
-    h('p.hint', t('pointsHint')),
     h('h3', t('weekTitle')), weekStrip(now),
     h('div.stats',
       h('div.stat.gold', h('div.stat-v', info.best), h('div.stat-k', t('bestStreak'))),
       h('div.stat', h('div.stat-v', info.total), h('div.stat-k', t('totalDays')))),
     h('p.hint', t('restNote')),
     h('h3', t('milestonesTitle')),
-    reached.length ? h('div.badges', reached.map((m) => badge(m))) : h('p.hint', t('noMilestones')));
+    reached.length ? h('div.badges', reached.map((m) => badge(m))) : h('p.hint', t('noMilestones')),
+    levelBox(cs.xp || 0),
+    h('p.hint', t('pointsHint')));
 
   return h('div.page',
     h('header.top', h('h1', t('navProgress')), h('div.sub', course.name[ui])),
-    motiv, stats, outlook, skills, heat, forecast, weakCard, units);
+    // What you know first, then what to work on, then the habit.
+    stats, skills, weakCard, forecast, outlook, motiv);
 }

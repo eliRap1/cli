@@ -30,6 +30,7 @@ export function sessionView({ mode = 'daily', min }) {
     minutes,
     recentAccuracy: recentAccuracy(course.id),
     newToday: newToday(course.id),
+    catchUp: !!min && Number(min) < 5,
     onLog: ({ step, correct, rating, review, now }) => logAttempt({
       courseId: course.id, cardId: step.cid, ex: step.ex, skills: exSkills(step.ex, course), correct, rating, review, now,
     }),
@@ -40,6 +41,7 @@ export function sessionView({ mode = 'daily', min }) {
   let step = null, stepStart = 0, onEnter = null, listening = null, storyCtl = null;
   let pending = null; // an answer that has been judged but not yet confirmed with Continue
   let revealed = false; // the answer to the current step is on screen
+  let micRefused = false; // permission denied or no microphone: say it aloud and check yourself instead
   let draft = ''; // typed text carried across a keyboard switch
   // Record what was already reached, so the summary announces only what this session earned.
   newMilestones({ course, cs, days: state.days, earned: state.milestones });
@@ -48,21 +50,31 @@ export function sessionView({ mode = 'daily', min }) {
   const fill = h('div.bar-fill');
   const body = h('div.s-body');
   const foot = h('div.s-foot');
-  const audioBtn = h('button.icon-btn', { type: 'button', 'aria-label': t('tAudio'), onclick: () => flip('audio') });
-  const micBtn = h('button.icon-btn', { type: 'button', 'aria-label': t('tMic'), onclick: () => flip('mic') });
+  // Sound and speaking are switched in a small labelled panel, not with two bare icons that look like
+  // the play and record buttons of the exercise itself.
+  const audioBtn = h('button.btn.small.ghost', { type: 'button', onclick: () => flip('audio') });
+  const micBtn = h('button.btn.small.ghost', { type: 'button', onclick: () => flip('mic') });
+  const opts = h('div.s-opts', { hidden: true },
+    h('div.s-opt', icon('play', 20), h('span', t('setAudio')), audioBtn),
+    h('div.s-opt', icon('mic', 20), h('span', t('setMic')), micBtn),
+    h('p.hint', t('optsHint')));
+  const optsBtn = h('button.icon-btn', {
+    type: 'button', 'aria-label': t('sessionOptions'), 'aria-expanded': 'false',
+    onclick: () => { opts.hidden = !opts.hidden; optsBtn.setAttribute('aria-expanded', String(!opts.hidden)); },
+  }, icon('gear'));
   const root = h('div.session',
     h('header.s-top',
       h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('') }, icon('x')),
-      h('div.bar', fill), audioBtn, micBtn),
+      h('div.bar', fill), optsBtn),
+    opts,
     body, foot);
 
   function paintToggles() {
-    audioBtn.replaceChildren(icon(tog.audio ? 'play' : 'mute'));
-    micBtn.replaceChildren(icon(tog.mic ? 'mic' : 'micoff'));
-    audioBtn.classList.toggle('off', !tog.audio);
-    micBtn.classList.toggle('off', !tog.mic);
+    audioBtn.textContent = t(tog.audio ? 'on' : 'off');
+    micBtn.textContent = t(tog.mic ? 'on' : 'off');
     audioBtn.setAttribute('aria-pressed', tog.audio);
     micBtn.setAttribute('aria-pressed', tog.mic);
+    optsBtn.classList.toggle('off', !tog.audio || !tog.mic);
   }
   // A recogniser that is stopped may still deliver what it had heard: forget it first, so a late
   // result is never graded against another question or after the session has been left.
@@ -195,7 +207,7 @@ export function sessionView({ mode = 'daily', min }) {
     const { item } = step;
     body.append(h('div.card.intro',
       h('div.eyebrow', t('newItem')),
-      h('div.big-tl', { onclick: () => say(item, course) }, tl(item.st || item.t, course)),
+      h('div.big-tl' + (item.k === 'l' ? '.letter' : ''), { onclick: () => say(item, course) }, tl(item.st || item.t, course)),
       h('div.row.center', playBtn(item, course), playBtn(item, course, { slow: true })),
       h('div.meaning', meaning(item)),
       item.k === 'l' && item.say ? h('div.note', t('asIn'), ' ', h('bdi', tl(item.say, course, 'b'))) : null,
@@ -228,6 +240,15 @@ export function sessionView({ mode = 'daily', min }) {
       case 'read-mc':
         choices(t('whatMean'), h('div.big-tl', tl(item.t, course)));
         break;
+      case 'read-recall': {
+        // A known sentence is understood from memory, not picked out of four: think of the meaning,
+        // then compare and say honestly whether you had it.
+        body.append(h('div.prompt', h('div.label', t('whatMean')), h('div.big-tl', tl(item.t, course)), h('p.hint', t('recallHint'))));
+        const reveal = () => feedback({ selfGrade: true });
+        foot.append(primary(t('showMeaning'), reveal));
+        onEnter = reveal;
+        break;
+      }
       case 'letter-mc':
         choices(t('whatSound'), h('div.big-tl.letter', tl(item.t, course)));
         break;
@@ -296,7 +317,7 @@ export function sessionView({ mode = 'daily', min }) {
           if (opts[i].correct) b.classList.add('right');
         });
         if (!o.correct) btn.classList.add('wrong');
-        feedback({ correct: o.correct, rating: o.correct ? 3 : 1 });
+        feedback({ correct: o.correct, rating: o.correct ? 3 : 1, input: o.text, chosen: true, picked: o.correct ? null : o.item });
       };
       grid.append(btn);
     });
@@ -350,7 +371,7 @@ export function sessionView({ mode = 'daily', min }) {
       if (!input.value.trim()) return input.focus();
       // In a literacy course spelling is the skill: no slip is waved through as a typo.
       const r = checkTyped(input.value, targets, {
-        lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns,
+        lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: step.item.en,
       });
       const correct = r.result !== 'wrong';
       input.disabled = true;
@@ -374,9 +395,10 @@ export function sessionView({ mode = 'daily', min }) {
   // Saying it from the meaning (speak) or reading the written text aloud (read-aloud).
   function speakEx(label, promptNode, targets, { pronouns = true } = {}) {
     const status = h('div.heard');
-    const useMic = canRecognize && tog.mic;
+    const useMic = canRecognize && tog.mic && !micRefused;
     const mic = h('button.mic', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 42));
     mic.onclick = () => {
+      if (revealed) return; // the answer is on screen now: saying it again proves nothing
       if (listening) return listening.stop();
       stopSpeaking();
       mic.classList.add('live');
@@ -387,20 +409,29 @@ export function sessionView({ mode = 'daily', min }) {
         listening = null;
         mic.classList.remove('live');
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
-        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns });
+        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: step.item.en });
         // The recogniser is a rough judge: one free second try before anything is marked.
         if (!r.ok && !step.spokenOnce) {
           step.spokenOnce = true;
+          status.className = 'heard retry';
           status.textContent = t('heardRetry', { heard: r.heard });
           return;
         }
+        status.className = 'heard';
         status.textContent = '';
         feedback({ correct: r.ok, rating: r.ok ? 3 : 1, input: r.heard, spoken: true });
-      }).catch(() => {
+      }).catch((e) => {
         if (listening !== mine) return;
         listening = null;
         mic.classList.remove('live');
-        status.textContent = t('micError');
+        if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.message)) {
+          // No point offering the microphone again this session: say it aloud and compare instead.
+          micRefused = true;
+          toast(t('micRefused'));
+          redraw();
+          return;
+        }
+        status.textContent = t(e.message === 'network' ? 'micNetwork' : 'micError');
       });
     };
     body.append(h('div.prompt', h('div.label', label), promptNode),
@@ -412,7 +443,7 @@ export function sessionView({ mode = 'daily', min }) {
 
   // ── feedback ───────────────────────────────────────────────────────────────
 
-  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '' }) {
+  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null }) {
     const current = step;
     const { item } = current;
     stopListening();
@@ -434,14 +465,19 @@ export function sessionView({ mode = 'daily', min }) {
     // answer wrong is the thing that gets highlighted. An answer accepted with a warning (accent, typo)
     // is compared exactly, against the answer it was taken for, so the learner sees what to fix.
     const near = verdict === 'accent' || verdict === 'typo';
-    const d = typedAnswer ? diffWords(input, near && best ? best : item.t, course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
+    const compared = typedAnswer || (spoken && !correct);
+    const d = compared ? diffWords(input, near && best ? best : item.t, course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
     // A misspelled word shows exactly which letters were wrong; a wrong word is marked as a whole.
     const word = (w, tag) => (w.ok ? h('span', w.w)
       : w.letters ? h('span.near', w.letters.map((x) => (x.ok ? x.t : h(tag + '.ch', x.t))))
         : h(tag, w.w));
     const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? ' ' : '', word(w, tag)]);
-    if (typedAnswer && current.ex !== 'cloze' && (!correct || near)) {
-      rows.push(h('div.fb-yours', h('span.fb-k', t('yourAnswer')), ' ',
+    if (picked) {
+      // The option chosen was itself something: say what, so the confusion is cleared up.
+      rows.push(h('div.fb-yours', h('span.fb-k', t('youPicked')), ' ', h('bdi', tl(picked.st || picked.t, course)), ' = ', meaning(picked)));
+    }
+    if (compared && current.ex !== 'cloze' && (!correct || near)) {
+      rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'heard' : 'yourAnswer')), ' ',
         h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.input, 'span.miss'))));
       rows.push(h('div.fb-answer', h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.target, 'mark')), playBtn(item, course)));
     } else {
@@ -485,8 +521,17 @@ export function sessionView({ mode = 'daily', min }) {
       if (!correct && item.k !== 'l') {
         // The rule behind the slip when there is one; otherwise the unit this item belongs to.
         const unit = course.unitById[why[0]?.unit] || course.unitById[item.unit];
-        const fillRule = () => { if (!rule.childNodes.length) rule.append(h('div.eyebrow', unit.title[ui]), ...rich(unit.pattern[ui], course)); };
-        side.push(h('button.btn.link', { type: 'button', onclick: () => { fillRule(); rule.hidden = !rule.hidden; } }, t('showRule')));
+        const fillRule = () => { if (!rule.childNodes.length) rule.append(h('div.eyebrow', t('ruleOf', { n: unit.index + 1 }), ' · ', unit.title[ui]), ...rich(unit.pattern[ui], course)); };
+        const ruleBtn = h('button.btn.link', {
+          type: 'button', 'aria-expanded': 'false',
+          onclick: () => {
+            fillRule();
+            rule.hidden = !rule.hidden;
+            ruleBtn.textContent = t(rule.hidden ? 'showRule' : 'hideRule');
+            ruleBtn.setAttribute('aria-expanded', String(!rule.hidden));
+          },
+        }, t('showRule'));
+        side.push(ruleBtn);
         // The rule stays one tap away rather than opening by itself: the unit's explanation is often
         // about something else than this slip, and the letters marked above already show what was wrong.
       }
@@ -497,7 +542,7 @@ export function sessionView({ mode = 'daily', min }) {
             b.disabled = true;
             extra.textContent = t('thinking');
             try {
-              extra.textContent = await explainMistake({ course, item, answer: input, ex: current.ex, ui });
+              extra.textContent = await explainMistake({ course, item, answer: input, chosen, ex: current.ex, ui });
             } catch (e) {
               const [key, detail] = aiProblem(e);
               extra.textContent = t(key) + (detail ? ' ' + detail : '');
@@ -511,7 +556,8 @@ export function sessionView({ mode = 'daily', min }) {
       actions.push(primary(t('continue'), cont));
       onEnter = cont;
     }
-    box.append(h('div.fb-head', h('span.fb-ico', { 'aria-hidden': 'true' }), title), ...rows, rule, extra, ...actions);
+    // The buttons stay at the bottom of the sheet, reachable however long the explanation above them is.
+    box.append(h('div.fb-head', h('span.fb-ico', { 'aria-hidden': 'true' }), title), ...rows, rule, extra, h('div.fb-actions', ...actions));
     foot.replaceChildren(box);
     if (tog.audio) say(item, course);
   }
@@ -532,29 +578,32 @@ export function sessionView({ mode = 'daily', min }) {
     const earned = headline(newMilestones({ course, cs, days: state.days, earned: state.milestones }));
     const levelNow = levelInfo(cs.xp || 0).level;
     const any = s.n || s.newItems || s.story;
+    const mins = Math.max(1, Math.round(s.elapsed / 60000));
+    root.classList.add('done');
     body.replaceChildren(h('div.card.summary',
       h('div.sum-head',
         h('div.medal' + (any ? '' : '.quiet'), icon(any ? 'check' : 'moon', 44)),
         h('h2', t(any ? 'sessionDone' : mode === 'daily' ? 'emptyDaily' : 'emptyFocus'))),
-      s.xp ? levelBox(cs.xp || 0, { up: levelNow > levelAtStart }) : null,
-      levelNow > levelAtStart ? h('div.callout', icon('trend'), h('div', h('b', t('levelUp', { n: levelNow })))) : null,
-      earned.length ? h('div.badges.stack', earned.map((m) => badge(m, '.new'))) : null,
-      any ? h('div.stats',
-        s.xp ? stat('+' + s.xp, t('sPoints'), '.gold.wide') : null,
-        s.story ? stat(`${s.story.correct}/${s.story.total}`, t('sStory'), '.hl.wide') : null,
-        stat(Math.max(1, Math.round(s.elapsed / 60000)), t('sMinutes')),
-        stat(s.n, t('sExercises')),
-        stat(s.n ? Math.round((s.ok / s.n) * 100) + '%' : '–', t('sAccuracy')),
-        stat(s.newItems, t('sNew'))) : null,
+      // What went wrong comes first: it is the one thing on this screen worth acting on.
       s.mistakes.length ? h('div.card',
         h('h3', t('toReview')),
         h('ul.items', s.mistakes.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it))))))) : null,
+      any ? h('div.stats',
+        s.story ? stat(`${s.story.correct}/${s.story.total}`, t('sStory'), '.hl.wide') : null,
+        stat(mins, t(mins === 1 ? 'sMinutes1' : 'sMinutes')),
+        stat(s.n, t(s.n === 1 ? 'sExercises1' : 'sExercises')),
+        stat(s.n ? Math.round((s.ok / s.n) * 100) + '%' : '–', t('sAccuracy')),
+        stat(s.newItems, t(s.newItems === 1 ? 'sNew1' : 'sNew')),
+        s.xp ? stat('+' + s.xp, t('sPoints')) : null) : null,
+      levelNow > levelAtStart ? h('div.callout', icon('trend'), h('div', h('b', t('levelUp', { n: levelNow })))) : null,
+      earned.length ? h('div.badges.stack', earned.map((m) => badge(m, '.new'))) : null,
       s.n ? h('p.hint', t(tomorrow === 1 ? 'tomorrow1' : 'tomorrow', { n: tomorrow })) : null));
     foot.replaceChildren(
       h('button.btn.ghost', {
         type: 'button',
         onclick: () => {
           if (!session.queue.length && !session.extend(Date.now(), { force: true })) return toast(t('nothingMore'));
+          root.classList.remove('done');
           limit = session.stats.elapsed + 5 * 60000;
           advance();
         },

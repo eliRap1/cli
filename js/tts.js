@@ -91,7 +91,12 @@ export function recognize(lang, onInterim) {
       if (res.isFinal) for (let i = 0; i < res.length; i++) guesses.push(res[i].transcript);
       else onInterim?.(res[0].transcript);
     };
-    rec.onerror = (e) => { finished = true; reject(new Error(e.error || 'speech')); };
+    rec.onerror = (e) => {
+      finished = true;
+      // Hearing nothing (or being stopped) is an empty answer, not a broken microphone.
+      if (e.error === 'no-speech' || e.error === 'aborted') resolve(guesses);
+      else reject(new Error(e.error || 'speech'));
+    };
     rec.onend = () => { if (!finished) { finished = true; resolve(guesses); } };
     rec.start();
   });

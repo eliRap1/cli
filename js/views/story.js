@@ -41,7 +41,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
     body.scrollTop = 0;
   };
   const head = () => [
-    h('div.eyebrow', t(course.script ? 'storyText' : 'storyTalk'), ' · ', t('storyNew')),
+    h('div.eyebrow', t(course.script ? 'storyText' : 'storyTalk')),
     h('h2', pick(story.title)),
   ];
 
@@ -140,7 +140,7 @@ export function storyView({ unit: unitId }) {
   const body = h('div.s-body');
   const foot = h('div.s-foot');
   const root = h('div.session',
-    h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('course?unit=' + unitId) }, icon('x')), h('div.bar')),
+    h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('course?unit=' + unitId) }, icon('x'))),
     body, foot);
   // A story opens only once its unit has been learned — also when the address is typed by hand.
   if (!unit || !unit.story || !storyUnlocked(unit, cs)) { go('course'); return root; }

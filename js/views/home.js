@@ -9,7 +9,7 @@ import { dueCards, drillCount } from '../engine.js';
 import { hasVoice } from '../tts.js';
 import { dayKey, addDays } from '../srs.js';
 import { streakInfo, practised, itemStrength } from '../motivation.js';
-import { levelBox, weekStrip, weakestSkill } from './motiv.js';
+import { weekStrip, weakestSkill } from './motiv.js';
 
 export function homeView() {
   const ui = state.ui;
@@ -34,14 +34,18 @@ export function homeView() {
   const allDone = !!state.days[dayKey(now)]?.doneBy?.[course.id];
   const met = done >= goal || allDone;
   const label = met ? t('startExtra') : done > 30000 ? t('startContinue') : t('startSession', { n: state.settings.minutes });
-  const hero = h('section.card.hero',
+  const heroFor = (back) => h('section.card.hero',
     h('div.hero-ring', ring(done / goal),
       h('div.ring-text', h('b', Math.round(done / 60000)), h('span', t('ofMin', { n: state.settings.minutes })))),
     h('div.hero-side',
       h('div.streak' + (days ? '.on' : ''), icon('flame', 20), ' ', t(days === 0 ? 'streak0' : days === 1 ? 'streak1' : 'streakN', { n: days })),
       h('div.kv', h('b', due), ' ', t('dueNow')),
       h('div.kv', h('b', fresh), ' ', t('newLeft'))),
-    h('button.btn.primary.wide', { type: 'button', onclick: () => go('session?mode=daily') }, label),
+    // After days away the main button is the short way back; the full session is one tap further.
+    back
+      ? [h('button.btn.primary.wide', { type: 'button', onclick: () => go('session?mode=daily&min=3') }, t('startShort')),
+        h('button.btn.link', { type: 'button', onclick: () => go('session?mode=daily') }, t('fullSession', { n: state.settings.minutes }))]
+      : h('button.btn.primary.wide', { type: 'button', onclick: () => go('session?mode=daily') }, label),
     met ? h('p.hint', t(done >= goal ? 'goalMet' : 'allDone')) : null);
 
   const drills = [['listen', 'ear'], ['read', 'eye'], ['speak', 'mic'], ['write', 'pen'], ['weak', 'target']]
@@ -81,29 +85,35 @@ export function homeView() {
   // Days since the last practice: after a gap the first step back should be small.
   let away = 0;
   while (away < 60 && !practised(state.days[dayKey(addDays(now, -away))])) away++;
-  const comeback = info.total > 0 && away >= 2 ? h('section.card.callout.accent',
-    h('div', h('b', t(away >= 60 ? 'comebackLong' : 'comebackTitle')), h('div.sub', t('comebackBody'))),
-    h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=daily&min=3') }, t('comebackGo'))) : null;
-  const motiv = h('section.card.motiv',
-    levelBox(cs.xp || 0, { compact: true }),
+  const back = info.total > 0 && away >= 2 && !met;
+  const comeback = back ? h('section.card.callout.accent',
+    h('div', h('b', t(away >= 60 ? 'comebackLong' : 'comebackTitle')), h('div.sub', t('comebackBody')))) : null;
+  const hero = heroFor(back);
+  // The week, the habit and what is in long-term memory — only once there is something to show.
+  const motiv = info.total ? h('section.card.motiv',
     h('div.kv', h('b', solid), ' ', t('pSolid'), ' · ', t('weekMin', { n: Math.round(weekMs / 60000), goal: state.settings.minutes * 7 })),
     weekStrip(now),
-    h('p.hint', t(info.current > 0 && !info.doneToday ? 'streakSave' : info.restUsed ? 'restUsed' : 'restLeft')),
+    info.current > 0 ? h('p.hint', t(!info.doneToday ? 'streakSave' : info.restUsed ? 'restUsed' : 'restLeft')) : null,
     h('button.btn.link.small', { type: 'button', onclick: () => go('settings') },
-      state.plan && state.plan.cue ? t('planHome', { cue: t('cue_' + state.plan.cue) }) : t('planSet')));
+      state.plan && state.plan.cue ? t('planHome', { cue: t('cue_' + state.plan.cue) }) : t('planSet'))) : null;
+  // A missing voice changes every listening exercise: say so first, with a way out.
+  const noVoice = hasVoice(course.lang) === false ? h('section.card.warn', h('p', t('noVoice', { lang: course.name[ui] })),
+    state.settings.audio !== false ? h('button.btn.link.small', { type: 'button', onclick: () => { state.settings.audio = false; save(); refresh(); } }, t('soundOffNow')) : null) : null;
+  // Single-skill drills need something learned first.
+  const anyDrill = drills.some(([, , n]) => n > 0);
 
   const tip = TIPS[Math.abs(dayKey(now).split('-').reduce((a, b) => a + Number(b), 0)) % TIPS.length];
 
   return h('div.page',
     h('header.top', h('div.logo.small', mark(30), 'Daber'), chips),
     unsaved,
+    noVoice,
     comeback,
     hero,
     micNote,
     motiv,
-    hasVoice(course.lang) === false ? h('section.card.warn', t('noVoice', { lang: course.name[ui] })) : null,
     h('h3.section', t('trainOne')),
-    drillGrid,
+    anyDrill ? drillGrid : h('p.hint', t('drillsLater')),
     backupDue,
     h('section.card.tip', { role: 'link', tabIndex: 0, onclick: () => go('method'), onkeydown: (e) => { if (e.key === 'Enter') go('method'); } },
       h('div.eyebrow', t('whyTitle')), h('p', tip[ui]), h('span.link', t('howWorks'), icon('chev', 16))));

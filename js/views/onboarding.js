@@ -1,6 +1,6 @@
 // First run (and "add a language"): interface language → target language → what you can already do → daily time.
 
-import { h, mark, go, refresh } from '../ui.js';
+import { h, mark, go, refresh, leave } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, keepData } from '../store.js';
 import { profileEditor, coursePicker, segmented } from './parts.js';
@@ -70,10 +70,10 @@ export function onboardingView({ add = false } = {}) {
 
   function stepCourse() {
     if (add && Object.keys(COURSES).every((id) => state.courses[id])) {
-      return page(h('h1', t('allAdded')), h('button.btn.primary', { type: 'button', onclick: () => go('') }, t('back')));
+      return page(h('h1', t('allAdded')), h('button.btn.primary', { type: 'button', onclick: () => leave('') }, t('back')));
     }
     page(
-      h('div.ob-bar', steps(0), add ? h('button.btn.link.back', { type: 'button', onclick: () => go('') }, t('cancel')) : null),
+      h('div.ob-bar', steps(0), add ? h('button.btn.link.back', { type: 'button', onclick: () => leave('') }, t('cancel')) : null),
       h('h1', t('obWhich')),
       h('p.lead', t('obWhichSub')),
       coursePicker((c) => { course = c; stepProfile(); }, add ? Object.keys(state.courses) : []));

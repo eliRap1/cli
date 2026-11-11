@@ -29,6 +29,9 @@ const base = process.env.BASE || 'http://localhost:8080/';
       seen.add('mc');
       await page.locator('.choice').nth(i % 4).click();
     } else if (await page.locator('input.answer').count()) {
+      // The phone keyboard must not autocorrect answers into other words.
+      const attrs = await page.locator('input.answer').evaluate((el) => [el.getAttribute('autocorrect'), el.getAttribute('spellcheck')]);
+      if (attrs[0] !== 'off' || attrs[1] !== 'false') errors.push('answer field autocorrect/spellcheck: ' + attrs);
       const kind = (await page.locator('.cloze').count()) ? 'cloze' : (await page.locator('.prompt .icon-btn.big').count()) ? 'dictation' : 'produce';
       if (!seen.has(kind)) await shot('s-' + kind);
       seen.add(kind);
@@ -188,7 +191,7 @@ const base = process.env.BASE || 'http://localhost:8080/';
       mode = m;
       await page.locator('.chat-input input').fill('привет');
       await page.locator('.chat-input .btn.primary').click();
-      await page.waitForFunction((w) => (document.getElementById('toast')?.textContent || '').includes(w), want, { timeout: 5000 }).catch(() => errors.push(`tutor: no clear message for ${m}`));
+      await page.waitForFunction((w) => [...document.querySelectorAll('.bubble.error')].some((b) => b.textContent.includes(w)), want, { timeout: 5000 }).catch(() => errors.push(`tutor: no clear message for ${m}`));
       if (await page.locator('.chat-input input').inputValue() !== 'привет') errors.push(`tutor: the message typed before a failure (${m}) was lost`);
     }
     const saved = await page.evaluate(() => localStorage.getItem('daber.v1'));

@@ -66,6 +66,24 @@ function french(n, L) {
   return o === 1 && t !== 8 ? `${tens} et un` : `${tens} ${L.ones[o]}`;
 }
 
+// Russian numerals change with case ("около восьми", "до девяти", "с пятью"): the other forms of a
+// number, for when a recogniser writes a digit that the sentence says in another case.
+const RU_CASES = {
+  1: ['одного', 'одному', 'одним', 'одном', 'одной', 'одну', 'одни', 'одних'],
+  2: ['двух', 'двум', 'двумя'], 3: ['трёх', 'трех', 'трём', 'трем', 'тремя'], 4: ['четырёх', 'четырех', 'четырём', 'четырем', 'четырьмя'],
+  40: ['сорока'], 90: ['девяноста'], 100: ['ста'],
+};
+function ruCases(n, base) {
+  if (RU_CASES[n]) return RU_CASES[n];
+  // пять → пяти, пятью; восемь → восьми, восемью / восьмью; двадцать → двадцати, двадцатью
+  if (/ь$/.test(base)) {
+    if (base === 'восемь') return ['восьми', 'восемью', 'восьмью'];
+    const stem = base.slice(0, -1);
+    return [stem + 'и', stem + 'ью'];
+  }
+  return [];
+}
+
 export function numberWords(n, lang = '') {
   const id = lang.slice(0, 2);
   const L = T[id];
@@ -80,5 +98,14 @@ export function numberWords(n, lang = '') {
     const t = Math.floor(n / 10), o = n % 10;
     out.push(o ? L.join(L.tens[t], L.ones[o], o) : L.tens[t]);
   }
-  return out.concat(L.also[n] || []);
+  out.push(...(L.also[n] || []));
+  if (id === 'ru') {
+    // A compound (двадцать пять) declines both parts: около двадцати пяти.
+    const t = Math.floor(n / 10) * 10, o = n % 10;
+    if (n > 20 && o && n < 100) {
+      const tc = ruCases(t, L.tens[t / 10]), oc = ruCases(o, L.ones[o]);
+      tc.forEach((x, k) => out.push(`${x} ${oc[Math.min(k, oc.length - 1)] || L.ones[o]}`));
+    } else out.push(...ruCases(n, out[0]));
+  }
+  return out;
 }

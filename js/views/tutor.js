@@ -34,7 +34,7 @@ export function tutorView() {
   const known = course.items.filter((i) => cs.intro[i.id] && i.k !== 'l').slice(-160).map((i) => i.t);
   const list = h('div.chat');
   const input = h('input.answer', {
-    type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off', spellcheck: false,
+    type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false,
     enterKeyHint: 'send', placeholder: t('tutorPlaceholder', { lang: course.name[ui] }),
   });
   let rec = null;
@@ -42,6 +42,10 @@ export function tutorView() {
 
   function paint() {
     list.replaceChildren(...chat.turns.filter((m) => !m.hidden).map((m) => {
+      if (m.role === 'error') {
+        return h('div.bubble.them.error', h('div', t(m.key), m.detail ? ' ' + m.detail : ''),
+          m.key === 'aiBadKey' ? h('button.btn.link.small', { type: 'button', onclick: () => go('settings') }, t('openSettings')) : null);
+      }
       if (m.role === 'user') {
         return h('div.bubble.me', h('bdi', m.text),
           m.feedback ? h('div.bubble-fb' + (m.feedback.trim() === '✓' ? '.fine' : ''), mixed(m.feedback, course)) : null);
@@ -70,7 +74,7 @@ export function tutorView() {
     try {
       const raw = await ask({
         system: tutorSystem({ course, known, ui, scenario: SCENARIOS[chat.scenario].en }),
-        messages: chat.turns.map((m) => ({ role: m.role, content: m.role === 'user' ? m.text : m.raw })),
+        messages: chat.turns.filter((m) => !m.local).map((m) => ({ role: m.role, content: m.role === 'user' ? m.text : m.raw })),
       });
       if ((chat.run || 0) !== run) return;
       const parsed = parseTutor(raw);
@@ -82,7 +86,8 @@ export function tutorView() {
       chat.turns.pop();
       if (!hidden && chat.view.alive) chat.view.input.value = text;
       const [key, detail] = aiProblem(e);
-      toast(t(key) + (detail ? ' ' + detail : ''));
+      // Shown in the conversation itself (a toast would cover the composer and vanish).
+      chat.turns.push({ role: 'error', key, detail, local: true });
     }
     chat.busy = false;
     repaint();
@@ -117,7 +122,11 @@ export function tutorView() {
 
   const scen = h('div.chips', SCENARIOS.map((s, i) => h('button.chip' + (i === chat.scenario && chat.turns.length ? '.on' : ''), {
     type: 'button',
-    onclick: () => { [...scen.children].forEach((c, k) => c.classList.toggle('on', k === i)); start(i); },
+    onclick: () => {
+      if (chat.turns.filter((m) => m.role === 'user' && !m.hidden).length && !confirm(t('newChat'))) return;
+      [...scen.children].forEach((c, k) => c.classList.toggle('on', k === i));
+      start(i);
+    },
   }, s[ui])));
 
   const root = h('div.page.tutor',

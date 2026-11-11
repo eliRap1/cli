@@ -11,6 +11,8 @@ function lower(s, lang) {
   if (lang.startsWith('ru')) out = out.replace(/́/g, '');
   out = out.normalize('NFC').toLowerCase();
   if (lang.startsWith('ru')) out = out.replace(/ё/g, 'е');
+  // German "gern" and "gerne" are the same word.
+  if (lang.startsWith('de')) out = out.replace(/\bgerne\b/g, 'gern');
   return out;
 }
 const tidy = (s) => s.replace(PUNCT, ' ').replace(/\s+/g, ' ').trim();
@@ -61,8 +63,28 @@ export function distance(a, b) {
 // ("¿Y tú quién eres?" → "¿Y quién eres?") — but only where it really is the subject of a verb that
 // follows: at the head of its clause (after at most a linking word), with at least two more words after
 // it. So "Marta y yo vamos", "¿Y tú, Luis?", "Yo tampoco" and "con noi" keep their pronoun.
-const PRONOUNS = { es: ['yo', 'tú', 'nosotros', 'nosotras'], it: ['io', 'tu', 'noi'], pt: ['eu', 'nós'] };
-const LINKS = { es: ['y', 'e', 'o', 'pero'], it: ['e', 'o', 'ma'], pt: ['e', 'ou', 'mas'] };
+const PRONOUNS = { es: ['yo', 'tú', 'nosotros', 'nosotras'], it: ['io', 'tu', 'noi'], pt: ['eu', 'nós'], ru: ['я', 'ты', 'мы', 'вы'] };
+const LINKS = { es: ['y', 'e', 'o', 'pero'], it: ['e', 'o', 'ma'], pt: ['e', 'ou', 'mas'], ru: ['и', 'а', 'но'] };
+
+// The other direction: a subject pronoun the target leaves out but the learner added ("¿Tú quieres
+// agua?" for "¿Quieres agua?") is right too — as long as it is the person the prompt asks about, so
+// "yo vamos" for "we are going" is still wrong.
+const ADDED = {
+  es: { I: ['yo'], you: ['tú', 'usted'], we: ['nosotros', 'nosotras'] },
+  it: { I: ['io'], you: ['tu', 'lei'], we: ['noi'] },
+  pt: { I: ['eu'], you: ['você', 'tu'], we: ['nós'] },
+  ru: { I: ['я'], you: ['ты', 'вы'], we: ['мы'] },
+};
+function addedPronouns(prompt, lang) {
+  const table = ADDED[lang.slice(0, 2)];
+  if (!table || !prompt) return [];
+  const p = String(prompt);
+  return [
+    ...(/\bI\b|\bI['’]/.test(p) ? table.I : []),
+    ...(/\byour?\b/i.test(p) ? table.you : []),
+    ...(/\bwe\b/i.test(p) ? table.we : []),
+  ];
+}
 
 // Every way of leaving out one or more droppable pronouns, as word strings.
 function pronounVariants(target, lang) {
@@ -160,9 +182,16 @@ function withOwnName(list, input, lang, lexicon) {
   return [...list, ...list.flatMap((t) => (t.includes(STAND_IN) ? names.map((n) => t.split(STAND_IN).join(n)) : []))];
 }
 
-export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true } = {}) {
+// prompt: the English meaning the learner answered, used to allow an added subject pronoun of that person.
+export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '' } = {}) {
   const u = normalize(input, lang);
   const us = words(input, lang);
+  // What was typed, and the same with one added subject pronoun of the prompt's person left out.
+  const extra = pronouns ? addedPronouns(prompt, lang) : [];
+  const typedForms = [us, ...extra.flatMap((p) => {
+    const w = us.split(' ');
+    return w.map((x, k) => (fold(x, lang) === fold(p, lang) && w.length > 2 ? w.filter((_, j) => j !== k).join(' ') : null)).filter(Boolean);
+  })];
   const list = withOwnName(targets.filter(Boolean), input, lang, lexicon);
   const exactForms = list.map((t) => normalize(t, lang));
   const spaced = list.map((t) => words(t, lang));
@@ -179,20 +208,31 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
 
   // Each target with its acceptable shorter forms.
   const forms = list.map((t, i) => [spaced[i], ...(pronouns ? pronounVariants(t, lang) : [])]);
-  const optional = forms.findIndex((f) => f.includes(us));
+  const optional = forms.findIndex((f) => typedForms.some((x) => f.includes(x)));
   if (optional >= 0) return out('ok', optional);
 
   const german = lang.startsWith('de'); // ae/oe/ue/ss are legitimate spellings, strict or not
-  const fu = fold(us, lang);
-  const folded = forms.findIndex((f) => f.some((t) => fold(t, lang) === fu));
+  const typedFolded = typedForms.map((x) => fold(x, lang));
+  // Accents compared with the apostrophes taken out too ("sil vous plait" for "s'il vous plaît"):
+  // leaving out both is no worse than leaving out either.
+  // Not where the elided word itself carries the accent (dov'è, c'è): there "dove" has lost the verb.
+  const glueOk = list.map((t) => !/['’‘`´][^\x00-\x7F]/.test(t.normalize('NFC')));
+  const fu = fold(u, lang);
+  const folded = forms.findIndex((f, i) => f.some((t) => typedFolded.includes(fold(t, lang))) || (glueOk[i] && fold(exactForms[i], lang) === fu));
   if (folded >= 0) return out(german ? 'ok' : strict ? 'wrong' : 'accent', folded);
 
   const loose = !strict || german;
   const same = loose ? (a, b) => fold(a, lang) === fold(b, lang) : (a, b) => a === b;
   const known = (a) => !!lexicon && (lexicon.has(a) || (loose && foldedLexicon(lexicon, lang).has(fold(a, lang))));
-  const uw = us.split(' ');
+  // Word by word, both with the apostrophes as word breaks and with them taken out.
+  const pairs = [];
   for (let i = 0; i < forms.length; i++) {
-    for (const form of forms[i]) {
+    for (const form of forms[i]) pairs.push([i, form, us]);
+    if (exactForms[i] !== spaced[i] && glueOk[i]) pairs.push([i, exactForms[i], u]);
+  }
+  for (const [i, form, typed] of pairs) {
+    const uw = typed.split(' ');
+    {
       const tw = form.split(' ');
       if (tw.length !== uw.length) continue;
       const diff = tw.map((w, k) => k).filter((k) => !same(tw[k], uw[k]));
@@ -320,10 +360,10 @@ function spelledOut(said, lang) {
 // Speech recognisers return real words without reliable accents or punctuation, so a spoken answer
 // passes when every word matches once accents are ignored — and not otherwise: "mi padre" is not
 // "mi madre". The learner can still overrule a recogniser that misheard.
-export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { pronouns = true } = {}) {
+export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { pronouns = true, prompt = '' } = {}) {
   for (const said of transcripts) {
     for (const text of spelledOut(said, lang)) {
-      const r = checkTyped(text, targets, { lang, lexicon, typos: false, pronouns });
+      const r = checkTyped(text, targets, { lang, lexicon, typos: false, pronouns, prompt });
       if (r.result === 'ok' || r.result === 'accent') return { ok: true, heard: said };
     }
   }

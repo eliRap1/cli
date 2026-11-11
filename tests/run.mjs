@@ -706,7 +706,8 @@ test('grade: a spoken number may arrive as digits', () => {
   assert.deepEqual(numberWords(71, 'fr'), ['soixante et onze']);
   assert.deepEqual(numberWords(95, 'fr'), ['quatre vingt quinze']);
   assert.deepEqual(numberWords(31, 'es'), ['treinta y uno']);
-  assert.deepEqual(numberWords(45, 'ru'), ['сорок пять']);
+  assert.equal(numberWords(45, 'ru')[0], 'сорок пять');
+  assert.ok(numberWords(8, 'ru').includes('восьми') && numberWords(45, 'ru').includes('сорока пяти'), 'Russian numbers in other cases');
 });
 
 test('data: "today first" accepts only the inverted word order', () => {
@@ -969,4 +970,19 @@ test('grade: the learner may use their own name wherever the course says Dani', 
   assert.equal(checkTyped('me llamo hola', T, o).result, 'wrong', 'a word of the course is not a name');
   assert.equal(checkTyped('me llamo', T, o).result, 'wrong');
   assert.equal(checkSpoken(['me llamo noa'], T, 'es-ES', COURSES.es.lexicon).ok, true);
+});
+
+test('grade: an added subject pronoun of the right person is fine; French may lose both apostrophe and accent', () => {
+  const es = { lang: 'es-ES', lexicon: COURSES.es.lexicon };
+  assert.equal(checkTyped('tu quieres agua', ['¿Quieres agua?'], { ...es, prompt: 'Do you want water?' }).result, 'ok');
+  assert.equal(checkTyped('¿Tú hablas inglés?', ['¿Hablas inglés?'], { ...es, prompt: 'Do you speak English?' }).result, 'ok');
+  assert.equal(checkTyped('ayer yo fui a la playa', ['Ayer fui a la playa.'], { ...es, prompt: 'Yesterday I went to the beach.' }).result, 'ok');
+  assert.equal(checkTyped('yo vamos a la playa', ['Vamos a la playa.'], { ...es, prompt: 'We are going to the beach.' }).result, 'wrong', 'the wrong person stays wrong');
+  assert.equal(checkTyped('tu quieres agua', ['¿Quieres agua?'], { ...es, prompt: 'Do you want water?', pronouns: false }).result, 'wrong', 'dictation: what was said');
+  const fr = { lang: 'fr-FR', lexicon: COURSES.fr.lexicon };
+  assert.equal(checkTyped('sil vous plait', ["S'il vous plaît"], fr).result, 'accent');
+  assert.equal(checkTyped('laddition sil vous plait', ["L'addition, s'il vous plaît."], fr).result, 'accent');
+  assert.equal(checkTyped('je mapelle dani', ["Je m'appelle Dani."], fr).result, 'typo');
+  assert.equal(checkTyped('ich hätte gerne ein wasser', ['Ich hätte gern ein Wasser.'], { lang: 'de-DE' }).result, 'ok');
+  assert.equal(checkTyped('хочу чай', ['Я хочу чай.'], { lang: 'ru-RU', typos: false }).result, 'ok');
 });

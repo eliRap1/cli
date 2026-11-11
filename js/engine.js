@@ -82,6 +82,8 @@ export function pickExercise(item, type, card, { course, profile, tog, rng, forc
     if (mod === 'listen' && tog.audio) return fresh ? 'listen-mc' : 'dictation';
     // A learner who already speaks the language proves they can read by reading aloud.
     if (!fresh && course.script && tog.mic && profile.listen === 2) return 'read-aloud';
+    // Once an item is known, its meaning is recalled, not picked out of four.
+    if (!fresh && !course.script) return 'read-recall';
     return 'read-mc';
   }
   if (course.script) {
@@ -97,7 +99,10 @@ export function pickExercise(item, type, card, { course, profile, tog, rng, forc
 // Which word to blank: the unit's pattern word first, then a different one each time the item
 // comes back in this form, so the sentence is not learned as "the one where Eres is missing".
 export function clozeGap(item, card) {
-  const words = [...new Set(item.t.split(/[\s'’]+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter((w) => w.length >= 2))];
+  // A name that also stands in the meaning shown (Me llamo ____ — "My name is Dani") is just copied.
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const isName = (w) => /^\p{Lu}/u.test(w) && new RegExp('(^|[^\\p{L}])' + esc(w) + '($|[^\\p{L}])', 'u').test(item.en);
+  const words = [...new Set(item.t.split(/[\s'’]+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter((w) => w.length >= 2 && !isName(w)))];
   const order = [item.c, ...words.filter((w) => w.toLowerCase() !== String(item.c).toLowerCase())].filter(Boolean);
   return order[(card.reps + card.lapses) % order.length] || item.c;
 }
@@ -105,7 +110,7 @@ export function clozeGap(item, card) {
 export function exSkills(ex, course) {
   switch (ex) {
     case 'listen-mc': return ['listen'];
-    case 'read-mc': case 'letter-mc': case 'letter-rev': case 'read-aloud': return ['read'];
+    case 'read-mc': case 'read-recall': case 'letter-mc': case 'letter-rev': case 'read-aloud': return ['read'];
     case 'dictation': return course.script ? ['write'] : ['listen', 'write'];
     case 'speak': return ['speak'];
     default: return ['write'];
@@ -154,7 +159,7 @@ export function buildChoices(item, { course, cs, ui, rng, reverse = false }) {
   // Untaught material is used only while fewer than three taught candidates exist.
   const pool = taught.length >= 3 ? taught.slice(0, 6) : [...taught, ...untaught.slice(0, 6 - taught.length)];
   const wrong = shuffle(pool, rng).slice(0, 3).map((p) => p.o);
-  return shuffle([item, ...wrong], rng).map((o) => ({ text: o[field], correct: o.id === item.id }));
+  return shuffle([item, ...wrong], rng).map((o) => ({ text: o[field], correct: o.id === item.id, item: o }));
 }
 
 export function nextNewItems(course, cs, n) {
@@ -286,9 +291,10 @@ export function drillCount(course, cs, mode) {
 const SPACING = 8;
 
 export class Session {
-  constructor({ course, cs, minutes = 10, mode = 'daily', tog = { audio: true, mic: true }, now = Date.now(), rng = Math.random, recentAccuracy = null, newToday = 0, onLog = null }) {
+  // catchUp: the short way back after days away — the most overdue reviews only, nothing new, no story.
+  constructor({ course, cs, minutes = 10, mode = 'daily', tog = { audio: true, mic: true }, now = Date.now(), rng = Math.random, recentAccuracy = null, newToday = 0, onLog = null, catchUp = false }) {
     if (!MODES.includes(mode)) mode = 'daily';
-    Object.assign(this, { course, cs, minutes, mode, tog, rng, onLog, recentAccuracy, newToday });
+    Object.assign(this, { course, cs, minutes, mode, tog, rng, onLog, recentAccuracy, newToday, catchUp });
     // Ceiling on new items per day, across all of the day's sessions, so a keen day doesn't bury the
     // following days in reviews.
     this.newCap = Math.max(1, Math.round(minutes * 0.9));
@@ -334,7 +340,7 @@ export class Session {
       // reviews the learner will actually get.
       const soon = Object.entries(cs.cards).filter(([id, c]) => c.due <= now + 3 * DAY && activeCard(course, cs, id)).length;
       const budget = newBudget(minutes, Math.max(due.length, Math.round(soon / 3)), recentAccuracy);
-      fresh = nextNewItems(course, cs, Math.min(budget, this.newRoom));
+      fresh = this.catchUp ? [] : nextNewItems(course, cs, Math.min(budget, this.newRoom));
     } else {
       picks = Object.entries(cs.cards)
         .filter(([id, c]) => drillable(course, cs, id, c, mode))
@@ -357,7 +363,7 @@ export class Session {
     });
     while (f < fresh.length) steps.push(...this.introSteps(fresh[f++]));
     // One piece of connected language per session, after a short warm-up of reviews.
-    const story = mode === 'daily' ? nextStory(course, cs, now) : null;
+    const story = mode === 'daily' && !this.catchUp ? nextStory(course, cs, now) : null;
     if (story) steps.splice(Math.min(steps.length, 6), 0, { kind: 'story', unit: story });
     this.queue = steps;
     this.planned = steps.length;
@@ -385,7 +391,7 @@ export class Session {
   // Adds more work when the queue runs dry before the time is up: a couple of new items while the
   // daily ceiling allows and things are going well, otherwise extra practice of the weakest memories.
   extend(now = Date.now(), { force = false, allowNew = true } = {}) {
-    if (this.mode === 'daily' && allowNew) {
+    if (this.mode === 'daily' && allowNew && (!this.catchUp || force)) {
       const room = force || (this.newRoom > 0 && !(this.recentAccuracy != null && this.recentAccuracy < 0.7));
       // Asked for by the learner ("5 more minutes"): two more. Otherwise never past the day's ceiling.
       const n = force ? 2 : Math.min(2, this.newRoom);

@@ -13,7 +13,7 @@ import { dayKey, addDays } from './srs.js';
 
 // Harder kinds of retrieval are worth more: recognising < completing < producing from nothing.
 export const EX_POINTS = {
-  'letter-mc': 2, 'letter-rev': 2, 'read-mc': 2, 'listen-mc': 3,
+  'letter-mc': 2, 'letter-rev': 2, 'read-mc': 2, 'read-recall': 3, 'listen-mc': 3,
   'read-aloud': 4, cloze: 4, dictation: 5, produce: 6, speak: 6,
 };
 const RECALL = new Set(['read-aloud', 'cloze', 'dictation', 'produce', 'speak']);
