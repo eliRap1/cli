@@ -511,7 +511,10 @@ export function sessionView({ mode = 'daily', min }) {
     if (!answerIt) rows.push(h('div.fb-meaning', meaning(item)));
     if (slow) rows.push(h('p.hint', t('startSooner')));
     // In the spelling course a misspelling is explained by the rule it breaks, in one line.
-    const why = !correct && d ? explainSlips(course, d.target.filter((w) => w.typed).map((w) => ({ typed: w.typed, target: w.w }))) : [];
+    // Each misspelled word with its stress-marked form, so a slip under stress is not blamed on a vowel rule.
+    const stressed = new Map((item.st || '').split(/\s+/).map((w) => [w.replace(/[\u0301]/g, '').toLowerCase().replace(/[^\p{L}]/gu, ''), w]));
+    const why = !correct && d ? explainSlips(course, d.target.filter((w) => w.typed)
+      .map((w) => ({ typed: w.typed, target: w.w, st: stressed.get(w.w.toLowerCase().replace(/[^\p{L}]/gu, '')) }))) : [];
     for (const w of why) rows.push(h('div.fb-why', ...rich(w.text[ui], course)));
     if (item.n) rows.push(h('div.note', rich(item.n[ui], course)));
 

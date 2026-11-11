@@ -964,6 +964,23 @@ test('slips: a Russian misspelling is explained by the rule it breaks, and only 
   assert.deepEqual(why('помнешь', 'помнишь'), ['ru17']);
   assert.deepEqual(why('видют', 'видят'), ['ru17']);
   assert.deepEqual(why('росии', 'россии'), ['ru15'], 'a doubled letter is not an ending slip');
+  // Only a real inflected ending is unit 17; other unstressed vowels keep their own rule, a vowel under
+  // stress gets none, and ь after ж ш ч щ is grammar (ты-verbs, feminine nouns), not softness.
+  const whyS = (typed, target, st) => explainSlips(ru, [{ typed, target, st }]).map((x) => x.unit);
+  const text = (typed, target) => explainSlips(ru, [{ typed, target }])[0]?.text.en || '';
+  assert.deepEqual(whyS('очинь', 'очень', 'о́чень'), ['ru08']);
+  assert.deepEqual(whyS('утра', 'утро', 'у́тро'), ['ru07']);
+  assert.deepEqual(whyS('десить', 'десять', 'де́сять'), ['ru08']);
+  assert.deepEqual(whyS('вечир', 'вечер', 'ве́чер'), ['ru08']);
+  assert.deepEqual(whyS('работи', 'работе', 'рабо́те'), ['ru17']);
+  assert.deepEqual(whyS('рабите', 'работе', 'рабо́те'), [], 'a slip in the stressed vowel is no rule');
+  assert.deepEqual(why('площать', 'площадь'), ['ru09'], 'a final ь does not hide the end of the word');
+  assert.deepEqual(why('помниш', 'помнишь'), ['ru12']);
+  assert.match(text('помниш', 'помнишь'), /ты/);
+  assert.deepEqual(why('ноч', 'ночь'), ['ru11']);
+  assert.match(text('ноч', 'ночь'), /feminine/);
+  assert.match(text('врачь', 'врач'), /feminine/);
+  assert.match(text('мат', 'мать'), /soft/);
   assert.deepEqual(why('кошка', 'собака'), [], 'a different word is not a spelling slip');
   assert.equal(explainSlips(COURSES.es, [{ typed: 'grasias', target: 'gracias' }]).length, 0, 'only courses with rules');
 });

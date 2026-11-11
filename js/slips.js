@@ -32,48 +32,78 @@ export function edits(typed, target) {
 }
 
 const VOWEL = /[аоуыэяёюие]/;
+const ACUTE = '\u0301';
+// What is left of a word from an unstressed ending's vowel on: the inflected endings of unit 17
+// (с ма́мой, на рабо́те, по́мнишь, зна́ют, в Росси́и). A plain final о (у́тро) is unit 7, not an ending.
+const ENDINGS = new Set(['ой', 'ей', 'ою', 'ею', 'е', 'и', 'ешь', 'ишь', 'ет', 'ит', 'ем', 'им', 'ете', 'ите',
+  'ют', 'ят', 'ут', 'ат', 'ию', 'ия', 'ие', 'ии', 'ам', 'ям', 'ах', 'ях', 'ом']);
 
-// Which spelling rule (unit id) explains one edit, or null.
-function ruleFor(e, word) {
+// Where the stress falls in a word, from its stress-marked form (рабо́те → 3), or -1 when unknown.
+export function stressAt(word, st) {
+  if (!st) return -1;
+  const plain = st.replace(/\u0301/g, '');
+  if (plain.toLowerCase() !== word) return -1;
+  const at = st.indexOf(ACUTE);
+  if (at > 0) return at - 1;
+  const yo = word.indexOf('ё');
+  return yo;
+}
+
+// Which spelling rule explains one edit: a unit id, or "unit:variant" when that unit's rule has a
+// second line (ь after ж ш ч щ; -шь in verbs for ты). null when no rule does. `stress` is the index of
+// the stressed vowel in the target word (-1 when not known): a vowel slip under stress is no rule.
+function ruleFor(e, word, stress = -1) {
   const prev = word[e.at - 1], next = word[e.at + 1];
   if (e.op === 'sub') {
-    // A vowel swapped in the last syllable of a longer word: the unstressed ending (мамой, работе,
-    // помнишь, знают), checked against a stressed one — unless the letters after ж ш ч щ explain it.
-    const ending = VOWEL.test(e.t) && VOWEL.test(e.u) && !VOWEL.test(word.slice(e.at + 1)) && VOWEL.test(word.slice(0, e.at));
+    const vowels = VOWEL.test(e.t) && VOWEL.test(e.u);
+    if (vowels && e.at === stress) return null;
     const hush = HUSH.has(prev) && ((e.t === 'и' && e.u === 'ы') || (e.t === 'а' && e.u === 'я') || (e.t === 'у' && e.u === 'ю'));
-    if (ending && !hush) return 'ru17';
+    if (hush) return 'ru10';
+    // An unstressed inflected ending in a longer word (с мамой, на работе, помнишь): unit 17.
+    if (vowels && word.length >= 4 && ENDINGS.has(word.slice(e.at)) && VOWEL.test(word.slice(0, e.at))) return 'ru17';
     if (e.t === 'о' && e.u === 'а') return 'ru07';
     if ((e.t === 'е' || e.t === 'я') && (e.u === 'и' || e.u === 'е' || e.u === 'я')) return 'ru08';
-    if (VOICED[e.t] === e.u && (next === undefined || VOICELESS.has(next))) return 'ru09';
+    // At the end of a word (a final ь does not count) or before a voiceless consonant.
+    const end = next === undefined || (next === 'ь' && word[e.at + 2] === undefined);
+    if (VOICED[e.t] === e.u && (end || VOICELESS.has(next))) return 'ru09';
     if (e.t === 'г' && e.u === 'в' && /[ое]г[ое]/.test(word.slice(e.at - 1, e.at + 2))) return 'ru13';
-    if (HUSH.has(prev) && ((e.t === 'и' && e.u === 'ы') || (e.t === 'а' && e.u === 'я') || (e.t === 'у' && e.u === 'ю'))) return 'ru10';
     if ((e.t === 'и' && e.u === 'ы') || (e.t === 'ы' && e.u === 'и') || (e.t === 'е' && e.u === 'э') || (e.t === 'э' && e.u === 'е')) return 'ru15';
     if (e.t === 'ч' && e.u === 'ш') return 'ru14';
     return null;
   }
   const letter = e.op === 'del' ? e.t : e.u;
-  if (letter === 'ь') return /ть?ся$/.test(word) || /ть?ся$/.test(word.replace('ь', '')) ? 'ru12' : 'ru11';
+  if (letter === 'ь') {
+    const bare = word.replace('ь', '');
+    if (/ть?ся$/.test(word) || /ть?ся$/.test(bare)) return 'ru12';
+    // After ж ш ч щ the ь is not heard at all: the ending of a verb for ты (-шь, -шься), or a feminine noun.
+    if ('жшчщ'.includes(word[e.at - 1] || '-')) return e.op === 'del' && /шь(ся)?$/.test(word) ? 'ru12:sh' : 'ru11:hush';
+    return 'ru11';
+  }
   if (letter === 'ъ') return 'ru06';
   if (e.op === 'del' && (word[e.at - 1] === e.t || word[e.at + 1] === e.t)) return 'ru15';
   if (e.op === 'del' && SILENT.test(word.slice(Math.max(0, e.at - 3), e.at + 4))) return 'ru14';
   return null;
 }
 
-// pairs: [{ typed, target }] — the misspelled words of an answer, each with the word it should have been.
-// Returns up to two { unit, text } explanations, the first one for each rule.
+// pairs: [{ typed, target, st }] — the misspelled words of an answer, each with the word it should have
+// been and, when known, that word with its stress mark (рабо́те). Returns up to two { unit, text }
+// explanations, the first one for each rule; unit is the unit whose card has the rule.
 export function explainSlips(course, pairs) {
   if (!course.slips) return [];
   const seen = new Set(), out = [];
-  for (const { typed, target } of pairs) {
+  for (const { typed, target, st } of pairs) {
     const word = target.toLowerCase().replace(/[^\p{L}]/gu, '');
     const ops = edits(typed.toLowerCase().replace(/[^\p{L}]/gu, ''), word);
     if (!ops.length || ops.length > 3) continue;
+    const stress = stressAt(word, st ? st.toLowerCase().replace(/[^\p{L}\u0301]/gu, '') : '');
     for (const e of ops) {
-      const unit = ruleFor(e, word);
-      if (unit && course.slips[unit] && !seen.has(unit)) {
-        seen.add(unit);
-        out.push({ unit, text: course.slips[unit] });
-      }
+      const rule = ruleFor(e, word, stress);
+      if (!rule || seen.has(rule)) continue;
+      const [unit, variant] = rule.split(':');
+      const text = variant ? course.slips[unit]?.[variant] : course.slips[unit];
+      if (!text?.en) continue;
+      seen.add(rule);
+      out.push({ unit, text: { en: text.en, he: text.he } });
     }
   }
   return out.slice(0, 2);
