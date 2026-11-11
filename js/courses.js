@@ -144,7 +144,7 @@ function build(raw) {
     for (const { l, i, n } of lines) {
       if (!keep.has(i) || taken.t.has(normalize(l.t, raw.lang))) continue;
       taken.t.add(normalize(l.t, raw.lang)); taken.en.add(l.en); taken.he.add(l.he);
-      const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: altsOf(l.t), say: null, st: l.st || null, k: 's', words: n, x: true };
+      const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: altsOf(l.t), hom: [], say: null, st: l.st || null, k: 's', words: n, x: true };
       // The gap word is a whole word of the line: Excusez or moi, not the hyphenated pair.
       item.c = l.t.trim().split(/[\s-]+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).reduce((a, b) => (b.length >= a.length ? b : a), '');
       wordsOf(l.t, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));

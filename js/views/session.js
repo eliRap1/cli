@@ -184,11 +184,19 @@ export function sessionView({ mode = 'daily', min }) {
     foot.replaceChildren();
     body.replaceChildren();
     body.scrollTop = 0;
-    if (step.kind === 'pattern') pattern();
-    else if (step.kind === 'story') storyStep();
-    else if (step.kind === 'intro') intro();
-    else exercise();
+    try {
+      if (step.kind === 'pattern') pattern();
+      else if (step.kind === 'story') storyStep();
+      else if (step.kind === 'intro') intro();
+      else exercise();
+    } catch (e) {
+      // A step that cannot be drawn must never leave the learner on a blank screen: it is skipped.
+      console.error('Step could not be shown, skipped:', step && (step.cid || step.kind), e);
+      if (++skips > 5) { leave(''); return; }
+      queueMicrotask(advance);
+    }
   }
+  let skips = 0;
 
   const primary = (label, fn) => h('button.btn.primary', { type: 'button', onclick: fn }, label);
   const autoSay = () => { if (tog.audio) say(step.item, course); };
@@ -287,7 +295,7 @@ export function sessionView({ mode = 'daily', min }) {
       }
       case 'speak':
         // Spoken, a spelling the ear cannot tell apart (fatigué / fatiguée) is the same answer.
-        speakEx(t('sayIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), [...targets, ...item.hom]);
+        speakEx(t('sayIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), [...targets, ...(item.hom || [])]);
         break;
       case 'answer-it': {
         // A question is heard, not read, and answered in the language — the step a conversation needs.
@@ -431,7 +439,7 @@ export function sessionView({ mode = 'daily', min }) {
         const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: answerIt ? '' : step.item.en, anyNumber, ownName: !step.item.x });
         // Heard clearly, and it is another phrase the learner knows: no retry, but a contrast.
         const other = r.ok ? null : course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
-          && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(r.heard, [o.t, ...o.alt, ...o.hom], { lang: course.lang, lexicon: course.lexicon }).result));
+          && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(r.heard, [o.t, ...o.alt, ...(o.hom || [])], { lang: course.lang, lexicon: course.lexicon }).result));
         if (other && !answerIt) {
           status.className = 'heard';
           status.textContent = '';

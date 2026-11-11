@@ -1091,3 +1091,11 @@ test('transfer: a conversation line about the speaker accepts a woman\'s and a m
   assert.ok(ok('it', /Sono molto stanca/, 'Io? Non sto bene. Sono molto stanco.'));
   assert.ok(!COURSES.it.transfer.some((x) => x.alt.some((a) => /sono ia\b/.test(a))), 'only adjectives change');
 });
+
+test('courses: every item, conversation lines included, has its list fields (a missing one crashed the session)', () => {
+  for (const c of COURSE_LIST) {
+    for (const it of [...c.items, ...c.transfer]) {
+      assert.ok(Array.isArray(it.alt) && Array.isArray(it.hom), `${it.id}: alt and hom must be lists`);
+    }
+  }
+});
