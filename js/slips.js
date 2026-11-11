@@ -38,6 +38,8 @@ const ACUTE = '\u0301';
 // (с ма́мой, на рабо́те, по́мнишь, зна́ют, в Росси́и). A plain final о (у́тро) is unit 7, not an ending.
 const ENDINGS = new Set(['ой', 'ей', 'ою', 'ею', 'е', 'и', 'ешь', 'ишь', 'ет', 'ит', 'ем', 'им', 'ете', 'ите',
   'ют', 'ят', 'ут', 'ат', 'ию', 'ия', 'ие', 'ии', 'ам', 'ям', 'ах', 'ях', 'ом']);
+// Of those, the endings of verbs (помнишь, делает, знают): their own unit when the course has one.
+const VERB_ENDINGS = new Set(['ешь', 'ишь', 'ет', 'ит', 'ете', 'ите', 'ют', 'ят', 'ут', 'ат']);
 
 // Where the stress falls in a word, from its stress-marked form (рабо́те → 3), or -1 when unknown.
 export function stressAt(word, st) {
@@ -61,7 +63,7 @@ function ruleFor(e, word, stress = -1) {
     const hush = HUSH.has(prev) && ((e.t === 'и' && e.u === 'ы') || (e.t === 'а' && e.u === 'я') || (e.t === 'у' && e.u === 'ю'));
     if (hush) return 'ru10';
     // An unstressed inflected ending in a longer word (с мамой, на работе, помнишь): unit 17.
-    if (vowels && word.length >= 4 && ENDINGS.has(word.slice(e.at)) && VOWEL.test(word.slice(0, e.at))) return 'ru17';
+    if (vowels && word.length >= 4 && ENDINGS.has(word.slice(e.at)) && VOWEL.test(word.slice(0, e.at))) return VERB_ENDINGS.has(word.slice(e.at)) ? 'ru17:verb' : 'ru17';
     if (e.t === 'о' && e.u === 'а') return 'ru07';
     if ((e.t === 'е' || e.t === 'я') && (e.u === 'и' || e.u === 'е' || e.u === 'я')) return 'ru08';
     // At the end of a word (a final ь does not count) or before a voiceless consonant.
@@ -101,7 +103,9 @@ export function explainSlips(course, pairs) {
     for (const e of ops) {
       const rule = ruleFor(e, word, stress);
       if (!rule || seen.has(rule)) continue;
-      const [unit, variant] = rule.split(':');
+      let [unit, variant] = rule.split(':');
+      // Verb endings: unit 18 when the course splits them off, otherwise unit 17's line.
+      if (variant === 'verb') { unit = course.slips.ru18 ? 'ru18' : 'ru17'; variant = ''; }
       const text = variant ? course.slips[unit]?.[variant] : course.slips[unit];
       if (!text?.en) continue;
       seen.add(rule);

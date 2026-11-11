@@ -969,8 +969,9 @@ test('slips: a Russian misspelling is explained by the rule it breaks, and only 
   // An unstressed ending: the rule of unit 17 (check it against a stressed one), not the general vowel rule.
   assert.deepEqual(why('мамай', 'мамой'), ['ru17']);
   assert.deepEqual(why('работи', 'работе'), ['ru17']);
-  assert.deepEqual(why('помнешь', 'помнишь'), ['ru17']);
-  assert.deepEqual(why('видют', 'видят'), ['ru17']);
+  const verbUnit = ru.slips.ru18 ? 'ru18' : 'ru17'; // verb endings get their own unit when the course has one
+  assert.deepEqual(why('помнешь', 'помнишь'), [verbUnit]);
+  assert.deepEqual(why('видют', 'видят'), [verbUnit]);
   assert.deepEqual(why('росии', 'россии'), ['ru15'], 'a doubled letter is not an ending slip');
   // Only a real inflected ending is unit 17; other unstressed vowels keep their own rule, a vowel under
   // stress gets none, and ь after ж ш ч щ is grammar (ты-verbs, feminine nouns), not softness.
