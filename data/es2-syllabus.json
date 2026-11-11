@@ -1,12 +1,12 @@
 {
  "note": "Draft syllabus for Spanish units es21–es40 (to a solid A2). It is the contract for writing data/es2.js: a unit may use only words from es01–es20 plus the new_vocab of the units up to its own. Not yet challenged by a second curriculum designer.",
- "rationale": "Based on a full read of /home/user/cli/data/es.js (es01-es20) and /home/user/cli/data/FORMAT.md. /home/user/cli/data/es2.js is still an empty stub for es21 onward.\n\nORDER. Sequenced by what is said most in spoken Spanish and by what unlocks the next unit. First the missing persons (es21 we, es22 they / ustedes) and 'pero', because every later unit varies sentences across those persons. Then the two frames conversation runs on: daily routine (es23) and 'what are you doing?' (es24, which also brings in hago / haces). The past is interleaved, not saved for the end: es25 regular preterite, es28 ir/ser-hacer-ver, es32 tener-estar-poder-venir-decir-dar, es36 imperfect, es38 contrast. Each past unit is followed by lighter topical units, so spaced repetition can absorb the forms before the next layer. es39 (invitations) leads into es40 (wishes), the natural home of the subjunctive chunks.\n\nTWENTY SLOTS, ABOUT TWENTY-SEVEN REQUIREMENTS. Every unit has one grammar or usage pattern; the topics ride on a pattern as vocabulary:\n- days on nosotros (es21)\n- phone and messaging on estar + gerund (es24)\n- work and study on por / para (es26)\n- shopping and clothes on demonstratives (es29)\n- body and health on doler (es34)\n- city and transport on commands, since directions are commands (es35)\n- weather and seasons on comparisons (es37)\n- storytelling connectors on the preterite / imperfect contrast, where each connector signals the tense (es38)\n- invitations on the -ría forms (es39)\n- saber / conocer is folded into the lo / la unit (es30). For a Hebrew speaker it is exactly the split between two Hebrew verbs (lada'at / lehakir), so it costs a note, not a unit, and the forms are drilled where they are actually said ('no lo sé', '¿la conoces?').\nHebrew also makes lo / la versus le close to free (oto / lo), which is why those are two compact units (es30, es31).\n\nVOCABULARY DISCIPLINE. Units carry 12-14 new entries, each listed as it will appear. Two closed series knowingly exceed the cap:\n- es27 numbers: 15 entries but about 8 new roots; the tens derive from known digits. After es27 every cardinal 0-100 counts as taught.\n- es33 months: 12 near-identical cognates of the Hebrew month names, plus 2 words.\nConventions for later writers:\n- Regular plurals and feminines of known nouns and adjectives are not new (amigos, caros, pequeña).\n- Free combinations of taught pieces are not new (estaba + a taught gerund, hace buen tiempo).\n- Regular yo / tú / él present forms of estudiar, trabajar and necesitar are licensed by es07.\n- Every other verb form must be listed before use.\nAll example sentences were checked word by word against es01-es20 plus the lists up to that unit.\n\nPERSONS. Nosotros and ellos get anchor units, then new plural forms recur in es23, es25, es28, es32, es36 and es39. Usted / ustedes returns in es22, es29 (¿Tiene…?), es31 (le), es34 (¿Qué le duele?) and es39 (¿podría…?, ¿le gustaría…?).\n\nDELIBERATE DEFERRALS (for es41 onward):\n- Vosotros appears only as the recognition chunk '¿Y vosotros?' (es22). Ustedes is understood everywhere, and listing -áis / -éis forms in every tense would eat the budget.\n- The pretérito perfecto (he comido) is very frequent in Spain for 'today' but was not in the brief. It should be the first unit after es40, with vosotros recognition.\n- Also deferred: present of poner and yo-form of venir; fuller tú and ellos coverage of the strong preterites (pattern stated in es32, forms to be added as needed); simple future; the subjunctive as a system (es40 is chunks only).\n\nPENINSULAR DEFAULT. Taught forms are Peninsular (móvil, vale, quedar, apetecer, autobús, que aproveche). Item notes should give the Latin American equivalents (celular, ¿tienes ganas?, ustedes as the only plural you).",
+ "rationale": "Based on a full read of /home/user/cli/data/es.js (es01-es20) and /home/user/cli/data/FORMAT.md. /home/user/cli/data/es2.js is still an empty stub for es21 onward.\nUpdated after es01-es20 gained: 11-15, the tens to fifty, y media / y cuarto and prices with cents (es06); el sábado, ¿Quedamos…?, ¿Dónde quedamos?, Nos vemos (es09); ¿Cómo dices? (es07); ¿Qué tal el fin de semana?, No hice nada especial (es17). Those words are recycled, not new, in es21, es27, es28, es31 and es39.\n\nORDER. Sequenced by what is said most in spoken Spanish and by what unlocks the next unit. First the missing persons (es21 we, es22 they / ustedes) and 'pero', because every later unit varies sentences across those persons. Then the two frames conversation runs on: daily routine (es23) and 'what are you doing?' (es24, which also brings in hago / haces). The past is interleaved, not saved for the end: es25 regular preterite, es28 ir/ser-hacer-ver, es32 tener-estar-poder-venir-decir-dar, es36 imperfect, es38 contrast. Each past unit is followed by lighter topical units, so spaced repetition can absorb the forms before the next layer. es39 (invitations) leads into es40 (wishes), the natural home of the subjunctive chunks.\n\nTWENTY SLOTS, ABOUT TWENTY-SEVEN REQUIREMENTS. Every unit has one grammar or usage pattern; the topics ride on a pattern as vocabulary:\n- days on nosotros (es21)\n- phone and messaging on estar + gerund (es24)\n- work and study on por / para (es26)\n- shopping and clothes on demonstratives (es29)\n- body and health on doler (es34)\n- city and transport on commands, since directions are commands (es35)\n- weather and seasons on comparisons (es37)\n- storytelling connectors on the preterite / imperfect contrast, where each connector signals the tense (es38)\n- invitations on the -ría forms (es39)\n- saber / conocer is folded into the lo / la unit (es30). For a Hebrew speaker it is exactly the split between two Hebrew verbs (lada'at / lehakir), so it costs a note, not a unit, and the forms are drilled where they are actually said ('no lo sé', '¿la conoces?').\nHebrew also makes lo / la versus le close to free (oto / lo), which is why those are two compact units (es30, es31).\n\nVOCABULARY DISCIPLINE. Units carry 12-14 new entries, each listed as it will appear. One closed series now stays below the cap, and one knowingly exceeds it:\n- es27 numbers: es06 already teaches 0-15 and the tens to fifty, so es27 keeps 16-100: 8 entries, mostly rules over known roots. After es27 every cardinal 0-100 counts as taught.\n- es33 months: 12 near-identical cognates of the Hebrew month names, plus 2 words.\nConventions for later writers:\n- Regular plurals and feminines of known nouns and adjectives are not new (amigos, caros, pequeña).\n- Free combinations of taught pieces are not new (estaba + a taught gerund, hace buen tiempo).\n- Regular yo / tú / él present forms of estudiar, trabajar and necesitar are licensed by es07.\n- Every other verb form must be listed before use.\nAll example sentences were checked word by word against es01-es20 plus the lists up to that unit.\n\nPERSONS. Nosotros and ellos get anchor units, then new plural forms recur in es23, es25, es28, es32, es36 and es39. Usted / ustedes returns in es22, es29 (¿Tiene…?), es31 (le), es34 (¿Qué le duele?) and es39 (¿podría…?, ¿le gustaría…?).\n\nDELIBERATE DEFERRALS (for es41 onward):\n- Vosotros appears only as the recognition chunk '¿Y vosotros?' (es22). Ustedes is understood everywhere, and listing -áis / -éis forms in every tense would eat the budget.\n- The pretérito perfecto (he comido) is very frequent in Spain for 'today' but was not in the brief. It should be the first unit after es40, with vosotros recognition.\n- Also deferred: present of poner and yo-form of venir; fuller tú and ellos coverage of the strong preterites (pattern stated in es32, forms to be added as needed); simple future; the subjunctive as a system (es40 is chunks only).\n\nPENINSULAR DEFAULT. Taught forms are Peninsular (móvil, vale, quedar, apetecer, autobús, que aproveche). Item notes should give the Latin American equivalents (celular, ¿tienes ganas?, ustedes as the only plural you).",
  "units": [
   {
    "id": "es21",
    "title_en": "We, and the days of the week",
    "title_he": "אנחנו, וימי השבוע",
-   "pattern": "The 'we' form: infinitive minus -r plus -mos — trabajar → trabajamos, tener → tenemos, estar → estamos (already known: vamos, podemos, comemos). Only ser is irregular: somos. 'Nosotros' is usually dropped. The days ride along as vocabulary: el lunes = on Monday, los lunes = on Mondays (no 'en'; sábado/domingo add -s in the plural).",
+   "pattern": "The 'we' form: infinitive minus -r plus -mos — trabajar → trabajamos, tener → tenemos, estar → estamos (already known: vamos, podemos, comemos). Only ser is irregular: somos. 'Nosotros' is usually dropped. The days ride along as vocabulary: el lunes = on Monday, los lunes = on Mondays (no 'en'; sábado/domingo add -s in the plural). el sábado is already known from es09.",
    "can_do": "Speak for 'us' (who we are, where we are, what we have and do) and place plans and habits on a day of the week.",
    "new_vocab": [
     "nosotros — we",
@@ -20,10 +20,9 @@
     "miércoles — Wednesday",
     "jueves — Thursday",
     "viernes — Friday",
-    "sábado — Saturday",
     "domingo — Sunday"
    ],
-   "recycles": "es02 ser (soy de…), es03 estar (en casa, bien), es05 tener (hambre, tiempo, tengo que), es07 -ar verbs, es08 vamos + a la playa / al trabajo, es09 fin de semana and voy a + infinitive, es12 podemos, es13 comemos, juntos, siempre / nunca.",
+   "recycles": "es02 ser (soy de…), es03 estar (en casa, bien), es05 tener (hambre, tiempo, tengo que), es07 -ar verbs, es08 vamos + a la playa / al trabajo, es09 fin de semana, el sábado, ¿Quedamos…? and voy a + infinitive, es12 podemos, es13 comemos, juntos, siempre / nunca.",
    "example_sentences": [
     "Somos de Israel, pero ahora estamos en España.",
     "Los sábados no trabajamos.",
@@ -174,27 +173,19 @@
    "id": "es27",
    "title_en": "Numbers to 100 and prices",
    "title_he": "מספרים עד 100 ומחירים",
-   "pattern": "11-15 are their own words: once, doce, trece, catorce, quince. 16-19 = dieci + digit (dieciséis). 20 = veinte; 21-29 = veinti + digit in one word (veinticinco). From 31 on: tens + y + digit (treinta y uno, cuarenta y dos); the tens echo the digit: cuatro → cuarenta, cinco → cincuenta. 100 = cien. Prices: Cuesta / Son … euros; cents follow 'con': doce con cincuenta.",
+   "pattern": "Known from es06: 0-15, the tens veinte, treinta, cuarenta, cincuenta, and prices with cents (tres cincuenta / tres con cincuenta). New here: 16-19 = dieci + digit (dieciséis). 21-29 = veinti + digit in one word (veinticinco). From 31 on: tens + y + digit (treinta y uno, cuarenta y dos); the other tens echo the digit too: seis → sesenta, siete → setenta, ocho → ochenta, nueve → noventa. 100 = cien.",
    "can_do": "Understand and say any number from 0 to 100: prices, ages, quantities, bus and room numbers; ask what something costs and understand the answer.",
    "new_vocab": [
-    "once — 11",
-    "doce — 12",
-    "trece — 13",
-    "catorce — 14",
-    "quince — 15",
     "dieciséis, diecisiete, dieciocho, diecinueve — 16, 17, 18, 19 (dieci + digit)",
-    "veinte — 20",
     "veintiuno, veintidós … veintinueve — 21-29 (veinti + digit, one word)",
     "treinta y cinco — 35 (tens + y + digit, the rule for 31-99)",
-    "cuarenta — 40",
-    "cincuenta — 50",
     "sesenta — 60",
     "setenta — 70",
     "ochenta — 80",
     "noventa — 90",
     "cien — 100"
    ],
-   "recycles": "es06 uno-diez, ¿Cuánto cuesta?, Cuesta … euros, a las + hour; es16 treinta, ¿Cuántos años tienes? / Tengo … años; es22 son, tienen; es11 family ages; es14 caro, barato; es12 pagar con tarjeta; es20 billete, habitación.",
+   "recycles": "es06 uno-quince, veinte-cincuenta, ¿Cuánto cuesta?, Cuesta … euros, Son doce euros, tres cincuenta, a las + hour, y media; es16 treinta, ¿Cuántos años tienes? / Tengo … años; es22 son, tienen; es11 family ages; es14 caro, barato; es12 pagar con tarjeta; es20 billete, habitación.",
    "example_sentences": [
     "Cuesta veinticinco euros.",
     "Mi padre tiene sesenta y ocho años.",
@@ -211,7 +202,6 @@
     "fuiste — you went / you were",
     "fuimos — we went / we were",
     "fueron — they went / they were",
-    "hice — I did, I made",
     "hizo — he / she did; it was (weather)",
     "hicimos — we did",
     "hicieron — they did",
@@ -221,7 +211,7 @@
     "el año pasado — last year",
     "hace dos días — two days ago (hace + time)"
    ],
-   "recycles": "es17 fui, fue, vi, ¿Qué hiciste?, la semana pasada; es25 regular endings for contrast, anoche; es08 a la playa / al centro, adónde; es21-es22 we / they, days; es14 hace calor / frío; es10 película; es27 numbers with hace … años.",
+   "recycles": "es17 fui, fue, vi, ¿Qué hiciste?, No hice nada especial, la semana pasada; es25 regular endings for contrast, anoche; es08 a la playa / al centro, adónde; es21-es22 we / they, days; es14 hace calor / frío; es10 película; es27 numbers with hace … años.",
    "example_sentences": [
     "¿Adónde fuiste el fin de semana?",
     "El sábado fuimos a la playa y no hicimos nada.",
@@ -298,13 +288,12 @@
     "das — you give",
     "da — he / she gives",
     "digo — I say, I tell",
-    "dices — you say",
     "dice — he / she says",
     "una cosa — a thing",
     "la verdad — the truth",
     "parece — it seems (¿Qué te parece? / Me parece bien)"
    ],
-   "recycles": "es10 me gusta / te gusta (now le / nos / les gusta); es12 ¿Puedes ayudarme?, es20 ¿Me puede ayudar?; es30 lo / la (contrast with le); es07 ¿Cómo se dice?; es18 creo que; es26 el jefe, para ti; es24 te llamo, te mando; es20 la llave; es21 tenemos que.",
+   "recycles": "es10 me gusta / te gusta (now le / nos / les gusta); es12 ¿Puedes ayudarme?, es20 ¿Me puede ayudar?; es30 lo / la (contrast with le); es07 ¿Cómo se dice?, ¿Cómo dices?; es18 creo que; es26 el jefe, para ti; es24 te llamo, te mando; es20 la llave; es21 tenemos que.",
    "example_sentences": [
     "¿Me das un poco de agua, por favor?",
     "Mi jefe nos dice que tenemos que trabajar el sábado.",
@@ -473,7 +462,7 @@
     "el invierno — the winter",
     "que viene — next (la semana que viene, el verano que viene)"
    ],
-   "recycles": "es14 adjectives and hace calor / frío; es34 mejor, mal; es29 este / ese (este es más caro que ese); es33 months; es27 prices and ages; es09 va a llover; es28 hizo calor; es36 imperfect for past weather; es07 más despacio; es11 hermano, hermana (mayor que yo).",
+   "recycles": "es14 adjectives and hace calor / frío; es34 mejor, mal; es29 este / ese (este es más caro que ese); es33 months; es27 prices and ages; es09 va a llover; es28 hizo calor; es36 imperfect for past weather; es02 más despacio; es11 hermano, hermana (mayor que yo).",
    "example_sentences": [
     "En agosto hace más calor que en junio.",
     "Este coche es más caro que ese, pero no es mejor.",
@@ -521,7 +510,6 @@
     "podría — I could / you (formal) could",
     "podrías — you could (informal)",
     "podríamos — we could",
-    "quedamos — we meet up; ¿Quedamos? = shall we meet?",
     "te apetece — you feel like, you fancy (Latin America: ¿tienes ganas de…?)",
     "tomar algo — to have a drink",
     "vienes — you're coming (¿Vienes?)",
@@ -529,7 +517,7 @@
     "si — if (si quieres)",
     "te invito — my treat, I'm inviting you"
    ],
-   "recycles": "es10 gustar, es12 poder (¿Puedes…? → ¿Podrías…?), es20 usted (¿Me puede ayudar?); es09 voy a + infinitive, ¿Vas a venir?, esta noche; es21 days, es06 a las + hour, es33 dates, es37 que viene; es26 para + infinitive; es12 lo siento, no puedo; es19 vale, claro, ya voy; es31 ¿Qué te parece?; es07 más despacio.",
+   "recycles": "es10 gustar, es12 poder (¿Puedes…? → ¿Podrías…?), es20 usted (¿Me puede ayudar?); es09 voy a + infinitive, ¿Vas a venir?, esta noche, ¿Quedamos el sábado?, ¿Dónde quedamos?, Nos vemos; es21 days, es06 a las + hour, es33 dates, es37 que viene; es26 para + infinitive; es12 lo siento, no puedo; es19 vale, claro, ya voy; es31 ¿Qué te parece?; es02 más despacio.",
    "example_sentences": [
     "¿Te gustaría venir a una fiesta el sábado?",
     "¿Quedamos a las ocho para tomar algo? Te invito.",

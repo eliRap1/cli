@@ -70,7 +70,10 @@ export default {
       "he": "להוציא אותו לטיול"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -91,7 +94,10 @@ export default {
       "he": "קציצות, במחבת"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -112,7 +118,10 @@ export default {
       "he": "בבוקר"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     4
+    ]
    }
   ]
  },
@@ -185,7 +194,10 @@ export default {
       "he": "פעמיים"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -206,7 +218,10 @@ export default {
       "he": "הטלפון שלו היה על שקט"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -227,7 +242,11 @@ export default {
       "he": "בערב, אחרי תשע"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     4,
+     5
+    ]
    }
   ]
  },
@@ -300,7 +319,10 @@ export default {
       "he": "גזר, דבש ותה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -321,7 +343,10 @@ export default {
       "he": "נשאר עוד פאי מאתמול"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -342,7 +367,10 @@ export default {
       "he": "שוקולד, כי סבתא אוהבת מתוק"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     4
+    ]
    }
   ]
  },
@@ -415,7 +443,10 @@ export default {
       "he": "הוא מחכה לסבתא"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     0
+    ]
    },
    {
     "q": {
@@ -436,7 +467,10 @@ export default {
       "he": "שדניה כבר ליד הדלת"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -457,7 +491,10 @@ export default {
       "he": "חלב"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     5
+    ]
    }
   ]
  },
@@ -530,7 +567,10 @@ export default {
       "he": "בשבע"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     0
+    ]
    },
    {
     "q": {
@@ -551,7 +591,10 @@ export default {
       "he": "בתיק של סבתא"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -572,7 +615,10 @@ export default {
       "he": "אפיית עוגיות עם אמא"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     3
+    ]
    }
   ]
  },
@@ -645,7 +691,11 @@ export default {
       "he": "אניה העירה אותו"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     1,
+     2
+    ]
    },
    {
     "q": {
@@ -666,7 +716,10 @@ export default {
       "he": "להפסיק לדאוג ולישון טוב"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -687,7 +740,10 @@ export default {
       "he": "שהיא כבר ישנה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     5
+    ]
    }
   ]
  },
@@ -760,7 +816,10 @@ export default {
       "he": "יום ההולדת של אניה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     0
+    ]
    },
    {
     "q": {
@@ -781,7 +840,10 @@ export default {
       "he": "זר פרחים גדול"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -802,7 +864,10 @@ export default {
       "he": "לאניה ולחבר החדש שלה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     4
+    ]
    }
   ]
  },
@@ -875,7 +940,10 @@ export default {
       "he": "דניה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -896,7 +964,10 @@ export default {
       "he": "שוקולד"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -917,7 +988,10 @@ export default {
       "he": "דניה מתקן את המעלית"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     4
+    ]
    }
   ]
  },
@@ -990,7 +1064,10 @@ export default {
       "he": "שיעור אנגלית"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -1011,7 +1088,10 @@ export default {
       "he": "ליצן במכונית צהובה קטנה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -1032,7 +1112,10 @@ export default {
       "he": "היא הייתה קצרה מדי"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     5
+    ]
    }
   ]
  },
@@ -1105,7 +1188,10 @@ export default {
       "he": "כי אניה ביקשה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -1126,7 +1212,10 @@ export default {
       "he": "היא צריכה לקנות כובע"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -1147,7 +1236,134 @@ export default {
       "he": "כי היא כבר חובשת כובע"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   }
+  ]
+ },
+ "ru17": {
+  "title": {
+   "en": "Still at work",
+   "he": "עדיין בעבודה"
+  },
+  "lines": [
+   {
+    "who": "Аня",
+    "t": "Даня, ты где? Ты помнишь, что мы ужинаем у бабушки?",
+    "st": "Да́ня, ты где? Ты по́мнишь, что мы у́жинаем у ба́бушки?",
+    "en": "Danya, where are you? Do you remember we're having dinner at Grandma's?",
+    "he": "דניה, איפה אתה? אתה זוכר שאנחנו אוכלים ארוחת ערב אצל סבתא?"
+   },
+   {
+    "who": "Даня",
+    "t": "Помню, но я ещё на работе. Буду через час.",
+    "st": "По́мню, но я ещё на рабо́те. Бу́ду че́рез час.",
+    "en": "I remember, but I'm still at work. I'll be there in an hour.",
+    "he": "זוכר, אבל אני עדיין בעבודה. אגיע בעוד שעה."
+   },
+   {
+    "who": "Аня",
+    "t": "Хорошо, скажу бабушке. Мы с мамой тебя ждём.",
+    "st": "Хорошо́, скажу́ ба́бушке. Мы с ма́мой тебя́ ждём.",
+    "en": "OK, I'll tell Grandma. Mom and I are waiting for you.",
+    "he": "בסדר, אגיד לסבתא. אני ואמא מחכות לך."
+   },
+   {
+    "who": "Аня",
+    "t": "А дедушка смотрит футбол и ничего не слышит.",
+    "st": "А де́душка смо́трит футбо́л и ничего́ не слы́шит.",
+    "en": "And Grandpa is watching football and can't hear a thing.",
+    "he": "וסבא צופה בכדורגל ולא שומע כלום."
+   },
+   {
+    "who": "Даня",
+    "t": "Видишь, он не меняется! Купить что-нибудь к чаю?",
+    "st": "Ви́дишь, он не меня́ется! Купи́ть что́-нибудь к ча́ю?",
+    "en": "See? He never changes! Should I buy something for tea?",
+    "he": "רואה? הוא לא משתנה! לקנות משהו לתה?"
+   },
+   {
+    "who": "Аня",
+    "t": "Не надо, бабушка испекла пирог с капустой.",
+    "st": "Не на́до, ба́бушка испекла́ пиро́г с капу́стой.",
+    "en": "No need, Grandma has baked a cabbage pie.",
+    "he": "לא צריך, סבתא אפתה פאי כרוב."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where is Danya now?",
+     "he": "איפה דניה עכשיו?"
+    },
+    "options": [
+     {
+      "en": "At work",
+      "he": "בעבודה"
+     },
+     {
+      "en": "At Grandma's",
+      "he": "אצל סבתא"
+     },
+     {
+      "en": "In the car",
+      "he": "באוטו"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What is Grandpa doing?",
+     "he": "מה סבא עושה?"
+    },
+    "options": [
+     {
+      "en": "Baking a pie",
+      "he": "אופה פאי"
+     },
+     {
+      "en": "Waiting for Danya at the door",
+      "he": "מחכה לדניה ליד הדלת"
+     },
+     {
+      "en": "Watching football",
+      "he": "צופה בכדורגל"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Why doesn't Danya need to buy anything for tea?",
+     "he": "למה דניה לא צריך לקנות כלום לתה?"
+    },
+    "options": [
+     {
+      "en": "Mom has already bought a cake",
+      "he": "אמא כבר קנתה עוגה"
+     },
+     {
+      "en": "Grandma has baked a cabbage pie",
+      "he": "סבתא אפתה פאי כרוב"
+     },
+     {
+      "en": "The shops are already closed",
+      "he": "החנויות כבר סגורות"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     5
+    ]
    }
   ]
  }

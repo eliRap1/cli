@@ -18,7 +18,11 @@ export default {
     ['de14:keine_ahnung', 'de14:ich_weiss_nicht'],
     ['de14:ach_so', 'de14:alles_klar'],
     ['de14:genau', 'de14:stimmt'],
+    ['de10:das_gefaellt_mir', 'de15:ich_finde_das_gut'],
   ],
+  // Teaching order (ids never change, so progress is kept): conversation glue (de14) right after
+  // can / must (de12), and the past (de15) after likes (it uses der Film and fahren).
+  order: ['de01', 'de02', 'de03', 'de04', 'de05', 'de06', 'de07', 'de08', 'de09', 'de12', 'de14', 'de10', 'de15', 'de11', 'de13'],
   units: [
     // ───────────────────────────────────────────── 01
     {
@@ -145,16 +149,18 @@ export default {
       id: 'de06',
       title: { en: 'Numbers, prices, time', he: 'מספרים, מחירים, שעה' },
       pattern: {
-        en: 'Learn 1–12 as a chant: [[eins, zwei, drei…]]\nPrices: [[Das kostet fünf Euro]]. [[Euro]] takes no -s after a number.\nTime: [[Es ist drei Uhr]] = it\'s three o\'clock, [[um drei]] = at three.\nTrap: [[halb acht]] is halfway to eight = 7:30.',
-        he: 'את 1–12 כדאי ללמוד כמו דקלום: [[eins, zwei, drei…]]\nמחירים: [[Das kostet fünf Euro]]. [[Euro]] לא מקבל צורת רבים אחרי מספר.\nשעה: [[Es ist drei Uhr]] = השעה שלוש, [[um drei]] = בשלוש.\nמלכודת: [[halb acht]] = חצי הדרך לשמונה, כלומר 7:30.',
+        en: 'Learn 1–12 as a chant: [[eins, zwei, drei…]] The tens: [[zwanzig, dreißig, vierzig, fünfzig]], all in [[-zig]] except [[dreißig]].\nFrom 21 the ones come first, "one-and-twenty": [[einundzwanzig]], [[fünfundzwanzig]].\nPrices: [[Das kostet fünf Euro]]. [[Euro]] takes no -s after a number, and the cents follow it: [[zwölf Euro fünfzig]] = €12.50.\nTime: [[Es ist drei Uhr]] = it\'s three o\'clock, [[um drei]] = at three.\nTrap: [[halb acht]] is halfway to eight = 7:30.',
+        he: 'את 1–12 כדאי ללמוד כמו דקלום: [[eins, zwei, drei…]] העשרות: [[zwanzig, dreißig, vierzig, fünfzig]], כולן בסיומת [[-zig]] חוץ מ־[[dreißig]].\nמ־21 היחידות באות קודם, "אחד ועשרים": [[einundzwanzig]], [[fünfundzwanzig]].\nמחירים: [[Das kostet fünf Euro]]. [[Euro]] לא מקבל צורת רבים אחרי מספר, והסנטים באים אחריו: [[zwölf Euro fünfzig]] = 12.50 אירו.\nשעה: [[Es ist drei Uhr]] = השעה שלוש, [[um drei]] = בשלוש.\nמלכודת: [[halb acht]] = חצי הדרך לשמונה, כלומר 7:30.',
       },
       items: [
         ['eins_zwei_drei', 'eins, zwei, drei', 'one, two, three', 'אחת, שתיים, שלוש', { k: 'w', c: 'zwei', n: { en: '[[z]] = ts, [[w]] = v, [[ei]] = "eye": "ains, tsvai, drai".', he: '[[z]] = צ, [[w]] = v, [[ei]] = "איי": "איינס, צוויי, דריי".' } }],
         ['vier_fuenf_sechs', 'vier, fünf, sechs', 'four, five, six', 'ארבע, חמש, שש', { k: 'w', c: 'fünf', n: { en: '[[v]] = f: "feer". [[chs]] = ks: [[sechs]] = "zeks".', he: '[[v]] = f: "פיר". [[chs]] = ks: [[sechs]] = "זקס".' } }],
         ['sieben_acht_neun', 'sieben, acht, neun', 'seven, eight, nine', 'שבע, שמונה, תשע', { k: 'w', c: 'acht', n: { en: '[[sieben]] = "ZEE-ben". [[acht]] has Hebrew ח. [[eu]] = "oy": "noyn".', he: '[[sieben]] = "זיבן". ב־[[acht]] יש ח. [[eu]] = "אוי": "נוין".' } }],
         ['zehn_elf_zwoelf', 'zehn, elf, zwölf', 'ten, eleven, twelve', 'עשר, אחת־עשרה, שתים־עשרה', { k: 'w', c: 'zwölf', n: { en: '[[h]] after a vowel is silent and makes it long: [[zehn]] = "tseyn".', he: '[[h]] אחרי תנועה לא נשמעת, רק מאריכה אותה: ב־[[zehn]] אין צליל h.' } }],
+        ['zwanzig_fuenfzig', 'zwanzig, dreißig, vierzig, fünfzig', 'twenty, thirty, forty, fifty', 'עשרים, שלושים, ארבעים, חמישים', { k: 'w', c: 'dreißig', n: { en: '[[-zig]] = -ty, ending in the soft [[ch]] of [[ich]]: "TSVAN-tsich". Only [[dreißig]] is spelled with [[ß]].', he: '[[-zig]] = הסיומת של העשרות, עם ה־[[ch]] הרכה של [[ich]]: "צוואנציך". רק [[dreißig]] נכתבת עם [[ß]].' } }],
         ['wie_viel_kostet_das', 'Wie viel kostet das?', 'How much does that cost?', 'כמה זה עולה?', { c: 'kostet', alt: ['Was kostet das?', 'Wieviel kostet das?'], n: { en: '[[wie viel]] = how much: "vee feel".', he: '[[wie viel]] = כמה: "וי פיל".' } }],
         ['das_kostet_fuenf_euro', 'Das kostet fünf Euro.', 'That costs five euros.', 'זה עולה חמישה אירו.', { c: 'fünf', n: { en: '[[Euro]] = "OY-ro".', he: '[[Euro]] נשמע "אוירו".' } }],
+        ['das_macht', 'Das macht zwölf Euro fünfzig.', "That's €12.50. (the total, at the till)", 'זה שנים־עשר אירו וחמישים. (הסכום לתשלום)', { c: 'macht', alt: ['Das sind zwölf Euro fünfzig.', 'Das kostet zwölf Euro fünfzig.'], n: { en: '[[Das macht…]] = "that comes to…", what the cashier says. The cents come after [[Euro]].', he: '[[Das macht…]] = "זה יוצא…", כך אומרים בקופה. הסנטים באים אחרי [[Euro]].' } }],
         ['zwei_bier_bitte', 'Zwei Bier, bitte.', 'Two beers, please.', 'שתי בירות, בבקשה.', { c: 'Zwei', alt: ['Zwei Biere, bitte.'], n: { en: 'When ordering, drinks stay singular: [[zwei Bier]], [[drei Kaffee]].', he: 'כשמזמינים, המשקה נשאר ביחיד: [[zwei Bier]], [[drei Kaffee]].' } }],
         ['wie_spaet_ist_es', 'Wie spät ist es?', 'What time is it?', 'מה השעה?', { c: 'spät', alt: ['Wieviel Uhr ist es?', 'Wie viel Uhr ist es?'], n: { en: 'Literally "How late is it?" [[sp]] at the start of a word = "shp": "shpeyt".', he: 'מילולית: "כמה מאוחר?". [[sp]] בתחילת מילה = "שפ".' } }],
         ['es_ist_drei_uhr', 'Es ist drei Uhr.', "It's three o'clock.", 'השעה שלוש.', { c: 'Uhr', alt: ['Es ist drei.'], n: { en: '[[die Uhr]] = the clock / watch, and also "o\'clock". Long u: "oor".', he: '[[die Uhr]] = שעון, וגם "השעה…". u ארוכה (oor).' } }],
@@ -233,6 +239,7 @@ export default {
         ['ich_fahre_nach_berlin', 'Ich fahre nach Berlin.', "I'm going to Berlin. (by car/train)", 'אני נוסע/ת לברלין.', { c: 'fahre', n: { en: 'Use [[fahren]] whenever wheels are involved. Silent h: "FAA-reh".', he: 'כשיש גלגלים — [[fahren]]. ה־h לא נשמעת: "פארה".' } }],
         ['er_faehrt_zum_bahnhof', 'Er fährt zum Bahnhof.', "He's going to the train station. (by vehicle)", 'הוא נוסע לתחנת הרכבת.', { c: 'zum', n: { en: 'a → ä with du and er: [[du fährst]], [[er fährt]]. [[zum]] = zu + dem.', he: 'a הופכת ל־ä עם du ו־er: [[du fährst]], [[er fährt]]. [[zum]] = zu + dem.' } }],
         ['ich_fahre_jetzt_zur_arbeit', 'Ich fahre jetzt zur Arbeit.', "I'm going to work now. (by vehicle)", 'אני נוסע/ת עכשיו לעבודה.', { c: 'zur', alt: ['Jetzt fahre ich zur Arbeit.'], n: { en: '[[die Arbeit]] = work, the job. die-word, so [[zur]] (zu + der).', he: '[[die Arbeit]] = העבודה. מילת die, ולכן [[zur]] (zu + der).' } }],
+        ['das_taxi', 'das Taxi', 'the taxi', 'המונית', { n: { en: 'Neuter. Stress the first syllable: "TAK-si".', he: 'סתמי. הטעם בהברה הראשונה: "טאקסי".' } }],
       ],
     },
 
@@ -353,6 +360,29 @@ export default {
         ['doch', 'Doch!', 'Yes, I do! / Oh yes! (contradicting a "no")', 'דווקא כן!', { n: { en: 'Only after a negative: [[Du hast keine Zeit? — Doch!]] Hebrew ח.', he: 'רק אחרי שלילה: [[Du hast keine Zeit? — Doch!]] עם ח.' } }],
         ['also_was_machen_wir_heute', 'Also, was machen wir heute?', 'So, what are we doing today?', 'אז מה אנחנו עושים היום?', { c: 'Also', n: { en: '[[also]] = so / well: "AL-zo". False friend — "also, too" is [[auch]].', he: '[[also]] = אז / טוב: "אלזו". לא also באנגלית — "גם" זה [[auch]].' } }],
         ['eigentlich_habe_ich_keine_zeit', 'Eigentlich habe ich keine Zeit.', "Actually, I don't have time.", 'בעצם אין לי זמן.', { c: 'Eigentlich', alt: ['Ich habe eigentlich keine Zeit.'], n: { en: '"AI-gent-lich", soft [[ch]]. Verb second again: [[Eigentlich habe ich…]]', he: '"אייגנטליך" עם [[ch]] רכה. שוב הפועל שני: [[Eigentlich habe ich…]]' } }],
+      ],
+    },
+
+    // ───────────────────────────────────────────── 15 (taught after de10: see `order`)
+    {
+      id: 'de15',
+      title: { en: 'Yesterday', he: 'אתמול' },
+      pattern: {
+        en: 'Past: [[haben]] / [[sein]] + a participle at the end: [[gemacht]], [[gearbeitet]] (ge…t), [[gesehen]], [[gefahren]] (ge…en).\nMovement ([[fahren]], [[gehen]]) takes [[sein]]: [[Wir sind nach Berlin gefahren]].\n[[war]] / [[hatte]] are used instead of the Perfekt of sein / haben: [[Es war super]], [[Ich hatte keine Zeit]].\nYour opinion: [[Ich finde das gut]] = I think that\'s good; [[Ich glaube schon]] = I think so.',
+        he: 'עבר: [[haben]] / [[sein]] + צורת עבר (Partizip) בסוף המשפט: [[gemacht]], [[gearbeitet]] (ge…t), [[gesehen]], [[gefahren]] (ge…en).\nתנועה ממקום למקום ([[fahren]], [[gehen]]) באה עם [[sein]]: [[Wir sind nach Berlin gefahren]].\nבעבר של sein ו־haben אומרים [[war]] ו־[[hatte]]: [[Es war super]] = היה מעולה, [[Ich hatte keine Zeit]] = לא היה לי זמן.\nלהגיד דעה: [[Ich finde das gut]] = אני חושב/ת שזה טוב; [[Ich glaube schon]] = אני חושב/ת שכן.',
+      },
+      items: [
+        ['gestern', 'gestern', 'yesterday', 'אתמול', { n: { en: 'Here [[st]] is a plain "st": "GES-tern". It is "sht" only at the start of a word or after a prefix: [[Stimmt]], [[verstehe]].', he: 'כאן [[st]] נשמעת st רגילה: "גסטרן". "שט" רק בתחילת מילה או אחרי תחילית: [[Stimmt]], [[verstehe]].' } }],
+        ['ich_war_zu_hause', 'Ich war gestern zu Hause.', 'I was at home yesterday.', 'הייתי בבית אתמול.', { c: 'war', alt: ['Gestern war ich zu Hause.', 'Ich war gestern zuhause.', 'Gestern war ich zuhause.'], n: { en: '[[war]] = was. [[zu Hause]] = at home; [[nach Hause]] = (going) home.', he: '[[war]] = הייתי / היה. [[zu Hause]] = בבית; [[nach Hause]] = הביתה.' } }],
+        ['was_hast_du_gemacht', 'Was hast du gestern gemacht?', 'What did you do yesterday? (informal)', 'מה עשית אתמול?', { c: 'gemacht', n: { en: '[[hast]] in second place, [[gemacht]] at the very end: the same bracket as [[Kannst du morgen kommen?]]', he: '[[hast]] במקום השני ו־[[gemacht]] בסוף: אותם "סוגריים" כמו ב־[[Kannst du morgen kommen?]]' } }],
+        ['ich_habe_gearbeitet', 'Ich habe gearbeitet.', 'I worked.', 'עבדתי.', { c: 'gearbeitet', alt: ['Ich hab gearbeitet.'], n: { en: 'Regular verbs: ge- + stem + -t. A stem ending in t adds -et: [[gearbeitet]].', he: 'פעלים רגילים: ge + שורש + t. שורש שמסתיים ב־t מקבל et: [[gearbeitet]].' } }],
+        ['film_gesehen', 'Ich habe einen Film gesehen.', 'I watched a film.', 'ראיתי סרט.', { c: 'gesehen', alt: ['Ich hab einen Film gesehen.'], n: { en: 'Irregular verbs end in -en: [[sehen]] → [[gesehen]]. [[der Film]] → [[einen Film]].', he: 'פעלים חריגים מסתיימים ב־en: [[sehen]] → [[gesehen]]. [[der Film]] הופך ל־[[einen Film]].' } }],
+        ['nach_berlin_gefahren', 'Wir sind nach Berlin gefahren.', 'We went to Berlin. (by car/train)', 'נסענו לברלין.', { c: 'sind', n: { en: 'Going from A to B takes [[sein]], not [[haben]]: [[wir sind gefahren]], [[ich bin gegangen]].', he: 'תנועה ממקום למקום באה עם [[sein]] ולא עם [[haben]]: [[wir sind gefahren]], [[ich bin gegangen]].' } }],
+        ['wie_war_wochenende', 'Wie war dein Wochenende?', 'How was your weekend? (informal)', 'איך היה סוף השבוע שלך?', { c: 'war', n: { en: '[[das Wochenende]] = [[Woche]] (week) + [[Ende]] (end). [[dein]] = your, like [[mein]] = my.', he: '[[das Wochenende]] = [[Woche]] (שבוע) + [[Ende]] (סוף). [[dein]] = שלך, כמו [[mein]] = שלי.' } }],
+        ['es_war_super', 'Es war super.', 'It was great.', 'היה מעולה.', { c: 'war', alt: ['Es war toll.'], n: { en: 'For "was", speech uses [[war]], not a Perfekt. [[super]] = "ZOO-per".', he: 'בעבר של "להיות" אומרים [[war]] ולא Perfekt. [[super]] נשמע "זופר".' } }],
+        ['keine_zeit_gehabt', 'Ich hatte keine Zeit.', "I didn't have time.", 'לא היה לי זמן.', { c: 'hatte', alt: ['Ich habe keine Zeit gehabt.', 'Ich hab keine Zeit gehabt.'], n: { en: '[[hatte]] = had. Speech prefers it to [[habe… gehabt]].', he: '[[hatte]] = היה לי. בדיבור מעדיפים אותו על פני [[habe… gehabt]].' } }],
+        ['ich_finde_das_gut', 'Ich finde das gut.', 'I think that is good.', 'אני חושב/ת שזה טוב.', { c: 'finde', alt: ['Das finde ich gut.'], n: { en: '[[finden]] = to find. [[Ich finde…]] gives your opinion: [[Ich finde das nicht gut]].', he: '[[finden]] = למצוא. [[Ich finde…]] = כך אומרים דעה: [[Ich finde das nicht gut]] = אני לא חושב/ת שזה טוב.' } }],
+        ['ich_glaube_schon', 'Ich glaube schon.', 'I think so.', 'אני חושב/ת שכן.', { c: 'glaube', alt: ['Ich denke schon.', 'Ich glaube ja.'], n: { en: '[[glauben]] = to believe, to think. "I don\'t think so" = [[Ich glaube nicht]].', he: '[[glauben]] = להאמין, לחשוב. "לא נראה לי" = [[Ich glaube nicht]].' } }],
       ],
     },
   ],

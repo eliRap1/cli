@@ -21,21 +21,21 @@ export default {
    },
    {
     "who": "Luis",
-    "t": "¿Buenas tardes? Perdón...",
-    "en": "Good afternoon? Sorry...",
-    "he": "אחר צהריים טובים? סליחה..."
+    "t": "¿Buenas tardes? Perdón... Gracias, Marta.",
+    "en": "Good afternoon? Sorry... Thanks, Marta.",
+    "he": "אחר צהריים טובים? סליחה... תודה, מרתה."
    },
    {
     "who": "Marta",
-    "t": "¿Pizza?",
-    "en": "Pizza?",
-    "he": "פיצה?"
+    "t": "De nada. ¡Hasta luego, Luis!",
+    "en": "You're welcome. See you later, Luis!",
+    "he": "על לא דבר. נתראה אחר כך, לואיס!"
    },
    {
     "who": "Luis",
-    "t": "Sí, por favor. Gracias. Buenas noches, Marta.",
-    "en": "Yes, please. Thanks. Good night, Marta.",
-    "he": "כן, בבקשה. תודה. לילה טוב, מרתה."
+    "t": "Sí, sí. Adiós, Marta. Buenas noches.",
+    "en": "Yes, yes. Goodbye, Marta. Good night.",
+    "he": "כן, כן. שלום, מרתה. לילה טוב."
    },
    {
     "who": "Marta",
@@ -64,28 +64,34 @@ export default {
       "he": "בלילה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
-     "en": "What does Luis answer when Marta offers him pizza?",
-     "he": "מה לואיס עונה כשמרתה מציעה לו פיצה?"
+     "en": "What does Luis say when Marta says goodbye?",
+     "he": "מה לואיס אומר כשמרתה נפרדת ממנו?"
     },
     "options": [
      {
-      "en": "No, thank you",
-      "he": "לא, תודה"
+      "en": "Good morning",
+      "he": "בוקר טוב"
      },
      {
-      "en": "Sorry, later",
-      "he": "סליחה, אחר כך"
+      "en": "Sorry, see you later",
+      "he": "סליחה, נתראה אחר כך"
      },
      {
-      "en": "Yes, please",
-      "he": "כן, בבקשה"
+      "en": "Goodbye and good night",
+      "he": "שלום ולילה טוב"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     4
+    ]
    }
   ]
  },
@@ -152,7 +158,11 @@ export default {
       "he": "רק דני"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     1,
+     5
+    ]
    },
    {
     "q": {
@@ -173,7 +183,10 @@ export default {
       "he": "אחות של לואיס"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     2
+    ]
    }
   ]
  },
@@ -240,7 +253,10 @@ export default {
       "he": "טוב מאוד"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -261,7 +277,10 @@ export default {
       "he": "הוא לא נשמע עייף"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -282,7 +301,10 @@ export default {
       "he": "בבית של דני"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     3
+    ]
    }
   ]
  },
@@ -361,7 +383,11 @@ export default {
       "he": "עם חלב, בלי סוכר"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     1,
+     3
+    ]
    },
    {
     "q": {
@@ -382,7 +408,10 @@ export default {
       "he": "הוא רוצה לאכול"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     4
+    ]
    },
    {
     "q": {
@@ -403,7 +432,10 @@ export default {
       "he": "כלום"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     6
+    ]
    }
   ]
  },
@@ -482,7 +514,10 @@ export default {
       "he": "בסדר גמור, הוא רק רוצה לדבר"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -503,7 +538,10 @@ export default {
       "he": "שהוא לא רוצה חלב"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     4
+    ]
    },
    {
     "q": {
@@ -524,7 +562,10 @@ export default {
       "he": "פתאום אין לה זמן והיא הולכת"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     5
+    ]
    }
   ]
  },
@@ -603,7 +644,10 @@ export default {
       "he": "בדרך אל לואיס"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -624,7 +668,10 @@ export default {
       "he": "לואיס הגיע יום אחד מוקדם מדי"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -645,7 +692,10 @@ export default {
       "he": "קפה אחד שמרתה תשלם עליו"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     6
+    ]
    }
   ]
  },
@@ -724,7 +774,10 @@ export default {
       "he": "היא מבקשת שיחזור על זה, יותר לאט"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -745,7 +798,10 @@ export default {
       "he": "היא מדברת אנגלית טוב, אבל לא ספרדית"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -766,7 +822,10 @@ export default {
       "he": "אם דני יכול לחזור על השם שלו"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     7
+    ]
    }
   ]
  },
@@ -845,7 +904,10 @@ export default {
       "he": "לים"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -866,7 +928,10 @@ export default {
       "he": "הוא קרוב: ישר ואז ימינה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     4
+    ]
    },
    {
     "q": {
@@ -887,7 +952,10 @@ export default {
       "he": "ללכת הביתה, כי הוא עייף"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     7
+    ]
    }
   ]
  },
@@ -966,7 +1034,10 @@ export default {
       "he": "חברה באה אליה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -987,7 +1058,10 @@ export default {
       "he": "בסוף השבוע"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     5
+    ]
    },
    {
     "q": {
@@ -1008,7 +1082,10 @@ export default {
       "he": "הוא אומר שהוא צריך לעבוד עכשיו"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     6
+    ]
    }
   ]
  },
@@ -1087,7 +1164,10 @@ export default {
       "he": "הוא לא אוהב לרקוד"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -1108,7 +1188,10 @@ export default {
       "he": "ככה ככה"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -1129,7 +1212,10 @@ export default {
       "he": "לנוח בבית"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     6
+    ]
    }
   ]
  },
@@ -1141,9 +1227,9 @@ export default {
   "lines": [
    {
     "who": "Marta",
-    "t": "Dani, tengo una foto de mi familia.",
-    "en": "Dani, I have a photo of my family.",
-    "he": "דני, יש לי תמונה של המשפחה שלי."
+    "t": "Dani, esta es mi familia.",
+    "en": "Dani, this is my family.",
+    "he": "דני, זאת המשפחה שלי."
    },
    {
     "who": "Dani",
@@ -1220,7 +1306,10 @@ export default {
       "he": "אמא של מרתה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -1241,7 +1330,10 @@ export default {
       "he": "אח של מרתה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     4
+    ]
    },
    {
     "q": {
@@ -1262,7 +1354,10 @@ export default {
       "he": "מאיפה בן הזוג של מרתה"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     9
+    ]
    }
   ]
  },
@@ -1304,9 +1399,9 @@ export default {
    },
    {
     "who": "Luis",
-    "t": "El banco está cerca. Puedes ir ahora.",
-    "en": "The bank is nearby. You can go now.",
-    "he": "הבנק קרוב. אתה יכול ללכת עכשיו."
+    "t": "¿Tienes dinero en casa? Puedes ir ahora.",
+    "en": "Do you have money at home? You can go now.",
+    "he": "יש לך כסף בבית? אתה יכול ללכת עכשיו."
    },
    {
     "who": "Ana",
@@ -1353,7 +1448,10 @@ export default {
       "he": "דני לא מוצא את הכרטיס שלו"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -1374,7 +1472,10 @@ export default {
       "he": "רק לדני"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     7
+    ]
    },
    {
     "q": {
@@ -1395,7 +1496,10 @@ export default {
       "he": "מחר בשמונה"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     9
+    ]
    }
   ]
  },
@@ -1480,7 +1584,10 @@ export default {
       "he": "עם אמא שלה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -1501,7 +1608,10 @@ export default {
       "he": "לנסוע ביחד לים אחרי העבודה"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     6
+    ]
    },
    {
     "q": {
@@ -1522,7 +1632,10 @@ export default {
       "he": "היא תמיד אוכלת עם בן הזוג שלה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     7
+    ]
    }
   ]
  },
@@ -1613,7 +1726,10 @@ export default {
       "he": "קשה למצוא אותו"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     5
+    ]
    },
    {
     "q": {
@@ -1634,7 +1750,10 @@ export default {
       "he": "לישון במכונית של דני"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     8
+    ]
    },
    {
     "q": {
@@ -1655,7 +1774,10 @@ export default {
       "he": "ללכת למלון הזול"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     9
+    ]
    }
   ]
  },
@@ -1746,7 +1868,10 @@ export default {
       "he": "היא לא אוכלת בשר"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -1767,7 +1892,10 @@ export default {
       "he": "את הדג"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     6
+    ]
    },
    {
     "q": {
@@ -1788,7 +1916,10 @@ export default {
       "he": "את החשבון"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     9
+    ]
    }
   ]
  },
@@ -1879,7 +2010,10 @@ export default {
       "he": "להישאר בבית, כי הולך לרדת גשם"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -1900,7 +2034,10 @@ export default {
       "he": "היא לא אוהבת את אנה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     6
+    ]
    },
    {
     "q": {
@@ -1921,7 +2058,10 @@ export default {
       "he": "מחר"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     9
+    ]
    }
   ]
  },
@@ -1963,9 +2103,9 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "Claro. Hablé mucho, todos los días.",
-    "en": "Of course. I spoke a lot, every day.",
-    "he": "ברור. דיברתי הרבה, כל יום."
+    "t": "Claro. Hablé mucho.",
+    "en": "Of course. I spoke a lot.",
+    "he": "ברור. דיברתי הרבה."
    },
    {
     "who": "Ana",
@@ -1987,9 +2127,9 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "Un poco: «Otra cerveza, por favor».",
-    "en": "A little: \"Another beer, please.\"",
-    "he": "קצת: \"עוד בירה, בבקשה\"."
+    "t": "Un poco: «Una cerveza, por favor».",
+    "en": "A little: \"A beer, please.\"",
+    "he": "קצת: \"בירה אחת, בבקשה\"."
    }
   ],
   "questions": [
@@ -2012,7 +2152,10 @@ export default {
       "he": "הוא ביקר את המשפחה של בת הזוג שלו"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -2033,7 +2176,11 @@ export default {
       "he": "בעברית, עם בת הזוג שלו"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     5,
+     7
+    ]
    },
    {
     "q": {
@@ -2046,15 +2193,18 @@ export default {
       "he": "שום דבר"
      },
      {
-      "en": "He ordered another beer",
-      "he": "הוא הזמין עוד בירה"
+      "en": "He ordered a beer",
+      "he": "הוא הזמין בירה"
      },
      {
       "en": "He asked for the bill",
       "he": "הוא ביקש את החשבון"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     9
+    ]
    }
   ]
  },
@@ -2145,7 +2295,10 @@ export default {
       "he": "הוא מעייף אותה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     0
+    ]
    },
    {
     "q": {
@@ -2166,7 +2319,10 @@ export default {
       "he": "היא חושבת שמשעמם לו"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     6
+    ]
    },
    {
     "q": {
@@ -2187,7 +2343,11 @@ export default {
       "he": "אנה ממשיכה לצפות ודני הולך לישון"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     8,
+     9
+    ]
    }
   ]
  },
@@ -2205,9 +2365,9 @@ export default {
    },
    {
     "who": "Luis",
-    "t": "Pues… esta noche no puedo.",
-    "en": "Well… tonight I can't.",
-    "he": "אממ… הערב אני לא יכול."
+    "t": "Pues… esta noche no.",
+    "en": "Well… not tonight.",
+    "he": "אממ… הערב לא."
    },
    {
     "who": "Marta",
@@ -2278,7 +2438,10 @@ export default {
       "he": "לבוא לרקוד"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     0
+    ]
    },
    {
     "q": {
@@ -2299,7 +2462,10 @@ export default {
       "he": "שהוא עייף מאוד"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     7
+    ]
    },
    {
     "q": {
@@ -2320,7 +2486,11 @@ export default {
       "he": "מרתה אומרת שילכו לאכול במקום זה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     8,
+     9
+    ]
    }
   ]
  },
@@ -2411,7 +2581,10 @@ export default {
       "he": "הוא בדרך למרכז העיר ומחפש את המלון שלו"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -2432,7 +2605,10 @@ export default {
       "he": "התחנה קרובה: ישר ואז ימינה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -2453,7 +2629,11 @@ export default {
       "he": "לא נשארו כרטיסים לרכבת"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     5,
+     7
+    ]
    }
   ]
  }

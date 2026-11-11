@@ -21,27 +21,27 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "Entschuldigung! Guten Tag, Frau Weber.",
-    "en": "Sorry! Good day, Mrs. Weber.",
-    "he": "סליחה! צהריים טובים, גברת ובר."
+    "t": "Entschuldigung! Guten Tag, Frau Weber. Danke!",
+    "en": "Sorry! Good day, Mrs. Weber. Thanks!",
+    "he": "סליחה! צהריים טובים, גברת ובר. תודה!"
    },
    {
     "who": "Frau Weber",
-    "t": "Kaffee?",
-    "en": "Coffee?",
-    "he": "קפה?"
+    "t": "Bitte schön. Tschüss, Dani!",
+    "en": "You're welcome. Bye, Dani!",
+    "he": "בבקשה. ביי, דני!"
    },
    {
     "who": "Dani",
-    "t": "Ja, bitte! Vielen Dank.",
-    "en": "Yes, please! Thank you very much.",
-    "he": "כן, בבקשה! תודה רבה."
+    "t": "Tschüss! Gute Nacht!",
+    "en": "Bye! Good night!",
+    "he": "ביי! לילה טוב!"
    },
    {
     "who": "Frau Weber",
-    "t": "Bitte schön.",
-    "en": "You're welcome.",
-    "he": "בבקשה."
+    "t": "Nacht? Nein, nein, Dani …",
+    "en": "Night? No, no, Dani…",
+    "he": "לילה? לא, לא, דני…"
    }
   ],
   "questions": [
@@ -64,28 +64,35 @@ export default {
       "he": "הוא לא אמר תודה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
-     "en": "How does Dani respond when she offers coffee?",
-     "he": "איך דני מגיב כשהיא מציעה קפה?"
+     "en": "What does Dani get wrong when they say goodbye?",
+     "he": "במה דני טועה כשהם נפרדים?"
     },
     "options": [
      {
-      "en": "He politely declines",
-      "he": "הוא מסרב בנימוס"
+      "en": "He says \"good night\" in the daytime",
+      "he": "הוא אומר \"לילה טוב\" באמצע היום"
      },
      {
-      "en": "He says goodbye",
-      "he": "הוא נפרד לשלום"
+      "en": "He forgets to say thank you",
+      "he": "הוא שוכח להגיד תודה"
      },
      {
-      "en": "He accepts and thanks her",
-      "he": "הוא מסכים ומודה לה"
+      "en": "He says \"good morning\" again",
+      "he": "הוא שוב אומר \"בוקר טוב\""
      }
     ],
-    "answer": 2
+    "answer": 0,
+    "lines": [
+     4,
+     5
+    ]
    }
   ]
  },
@@ -152,7 +159,11 @@ export default {
       "he": "שניהם מישראל"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     3,
+     4
+    ]
    },
    {
     "q": {
@@ -173,7 +184,10 @@ export default {
       "he": "דני"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     5
+    ]
    }
   ]
  },
@@ -240,7 +254,10 @@ export default {
       "he": "לא כל כך טוב"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -261,7 +278,10 @@ export default {
       "he": "בלילה"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     0
+    ]
    },
    {
     "q": {
@@ -282,7 +302,10 @@ export default {
       "he": "שהוא עייף מאוד"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     5
+    ]
    }
   ]
  },
@@ -361,7 +384,10 @@ export default {
       "he": "מים"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -382,7 +408,10 @@ export default {
       "he": "רק בירה"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -403,7 +432,11 @@ export default {
       "he": "פיצה ומים"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     5,
+     7
+    ]
    }
   ]
  },
@@ -482,7 +515,10 @@ export default {
       "he": "היא לא רעבה"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -503,7 +539,10 @@ export default {
       "he": "היא צמאה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -524,7 +563,10 @@ export default {
       "he": "לדני אין כסף"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     6
+    ]
    }
   ]
  },
@@ -578,9 +620,9 @@ export default {
    },
    {
     "who": "Lukas",
-    "t": "Zwei Bier, sechs Euro. Alles klar!",
-    "en": "Two beers, six euros. All right!",
-    "he": "שתי בירות, שישה אירו. בסדר גמור!"
+    "t": "Zwei Bier, sechs Euro. Okay, okay!",
+    "en": "Two beers, six euros. Okay, okay!",
+    "he": "שתי בירות, שישה אירו. אוקיי, אוקיי!"
    }
   ],
   "questions": [
@@ -603,7 +645,10 @@ export default {
       "he": "שמונה אירו"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -624,7 +669,10 @@ export default {
       "he": "שמונה וחצי"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     5
+    ]
    },
    {
     "q": {
@@ -645,7 +693,10 @@ export default {
       "he": "לחכות ולהזמין שתי בירות בשמונה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     6
+    ]
    }
   ]
  },
@@ -724,7 +775,10 @@ export default {
       "he": "אם לדני יש זמן בשעה מסוימת"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     0
+    ]
    },
    {
     "q": {
@@ -745,7 +799,10 @@ export default {
       "he": "הוא אומר שהוא לא מדבר אנגלית"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -766,7 +823,10 @@ export default {
       "he": "הוא עדיין לא מבין את השאלה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     7
+    ]
    }
   ]
  },
@@ -845,7 +905,10 @@ export default {
       "he": "דני בסוף לא מגיע"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -866,7 +929,10 @@ export default {
       "he": "היא מחליטה לא לעבוד מחר ולבוא גם"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     5
+    ]
    },
    {
     "q": {
@@ -887,7 +953,10 @@ export default {
       "he": "אנה אומרת שהיא עייפה עכשיו"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     7
+    ]
    }
   ]
  },
@@ -966,7 +1035,10 @@ export default {
       "he": "בשתים־עשרה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -987,7 +1059,10 @@ export default {
       "he": "ישר קדימה"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -1008,7 +1083,10 @@ export default {
       "he": "בכסף שדני נותן לה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     6
+    ]
    }
   ]
  },
@@ -1087,7 +1165,10 @@ export default {
       "he": "היא מאוד אוהבת בירה"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -1108,7 +1189,11 @@ export default {
       "he": "יש לו בירה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     4,
+     5
+    ]
    },
    {
     "q": {
@@ -1129,7 +1214,10 @@ export default {
       "he": "שניהם אוהבים קפה"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     7
+    ]
    }
   ]
  },
@@ -1214,7 +1302,10 @@ export default {
       "he": "אחות של לוקאס"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -1235,7 +1326,10 @@ export default {
       "he": "חבר של לוקאס"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     5
+    ]
    },
    {
     "q": {
@@ -1256,7 +1350,10 @@ export default {
       "he": "אין לו זמן היום"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     7
+    ]
    }
   ]
  },
@@ -1347,7 +1444,10 @@ export default {
       "he": "אחותה באה לבקר"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     1
+    ]
    },
    {
     "q": {
@@ -1368,7 +1468,10 @@ export default {
       "he": "בשעה הזאת היא אוכלת"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -1389,7 +1492,10 @@ export default {
       "he": "להכין את הפיצה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     6
+    ]
    }
   ]
  },
@@ -1480,7 +1586,10 @@ export default {
       "he": "לקחת מונית, ואנה תשלם"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     3
+    ]
    },
    {
     "q": {
@@ -1501,7 +1610,10 @@ export default {
       "he": "אירו אחד"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     5
+    ]
    },
    {
     "q": {
@@ -1522,7 +1634,11 @@ export default {
       "he": "הם נשארים, ודני שותה תה"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     6,
+     7
+    ]
    }
   ]
  },
@@ -1613,7 +1729,10 @@ export default {
       "he": "הוא אומר שהכול ברור ומודה לה"
      }
     ],
-    "answer": 2
+    "answer": 2,
+    "lines": [
+     2
+    ]
    },
    {
     "q": {
@@ -1634,7 +1753,10 @@ export default {
       "he": "את הכול"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "lines": [
+     4
+    ]
    },
    {
     "q": {
@@ -1655,7 +1777,154 @@ export default {
       "he": "היא מחליטה שייקחו מונית"
      }
     ],
-    "answer": 1
+    "answer": 1,
+    "lines": [
+     7
+    ]
+   }
+  ]
+ },
+ "de15": {
+  "title": {
+   "en": "How was your weekend?",
+   "he": "איך היה סוף השבוע?"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Hallo, Anna! Wie war dein Wochenende?",
+    "en": "Hi, Anna! How was your weekend?",
+    "he": "היי, אנה! איך היה סוף השבוע שלך?"
+   },
+   {
+    "who": "Anna",
+    "t": "Super! Wir sind nach Berlin gefahren.",
+    "en": "Great! We went to Berlin.",
+    "he": "מעולה! אנחנו נסענו לברלין."
+   },
+   {
+    "who": "Dani",
+    "t": "Wir? Wer ist „wir“?",
+    "en": "We? Who's \"we\"?",
+    "he": "אנחנו? מי זה \"אנחנו\"?"
+   },
+   {
+    "who": "Anna",
+    "t": "Lukas und ich. Wir haben einen Film gesehen.",
+    "en": "Lukas and me. We saw a film.",
+    "he": "לוקאס ואני. ראינו סרט."
+   },
+   {
+    "who": "Dani",
+    "t": "Lukas? Er hatte keine Zeit. Er hat gearbeitet!",
+    "en": "Lukas? He didn't have time. He was working!",
+    "he": "לוקאס? לא היה לו זמן. הוא עבד!"
+   },
+   {
+    "who": "Anna",
+    "t": "Gearbeitet? Nein. Er war gestern in Berlin.",
+    "en": "Working? No. He was in Berlin yesterday.",
+    "he": "עבד? לא. הוא היה אתמול בברלין."
+   },
+   {
+    "who": "Lukas",
+    "t": "Hallo! Ich habe gestern viel gearbeitet.",
+    "en": "Hi! I worked a lot yesterday.",
+    "he": "היי! עבדתי הרבה אתמול."
+   },
+   {
+    "who": "Dani",
+    "t": "Echt? In Berlin?",
+    "en": "Really? In Berlin?",
+    "he": "באמת? בברלין?"
+   },
+   {
+    "who": "Lukas",
+    "t": "Na ja … eigentlich war der Film super!",
+    "en": "Well… actually, the film was great!",
+    "he": "נו, טוב… בעצם, הסרט היה מעולה!"
+   },
+   {
+    "who": "Dani",
+    "t": "Ich war zu Hause. Das finde ich nicht gut!",
+    "en": "I was at home. I don't think that's OK!",
+    "he": "ואני הייתי בבית. זה לא בסדר בעיניי!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where did Anna go at the weekend?",
+     "he": "לאן נסעה אנה בסוף השבוע?"
+    },
+    "options": [
+     {
+      "en": "Nowhere: she was at home",
+      "he": "לשום מקום: היא הייתה בבית"
+     },
+     {
+      "en": "To Berlin",
+      "he": "לברלין"
+     },
+     {
+      "en": "To work",
+      "he": "לעבודה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What did Dani think Lukas did at the weekend?",
+     "he": "מה דני חשב שלוקאס עשה בסוף השבוע?"
+    },
+    "options": [
+     {
+      "en": "He worked",
+      "he": "הוא עבד"
+     },
+     {
+      "en": "He saw a film",
+      "he": "הוא ראה סרט"
+     },
+     {
+      "en": "He was at home",
+      "he": "הוא היה בבית"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Why is Dani unhappy at the end?",
+     "he": "למה דני לא מרוצה בסוף?"
+    },
+    "options": [
+     {
+      "en": "He didn't like the film",
+      "he": "הסרט לא מצא חן בעיניו"
+     },
+     {
+      "en": "He had to work all weekend",
+      "he": "הוא היה צריך לעבוד כל סוף השבוע"
+     },
+     {
+      "en": "The other two went to Berlin, and he stayed at home",
+      "he": "השניים נסעו לברלין, והוא נשאר בבית"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     1,
+     3,
+     9
+    ]
    }
   ]
  }
