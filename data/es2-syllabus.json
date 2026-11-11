@@ -1,12 +1,12 @@
 {
- "note": "Draft syllabus for Spanish units es21–es40 (to a solid A2). It is the contract for writing data/es2.js: a unit may use only words from es01–es20 plus the new_vocab of the units up to its own. Not yet challenged by a second curriculum designer.",
- "rationale": "Based on a full read of /home/user/cli/data/es.js (es01-es20) and /home/user/cli/data/FORMAT.md. /home/user/cli/data/es2.js is still an empty stub for es21 onward.\nUpdated after es01-es20 gained: 11-15, the tens to fifty, y media / y cuarto and prices with cents (es06); el sábado, ¿Quedamos…?, ¿Dónde quedamos?, Nos vemos (es09); ¿Cómo dices? (es07); ¿Qué tal el fin de semana?, No hice nada especial (es17). Those words are recycled, not new, in es21, es27, es28, es31 and es39.\n\nORDER. Sequenced by what is said most in spoken Spanish and by what unlocks the next unit. First the missing persons (es21 we, es22 they / ustedes) and 'pero', because every later unit varies sentences across those persons. Then the two frames conversation runs on: daily routine (es23) and 'what are you doing?' (es24, which also brings in hago / haces). The past is interleaved, not saved for the end: es25 regular preterite, es28 ir/ser-hacer-ver, es32 tener-estar-poder-venir-decir-dar, es36 imperfect, es38 contrast. Each past unit is followed by lighter topical units, so spaced repetition can absorb the forms before the next layer. es39 (invitations) leads into es40 (wishes), the natural home of the subjunctive chunks.\n\nTWENTY SLOTS, ABOUT TWENTY-SEVEN REQUIREMENTS. Every unit has one grammar or usage pattern; the topics ride on a pattern as vocabulary:\n- days on nosotros (es21)\n- phone and messaging on estar + gerund (es24)\n- work and study on por / para (es26)\n- shopping and clothes on demonstratives (es29)\n- body and health on doler (es34)\n- city and transport on commands, since directions are commands (es35)\n- weather and seasons on comparisons (es37)\n- storytelling connectors on the preterite / imperfect contrast, where each connector signals the tense (es38)\n- invitations on the -ría forms (es39)\n- saber / conocer is folded into the lo / la unit (es30). For a Hebrew speaker it is exactly the split between two Hebrew verbs (lada'at / lehakir), so it costs a note, not a unit, and the forms are drilled where they are actually said ('no lo sé', '¿la conoces?').\nHebrew also makes lo / la versus le close to free (oto / lo), which is why those are two compact units (es30, es31).\n\nVOCABULARY DISCIPLINE. Units carry 12-14 new entries, each listed as it will appear. One closed series now stays below the cap, and one knowingly exceeds it:\n- es27 numbers: es06 already teaches 0-15 and the tens to fifty, so es27 keeps 16-100: 8 entries, mostly rules over known roots. After es27 every cardinal 0-100 counts as taught.\n- es33 months: 12 near-identical cognates of the Hebrew month names, plus 2 words.\nConventions for later writers:\n- Regular plurals and feminines of known nouns and adjectives are not new (amigos, caros, pequeña).\n- Free combinations of taught pieces are not new (estaba + a taught gerund, hace buen tiempo).\n- Regular yo / tú / él present forms of estudiar, trabajar and necesitar are licensed by es07.\n- Every other verb form must be listed before use.\nAll example sentences were checked word by word against es01-es20 plus the lists up to that unit.\n\nPERSONS. Nosotros and ellos get anchor units, then new plural forms recur in es23, es25, es28, es32, es36 and es39. Usted / ustedes returns in es22, es29 (¿Tiene…?), es31 (le), es34 (¿Qué le duele?) and es39 (¿podría…?, ¿le gustaría…?).\n\nDELIBERATE DEFERRALS (for es41 onward):\n- Vosotros appears only as the recognition chunk '¿Y vosotros?' (es22). Ustedes is understood everywhere, and listing -áis / -éis forms in every tense would eat the budget.\n- The pretérito perfecto (he comido) is very frequent in Spain for 'today' but was not in the brief. It should be the first unit after es40, with vosotros recognition.\n- Also deferred: present of poner and yo-form of venir; fuller tú and ellos coverage of the strong preterites (pattern stated in es32, forms to be added as needed); simple future; the subjunctive as a system (es40 is chunks only).\n\nPENINSULAR DEFAULT. Taught forms are Peninsular (móvil, vale, quedar, apetecer, autobús, que aproveche). Item notes should give the Latin American equivalents (celular, ¿tienes ganas?, ustedes as the only plural you).",
+ "note": "Syllabus for Spanish units es21–es40 (to a solid A2), revised by a second curriculum designer against es01–es20 as they now stand. It is the contract for writing data/es2.js: a unit may use only words taught in es01–es20 (item targets and alts) plus the new_vocab of the units up to its own, counted in the order of the \"units\" array below, which is the teaching order. Write the units into data/es2.js in this same order: the validator does not let es.js `order` list ids from es2.js, so units after es20 are taught in the order of the file.",
+ "rationale": "Based on a full read of data/es.js (es01–es20, with its top-level order es01–es10, es19, es11, es12, es17, es13–es16, es18, es20) and data/FORMAT.md, and a code check of every new_vocab entry against COURSES.es.items targets and alts.\n\nSECOND OPINION: WHAT CHANGED AND WHY.\n- es33 now teaches the pretérito perfecto (he / has / ha / hemos / han + participle). The first draft deferred it to es41, but this learner wants Spain and Spanish series, where it is the past of today, this week, ever, already and not yet (¿Qué ha pasado?, ¿Has visto…?, Todavía no). The Instituto Cervantes curriculum puts it at A1, and es01–es20 already accept he / ha forms as alts (Ya he comido, ¿Te ha gustado?, Me he perdido) and tell the learner in a note that Spain says Ya he comido.\n- The months moved from es33 into es27, which becomes 'Numbers to 100, dates and birthdays'. A date is a number pattern (el + number + de + month); es27 had only 8 entries; and the Spanish month names are the international ones Hebrew already uses. A unit of twelve month names was the one all-vocabulary unit.\n- es39 (invitations and polite requests) moved from 19th to 5th. Inviting, suggesting a plan and accepting or declining is the core need of someone who wants to make friends; the unit needs nothing beyond es24 (gustar, poder, usted, ¿Quedamos…? are all in es01–es20). It now carries 'la semana que viene' and '¿Te viene bien…?', the two uses of viene that plans need.\n- es35 (mira, oye, espera, dime, ven, perdona) moved two places earlier, straight after es31: dime / dame are the command forms of the me + decir / dar just taught there, and these words are among the most frequent in spoken Spanish and in series.\n- es33 sits between es30 (lo / la) and es31 (le), so 'No la he visto' is drilled and the past units stay spaced: es25, es28, es33, es32, es36, es38 each have a lighter unit between them.\n- new_vocab now lists only forms that are not already taught. Forms already in es01–es20 targets or alts (son, están, luego, este, eso, lo, la, los, las, nos, da, dice, verdad, todos los días) and chunks made only of known words (por la mañana, por eso, gracias por, para ti, por la tarde, por la noche, o, hace + time = ago, más / menos … que, ¿Qué tiempo hace?, por aquí, de pequeño, una vez, treinta y cinco) are named under recycles as 'known forms, new use' or 'known words, new chunk', so a unit can still be built around them.\n- Words the examples or can_do needed but were missing were added: vive (es22), ocupado (es24, 'I'm busy'), every veinti- form spelt out (es27 used veinticinco), del moved to es23 (salgo del trabajo), llegar (es25), coge (es35, how Spain says 'take the metro').\n- Load: units that lost entries to the recycles gained a few high-frequency words that serve their can_do and the learner's goals: vivimos (es21); ¿Cómo estáis? next to ¿Y vosotros? (es22, Spain among friends); ceno (es23); una serie (es24); el cine (es39); estudiar, el teléfono (es26); en efectivo, una bolsa (es29); me lo llevo (es30); pasas, pregunto, escribo, un regalo (es31); sabía (es36); menor, la primavera, el otoño (es37). es26 and es30 stay lighter on purpose: their pattern (por / para; lo / la) is the work.\n- Fixed: es21 'only ser is irregular' (ir → vamos is too); es35 called oye irregular (it is the regular he/she form of oír); es40 'swaps its vowel' now says which vowel and names tengas as a stem change; es38 'fuimos a casa' → 'nos fuimos a casa'; es24 'Estamos llegando, te mando un mensaje' replaced by sentences that make sense alone.\n\nORDER (the units array). es21 we, es22 they / ustedes, es23 routine, es24 what are you doing, es39 invitations, es25 the regular past in every person, es26 por / para, es27 numbers, dates, birthdays, es28 went / did / saw, es29 shopping, es30 lo / la + saber / conocer, es33 the perfect, es31 le / me / te + dar / decir, es35 commands, es32 tuve / pude / vine / dije, es34 it hurts, es36 the imperfect, es37 comparisons and weather, es38 telling a story, es40 wishes. Each grammar layer comes after what it builds on, the most frequent spoken needs come first, and heavier past units alternate with lighter topical ones.\n\nTOPICS RIDE ON PATTERNS: days on nosotros (es21); phone and messaging on estar + gerund (es24); going out on the -ría forms (es39); work and study on por / para (es26); dates on numbers (es27); shopping and clothes on demonstratives (es29); 'have you seen it yet?' on the perfect (es33); body and health on doler (es34); city and transport on commands (es35); weather and seasons on comparisons (es37); storytelling connectors on the preterite / imperfect contrast (es38). saber / conocer is folded into es30: for a Hebrew speaker it is exactly the split between לדעת and להכיר, so it costs a note, not a unit.\n\nCONVENTIONS FOR WRITERS.\n- Regular plurals and feminines of known nouns and adjectives are not new (amigos, caros, pequeña, padres as a plural, año from años, pasado from pasada).\n- Free combinations of taught pieces are not new (estaba + a taught gerund, hace buen tiempo, esta semana, para + a taught infinitive).\n- Regular yo / tú / él present forms of estudiar, trabajar and necesitar are licensed by es07.\n- After es27 every cardinal 0-100 counts as taught.\n- Every other verb form must be listed before use. Forms named in a pattern only for information (veía in es36) are not licensed.\n- Proper names of the cast (Dani, Marta, Luis, Ana), Israel, España and Tel Aviv are free.\n\nPERSONS. Nosotros and ellos get anchor units, then plural forms recur in es23, es25, es28, es33, es36. Usted / ustedes returns in es22, es29 (¿Tiene…?), es31 (le), es34 (¿Qué le duele?) and es39 (¿Podría…?). Vosotros is met as two chunks in es22 (¿Cómo estáis?, ¿Y vosotros?).\n\nDELIBERATE DEFERRALS (for es41 onward). First: vosotros as a system (sois, estáis, tenéis, vais, queréis, podéis, hacéis; -asteis / -isteis), because friends and waiters in Spain use it with groups all the time. Then: present of poner and yo-form of venir; fuller tú and ellos forms of the strong preterites; the simple future; the subjunctive as a system (es40 is chunks only).\n\nPENINSULAR DEFAULT. Taught forms are Peninsular (móvil, vale, quedar, apetecer, coger el metro, autobús, que aproveche, the perfect for today). Item notes give the Latin American equivalents (celular, ¿tienes ganas?, tomar el metro, comí for today, ustedes as the only plural you).",
  "units": [
   {
    "id": "es21",
    "title_en": "We, and the days of the week",
    "title_he": "אנחנו, וימי השבוע",
-   "pattern": "The 'we' form: infinitive minus -r plus -mos — trabajar → trabajamos, tener → tenemos, estar → estamos (already known: vamos, podemos, comemos). Only ser is irregular: somos. 'Nosotros' is usually dropped. The days ride along as vocabulary: el lunes = on Monday, los lunes = on Mondays (no 'en'; sábado/domingo add -s in the plural). el sábado is already known from es09.",
+   "pattern": "The 'we' form: infinitive minus -r plus -mos — trabajar → trabajamos, tener → tenemos, estar → estamos, vivir → vivimos (already known: podemos, comemos). Apart from ir (vamos, known) only ser is irregular: somos. 'Nosotros' is usually dropped. The days ride along as vocabulary: el lunes = on Monday, los lunes = on Mondays (no 'en'; sábado / domingo add -s in the plural). el sábado is already known from es09.",
    "can_do": "Speak for 'us' (who we are, where we are, what we have and do) and place plans and habits on a day of the week.",
    "new_vocab": [
     "nosotros — we",
@@ -14,6 +14,7 @@
     "estamos — we are (estar)",
     "tenemos — we have",
     "trabajamos — we work",
+    "vivimos — we live",
     "pero — but",
     "lunes — Monday",
     "martes — Tuesday",
@@ -24,7 +25,7 @@
    ],
    "recycles": "es02 ser (soy de…), es03 estar (en casa, bien), es05 tener (hambre, tiempo, tengo que), es07 -ar verbs, es08 vamos + a la playa / al trabajo, es09 fin de semana, el sábado, ¿Quedamos…? and voy a + infinitive, es12 podemos, es13 comemos, juntos, siempre / nunca.",
    "example_sentences": [
-    "Somos de Israel, pero ahora estamos en España.",
+    "Somos de Israel, pero ahora vivimos en España.",
     "Los sábados no trabajamos.",
     "El jueves tenemos tiempo. ¿Vamos a la playa?"
    ]
@@ -33,27 +34,28 @@
    "id": "es22",
    "title_en": "They, and you all",
    "title_he": "הם, הן ואתם",
-   "pattern": "The 'they' form = the he/she form + -n: tiene → tienen, va → van, está → están, vive → viven, quiere → quieren. Only ser changes: es → son. Ustedes (you, plural) takes exactly the same form — it is the only plural 'you' in Latin America and the polite one in Spain; Spain's informal plural is vosotros, for now recognised only in '¿Y vosotros?'. Possessive mi → mis before a plural.",
-   "can_do": "Talk about other people (parents, friends, children) and address a group; contrast 'we' with 'they'.",
+   "pattern": "The 'they' form = the he/she form + -n: tiene → tienen, va → van, está → están, vive → viven, quiere → quieren. Only ser changes: es → son. Ustedes (you, plural) takes exactly the same form: polite in Spain, the only plural 'you' in Latin America. Among friends Spain says vosotros, with endings of its own (-áis / -éis); for now two chunks only: ¿Cómo estáis? and ¿Y vosotros? Possessives add -s before a plural: mis, tus, sus.",
+   "can_do": "Talk about other people (parents, friends, children), greet and address a group (formally and, in Spain, among friends), and contrast 'we' with 'they'.",
    "new_vocab": [
     "ellos — they (men or mixed group)",
     "ellas — they (women)",
-    "ustedes — you (plural; formal in Spain)",
-    "son — they are / you (pl.) are (ser)",
-    "están — they are (estar)",
+    "ustedes — you (plural; polite in Spain)",
+    "vive — he / she lives",
+    "viven — they live",
     "tienen — they have",
     "van — they go",
-    "viven — they live",
     "quieren — they want",
     "queremos — we want",
-    "mis — my (before a plural)",
+    "mis, tus, sus — my, your, his / her / their (before a plural)",
     "los padres — the parents (mis padres)",
-    "¿Y vosotros? — And you all? (Spain, informal)"
+    "¿Cómo estáis? — How are you? (to a group of friends, Spain)",
+    "¿Y vosotros? — And you all? (to a group of friends, Spain)"
    ],
-   "recycles": "es21 nosotros forms, pero and days; es11 family (padre, madre, hermanos, hijos); es02 de dónde; es04 querer; es05 tener; es08 ir a + place; es13 vivir; es20 usted takes the he/she form.",
+   "recycles": "es21 nosotros forms, pero and days; es11 family (padre, madre, hermanos, hijos); es02 de dónde; es04 querer; es05 tener; es08 ir a + place; es13 vivir (vivo, vives); es20 usted takes the he/she form. Known forms, new use as 'they are': son (es06 Son las tres) and están (es08 ¿Dónde están los servicios?).",
    "example_sentences": [
     "Mis padres viven en Israel, pero mi hermana vive en España.",
     "¿De dónde son ustedes?",
+    "¿Cómo estáis? — Bien, ¿y vosotros?",
     "Nosotros queremos ir a la playa, pero ellos quieren descansar."
    ]
   },
@@ -61,8 +63,8 @@
    "id": "es23",
    "title_en": "My day",
    "title_he": "סדר היום שלי",
-   "pattern": "Reflexive verbs carry a small pronoun that matches the person, placed before the verb: me levanto, te levantas, se levanta, nos levantamos, se levantan. Same pattern you already know from me llamo / te llamas → se llama. Other routine verbs work the same way: me ducho, me acuesto.",
-   "can_do": "Describe a daily routine with times and frequency, ask someone about theirs, and say what a third person is called.",
+   "pattern": "Reflexive verbs carry a small pronoun that matches the person, placed before the verb: me levanto, te levantas, se levanta, nos levantamos, se levantan. Same pattern you already know from me llamo / te llamas → se llama. Other routine verbs work the same way: me ducho, me acuesto. And de + el melt into del, like a + el → al: Salgo del trabajo a las seis.",
+   "can_do": "Describe a daily routine with times and frequency (when you get up, leave work, have dinner, go to bed), ask someone about theirs, and say what a third person is called.",
    "new_vocab": [
     "me levanto — I get up",
     "te levantas — you get up",
@@ -73,15 +75,16 @@
     "me acuesto — I go to bed",
     "se llama — his / her name is",
     "salgo — I leave, I go out",
+    "del — de + el (salgo del trabajo)",
+    "ceno — I have dinner (Spain: late, around nine or ten)",
     "temprano — early",
-    "tarde — late",
-    "por la mañana — in the morning",
-    "todos los días — every day"
+    "tarde — late"
    ],
-   "recycles": "es02 me llamo / te llamas, es18 me siento, es05 irme; es06 a las + hour; es20 a qué hora, sale; es21 days (los domingos); es22 mis hijos / ellos; es13 siempre, nunca, a veces; es08 voy al trabajo.",
+   "recycles": "es02 me llamo / te llamas, es18 me siento, es05 irme; es06 a las + hour; es20 a qué hora, sale; es21 days (los domingos); es22 mis hijos / ellos; es13 siempre, nunca, a veces, como (I eat); es08 voy al trabajo. Known words, new chunks: por la mañana (por + la mañana) and todos los días (already an alt in es07 / es13).",
    "example_sentences": [
     "Me levanto a las siete y me ducho.",
     "¿A qué hora te levantas los domingos?",
+    "Salgo del trabajo a las seis y ceno a las nueve.",
     "Mis hijos se levantan tarde los sábados."
    ]
   },
@@ -89,7 +92,7 @@
    "id": "es24",
    "title_en": "What are you doing right now?",
    "title_he": "מה אתה עושה עכשיו?",
-   "pattern": "estar + gerund for what is happening at this moment: -ar → -ando (trabajando, hablando, esperando, llegando), -er / -ir → -iendo (haciendo, viendo). Estoy trabajando, ¿Qué estás haciendo?, Están llegando. The plain present also asks it: ¿Qué haces? — the gerund just stresses 'right now'. Typical on the phone and in messages.",
+   "pattern": "estar + gerund for what is happening at this moment: -ar → -ando (trabajando, hablando, esperando, llegando), -er / -ir → -iendo (haciendo, viendo). Estoy trabajando, ¿Qué estás haciendo?, Están llegando. The plain present also asks it: ¿Qué haces? — the gerund just stresses 'right now'. Being busy is estar too: estoy ocupado / ocupada. Typical on the phone and in messages.",
    "can_do": "Say and ask what someone is doing right now, and handle a short phone or chat exchange: I'm busy, I'll call you later, I'll send you a message, we're arriving.",
    "new_vocab": [
     "haces — you do / are doing",
@@ -100,17 +103,48 @@
     "viendo — watching, seeing",
     "esperando — waiting",
     "llegando — arriving",
+    "ocupado — busy (woman: ocupada)",
     "el móvil — the mobile phone (Latin America: el celular)",
     "un mensaje — a message",
-    "te llamo — I'll call you",
-    "te mando — I'll send you",
-    "luego — later, then"
+    "te mando — I'll send you (te mando un mensaje)",
+    "una serie — a series, a TV show"
    ],
-   "recycles": "es03 estoy / estás / está + es21 estamos + es22 están; es09 hacer, ver; es07 hablar, trabajar; es19 ya voy, es que, vale; es02 ¿Quién es? / Soy Dani for the phone; es06 ahora; es23 tarde.",
+   "recycles": "es03 estoy / estás / está + es21 estamos + es22 están; es09 hacer, ver; es07 hablar, trabajar, and the gerunds already met as alts (estudiando, comiendo); es19 ya voy, es que, vale; es02 ¿Quién es? / Soy Dani for the phone; es06 ahora; es23 tarde. Known words, new use: luego (es01 Hasta luego, es09 alt of después) and te llamo (es02 llamo, now 'I'll call you': te llamo luego).",
    "example_sentences": [
-    "¿Qué haces? — Estoy viendo una película.",
-    "Ahora estoy trabajando, te llamo luego.",
-    "Estamos llegando, te mando un mensaje."
+    "¿Qué estás haciendo? — Estoy viendo una serie.",
+    "Ahora estoy ocupado, te llamo luego.",
+    "Estamos llegando. ¿Dónde estás?",
+    "Vale, te mando un mensaje esta noche."
+   ]
+  },
+  {
+   "id": "es39",
+   "title_en": "Would you like…? Invitations and polite requests",
+   "title_he": "בא לך…? הזמנות ובקשות מנומסות",
+   "pattern": "The -ría forms make wishes and requests softer, always + infinitive: me gustaría (I'd like), ¿te gustaría…? (would you like…?), ¿podrías…? (tú) / ¿podría…? (usted, or 'could I…?'), podríamos (we could). Around them, the everyday invitation chunks of Spain: ¿Te apetece…?, ¿Vienes?, ¿Te viene bien…?, Te invito, si quieres. viene also gives 'next': la semana que viene.",
+   "can_do": "Invite someone, suggest a plan with day and time, accept or decline politely, and make courteous requests to strangers using usted.",
+   "new_vocab": [
+    "me gustaría — I would like",
+    "te gustaría — you would like (¿Te gustaría…?)",
+    "podría — I could / you (formal) could",
+    "podrías — you could (informal)",
+    "podríamos — we could",
+    "te apetece — you feel like, you fancy (Spain; Latin America: ¿tienes ganas de…?)",
+    "tomar algo — to have a drink",
+    "vienes — you come, you're coming (¿Vienes?)",
+    "viene — comes (la semana que viene = next week; ¿Te viene bien? = does it suit you?)",
+    "una fiesta — a party",
+    "el cine — the cinema",
+    "si — if (si quieres)",
+    "te invito — my treat, I'm inviting you"
+   ],
+   "recycles": "es09 ¿Quedamos el sábado?, ¿Dónde quedamos?, ¿Vas a venir?, esta noche, Nos vemos; es10 gustar; es12 poder (¿Puedes…? → ¿Podrías…?), lo siento, no puedo, claro, puede ser; es20 usted (¿Me puede ayudar?); es21 days; es06 a las + hour; es19 vale; es02 más despacio; es13 / es04 tomo (alt) → tomar; es24 te llamo, te mando un mensaje; es22 ustedes. para + infinitive (para tomar algo) is a free combination of known words.",
+   "example_sentences": [
+    "¿Te apetece tomar algo esta noche? Te invito.",
+    "¿Te gustaría venir a una fiesta el sábado?",
+    "¿Quedamos el jueves a las ocho? ¿Te viene bien?",
+    "La semana que viene no puedo, lo siento.",
+    "Perdón, ¿podría hablar más despacio, por favor?"
    ]
   },
   {
@@ -128,68 +162,68 @@
     "comió — he / she ate",
     "comimos — we ate",
     "comieron — they ate",
+    "llegar — to arrive (¿A qué hora vas a llegar?)",
     "llegó — he / she arrived",
     "llegaron — they arrived",
     "salí — I left, I went out",
-    "anoche — last night",
-    "del — de + el (salí del trabajo)"
+    "anoche — last night"
    ],
-   "recycles": "es17 yo-forms (hablé, comí, trabajé, dormí), ayer, la semana pasada, ya, ¿Qué hiciste?; es21-es22 we / they and pero; es23 tarde, temprano, salgo; es21 days; es11 family.",
+   "recycles": "es17 yo-forms (hablé, comí, trabajé, dormí), ayer, la semana pasada, ya, ¿Qué hiciste?; es21-es22 we / they and pero; es23 tarde, temprano, salgo, del; es24 llegando; es21 days; es11 family.",
    "example_sentences": [
     "¿Hablaste con tu madre ayer?",
     "Anoche comimos en casa de mis padres.",
-    "Mis amigos llegaron tarde y comieron con nosotros."
+    "Mis amigos llegaron tarde y comieron con nosotros.",
+    "Ayer salí del trabajo muy tarde."
    ]
   },
   {
    "id": "es26",
    "title_en": "Work and study: por and para",
    "title_he": "עבודה ולימודים: por ו־para",
-   "pattern": "para looks forward — to a goal, a person, a deadline: para + infinitive (para hablar), para ti, para el lunes, trabajo para una empresa. por looks back or around — the reason, the means, the part of the day: por eso, gracias por…, por la mañana / por la tarde / por la noche. Chunks already known keep their word: por favor, ¿por qué?, para mí.",
-   "can_do": "Say where you work or study, why you are doing something, who something is for and when it is due; thank someone for something.",
+   "pattern": "para looks forward — to a goal, a person, a deadline: para + infinitive (para hablar), para ti, para el lunes, trabajo para una empresa. por looks back or around — the reason, the means, the part of the day: por eso, gracias por…, por teléfono, por la mañana / por la tarde / por la noche. Chunks already known keep their word: por favor, ¿por qué?, para mí. Almost every word here is known: the unit is the choice between the two.",
+   "can_do": "Say where you work or study, why you are doing something, who something is for and when it is due; thank someone for something; say you talked by phone.",
    "new_vocab": [
-    "para ti — for you",
-    "por eso — that's why",
-    "gracias por — thanks for",
-    "por la tarde — in the afternoon",
-    "por la noche — at night, in the evening",
     "la empresa — the company",
     "la oficina — the office",
-    "el jefe — the boss",
+    "el jefe — the boss (woman: la jefa)",
     "la universidad — the university",
     "la clase — the class, the lesson",
     "una reunión — a meeting",
     "un examen — an exam",
-    "o — or"
+    "estudiar — to study (tengo que estudiar)",
+    "el teléfono — the phone (hablar por teléfono)"
    ],
-   "recycles": "es15 para mí, para dos; es01 por favor; es16 por qué / porque; es23 por la mañana, todos los días; es07 estudio, trabajo, hablo; es21 tenemos + days; es12 no puedo; es05 ayuda, tengo que; es24 hago / haces (¿Qué haces? as 'what do you do?').",
+   "recycles": "es15 para mí, para dos; es01 por favor, gracias; es16 por qué / porque; es23 por la mañana, todos los días; es07 estudio, trabajo, hablo; es21 tenemos + days; es12 no puedo; es05 ayuda, tengo que; es24 hago / haces (¿Qué haces? as 'what do you do?'), el móvil; es25 hablamos. Known words, new chunks (the unit's pattern): para ti, por eso, gracias por (gracias por venir), por la tarde, por la noche, ¿para qué?; o = or (es03 más o menos, es19 o sea).",
    "example_sentences": [
     "Trabajo para una empresa pequeña.",
     "Estudio español para hablar con la familia de mi novia.",
-    "Mañana por la tarde tenemos una reunión, por eso no puedo ir a clase."
+    "Mañana por la tarde tenemos una reunión, por eso no puedo ir a clase.",
+    "Gracias por venir. — De nada."
    ]
   },
   {
    "id": "es27",
-   "title_en": "Numbers to 100 and prices",
-   "title_he": "מספרים עד 100 ומחירים",
-   "pattern": "Known from es06: 0-15, the tens veinte, treinta, cuarenta, cincuenta, and prices with cents (tres cincuenta / tres con cincuenta). New here: 16-19 = dieci + digit (dieciséis). 21-29 = veinti + digit in one word (veinticinco). From 31 on: tens + y + digit (treinta y uno, cuarenta y dos); the other tens echo the digit too: seis → sesenta, siete → setenta, ocho → ochenta, nueve → noventa. 100 = cien.",
-   "can_do": "Understand and say any number from 0 to 100: prices, ages, quantities, bus and room numbers; ask what something costs and understand the answer.",
+   "title_en": "Numbers to 100, dates and birthdays",
+   "title_he": "מספרים עד 100, תאריכים וימי הולדת",
+   "pattern": "Known from es06: 0-15, the tens veinte, treinta, cuarenta, cincuenta, and prices with cents. New: 16-19 = dieci + digit (dieciséis); 21-29 = veinti + digit in one word (veinticinco); from 31 on, tens + y + digit (treinta y uno, cuarenta y dos); the other tens echo the digit: seis → sesenta, siete → setenta, ocho → ochenta, nueve → noventa; 100 = cien. Dates use the same plain numbers: el + number + de + month (el quince de mayo), 'in' a month is en (en agosto), and months take a small letter. The month names are the ones Hebrew uses.",
+   "can_do": "Understand and say any number from 0 to 100 (prices, ages, quantities, bus and room numbers); say and ask dates and birthdays, and in which month something happens.",
    "new_vocab": [
     "dieciséis, diecisiete, dieciocho, diecinueve — 16, 17, 18, 19 (dieci + digit)",
-    "veintiuno, veintidós … veintinueve — 21-29 (veinti + digit, one word)",
-    "treinta y cinco — 35 (tens + y + digit, the rule for 31-99)",
-    "sesenta — 60",
-    "setenta — 70",
-    "ochenta — 80",
-    "noventa — 90",
-    "cien — 100"
+    "veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve — 21-29 (one word; veintiún before a noun)",
+    "sesenta, setenta, ochenta, noventa — 60, 70, 80, 90",
+    "cien — 100",
+    "enero, febrero, marzo — January, February, March",
+    "abril, mayo, junio — April, May, June",
+    "julio, agosto, septiembre — July, August, September",
+    "octubre, noviembre, diciembre — October, November, December",
+    "el cumpleaños — the birthday"
    ],
-   "recycles": "es06 uno-quince, veinte-cincuenta, ¿Cuánto cuesta?, Cuesta … euros, Son doce euros, tres cincuenta, a las + hour, y media; es16 treinta, ¿Cuántos años tienes? / Tengo … años; es22 son, tienen; es11 family ages; es14 caro, barato; es12 pagar con tarjeta; es20 billete, habitación.",
+   "recycles": "es06 uno-quince, veinte-cincuenta, ¿Cuánto cuesta?, Cuesta … euros, Son doce euros, tres cincuenta, a las + hour; es16 ¿cuándo?, ¿Cuántos años tienes? / Tengo … años; es21 days (el lunes quince de mayo); es22 son, tienen; es11 family ages; es14 caro, barato; es12 pagar con tarjeta; es20 billete, habitación; es09 voy a + infinitive. Known words, new rule: tens + y + digit (treinta y cinco, noventa y nueve). After this unit every cardinal 0-100 counts as taught.",
    "example_sentences": [
     "Cuesta veinticinco euros.",
     "Mi padre tiene sesenta y ocho años.",
-    "Son doce euros con cincuenta."
+    "¿Cuándo es tu cumpleaños? — El quince de mayo.",
+    "En agosto vamos a España."
    ]
   },
   {
@@ -202,16 +236,16 @@
     "fuiste — you went / you were",
     "fuimos — we went / we were",
     "fueron — they went / they were",
-    "hizo — he / she did; it was (weather)",
+    "hizo — he / she did; it was (weather: hizo calor)",
     "hicimos — we did",
     "hicieron — they did",
     "viste — you saw",
     "vio — he / she saw",
     "vimos — we saw",
-    "el año pasado — last year",
-    "hace dos días — two days ago (hace + time)"
+    "vieron — they saw",
+    "el año pasado — last year"
    ],
-   "recycles": "es17 fui, fue, vi, ¿Qué hiciste?, No hice nada especial, la semana pasada; es25 regular endings for contrast, anoche; es08 a la playa / al centro, adónde; es21-es22 we / they, days; es14 hace calor / frío; es10 película; es27 numbers with hace … años.",
+   "recycles": "es17 fui, fue, vi, hice, ¿Qué hiciste?, No hice nada especial, la semana pasada; es25 regular endings for contrast, anoche; es08 a la playa / al centro, adónde; es21-es22 we / they, days; es14 hace calor / frío; es10 película; es24 una serie; es27 numbers and months. Known words, new chunk: hace + time = ago (hace dos días, hace un año).",
    "example_sentences": [
     "¿Adónde fuiste el fin de semana?",
     "El sábado fuimos a la playa y no hicimos nada.",
@@ -225,38 +259,35 @@
    "pattern": "Pointing words stand before the noun and copy its gender and number. Near me: este, esta, estos, estas. Near you / over there: ese, esa, esos, esas. For something not named, the neutral esto / eso: ¿Qué es eso? Without a noun they mean 'this one / that one': Quiero ese.",
    "can_do": "Point at things in a shop, ask the price or another size, say which one you want and which you like.",
    "new_vocab": [
-    "este — this (masc.)",
     "estos — these (masc.)",
     "estas — these (fem.)",
     "ese — that (masc.)",
     "esa — that (fem.)",
     "esos — those (masc.)",
     "esas — those (fem.)",
-    "eso — that (thing, idea)",
     "la camisa — the shirt",
     "los zapatos — the shoes",
     "la talla — the size (clothes)",
     "la tienda — the shop",
-    "comprar — to buy"
+    "comprar — to buy",
+    "en efectivo — in cash",
+    "una bolsa — a bag (¿Quiere bolsa? at the till)"
    ],
-   "recycles": "es10 esta película, es09 esta noche, es07 / es16 esto; es27 prices and numbers; es06 ¿Cuánto cuesta?; es14 adjectives after the noun (caro, barato, grande, pequeño, bonito, nuevo); es15 otro / otra; es16 ¿cuál?; es10 me gusta(n); es20 usted (¿Tiene…?); es22 tienen, son; es26 o, para ti.",
+   "recycles": "Known forms: este (es09 alt este fin de semana), esta (es09 esta noche, es10 esta película), esto / eso (es07, es16); es27 prices and numbers; es06 ¿Cuánto cuesta?; es14 adjectives after the noun (caro, barato, grande, pequeño, bonito, nuevo); es15 otro / otra, ¿Algo más?; es16 ¿cuál?; es10 me gusta(n); es12 pagar con tarjeta; es20 usted (¿Tiene…?); es22 tienen, son; es26 o, para ti.",
    "example_sentences": [
     "¿Cuánto cuesta esta camisa?",
     "Me gustan esos zapatos, pero son muy caros.",
-    "¿Tiene esta camisa en otra talla?"
+    "¿Tiene esta camisa en otra talla?",
+    "¿Puedo pagar en efectivo?"
    ]
   },
   {
    "id": "es30",
    "title_en": "Him, her, it",
    "title_he": "אותו, אותה, אותם",
-   "pattern": "lo / la / los / las replace a person or thing already mentioned and stand right before the verb (after no): No lo sé, La conozco, Los compré ayer. With an infinitive they attach to the end: Quiero verlo. A person as object takes a: ¿Conoces a Marta? The two 'know' verbs travel with them: saber for facts (sé, sabes, sabe), conocer for people and places (conozco, conoces, conoce).",
+   "pattern": "lo / la / los / las replace a person or thing already mentioned and stand right before the verb (after no): No lo sé, La conozco, Los compré ayer. With an infinitive they attach to the end: Quiero verlo. A person as object takes a: ¿Conoces a Marta? In a shop: Me lo llevo / Me la llevo = I'll take it. The two 'know' verbs travel with them: saber for facts (sé, sabes, sabe), conocer for people and places (conozco, conoces, conoce) — exactly the Hebrew split between לדעת and להכיר.",
    "can_do": "Refer back to people and things without repeating the noun; say whether you know a fact or know a person or place.",
    "new_vocab": [
-    "lo — him / it (masc.)",
-    "la — her / it (fem.)",
-    "los — them (masc.)",
-    "las — them (fem.)",
     "sabes — you know (a fact)",
     "sabe — he / she knows (a fact)",
     "conozco — I know (a person, a place)",
@@ -265,13 +296,42 @@
     "veo — I see",
     "verlo — to see it / him",
     "compré — I bought",
-    "a + person — marks a person as the object (¿Conoces a Marta?)"
+    "me lo llevo — I'll take it (in a shop; me la llevo for a feminine thing)"
    ],
-   "recycles": "es07 no sé, es12 lo siento, es18 te quiero, es12 ayudarme (pronouns met as chunks); es29 este / ese, tienda, zapatos, camisa, comprar; es05 tengo, necesito; es04 quiero; es20 la llave; es11 family; es25 preterite; es16 question words (¿Sabes dónde / cuándo…?).",
+   "recycles": "The pattern words are known forms in a new use: lo (es07 No lo sé, es12 Lo siento, es02 ¿Lo puedes repetir?), la / los / las (the articles); a + person (personal a). es18 te quiero, es12 ayudarme, es02 repetirlo (pronouns met as chunks); es18 alt me encuentro → No la encuentro; es29 este / ese, tienda, zapatos, camisa, comprar; es05 tengo, necesito; es04 quiero; es20 la llave; es11 family; es25 preterite; es16 question words (¿Sabes dónde / cuándo…?).",
    "example_sentences": [
     "¿Conoces a mi hermano? — No, no lo conozco.",
     "¿Dónde está la llave? — No lo sé, no la veo.",
-    "¿Los zapatos? Los compré ayer en esa tienda."
+    "¿Los zapatos? Los compré ayer en esa tienda.",
+    "Esta camisa es muy bonita. Me la llevo."
+   ]
+  },
+  {
+   "id": "es33",
+   "title_en": "What have you done today?",
+   "title_he": "מה עשית היום?",
+   "pattern": "In Spain the past that still touches the present — today, this week, this month, ever, already, not yet — is he / has / ha / hemos / han + a participle: -ar → -ado (trabajado, hablado), -er / -ir → -ido (comido, dormido). Three common ones are irregular: hecho (hacer), visto (ver), dicho (decir). Nothing goes between he and the participle; lo / la go before he: No la he visto. Yesterday keeps the forms you know: Hoy he comido en casa, pero ayer comí con mis padres. (Latin America mostly uses the comí forms for both.)",
+   "can_do": "Say what you have done today or this week, ask whether someone has ever been somewhere or has already seen or done something, and answer 'not yet' — the way Spain talks about the recent past and the way its series speak.",
+   "new_vocab": [
+    "has — you have (+ participle: ¿Has comido?)",
+    "hemos — we have (+ participle)",
+    "han — they have / you (pl.) have (+ participle)",
+    "trabajado, hablado, llamado, llegado — worked, spoken, called, arrived (-ar → -ado)",
+    "dormido — slept (-er / -ir → -ido, like comido)",
+    "estado — been (¿Has estado en…?)",
+    "hecho — done, made (hacer)",
+    "visto — seen, watched (ver)",
+    "dicho — said, told (decir)",
+    "todavía — still; todavía no = not yet",
+    "alguna vez — ever (¿Has estado alguna vez en…?)",
+    "el mes — the month (este mes)"
+   ],
+   "recycles": "Known forms: he, ha, comido, gustado, perdido (es17 alts Ya he comido, ¿Te ha gustado?; es20 Me he perdido); ya, nunca, hoy, esta noche, esta semana / esta mañana (free combinations); es28 pasado → ¿Qué ha pasado?; es24 una serie, te llamo; es25 / es28 preterite for the contrast (ayer comí / hoy he comido); es30 lo / la before he / has; es21-es22 persons; es27 dos veces, numbers.",
+   "example_sentences": [
+    "¿Qué has hecho hoy? — Nada especial, he trabajado todo el día.",
+    "¿Has visto la serie? — No, todavía no la he visto.",
+    "¿Has estado alguna vez en España?",
+    "Esta semana no he dormido bien."
    ]
   },
   {
@@ -282,22 +342,52 @@
    "can_do": "Ask someone to give or tell you something, report what people say to you, say who you give or tell things to, and ask or give an opinion with parecer.",
    "new_vocab": [
     "le — to him / to her / to you (formal)",
-    "nos — to us, us",
     "les — to them / to you (plural)",
     "doy — I give",
     "das — you give",
-    "da — he / she gives",
     "digo — I say, I tell",
-    "dice — he / she says",
+    "parece — it seems (¿Qué te parece? / Me parece bien)",
     "una cosa — a thing",
-    "la verdad — the truth",
-    "parece — it seems (¿Qué te parece? / Me parece bien)"
+    "pasas — you pass (¿Me pasas el agua?)",
+    "pregunto — I ask (Le pregunto a mi jefe)",
+    "escribo — I write (Te escribo luego)",
+    "un regalo — a present, a gift"
    ],
-   "recycles": "es10 me gusta / te gusta (now le / nos / les gusta); es12 ¿Puedes ayudarme?, es20 ¿Me puede ayudar?; es30 lo / la (contrast with le); es07 ¿Cómo se dice?, ¿Cómo dices?; es18 creo que; es26 el jefe, para ti; es24 te llamo, te mando; es20 la llave; es21 tenemos que.",
+   "recycles": "Known forms in a new use: nos (es09 Nos vemos) → nos dice; da (es18 Da igual) → le da; dice (es07 ¿Cómo se dice?) → me dice que…; verdad (es19 ¿Verdad?) → la verdad. es10 me gusta / te gusta (now le / nos / les gusta); es12 ¿Puedes ayudarme?, es20 ¿Me puede ayudar?; es30 lo / la (contrast with le); es07 ¿Cómo dices?; es18 creo que; es26 el jefe, para ti; es24 te llamo, te mando; es27 el cumpleaños; es20 la llave; es21 tenemos que.",
    "example_sentences": [
     "¿Me das un poco de agua, por favor?",
     "Mi jefe nos dice que tenemos que trabajar el sábado.",
-    "¿Qué le dices a tu jefe? — Le digo la verdad."
+    "¿Qué le dices a tu jefe? — Le digo la verdad.",
+    "¿Qué te parece? — Me parece bien."
+   ]
+  },
+  {
+   "id": "es35",
+   "title_en": "Hey, look, wait",
+   "title_he": "תקשיב, תראה, חכה",
+   "pattern": "The informal command is simply the he/she form of the present: mira, espera, perdona, toma, sigue, coge, oye (oír). Two very common ones are short and irregular: ven (venir) and di (decir). me attaches to the end: dime, dame. Used constantly to get attention, hold the floor and give street directions.",
+   "can_do": "Get someone's attention, ask them to wait, come, look, tell or give you something; ask for and follow simple directions on the street and on public transport.",
+   "new_vocab": [
+    "mira — look",
+    "oye — hey, listen",
+    "espera — wait",
+    "dime — tell me",
+    "ven — come",
+    "perdona — excuse me, sorry (informal)",
+    "toma — here you are, take it",
+    "dame — give me",
+    "sigue — keep going, carry on",
+    "coge — take (the metro, the bus; Spain — avoid in Latin America)",
+    "la calle — the street",
+    "el metro — the metro",
+    "el autobús — the bus"
+   ],
+   "recycles": "es08 directions (todo recto, a la derecha / izquierda, cerca, lejos, ¿Dónde está…?); es20 estación, billete, centro, aeropuerto, taxi; es31 me das / me dices → dame / dime, una cosa; es26 por, o; es29 esta / esa; es16 hay; es01 perdón; es19 a ver, vale; es14 fácil. Known words, new chunk: por aquí (around here, this way).",
+   "example_sentences": [
+    "Oye, perdona, ¿hay una estación de metro por aquí?",
+    "Mira, sigue todo recto por esta calle y luego a la derecha.",
+    "Espera, dime una cosa: ¿vas en autobús o en metro?",
+    "Coge el metro, es más fácil."
    ]
   },
   {
@@ -329,35 +419,6 @@
    ]
   },
   {
-   "id": "es33",
-   "title_en": "Months and dates",
-   "title_he": "חודשים ותאריכים",
-   "pattern": "A date is el + number + de + month: el quince de mayo, el tres de noviembre (plain numbers, not 'third'). 'In' a month is en: en agosto. Months are written with a small letter. With a weekday: el martes, tres de noviembre.",
-   "can_do": "Say and understand dates, birthdays and deadlines; say in which month something happened or will happen.",
-   "new_vocab": [
-    "enero — January",
-    "febrero — February",
-    "marzo — March",
-    "abril — April",
-    "mayo — May",
-    "junio — June",
-    "julio — July",
-    "agosto — August",
-    "septiembre — September",
-    "octubre — October",
-    "noviembre — November",
-    "diciembre — December",
-    "el cumpleaños — the birthday",
-    "el mes — the month (este mes, el mes pasado)"
-   ],
-   "recycles": "es27 numbers 1-31; es21 days (el lunes); es16 ¿cuándo?; es28 fuimos, el año pasado, hace + time; es09 voy a + infinitive for plans; es26 examen, reunión, para + deadline; es32 tuve, vino; es11 family birthdays; es29 este.",
-   "example_sentences": [
-    "Mi cumpleaños es el quince de mayo.",
-    "En agosto fuimos a España.",
-    "Tengo un examen el veintidós de junio."
-   ]
-  },
-  {
    "id": "es34",
    "title_en": "It hurts",
    "title_he": "כואב לי",
@@ -386,38 +447,10 @@
    ]
   },
   {
-   "id": "es35",
-   "title_en": "Hey, look, wait",
-   "title_he": "תקשיב, תראה, חכה",
-   "pattern": "The informal command is simply the he/she form of the present: mira, espera, perdona, toma, sigue. A few very common ones are short and irregular: ven (venir), di (decir), da (dar), oye (oír). me attaches to the end: dime, dame. Used constantly to get attention, hold the floor and give street directions.",
-   "can_do": "Get someone's attention, ask them to wait, come, look, tell or give you something; ask for and follow simple directions on the street and on public transport.",
-   "new_vocab": [
-    "mira — look",
-    "oye — hey, listen",
-    "espera — wait",
-    "dime — tell me",
-    "ven — come",
-    "perdona — excuse me, sorry (informal)",
-    "toma — here you are, take it",
-    "dame — give me",
-    "sigue — keep going, carry on",
-    "la calle — the street",
-    "el metro — the metro",
-    "el autobús — the bus",
-    "por aquí — around here, this way"
-   ],
-   "recycles": "es08 directions (todo recto, a la derecha / izquierda, cerca, lejos, ¿Dónde está…?); es20 estación, billete, centro, aeropuerto, taxi; es31 dar / decir + me, una cosa; es26 por, o; es24 luego; es29 esta / esa; es16 hay; es01 perdón; es19 a ver, vale.",
-   "example_sentences": [
-    "Oye, perdona, ¿hay una estación de metro por aquí?",
-    "Mira, sigue todo recto por esta calle y luego a la derecha.",
-    "Espera, dime una cosa: ¿vas en autobús o en metro?"
-   ]
-  },
-  {
    "id": "es36",
    "title_en": "How things used to be",
    "title_he": "איך זה היה פעם",
-   "pattern": "A second past, for descriptions and habits (was, used to). -ar → -aba: estaba, trabajaba. -er / -ir → -ía: tenía, vivía, había (there was / were). The I form and the he/she form are identical; add -s for tú (vivías), -n for they, -mos for we. Only three irregulars: ser → era, eran; ir → iba, íbamos; ver → veía.",
+   "pattern": "A second past, for descriptions and habits (was, used to). -ar → -aba: estaba, trabajaba. -er / -ir → -ía: tenía, vivía, sabía, había (there was / were). The I form and the he/she form are identical; add -s for tú (vivías), -n for they, -mos for we. Only three are irregular: ser → era, eran; ir → iba, íbamos; ver → veía (not drilled here).",
    "can_do": "Describe how things, people and places were, what you used to do, where you lived and worked before, and your age at the time.",
    "new_vocab": [
     "era — I was / he, she, it was (ser)",
@@ -430,43 +463,44 @@
     "trabajaba — I / he, she used to work",
     "iba — I / he, she used to go",
     "íbamos — we used to go",
+    "sabía — I / he, she knew (No lo sabía)",
     "antes — before, in the past",
-    "de pequeño — as a child (woman: de pequeña)",
     "cuando — when (not a question)"
    ],
-   "recycles": "es03 estar, es02 ser, es05 tener, es16 hay → había; es13 vivir; es07 trabajar; es08 ir; es14 adjectives for description (grande, bonito, pequeño); es27 ages (tenía quince años); es13 cada, siempre; es21 days; es26 oficina, universidad; es22 pero; es16 mucha gente.",
+   "recycles": "es03 estar, es02 ser, es05 tener, es16 hay → había; es13 vivir; es07 trabajar; es08 ir; es30 sabes / sabe, lo; es14 adjectives for description (grande, bonito, pequeño); es27 ages (tenía quince años); es13 cada, siempre; es23 todos los domingos; es26 oficina, universidad; es21 pero; es16 mucha gente; es19 ¿En serio? Known words, new chunk: de pequeño / de pequeña (as a child).",
    "example_sentences": [
     "De pequeño vivía cerca de la playa.",
     "Antes trabajaba en una oficina, pero ahora trabajo en casa.",
-    "Cuando tenía quince años, íbamos a la playa cada domingo."
+    "Cuando tenía quince años, íbamos a la playa todos los domingos.",
+    "¿En serio? No lo sabía."
    ]
   },
   {
    "id": "es37",
    "title_en": "More, less, and the weather",
    "title_he": "יותר, פחות — ומזג האוויר",
-   "pattern": "Compare with más … que (more … than) and menos … que (less … than), equal with tan … como (as … as): más caro que, menos frío que, tan grande como. Three do not use más: mejor (better), peor (worse), mayor (older). Weather keeps hace + noun (hace sol, hace viento) or a single verb: llueve, nieva.",
+   "pattern": "Compare with más … que (more … than) and menos … que (less … than), equal with tan … como (as … as): más caro que, menos frío que, tan grande como. Four do not use más: mejor (better), peor (worse), mayor (older), menor (younger). Weather keeps hace + noun (hace sol, hace viento) or a single verb: llueve, nieva.",
    "can_do": "Compare things, people, prices and places; ask about and describe the weather and the seasons; talk about 'next' week, summer or year.",
    "new_vocab": [
-    "más … que — more … than",
-    "menos … que — less … than",
     "tan … como — as … as",
     "peor — worse",
     "mayor — older, bigger",
-    "¿Qué tiempo hace? — What's the weather like?",
+    "menor — younger",
     "llueve — it rains, it's raining",
     "nieva — it snows",
     "hace sol — it's sunny",
     "hace viento — it's windy",
     "el verano — the summer",
     "el invierno — the winter",
-    "que viene — next (la semana que viene, el verano que viene)"
+    "la primavera — the spring",
+    "el otoño — the autumn"
    ],
-   "recycles": "es14 adjectives and hace calor / frío; es34 mejor, mal; es29 este / ese (este es más caro que ese); es33 months; es27 prices and ages; es09 va a llover; es28 hizo calor; es36 imperfect for past weather; es02 más despacio; es11 hermano, hermana (mayor que yo).",
+   "recycles": "Known words, new chunks: más … que, menos … que, ¿Qué tiempo hace?, hace buen tiempo. es14 adjectives and hace calor / frío; es34 mejor, mal; es29 este / ese (este es más caro que ese); es27 months; es39 que viene (el verano que viene); es27 prices and ages; es09 va a llover; es28 hizo calor; es36 imperfect for past weather; es02 más despacio; es11 hermano, hermana (mayor que yo).",
    "example_sentences": [
     "En agosto hace más calor que en junio.",
     "Este coche es más caro que ese, pero no es mejor.",
-    "Aquí en invierno llueve mucho, pero hace menos frío que en España."
+    "Mi hermana es mayor que yo.",
+    "¿Qué tiempo hace ahí? — Hace sol, pero hace mucho viento."
    ]
   },
   {
@@ -482,7 +516,6 @@
     "mientras — while",
     "así que — so (as a result)",
     "aunque — although",
-    "una vez — once, one time",
     "hacía — it was (weather) / used to do",
     "llovía — it was raining",
     "empezó — it started (empezó a + infinitive)",
@@ -490,45 +523,18 @@
     "llegué — I arrived",
     "llamó — he / she called"
    ],
-   "recycles": "es36 imperfect (estaba, era, tenía, había, iba, cuando); es25, es28, es32 preterites (fuimos, comimos, vimos, dijo, vino, tuve que); es24 gerunds and luego (estaba + trabajando); es22 pero, es16 porque, es19 entonces, es09 después; es37 weather; es26 por eso; es17 ayer.",
+   "recycles": "es36 imperfect (estaba, era, tenía, había, iba, cuando); es25, es28, es32 preterites (fuimos, comimos, vimos, dijo, vino, tuve que); es24 gerunds (estaba + trabajando); es21 pero, es16 porque, es19 entonces, es09 después / luego; es37 weather; es26 por eso; es17 ayer. Known words, new chunk: una vez (once, one time).",
    "example_sentences": [
     "Estaba trabajando cuando me llamó mi madre.",
-    "Hacía sol, pero de repente empezó a llover, así que fuimos a casa.",
+    "Hacía sol, pero de repente empezó a llover, así que nos fuimos a casa.",
     "Primero fuimos al centro, luego comimos y al final vimos una película."
-   ]
-  },
-  {
-   "id": "es39",
-   "title_en": "Would you like…? Invitations and polite requests",
-   "title_he": "בא לך…? הזמנות ובקשות מנומסות",
-   "pattern": "The -ría forms make wishes and requests softer, always + infinitive: me gustaría (I'd like), ¿te gustaría…? / ¿le gustaría…? (usted), ¿podrías…? (tú) / ¿podría…? (usted, or 'could I'), podríamos (we could). Around them, the everyday invitation chunks of Spain: ¿Quedamos…?, ¿Te apetece…?, ¿Vienes?, Te invito, si quieres.",
-   "can_do": "Invite someone, suggest a plan with day and time, accept or decline politely, and make courteous requests to strangers using usted.",
-   "new_vocab": [
-    "me gustaría — I would like",
-    "te gustaría — you would like (¿Te gustaría…?)",
-    "le gustaría — you (formal) / he / she would like",
-    "podría — I could / you (formal) could",
-    "podrías — you could (informal)",
-    "podríamos — we could",
-    "te apetece — you feel like, you fancy (Latin America: ¿tienes ganas de…?)",
-    "tomar algo — to have a drink",
-    "vienes — you're coming (¿Vienes?)",
-    "una fiesta — a party",
-    "si — if (si quieres)",
-    "te invito — my treat, I'm inviting you"
-   ],
-   "recycles": "es10 gustar, es12 poder (¿Puedes…? → ¿Podrías…?), es20 usted (¿Me puede ayudar?); es09 voy a + infinitive, ¿Vas a venir?, esta noche, ¿Quedamos el sábado?, ¿Dónde quedamos?, Nos vemos; es21 days, es06 a las + hour, es33 dates, es37 que viene; es26 para + infinitive; es12 lo siento, no puedo; es19 vale, claro, ya voy; es31 ¿Qué te parece?; es02 más despacio.",
-   "example_sentences": [
-    "¿Te gustaría venir a una fiesta el sábado?",
-    "¿Quedamos a las ocho para tomar algo? Te invito.",
-    "Perdón, ¿podría hablar más despacio, por favor?"
    ]
   },
   {
    "id": "es40",
    "title_en": "Have a good day! Wishes and set phrases",
    "title_he": "שיהיה לך יום טוב!",
-   "pattern": "After que (a wish), espero que, cuando / como / lo que (open choice) and ojalá, the verb swaps its vowel: tienes → tengas, quieres → quieras, puedes → puedas, estás → estés, descansas → descanses. Learn these as whole ready-made phrases — you already use one: No te preocupes. The full system comes later.",
+   "pattern": "After que (a wish), espero que, cuando / como / lo que (an open choice) and ojalá, the verb takes the 'other' vowel: -ar verbs take e (descansas → descanses, estás → estés, pasas → pases), -er / -ir verbs take a (quieres → quieras, puedes → puedas); tienes → tengas also changes its stem. Learn these as whole ready-made phrases — you already use one: No te preocupes. The full system comes later.",
    "can_do": "Wish people well when parting, at meals, at bedtime and when they are ill; express hope; leave a choice open politely (whenever / however / whatever you like).",
    "new_vocab": [
     "Que tengas un buen día — Have a good day",
@@ -545,7 +551,7 @@
     "Lo que quieras — Whatever you want",
     "Ojalá — I hope so, if only"
    ],
-   "recycles": "es18 No te preocupes, Creo que sí / no; es39 invitations (quedamos, fiesta, si quieres, vienes); es34 enfermo, mejor; es01 greetings and goodbyes; es20 ¡Buen viaje!; es15 eating out; es09 descansar; es19 vale; es24 messaging (Espero que estés bien as a message opener); es21 days.",
+   "recycles": "es18 No te preocupes, Creo que sí / no; es39 invitations (quedamos, fiesta, si quieres, vienes); es34 enfermo, mejor; es01 greetings and goodbyes; es20 ¡Buen viaje!; es15 eating out; es09 descansar; es19 vale; es24 messaging (Espero que estés bien as a message opener); es27 cumpleaños (¡Feliz cumpleaños! from known words); es21 days.",
    "example_sentences": [
     "Buenas noches, ¡que descanses!",
     "¿Quedamos el jueves? — Vale, cuando quieras.",

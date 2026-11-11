@@ -1,6 +1,7 @@
 // Validates course data files: node tools/validate.mjs [es de ru]
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
+import fs from 'node:fs';
 
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['es', 'de', 'ru', 'fr', 'it', 'pt'];
 let failed = false;
@@ -11,6 +12,11 @@ for (const id of ids) {
   let c;
   try {
     c = (await import(pathToFileURL(path.resolve('data', id + '.js')).href)).default;
+    // Units in a second file (data/es2.js: es21 onward) belong to the same course, as in js/courses.js.
+    if (fs.existsSync(path.resolve('data', id + '2.js'))) {
+      const more = (await import(pathToFileURL(path.resolve('data', id + '2.js')).href)).default;
+      c = { ...c, units: [...c.units, ...more.units] };
+    }
   } catch (e) {
     console.error(`${id}: cannot load: ${e.message}`);
     failed = true;

@@ -5,7 +5,7 @@ offline, keeps all progress on the device, and has an English and a Hebrew (righ
 
 | Course | For | Size |
 | --- | --- | --- |
-| Spanish | starting from zero | 20 units, 274 items, 20 conversations |
+| Spanish | starting from zero to about A2 | 40 units, 548 items, 20 conversations (more coming) |
 | German | starting from zero | 15 units, 182 items, 15 conversations |
 | Russian | people who understand spoken Russian but can't read or write it | 17 units, 200 items, 11 reading texts |
 | French, Italian, Portuguese (Brazil) | starting from zero — starter courses | 8 units, 80 items, 8 conversations each |
