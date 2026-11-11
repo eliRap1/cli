@@ -6,6 +6,7 @@ import { state, courseState, addTime, save } from '../store.js';
 import { COURSES } from '../courses.js';
 import { aiReady, ask, aiProblem, tutorSystem, parseTutor } from '../ai.js';
 import { speak, canRecognize, recognize } from '../tts.js';
+import { keyRow } from './parts.js';
 
 const chats = {}; // per course, kept while the app stays open
 
@@ -112,7 +113,13 @@ export function tutorView() {
   };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
 
-  const micBtn = canRecognize ? h('button.icon-btn', {
+  // A new alphabet gets the same on-screen keyboard as the exercises.
+  const kb = h('div.tutor-kb');
+  const drawKb = () => kb.replaceChildren(keyRow(input, course, (sys) => { state.settings.sysKb = sys; save(); drawKb(); input.focus(); }) || '');
+  drawKb();
+
+  // In the spelling course the learner already speaks: writing is the practice, so no microphone here.
+  const micBtn = canRecognize && !course.script ? h('button.icon-btn', {
     type: 'button', 'aria-label': t('tapSpeak'),
     onclick: () => {
       if (rec) return rec.stop();
@@ -134,8 +141,8 @@ export function tutorView() {
 
   const root = h('div.page.tutor',
     h('header.top', h('h1', t('navTutor')), h('div.sub', course.name[ui])),
-    h('p.hint', t('tutorPick')), scen, list,
-    h('div.chat-input', micBtn, input, h('button.btn.primary', { type: 'button', onclick: submit }, t('send'))));
+    h('p.hint', t(course.script ? 'tutorPickScript' : 'tutorPick')), scen, list,
+    h('div.chat-input', micBtn, input, h('button.btn.primary', { type: 'button', onclick: submit }, t('send'))), kb);
   root._cleanup = () => { view.alive = false; rec?.stop(); };
   paint();
   return root;

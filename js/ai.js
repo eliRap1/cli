@@ -78,6 +78,7 @@ export function aiProblem(e) {
 const UI_NAME = { en: 'English', he: 'Hebrew' };
 
 export function tutorSystem({ course, known, ui, scenario }) {
+  if (course.script) return writingSystem({ course, known, ui, scenario });
   return `You are a patient conversation partner helping a beginner practise ${course.name.en}.
 The learner's own language for explanations is ${UI_NAME[ui]}.
 
@@ -98,6 +99,30 @@ Format every reply as exactly three parts separated by lines containing only ===
 
 Material the learner has studied so far:
 ${known.length ? known.join(' · ') : '(nothing yet — use only the most basic greetings)'}`;
+}
+
+// The spelling course: the learner speaks the language and is learning to write it. The partner chats
+// by text message, and every spelling mistake is corrected with the rule behind it.
+function writingSystem({ course, known, ui, scenario }) {
+  return `You are chatting by text message with someone who understands and speaks ${course.name.en} well (they grew up hearing it at home) but is only now learning to read and write it.
+The learner's own language for explanations is ${UI_NAME[ui]}.
+
+Scenario for this conversation: ${scenario}
+
+How to reply:
+- Write in ${course.name.en}, like a friendly text message: one or two short, everyday sentences, ending with a question so they have something to write back. Natural language is fine, they understand it; keep the words common and the sentences short, because reading is still slow for them.
+- If they write in Latin letters (transliteration) or in ${UI_NAME[ui]}, treat it as "how do I write this?" and show the correct spelling.
+- Correct every spelling mistake in their last message, even small ones (a wrong vowel in an unstressed syllable, ь/ъ, -тся/-ться, a wrong ending). Writing е for ё is not a mistake. Do not correct style or word choice unless it is actually wrong.
+
+Write plain text only: no markdown, no asterisks, no headings.
+
+Format every reply as exactly three parts separated by lines containing only ===
+1. your reply in ${course.name.en}
+2. a natural ${UI_NAME[ui]} translation of your reply
+3. feedback in ${UI_NAME[ui]} on the learner's last message: their message rewritten with every spelling mistake corrected, then one short line per mistake naming the spelling rule (for example: unstressed о written as а — check with a form where it is stressed); or just ✓ if it was spelled correctly or there is nothing to correct yet
+
+Words and sentences they have practised spelling so far (use these often):
+${known.length ? known.join(' · ') : '(nothing yet — keep to very common short words)'}`;
 }
 
 export function parseTutor(text) {

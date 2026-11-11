@@ -80,4 +80,6 @@ export default {
 
 `lines` (0-based) names the line(s) that answer a question: after a wrong answer those lines are highlighted
 in the text. A story is offered the day after its unit is finished. Up to five of its lines (3–9 words, not already an
-item) then return as transfer practice — they need no extra data.
+item) then return as transfer practice — they need no extra data. A line that is wrong on purpose (a
+character's slip that the story corrects, such as a man saying *obrigada*) carries `nx: true` and is never
+used for practice; nor is a line that quotes a word in quotation marks.

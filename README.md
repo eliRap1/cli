@@ -12,21 +12,23 @@ offline, keeps all progress on the device, and has an English and a Hebrew (righ
 
 ## How it teaches
 
-Built on research into how adults learn languages and on deliberate practice (specific goals, full
-attention, immediate feedback, work at the edge of ability). No hearts, gems or leagues.
+Built on well-replicated findings about memory (retrieval practice, spacing) and second-language learning,
+plus design judgement; Daber itself has not been evaluated in a study. No hearts, gems or leagues.
 
-- **Recall, not recognition.** Multiple choice is used only for a first meeting with an item or after
-  forgetting it. After that every step asks you to produce: write down what you hear, fill a gap, type the
-  whole sentence, say it, read it aloud.
-- **Spaced repetition (FSRS-5).** Each item has its own memory model and returns just before you would
-  forget it. Reviews come first; new material slows down when reviews pile up or accuracy drops, and there
-  is a ceiling on new items per day.
+- **Recall, not recognition.** Pulling an answer from memory strengthens it more than re-reading, and usually
+  more than picking it from a list. Multiple choice is kept for first meetings, for items you have forgotten,
+  and for a few quick reading checks. Otherwise you produce: write down what you hear, fill a gap, type the
+  whole sentence, say it, read it aloud, answer a question you hear.
+- **Spaced repetition (FSRS-5).** Each item has its own memory estimate and comes back when the chance of
+  remembering it has dropped to about 90%. Reviews come first; new material slows down when reviews pile up
+  or accuracy drops, and there is a ceiling on new items per day.
 - **Recall before recognition.** When an item is due both for understanding and for producing, production is
   asked first; if you can produce it, the easier review is credited and skipped.
 - **One pattern at a time.** Each unit explains one grammar or sound pattern in a few lines and varies it
   across sentences. After a mistake the rule is one tap away.
 - **Connected language.** The day after a unit is finished you get a short conversation (or, in Russian, a
-  text) made only of words you know: listen or read first, answer questions, then see the text.
+  text) made only of words you know: listen or read first, answer questions, then see the text, and then
+  say one side of the conversation yourself.
 - **Transfer.** Lines of that conversation then return as sentences you must write and say although they
   were never taught as items.
 - **Practise what you lack.** You rate your listening, reading, speaking and writing per language; skills you
@@ -39,6 +41,13 @@ attention, immediate feedback, work at the edge of ability). No hearts, gems or 
 - **Motivation that tells the truth.** Points for recall (most for producing, a bonus for remembering after a
   long gap), levels, milestones, a streak that forgives one missed day a week, and a "when will I practise"
   plan with a calendar reminder.
+
+## What it will not do on its own
+
+Ten minutes a day builds the core sentences, the sound of the language and the habit. It does not make
+anyone fluent. Conversation is learned by having conversations: once the first units feel easy, talk with a
+person every week (a tutor, a language partner, a friend), use the sentences practised here, and ask to be
+corrected; and add real listening such as shows and podcasts. The app says so on its *How this works* page.
 
 ## Using it
 

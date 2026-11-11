@@ -10,6 +10,9 @@ import es2 from '../data/es2.js';
 import esStories from '../data/es-stories.js';
 import deStories from '../data/de-stories.js';
 import ruStories from '../data/ru-stories.js';
+import frStories from '../data/fr-stories.js';
+import itStories from '../data/it-stories.js';
+import ptStories from '../data/pt-stories.js';
 import esForms from '../data/forms/es.js';
 import deForms from '../data/forms/de.js';
 import frForms from '../data/forms/fr.js';
@@ -18,7 +21,7 @@ import ptForms from '../data/forms/pt.js';
 import { normalize, words as wordsOf } from './grade.js';
 
 const MORE_UNITS = { es: [es2] };
-const STORIES = { es: esStories, de: deStories, ru: ruStories };
+const STORIES = { es: esStories, de: deStories, ru: ruStories, fr: frStories, it: itStories, pt: ptStories };
 // Real word forms the course does not teach (other persons, tenses, plurals, look-alikes). They join
 // the lexicon, whose only job is to tell a wrong word from a typing slip.
 const FORMS = { es: esForms, de: deForms, fr: frForms, it: itForms, pt: ptForms };
@@ -80,13 +83,16 @@ function build(raw) {
     unit.transfer = [];
     if (!unit.story) continue;
     const lines = unit.story.lines.map((l, i) => ({ l, i, n: l.t.trim().split(/\s+/).length }))
-      .filter(({ l, n }) => n >= 3 && n <= 9 && !taken.t.has(normalize(l.t, raw.lang)) && !taken.en.has(l.en) && !taken.he.has(l.he));
+      // Not a line that is wrong on purpose (a character's slip, marked nx) or that quotes a word.
+      .filter(({ l, n }) => n >= 3 && n <= 9 && !l.nx && !/[“”«»"„]/.test(l.t)
+        && !taken.t.has(normalize(l.t, raw.lang)) && !taken.en.has(l.en) && !taken.he.has(l.he));
     const keep = new Set(lines.slice().sort((a, b) => b.n - a.n).slice(0, 5).map((x) => x.i));
     for (const { l, i, n } of lines) {
       if (!keep.has(i) || taken.t.has(normalize(l.t, raw.lang))) continue;
       taken.t.add(normalize(l.t, raw.lang)); taken.en.add(l.en); taken.he.add(l.he);
       const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: altsOf(l.t), say: null, st: l.st || null, k: 's', words: n, x: true };
-      item.c = l.t.trim().split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).reduce((a, b) => (b.length >= a.length ? b : a), '');
+      // The gap word is a whole word of the line: Excusez or moi, not the hyphenated pair.
+      item.c = l.t.trim().split(/[\s-]+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).reduce((a, b) => (b.length >= a.length ? b : a), '');
       wordsOf(l.t, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
       unit.transfer.push(item);
       course.transfer.push(item);

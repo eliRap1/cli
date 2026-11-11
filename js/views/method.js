@@ -3,6 +3,7 @@
 import { h, icon, go } from '../ui.js';
 import { t, METHOD } from '../i18n.js';
 import { state } from '../store.js';
+import { COURSES } from '../courses.js';
 
 export function methodView() {
   const ui = state.ui;
@@ -12,5 +13,5 @@ export function methodView() {
     METHOD.map((m, i) => h('section.card.method',
       h('div.unit-n', i + 1),
       h('div', h('h3', m.title[ui]), h('p', m.body[ui])))),
-    h('section.card.tip', h('div.eyebrow', t('beyondTitle')), h('p', t('beyondBody'))));
+    h('section.card.tip', h('div.eyebrow', t('beyondTitle')), h('p', t(COURSES[state.course]?.script ? 'beyondBodyScript' : 'beyondBody'))));
 }

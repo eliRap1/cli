@@ -86,6 +86,7 @@ const S = {
   gotIt: ['Got it', 'הבנתי'],
   newItem: ['New', 'חדש'],
   asIn: ['In a word:', 'במילה:'],
+  startSooner: ['Right — next time try to start sooner. In a conversation the words need to come quickly.', 'נכון — בפעם הבאה נסו להתחיל מהר יותר. בשיחה המילים צריכות לבוא מהר.'],
   sayAloud: ['Listen, then say it out loud twice.', 'הקשיבו, ואז אמרו בקול פעמיים.'],
   lookLetter: ['Look at the shape and say the sound.', 'הסתכלו על הצורה ואמרו את הצליל.'],
   knowIt: ['I already know this', 'זה כבר מוכר לי'],
@@ -158,7 +159,7 @@ const S = {
   pMinutes: ['minutes practised', 'דקות תרגול'],
   pStreak: ['{n}-day streak', 'רצף של {n} ימים'],
   pSkills: ['Skills', 'מיומנויות'],
-  pSkillsHint: ['Accuracy over your last 50 attempts in each skill.', 'דיוק ב-50 הניסיונות האחרונים בכל מיומנות.'],
+  pSkillsHint: ['How often you got each kind of exercise right in your last 50 tries. This is practice accuracy, not how you would do in a real conversation.', 'באיזו תדירות צדקתם בכל סוג תרגיל ב-50 הניסיונות האחרונים. זה דיוק בתרגול, לא איך תסתדרו בשיחה אמיתית.'],
   nAttempts: ['{n} attempts', '{n} ניסיונות'],
   notYetPractised: ['not practised yet', 'עוד לא תרגלתם'],
   pActivity: ['Last 12 weeks', '12 השבועות האחרונים'],
@@ -174,6 +175,7 @@ const S = {
   tutorOffHint: ['It needs your own Anthropic API key and an internet connection. Everything else in the app works without it.', 'הוא דורש מפתח API אישי של Anthropic וחיבור לאינטרנט. כל שאר האפליקציה עובד בלעדיו.'],
   openSettings: ['Add a key in Settings', 'הוספת מפתח בהגדרות'],
   tutorPick: ['Pick a situation to start a conversation.', 'בחרו סיטואציה כדי להתחיל שיחה.'],
+  tutorPickScript: ['Pick a situation and chat by text message. Every spelling mistake is corrected, with the rule behind it.', 'בחרו סיטואציה וכתבו הודעות. כל שגיאת כתיב מתוקנת, עם הכלל שמאחוריה.'],
   tutorPlaceholder: ['Answer in {lang}…', 'ענו ב{lang}'],
   translation: ['Translation', 'תרגום'],
   send: ['Send', 'שליחה'],
@@ -362,24 +364,25 @@ const S = {
   pHonest: ['Ten minutes a day is about 60 hours a year: enough for real beginner progress, not for fluency. Commonly published estimates for a basic conversational level are roughly 200 to 300 hours of study, so extra minutes and listening outside the app both count.', 'עשר דקות ביום הן בערך 60 שעות בשנה: מספיק להתקדמות אמיתית של מתחילים, לא לשטף. הערכות מקובלות לרמת שיחה בסיסית הן בערך 200 עד 300 שעות לימוד, ולכן גם דקות נוספות וגם הקשבה מחוץ לאפליקציה נחשבות.'],
 
   // method
-  methodLead: ['No hearts, gems or leagues. Every design choice here comes from research on how adults actually learn languages.', 'בלי לבבות, יהלומים או ליגות. כל החלטה כאן מבוססת על מחקר על האופן שבו מבוגרים באמת לומדים שפות.'],
+  methodLead: ['No hearts, gems or leagues. The choices here follow well-replicated findings from memory research and second-language research, plus some design judgement of our own; where the evidence is thin, this page says so. This app itself has not been tested in a study.', 'בלי לבבות, יהלומים או ליגות. הבחירות כאן נשענות על ממצאים מבוססים ממחקר על זיכרון ועל לימוד שפה שנייה, וגם על שיקול דעת שלנו; איפה שהראיות חלשות, הדף הזה אומר את זה. האפליקציה עצמה עוד לא נבדקה במחקר.'],
   beyondTitle: ['Beyond the app', 'מעבר לאפליקציה'],
-  beyondBody: ['Ten focused minutes a day build a real foundation: the core sentences, the sound of the language, and the habit. Fluency also needs many hours of listening. Once the first units feel easy, add shows, songs or podcasts in the language — the app gives you the frame, real input fills it in.', 'עשר דקות ממוקדות ביום בונות בסיס אמיתי: משפטי הליבה, הצליל של השפה וההרגל. שטף דורש גם שעות רבות של הקשבה. כשהיחידות הראשונות מרגישות קלות, הוסיפו סדרות, שירים או פודקאסטים בשפה — האפליקציה נותנת את השלד, והחשיפה האמיתית ממלאת אותו.'],
+  beyondBody: ['Ten focused minutes a day build a real foundation: the core sentences, the sound of the language, and the habit. On their own they will not make you fluent. Conversation is learned by having conversations: once the first units feel easy, talk with a person every week — a tutor, a language partner or a friend, even for 15 minutes — use the sentences you practised here, and ask them to correct you. Fluency also needs many hours of listening, so add shows, songs or podcasts in the language.', 'עשר דקות ממוקדות ביום בונות בסיס אמיתי: משפטי הליבה, הצליל של השפה וההרגל. לבדן הן לא יביאו אתכם לשטף. לנהל שיחה לומדים מתוך שיחות: כשהיחידות הראשונות מרגישות קלות, דברו עם אדם אחר פעם בשבוע — מורה, שותף לשפה או חבר, אפילו רבע שעה — השתמשו במשפטים שתרגלתם כאן, ובקשו שיתקנו אתכם. שטף דורש גם שעות רבות של הקשבה, אז הוסיפו סדרות, שירים או פודקאסטים בשפה.'],
+  beyondBodyScript: ['Ten focused minutes a day build a real foundation: the letters, the spelling of words you already say, and the habit. Reading and writing then grow with use: once the first units feel easy, read something short in Russian every day — messages, song lyrics, subtitles — and write a few lines to someone who will write back.', 'עשר דקות ממוקדות ביום בונות בסיס אמיתי: האותיות, האיות של מילים שאתם כבר אומרים, וההרגל. קריאה וכתיבה מתפתחות אחר כך מתוך שימוש: כשהיחידות הראשונות מרגישות קלות, קראו כל יום משהו קצר ברוסית — הודעות, מילים של שירים, כתוביות — וכתבו כמה שורות למישהו שיענה לכם.'],
 };
 
 export const METHOD = [
   {
     title: { en: 'Recall instead of recognise', he: 'לשלוף, לא לזהות' },
     body: {
-      en: 'Pulling an answer out of your own memory strengthens it far more than re-reading it or picking it from a list. So most exercises here make you produce the sentence — type it or say it. Multiple choice is used only for the very first meetings with an item.',
-      he: 'שליפה של תשובה מהזיכרון מחזקת אותה הרבה יותר מקריאה חוזרת או מבחירה מתוך רשימה. לכן רוב התרגילים כאן דורשים מכם לייצר את המשפט — להקליד או לומר אותו. שאלות אמריקאיות מופיעות רק במפגשים הראשונים עם פריט.',
+      en: 'Pulling an answer out of your own memory strengthens it more than re-reading it, and usually more than picking it from a list. Producing the sentence yourself also trains exactly what speaking needs. So most exercises make you type or say the sentence; multiple choice is kept for first meetings, for items you have forgotten, and for a few quick reading checks.',
+      he: 'שליפה של תשובה מהזיכרון מחזקת אותה יותר מקריאה חוזרת, ובדרך כלל גם יותר מבחירה מתוך רשימה. כשמייצרים את המשפט בעצמכם מתרגלים גם בדיוק את מה שהדיבור דורש. לכן רוב התרגילים דורשים להקליד או לומר את המשפט; שאלות אמריקאיות נשמרות למפגשים הראשונים, לפריטים ששכחתם ולכמה בדיקות קריאה קצרות.',
     },
   },
   {
     title: { en: 'Review just before you forget', he: 'חזרה רגע לפני ששוכחים' },
     body: {
-      en: 'Each item has its own memory model (FSRS). It comes back tomorrow, then after a few days, then weeks, then months — and sooner if you miss it. You never choose what to review; the app does, so no time is wasted on what you already know.',
-      he: 'לכל פריט יש מודל זיכרון משלו (FSRS). הוא חוזר מחר, אחר כך אחרי כמה ימים, שבועות וחודשים — ומוקדם יותר אם טעיתם. אתם לא בוחרים על מה לחזור; האפליקציה בוחרת, כך שלא מבזבזים זמן על מה שכבר יודעים.',
+      en: 'Each item has its own memory estimate (FSRS). It comes back when your chance of remembering it has dropped to about 90% — tomorrow, then after days, weeks and months, and sooner if you miss it. Spacing reviews out like this is one of the best-supported findings in learning research.',
+      he: 'לכל פריט יש הערכת זיכרון משלו (FSRS). הוא חוזר כשהסיכוי שתזכרו אותו ירד לכ-90% — מחר, אחר כך אחרי ימים, שבועות וחודשים, ומוקדם יותר אם טעיתם. פיזור חזרות כזה הוא אחד הממצאים המבוססים ביותר בחקר הלמידה.',
     },
   },
   {
@@ -392,15 +395,15 @@ export const METHOD = [
   {
     title: { en: 'Ears first', he: 'קודם האוזן' },
     body: {
-      en: 'You hear every item, and many exercises are audio only. Understanding speech is what conversations and shows demand, and it is the skill that reading-based apps leave behind.',
-      he: 'שומעים כל פריט, ותרגילים רבים הם קוליים בלבד. הבנת דיבור היא מה ששיחות וסדרות דורשות, וזו המיומנות שאפליקציות מבוססות קריאה מזניחות.',
+      en: 'You hear every item, and many exercises are audio only. Understanding speech usually lags behind reading, for classroom and app learners alike, so it gets its own practice here. Device voices are clearer than real speech, so add real recordings once the first units feel easy.',
+      he: 'שומעים כל פריט, ותרגילים רבים הם קוליים בלבד. הבנת דיבור מפגרת בדרך כלל אחרי הקריאה, גם אצל מי שלומד בכיתה וגם אצל מי שלומד באפליקציה, ולכן היא מקבלת כאן תרגול משלה. הקולות של המכשיר ברורים יותר מדיבור אמיתי, אז כשהיחידות הראשונות מרגישות קלות, הוסיפו הקלטות אמיתיות.',
     },
   },
   {
     title: { en: 'Out loud', he: 'בקול רם' },
     body: {
-      en: 'Speaking is a separate skill and it only improves by speaking. Words said aloud are also remembered better than words read silently. That is why new items ask you to repeat them and speaking exercises check you with the microphone.',
-      he: 'דיבור הוא מיומנות נפרדת שמשתפרת רק כשמדברים. מילים שנאמרו בקול גם נזכרות טוב יותר ממילים שנקראו בשקט. לכן פריטים חדשים מבקשים מכם לחזור עליהם, ותרגילי הדיבור בודקים אתכם בעזרת המיקרופון.',
+      en: 'Speaking needs its own practice: you get better at saying sentences by saying them, not only by hearing and reading them. That is why new items ask you to say them aloud twice and speaking exercises ask for the whole sentence from its meaning. The microphone checks that your words were recognised, not your accent.',
+      he: 'דיבור צריך תרגול משלו: משתפרים באמירת משפטים כשאומרים אותם, לא רק כששומעים וקוראים אותם. לכן פריטים חדשים מבקשים מכם לומר אותם בקול פעמיים, ותרגילי הדיבור מבקשים את המשפט כולו מתוך המשמעות שלו. המיקרופון בודק שהמילים שלכם זוהו, לא את המבטא.',
     },
   },
   {
@@ -420,8 +423,8 @@ export const METHOD = [
   {
     title: { en: 'One pattern at a time, then mixed', he: 'דפוס אחד בכל פעם, ואז ערבוב' },
     body: {
-      en: 'Each unit explains one grammar or sound pattern in a few lines and then shows it in varied sentences, so you generalise instead of memorising. Reviews then mix all units together, which is harder in the moment and better for long-term memory.',
-      he: 'כל יחידה מסבירה בכמה שורות דפוס אחד של דקדוק או הגייה, ואז מציגה אותו במשפטים מגוונים, כדי שתכלילו במקום לשנן. בחזרות כל היחידות מתערבבות — קשה יותר באותו רגע, וטוב יותר לזיכרון לטווח ארוך.',
+      en: 'Each unit explains one grammar or sound pattern in a few lines and then shows it in varied sentences, so you generalise instead of memorising. Reviews then mix all units, so you must recognise which pattern a sentence needs; mixing grammar practice this way has been found to help long-term retention.',
+      he: 'כל יחידה מסבירה בכמה שורות דפוס אחד של דקדוק או הגייה, ואז מציגה אותו במשפטים מגוונים, כדי שתכלילו במקום לשנן. בחזרות כל היחידות מתערבבות, כך שצריך לזהות איזה דפוס המשפט דורש; נמצא שערבוב כזה של תרגול דקדוק עוזר לזכירה לטווח ארוך.',
     },
   },
   {
@@ -434,8 +437,8 @@ export const METHOD = [
   {
     title: { en: 'Small and daily', he: 'מעט, כל יום' },
     body: {
-      en: 'Memory is built by returning, not by cramming. Ten minutes every day beats an hour on Sunday. The session is timed, so you can stop without guilt — and nothing here tries to keep you longer than you planned.',
-      he: 'זיכרון נבנה מחזרות, לא מלמידה דחוסה. עשר דקות כל יום עדיפות על שעה אחת בסוף השבוע. התרגול מתוזמן, כך שאפשר לעצור בלי רגשות אשם — ושום דבר כאן לא מנסה להשאיר אתכם יותר ממה שתכננתם.',
+      en: 'Memory is built by returning, not by cramming. Ten minutes every day does more than one long session a week. The session is timed, so you can stop without guilt — and nothing here tries to keep you longer than you planned.',
+      he: 'זיכרון נבנה מחזרות, לא מלמידה דחוסה. עשר דקות כל יום עושות יותר מתרגול ארוך אחד בשבוע. התרגול מתוזמן, כך שאפשר לעצור בלי רגשות אשם — ושום דבר כאן לא מנסה להשאיר אתכם יותר ממה שתכננתם.',
     },
   },
 ];
@@ -451,8 +454,8 @@ METHOD.push(
   {
     title: { en: 'A streak that forgives', he: 'רצף שיודע לסלוח' },
     body: {
-      en: 'Studies of streaks show that an unbroken run keeps people going, while a broken one makes them quit — even though missing one day does no harm to a habit. So one missed day a week is treated as a rest day, and your total days and best streak can never be lost.',
-      he: 'מחקרים על רצפים מראים שרצף שלם גורם לאנשים להמשיך, ורצף שנשבר גורם להם לנטוש — אף על פי שיום אחד שמפספסים לא פוגע בהרגל. לכן יום אחד שמפספסים בשבוע נחשב יום מנוחה, וסך ימי התרגול ושיא הרצף לעולם לא הולכים לאיבוד.',
+      en: 'In experiments, seeing a broken streak made people less likely to keep going, and being able to repair it softened that; missing a single day does not undo a habit. So one missed day a week counts as a rest day, and your total days and best streak can never be lost.',
+      he: 'בניסויים, רצף שנשבר הפחית את הסיכוי שאנשים ימשיכו, והאפשרות לתקן אותו ריככה את ההשפעה; ויום אחד שמפספסים לא מבטל הרגל. לכן יום אחד שמפספסים בשבוע נחשב יום מנוחה, וסך ימי התרגול ושיא הרצף לעולם לא הולכים לאיבוד.',
     },
   },
 );
@@ -460,8 +463,8 @@ METHOD.push(
 METHOD.unshift({
   title: { en: 'Deliberate practice', he: 'תרגול מכוון' },
   body: {
-    en: 'Skill does not come from hours of repeating what is already easy. Research on expertise (Anders Ericsson, "Peak") describes what works: a specific goal for each session, full attention, immediate feedback, and constant work just beyond what you can already do. Every session here is built that way — it starts from your weakest memories, tells you exactly what was wrong the moment you answer, makes an item harder as soon as you get it right, and points you to the skill where you are weakest.',
-    he: 'מיומנות לא נבנית משעות של חזרה על מה שכבר קל. המחקר על מומחיות (אנדרס אריקסון, "Peak") מתאר מה כן עובד: מטרה מוגדרת לכל תרגול, ריכוז מלא, משוב מיידי, ועבודה מתמדת קצת מעבר למה שכבר יודעים. כל תרגול כאן בנוי כך — הוא מתחיל מהזיכרונות החלשים ביותר שלכם, אומר לכם בדיוק מה היה שגוי ברגע שעניתם, מקשה על פריט ברגע שהצלחתם בו, ומפנה אתכם למיומנות שבה אתם הכי חלשים.',
+    en: 'Practice works better with a clear goal for each session, full attention, immediate feedback, and work a little beyond what is already easy — the idea of "deliberate practice" from expertise research, though how much it explains is debated. Every session here is built that way — it starts from your weakest memories, tells you exactly what was wrong the moment you answer, makes an item harder as soon as you get it right, and points you to the skill where you are weakest.',
+    he: 'תרגול עובד טוב יותר כשיש מטרה ברורה לכל תרגול, ריכוז מלא, משוב מיידי ועבודה קצת מעבר למה שכבר קל — הרעיון של "תרגול מכוון" מהמחקר על מומחיות, אם כי עד כמה הוא מסביר הצלחה עדיין שנוי במחלוקת. כל תרגול כאן בנוי כך — הוא מתחיל מהזיכרונות החלשים ביותר שלכם, אומר לכם בדיוק מה היה שגוי ברגע שעניתם, מקשה על פריט ברגע שהצלחתם בו, ומפנה אתכם למיומנות שבה אתם הכי חלשים.',
   },
 });
 
@@ -481,6 +484,7 @@ export const TIPS = [
   { en: 'Use the hint only after a real attempt. The struggle before the answer is where learning happens.', he: 'השתמשו ברמז רק אחרי ניסיון אמיתי. המאמץ שלפני התשובה הוא המקום שבו הלמידה מתרחשת.' },
   { spoken: true, en: 'Close your eyes on listening exercises. Understanding without text is the skill real conversations need.', he: 'עצמו עיניים בתרגילי הקשבה. הבנה בלי טקסט היא המיומנות ששיחות אמיתיות דורשות.' },
   { spoken: true, en: 'After the first few units, put on a song or a show in the language. You will start catching words you practised here.', he: 'אחרי היחידות הראשונות, שימו שיר או סדרה בשפה. תתחילו לתפוס מילים שתרגלתם כאן.' },
+  { spoken: true, en: 'Once a week, talk with a real person in the language — even 15 minutes with a tutor or a friend. Use the sentences you practised and ask to be corrected.', he: 'פעם בשבוע, דברו בשפה עם אדם אמיתי — אפילו רבע שעה עם מורה או חבר. השתמשו במשפטים שתרגלתם ובקשו שיתקנו אתכם.' },
 ];
 
 export const SCENARIOS = [

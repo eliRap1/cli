@@ -182,7 +182,10 @@ const base = process.env.BASE || 'http://localhost:8080/';
       if (hd['x-api-key'] !== 'sk-ant-test' || !hd['anthropic-version'] || hd['anthropic-dangerous-direct-browser-access'] !== 'true') errors.push('tutor: request headers are wrong: ' + JSON.stringify(hd));
       if (!/^claude-/.test(b.model) || !(b.max_tokens >= 4000) || !b.system || !Array.isArray(b.messages) || b.messages[0].role !== 'user') errors.push('tutor: request body is wrong: ' + JSON.stringify(b).slice(0, 300));
       if ('temperature' in b || 'top_p' in b || 'thinking' in b) errors.push('tutor: the request sends a parameter the current models reject');
+      // The spelling course: the partner corrects spelling, and the alphabet's keyboard is there.
+      if (!/spelling mistake/.test(b.system)) errors.push('tutor: the Russian spelling course does not ask for spelling corrections');
     }
+    if (!(await page.locator('.tutor-kb .kbd').count())) errors.push('tutor: no on-screen keyboard in the Russian spelling course');
     if (await page.locator('.bubble.them b').count()) errors.push('tutor: markup from the model was injected into the page');
     if (!(await page.locator('.bubble.them').first().innerText()).includes('<b>Привет!</b>')) errors.push('tutor: the reply text is not shown as written');
     await shot('18-tutor-he');

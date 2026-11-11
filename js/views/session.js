@@ -12,11 +12,15 @@ import { DAY, dayStart, dayKey } from '../srs.js';
 import { newMilestones, headline, levelInfo } from '../motivation.js';
 import { levelBox, badge } from './motiv.js';
 import { renderStory } from './story.js';
+import { keyRow } from './parts.js';
 import { explainSlips } from '../slips.js';
 
 const AUDIO_ONLY = ['listen-mc', 'dictation'];
 // Nothing new is introduced in the last stretch of a session: there would be no time to practise it.
 const NEW_CUTOFF = 90000;
+// Speaking a sentence known for three weeks or more is timed: starting to speak after more than this
+// counts a right answer as hard (it comes back a little sooner), never as wrong.
+const SLOW_AFTER = 21, SLOW_MS = 8000;
 
 export function sessionView({ mode = 'daily', min }) {
   const course = COURSES[state.course];
@@ -124,7 +128,10 @@ export function sessionView({ mode = 'daily', min }) {
   const onHide = () => persist(true);
   const onVisibility = () => {
     if (document.visibilityState === 'hidden') persist(false);
-    else stepStart = Date.now(); // time spent away is not practice time
+    else {
+      stepStart = Date.now(); // time spent away is not practice time
+      if (step?.shownAt) step.shownAt = Date.now(); // nor is it time spent searching for the words
+    }
   };
   window.addEventListener('pagehide', onHide);
   document.addEventListener('visibilitychange', onVisibility);
@@ -339,37 +346,6 @@ export function sessionView({ mode = 'daily', min }) {
     body.append(h('div.prompt', h('div.label', label), promptNode), grid);
   }
 
-  function keyRow(input) {
-    const act = (fn) => () => { if (input.disabled) return; fn(); input.dispatchEvent(new Event('input')); };
-    // Touch and mouse use pointerdown (so the input keeps focus); keyboards, switches and screen readers
-    // arrive as a click with no pointer behind it.
-    const on = (fn) => ({
-      onpointerdown: (e) => { e.preventDefault(); fn(); },
-      onclick: (e) => { if (e.detail === 0) fn(); },
-    });
-    const put = (ch) => act(() => input.setRangeText(ch, input.selectionStart, input.selectionEnd, 'end'));
-    const back = act(() => {
-      const a = input.selectionStart, b = input.selectionEnd;
-      if (a !== b) input.setRangeText('', a, b, 'end');
-      else if (a > 0) input.setRangeText('', a - 1, a, 'end');
-    });
-    const key = (ch, cls = '') => h('button.key' + cls, { type: 'button', tabIndex: -1, 'aria-label': ch === ' ' ? 'space' : null, ...on(put(ch)) }, ch === ' ' ? h('span.space-bar') : ch);
-    const swap = (sys) => () => { if (input.disabled) return; draft = input.value; state.settings.sysKb = sys; save(); redraw(); };
-    if (course.script && course.keyboard && !state.settings.sysKb) {
-      input.inputMode = 'none';
-      return h('div.kbd', { lang: course.lang, dir: 'ltr' },
-        course.keyboard.map((row) => h('div.kbd-row', [...row].map((ch) => key(ch)))),
-        h('div.kbd-row',
-          h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': t('kbdSystem'), ...on(swap(true)) }, icon('kbd', 20)),
-          key(','), key(' ', '.space'), key('.'), key('-'),
-          h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': 'backspace', ...on(back) }, icon('bksp', 22))));
-    }
-    if (!course.keys.length && !course.script) return null;
-    return h('div.keys', { dir: 'ltr' },
-      course.keys.map((ch) => key(ch)),
-      course.script ? h('button.key', { type: 'button', tabIndex: -1, 'aria-label': t('kbdApp'), ...on(swap(false)) }, icon('kbd', 18)) : null);
-  }
-
   function typed(label, promptNode, targets, hintable, { pronouns = true, anyNumber = false, answerIt = false } = {}) {
     const input = h('input.answer', {
       type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off',
@@ -397,7 +373,7 @@ export function sessionView({ mode = 'daily', min }) {
       feedback({ correct: false, rating: 1, input: '', gaveUp: true });
     };
     body.append(h('div.prompt', h('div.label', label), promptNode, hintBox),
-      h('div.answer-wrap', input, keyRow(input)));
+      h('div.answer-wrap', input, keyRow(input, course, (sys) => { draft = input.value; state.settings.sysKb = sys; save(); redraw(); })));
     foot.append(
       h('div.row',
         h('button.btn.ghost', { type: 'button', onclick: giveUp }, t('dontKnow')),
@@ -411,6 +387,12 @@ export function sessionView({ mode = 'daily', min }) {
   function speakEx(label, promptNode, targets, { pronouns = true, anyNumber = false, answerIt = false } = {}) {
     const status = h('div.heard');
     const useMic = canRecognize && tog.mic && !micRefused;
+    // A sentence known for weeks should come without a long search: how long it takes to start speaking
+    // is noted (from the prompt to the first sound heard), and a slow right answer counts as hard, never
+    // as wrong. New, missed and retried items are not timed.
+    const card = cs.cards[step.cid];
+    const timed = step.ex === 'speak' && !step.retry && card && card.s >= SLOW_AFTER;
+    if (timed && !step.shownAt) step.shownAt = Date.now();
     const mic = h('button.mic', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 42));
     mic.onclick = () => {
       if (revealed) return; // the answer is on screen now: saying it again proves nothing
@@ -418,7 +400,9 @@ export function sessionView({ mode = 'daily', min }) {
       stopSpeaking();
       mic.classList.add('live');
       status.textContent = t('listening');
-      const mine = (listening = recognize(course.lang, (interim) => { status.textContent = interim; }));
+      const tapped = Date.now();
+      let firstSound = 0;
+      const mine = (listening = recognize(course.lang, (interim) => { firstSound ||= Date.now(); status.textContent = interim; }));
       mine.promise.then((guesses) => {
         if (listening !== mine) return;
         listening = null;
@@ -444,7 +428,9 @@ export function sessionView({ mode = 'daily', min }) {
         status.className = 'heard';
         status.textContent = '';
         // Right only at the second try, or after peeking at the question: remembered, but not easily.
-        feedback({ correct: r.ok, rating: r.ok ? (step.spokenOnce || step.peeked ? 2 : 3) : 1, input: r.heard, spoken: !answerIt, answerIt, heardIt: answerIt });
+        // Right, but only after a long search for a sentence known for weeks: the same.
+        const slow = timed && r.ok && !step.spokenOnce && (firstSound || tapped) - step.shownAt > SLOW_MS;
+        feedback({ correct: r.ok, rating: r.ok ? (step.spokenOnce || step.peeked || slow ? 2 : 3) : 1, input: r.heard, spoken: !answerIt, answerIt, heardIt: answerIt, slow });
       }).catch((e) => {
         if (listening !== mine) return;
         listening = null;
@@ -468,7 +454,7 @@ export function sessionView({ mode = 'daily', min }) {
 
   // ── feedback ───────────────────────────────────────────────────────────────
 
-  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false }) {
+  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false, slow = false }) {
     const current = step;
     const { item } = current;
     stopListening();
@@ -523,6 +509,7 @@ export function sessionView({ mode = 'daily', min }) {
       rows.push(h('div.fb-answer', tl(item.st || item.t, course), playBtn(item, course)));
     }
     if (!answerIt) rows.push(h('div.fb-meaning', meaning(item)));
+    if (slow) rows.push(h('p.hint', t('startSooner')));
     // In the spelling course a misspelling is explained by the rule it breaks, in one line.
     const why = !correct && d ? explainSlips(course, d.target.filter((w) => w.typed).map((w) => ({ typed: w.typed, target: w.w }))) : [];
     for (const w of why) rows.push(h('div.fb-why', ...rich(w.text[ui], course)));
