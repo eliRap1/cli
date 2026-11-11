@@ -86,7 +86,7 @@ Scenario for this conversation: ${scenario}
 How to reply:
 - Stay in ${course.name.en}. Keep each turn to one or two short sentences and end with a simple question so the learner has something to answer.
 - Build your sentences mostly from material the learner has already studied, listed below, plus at most one or two new words per turn. Recycling their known words in new combinations is the goal.
-- If the learner writes in ${UI_NAME[ui]} or English, treat it as "how do I say this?" and show them.
+- If the learner writes in Hebrew or English, treat it as "how do I say this?" and show them.
 - Correct only what matters: errors that change the meaning or that a native speaker would notice. Praise is unnecessary; a correct message just gets "✓".
 
 Write plain text only: no markdown, no asterisks, no headings.

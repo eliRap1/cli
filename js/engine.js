@@ -164,7 +164,11 @@ export function buildChoices(item, { course, cs, ui, rng, reverse = false }) {
   untaught.sort(byScore);
   // Untaught material is used only while fewer than three taught candidates exist.
   const pool = taught.length >= 3 ? taught.slice(0, 6) : [...taught, ...untaught.slice(0, 6 - taught.length)];
-  const wrong = shuffle(pool, rng).slice(0, 3).map((p) => p.o);
+  // A letter's look-alike (Ц / Ч, Ш / Щ), once taught, is always one of the options: that is the
+  // distinction the exercise is for.
+  const twin = letter ? taught.find((p) => CONFUSABLE.some((pair) => pair.includes(me) && pair.includes(p.o.t[0]))) : null;
+  const rest = shuffle(pool.filter((p) => p !== twin), rng);
+  const wrong = (twin ? [twin, ...rest] : rest).slice(0, 3).map((p) => p.o);
   return shuffle([item, ...wrong], rng).map((o) => ({ text: o[field], correct: o.id === item.id, item: o }));
 }
 

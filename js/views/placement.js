@@ -118,7 +118,7 @@ export function placementView() {
       ? [h('p.lead', t(course.script ? 'plLeadRead' : 'plLeadKnow')), list.node,
         h('button.btn.primary', { type: 'button', onclick: apply }, t('plApply')),
         h('button.btn.link', { type: 'button', onclick: () => { list.stop(); leave('course'); } }, t('cancel'))]
-      : [h('p.lead', t('plNothing')), h('button.btn.primary', { type: 'button', onclick: () => go('course') }, t('back'))]);
+      : [h('p.lead', t(course.placement ? 'plNothingScript' : 'plNothing')), h('button.btn.primary', { type: 'button', onclick: () => go('course') }, t('back'))]);
   root._cleanup = () => list.stop();
   return root;
 }

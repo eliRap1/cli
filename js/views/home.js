@@ -102,7 +102,9 @@ export function homeView() {
   // Single-skill drills need something learned first.
   const anyDrill = drills.some(([, , n]) => n > 0);
 
-  const tip = TIPS[Math.abs(dayKey(now).split('-').reduce((a, b) => a + Number(b), 0)) % TIPS.length];
+  // Tips about listening to a language you are learning to speak do not fit a reading-and-spelling course.
+  const tips = TIPS.filter((x) => !(x.spoken && course.script));
+  const tip = tips[Math.abs(dayKey(now).split('-').reduce((a, b) => a + Number(b), 0)) % tips.length];
 
   return h('div.page',
     h('header.top', h('div.logo.small', mark(30), 'Daber'), chips),

@@ -158,6 +158,11 @@ function fingerSlip(a, b) {
   return !isVowel(long[i - 1]) && !isVowel(long[i + 1]);
 }
 
+// Spellings that sound the same, per language.
+const SOUNDS = {
+  es: (s) => s.replace(/(^|[^c])h/g, '$1').replace(/v/g, 'b').replace(/ll/g, 'y'),
+};
+
 // Accent-insensitive view of a lexicon, built once per (set, language).
 const foldedCache = new WeakMap();
 function foldedLexicon(lexicon, lang) {
@@ -168,7 +173,8 @@ function foldedLexicon(lexicon, lang) {
   return byLang.get(id);
 }
 
-// result: 'ok' | 'accent' (only diacritics differ) | 'typo' (one finger slip that cannot be grammar) | 'wrong'
+// result: 'ok' | 'accent' (only diacritics differ) | 'typo' (one finger slip that cannot be grammar) |
+//         'spelling' (sounds exactly right, spelled as heard: asta luego) | 'wrong'
 // typos: false = no slip is forgiven (speech; literacy courses, where spelling is the skill).
 // pronouns: false = the subject pronoun may not be left out (dictation: write what was said).
 // The courses use "Dani" as the learner's name in sentences like "Me llamo Dani." Learners say their own
@@ -264,6 +270,14 @@ export function checkTyped(input, targets, { lang = '', strict = false, lexicon 
       const fa = loose ? fold(a, lang) : a, fb = loose ? fold(b, lang) : b;
       if (fb.length >= 5 && fingerSlip(fa, fb) && !known(a)) return out('typo', i);
     }
+  }
+  // Spelled the way it sounds (Spanish: a silent h left out, b for v, y for ll): the learner knows the
+  // phrase; only the spelling is off. Counted, with the spelling shown. Not with strict accents.
+  const sounds = SOUNDS[lang.slice(0, 2)];
+  if (sounds && !strict && typos) {
+    const su = sounds(fold(us, lang));
+    const hit = forms.findIndex((f) => f.some((t) => sounds(fold(t, lang)) === su));
+    if (hit >= 0) return out('spelling', hit);
   }
   return out('wrong');
 }

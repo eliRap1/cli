@@ -56,7 +56,8 @@ export function courseView({ unit: focus } = {}) {
             ? h('button.btn.ghost', { type: 'button', onclick: () => go('story?unit=' + unit.id) }, t(course.script ? 'storyOpenText' : 'storyOpen')) : null,
           seen < unit.items.length
             ? h('button.btn.link', { type: 'button', onclick: () => skipUnit(unit) }, t('skipUnit')) : null));
-    })));
+    })),
+    h('p.hint', t('courseEnds')));
   // Bring the unit asked for into view once the page is on screen.
   if (focus && course.unitById[focus]) {
     requestAnimationFrame(() => page.querySelector(`[data-unit="${focus}"]`)?.scrollIntoView({ block: 'start' }));

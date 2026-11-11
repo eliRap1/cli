@@ -310,6 +310,13 @@ const S = {
   storyRoleHint: ['You are {who}. The others speak; at your turn you see the meaning — say the line.', 'אתם {who}. האחרים מדברים; כשמגיע תורכם מופיע הפירוש — אמרו את השורה.'],
   storyRoleDone: ['Your lines: {ok} of {n} said right.', 'השורות שלכם: {ok} מתוך {n} נאמרו נכון.'],
   storySayIt: ['Say the line aloud, then check yourself.', 'אמרו את השורה בקול, ואז בדקו בעצמכם.'],
+  almostSpelling: ['Counted — it sounds right; check the spelling', 'נחשב נכון — זה נשמע נכון; שימו לב לכתיב'],
+  pTooEarly: ['Ask again after your first week: the first days are always faster than the pace that follows.', 'כדאי לבדוק שוב אחרי השבוע הראשון: הימים הראשונים תמיד מהירים מהקצב שאחריהם.'],
+  pHonestScript: ['Reading and spelling come faster than a new language: you already know the words. Each spelling unit is one rule; once you have met them all, writing messages is mostly practice.', 'קריאה וכתיב באים מהר יותר משפה חדשה: את המילים אתם כבר מכירים. כל יחידת כתיב היא כלל אחד; אחרי שפגשתם את כולם, כתיבת הודעות היא בעיקר עניין של תרגול.'],
+  plNothingScript: ['All the alphabet groups have already been checked or started. To skip a spelling unit you already know, open it on the course map and tap "I know this unit — skip it".', 'כל קבוצות האותיות כבר נבדקו או התחילו. כדי לדלג על יחידת כתיב שאתם כבר יודעים, פתחו אותה במפת הקורס והקישו "היחידה מוכרת לי — לדלג".'],
+  sessionAllDone: ["That's everything due today", 'זה כל מה שיש להיום'],
+  courseFinished: ['You have met everything in this course so far ({n} units). Nothing more is due today — replay a conversation, talk with the tutor, or watch something in the language.', 'פגשתם את כל מה שיש בקורס בינתיים ({n} יחידות). להיום אין עוד חזרות — אפשר לשמוע שוב שיחה, לדבר עם המורה, או לצפות במשהו בשפה.'],
+  courseEnds: ['This is where the course ends for now.', 'כאן הקורס נגמר בינתיים.'],
   ownName: ['Dani stands for you: use your own name — any name is accepted.', 'דני הוא בשבילכם: השתמשו בשם שלכם — כל שם יתקבל.'],
   recUnused: ['Not practised yet — try it', 'עוד לא תרגלתם — כדאי לנסות'],
   recDrill: ['Weakest', 'הכי חלש'],
@@ -472,8 +479,8 @@ export const TIPS = [
   { en: 'Forgetting a little between reviews is the point: relearning at that moment is what makes memory last.', he: 'לשכוח קצת בין חזרות זו המטרה: למידה מחדש ברגע הזה היא מה שגורם לזיכרון להחזיק.' },
   { en: 'Do today\'s minutes even on a bad day. A short session keeps hundreds of reviews from piling up.', he: 'עשו את הדקות של היום גם ביום גרוע. תרגול קצר מונע ממאות חזרות להצטבר.' },
   { en: 'Use the hint only after a real attempt. The struggle before the answer is where learning happens.', he: 'השתמשו ברמז רק אחרי ניסיון אמיתי. המאמץ שלפני התשובה הוא המקום שבו הלמידה מתרחשת.' },
-  { en: 'Close your eyes on listening exercises. Understanding without text is the skill real conversations need.', he: 'עצמו עיניים בתרגילי הקשבה. הבנה בלי טקסט היא המיומנות ששיחות אמיתיות דורשות.' },
-  { en: 'After the first few units, put on a song or a show in the language. You will start catching words you practised here.', he: 'אחרי היחידות הראשונות, שימו שיר או סדרה בשפה. תתחילו לתפוס מילים שתרגלתם כאן.' },
+  { spoken: true, en: 'Close your eyes on listening exercises. Understanding without text is the skill real conversations need.', he: 'עצמו עיניים בתרגילי הקשבה. הבנה בלי טקסט היא המיומנות ששיחות אמיתיות דורשות.' },
+  { spoken: true, en: 'After the first few units, put on a song or a show in the language. You will start catching words you practised here.', he: 'אחרי היחידות הראשונות, שימו שיר או סדרה בשפה. תתחילו לתפוס מילים שתרגלתם כאן.' },
 ];
 
 export const SCENARIOS = [

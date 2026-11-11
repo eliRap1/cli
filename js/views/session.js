@@ -478,10 +478,10 @@ export function sessionView({ mode = 'daily', min }) {
     const title = h('div.fb-title');
     const box = h('div.fb');
     const paint = () => {
-      box.className = 'fb ' + (selfGrade ? 'neutral' : res.correct ? (res.rating < 3 && (verdict === 'accent' || verdict === 'typo') ? 'warn' : 'ok') : 'bad');
+      box.className = 'fb ' + (selfGrade ? 'neutral' : res.correct ? (res.rating < 3 && (verdict === 'accent' || verdict === 'typo' || verdict === 'spelling') ? 'warn' : 'ok') : 'bad');
       title.textContent = selfGrade ? t('compare')
         : !res.correct ? t(gaveUp ? 'hereItIs' : 'notQuite')
-        : verdict === 'accent' ? t('almostAccent') : verdict === 'typo' ? t('almostTypo') : t('correct');
+        : verdict === 'accent' ? t('almostAccent') : verdict === 'typo' ? t('almostTypo') : verdict === 'spelling' ? t('almostSpelling') : t('correct');
     };
     paint();
 
@@ -489,7 +489,7 @@ export function sessionView({ mode = 'daily', min }) {
     // The comparison shown uses the same accent rule as the verdict, so a missed accent that made the
     // answer wrong is the thing that gets highlighted. An answer accepted with a warning (accent, typo)
     // is compared exactly, against the answer it was taken for, so the learner sees what to fix.
-    const near = verdict === 'accent' || verdict === 'typo';
+    const near = verdict === 'accent' || verdict === 'typo' || verdict === 'spelling';
     const compared = typedAnswer || (spoken && !correct);
     const d = compared ? diffWords(input, near && best ? best : item.t, course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
     // A misspelled word shows exactly which letters were wrong; a wrong word is marked as a whole.
@@ -554,7 +554,7 @@ export function sessionView({ mode = 'daily', min }) {
         side.push(b);
       }
       // What was wrong is shown above; this is the why — the unit's rule, one tap away, no AI needed.
-      if (!correct && item.k !== 'l') {
+      if (!correct) {
         // The rule behind the slip when there is one; otherwise the unit this item belongs to.
         const unit = course.unitById[why[0]?.unit] || course.unitById[item.unit];
         const fillRule = () => { if (!rule.childNodes.length) rule.append(h('div.eyebrow', t('ruleOf', { n: unit.index + 1 }), ' · ', unit.title[ui]), ...rich(unit.pattern[ui], course)); };
@@ -614,12 +614,15 @@ export function sessionView({ mode = 'daily', min }) {
     const earned = headline(newMilestones({ course, cs, days: state.days, earned: state.milestones }));
     const levelNow = levelInfo(cs.xp || 0).level;
     const any = s.n || s.newItems || s.story;
+    const ranOut = mode === 'daily' && s.elapsed < limit;
+    const finished = ranOut && course.items.every((i) => cs.intro[i.id]);
     const mins = Math.max(1, Math.round(s.elapsed / 60000));
     root.classList.add('done');
     body.replaceChildren(h('div.card.summary',
       h('div.sum-head',
         h('div.medal' + (any ? '' : '.quiet'), icon(any ? 'check' : 'moon', 44)),
-        h('h2', t(any ? 'sessionDone' : mode === 'daily' ? 'emptyDaily' : 'emptyFocus'))),
+        h('h2', t(!any ? (mode === 'daily' ? 'emptyDaily' : 'emptyFocus') : ranOut ? 'sessionAllDone' : 'sessionDone'))),
+      finished ? h('p.lead', t('courseFinished', { n: course.units.length })) : null,
       // What went wrong comes first: it is the one thing on this screen worth acting on.
       s.mistakes.length ? h('div.card',
         h('h3', t('toReview')),

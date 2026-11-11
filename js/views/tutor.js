@@ -2,7 +2,7 @@
 
 import { h, icon, tl, go, toast } from '../ui.js';
 import { t, SCENARIOS } from '../i18n.js';
-import { state, courseState } from '../store.js';
+import { state, courseState, addTime, save } from '../store.js';
 import { COURSES } from '../courses.js';
 import { aiReady, ask, aiProblem, tutorSystem, parseTutor } from '../ai.js';
 import { speak, canRecognize, recognize } from '../tts.js';
@@ -31,7 +31,7 @@ export function tutorView() {
   }
 
   const chat = (chats[course.id] ||= { scenario: 0, turns: [] });
-  const known = course.items.filter((i) => cs.intro[i.id] && i.k !== 'l').slice(-160).map((i) => i.t);
+  const known = course.items.filter((i) => cs.intro[i.id] && i.k !== 'l').map((i) => i.t);
   const list = h('div.chat');
   const input = h('input.answer', {
     type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false,
@@ -71,6 +71,7 @@ export function tutorView() {
     const mine = { role: 'user', text, hidden };
     chat.turns.push(mine);
     repaint();
+    const t0 = Date.now();
     try {
       const raw = await ask({
         system: tutorSystem({ course, known, ui, scenario: SCENARIOS[chat.scenario].en }),
@@ -80,6 +81,8 @@ export function tutorView() {
       const parsed = parseTutor(raw);
       if (!hidden && parsed.feedback) mine.feedback = parsed.feedback;
       chat.turns.push({ role: 'assistant', raw, ...parsed });
+      // A conversation turn is practice: writing it, waiting and reading the reply (capped like a step).
+      if (!hidden) { addTime(Math.min(60000, Date.now() - t0 + 15000), course.id); save(); }
       if (state.settings.audio && chat.view.alive) speak(parsed.reply, course.lang, voice());
     } catch (e) {
       if ((chat.run || 0) !== run) return;

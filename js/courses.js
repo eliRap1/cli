@@ -62,6 +62,19 @@ function build(raw) {
   // sentences the learner was never taught as items — known words in new combinations — which is where
   // knowing a list turns into using a language. Not part of unit.items: they are never "introduced".
   course.transfer = [];
+  // A story line that contains a whole taught item is also right with that item's own alternatives
+  // ("Tengo que irme" ↔ "Me tengo que ir"). Only an item's alts — never "similar" groups, which can differ.
+  const withAlts = course.items.filter((it) => it.alt.length && it.k !== 'l' && it.words >= 2)
+    .map((it) => ({ core: it.t.replace(/[.!?¡¿…]+$/u, '').replace(/^[¡¿]/u, ''), alts: it.alt.map((a) => a.replace(/[.!?¡¿…]+$/u, '').replace(/^[¡¿]/u, '')) }));
+  const altsOf = (line) => {
+    const out = [];
+    for (const { core, alts } of withAlts) {
+      const at = line.indexOf(core);
+      if (at < 0) continue;
+      for (const a of alts) out.push(line.slice(0, at) + a + line.slice(at + core.length));
+    }
+    return [...new Set(out)].slice(0, 6);
+  };
   const taken = { t: new Set(course.items.map((i) => normalize(i.t, raw.lang))), en: new Set(course.items.map((i) => i.en)), he: new Set(course.items.map((i) => i.he)) };
   for (const unit of course.units) {
     unit.transfer = [];
@@ -72,7 +85,7 @@ function build(raw) {
     for (const { l, i, n } of lines) {
       if (!keep.has(i) || taken.t.has(normalize(l.t, raw.lang))) continue;
       taken.t.add(normalize(l.t, raw.lang)); taken.en.add(l.en); taken.he.add(l.he);
-      const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: [], say: null, st: l.st || null, k: 's', words: n, x: true };
+      const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: altsOf(l.t), say: null, st: l.st || null, k: 's', words: n, x: true };
       item.c = l.t.trim().split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).reduce((a, b) => (b.length >= a.length ? b : a), '');
       wordsOf(l.t, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
       unit.transfer.push(item);

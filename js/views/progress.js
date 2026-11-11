@@ -83,8 +83,9 @@ export function progressView() {
   const pace = activeDays >= 3 && recentNew > 0 ? recentNew / span : 0;
   const outlook = h('div.card',
     h('h3', t('pOutlook')),
-    pace && left ? h('p', t('pPace', { n: (Math.round(pace * 10) / 10).toLocaleString(ui), weeks: Math.max(1, Math.ceil(left / pace / 7)) })) : null,
-    h('p.hint', t('pHonest')));
+    span < 7 ? h('p', t('pTooEarly'))
+      : pace && left ? h('p', t('pPace', { n: (Math.round(pace * 10) / 10).toLocaleString(ui), weeks: Math.max(1, Math.ceil(left / pace / 7)) })) : null,
+    h('p.hint', t(course.script ? 'pHonestScript' : 'pHonest')));
 
   const info = streakInfo(state.days, now);
   // Of each kind of milestone only the highest reached: "100 met" already says "50 met".
