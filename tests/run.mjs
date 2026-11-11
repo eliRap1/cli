@@ -958,6 +958,12 @@ test('slips: a Russian misspelling is explained by the rule it breaks, and only 
   assert.deepEqual(why('здраствуйте', 'здравствуйте'), ['ru14']);
   assert.deepEqual(why('руский', 'русский'), ['ru15']);
   assert.deepEqual(why('подезд', 'подъезд'), ['ru06']);
+  // An unstressed ending: the rule of unit 17 (check it against a stressed one), not the general vowel rule.
+  assert.deepEqual(why('мамай', 'мамой'), ['ru17']);
+  assert.deepEqual(why('работи', 'работе'), ['ru17']);
+  assert.deepEqual(why('помнешь', 'помнишь'), ['ru17']);
+  assert.deepEqual(why('видют', 'видят'), ['ru17']);
+  assert.deepEqual(why('росии', 'россии'), ['ru15'], 'a doubled letter is not an ending slip');
   assert.deepEqual(why('кошка', 'собака'), [], 'a different word is not a spelling slip');
   assert.equal(explainSlips(COURSES.es, [{ typed: 'grasias', target: 'gracias' }]).length, 0, 'only courses with rules');
 });

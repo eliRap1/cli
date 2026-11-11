@@ -18,6 +18,21 @@ export default {
     he: 'קוראים כמו שכותבים, ושימושית כבר מהאספרסו הראשון — סיומות הפעלים ידרשו סבלנות בהמשך.',
   },
   defaultProfile: { listen: 0, read: 0, speak: 0, write: 0 },
+  // Questions and the items that really answer them, for the "answer it" step (heard question, spoken answer).
+  replies: {
+    'it02:come_ti_chiami': ['it02:mi_chiamo', 'it02:sono_dani'],
+    'it02:di_dove_sei': ['it02:sono_di_tel_aviv', 'it02:non_sono_di_qui'],
+    'it02:sei_di_qui': ['it02:non_sono_di_qui'],
+    'it03:come_stai': ['it03:sto_bene', 'it03:molto_bene', 'it03:cosi_cosi', 'it03:non_sto_bene', 'it03:sono_stanco', 'it03:sono_stanca'],
+    'it03:come_va': ['it03:sto_bene', 'it03:molto_bene', 'it03:cosi_cosi', 'it03:non_sto_bene'],
+    'it04:cosa_vuoi': ['it04:vorrei_un_caffe', 'it04:voglio_una_birra', 'it04:vorrei_una_pizza', 'it04:non_voglio_niente'],
+    'it05:hai_fame': ['it05:ho_fame', 'it05:non_ho_fame'],
+    'it05:hai_tempo': ['it05:non_ho_tempo'],
+    'it06:quanto_costa': ['it06:costa_cinque_euro'],
+    'it06:che_ore_sono': ['it06:sono_le_tre'],
+    'it07:capisci': ['it07:non_capisco'],
+    'it08:dove_vai': ['it08:vado_a_casa', 'it08:vado_alla_stazione'],
+  },
   units: [
     {
       id: 'it01',

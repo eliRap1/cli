@@ -1501,8 +1501,8 @@ export default {
  },
  "de13": {
   "title": {
-   "en": "To the station",
-   "he": "בדרך לתחנה"
+   "en": "Bus or taxi?",
+   "he": "אוטובוס או מונית?"
   },
   "lines": [
    {

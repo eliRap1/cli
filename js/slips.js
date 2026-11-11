@@ -1,5 +1,6 @@
 // Explains a spelling slip in the Russian literacy course by the rule it breaks: "рестаран" for
-// "ресторан" is the unstressed о (unit 7), "хлеп" for "хлеб" the final consonant (unit 9). The learner
+// "ресторан" is the unstressed о (unit 7), "хлеп" for "хлеб" the final consonant (unit 9), "с мамай"
+// for "с мамой" the unstressed ending (unit 17). The learner
 // hears the word correctly — what they need is the reason the spelling differs from the sound.
 // Pure functions; the short texts live in the course data (course.slips, keyed by unit id).
 
@@ -30,10 +31,17 @@ export function edits(typed, target) {
   return ops.reverse();
 }
 
+const VOWEL = /[аоуыэяёюие]/;
+
 // Which spelling rule (unit id) explains one edit, or null.
 function ruleFor(e, word) {
   const prev = word[e.at - 1], next = word[e.at + 1];
   if (e.op === 'sub') {
+    // A vowel swapped in the last syllable of a longer word: the unstressed ending (мамой, работе,
+    // помнишь, знают), checked against a stressed one — unless the letters after ж ш ч щ explain it.
+    const ending = VOWEL.test(e.t) && VOWEL.test(e.u) && !VOWEL.test(word.slice(e.at + 1)) && VOWEL.test(word.slice(0, e.at));
+    const hush = HUSH.has(prev) && ((e.t === 'и' && e.u === 'ы') || (e.t === 'а' && e.u === 'я') || (e.t === 'у' && e.u === 'ю'));
+    if (ending && !hush) return 'ru17';
     if (e.t === 'о' && e.u === 'а') return 'ru07';
     if ((e.t === 'е' || e.t === 'я') && (e.u === 'и' || e.u === 'е' || e.u === 'я')) return 'ru08';
     if (VOICED[e.t] === e.u && (next === undefined || VOICELESS.has(next))) return 'ru09';

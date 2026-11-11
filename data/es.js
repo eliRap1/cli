@@ -28,6 +28,8 @@ export default {
     ['es07:estudio', 'es13:aprendo'],
     ['es03:que_bien', 'es18:que_bueno'],
     ['es07:como_dices', 'es16:como_q'],
+    // "bueno" (good) is also an accepted "Well…": never one offered as a wrong meaning of the other.
+    ['es14:bueno', 'es19:pues'],
   ],
   // Teaching order: reactions and fillers (es19) right after the first ten units, the past (es17) by month two.
   order: ['es01', 'es02', 'es03', 'es04', 'es05', 'es06', 'es07', 'es08', 'es09', 'es10', 'es19', 'es11', 'es12', 'es17', 'es13', 'es14', 'es15', 'es16', 'es18', 'es20'],
@@ -40,8 +42,8 @@ export default {
     'es03:que_tal': ['es03:estoy_bien', 'es03:muy_bien', 'es03:mas_o_menos', 'es03:estoy_cansado', 'es03:estoy_cansada'],
     'es04:que_quieres': ['es04:quiero_cafe', 'es04:cafe_con_leche', 'es04:no_quiero_nada'],
     'es05:tienes_tiempo': ['es05:no_tengo_tiempo', 'es05:tengo_que_irme'],
-    'es06:que_hora_es': ['es06:son_las_tres', 'es06:es_la_una'],
-    'es06:cuanto_cuesta': ['es06:cinco_euros'],
+    'es06:que_hora_es': ['es06:son_las_tres', 'es06:es_la_una', 'es06:y_media'],
+    'es06:cuanto_cuesta': ['es06:cinco_euros', 'es06:son_doce_euros', 'es06:tres_cincuenta'],
     'es08:adonde_vas': ['es08:voy_a_casa', 'es08:voy_al_trabajo', 'es20:aeropuerto'],
     'es08:esta_lejos': ['es08:esta_cerca'],
     'es09:que_vas_a_hacer': ['es09:voy_a_comer', 'es09:voy_a_descansar', 'es09:manana_trabajar'],
@@ -53,6 +55,9 @@ export default {
     'es16:cuantos_anos': ['es16:tengo_anos'],
     'es17:que_hiciste': ['es17:fui', 'es17:vi_pelicula', 'es17:hable'],
     'es17:te_gusto': ['es17:fue_increible'],
+    'es07:a_que_te_dedicas': ['es07:soy_ingeniero'],
+    'es17:que_tal_finde': ['es17:no_hice_nada', 'es17:fue_increible'],
+    'es09:quedamos': ['es12:claro', 'es12:puede_ser'],
   },
   units: [
     {

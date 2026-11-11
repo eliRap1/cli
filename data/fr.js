@@ -20,6 +20,21 @@ export default {
     he: 'לוקח כמה שבועות להתרגל לכתיב כי הרבה אותיות שקטות, אבל חצי מאוצר המילים כבר מוכר לכם מאנגלית.',
   },
   defaultProfile: { listen: 0, read: 0, speak: 0, write: 0 },
+  // Questions and the items that really answer them, for the "answer it" step (heard question, spoken answer).
+  replies: {
+    'fr02:comment_tu_tappelles': ['fr02:je_mappelle', 'fr02:je_suis'],
+    'fr02:tu_es_d_ici': ['fr02:je_suis_d_israel'],
+    'fr03:ca_va': ['fr03:ca_va_bien', 'fr03:tres_bien', 'fr03:pas_mal', 'fr03:je_suis_fatigue', 'fr03:je_suis_fatiguee'],
+    'fr03:comment_allez_vous': ['fr03:tres_bien', 'fr03:ca_va_bien'],
+    'fr03:tu_es_fatigue': ['fr03:je_suis_fatigue', 'fr05:je_ne_suis_pas_fatigue'],
+    'fr04:tu_veux_un_cafe': ['fr01:non_merci', 'fr04:cafe_sans_sucre'],
+    'fr05:tu_as_faim': ['fr05:j_ai_faim', 'fr05:je_n_ai_pas_faim'],
+    'fr06:c_est_combien': ['fr06:ca_coute_cinq_euros'],
+    'fr06:il_est_quelle_heure': ['fr06:il_est_trois_heures'],
+    'fr07:tu_parles_francais': ['fr07:je_parle_un_peu_francais'],
+    'fr07:vous_parlez_anglais': ['fr07:je_parle_anglais'],
+    'fr08:tu_vas_ou': ['fr08:je_vais_a_la_gare', 'fr08:je_vais_manger', 'fr08:je_vais_prendre_un_cafe'],
+  },
   units: [
     {
       id: 'fr01',

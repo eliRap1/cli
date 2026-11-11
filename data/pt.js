@@ -18,6 +18,22 @@ export default {
     he: 'פורטוגזית ברזילאית כפי שמדברים אותה בברזיל: הדקדוק מתחיל בעדינות, ולהגייה צריך להתרגל יותר ממה שהכתיב מרמז.',
   },
   defaultProfile: { listen: 0, read: 0, speak: 0, write: 0 },
+  // Questions and the items that really answer them, for the "answer it" step (heard question, spoken answer).
+  replies: {
+    'pt02:qual_seu_nome': ['pt02:meu_nome'],
+    'pt02:de_onde': ['pt02:sou_de_israel', 'pt02:nao_sou_daqui'],
+    'pt02:voce_e_daqui': ['pt02:nao_sou_daqui'],
+    'pt03:tudo_bem': ['pt03:tudo_otimo', 'pt03:estou_bem', 'pt03:estou_cansado', 'pt03:estou_cansada'],
+    'pt03:como_voce_esta': ['pt03:estou_bem', 'pt03:muito_bem', 'pt03:estou_cansado', 'pt03:estou_cansada'],
+    'pt04:o_que_voce_quer': ['pt04:quero_cafe', 'pt04:quero_cerveja', 'pt04:cafe_com_leite'],
+    'pt05:voce_tem_carro': ['pt05:tenho_carro', 'pt05:nao_tenho_carro'],
+    'pt05:voce_esta_com_fome': ['pt05:estou_com_fome'],
+    'pt06:quanto_custa': ['pt06:custa_dez_reais'],
+    'pt06:que_horas_sao': ['pt06:sao_tres_horas'],
+    'pt07:voce_fala_ingles': ['pt07:falo_ingles'],
+    'pt07:voce_entende': ['pt07:nao_entendo'],
+    'pt08:voce_vai_hotel': ['pt08:vou_para_praia'],
+  },
   units: [
     {
       id: 'pt01',

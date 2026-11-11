@@ -23,6 +23,30 @@ export default {
   // Teaching order (ids never change, so progress is kept): conversation glue (de14) right after
   // can / must (de12), and the past (de15) after likes (it uses der Film and fahren).
   order: ['de01', 'de02', 'de03', 'de04', 'de05', 'de06', 'de07', 'de08', 'de09', 'de12', 'de14', 'de10', 'de15', 'de11', 'de13'],
+  // Questions and the items that really answer them, for the "answer it" step (heard question, spoken answer).
+  replies: {
+    'de02:woher_kommst_du': ['de02:ich_komme_aus_israel'],
+    'de03:wie_gehts': ['de03:mir_gehts_gut', 'de03:sehr_gut_danke', 'de03:nicht_so_gut', 'de03:es_geht', 'de03:ich_bin_muede'],
+    'de03:bist_du_muede': ['de03:ich_bin_muede', 'de03:ich_bin_nicht_muede'],
+    'de04:moechtest_du_ein_bier': ['de01:nein_danke'],
+    'de04:was_moechtest_du': ['de04:ich_moechte_ein_wasser', 'de04:einen_kaffee_bitte', 'de04:ich_moechte_eine_pizza'],
+    'de05:hast_du_hunger': ['de05:ich_habe_hunger', 'de13:ich_habe_keinen_hunger'],
+    'de05:hast_du_zeit': ['de05:ich_habe_keine_zeit', 'de08:morgen_habe_ich_zeit'],
+    'de06:wie_viel_kostet_das': ['de06:das_kostet_fuenf_euro', 'de06:das_macht'],
+    'de06:wie_spaet_ist_es': ['de06:es_ist_drei_uhr', 'de06:es_ist_halb_acht'],
+    'de07:verstehst_du_das': ['de07:ich_verstehe_nicht'],
+    'de08:arbeitest_du_morgen': ['de12:ich_muss_morgen_arbeiten', 'de08:morgen_habe_ich_zeit'],
+    'de08:was_machst_du_heute': ['de08:ich_arbeite_heute', 'de08:heute_arbeite_ich', 'de09:ich_fahre_nach_berlin'],
+    'de09:wohin_gehst_du': ['de09:ich_gehe_nach_hause'],
+    'de09:entschuldigung_wo_ist_der_bahnhof': ['de09:geradeaus_und_dann_rechts'],
+    'de12:kannst_du_morgen_kommen': ['de12:ich_kann_nicht', 'de12:ich_muss_morgen_arbeiten', 'de08:vielleicht_komme_ich_morgen', 'de15:ich_glaube_schon'],
+    'de12:kannst_du_mir_helfen': ['de14:kein_problem', 'de12:ich_kann_nicht'],
+    'de12:musst_du_heute_arbeiten': ['de08:ich_arbeite_heute', 'de08:heute_arbeite_ich'],
+    'de14:also_was_machen_wir_heute': ['de14:keine_ahnung', 'de14:eigentlich_habe_ich_keine_zeit'],
+    'de10:was_machst_du_gern': ['de10:ich_hoere_gern_musik', 'de10:ich_lerne_gern_deutsch'],
+    'de15:was_hast_du_gemacht': ['de15:ich_habe_gearbeitet', 'de15:film_gesehen', 'de15:ich_war_zu_hause', 'de15:nach_berlin_gefahren'],
+    'de15:wie_war_wochenende': ['de15:es_war_super'],
+  },
   units: [
     // ───────────────────────────────────────────── 01
     {
