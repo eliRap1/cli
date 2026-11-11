@@ -2,7 +2,7 @@
 
 import { h, icon, tl, rich, meaning, say, playBtn, toast, go, leave, mixed } from '../ui.js';
 import { t } from '../i18n.js';
-import { state, save, courseState, addTime, logAttempt, countNew, newToday, recentAccuracy } from '../store.js';
+import { state, save, courseState, addTime, logAttempt, countNew, newToday, recentAccuracy, pace } from '../store.js';
 import { COURSES } from '../courses.js';
 import { Session, buildChoices, exSkills } from '../engine.js';
 import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown } from '../grade.js';
@@ -33,6 +33,7 @@ export function sessionView({ mode = 'daily', min }) {
     course, cs, mode, tog,
     minutes,
     recentAccuracy: recentAccuracy(course.id),
+    pace: pace(course.id),
     newToday: newToday(course.id),
     catchUp: !!min && Number(min) < 5,
     onLog: ({ step, correct, rating, review, now }) => logAttempt({

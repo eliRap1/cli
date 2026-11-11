@@ -1054,3 +1054,24 @@ test('answer a heard question: listed answers with yes / no and "and you?", and 
   assert.ok(allKnown('Sí claro', es.lexicon, es.lang));
   assert.ok(!allKnown('xyzzy blorp', es.lexicon, es.lang));
 });
+
+test('engine: plans use the learner\'s measured pace (exercises a minute), 5 until there is enough to measure', async () => {
+  const store = await import('../js/store.js');
+  const { dayKey } = await import('../js/srs.js');
+  const now = new Date('2026-05-10T09:00:00').getTime();
+  const keep = { log: store.state.log, days: store.state.days };
+  try {
+    store.state.log = [];
+    store.state.days = {};
+    assert.equal(store.pace('es', now), 5, 'nothing to measure yet');
+    // 60 exercises in 20 minutes over the last week: 3 a minute.
+    for (let i = 0; i < 60; i++) store.state.log.push([now - (i % 4) * 86400000 - 1000, 'es', 'x|p', 'produce', 3, 1]);
+    for (let d = 0; d < 4; d++) store.state.days[dayKey(now - d * 86400000)] = { ms: 5 * 60000, n: 15, by: { es: 5 * 60000 } };
+    assert.equal(store.pace('es', now), 3);
+    // A slower learner gets fewer new items for the same reviews waiting.
+    assert.ok(newBudget(10, 25, null, 3) < newBudget(10, 25, null, 5));
+  } finally {
+    store.state.log = keep.log;
+    store.state.days = keep.days;
+  }
+});

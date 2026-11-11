@@ -193,6 +193,17 @@ export function todayMs(now = Date.now()) {
   return state.days[dayKey(now)]?.ms || 0;
 }
 
+// Exercises a minute this learner really does in a course, over the last week of practice: plans built
+// on a fixed 5 a minute overloaded slower learners. 5 until there is enough to measure; kept within 2-6.
+export function pace(courseId, now = Date.now()) {
+  const since = now - 7 * DAY;
+  const n = state.log.filter((r) => r[1] === courseId && r[0] > since).length;
+  let ms = 0;
+  for (let i = 0; i < 7; i++) ms += state.days[dayKey(now - i * DAY)]?.by?.[courseId] || 0;
+  if (n < 30 || ms < 10 * 60000) return 5;
+  return Math.min(6, Math.max(2, n / (ms / 60000)));
+}
+
 export function recentAccuracy(courseId, n = 40) {
   const rows = state.log.filter((r) => r[1] === courseId).slice(-n);
   if (rows.length < 15) return null;

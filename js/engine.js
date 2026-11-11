@@ -264,8 +264,9 @@ export function dueCards(course, cs, now) {
 
 // How many new items today's session can afford. Reviews come first: the more that are due,
 // the fewer new items — this keeps a 10-minute habit sustainable instead of building a backlog.
-export function newBudget(minutes, dueCount, recentAccuracy) {
-  const capacity = minutes * 5;
+// pace: exercises a minute this learner really does (about 5 by default; measured from their sessions).
+export function newBudget(minutes, dueCount, recentAccuracy, pace = 5) {
+  const capacity = minutes * pace;
   const load = Math.min(1, dueCount / capacity);
   // Reviews may slow new material down but never stop it: one new item a day keeps the course moving,
   // unless accuracy says the learner is already overloaded.
@@ -305,9 +306,9 @@ const SPACING = 8;
 
 export class Session {
   // catchUp: the short way back after days away — the most overdue reviews only, nothing new, no story.
-  constructor({ course, cs, minutes = 10, mode = 'daily', tog = { audio: true, mic: true }, now = Date.now(), rng = Math.random, recentAccuracy = null, newToday = 0, onLog = null, catchUp = false }) {
+  constructor({ course, cs, minutes = 10, mode = 'daily', tog = { audio: true, mic: true }, now = Date.now(), rng = Math.random, recentAccuracy = null, newToday = 0, onLog = null, catchUp = false, pace = 5 }) {
     if (!MODES.includes(mode)) mode = 'daily';
-    Object.assign(this, { course, cs, minutes, mode, tog, rng, onLog, recentAccuracy, newToday, catchUp });
+    Object.assign(this, { course, cs, minutes, mode, tog, rng, onLog, recentAccuracy, newToday, catchUp, pace });
     // Ceiling on new items per day, across all of the day's sessions, so a keen day doesn't bury the
     // following days in reviews.
     this.newCap = Math.max(1, Math.round(minutes * 0.9));
@@ -342,7 +343,7 @@ export class Session {
 
   build(now, recentAccuracy) {
     const { course, cs, minutes, mode } = this;
-    const capacity = Math.round(minutes * 5);
+    const capacity = Math.round(minutes * this.pace);
     let picks = [];
     let fresh = [];
 
@@ -353,7 +354,7 @@ export class Session {
       // Plan against the heavier of today and the average of the next three days — counting only the
       // reviews the learner will actually get.
       const soon = Object.entries(cs.cards).filter(([id, c]) => c.due <= now + 3 * DAY && activeCard(course, cs, id)).length;
-      const budget = newBudget(minutes, Math.max(due.length, Math.round(soon / 3)), recentAccuracy);
+      const budget = newBudget(minutes, Math.max(due.length, Math.round(soon / 3)), recentAccuracy, this.pace);
       fresh = this.catchUp ? [] : nextNewItems(course, cs, Math.min(budget, this.newRoom));
     } else {
       picks = Object.entries(cs.cards)
