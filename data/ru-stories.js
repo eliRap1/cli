@@ -1117,7 +1117,8 @@ export default {
      5
     ]
    }
-  ]
+  ],
+  "noReply": true
  },
  "ru16": {
   "title": {

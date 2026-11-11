@@ -127,13 +127,14 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
         // Playing a part is the closest thing to a real conversation here: offered before the text, in view.
         roles,
         // A text message read is one to answer: written to the tutor, which corrects the spelling.
-        course.script && writeBack ? h('div.story-roles', h('div.label', t('writeBackLead')),
+        course.script && writeBack && !story.noReply ? h('div.story-roles.write-back', h('div.label', t('writeBackLead')),
           h('button.btn.ghost', { type: 'button', onclick: () => { stop(); writeBack({ correct, total }); } }, icon('pen', 18), ' ', t('writeBack'))) : null,
         h('p.hint', t('storyShadow')),
         h('div.story-rows', rows)),
-      // When the text scrolls to a missed line, the offer to play a part stays one tap away.
-      roles && missed.size ? h('div.row',
-        h('button.btn.link', { type: 'button', onclick: () => roles.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, t('storyPlayPart')),
+      // When the text scrolls to a missed line, the offer to play a part (or to write back) stays one tap away.
+      (roles || (course.script && writeBack && !story.noReply)) && missed.size ? h('div.row',
+        roles ? h('button.btn.link', { type: 'button', onclick: () => roles.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, t('storyPlayPart'))
+          : h('button.btn.link', { type: 'button', onclick: () => { stop(); writeBack({ correct, total }); } }, t('writeBack')),
         primary(t('continue'), () => { stop(); done({ correct, total }); }))
         : primary(t('continue'), () => { stop(); done({ correct, total }); }));
     const first = rows.find((r, n) => missed.has(n));

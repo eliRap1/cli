@@ -92,18 +92,18 @@ export function homeView() {
     h('div', h('b', t(away >= 60 ? 'comebackLong' : 'comebackTitle')), h('div.sub', t('comebackBody')))) : null;
   const hero = heroFor(back);
   // Later weeks: when reviews fill the day and only one new item a day gets in, say so honestly, with what
-  // a longer session would bring.
+  // a longer session would bring (a practised day with no new item at all counts too).
   let slowDays = 0;
   for (let i = 1; i <= 5; i++) {
     const d = state.days[dayKey(addDays(now, -i))];
-    if (d && practised(d) && d.newBy && d.newBy[course.id] != null && d.newBy[course.id] <= 1) slowDays++;
+    if (d && practised(d) && (d.newBy?.[course.id] ?? 0) <= 1) slowDays++;
   }
   const longer = 15;
-  const more = fresh && !met && !back && slowDays >= 3 && state.settings.minutes < longer
-    ? newBudget(longer, due, recentAccuracy(course.id), pace(course.id)) : 0;
-  const slowNote = more > 1 ? h('section.card.callout', icon('trend'),
-    h('div', h('div', t('slowNew', { min: state.settings.minutes, n: more, longer })),
-      h('button.btn.link.small', { type: 'button', onclick: () => go(`session?mode=daily&min=${longer}`) }, t('slowTry', { longer })))) : null;
+  const slow = fresh && !met && !back && slowDays >= 3;
+  const more = slow && state.settings.minutes < longer ? newBudget(longer, due, recentAccuracy(course.id), pace(course.id)) : 0;
+  const slowNote = slow ? h('section.card.callout', icon('trend'),
+    h('div', h('div', more > 1 ? t('slowNew', { min: state.settings.minutes, n: more, longer }) : t('slowPile')),
+      more > 1 ? h('button.btn.link.small', { type: 'button', onclick: () => go(`session?mode=daily&min=${longer}`) }, t('slowTry', { longer })) : null)) : null;
   // The week, the habit and what is in long-term memory — only once there is something to show.
   const motiv = info.total ? h('section.card.motiv',
     h('div.kv', h('b', solid), ' ', t('pSolid'), ' · ', t('weekMin', { n: Math.floor(weekMs / 60000), goal: state.settings.minutes * 7 })),

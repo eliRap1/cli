@@ -50,9 +50,13 @@ export function tutorView({ reply = '' } = {}) {
         m.gloss ? h('button.btn.link.small', { type: 'button', onclick: () => { gloss.hidden = !gloss.hidden; } }, t('translation')) : null,
         gloss);
     }), ...(chat.busy ? [h('div.bubble.them.typing', { role: 'status', 'aria-label': '…' }, h('i'), h('i'), h('i'))] : []));
-    // A reply is read from its start: scroll so the newest reply's top is in view.
-    const lastThem = [...list.querySelectorAll('.bubble.them')].pop();
-    list.scrollTop = lastThem && !chat.busy ? Math.max(0, lastThem.offsetTop - list.offsetTop - 8) : list.scrollHeight;
+    // A reply is read from its start; when the learner's message above it got corrections, those come first
+    // (the reply follows right below them).
+    const bubbles = [...list.querySelectorAll('.bubble')];
+    const lastThem = bubbles.filter((b) => b.matches('.them')).pop();
+    const before = lastThem && bubbles[bubbles.indexOf(lastThem) - 1];
+    const from = before && before.matches('.me') && before.querySelector('.bubble-fb:not(.fine)') ? before : lastThem;
+    list.scrollTop = from && !chat.busy ? Math.max(0, from.offsetTop - list.offsetTop - 8) : list.scrollHeight;
     // Nothing can be sent while a reply is on its way.
     if (chat.view?.send) chat.view.send.disabled = !!chat.busy;
     // Once the learner is talking, the situation picker folds away behind one link.
@@ -108,6 +112,7 @@ export function tutorView({ reply = '' } = {}) {
 
   const submit = () => {
     if (chat.busy) return; // the text stays in the box until it can be sent
+    chat.view?.fold?.();
     const text = input.value;
     input.value = '';
     send(text);
@@ -167,12 +172,19 @@ export function tutorView({ reply = '' } = {}) {
   // Folded to its last line (the one to answer) so the keyboard and the conversation keep their room;
   // one tap shows the whole text.
   const quoteLines = chat.scenario < 0 && chat.reply ? course.unitById[chat.reply]?.story?.lines || [] : [];
-  const quote = quoteLines.length ? h('div.card.reply-to.folded', h('div.label', t('writeBackTo')),
-    quoteLines.map((l) => h('div.reply-line', { dir: 'ltr', lang: course.lang }, l.who ? h('b', l.who + ': ') : null, tl(l.st || l.t, course))),
-    h('button.btn.link.small', {
-      type: 'button',
-      onclick: (e) => { const open = quote.classList.toggle('folded'); e.currentTarget.textContent = t(open ? 'writeBackAll' : 'writeBackLess'); },
-    }, t('writeBackAll'))) : null;
+  const toggle = h('button.btn.link.small', {
+    type: 'button',
+    onclick: () => { quote.classList.toggle('folded'); toggle.textContent = t(quote.classList.contains('folded') ? 'writeBackAll' : 'writeBackLess'); },
+  }, t('writeBackAll'));
+  const quote = quoteLines.length ? h('div.card.reply-to.folded',
+    h('div.reply-head', h('div.label', t('writeBackTo')), toggle),
+    h('div.reply-body', quoteLines.map((l) => h('div.reply-line', { dir: 'ltr', lang: course.lang }, l.who ? h('b', l.who + ': ') : null, tl(l.st || l.t, course))))) : null;
+  if (quote) {
+    // While answering a message the situation picker's link is not needed, and the quote folds again once
+    // the learner has written, to leave the conversation its room.
+    again.hidden = true;
+    view.fold = () => { quote.classList.add('folded'); toggle.textContent = t('writeBackAll'); };
+  }
   view.quote = quote;
   const root = h('div.page.tutor',
     h('header.top', h('h1', t('navTutor')), h('div.sub', course.name[ui])),

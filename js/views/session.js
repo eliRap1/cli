@@ -651,7 +651,8 @@ export function sessionView({ mode = 'daily', min }) {
         h('h2', t(!any ? (mode === 'daily' ? 'emptyDaily' : 'emptyFocus') : ranOut ? 'sessionAllDone' : 'sessionDone'))),
       finished ? h('p.lead', t('courseFinished', { n: course.units.length })) : null,
       // With nothing new left, the conversations are the best thing to go back to.
-      finished && course.units.some((u) => u.story) ? h('button.btn.ghost', { type: 'button', onclick: () => go('course') }, t('replayStory')) : null,
+      finished && course.units.some((u) => u.story) ? h('button.btn.ghost', { type: 'button', onclick: () => go('course?unit=' + [...course.units].reverse().find((u) => u.story).id) }, t('replayStory')) : null,
+      finished && aiReady() ? h('button.btn.ghost', { type: 'button', onclick: () => go('tutor') }, t('talkTutor')) : null,
       // What went wrong comes first: it is the one thing on this screen worth acting on.
       s.mistakes.length ? h('div.card',
         h('h3', t('toReview')),

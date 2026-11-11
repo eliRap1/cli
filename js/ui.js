@@ -104,16 +104,20 @@ export function tl(text, course, cls = '') {
   return h('span.tl' + (cls ? '.' + cls : ''), { lang: course.lang, dir: 'ltr' }, shown);
 }
 
+// Letter groups a pattern shows for their sound, not as words (they happen to look like words or parts).
+// (au, eau, ou, an, en, on, un are words too, and a voice says them as the sound: they stay tappable)
+const SOUND_SPELLINGS = { fr: ['eu', 'qu', 'oi', 'ai', 'ei', 'gn', 'ch', 'in'] };
+
 // Renders course prose: newlines become paragraphs, [[snippets]] become target-language spans. A snippet
 // that is a whole word or phrase of the course can be tapped to hear it (a single letter or a fragment
 // such as -tion is not: a voice would say the letter's name, not its sound).
 export function rich(text, course) {
-  // Words of the course (s'il vous plaît as well: apostrophes split words), with at least one of three
-  // letters or more, or a whole taught item — so a sound fragment such as [[eu]] or [[qu]] stays text.
+  // Words of the course (s'il vous plaît as well: apostrophes split words) of two letters or more — but not
+  // a spelling shown for its sound (French eu, qu…), which a voice would read as something else.
   const parts = (x) => x.toLowerCase().replace(/[\u0301]/g, '').split(/[^\p{L}]+/u).filter(Boolean);
-  const isItem = (x) => course.items?.some((i) => i.t.toLowerCase().replace(/[.!?¡¿…,\s]+/g, ' ').trim() === x.toLowerCase().replace(/[.!?¡¿…,\s]+/g, ' ').trim());
-  const speakable = (x) => state.settings.audio !== false && course.lexicon && !/^[-–]|[-–]$/.test(x)
-    && parts(x).length > 0 && parts(x).every((w) => course.lexicon.has(w)) && (parts(x).some((w) => w.length >= 3) || isItem(x));
+  const sound = SOUND_SPELLINGS[course.id] || [];
+  const speakable = (x) => state.settings.audio !== false && course.lexicon && /\p{L}{2}/u.test(x) && !/^[-–]|[-–]$/.test(x)
+    && !sound.includes(x.toLowerCase()) && parts(x).length > 0 && parts(x).every((w) => course.lexicon.has(w));
   const chip = (x) => (speakable(x)
     ? h('bdi', h('span.say-chip', {
       role: 'button', tabIndex: 0, title: t('aPlay'),
