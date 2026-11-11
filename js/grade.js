@@ -192,6 +192,32 @@ function withOwnName(list, input, lang, lexicon) {
   return [...list, ...list.flatMap((t) => (has.test(t) ? names.map((n) => t.replace(re, cap(n))) : []))];
 }
 
+// Answering a heard question about yourself: the names and places in the listed answers ("Soy de
+// Israel.", "Se llama Luis.", "Vivo en Tel Aviv.") stand for the learner's own, as Dani does. A run of
+// capitalised words after the first word is a slot; it may be filled by one to three words of the
+// answer that are not words of the course (Haifa, Yoav, Ramat Gan).
+function withSlots(list, input, lang, lexicon) {
+  const typed = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
+  const unknown = (w) => /^\p{L}+$/u.test(w) && w.length >= 2 && !(lexicon && lexicon.has(normalize(w, lang)));
+  const runs = [];
+  for (let i = 0; i < typed.length; i++) {
+    for (let n = 1; n <= 3 && i + n <= typed.length; n++) {
+      const run = typed.slice(i, i + n);
+      if (!run.every(unknown)) break;
+      runs.push(run.map((w) => w[0].toLocaleUpperCase(lang || undefined) + w.slice(1)).join(' '));
+    }
+  }
+  if (!runs.length) return list;
+  const out = [];
+  for (const t of list) {
+    // (no lookbehind: older Safari cannot parse it)
+    const re = /(\s)(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,2})/u;
+    if (!re.test(t)) continue;
+    for (const r of runs.slice(0, 6)) out.push(t.replace(re, `$1${r}`));
+  }
+  return out.length ? [...list, ...out] : list;
+}
+
 // prompt: the English meaning the learner answered, used to allow an added subject pronoun of that person.
 // anyNumber: a number in an answer may be any number ("Tengo 34 años" answers "¿Cuántos años tienes?"
 // as well as the course's "Tengo treinta años"): every number, in words or digits, counts as the same.
@@ -207,7 +233,9 @@ function maskNumbers(s, lang) {
 
 // ownName: the stand-in name (Dani) may be the learner's own — only in sentences about the learner, not
 // in a conversation line where Dani is a character, and not in dictation, where it is what was said.
-export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false, ownName = true } = {}) {
+export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false, ownName = true, slots = false } = {}) {
+  // (names and places first: number masking lowercases the answers, and a slot is found by its capital)
+  if (slots) targets = withSlots(targets.filter(Boolean), input, lang, lexicon);
   if (anyNumber) {
     input = maskNumbers(input, lang);
     targets = targets.filter(Boolean).map((t) => maskNumbers(t, lang));
@@ -439,10 +467,10 @@ function spelledOut(said, lang) {
 // Speech recognisers return real words without reliable accents or punctuation, so a spoken answer
 // passes when every word matches once accents are ignored — and not otherwise: "mi padre" is not
 // "mi madre". The learner can still overrule a recogniser that misheard.
-export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { pronouns = true, prompt = '', anyNumber = false, ownName = true } = {}) {
+export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { pronouns = true, prompt = '', anyNumber = false, ownName = true, slots = false } = {}) {
   for (const said of transcripts) {
     for (const text of spelledOut(said, lang)) {
-      const r = checkTyped(text, targets, { lang, lexicon, typos: false, pronouns, prompt, anyNumber, ownName });
+      const r = checkTyped(text, targets, { lang, lexicon, typos: false, pronouns, prompt, anyNumber, ownName, slots });
       if (r.result === 'ok' || r.result === 'accent') return { ok: true, heard: said };
     }
   }
@@ -481,8 +509,11 @@ export function answerForms(answers, lang = '') {
 // checked automatically, so the learner compares it with the listed answers instead of being marked wrong.
 export function allKnown(text, lexicon, lang = '') {
   if (!lexicon || !String(text).trim()) return false;
+  // A name or a place of the learner's own (Haifa, Yoav) is not a word of the course: one such word is
+  // fine among at least two real ones.
   return spelledOut(String(text), lang).some((s) => {
     const list = words(s, lang).split(' ').filter(Boolean);
-    return list.length > 0 && list.every((w) => lexicon.has(w) || lexicon.has(fold(w, lang)));
+    const unknown = list.filter((w) => !(lexicon.has(w) || lexicon.has(fold(w, lang)))).length;
+    return list.length > 0 && (unknown === 0 || (unknown === 1 && list.length >= 3));
   });
 }

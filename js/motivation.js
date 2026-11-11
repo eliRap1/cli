@@ -86,7 +86,8 @@ export function streakInfo(days, now = Date.now()) {
     total: keys.length,
     week,
     doneToday: practised(days[dayKey(now)]),
-    restUsed: Object.values(cur.states).includes('rest'),
+    // Only a rest day within the last seven days uses up this week's: one missed a fortnight ago does not.
+    restUsed: week.some((d) => d.state === 'rest'),
   };
 }
 

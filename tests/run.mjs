@@ -1099,3 +1099,40 @@ test('courses: every item, conversation lines included, has its list fields (a m
     }
   }
 });
+
+test('transfer: conversation lines accept real alternatives, not wrong forms', () => {
+  const alts = Object.values(COURSES).flatMap((c) => c.transfer.flatMap((it) => it.alt));
+  for (const bad of [/hotel bonita/, /hotel cara/, /Me gusta esto más/, /estoría/, /ein Biere/, /pas fatiguée/, /Ho cane/, /e birra:/]) {
+    assert.ok(!alts.some((a) => bad.test(a)), `no alternative matches ${bad}`);
+  }
+  assert.ok(alts.some((a) => /Je suis contente/.test(a)) && alts.some((a) => /Perdona,/.test(a)), 'real alternatives stay');
+});
+
+test('answer a heard question: the learner\'s own names and places fill the answers\' name slots', async () => {
+  const { answerForms } = await import('../js/grade.js');
+  const es = COURSES.es;
+  const ans = (q) => answerForms((es.replies[q] || []).flatMap((r) => [r.t, ...r.alt]), es.lang);
+  const ok = (q, said) => checkSpoken([said], ans(q), es.lang, es.lexicon, { anyNumber: true, slots: true }).ok;
+  assert.ok(ok('es02:de_donde_eres', 'soy de Haifa'));
+  assert.ok(ok('es13:donde_vives', 'vivo en Ramat Gan'));
+  assert.ok(ok('es23:como_se_llama', 'se llama Yoav'));
+  assert.ok(!ok('es02:de_donde_eres', 'soy de casa'), 'a word of the course is not a place name');
+});
+
+test('slips: the endings rule only from unit 17 on; before it the same slip is the unstressed-vowel rule', () => {
+  const ru = COURSES.ru;
+  const why = (typed, target, unit) => explainSlips(ru, [{ typed, target }], { unit }).map((x) => x.unit);
+  assert.deepEqual(why('четыри', 'четыре', 'ru08'), ['ru08']);
+  assert.deepEqual(why('кофи', 'кофе', 'ru04'), ['ru08']);
+  assert.deepEqual(why('мамай', 'мамой', 'ru17'), ['ru17']);
+});
+
+test('motivation: the week\'s rest day counts as used only for a miss within the last seven days', () => {
+  const now = new Date('2026-11-11T12:00:00').getTime();
+  // 46 days of practice with misses 26 and 13 days ago: nothing missed this week.
+  const days = daysFrom('1'.repeat(19) + '0' + '1'.repeat(12) + '0' + '1'.repeat(13), now);
+  const info = streakInfo(days, now);
+  assert.ok(info.current > 30 && !info.restUsed);
+  const recent = daysFrom('1'.repeat(40) + '0' + '1'.repeat(3), now);
+  assert.ok(streakInfo(recent, now).restUsed);
+});

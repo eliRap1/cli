@@ -74,7 +74,8 @@ export function progressView() {
     h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=weak') }, t('practiseWeak'))) : null;
 
   // What the learner's own pace means for the rest of the course.
-  const span = Math.max(1, Math.min(14, Math.round((now - (cs.started || now)) / DAY) + 1));
+  // (the last week: the rate slows as reviews build up, and older weeks would overstate it)
+  const span = Math.max(1, Math.min(7, Math.round((now - (cs.started || now)) / DAY) + 1));
   let recentNew = 0, activeDays = 0;
   for (let i = 0; i < span; i++) {
     const d = state.days[dayKey(addDays(now, -i))];

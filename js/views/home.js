@@ -2,10 +2,10 @@
 
 import { h, icon, mark, go, refresh, ring } from '../ui.js';
 import { t, TIPS } from '../i18n.js';
-import { state, save, courseState, streak, todayMs, storage } from '../store.js';
+import { state, save, courseState, streak, todayMs, storage, pace, recentAccuracy } from '../store.js';
 import { downloadBackup } from './settings.js';
 import { COURSES } from '../courses.js';
-import { dueCards, drillCount } from '../engine.js';
+import { dueCards, drillCount, newBudget } from '../engine.js';
 import { hasVoice } from '../tts.js';
 import { dayKey, addDays } from '../srs.js';
 import { streakInfo, practised, itemStrength } from '../motivation.js';
@@ -90,6 +90,19 @@ export function homeView() {
   const comeback = back ? h('section.card.callout.accent',
     h('div', h('b', t(away >= 60 ? 'comebackLong' : 'comebackTitle')), h('div.sub', t('comebackBody')))) : null;
   const hero = heroFor(back);
+  // Later weeks: when reviews fill the day and only one new item a day gets in, say so honestly, with what
+  // a longer session would bring.
+  let slowDays = 0;
+  for (let i = 1; i <= 5; i++) {
+    const d = state.days[dayKey(addDays(now, -i))];
+    if (d && practised(d) && d.newBy && d.newBy[course.id] != null && d.newBy[course.id] <= 1) slowDays++;
+  }
+  const longer = 15;
+  const more = fresh && !met && !back && slowDays >= 3 && state.settings.minutes < longer
+    ? newBudget(longer, due, recentAccuracy(course.id), pace(course.id)) : 0;
+  const slowNote = more > 1 ? h('section.card.callout', icon('trend'),
+    h('div', h('div', t('slowNew', { min: state.settings.minutes, n: more, longer })),
+      h('button.btn.link.small', { type: 'button', onclick: () => go(`session?mode=daily&min=${longer}`) }, t('slowTry', { longer })))) : null;
   // The week, the habit and what is in long-term memory — only once there is something to show.
   const motiv = info.total ? h('section.card.motiv',
     h('div.kv', h('b', solid), ' ', t('pSolid'), ' · ', t('weekMin', { n: Math.floor(weekMs / 60000), goal: state.settings.minutes * 7 })),
@@ -113,6 +126,7 @@ export function homeView() {
     noVoice,
     comeback,
     hero,
+    slowNote,
     micNote,
     motiv,
     h('h3.section', t('trainOne')),

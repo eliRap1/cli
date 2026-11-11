@@ -379,7 +379,7 @@ export function sessionView({ mode = 'daily', min }) {
       // In a literacy course spelling is the skill: no slip is waved through as a typo.
       const r = checkTyped(input.value, targets, {
         lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: answerIt ? '' : step.item.en, anyNumber,
-        ownName: !step.item.x && step.ex !== 'dictation',
+        ownName: !step.item.x && step.ex !== 'dictation', slots: answerIt,
       });
       const correct = r.result !== 'wrong';
       input.disabled = true;
@@ -436,7 +436,7 @@ export function sessionView({ mode = 'daily', min }) {
         listening = null;
         mic.classList.remove('live');
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
-        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: answerIt ? '' : step.item.en, anyNumber, ownName: !step.item.x });
+        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: answerIt ? '' : step.item.en, anyNumber, ownName: !step.item.x, slots: answerIt });
         // Heard clearly, and it is another phrase the learner knows: no retry, but a contrast.
         const other = r.ok ? null : course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
           && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(r.heard, [o.t, ...o.alt, ...(o.hom || [])], { lang: course.lang, lexicon: course.lexicon }).result));
@@ -549,7 +549,7 @@ export function sessionView({ mode = 'daily', min }) {
     // Each misspelled word with its stress-marked form, so a slip under stress is not blamed on a vowel rule.
     const stressed = new Map((item.st || '').split(/\s+/).map((w) => [w.replace(/[\u0301]/g, '').toLowerCase().replace(/[^\p{L}]/gu, ''), w]));
     const why = !correct && d ? explainSlips(course, d.target.filter((w) => w.typed)
-      .map((w) => ({ typed: w.typed, target: w.w, st: stressed.get(w.w.toLowerCase().replace(/[^\p{L}]/gu, '')) }))) : [];
+      .map((w) => ({ typed: w.typed, target: w.w, st: stressed.get(w.w.toLowerCase().replace(/[^\p{L}]/gu, '')) })), { unit: item.unit }) : [];
     for (const w of why) rows.push(h('div.fb-why', ...rich(w.text[ui], course)));
     if (item.n) rows.push(h('div.note', rich(item.n[ui], course)));
 

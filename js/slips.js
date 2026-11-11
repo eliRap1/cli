@@ -92,8 +92,12 @@ function ruleFor(e, word, stress = -1) {
 // pairs: [{ typed, target, st }] — the misspelled words of an answer, each with the word it should have
 // been and, when known, that word with its stress mark (рабо́те). Returns up to two { unit, text }
 // explanations, the first one for each rule; unit is the unit whose card has the rule.
-export function explainSlips(course, pairs) {
+// unit: the unit of the item answered. The endings rule (units 17-18) is used only from there on: in an
+// earlier word (кофе, четыре) the same slip is the plain unstressed-vowel rule the learner has met.
+export function explainSlips(course, pairs, { unit = '' } = {}) {
   if (!course.slips) return [];
+  const at = (id) => course.unitById?.[id]?.index ?? -1;
+  const endings = !unit || !course.unitById?.ru17 || at(unit) >= at('ru17');
   const seen = new Set(), out = [];
   for (const { typed, target, st } of pairs) {
     const word = target.toLowerCase().replace(/[^\p{L}]/gu, '');
@@ -101,7 +105,9 @@ export function explainSlips(course, pairs) {
     if (!ops.length || ops.length > 3) continue;
     const stress = stressAt(word, st ? st.toLowerCase().replace(/[^\p{L}\u0301]/gu, '') : '');
     for (const e of ops) {
-      const rule = ruleFor(e, word, stress);
+      let rule = ruleFor(e, word, stress);
+      // Before unit 17 the ending is just an unstressed vowel (units 7 and 8).
+      if (!endings && rule && rule.startsWith('ru17')) rule = e.t === 'о' && e.u === 'а' ? 'ru07' : ['е', 'я'].includes(e.t) && ['и', 'е', 'я'].includes(e.u) ? 'ru08' : null;
       if (!rule || seen.has(rule)) continue;
       let [unit, variant] = rule.split(':');
       // Verb endings: unit 18 when the course splits them off, otherwise unit 17's line.

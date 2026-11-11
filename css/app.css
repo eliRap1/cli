@@ -192,6 +192,8 @@ body.bare #app { padding-bottom: 0; }
 }
 .tl.b { font-weight: 650; }
 .tl.mono { font-family: var(--font-mono); font-size: 1em; letter-spacing: .12em; color: var(--muted); }
+/* trabajar → trabajamos: one unit, left to right, kept together */
+.chain { display: inline-block; max-width: 100%; }
 /* a snippet that is a word or phrase of the course can be tapped to hear it */
 .say-chip { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .say-chip:active .tl.b { filter: brightness(.92); }
@@ -968,7 +970,9 @@ details.unit .btn.link { align-self: flex-start; margin-inline-start: -12px; }
 .tutor-pick { display: flex; flex-direction: column; gap: var(--s3); flex: none; }
 .tutor-pick[hidden] { display: none; }
 .tutor-new { align-self: flex-start; flex: none; }
-.reply-to { flex: none; max-height: 30vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; }
+.reply-to { flex: 0 1 auto; min-height: 0; max-height: 30vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; }
+.reply-to.folded .reply-line:not(:last-of-type) { display: none; }
+.reply-to .btn.link { align-self: flex-start; min-height: 32px; }
 .reply-to .tl { font-size: 1.02rem; }
 .tutor-pick:not([hidden]) + .tutor-new { display: none; }
 .tutor-kb:empty { display: none; }

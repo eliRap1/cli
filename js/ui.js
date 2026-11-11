@@ -117,8 +117,16 @@ export function rich(text, course) {
       onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } },
     }, tl(x, course, 'b')))
     : h('bdi', tl(x, course, 'b')));
-  return String(text).split('\n').filter(Boolean).map((line) =>
-    h('p', line.split(/(\[\[.*?\]\])/).map((part) => (part.startsWith('[[') ? chip(part.slice(2, -2)) : part))));
+  // "[[trabajar]] → [[trabajamos]]": the arrow is direction-neutral, so in a Hebrew line the pair would read
+  // backwards. A chain joined by arrows is one left-to-right unit that is never split.
+  const CHAIN = /(\[\[[^\]]+\]\](?:\s*→\s*\[\[[^\]]+\]\])+|\[\[.+?\]\])/;
+  const part = (p) => {
+    if (!p.startsWith('[[')) return p;
+    if (!/→/.test(p)) return chip(p.slice(2, -2));
+    const items = [...p.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => chip(m[1]));
+    return h('bdi.chain', { dir: 'ltr' }, items.flatMap((c, k) => (k ? [' → ', c] : [c])));
+  };
+  return String(text).split('\n').filter(Boolean).map((line) => h('p', line.split(CHAIN).map(part)));
 }
 
 export const meaning = (item) => item[state.ui] || item.en;

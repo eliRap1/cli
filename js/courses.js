@@ -98,16 +98,38 @@ function build(raw) {
       (pairs.get(b) || pairs.set(b, new Set()).get(b)).add(a);
     }
   }
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const tokens = (x) => x.split(/\s+/).filter(Boolean);
+  // A one-word change that is only a gender or number ending (bonito / bonita, Bier / Biere): right only
+  // where the speaker talks about themselves (see FIRST_PERSON below), not anywhere in a line.
+  const endingOnly = (a, b) => {
+    const [x, y] = [a.toLowerCase(), b.toLowerCase()].sort((p, q) => p.length - q.length);
+    const stem = (w) => w.replace(/(os|as|es|o|a|e|s|i)$/u, '');
+    return stem(x) === stem(y) || y === x + 'e' || y === x + 's' || (x.endsWith('é') && y === x + 'e');
+  };
   const altsOf = (line) => {
     const out = [];
     for (const { core, alts } of withAlts) {
-      const at = line.indexOf(core);
-      if (at < 0) continue;
-      for (const a of alts) out.push(line.slice(0, at) + a + line.slice(at + core.length));
+      // The item's words as whole words of the line ("Me gusta" is not inside "Me gustaría").
+      const m = new RegExp(`(^|[^\\p{L}])${esc(core)}(?=$|[^\\p{L}])`, 'u').exec(line);
+      if (!m) continue;
+      const at = m.index + m[1].length;
+      // Unless the item's words are a whole sentence of the line, an alternative that adds or drops words
+      // does not fit it ("Me gusta esto más esta", "Ho cane").
+      const whole = /(^|[.!?…:;]\s*[¡¿]?)$/u.test(line.slice(0, at)) && /^([.!?…]+(\s|$)|$)/u.test(line.slice(at + core.length));
+      for (const a of alts) {
+        const ca = tokens(core), aa = tokens(a);
+        if (!whole && ca.length !== aa.length) continue;
+        if (ca.length === aa.length) {
+          const diff = ca.map((w, k) => k).filter((k) => ca[k] !== aa[k]);
+          if (diff.length === 1 && endingOnly(ca[diff[0]].replace(/[.,!?¡¿…]/g, ''), aa[diff[0]].replace(/[.,!?¡¿…]/g, ''))) continue;
+        }
+        out.push(line.slice(0, at) + a + line.slice(at + core.length));
+      }
     }
     for (const [a, others] of pairs) {
-      const re = new RegExp(`(^|[^\\p{L}])${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}])`, 'u');
-      if (re.test(line)) for (const b of others) out.push(line.replace(re, `$1${b}`));
+      const re = new RegExp(`(^|[^\\p{L}])${esc(a)}(?=$|[^\\p{L}])`, 'u');
+      if (re.test(line)) for (const b of others) if (!endingOnly(a, b)) out.push(line.replace(re, `$1${b}`));
     }
     // After "I am" the learner speaks of themselves: a woman's ending is right too (Je suis contente).
     // Only an adjective: a lowercase word of four letters or more whose feminine is itself a real word

@@ -162,8 +162,15 @@ export function tutorView({ reply = '' } = {}) {
   view.picker = picker;
 
   // The message being answered stays in view above the conversation.
-  const quote = chat.scenario < 0 && chat.reply ? h('div.card.reply-to', h('div.label', t('writeBackTo')),
-    (course.unitById[chat.reply]?.story?.lines || []).map((l) => h('div', l.who ? h('b', l.who + ': ') : null, tl(l.st || l.t, course)))) : null;
+  // Folded to its last line (the one to answer) so the keyboard and the conversation keep their room;
+  // one tap shows the whole text.
+  const quoteLines = chat.scenario < 0 && chat.reply ? course.unitById[chat.reply]?.story?.lines || [] : [];
+  const quote = quoteLines.length ? h('div.card.reply-to.folded', h('div.label', t('writeBackTo')),
+    quoteLines.map((l) => h('div.reply-line', { dir: 'ltr', lang: course.lang }, l.who ? h('b', l.who + ': ') : null, tl(l.st || l.t, course))),
+    h('button.btn.link.small', {
+      type: 'button',
+      onclick: (e) => { const open = quote.classList.toggle('folded'); e.currentTarget.textContent = t(open ? 'writeBackAll' : 'writeBackLess'); },
+    }, t('writeBackAll'))) : null;
   view.quote = quote;
   const root = h('div.page.tutor',
     h('header.top', h('h1', t('navTutor')), h('div.sub', course.name[ui])),
