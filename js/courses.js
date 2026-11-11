@@ -25,7 +25,7 @@ const MORE_UNITS = { es: [es2] };
 const FIRST_PERSON = {
   // (fem: the other gender's form — feminine for a masculine word, masculine for a feminine one)
   fr: { re: /(\b[Jj]e suis (?:très |pas |un peu )?)(\p{L}+)/u, fem: (w) => (/ée$|te$/.test(w) ? w.slice(0, -1) : /euse$/.test(w) ? w.slice(0, -3) + 'x' : /[éti]$/.test(w) ? w + 'e' : /eux$/.test(w) ? w.slice(0, -1) + 'se' : null) },
-  es: { re: /(\b(?:[Ee]stoy|[Ss]oy) (?:muy |un poco )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
+  es: { re: /(\b(?:[Ee]stoy|[Ss]oy|[Dd]e(?= pequeñ)) (?:muy |un poco )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
   it: { re: /(\b(?:[Ss]ono|[Ss]to) (?:molto |un po' )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
   pt: { re: /(\b(?:[Ee]stou|[Ss]ou|[Tt]ô) (?:muito |um pouco )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
 };
@@ -94,19 +94,43 @@ function build(raw) {
       const a = strip(tw[diff[0]]), b = strip(ow[diff[0]]);
       // only a change at the end of the word (the gender ending), not a different word
       if (!a || !b || a === b || a.slice(0, 3).toLowerCase() !== b.slice(0, 3).toLowerCase()) continue;
-      (pairs.get(a) || pairs.set(a, new Set()).get(a)).add(b);
-      (pairs.get(b) || pairs.set(b, new Set()).get(b)).add(a);
+      // (from a one-word item such as "Enchanté." / "Obrigado.": a word about the speaker)
+      const own = tw.length === 1;
+      for (const [x, y] of [[a, b], [b, a]]) {
+        const m = pairs.get(x) || pairs.set(x, new Map()).get(x);
+        m.set(y, own || m.get(y) || false);
+      }
     }
   }
   const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const tokens = (x) => x.split(/\s+/).filter(Boolean);
-  // A one-word change that is only a gender or number ending (bonito / bonita, Bier / Biere): right only
-  // where the speaker talks about themselves (see FIRST_PERSON below), not anywhere in a line.
-  const endingOnly = (a, b) => {
+  // A one-word change that only makes an adjective or noun agree (bonito / bonita, fatigué / fatiguée)
+  // is right only where the speaker talks about themselves (FIRST_PERSON below) or in a word about the
+  // speaker (Enchanté / Enchantée); a plural only where no singular article stands before it (zwei Biere,
+  // not ein Biere). Verb forms and spellings (hab / habe, Tschüs / Tschüss, Fala / Fale) are not endings.
+  const gender = (a, b) => [[a, b], [b, a]].some(([p, q]) => {
+    const [x, y] = [p.toLowerCase(), q.toLowerCase()];
+    if (x.length < 3) return false;
+    if (/o$/.test(x) && y === x.slice(0, -1) + 'a') return true;
+    if (/os$/.test(x) && y === x.slice(0, -2) + 'as') return true;
+    return raw.id === 'fr' && y === x + 'e' && /[éitdn]$/.test(x);
+  });
+  const plural = (a, b) => {
     const [x, y] = [a.toLowerCase(), b.toLowerCase()].sort((p, q) => p.length - q.length);
-    const stem = (w) => w.replace(/(os|as|es|o|a|e|s|i)$/u, '');
-    return stem(x) === stem(y) || y === x + 'e' || y === x + 's' || (x.endsWith('é') && y === x + 'e');
+    return x.length >= 3 && (y === x + 'e' || y === x + 's' || y === x + 'es' || y === x + 'n');
   };
+  const SINGULAR = /^(un|una|uno|une|um|uma|ein|eine|einen|einem|einer|el|la|le|il|lo|o|a|der|die|das|den|dem)$/i;
+  const before = (line, at) => (line.slice(0, at).trim().split(/\s+/).pop() || '').replace(/[^\p{L}]/gu, '');
+  const allowed = (a, b, line, at, own) => {
+    if (gender(a, b)) return !!own;
+    if (plural(a, b) && SINGULAR.test(before(line, at))) return false;
+    return true;
+  };
+  // One-word items that are each other's other gender (Obrigado / Obrigada) are words about the speaker.
+  const single = course.items.filter((it) => it.k !== 'l' && it.t.trim().split(/\s+/).length === 1).map((it) => it.t.replace(/[.,!?¡¿…]/g, ''));
+  for (const a of single) for (const b of single) {
+    if (a !== b && gender(a, b)) (pairs.get(a) || pairs.set(a, new Map()).get(a)).set(b, true);
+  }
   const altsOf = (line) => {
     const out = [];
     for (const { core, alts } of withAlts) {
@@ -114,22 +138,31 @@ function build(raw) {
       const m = new RegExp(`(^|[^\\p{L}])${esc(core)}(?=$|[^\\p{L}])`, 'u').exec(line);
       if (!m) continue;
       const at = m.index + m[1].length;
-      // Unless the item's words are a whole sentence of the line, an alternative that adds or drops words
-      // does not fit it ("Me gusta esto más esta", "Ho cane").
+      // Unless the item's words are a whole sentence of the line, an alternative that only adds or drops
+      // words at their edges does not fit the line ("Me gusta esto más esta", "Ho cane"); one that says
+      // the same in other words does ("Estoy aprendiendo español").
       const whole = /(^|[.!?…:;]\s*[¡¿]?)$/u.test(line.slice(0, at)) && /^([.!?…]+(\s|$)|$)/u.test(line.slice(at + core.length));
+      const ca = tokens(core).map((w) => w.toLowerCase());
       for (const a of alts) {
-        const ca = tokens(core), aa = tokens(a);
-        if (!whole && ca.length !== aa.length) continue;
+        const aa = tokens(a).map((w) => w.toLowerCase());
+        if (!whole && ca.length !== aa.length) {
+          const starts = (p, q) => q.every((w, k) => p[k] === w), ends = (p, q) => q.every((w, k) => p[p.length - q.length + k] === w);
+          const [long, short] = ca.length > aa.length ? [ca, aa] : [aa, ca];
+          if (starts(long, short) || ends(long, short)) continue;
+        }
         if (ca.length === aa.length) {
           const diff = ca.map((w, k) => k).filter((k) => ca[k] !== aa[k]);
-          if (diff.length === 1 && endingOnly(ca[diff[0]].replace(/[.,!?¡¿…]/g, ''), aa[diff[0]].replace(/[.,!?¡¿…]/g, ''))) continue;
+          const strip = (w) => w.replace(/[.,!?¡¿…]/g, '');
+          if (diff.length === 1 && !allowed(strip(tokens(core)[diff[0]]), strip(tokens(a)[diff[0]]), line, at + core.split(/\s+/).slice(0, diff[0]).join(' ').length, ca.length <= 1)) continue;
         }
         out.push(line.slice(0, at) + a + line.slice(at + core.length));
       }
     }
     for (const [a, others] of pairs) {
       const re = new RegExp(`(^|[^\\p{L}])${esc(a)}(?=$|[^\\p{L}])`, 'u');
-      if (re.test(line)) for (const b of others) if (!endingOnly(a, b)) out.push(line.replace(re, `$1${b}`));
+      const m = re.exec(line);
+      if (!m) continue;
+      for (const [b, own] of others) if (allowed(a, b, line, m.index + m[1].length, own)) out.push(line.replace(re, `$1${b}`));
     }
     // After "I am" the learner speaks of themselves: a woman's ending is right too (Je suis contente).
     // Only an adjective: a lowercase word of four letters or more whose feminine is itself a real word

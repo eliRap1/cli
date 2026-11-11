@@ -193,9 +193,22 @@ function withOwnName(list, input, lang, lexicon) {
 }
 
 // Answering a heard question about yourself: the names and places in the listed answers ("Soy de
-// Israel.", "Se llama Luis.", "Vivo en Tel Aviv.") stand for the learner's own, as Dani does. A run of
-// capitalised words after the first word is a slot; it may be filled by one to three words of the
-// answer that are not words of the course (Haifa, Yoav, Ramat Gan).
+// Israel.", "Se llama Luis.", "Vivo en Tel Aviv.") stand for the learner's own, as Dani does. Only these
+// names and places are slots — not any capitalised word (every German noun has a capital). A slot may be
+// filled by one to three words of the answer that are not words of the course (Haifa, Yoav, Ramat Gan),
+// but not by a misspelling of the slot's own word (Isreal).
+const SLOT_NAMES = new Set(['Dani', 'Israel', 'Israël', 'Israele', 'Tel', 'Aviv', 'Luis', 'Marta', 'Ana', 'Tom', 'Anna', 'Lukas',
+  'Hugo', 'Léa', 'Giulia', 'Marco', 'Pedro', 'España', 'Madrid', 'Barcelona', 'Deutschland', 'Berlin', 'Paris', 'Roma', 'Brasil']);
+function near(a, b) {
+  a = a.toLowerCase(); b = b.toLowerCase();
+  if (Math.abs(a.length - b.length) > 2) return false;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  }
+  return d[a.length][b.length] <= 2;
+}
 function withSlots(list, input, lang, lexicon) {
   const typed = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
   const unknown = (w) => /^\p{L}+$/u.test(w) && w.length >= 2 && !(lexicon && lexicon.has(normalize(w, lang)));
@@ -211,9 +224,11 @@ function withSlots(list, input, lang, lexicon) {
   const out = [];
   for (const t of list) {
     // (no lookbehind: older Safari cannot parse it)
-    const re = /(\s)(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,2})/u;
-    if (!re.test(t)) continue;
-    for (const r of runs.slice(0, 6)) out.push(t.replace(re, `$1${r}`));
+    const m = /(\s)(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,2})/u.exec(t);
+    if (!m || /[.!?¡¿]$/.test(t.slice(0, m.index).trim())) continue;
+    const slot = m[2].split(/\s+/).filter((w) => SLOT_NAMES.has(w.replace(/[^\p{L}]/gu, ''))).join(' ');
+    if (!slot || slot !== m[2].replace(/[^\p{L}\s]/gu, '')) continue;
+    for (const r of runs.slice(0, 6)) if (!near(r, slot)) out.push(t.slice(0, m.index) + m[1] + r + t.slice(m.index + m[0].length));
   }
   return out.length ? [...list, ...out] : list;
 }
@@ -516,4 +531,20 @@ export function allKnown(text, lexicon, lang = '') {
     const unknown = list.filter((w) => !(lexicon.has(w) || lexicon.has(fold(w, lang)))).length;
     return list.length > 0 && (unknown === 0 || (unknown === 1 && list.length >= 3));
   });
+}
+
+// The words that fill a gap: the gap word itself; the whole word when the gap is half of an elided or
+// hyphenated one (Je m'____ → m'appelle); and the word at that place in an accepted alternative that is
+// the same sentence except there (Estoy ocupado / Estoy ocupada) — never from a reworded alternative,
+// whose word at that place fits nothing ("Ich bin hungrig" gives no "bin" for "Ich ____ Hunger").
+export function gapAnswers(item, gap, lang = '') {
+  const n = (w) => normalize(w, lang);
+  const strip = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const g = n(gap);
+  const tw = item.t.split(/\s+/).map(strip);
+  const whole = tw.find((w) => /['’-]/.test(w) && w.split(/['’-]/).some((part) => n(part) === g));
+  const k = tw.findIndex((w) => n(w) === g);
+  const same = k < 0 ? [] : (item.alt || []).map((a) => a.split(/\s+/).map(strip))
+    .filter((aw) => aw.length === tw.length && aw.every((w, i) => i === k || n(w) === n(tw[i]))).map((aw) => aw[k]);
+  return [gap, whole, ...same].filter(Boolean);
 }

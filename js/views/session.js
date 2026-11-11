@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { state, save, courseState, addTime, logAttempt, countNew, newToday, recentAccuracy, pace } from '../store.js';
 import { COURSES } from '../courses.js';
 import { Session, buildChoices, exSkills } from '../engine.js';
-import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown } from '../grade.js';
+import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown, gapAnswers } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake, aiProblem } from '../ai.js';
 import { DAY, dayStart, dayKey } from '../srs.js';
@@ -285,17 +285,7 @@ export function sessionView({ mode = 'daily', min }) {
         break;
       case 'cloze': {
         const gap = step.gap || item.c;
-        // When the gap is one half of an elided or hyphenated word (Je m'____), writing the whole
-        // word as it stands in the sentence (m'appelle) is right too.
-        const g = normalize(gap, course.lang);
-        const whole = item.t.split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
-          .find((w) => /['’-]/.test(w) && w.split(/['’-]/).some((part) => normalize(part, course.lang) === g));
-        // The same place in an accepted alternative of the same length counts too (cansado / cansada).
-        const strip = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-        const tw = item.t.split(/\s+/).map(strip);
-        const k = tw.findIndex((w) => normalize(w, course.lang) === g);
-        const same = k < 0 ? [] : item.alt.map((a) => a.split(/\s+/).map(strip)).filter((aw) => aw.length === tw.length).map((aw) => aw[k]);
-        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item, gap))], [gap, whole, ...same, ...targets], false);
+        typed(t('fillGap'), [h('div.meaning', meaning(item)), h('div.cloze', clozeLine(item, gap))], [...gapAnswers(item, gap, course.lang), ...targets], false);
         break;
       }
       case 'speak':

@@ -1102,10 +1102,15 @@ test('courses: every item, conversation lines included, has its list fields (a m
 
 test('transfer: conversation lines accept real alternatives, not wrong forms', () => {
   const alts = Object.values(COURSES).flatMap((c) => c.transfer.flatMap((it) => it.alt));
-  for (const bad of [/hotel bonita/, /hotel cara/, /Me gusta esto más/, /estoría/, /ein Biere/, /pas fatiguée/, /Ho cane/, /e birra:/]) {
+  for (const bad of [/hotel bonita/, /hotel cara/, /tan cara/, /Me gusta esto más/, /estoría/, /eston\b/, /ein Biere/, /pas fatiguée/, /Ho cane/, /e birra:/, /mon amie/]) {
     assert.ok(!alts.some((a) => bad.test(a)), `no alternative matches ${bad}`);
   }
-  assert.ok(alts.some((a) => /Je suis contente/.test(a)) && alts.some((a) => /Perdona,/.test(a)), 'real alternatives stay');
+  // Real alternatives stay: other wordings, verb forms and spellings, both genders where the speaker talks
+  // about themselves, a plural after a number.
+  for (const good of [/Je suis contente/, /Perdona,/, /hab Zeit/, /Tschüs\b/, /Enchantée/, /obrigada/i, /Estoy aprendiendo español/, /Cómo fue/,
+    /[Dd]e pequeña/, /zwei Biere/, /Alles in Ordnung/, /Sto studiando/, /Siga reto|Segue reto/, /Fale mais devagar/, /Estoy muy cansada/, /Sono molto stanco/]) {
+    assert.ok(alts.some((a) => good.test(a)), `an alternative matches ${good}`);
+  }
 });
 
 test('answer a heard question: the learner\'s own names and places fill the answers\' name slots', async () => {
@@ -1135,4 +1140,26 @@ test('motivation: the week\'s rest day counts as used only for a miss within the
   assert.ok(info.current > 30 && !info.restUsed);
   const recent = daysFrom('1'.repeat(40) + '0' + '1'.repeat(3), now);
   assert.ok(streakInfo(recent, now).restUsed);
+});
+
+test('fill the gap: another form counts only from an alternative that is the same sentence except there', async () => {
+  const { gapAnswers } = await import('../js/grade.js');
+  const g = (c, id, gap) => gapAnswers(COURSES[c].byId[id], gap || COURSES[c].byId[id].c, COURSES[c].lang).map((w) => w.toLowerCase());
+  assert.ok(!g('de', 'de05:ich_habe_hunger').includes('bin'), 'no "bin" from "Ich bin hungrig"');
+  assert.ok(!g('fr', 'fr05:tu_as_faim').includes('avez'), 'no "avez" from "Vous avez faim ?"');
+  assert.ok(!g('es', 'es09:manana_trabajar').includes('mañana'));
+  assert.ok(g('es', 'es24:ocupado', 'ocupado').includes('ocupada'), 'the other gender of the same sentence counts');
+});
+
+test('answer a heard question: only names and places are slots (German nouns are not), and a misspelt name is no name', async () => {
+  const { answerForms } = await import('../js/grade.js');
+  const ok = (c, q, said) => {
+    const C = COURSES[c];
+    return checkTyped(said, answerForms((C.replies[q] || []).flatMap((r) => [r.t, ...r.alt]), C.lang), { lang: C.lang, lexicon: C.lexicon, anyNumber: true, slots: true, typos: false }).result !== 'wrong';
+  };
+  assert.ok(!ok('de', 'de05:hast_du_zeit', 'Ich habe keine Ziet'));
+  assert.ok(!ok('de', 'de10:magst_du_bier', 'Ich mag Biir'));
+  assert.ok(ok('de', 'de02:woher_kommst_du', 'Ich komme aus Haifa'));
+  assert.ok(!ok('es', 'es02:de_donde_eres', 'soy de Isreal'), 'a misspelling of the listed place is not a place of your own');
+  assert.ok(ok('es', 'es02:de_donde_eres', 'soy de Haifa'));
 });
