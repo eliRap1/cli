@@ -552,11 +552,13 @@ test('transfer: story lines come back as new sentences, cold, a couple a day', (
   markKnown(es, cs, unit.items, now - 3 * 86400000, rngFrom(2));
   const s = new Session({ course: es, cs, minutes: 10, now, rng: rngFrom(9) });
   s.finishStory({ kind: 'story', unit }, { correct: 2, total: 3 }, now);
-  const ids = unit.transfer.flatMap((it) => [cid(it.id, 'comp'), cid(it.id, 'prod')]);
+  // One card per line: the line is said or written; the conversation itself was the listening.
+  const ids = unit.transfer.map((it) => cid(it.id, 'prod'));
+  assert.ok(unit.transfer.every((it) => !cs.cards[cid(it.id, 'comp')]), 'no separate recognition card');
   assert.ok(ids.every((id) => cs.cards[id] && cs.cards[id].reps === 0));
   assert.ok(ids.every((id) => cs.cards[id].due > now), 'nothing on the same day');
   const dueOn = (d) => ids.filter((id) => cs.cards[id].due <= now + d * 86400000).length;
-  assert.equal(dueOn(1), 4, 'two sentences (four cards) tomorrow');
+  assert.equal(dueOn(1), 2, 'two sentences tomorrow');
   assert.ok(dueOn(2) > dueOn(1));
   const later = new Session({ course: es, cs, minutes: 10, now: now + 86400000, rng: rngFrom(9) });
   const steps = [];
@@ -823,8 +825,10 @@ test('engine: a switched-off skill is neither served, counted nor drilled; lette
   assert.ok(live.length > 0 && live.every((c) => c.id.endsWith('|c')));
   const s = new Session({ course, cs, minutes: 10, now, rng: rngFrom(6) });
   const planned = s.queue.filter((x) => x.kind === 'intro').length;
+  // (counted after the session is set up: it adds the cards the new profile needs, e.g. for story lines)
+  const dueNow = dueCards(course, cs, now);
   const soon = Object.entries(cs.cards).filter(([id, c]) => id.endsWith('|c') && c.due <= now + 3 * DAY).length;
-  assert.equal(planned, Math.min(newBudget(10, Math.max(live.length, Math.round(soon / 3)), null), s.newCap), 'the budget ignores the abandoned cards');
+  assert.equal(planned, Math.min(newBudget(10, Math.max(dueNow.length, Math.round(soon / 3)), null), s.newCap), 'the budget ignores the abandoned cards');
   const weak = new Session({ course, cs, minutes: 10, mode: 'weak', now, rng: rngFrom(6) });
   assert.ok(weak.queue.length > 0 && weak.queue.every((x) => x.type === 'comp'), 'weak spots come from the active skills only');
   assert.equal(drillCount(course, cs, 'weak'), Object.entries(cs.cards).filter(([id, c]) => c.lapses > 0 && id.endsWith('|c')).length);

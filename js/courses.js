@@ -21,6 +21,8 @@ import ptForms from '../data/forms/pt.js';
 import { normalize, words as wordsOf } from './grade.js';
 
 const MORE_UNITS = { es: [es2] };
+// Words that carry no content of their own in a story line.
+const INTERJECTIONS = new Set(['ok', 'okay', 'oh', 'ah', 'eh', 'euh', 'hm', 'hmm', 'mmm', 'ay', 'uf', 'uff', 'oi', 'ops', 'ой', 'ах', 'ну']);
 const STORIES = { es: esStories, de: deStories, ru: ruStories, fr: frStories, it: itStories, pt: ptStories };
 // Real word forms the course does not teach (other persons, tenses, plurals, look-alikes). They join
 // the lexicon, whose only job is to tell a wrong word from a typing slip.
@@ -82,11 +84,17 @@ function build(raw) {
   for (const unit of course.units) {
     unit.transfer = [];
     if (!unit.story) continue;
-    const lines = unit.story.lines.map((l, i) => ({ l, i, n: l.t.trim().split(/\s+/).length }))
-      // Not a line that is wrong on purpose (a character's slip, marked nx) or that quotes a word.
-      .filter(({ l, n }) => n >= 3 && n <= 9 && !l.nx && !/[“”«»"„]/.test(l.t)
+    // The lines worth saying yourself: most taught words, few names and interjections (not "No? Pizza,
+    // Hugo! Pizza!"), not wrong on purpose (nx), not quoting a word. At most three per conversation.
+    const cast = new Set(unit.story.lines.map((l) => normalize(l.who || '', raw.lang)).filter(Boolean));
+    const lines = unit.story.lines.map((l, i) => {
+      const toks = wordsOf(l.t, raw.lang).split(' ').filter(Boolean);
+      const filler = toks.filter((w) => cast.has(w) || INTERJECTIONS.has(w)).length + toks.length - new Set(toks).size;
+      const content = new Set(toks.filter((w) => w.length >= 2 && !cast.has(w) && !INTERJECTIONS.has(w) && course.lexicon.has(w))).size;
+      return { l, i, n: toks.length, filler, content };
+    }).filter(({ l, n, filler }) => n >= 3 && n <= 9 && filler * 3 <= n && !l.nx && !/[“”«»"„]/.test(l.t)
         && !taken.t.has(normalize(l.t, raw.lang)) && !taken.en.has(l.en) && !taken.he.has(l.he));
-    const keep = new Set(lines.slice().sort((a, b) => b.n - a.n).slice(0, 5).map((x) => x.i));
+    const keep = new Set(lines.slice().sort((a, b) => b.content - a.content || b.n - a.n).slice(0, 3).map((x) => x.i));
     for (const { l, i, n } of lines) {
       if (!keep.has(i) || taken.t.has(normalize(l.t, raw.lang))) continue;
       taken.t.add(normalize(l.t, raw.lang)); taken.en.add(l.en); taken.he.add(l.he);

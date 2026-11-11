@@ -50,7 +50,8 @@ export function homeView() {
 
   const drills = [['listen', 'ear'], ['read', 'eye'], ['speak', 'mic'], ['write', 'pen'], ['weak', 'target']]
     .map(([m, ico]) => [m, ico, drillCount(course, cs, m)]);
-  const weak = weakestSkill(cs, { mic: state.settings.mic !== false });
+  // A reading-and-spelling course trains reading and writing; its "speaking" drill is reading aloud.
+  const weak = weakestSkill(cs, { mic: state.settings.mic !== false, skills: course.script ? ['read', 'write'] : undefined });
   const weakest = weak && weak.sk;
   // Listening with the sound off would quietly turn into reading: say so, and let one tap fix it.
   const mute = state.settings.audio === false;
@@ -62,7 +63,7 @@ export function homeView() {
         go('session?mode=' + mode);
       },
     },
-    icon(ico, 22), h('div.drill-k', t('drill_' + mode)),
+    icon(ico, 22), h('div.drill-k', t(course.script && mode === 'speak' ? 'drill_readAloud' : 'drill_' + mode)),
     h('div.sub', mode === 'listen' && mute && n ? t('soundIsOff')
       : n && mode === weakest ? t(weak.why === 'unused' ? 'recUnused' : 'recDrill') : n ? t('nItems', { n }) : t('drillEmpty')))));
   // Everything lives on this phone: say so when saving fails, and suggest a backup once a month.

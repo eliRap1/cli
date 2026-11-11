@@ -38,7 +38,8 @@ export function progressView() {
     stat(ret == null ? '–' : Math.round(ret * 100) + '%', t('pRetention'), t('pRetentionSub')),
     stat(hours ? t('hoursMin', { h: hours, m: mins }) : mins, hours ? t('pTime') : t('pMinutes'), t('pStreak', { n: streak(now) })));
 
-  const skills = h('div.card', h('h3', t('pSkills')), SKILLS.map((sk) => {
+  // A reading-and-spelling course has no listening or speaking exercises: no empty bars for them.
+  const skills = h('div.card', h('h3', t('pSkills')), SKILLS.filter((sk) => !course.script || sk === 'read' || sk === 'write').map((sk) => {
     const rec = cs.sk[sk];
     const acc = rec && rec.recent.length ? rec.recent.reduce((a, b) => a + b, 0) / rec.recent.length : null;
     return h('div.meter',

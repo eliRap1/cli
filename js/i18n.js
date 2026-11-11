@@ -60,6 +60,7 @@ const S = {
   trainOne: ['Train one skill', 'אימון ממוקד'],
   drill_listen: ['Listening', 'הקשבה'],
   drill_read: ['Reading', 'קריאה'],
+  drill_readAloud: ['Read aloud', 'קריאה בקול'],
   drill_speak: ['Speaking', 'דיבור'],
   drill_write: ['Writing', 'כתיבה'],
   drill_weak: ['Weak spots', 'נקודות חולשה'],

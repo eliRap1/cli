@@ -24,8 +24,9 @@ export function cardTypes(profile) {
 // A letter is one fact (shape ↔ sound), so it gets one trace, not two.
 export function typesFor(item, profile, course) {
   const types = cardTypes(profile);
-  // A new sentence in a literacy course is spelled — unless spelling is a skill the learner already has.
-  if (item.x && course && course.script) return [types.includes('prod') ? 'prod' : 'comp'];
+  // A conversation line comes back to be said or written (spelled, in a literacy course) — one card: the
+  // conversation itself was the listening, and producing the line shows it is understood.
+  if (item.x && course) return [types.includes('prod') ? 'prod' : 'comp'];
   if (item.k !== 'l') return types;
   return [types.includes('comp') ? 'comp' : 'prod'];
 }
