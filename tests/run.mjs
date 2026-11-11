@@ -986,3 +986,20 @@ test('grade: an added subject pronoun of the right person is fine; French may lo
   assert.equal(checkTyped('ich hätte gerne ein wasser', ['Ich hätte gern ein Wasser.'], { lang: 'de-DE' }).result, 'ok');
   assert.equal(checkTyped('хочу чай', ['Я хочу чай.'], { lang: 'ru-RU', typos: false }).result, 'ok');
 });
+
+test('answer it: a heard question is answered with any of its replies, any name, any number', () => {
+  const es = COURSES.es;
+  const o = { lang: 'es-ES', lexicon: es.lexicon, anyNumber: true };
+  assert.equal(checkTyped('tengo 34 años', ['Tengo treinta años.'], o).result, 'ok');
+  assert.equal(checkTyped('tengo treinta y cuatro años', ['Tengo treinta años.'], o).result, 'ok');
+  assert.equal(checkTyped('son las cinco', ['Son las tres.', 'Es la una.'], o).result, 'ok');
+  assert.equal(checkTyped('tengo hambre', ['Tengo treinta años.'], o).result, 'wrong');
+  assert.equal(checkSpoken(['me llamo noa'], ['Me llamo Dani.', 'Soy Dani.'], 'es-ES', es.lexicon, { anyNumber: true }).ok, true);
+  // the form is chosen only for a known question with a reply already met, half of its listening reviews
+  const q = es.items[0];
+  const card = { reps: 3, s: 10, lapses: 0 }, tog = { audio: true, mic: true };
+  const forms = new Set();
+  for (let i = 0; i < 40; i++) forms.add(pickExercise(q, 'comp', card, { course: es, profile: es.defaultProfile, tog, rng: rngFrom(i), replies: [es.items[1]] }));
+  assert.ok(forms.has('answer-it') && forms.has('dictation'));
+  assert.ok(![...Array(20)].some((_, i) => pickExercise(q, 'comp', card, { course: es, profile: es.defaultProfile, tog, rng: rngFrom(i), replies: [] }) === 'answer-it'));
+});

@@ -51,7 +51,8 @@ export function pickModality(type, profile, tog, rng) {
     if (l + r === 0) return tog.audio && profile.listen <= profile.read ? 'listen' : 'read';
     return rng() < l / (l + r) ? 'listen' : 'read';
   }
-  let w = NEED[profile.write], s = NEED[profile.speak] * 0.8;
+  // Speaking is the goal of most learners: with the microphone on it comes at least as often as writing.
+  let w = NEED[profile.write], s = NEED[profile.speak] * 1.25;
   if (!tog.mic) s = 0;
   if (w + s === 0) return 'write';
   return rng() < s / (w + s) ? 'speak' : 'write';
@@ -60,7 +61,8 @@ export function pickModality(type, profile, tog, rng) {
 // Exercise ladder. Recognition (multiple choice) is only for the first meeting or after a lapse;
 // from then on every step asks for recall: write down what you hear, read it aloud, fill the gap,
 // produce the whole thing.
-export function pickExercise(item, type, card, { course, profile, tog, rng, force }) {
+// replies: the items that answer this item when it is a question, already met by the learner.
+export function pickExercise(item, type, card, { course, profile, tog, rng, force, replies = [] }) {
   if (item.k === 'l') return type === 'comp' ? 'letter-mc' : 'letter-rev';
   const mod = force || pickModality(type, profile, tog, rng);
   if (item.x) {
@@ -79,6 +81,9 @@ export function pickExercise(item, type, card, { course, profile, tog, rng, forc
   }
   const fresh = card.reps < 1 || card.s < 1;
   if (type === 'comp') {
+    // A known question, heard and answered in the language: understanding shown the way a conversation
+    // needs it. Half of its listening reviews once one of its replies has been met.
+    if (!fresh && replies.length && tog.audio && mod === 'listen' && force !== 'read' && rng() < 0.5) return 'answer-it';
     if (mod === 'listen' && tog.audio) return fresh ? 'listen-mc' : 'dictation';
     // A learner who already speaks the language proves they can read by reading aloud.
     if (!fresh && course.script && tog.mic && profile.listen === 2) return 'read-aloud';
@@ -113,6 +118,7 @@ export function exSkills(ex, course) {
     case 'read-mc': case 'read-recall': case 'letter-mc': case 'letter-rev': case 'read-aloud': return ['read'];
     case 'dictation': return course.script ? ['write'] : ['listen', 'write'];
     case 'speak': return ['speak'];
+    case 'answer-it': return ['listen', 'speak'];
     default: return ['write'];
   }
 }
@@ -177,7 +183,7 @@ export function markKnown(course, cs, items, now = Date.now(), rng = Math.random
     if (cs.intro[item.id]) continue;
     cs.intro[item.id] = now;
     cs.units[item.unit] ||= now;
-    for (const type of typesFor(item, cs.profile, course)) cs.cards[cid(item.id, type)] = review(newCard(now), 4, now, rng);
+    for (const type of typesFor(item, cs.profile, course)) cs.cards[cid(item.id, type)] = { ...review(newCard(now), 4, now, rng), k: 1 };
   }
 }
 
@@ -303,6 +309,7 @@ export class Session {
     this.retries = new Map();
     this.patterns = new Set();
     this.stats = { n: 0, ok: 0, newItems: 0, mistakes: [], elapsed: 0, xp: 0, implied: 0 };
+    this.started = now;
     this.build(now, recentAccuracy);
   }
 
@@ -379,7 +386,11 @@ export class Session {
     const steps = [];
     // The explanation comes with the unit's first item — again, if it was read on a day when no item
     // of the unit followed it.
-    const explained = this.cs.units[unit.id] && unit.items.some((i) => this.cs.intro[i.id]);
+    const read = this.cs.units[unit.id];
+    const met = unit.items.filter((i) => this.cs.intro[i.id]).length;
+    // Read, and either several of its items followed or it was read today with at least one: otherwise
+    // the explanation has gone cold (read at the very end of a session, items days later) and comes again.
+    const explained = read && (met >= 3 || met === unit.items.length || (met > 0 && dayStart(read) === dayStart(this.started)));
     if (!explained && !this.patterns.has(unit.id)) {
       this.patterns.add(unit.id);
       steps.push({ kind: 'pattern', unit });
@@ -401,18 +412,26 @@ export class Session {
         return true;
       }
     }
-    return this.pad(now, 10) > 0;
+    // Extra practice once today's plan is done: what is nearly due when the time runs on by itself,
+    // anything learned when the learner asked for more.
+    return this.pad(now, 10, { broad: force || this.mode !== 'daily' }) > 0;
   }
 
   // Extra practice: up to n of the weakest memories that are not part of this session yet.
   // Returns how many were added to the end of the queue.
-  pad(now, n) {
+  // broad: any learned card (spacing filler, "keep going"); otherwise only what is due within two days —
+  // reviewing what is far from being forgotten teaches little, so a day with nothing left ends early.
+  pad(now, n, { broad = true } = {}) {
     const inQueue = new Set(this.queue.map((s) => s.cid));
     const free = (id) => !inQueue.has(id) && !this.graded.has(id);
     const usable = ([id, c]) => {
       if (!free(id)) return false;
       if (this.mode !== 'daily') return drillable(this.course, this.cs, id, c, this.mode);
       if (!(c.reps > 0) || !activeCard(this.course, this.cs, id)) return false;
+      if (!broad && c.due > now + 2 * DAY) return false;
+      // Marked as known at placement: not used as filler before it is due (in a literacy course its
+      // spelling still is — placement only checked reading).
+      if (c.k && c.due > now && !(this.course.script && parseCid(id).type === 'prod')) return false;
       // Recall before recognition here too, so the answer is never on screen shortly before it has to
       // be produced: a recognition card waits while the item's production card could still come up,
       // and a production card is left alone once the item's recognition is part of this session.
@@ -434,10 +453,13 @@ export class Session {
   pick(step) {
     const f = FORCE[this.mode];
     const card = this.cs.cards[step.cid];
+    const replies = (this.course.replies?.[step.item.id] || []).filter((r) => this.cs.intro[r.id]);
     step.ex = pickExercise(step.item, step.type, card, {
-      course: this.course, profile: this.cs.profile, tog: this.tog, rng: this.rng, force: f && f.mod,
+      course: this.course, profile: this.cs.profile, tog: this.tog, rng: this.rng, force: f && f.mod, replies,
     });
-    step.gap = step.ex === 'cloze' ? clozeGap(step.item, card) : null;
+    step.replies = step.ex === 'answer-it' ? replies : null;
+    // A retry of a gap asks for the same word again: the point is to recall what was missed.
+    step.gap = step.ex === 'cloze' ? (step.keepGap || clozeGap(step.item, card)) : null;
     return step;
   }
 
@@ -555,7 +577,7 @@ export class Session {
       // Far enough away that the correction has left short-term memory.
       if (tries <= 3) {
         const at = this.slot(Math.min(this.queue.length, 8));
-        this.queue.splice(at, 0, this.exStep(id, true));
+        this.queue.splice(at, 0, { ...this.exStep(id, true), keepGap: step.ex === 'cloze' ? step.gap : null });
         if (step.type === 'prod') {
           // Recognition of the same item must not come between a failed recall and the next attempt:
           // it would hand over the answer. It moves to just after the retry.

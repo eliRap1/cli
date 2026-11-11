@@ -65,6 +65,7 @@ export function sanitize(raw) {
     for (const [cardId, k] of Object.entries(isObj(c.cards) ? c.cards : {})) {
       if (!isObj(k) || !/\|[cp]$/.test(cardId)) continue;
       cards[cardId] = { s: num(k.s), d: num(k.d), due: num(k.due), last: num(k.last), reps: num(k.reps), lapses: num(k.lapses) };
+      if (k.k === 1) cards[cardId].k = 1; // marked known at placement, not yet reviewed
     }
     const sk = {};
     for (const [name, r] of Object.entries(isObj(c.sk) ? c.sk : {})) {

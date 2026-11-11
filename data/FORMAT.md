@@ -56,6 +56,14 @@ render left-to-right and bold inside Hebrew text.
   Courses without it get the same check built from the last two sentences of each unit, offered when the
   learner says they already know some of the language (and from the course map at any time).
 
+- `order: [unitId, …]` — the teaching order when it differs from the order in the file. Ids never change,
+  so moving a unit keeps everyone's progress. Must list every unit once.
+- `replies: { 'es02:como_te_llamas': ['es02:me_llamo', 'es02:soy'], … }` — questions and the items that
+  really answer them. Used by the "answer it" step: the question is heard (no text) and answered in the
+  language; any listed reply (or its alternatives) is right. A name or number in a reply may vary.
+- `slips: { unitId: { en, he } }` — literacy courses: one line per spelling rule, shown under a
+  misspelling that breaks exactly that rule.
+
 ## Stories — `data/<id>-stories.js`
 
 One short dialogue or text per unit, keyed by unit id, built only from words taught up to that unit:
@@ -65,10 +73,11 @@ export default {
   es03: {
     title: { en: 'Where are you?', he: 'איפה אתה?' },
     lines: [{ who: 'Marta', t: 'Hola, Luis. ¿Dónde estás?', en: '…', he: '…' }],   // `st` adds a stress-marked form
-    questions: [{ q: { en: '…', he: '…' }, options: [{ en: '…', he: '…' }, …3], answer: 1 }],
+    questions: [{ q: { en: '…', he: '…' }, options: [{ en: '…', he: '…' }, …3], answer: 1, lines: [2] }],
   },
 };
 ```
 
-A story is offered the day after its unit is finished. Up to five of its lines (3–9 words, not already an
+`lines` (0-based) names the line(s) that answer a question: after a wrong answer those lines are highlighted
+in the text. A story is offered the day after its unit is finished. Up to five of its lines (3–9 words, not already an
 item) then return as transfer practice — they need no extra data.

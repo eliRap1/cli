@@ -176,14 +176,32 @@ function foldedLexicon(lexicon, lang) {
 // not a word of the course standing in for "Dani".
 export const STAND_IN = 'Dani';
 function withOwnName(list, input, lang, lexicon) {
-  if (!list.some((t) => t.includes(STAND_IN))) return list;
+  const has = new RegExp(`\\b${STAND_IN}\\b`, 'i'); // no g flag: .test() must not keep state
+  const re = new RegExp(`\\b${STAND_IN}\\b`, 'gi');
+  if (!list.some((t) => has.test(t))) return list;
   const names = [...new Set(String(input).split(/[\s.,!?¿¡;:]+/).filter((w) => w.length >= 2 && /^\p{L}+$/u.test(w)
     && !(lexicon && lexicon.has(normalize(w, lang)))))].slice(0, 4);
-  return [...list, ...list.flatMap((t) => (t.includes(STAND_IN) ? names.map((n) => t.split(STAND_IN).join(n)) : []))];
+  return [...list, ...list.flatMap((t) => (has.test(t) ? names.map((n) => t.replace(re, n)) : []))];
 }
 
 // prompt: the English meaning the learner answered, used to allow an added subject pronoun of that person.
-export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '' } = {}) {
+// anyNumber: a number in an answer may be any number ("Tengo 34 años" answers "¿Cuántos años tienes?"
+// as well as the course's "Tengo treinta años"): every number, in words or digits, counts as the same.
+const numberSets = {};
+function maskNumbers(s, lang) {
+  const id = lang.slice(0, 2);
+  const set = (numberSets[id] ||= new Set(Array.from({ length: 101 }, (_, n) => numberWords(n, lang)).flat()
+    .flatMap((w) => normalize(w, lang).split(' ')).filter((w) => w.length > 1 || /\d/.test(w))));
+  const out = words(s, lang).split(' ').map((w) => (/^\d+$/.test(w) || set.has(w) ? '#' : w)).join(' ');
+  // "treinta y cuatro", "vingt et un" → one number
+  return out.replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#').replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#');
+}
+
+export function checkTyped(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false } = {}) {
+  if (anyNumber) {
+    input = maskNumbers(input, lang);
+    targets = targets.filter(Boolean).map((t) => maskNumbers(t, lang));
+  }
   const u = normalize(input, lang);
   const us = words(input, lang);
   // What was typed, and the same with one added subject pronoun of the prompt's person left out.
@@ -360,10 +378,10 @@ function spelledOut(said, lang) {
 // Speech recognisers return real words without reliable accents or punctuation, so a spoken answer
 // passes when every word matches once accents are ignored — and not otherwise: "mi padre" is not
 // "mi madre". The learner can still overrule a recogniser that misheard.
-export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { pronouns = true, prompt = '' } = {}) {
+export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { pronouns = true, prompt = '', anyNumber = false } = {}) {
   for (const said of transcripts) {
     for (const text of spelledOut(said, lang)) {
-      const r = checkTyped(text, targets, { lang, lexicon, typos: false, pronouns, prompt });
+      const r = checkTyped(text, targets, { lang, lexicon, typos: false, pronouns, prompt, anyNumber });
       if (r.result === 'ok' || r.result === 'accent') return { ok: true, heard: said };
     }
   }

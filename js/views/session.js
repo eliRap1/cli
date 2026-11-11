@@ -274,6 +274,21 @@ export function sessionView({ mode = 'daily', min }) {
       case 'speak':
         speakEx(t('sayIn', { lang: course.name[ui] }), h('div.meaning.big', meaning(item)), targets);
         break;
+      case 'answer-it': {
+        // A question is heard, not read, and answered in the language — the step a conversation needs.
+        const replies = step.replies || [];
+        const answers = replies.flatMap((r) => [r.t, ...r.alt]);
+        const question = h('div.answer-q', { hidden: true }, h('div.big-tl', tl(item.t, course)), h('div.sub', meaning(item)));
+        const peek = h('button.btn.link.small', {
+          type: 'button',
+          onclick: () => { step.peeked = true; question.hidden = false; peek.remove(); },
+        }, t('showQuestion'));
+        const prompt = h('div', h('div.listen', playBtn(item, course, { big: true }), playBtn(item, course, { slow: true })), peek, question);
+        if (canRecognize && tog.mic && !micRefused) speakEx(t('answerIn', { lang: course.name[ui] }), prompt, answers, { anyNumber: true, answerIt: true });
+        else typed(t('answerIn', { lang: course.name[ui] }), prompt, answers, false, { anyNumber: true, answerIt: true });
+        autoSay();
+        break;
+      }
       case 'read-aloud':
         speakEx(t('readAloud'), h('div.big-tl', tl(item.t, course)), [item.t], { pronouns: false });
         break;
@@ -355,7 +370,7 @@ export function sessionView({ mode = 'daily', min }) {
       course.script ? h('button.key', { type: 'button', tabIndex: -1, 'aria-label': t('kbdApp'), ...on(swap(false)) }, icon('kbd', 18)) : null);
   }
 
-  function typed(label, promptNode, targets, hintable, { pronouns = true } = {}) {
+  function typed(label, promptNode, targets, hintable, { pronouns = true, anyNumber = false, answerIt = false } = {}) {
     const input = h('input.answer', {
       type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off',
       autocorrect: 'off', spellcheck: false, enterKeyHint: 'done', maxLength: 300, 'aria-label': label,
@@ -371,11 +386,11 @@ export function sessionView({ mode = 'daily', min }) {
       if (!input.value.trim()) return input.focus();
       // In a literacy course spelling is the skill: no slip is waved through as a typo.
       const r = checkTyped(input.value, targets, {
-        lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: step.item.en,
+        lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: answerIt ? '' : step.item.en, anyNumber,
       });
       const correct = r.result !== 'wrong';
       input.disabled = true;
-      feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: true, best: r.best });
+      feedback({ correct, rating: correct ? (r.result === 'ok' && !step.hinted && !step.peeked ? 3 : 2) : 1, verdict: r.result, input: input.value, typedAnswer: !answerIt, answerIt, best: r.best });
     };
     const giveUp = () => {
       input.disabled = true;
@@ -393,7 +408,7 @@ export function sessionView({ mode = 'daily', min }) {
   }
 
   // Saying it from the meaning (speak) or reading the written text aloud (read-aloud).
-  function speakEx(label, promptNode, targets, { pronouns = true } = {}) {
+  function speakEx(label, promptNode, targets, { pronouns = true, anyNumber = false, answerIt = false } = {}) {
     const status = h('div.heard');
     const useMic = canRecognize && tog.mic && !micRefused;
     const mic = h('button.mic', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 42));
@@ -409,7 +424,16 @@ export function sessionView({ mode = 'daily', min }) {
         listening = null;
         mic.classList.remove('live');
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
-        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: step.item.en });
+        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: answerIt ? '' : step.item.en, anyNumber });
+        // Heard clearly, and it is another phrase the learner knows: no retry, but a contrast.
+        const other = r.ok ? null : course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
+          && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(r.heard, [o.t, ...o.alt], { lang: course.lang }).result));
+        if (other && !answerIt) {
+          status.className = 'heard';
+          status.textContent = '';
+          feedback({ correct: false, rating: 1, input: r.heard, spoken: true, saidOther: other });
+          return;
+        }
         // The recogniser is a rough judge: one free second try before anything is marked.
         if (!r.ok && !step.spokenOnce) {
           step.spokenOnce = true;
@@ -419,7 +443,8 @@ export function sessionView({ mode = 'daily', min }) {
         }
         status.className = 'heard';
         status.textContent = '';
-        feedback({ correct: r.ok, rating: r.ok ? 3 : 1, input: r.heard, spoken: true });
+        // Right only at the second try, or after peeking at the question: remembered, but not easily.
+        feedback({ correct: r.ok, rating: r.ok ? (step.spokenOnce || step.peeked ? 2 : 3) : 1, input: r.heard, spoken: !answerIt, answerIt, heardIt: answerIt });
       }).catch((e) => {
         if (listening !== mine) return;
         listening = null;
@@ -443,7 +468,7 @@ export function sessionView({ mode = 'daily', min }) {
 
   // ── feedback ───────────────────────────────────────────────────────────────
 
-  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null }) {
+  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false }) {
     const current = step;
     const { item } = current;
     stopListening();
@@ -472,11 +497,22 @@ export function sessionView({ mode = 'daily', min }) {
       : w.letters ? h('span.near', w.letters.map((x) => (x.ok ? x.t : h(tag + '.ch', x.t))))
         : h(tag, w.w));
     const line = (list, tag) => list.flatMap((w, i) => [i && !w.glue ? ' ' : '', word(w, tag)]);
+    if (answerIt) {
+      // The question as text now, what was answered, and answers that would have been right.
+      if (input) rows.push(h('div.fb-yours', h('span.fb-k', t(heardIt ? 'heard' : 'yourAnswer')), ' ', h('bdi', tl(input, course))));
+      rows.push(h('div.fb-answer', tl(item.st || item.t, course), playBtn(item, course)));
+      rows.push(h('div.fb-meaning', meaning(item)));
+      rows.push(h('div.fb-replies', h('span.fb-k', t('couldAnswer')),
+        (current.replies || []).slice(0, 3).map((r) => h('div', h('bdi', tl(r.st || r.t, course, 'b')), ' — ', meaning(r)))));
+    } else if (saidOther) {
+      // Heard clearly, and it was a different phrase: say which, so the two are told apart.
+      rows.push(h('div.fb-yours', h('span.fb-k', t('youSaid')), ' ', h('bdi', tl(saidOther.t, course)), ' = ', meaning(saidOther)));
+    }
     if (picked) {
       // The option chosen was itself something: say what, so the confusion is cleared up.
       rows.push(h('div.fb-yours', h('span.fb-k', t('youPicked')), ' ', h('bdi', tl(picked.st || picked.t, course)), ' = ', meaning(picked)));
     }
-    if (compared && current.ex !== 'cloze' && (!correct || near)) {
+    if (answerIt) { /* rows done above */ } else if (compared && current.ex !== 'cloze' && (!correct || near)) {
       rows.push(h('div.fb-yours', h('span.fb-k', t(spoken ? 'heard' : 'yourAnswer')), ' ',
         h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.input, 'span.miss'))));
       rows.push(h('div.fb-answer', h('span.tl', { lang: course.lang, dir: 'ltr' }, line(d.target, 'mark')), playBtn(item, course)));
@@ -486,7 +522,7 @@ export function sessionView({ mode = 'daily', min }) {
       }
       rows.push(h('div.fb-answer', tl(item.st || item.t, course), playBtn(item, course)));
     }
-    rows.push(h('div.fb-meaning', meaning(item)));
+    if (!answerIt) rows.push(h('div.fb-meaning', meaning(item)));
     // In the spelling course a misspelling is explained by the rule it breaks, in one line.
     const why = !correct && d ? explainSlips(course, d.target.filter((w) => w.typed).map((w) => ({ typed: w.typed, target: w.w }))) : [];
     for (const w of why) rows.push(h('div.fb-why', ...rich(w.text[ui], course)));
@@ -505,7 +541,7 @@ export function sessionView({ mode = 'daily', min }) {
     } else {
       pending = commit;
       const side = [];
-      const overrulable = !correct && !gaveUp && (typedAnswer || spoken);
+      const overrulable = !correct && !gaveUp && !saidOther && (typedAnswer || spoken || answerIt);
       commit.settled = !overrulable;
       if (overrulable) {
         const b = h('button.btn.link', {

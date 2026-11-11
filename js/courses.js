@@ -25,7 +25,13 @@ const FORMS = { es: esForms, de: deForms, fr: frForms, it: itForms, pt: ptForms 
 
 function build(raw) {
   const course = { ...raw, units: [], items: [], byId: {}, unitById: {}, lexicon: new Set() };
-  const all = raw.units.concat(...(MORE_UNITS[raw.id] || []).map((part) => part.units));
+  let all = raw.units.concat(...(MORE_UNITS[raw.id] || []).map((part) => part.units));
+  // order: the teaching order, when it differs from the order of the file (ids never change, so
+  // progress is kept when units move).
+  if (Array.isArray(raw.order)) {
+    const pos = new Map(raw.order.map((id, i) => [id, i]));
+    all = all.slice().sort((a, b) => (pos.has(a.id) ? pos.get(a.id) : 1e9) - (pos.has(b.id) ? pos.get(b.id) : 1e9));
+  }
   all.forEach((u, index) => {
     // story: a short dialogue (or text) made of words taught so far, unlocked after the unit
     const unit = { id: u.id, index, title: u.title, pattern: u.pattern, items: [], story: STORIES[raw.id]?.[u.id] || null };
@@ -79,6 +85,13 @@ function build(raw) {
   const groups = raw.similar || [];
   course.similar = {};
   for (const g of groups) for (const id of g) for (const other of g) if (other !== id) (course.similar[id] ||= new Set()).add(other);
+  // replies: question item id → item ids that answer it ("¿Cómo te llamas?" → "Me llamo Dani."), for the
+  // step where a heard question is answered in the language.
+  course.replies = {};
+  for (const [q, list] of Object.entries(raw.replies || {})) {
+    const answers = list.map((id) => course.byId[id]).filter(Boolean);
+    if (course.byId[q] && answers.length) course.replies[q] = answers;
+  }
   return course;
 }
 

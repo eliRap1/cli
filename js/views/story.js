@@ -5,10 +5,11 @@
 
 import { h, icon, tl, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
-import { state, save, courseState } from '../store.js';
+import { state, save, courseState, addTime } from '../store.js';
 import { COURSES } from '../courses.js';
 import { completeStory, storyUnlocked } from '../engine.js';
-import { speak, stopSpeaking } from '../tts.js';
+import { speak, stopSpeaking, canRecognize, recognize } from '../tts.js';
+import { checkSpoken } from '../grade.js';
 
 const pick = (o) => o[state.ui] || o.en;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -29,6 +30,8 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
   });
   let token = 0;
   let correct = 0;
+  const missed = new Set(); // lines that answer a question that was answered wrongly
+  let listening = null;
 
   const primary = (label, fn, disabled = false) => {
     const b = h('button.btn.primary', { type: 'button', onclick: () => fn(), disabled }, label);
@@ -91,33 +94,129 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done })
       b.onclick = () => {
         [...grid.children].forEach((c, n) => { c.disabled = true; if (n === q.answer) c.classList.add('right'); });
         if (k === q.answer) correct++;
-        else b.classList.add('wrong');
+        else { b.classList.add('wrong'); (q.lines || []).forEach((n) => missed.add(n)); }
         next.disabled = false;
       };
       grid.append(b);
     });
+    // The conversation can be heard again while answering: understanding is the point, not memory.
+    const again = audioOn() && !course.script ? h('button.btn.link.small', { type: 'button', onclick: () => playAll() }, t('storyHearAgain')) : null;
     show(
-      [h('div.prompt', h('div.label', t('storyQ', { i: i + 1, n: story.questions.length })), h('div.meaning.big', pick(q.q))), grid],
+      [h('div.prompt', h('div.label', t('storyQ', { i: i + 1, n: story.questions.length })), h('div.meaning.big', pick(q.q)), again), grid],
       next);
   }
 
   function reveal() {
     phase = 'reveal';
     const total = story.questions.length;
+    const rows = story.lines.map((l, n) => h('button.story-row.full' + (missed.has(n) ? '.missed' : ''), {
+      type: 'button',
+      onclick: () => { if (audioOn()) speak(l.t, course.lang, voice(l.who)); },
+    }, l.who ? h('span.story-who', l.who) : null,
+    h('span.story-text', h('bdi', tl(l.st || l.t, course, 'b')), h('span.sub', pick(l)),
+      missed.has(n) ? h('span.story-tag', t('storyAnswerHere')) : null)));
+    // Speaking the conversation: the device plays the others, the learner says one character's lines.
+    const cast = speakers.filter((who) => story.lines.filter((l) => l.who === who).length >= 2);
+    const roles = !course.script && cast.length >= 2 ? h('div.story-roles', h('div.label', t('storyRolesLead')),
+      h('div.row.wrap', cast.map((who) => h('button.btn.ghost', { type: 'button', onclick: () => { stop(); roleplay(who); } }, t('storyBe', { who }))))) : null;
     show(
       h('div.card.story', head(),
         total ? h('div.story-score', t('storyScore', { ok: correct, n: total })) : null,
         h('p.hint', t('storyShadow')),
-        h('div.story-rows', story.lines.map((l) => h('button.story-row.full', {
-          type: 'button',
-          onclick: () => { if (audioOn()) speak(l.t, course.lang, voice(l.who)); },
-        }, l.who ? h('span.story-who', l.who) : null,
-        h('span.story-text', h('bdi', tl(l.st || l.t, course, 'b')), h('span.sub', pick(l))))))),
+        h('div.story-rows', rows), roles),
       primary(t('continue'), () => { stop(); done({ correct, total }); }));
+    const first = rows.find((r, n) => missed.has(n));
+    if (first) requestAnimationFrame(() => first.scrollIntoView({ block: 'center' }));
+  }
+
+  // Role-play: line by line, the other characters are spoken; for the learner's character the meaning is
+  // shown and the line is said (checked by the recogniser when there is one), then the original is heard.
+  async function roleplay(who) {
+    phase = 'roleplay';
+    const mine = ++token;
+    const log = h('div.story-rows.roleplay');
+    const status = h('div.heard');
+    const foot2 = h('div.row.wrap');
+    show(h('div.card.story', head(), h('p.hint', t('storyRoleHint', { who })), log, status), foot2);
+    let said = 0, right = 0;
+    for (let n = 0; n < story.lines.length; n++) {
+      if (mine !== token) return;
+      const l = story.lines[n];
+      if (l.who !== who) {
+        log.append(h('div.story-row.text', l.who ? h('span.story-who', l.who) : null, h('bdi', tl(l.t, course))));
+        log.lastChild.scrollIntoView({ block: 'nearest' });
+        if (audioOn()) await speak(l.t, course.lang, voice(l.who));
+        continue;
+      }
+      const row = h('div.story-row.text.mine', h('span.story-who', who), h('span.story-text', h('span.sub', pick(l))));
+      log.append(row);
+      row.scrollIntoView({ block: 'nearest' });
+      said++;
+      const ok = await yourLine(l, status, foot2, mine);
+      if (mine !== token) return;
+      if (ok) right++;
+      row.replaceChildren(h('span.story-who', who), h('span.story-text', h('bdi', tl(l.t, course)), h('span.sub', pick(l))));
+      row.classList.add(ok ? 'good' : 'bad');
+      if (audioOn()) await speak(l.t, course.lang, voice(l.who));
+    }
+    if (mine !== token) return;
+    status.className = 'heard';
+    status.textContent = t('storyRoleDone', { ok: right, n: said });
+    foot2.replaceChildren(primary(t('continue'), () => { stop(); done({ correct, total: story.questions.length, roleplay: { right, said } }); }));
+  }
+
+  // One line of the learner's: said into the microphone (one free retry), or said aloud and self-checked.
+  function yourLine(l, status, foot2, mine) {
+    return new Promise((resolve) => {
+      status.className = 'heard';
+      status.textContent = '';
+      const finish = (ok) => { listening?.stop(); listening = null; foot2.replaceChildren(); resolve(ok); };
+      if (canRecognize && state.settings.mic !== false) {
+        let tries = 0;
+        const mic = h('button.mic.small', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 30));
+        mic.onclick = () => {
+          if (listening) return listening.stop();
+          stopSpeaking();
+          mic.classList.add('live');
+          status.textContent = t('listening');
+          const rec = (listening = recognize(course.lang, (x) => { status.textContent = x; }));
+          rec.promise.then((guesses) => {
+            if (listening !== rec || mine !== token) return;
+            listening = null;
+            mic.classList.remove('live');
+            if (!guesses.length) { status.textContent = t('heardNothing'); return; }
+            const r = checkSpoken(guesses, [l.t], course.lang, course.lexicon);
+            if (r.ok) { status.textContent = ''; finish(true); return; }
+            tries++;
+            status.className = 'heard retry';
+            status.textContent = t('heardRetry', { heard: r.heard });
+            if (tries >= 2) finish(false);
+          }).catch(() => { listening = null; mic.classList.remove('live'); status.textContent = t('micError'); });
+        };
+        foot2.replaceChildren(mic, h('button.btn.link', { type: 'button', onclick: () => finish(false) }, t('showAnswer')));
+      } else {
+        status.textContent = t('storySayIt');
+        foot2.replaceChildren(
+          h('button.btn.bad', { type: 'button', onclick: () => finish(false) }, t('notYet')),
+          h('button.btn.good', { type: 'button', onclick: () => finish(true) }, t('gotItSelf')));
+      }
+    });
+  }
+
+  // The whole conversation again, from the question screen.
+  async function playAll() {
+    const mine = ++token;
+    stopSpeaking();
+    for (const l of story.lines) {
+      const ok = await speak(l.t, course.lang, voice(l.who));
+      if (mine !== token || !ok) return;
+    }
   }
 
   function stop() {
     token++;
+    listening?.stop();
+    listening = null;
     stopSpeaking();
   }
 
@@ -153,15 +252,19 @@ export function storyView({ unit: unitId }) {
     enter();
   };
   document.addEventListener('keydown', onKey);
+  // Time spent with a story counts as practice (capped like a session step), also from the course map.
+  let since = Date.now();
+  const book = () => { const now = Date.now(); addTime(Math.min(240000, Math.max(0, now - since)), course.id); since = now; save(); };
   const ctl = renderStory({
     unit, course, body, foot, audio: state.settings.audio,
     setEnter: (fn) => { enter = fn; },
     done: ({ correct, total }) => {
+      book();
       completeStory(course, cs, unit, { correct, total });
       save();
       leave('course?unit=' + unit.id);
     },
   });
-  root._cleanup = () => { document.removeEventListener('keydown', onKey); ctl.stop(); };
+  root._cleanup = () => { document.removeEventListener('keydown', onKey); ctl.stop(); book(); };
   return root;
 }
