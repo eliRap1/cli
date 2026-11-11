@@ -988,4 +988,5 @@ caberei caberás caberá caberemos cabereis caberão caberia caberias caberíamo
 caibais caibam coubesse coubesses coubéssemos coubésseis coubessem couber couberes coubermos couberdes couberem
 caberes cabermos caberdes caberem doer doendo doído doída doídos doídas dói doem doía doíam doeu doeram doera doerá
 doerão doeria doeriam doa doam doesse doessem doerem faze dize traze
+adora adoramos adoram adorei adorou adorar adorava desculpo desculpas significam significou
 `;
