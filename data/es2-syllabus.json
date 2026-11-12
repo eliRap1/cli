@@ -605,7 +605,7 @@
    "title_en": "How long have you been here?",
    "title_he": "כמה זמן אתה כבר כאן?",
    "situation": "Small talk while waiting (a bus stop, a queue), meeting someone after a long time, telling how long you have lived, worked or studied somewhere.",
-   "pattern": "Something still going on keeps the present (never \"he vivido\"): llevar + time (+ -ando / -iendo: Llevo un año estudiando español); hace + time + que + present (Hace un año que estudio español); present + desde hace + time. desde + a point in time = since (desde enero). llevar + time + sin + infinitive (¡Cuánto tiempo sin verte!). acabar de + infinitive = to have just done it (Acabo de llegar).",
+   "pattern": "How long something has been going on up to now keeps the present (not \"he vivido\"): llevar + time (+ -ando / -iendo: Llevo un año estudiando español); hace + time + que + present (Hace un año que estudio español); present + desde hace + time. desde + a point in time = since (desde enero). llevar + time + sin + infinitive (¡Cuánto tiempo sin verte!). acabar de + infinitive = to have just done it (Acabo de llegar).",
    "can_do": "Ask and say how long someone has been somewhere or doing something; greet someone not seen for a long time.",
    "new_vocab": [
     "llevar (llevo, llevas, lleva, llevamos) + time — to have been (a time)",
@@ -687,7 +687,7 @@
   {
    "id": "es43",
    "title_en": "What's she like?",
-   "title_he": "איך היא?",
+   "title_he": "איזה מין אדם היא?",
    "situation": "Describing a colleague or a relative; describing someone so that a friend can pick them up at the airport.",
    "pattern": "¿Cómo es? (what is he like: ser — looks, character) vs ¿Cómo está? (how is he now: estar). Features with tener + el / los (Tiene el pelo corto, los ojos azules); glasses, a beard and clothes with llevar (Lleva gafas, una camisa azul). Agreement as always (alto / alta; joven, azul unchanged). parecerse a = to look like.",
    "can_do": "Describe what someone looks like and what they are like, well enough for someone else to recognise them.",
@@ -777,7 +777,7 @@
    "title_en": "If it rains…",
    "title_he": "אם ירד גשם…",
    "situation": "Plans with a backup, offers and conditions between friends.",
-   "pattern": "si (no accent) + the plain present, even about the future (never \"si lloverá\"). The other half: present, future or a command (Si llueve, nos quedamos en casa / iremos al cine / llámame). Either half first; a comma after the si half. Commands keep me on the end with an accent: llámame, avísame (like dime). quedarse = to stay; quedar = to meet up.",
+   "pattern": "si (no accent) + the plain present, even about the future (never \"si lloverá\"). The other half: present, future or a command (Si llueve, nos quedamos en casa / iremos al cine / llámame). Either half first; a comma after the si half. Commands keep me on the end (dime), and the verb takes an accent when the stress would otherwise move: llámame, avísame. quedarse = to stay; quedar = to meet up.",
    "can_do": "Make plans with a plan B, make offers and set conditions: If you like, I will help you. If you go out, take the keys.",
    "new_vocab": [
     "quedarse (nos quedamos, quedarme) — to stay",

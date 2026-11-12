@@ -5577,7 +5577,7 @@ export default {
     "who": "Luis",
     "t": "Son seis cincuenta. ¿En efectivo o con tarjeta?",
     "en": "That's six fifty. Cash or card?",
-    "he": "זה שש וחמישים. מזומן או כרטיס?"
+    "he": "זה שש וחמישים. מזומן או אשראי?"
    }
   ],
   "questions": [
@@ -5597,7 +5597,7 @@ export default {
      },
      {
       "en": "A ham sandwich to take away",
-      "he": "סנדוויץ׳ ג׳מון לקחת"
+      "he": "סנדוויץ׳ חמון לקחת"
      }
     ],
     "answer": 0,
@@ -5664,40 +5664,40 @@ export default {
   "lines": [
    {
     "who": "Luis",
-    "t": "¡Ana! ¡Cuánto tiempo sin verte!",
-    "en": "Ana! Long time no see!",
-    "he": "אנה! מזמן לא התראינו!"
+    "t": "¡Ana! ¡Cuánto tiempo sin verte! ¿Qué haces por aquí?",
+    "en": "Ana! Long time no see! What are you doing round here?",
+    "he": "אנה! מזמן לא התראינו! מה את עושה פה?"
    },
    {
     "who": "Ana",
-    "t": "¡Luis! ¡Hola! ¿Qué haces aquí?",
-    "en": "Luis! Hi! What are you doing here?",
-    "he": "לואיס! היי! מה אתה עושה כאן?"
+    "t": "¡Luis! ¡Hola! Mi madre vive aquí cerca, y hoy he comido con ella. Ahora me voy a casa. ¿Y tú?",
+    "en": "Luis! Hi! My mum lives near here, and I had lunch with her today. Now I'm going home. And you?",
+    "he": "לואיס! היי! אמא שלי גרה כאן קרוב, והיום אכלתי אצלה צהריים. עכשיו אני חוזרת הביתה. ואתה?"
    },
    {
     "who": "Luis",
-    "t": "Vivo aquí cerca desde hace dos meses. ¿Llevas mucho tiempo esperando?",
-    "en": "I've been living near here for two months. Have you been waiting long?",
-    "he": "אני גר כאן קרוב כבר חודשיים. את מחכה כבר הרבה זמן?"
+    "t": "Pues yo vivo aquí cerca desde hace dos meses, con un amigo. ¿Llevas mucho tiempo esperando?",
+    "en": "Well, I've been living near here for two months, with a friend. Have you been waiting long?",
+    "he": "ואני גר כאן קרוב כבר חודשיים, עם חבר. את מחכה כבר הרבה זמן?"
    },
    {
     "who": "Ana",
-    "t": "Llevo media hora esperando el autobús.",
-    "en": "I've been waiting for the bus for half an hour.",
-    "he": "אני מחכה לאוטובוס כבר חצי שעה.",
+    "t": "¡Sí! Llevo media hora esperando.",
+    "en": "Yes! I've been waiting for half an hour.",
+    "he": "כן! אני מחכה כבר חצי שעה.",
     "use": true
    },
    {
     "who": "Luis",
-    "t": "¿Media hora? ¡Y lleva toda la semana lloviendo!",
-    "en": "Half an hour? And it's been raining all week!",
-    "he": "חצי שעה? וכל השבוע יורד גשם!"
+    "t": "¿Media hora? ¡Y lleva toda la semana lloviendo! Yo ya estoy cansado de este tiempo.",
+    "en": "Half an hour? And it's been raining all week! I'm already tired of this weather.",
+    "he": "חצי שעה? וכל השבוע יורד גשם! כבר נמאס לי ממזג האוויר הזה."
    },
    {
     "who": "Ana",
-    "t": "Sí, ¡qué semana! ¿Y tú, qué tal estás?",
-    "en": "Yes, what a week! And you, how are you?",
-    "he": "כן, איזה שבוע! ואתה, מה שלומך?"
+    "t": "Yo también. ¡Qué semana! Y tú, ¿qué tal estás? ¿Qué tal el trabajo?",
+    "en": "Me too. What a week! And you, how are you? How's work?",
+    "he": "גם לי. איזה שבוע! ואתה, מה שלומך? מה נשמע בעבודה?"
    },
    {
     "who": "Luis",
@@ -5708,21 +5708,21 @@ export default {
    },
    {
     "who": "Ana",
-    "t": "Sí, llevamos tres años juntos. Y llevo un año estudiando hebreo.",
-    "en": "Yes, we've been together for three years. And I've been studying Hebrew for a year.",
-    "he": "כן, אנחנו ביחד כבר שלוש שנים. ואני לומדת עברית כבר שנה."
+    "t": "Sí, llevamos tres años juntos. Él vive en Israel y yo aquí, así que hablamos por teléfono todos los días. Y llevo un año estudiando hebreo.",
+    "en": "Yes, we've been together for three years. He lives in Israel and I live here, so we talk on the phone every day. And I've been studying Hebrew for a year.",
+    "he": "כן, אנחנו ביחד כבר שלוש שנים. הוא גר בישראל ואני כאן, אז אנחנו מדברים בטלפון כל יום. ואני לומדת עברית כבר שנה."
    },
    {
     "who": "Luis",
-    "t": "¿Hebreo? ¡Qué bien! ¿Y lo hablas?",
-    "en": "Hebrew? Great! And do you speak it?",
-    "he": "עברית? יופי! ואת מדברת?"
+    "t": "¿Hebreo? ¡Qué bien! ¿Y ya lo hablas? Yo creo que es muy difícil.",
+    "en": "Hebrew? Great! And can you speak it yet? I think it's very hard.",
+    "he": "עברית? יופי! ואת כבר מדברת? אני חושב שזה מאוד קשה."
    },
    {
     "who": "Ana",
-    "t": "Un poco. Es muy difícil… ¡Mira, ya viene el autobús!",
-    "en": "A little. It's very hard… Look, here comes the bus!",
-    "he": "קצת. זה מאוד קשה… תראה, הנה האוטובוס מגיע!"
+    "t": "Un poco. Es difícil, pero mi novio me ayuda mucho… ¡Mira, ya viene el autobús!",
+    "en": "A little. It's hard, but my boyfriend helps me a lot… Look, here comes the bus!",
+    "he": "קצת. זה קשה, אבל החבר שלי עוזר לי הרבה… תראה, הנה האוטובוס מגיע!"
    },
    {
     "who": "Luis",
@@ -5733,9 +5733,9 @@ export default {
    },
    {
     "who": "Ana",
-    "t": "¡Y yo llevo media hora aquí!",
-    "en": "And I've been here for half an hour!",
-    "he": "ואני כאן כבר חצי שעה!"
+    "t": "¡Y yo llevo media hora aquí! Bueno, ¿quedamos un día para tomar un café?",
+    "en": "And I've been here for half an hour! Well, shall we meet up one day for a coffee?",
+    "he": "ואני כאן כבר חצי שעה! טוב, ניפגש מתישהו לקפה?"
    }
   ],
   "questions": [
@@ -5823,40 +5823,40 @@ export default {
   "lines": [
    {
     "who": "Pilar",
-    "t": "Buenos días. El piso está en el tercero.",
-    "en": "Good morning. The flat is on the third floor.",
-    "he": "בוקר טוב. הדירה בקומה השלישית."
+    "t": "Buenos días, soy Pilar. El piso está aquí, en el tercero. Tiene dos habitaciones, un baño y mucho sol.",
+    "en": "Good morning, I'm Pilar. The flat is here, on the third floor. It has two bedrooms, a bathroom and lots of sun.",
+    "he": "בוקר טוב, אני פילאר. הדירה כאן, בקומה השלישית. יש בה שני חדרי שינה, חדר רחצה והרבה שמש."
    },
    {
     "who": "Tomer",
-    "t": "¿En el tercero? ¿Hay ascensor?",
-    "en": "On the third? Is there a lift?",
-    "he": "בשלישית? יש מעלית?"
+    "t": "Encantado. ¿En el tercero? ¿Hay ascensor?",
+    "en": "Nice to meet you. On the third? Is there a lift?",
+    "he": "נעים מאוד. בשלישית? יש מעלית?"
    },
    {
     "who": "Pilar",
-    "t": "No, no hay. Pero el piso es muy bonito.",
-    "en": "No, there isn't. But the flat is very nice.",
-    "he": "לא, אין. אבל הדירה מאוד יפה."
+    "t": "No, no hay. Pero el piso es muy bonito y grande, y el metro está aquí cerca.",
+    "en": "No, there isn't. But the flat is very nice and big, and the metro is close by.",
+    "he": "לא, אין. אבל הדירה מאוד יפה וגדולה, והמטרו ממש קרוב."
    },
    {
     "who": "Tomer",
-    "t": "¿Y cuánto es el alquiler?",
-    "en": "And how much is the rent?",
-    "he": "וכמה שכר הדירה?",
+    "t": "Bueno, ¿y cuánto es el alquiler? Busco algo barato, porque ahora no tengo mucho dinero.",
+    "en": "Well, and how much is the rent? I'm looking for something cheap, because I haven't got much money right now.",
+    "he": "טוב, וכמה שכר הדירה? אני מחפש משהו זול, כי עכשיו אין לי הרבה כסף."
+   },
+   {
+    "who": "Pilar",
+    "t": "Ochocientos cincuenta euros al mes. Para Madrid no es caro, de verdad: en el centro son mil euros o más.",
+    "en": "850 euros a month. For Madrid that's not expensive, really: in the centre it's a thousand euros or more.",
+    "he": "850 אירו לחודש. למדריד זה לא יקר, באמת: במרכז זה אלף אירו ויותר."
+   },
+   {
+    "who": "Tomer",
+    "t": "Vale. ¿Están incluidos los gastos?",
+    "en": "OK. Are the bills included?",
+    "he": "בסדר. החשבונות כלולים?",
     "use": true
-   },
-   {
-    "who": "Pilar",
-    "t": "Ochocientos cincuenta euros al mes.",
-    "en": "850 euros a month.",
-    "he": "850 אירו לחודש."
-   },
-   {
-    "who": "Tomer",
-    "t": "¿Están incluidos los gastos?",
-    "en": "Are the bills included?",
-    "he": "החשבונות כלולים?"
    },
    {
     "who": "Pilar",
@@ -5867,34 +5867,34 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "¿Y hay que pagar fianza?",
-    "en": "And do I have to pay a deposit?",
-    "he": "וצריך לשלם פיקדון?"
+    "t": "¿Y hay que pagar fianza? Y otra pregunta: ¿cuándo puedo entrar? Necesito un piso para mayo.",
+    "en": "And do I have to pay a deposit? And another question: when can I move in? I need a flat for May.",
+    "he": "וצריך לשלם פיקדון? ועוד שאלה: מתי אפשר להיכנס? אני צריך דירה למאי."
    },
    {
     "who": "Pilar",
-    "t": "Sí, dos meses: mil setecientos euros.",
-    "en": "Yes, two months: 1,700 euros.",
-    "he": "כן, חודשיים: 1,700 אירו."
+    "t": "Sí, dos meses: mil setecientos euros. Y puedes entrar el uno de mayo, no hay problema.",
+    "en": "Yes, two months: 1,700 euros. And you can move in on the first of May, no problem.",
+    "he": "כן, חודשיים: 1,700 אירו. ואפשר להיכנס באחד במאי, אין בעיה."
    },
    {
     "who": "Tomer",
-    "t": "Es mucho dinero… Pero me gusta. ¿Podemos verlo?",
-    "en": "It's a lot of money… But I like it. Can we see it?",
-    "he": "זה הרבה כסף… אבל זה מוצא חן בעיניי. אפשר לראות אותה?",
+    "t": "Es mucho dinero… Pero me gusta mucho.",
+    "en": "It's a lot of money… But I really like it.",
+    "he": "זה הרבה כסף… אבל היא ממש מוצאת חן בעיניי.",
     "use": true
    },
    {
     "who": "Pilar",
-    "t": "Claro, pero vamos despacio. Yo vivo en el primero.",
-    "en": "Of course, but let's go slowly. I live on the first floor.",
-    "he": "בטח, אבל בוא נעלה לאט. אני גרה בקומה הראשונה."
+    "t": "Pues vamos a verlo, ¿no? Pero despacio, por favor: yo vivo en el primero.",
+    "en": "Well, let's go and see it, shall we? But slowly, please: I live on the first floor.",
+    "he": "אז בוא נעלה לראות אותה, לא? אבל לאט, בבקשה: אני גרה בקומה הראשונה."
    },
    {
     "who": "Tomer",
-    "t": "¿En el primero? ¡Ahora entiendo por qué!",
-    "en": "On the first? Now I understand why!",
-    "he": "בראשונה? עכשיו אני מבין למה!"
+    "t": "¿En el primero? ¡Ahora entiendo por qué! Bueno, vamos.",
+    "en": "On the first? Now I understand why! Well, let's go.",
+    "he": "בראשונה? עכשיו אני מבין למה! טוב, בואי נעלה."
    }
   ],
   "questions": [
@@ -5983,15 +5983,15 @@ export default {
   "lines": [
    {
     "who": "Marta",
-    "t": "Tomer, ¿puedes ir tú al aeropuerto? Mi hermano viene a las seis.",
-    "en": "Tomer, can you go to the airport? My brother is coming at six.",
-    "he": "תומר, אתה יכול לנסוע לשדה התעופה? אח שלי מגיע בשש."
+    "t": "Tomer, ¿puedes ir tú al aeropuerto? Mi hermano Javier viene a las seis, y yo tengo una reunión hasta las siete.",
+    "en": "Tomer, can you go to the airport? My brother Javier is coming at six, and I have a meeting until seven.",
+    "he": "תומר, אתה יכול לנסוע לשדה התעופה? אח שלי חאבייר מגיע בשש, ויש לי פגישה עד שבע."
    },
    {
     "who": "Tomer",
-    "t": "Claro. Pero no lo conozco. ¿Cómo es?",
-    "en": "Sure. But I don't know him. What's he like?",
-    "he": "בטח. אבל אני לא מכיר אותו. איך הוא נראה?"
+    "t": "Claro, no hay problema. Pero no lo conozco… ¿Cómo es tu hermano?",
+    "en": "Sure, no problem. But I don't know him… What does your brother look like?",
+    "he": "בטח, אין בעיה. אבל אני לא מכיר אותו… איך אח שלך נראה?"
    },
    {
     "who": "Marta",
@@ -6002,9 +6002,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Hay mucha gente así. ¿Cómo lo reconozco?",
-    "en": "Lots of people look like that. How will I recognise him?",
-    "he": "יש הרבה אנשים כאלה. איך אזהה אותו?"
+    "t": "Hay mucha gente así en un aeropuerto, Marta. ¿Cómo lo reconozco? ¿Lleva algo especial?",
+    "en": "There are lots of people like that at an airport, Marta. How will I recognise him? Is he wearing anything special?",
+    "he": "יש הרבה אנשים כאלה בשדה תעופה, מרתה. איך אזהה אותו? הוא לובש משהו מיוחד?"
    },
    {
     "who": "Marta",
@@ -6014,34 +6014,28 @@ export default {
     "use": true
    },
    {
-    "who": "Javier",
-    "t": "Perdona, ¿eres Tomer?",
-    "en": "Excuse me, are you Tomer?",
-    "he": "סליחה, אתה תומר?"
-   },
-   {
     "who": "Tomer",
-    "t": "¡Sí! ¿Y tú eres Javier, el hermano de Marta?",
-    "en": "Yes! And you're Javier, Marta's brother?",
-    "he": "כן! ואתה חאבייר, האח של מרתה?"
+    "t": "¿A tu padre? ¡Pero yo no conozco a tu padre! Bueno, no pasa nada. Te mando un mensaje desde el aeropuerto, ¿vale?",
+    "en": "Your father? But I don't know your father! Well, never mind. I'll send you a message from the airport, OK?",
+    "he": "לאבא שלך? אבל אני לא מכיר את אבא שלך! טוב, לא נורא. אשלח לך הודעה משדה התעופה, בסדר?"
    },
    {
     "who": "Javier",
-    "t": "Sí. Mucho gusto.",
-    "en": "Yes. Nice to meet you.",
-    "he": "כן. נעים מאוד."
+    "t": "Perdona, ¿eres Tomer? Hola, soy Javier, el hermano de Marta.",
+    "en": "Excuse me, are you Tomer? Hi, I'm Javier, Marta's brother.",
+    "he": "סליחה, אתה תומר? היי, אני חאבייר, האח של מרתה."
    },
    {
     "who": "Tomer",
-    "t": "¿Cómo sabes que soy yo?",
-    "en": "How do you know it's me?",
-    "he": "איך ידעת שזה אני?"
+    "t": "¡Hola, Javier! Sí, soy yo. Mucho gusto. Pero… ¿cómo sabes que soy yo? Aquí hay mucha gente.",
+    "en": "Hi, Javier! Yes, it's me. Nice to meet you. But… how do you know it's me? There are lots of people here.",
+    "he": "היי חאבייר! כן, זה אני. נעים מאוד. אבל… איך ידעת שזה אני? יש פה המון אנשים."
    },
    {
     "who": "Javier",
     "t": "Marta me dijo cómo eres: bajo, moreno y muy simpático.",
-    "en": "Marta told me what you look like: short, dark-haired and very nice.",
-    "he": "מרתה אמרה לי איך אתה נראה: נמוך, שחרחר ונחמד מאוד."
+    "en": "Marta told me what you're like: short, dark-haired and very nice.",
+    "he": "מרתה תיארה לי אותך: נמוך, כהה שיער ונחמד מאוד."
    },
    {
     "who": "Tomer",
@@ -6052,9 +6046,15 @@ export default {
    },
    {
     "who": "Javier",
-    "t": "Bueno… pero muy simpático, ¿no?",
-    "en": "Well… but very nice, right?",
-    "he": "טוב… אבל נחמד מאוד, לא?"
+    "t": "Bueno… pero muy simpático, ¿no? Vamos, que estoy muy cansado y tengo mucha hambre.",
+    "en": "Well… but very nice, right? Let's go, I'm very tired and really hungry.",
+    "he": "טוב… אבל נחמד מאוד, לא? בוא נלך, אני מאוד עייף ורעב."
+   },
+   {
+    "who": "Tomer",
+    "t": "Vale, vale. ¿Comemos algo antes de ir a casa? Yo también tengo hambre.",
+    "en": "OK, OK. Shall we eat something before we go home? I'm hungry too.",
+    "he": "טוב, טוב. נאכל משהו לפני שנוסעים הביתה? גם אני רעב."
    }
   ],
   "questions": [
@@ -6127,8 +6127,8 @@ export default {
     ],
     "answer": 0,
     "lines": [
-     9,
-     10
+     8,
+     9
     ]
    }
   ]
@@ -6141,33 +6141,33 @@ export default {
   "lines": [
    {
     "who": "Marta",
-    "t": "Tomer, el sábado hago una fiesta en la playa. ¿Vendrás?",
-    "en": "Tomer, on Saturday I'm having a party on the beach. Will you come?",
-    "he": "תומר, בשבת אני עושה מסיבה על החוף. תבוא?"
+    "t": "Tomer, el sábado hago una fiesta en la playa, por mi cumpleaños. ¿Vendrás? Van a venir todos mis amigos.",
+    "en": "Tomer, on Saturday I'm having a party on the beach for my birthday. Will you come? All my friends are coming.",
+    "he": "תומר, בשבת אני עושה מסיבה על החוף, ליום ההולדת שלי. תבוא? כל החברים שלי יבואו."
    },
    {
     "who": "Tomer",
-    "t": "No sé si podré ir. El sábado trabajo.",
-    "en": "I don't know if I'll be able to go. I'm working on Saturday.",
-    "he": "אני לא יודע אם אוכל לבוא. בשבת אני עובד."
+    "t": "¡Qué bien! Pero no sé si podré ir. El sábado trabajo hasta las nueve, y el domingo también.",
+    "en": "Great! But I don't know if I'll be able to go. On Saturday I'm working until nine, and on Sunday too.",
+    "he": "איזה כיף! אבל אני לא יודע אם אוכל לבוא. בשבת אני עובד עד תשע, וגם ביום ראשון."
    },
    {
     "who": "Marta",
-    "t": "Pero la fiesta es por la noche. Habrá mucha gente, y música…",
-    "en": "But the party is in the evening. There'll be lots of people, and music…",
-    "he": "אבל המסיבה בערב. יהיו הרבה אנשים, ומוזיקה…"
+    "t": "Pero la fiesta es por la noche. Habrá mucha gente, y música… ¡Y también viene mi hermano Javier!",
+    "en": "But the party is in the evening. There'll be lots of people, and music… And my brother Javier is coming too!",
+    "he": "אבל המסיבה בערב. יהיו הרבה אנשים, ומוזיקה… וגם אח שלי חאבייר בא!"
    },
    {
     "who": "Tomer",
-    "t": "Vale, vale. Vendré un poco tarde.",
-    "en": "OK, OK. I'll come a little late.",
-    "he": "טוב, טוב. אבוא קצת מאוחר."
+    "t": "Vale, vale. Iré, pero un poco tarde, a las diez o a las once. ¿Te parece bien?",
+    "en": "OK, OK. I'll be there, but a bit late, at ten or eleven. Is that all right?",
+    "he": "טוב, טוב. אבוא, אבל קצת מאוחר, בעשר או באחת־עשרה. זה בסדר?"
    },
    {
     "who": "Marta",
-    "t": "¡Qué bien! ¿Y sabes si viene Luis?",
-    "en": "Great! And do you know if Luis is coming?",
-    "he": "יופי! ואתה יודע אם לואיס בא?"
+    "t": "¡Claro! Oye, ¿y sabes si viene Luis?",
+    "en": "Of course! Hey, and do you know if Luis is coming?",
+    "he": "בטח! תגיד, ואתה יודע אם לואיס בא?"
    },
    {
     "who": "Tomer",
@@ -6178,9 +6178,9 @@ export default {
    },
    {
     "who": "Marta",
-    "t": "¿Dónde estará? Le escribo, pero no me dice nada.",
-    "en": "Where can he be? I write to him, but he doesn't answer.",
-    "he": "איפה הוא יכול להיות? אני כותבת לו, אבל הוא לא עונה."
+    "t": "¿Dónde estará? Le escribo, pero no me dice nada. Y ayer tampoco me llamó, y siempre me llama.",
+    "en": "Where can he be? I write to him, but he doesn't answer. And he didn't call me yesterday either, and he always calls me.",
+    "he": "איפה הוא יכול להיות? אני כותבת לו, אבל הוא לא עונה. וגם אתמול הוא לא התקשר, והוא תמיד מתקשר אליי."
    },
    {
     "who": "Tomer",
@@ -6191,22 +6191,28 @@ export default {
    },
    {
     "who": "Marta",
-    "t": "Gracias. Oye, ¿y qué tiempo hará el sábado?",
-    "en": "Thanks. Hey, and what will the weather be like on Saturday?",
-    "he": "תודה. תגיד, ואיך יהיה מזג האוויר בשבת?"
+    "t": "Gracias. Oye, ¿y qué tiempo hará el sábado? Tú siempre lo sabes todo.",
+    "en": "Thanks. Hey, and what will the weather be like on Saturday? You always know everything.",
+    "he": "תודה. תגיד, ואיך יהיה מזג האוויר בשבת? אתה תמיד יודע הכול."
    },
    {
     "who": "Tomer",
-    "t": "Creo que hará buen tiempo.",
-    "en": "I think the weather will be nice.",
-    "he": "אני חושב שיהיה מזג אוויר יפה.",
+    "t": "Mañana hará buen tiempo, y el sábado también, creo.",
+    "en": "The weather will be nice tomorrow, and on Saturday too, I think.",
+    "he": "מחר יהיה מזג אוויר יפה, וגם בשבת, אני חושב.",
     "use": true
    },
    {
     "who": "Marta",
-    "t": "¡Ojalá! Porque en la playa, si llueve…",
-    "en": "I hope so! Because on the beach, if it rains…",
-    "he": "הלוואי! כי על החוף, אם יורד גשם…"
+    "t": "¡Ojalá! Porque en la playa, si llueve… Bueno, ya veremos. Tengo que irme.",
+    "en": "I hope so! Because on the beach, if it rains… Well, we'll see. I have to go.",
+    "he": "הלוואי! כי על החוף, אם יורד גשם… טוב, נראה. אני צריכה ללכת."
+   },
+   {
+    "who": "Tomer",
+    "t": "Pues si llueve, la fiesta será en tu casa, ¿no? ¡Hasta el sábado!",
+    "en": "Well, if it rains, the party will be at your place, right? See you on Saturday!",
+    "he": "אז אם יירד גשם, המסיבה תהיה אצלך, לא? נתראה בשבת!"
    }
   ],
   "questions": [
@@ -6293,77 +6299,77 @@ export default {
   "lines": [
    {
     "who": "Ana",
-    "t": "¿Qué vamos a hacer el domingo?",
-    "en": "What are we going to do on Sunday?",
-    "he": "מה נעשה ביום ראשון?"
+    "t": "¿Qué vamos a hacer el domingo? Yo no trabajo, y me apetece mucho salir un poco.",
+    "en": "What are we going to do on Sunday? I'm not working, and I really feel like going out a bit.",
+    "he": "מה נעשה ביום ראשון? אני לא עובדת, ומתחשק לי מאוד לצאת קצת."
    },
    {
     "who": "Marta",
-    "t": "Si hace buen tiempo, iremos a la playa.",
-    "en": "If the weather is nice, we'll go to the beach.",
-    "he": "אם יהיה מזג אוויר יפה, נלך לים."
-   },
-   {
-    "who": "Ana",
-    "t": "¿Y si llueve?",
-    "en": "And what if it rains?",
-    "he": "ומה אם ירד גשם?"
-   },
-   {
-    "who": "Marta",
-    "t": "Si llueve, vamos al cine. Hay una película española muy buena.",
-    "en": "If it rains, we'll go to the cinema. There's a really good Spanish film on.",
-    "he": "אם ירד גשם, נלך לקולנוע. יש סרט ספרדי ממש טוב."
-   },
-   {
-    "who": "Ana",
-    "t": "Vale. ¿Y Tomer? ¿Viene con nosotras?",
-    "en": "OK. And Tomer? Is he coming with us?",
-    "he": "בסדר. ותומר? הוא בא איתנו?"
-   },
-   {
-    "who": "Marta",
-    "t": "No sé. Si tiene tiempo, viene.",
-    "en": "I don't know. If he has time, he'll come.",
-    "he": "לא יודעת. אם יהיה לו זמן, הוא יבוא.",
+    "t": "¡Fácil! Si hace buen tiempo, iremos a la playa.",
+    "en": "Easy! If the weather's nice, we'll go to the beach.",
+    "he": "פשוט! אם יהיה מזג אוויר יפה, נלך לים.",
     "use": true
    },
    {
     "who": "Ana",
-    "t": "Le escribo ahora… Dice que si vamos a la playa, no viene.",
-    "en": "I'll text him now… He says that if we go to the beach, he isn't coming.",
-    "he": "אני כותבת לו עכשיו… הוא אומר שאם נלך לים, הוא לא בא."
+    "t": "Vale, pero ¿y si llueve? Mi madre dice que el domingo va a llover.",
+    "en": "OK, but what if it rains? My mum says it's going to rain on Sunday.",
+    "he": "בסדר, אבל מה אם ירד גשם? אמא שלי אומרת שביום ראשון ירד גשם."
    },
    {
     "who": "Marta",
-    "t": "¿Por qué?",
-    "en": "Why?",
-    "he": "למה?"
+    "t": "Si llueve, vamos al cine. Hay una película española muy buena, y hace mucho tiempo que la quiero ver.",
+    "en": "If it rains, we'll go to the cinema. There's a really good Spanish film on, and I've wanted to see it for a long time.",
+    "he": "אם ירד גשם, נלך לקולנוע. יש סרט ספרדי ממש טוב, ואני כבר הרבה זמן רוצה לראות אותו."
    },
    {
     "who": "Ana",
-    "t": "Porque en la playa hace mucho calor y no le gusta.",
-    "en": "Because it's very hot on the beach and he doesn't like it.",
-    "he": "כי בים חם מאוד, והוא לא אוהב את זה.",
-    "use": true
+    "t": "Me parece bien. ¿Y Tomer? ¿Viene con nosotras, o tiene que trabajar?",
+    "en": "Sounds good. And Tomer? Is he coming with us, or does he have to work?",
+    "he": "נשמע טוב. ותומר? הוא בא איתנו, או שהוא צריך לעבוד?"
+   },
+   {
+    "who": "Marta",
+    "t": "No sé. Si tiene tiempo, viene. Pero ya sabes cómo es Tomer: siempre está ocupado con el trabajo.",
+    "en": "I don't know. If he has time, he'll come. But you know what Tomer's like: he's always busy with work.",
+    "he": "לא יודעת. אם יהיה לו זמן, הוא יבוא. אבל את יודעת איך תומר: הוא תמיד עסוק בעבודה."
+   },
+   {
+    "who": "Ana",
+    "t": "Espera, le escribo ahora… Ya está. Dice que si vamos a la playa, no viene.",
+    "en": "Wait, I'll text him now… Done. He says that if we go to the beach, he isn't coming.",
+    "he": "רגע, אני כותבת לו עכשיו… זהו. הוא אומר שאם נלך לים, הוא לא בא."
+   },
+   {
+    "who": "Marta",
+    "t": "¿Por qué no? ¿Qué le pasa? A mí me encanta la playa.",
+    "en": "Why not? What's wrong with him? I love the beach.",
+    "he": "למה לא? מה הבעיה שלו? אני מתה על הים."
+   },
+   {
+    "who": "Ana",
+    "t": "Dice que en la playa hace mucho calor, y que no le gusta nada.",
+    "en": "He says it's very hot on the beach, and he doesn't like it at all.",
+    "he": "הוא אומר שבים חם מאוד, ושהוא בכלל לא אוהב את זה."
    },
    {
     "who": "Marta",
     "t": "¿Y si vamos al cine?",
-    "en": "And if we go to the cinema?",
-    "he": "ואם נלך לקולנוע?"
+    "en": "And what if we go to the cinema?",
+    "he": "ואם נלך לקולנוע?",
+    "use": true
    },
    {
     "who": "Ana",
-    "t": "Si vamos al cine, viene. Y si quieres, te lleva en coche.",
-    "en": "If we go to the cinema, he'll come. And if you like, he'll drive you there.",
-    "he": "אם נלך לקולנוע, הוא בא. ואם את רוצה, הוא ייקח אותך באוטו."
+    "t": "Si vamos al cine, viene. Y dice que si quieres, te lleva en coche. Tiene un coche nuevo.",
+    "en": "If we go to the cinema, he'll come. And he says that if you like, he'll drive you there. He's got a new car.",
+    "he": "אם נלך לקולנוע, הוא בא. והוא אומר שאם את רוצה, הוא ייקח אותך באוטו. יש לו אוטו חדש."
    },
    {
     "who": "Marta",
-    "t": "Entonces prefiero el cine.",
+    "t": "Entonces prefiero ir al cine.",
     "en": "Then I'd rather go to the cinema.",
-    "he": "אז אני מעדיפה את הקולנוע.",
+    "he": "אז אני מעדיפה ללכת לקולנוע.",
     "use": true
    }
   ],
@@ -6457,9 +6463,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Hola, buenas tardes. ¿Está Marta?",
-    "en": "Hello, good afternoon. Is Marta there?",
-    "he": "שלום, אחר צהריים טובים. מרתה נמצאת?"
+    "t": "Hola, buenas tardes. ¿Está Marta? La llamo al móvil desde esta mañana, pero no me lo coge.",
+    "en": "Hello, good afternoon. Is Marta there? I've been calling her mobile since this morning, but she doesn't pick up.",
+    "he": "שלום, אחר צהריים טובים. מרתה נמצאת? אני מתקשר אליה לנייד מהבוקר, אבל היא לא עונה."
    },
    {
     "who": "Javier",
@@ -6469,34 +6475,33 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "De parte de Tomer, un amigo.",
-    "en": "It's Tomer, a friend.",
-    "he": "מדבר תומר, חבר."
+    "t": "De parte de Tomer, un amigo de Marta. ¿Y con quién hablo?",
+    "en": "It's Tomer, a friend of Marta's. And who am I speaking to?",
+    "he": "מדבר תומר, חבר של מרתה. ועם מי אני מדבר?"
    },
    {
     "who": "Javier",
-    "t": "¡Hola, Tomer! Soy Javier. Lo siento, Marta no está.",
-    "en": "Hi, Tomer! It's Javier. Sorry, Marta isn't in.",
-    "he": "היי תומר! זה חאבייר. מצטער, מרתה לא נמצאת."
+    "t": "¡Hola, Tomer! Soy Javier, el del aeropuerto. Lo siento, Marta no está: está en el trabajo hasta las ocho, y allí no puede hablar. ¿Quieres dejarle un mensaje?",
+    "en": "Hi, Tomer! It's Javier, from the airport. Sorry, Marta isn't in: she's at work until eight, and she can't talk there. Do you want to leave her a message?",
+    "he": "היי תומר! זה חאבייר, משדה התעופה. מצטער, מרתה לא נמצאת: היא בעבודה עד שמונה, ושם היא לא יכולה לדבר. אתה רוצה להשאיר לה הודעה?"
    },
    {
     "who": "Tomer",
-    "t": "Vale. ¿Le puedes decir una cosa?",
-    "en": "OK. Can you tell her something?",
-    "he": "בסדר. אתה יכול להגיד לה משהו?",
-    "use": true
+    "t": "¡Hola, Javier! ¿Qué tal estás? Sí, por favor. ¿Le puedes decir una cosa de mi parte?",
+    "en": "Hi, Javier! How are you? Yes, please. Can you tell her something from me?",
+    "he": "היי חאבייר! מה שלומך? כן, בבקשה. אתה יכול להגיד לה משהו בשמי?"
    },
    {
     "who": "Javier",
-    "t": "Claro, dime.",
-    "en": "Sure, go ahead.",
-    "he": "בטח, תגיד."
+    "t": "Claro. Espera un momento… Vale, ya está. A ver, ¿qué le digo?",
+    "en": "Sure. Wait a moment… OK, ready. So, what shall I tell her?",
+    "he": "בטח. רגע אחד… טוב, מוכן. נו, מה להגיד לה?"
    },
    {
     "who": "Tomer",
-    "t": "El sábado hay una fiesta en casa de Luis, a las nueve.",
-    "en": "On Saturday there's a party at Luis's place, at nine.",
-    "he": "בשבת יש מסיבה אצל לואיס, בתשע.",
+    "t": "El sábado hay una fiesta en casa de Luis.",
+    "en": "On Saturday there's a party at Luis's place.",
+    "he": "בשבת יש מסיבה אצל לואיס.",
     "use": true
    },
    {
@@ -6508,21 +6513,22 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "¡El sábado, a las nueve! Y si quieres, ven tú también.",
-    "en": "On Saturday, at nine! And if you like, come too.",
-    "he": "בשבת, בתשע! ואם אתה רוצה, תבוא גם אתה."
+    "t": "¡El sábado, a las nueve! Y si quieres, ven tú también. Habrá mucha gente y música, y Luis hace una tortilla muy buena.",
+    "en": "On Saturday, at nine! And if you like, come too. There'll be lots of people and music, and Luis makes a really good tortilla.",
+    "he": "בשבת, בתשע! ואם אתה רוצה, תבוא גם אתה. יהיו הרבה אנשים ומוזיקה, ולואיס עושה טורטייה ממש טובה."
    },
    {
     "who": "Javier",
-    "t": "Vale, se lo digo. ¡Gracias! ¿Tomer? ¿Hola?",
-    "en": "OK, I'll tell her. Thanks! Tomer? Hello?",
-    "he": "בסדר, אני אגיד לה. תודה! תומר? הלו?"
+    "t": "Vale, se lo digo. ¡Gracias por llamar!",
+    "en": "OK, I'll tell her. Thanks for calling!",
+    "he": "בסדר, אני אגיד לה. תודה שהתקשרת!",
+    "use": true
    },
    {
     "who": "Tomer",
-    "t": "¿Javier? ¿Hola?… Se ha cortado.",
-    "en": "Javier? Hello?… We got cut off.",
-    "he": "חאבייר? הלו?… השיחה נותקה."
+    "t": "¡Espera, una cosa más! ¿Javier? ¿Hola?… Nada, se ha cortado. Bueno, luego le mando un mensaje a Marta por WhatsApp. Es más fácil.",
+    "en": "Wait, one more thing! Javier? Hello?… Nothing, we got cut off. Well, I'll send Marta a WhatsApp message later. It's easier.",
+    "he": "רגע, עוד דבר אחד! חאבייר? הלו?… כלום, השיחה נותקה. טוב, אחר כך אשלח למרתה הודעה בוואטסאפ. זה יותר קל."
    }
   ],
   "questions": [
@@ -6571,7 +6577,8 @@ export default {
     ],
     "answer": 1,
     "lines": [
-     7
+     7,
+     9
     ]
    },
    {
@@ -6595,7 +6602,6 @@ export default {
     ],
     "answer": 2,
     "lines": [
-     10,
      11
     ]
    }
@@ -6609,9 +6615,9 @@ export default {
   "lines": [
    {
     "who": "Elena",
-    "t": "Centro de salud, buenos días.",
-    "en": "Health centre, good morning.",
-    "he": "מרפאה, בוקר טוב."
+    "t": "Centro de salud, buenos días. Le habla Elena. ¿Dígame?",
+    "en": "Health centre, good morning. Elena speaking. How can I help?",
+    "he": "מרפאה, בוקר טוב. מדברת אלנה. במה אפשר לעזור?"
    },
    {
     "who": "Tomer",
@@ -6622,46 +6628,46 @@ export default {
    },
    {
     "who": "Elena",
-    "t": "Muy bien. ¿Le viene bien el jueves a las once?",
-    "en": "Very well. Does Thursday at eleven suit you?",
-    "he": "בסדר גמור. מתאים לך ביום חמישי באחת־עשרה?"
+    "t": "Muy bien. A ver… Lo primero que tengo es el jueves a las once. ¿Le viene bien?",
+    "en": "Very well. Let me see… The earliest I have is Thursday at eleven. Does that suit you?",
+    "he": "בסדר גמור. רגע… התור הכי מוקדם שיש לי הוא ביום חמישי באחת־עשרה. מתאים לך?"
    },
    {
     "who": "Tomer",
-    "t": "¿El jueves? ¿No tiene nada antes? Me duele mucho la espalda.",
-    "en": "Thursday? Don't you have anything earlier? My back really hurts.",
-    "he": "ביום חמישי? אין לך משהו מוקדם יותר? הגב מאוד כואב לי."
+    "t": "¿El jueves? ¿No tiene nada antes? Me duele mucho la espalda, y por la noche no puedo dormir.",
+    "en": "Thursday? Don't you have anything earlier? My back really hurts, and I can't sleep at night.",
+    "he": "ביום חמישי? אין לך משהו מוקדם יותר? הגב מאוד כואב לי, ובלילה אני לא מצליח לישון."
    },
    {
     "who": "Elena",
-    "t": "Un momento… Mañana a las ocho y media.",
-    "en": "One moment… Tomorrow at half past eight.",
-    "he": "רגע אחד… מחר בשמונה וחצי."
+    "t": "Un momento, por favor… Sí, aquí hay algo: mañana a las ocho y media. ¿Le va bien?",
+    "en": "One moment, please… Yes, here's something: tomorrow at half past eight. Does that suit you?",
+    "he": "רגע, בבקשה… כן, יש משהו: מחר בשמונה וחצי. מתאים לך?"
    },
    {
     "who": "Tomer",
-    "t": "¿A las ocho y media? Es muy temprano… Vale, gracias.",
-    "en": "At half past eight? That's very early… OK, thanks.",
-    "he": "בשמונה וחצי? זה מוקדם מאוד… בסדר, תודה."
+    "t": "¿A las ocho y media? Es muy temprano para mí… Pero vale, me viene bien. ¡Gracias, Elena!",
+    "en": "At half past eight? That's very early for me… But OK, that suits me. Thanks, Elena!",
+    "he": "בשמונה וחצי? זה מוקדם מאוד בשבילי… אבל בסדר, זה מתאים לי. תודה, אלנה!"
    },
    {
     "who": "Elena",
-    "t": "Buenos días. ¿Tiene cita?",
-    "en": "Good morning. Do you have an appointment?",
-    "he": "בוקר טוב. יש לך תור?"
+    "t": "Buenos días. Un momento, por favor… Ya está. Dígame, ¿tiene cita con el médico?",
+    "en": "Good morning. One moment, please… There we are. Yes? Do you have an appointment with the doctor?",
+    "he": "בוקר טוב. רגע, בבקשה… הנה. כן? יש לך תור לרופא?"
    },
    {
     "who": "Tomer",
-    "t": "Sí, a las ocho y media. Perdone, llego un poco tarde.",
-    "en": "Yes, at half past eight. Sorry, I'm a bit late.",
-    "he": "כן, בשמונה וחצי. סליחה, אני קצת מאחר.",
+    "t": "Sí, a las ocho y media. Perdone, llego tarde.",
+    "en": "Yes, at half past eight. Sorry, I'm late.",
+    "he": "כן, בשמונה וחצי. סליחה, אני מאחר.",
     "use": true
    },
    {
     "who": "Elena",
-    "t": "¿Un poco tarde? Son las diez y cuarto.",
-    "en": "A bit late? It's a quarter past ten.",
-    "he": "קצת מאחר? השעה עשר ורבע.",
+    "t": "¿Tarde? ¡Son las diez y cuarto!",
+    "en": "Late? It's a quarter past ten!",
+    "he": "מאחר? השעה עשר ורבע!",
     "use": true
    },
    {
@@ -6673,9 +6679,15 @@ export default {
    },
    {
     "who": "Elena",
-    "t": "Vale. Un momento, ahora le atiendo.",
-    "en": "OK. One moment, I'll be right with you.",
-    "he": "בסדר. רגע אחד, אני כבר איתך."
+    "t": "Vale, no pasa nada. Pero ahora el médico está ocupado con otra cita. A las once tiene un momento para usted.",
+    "en": "OK, never mind. But the doctor is busy with another appointment now. At eleven he has a moment for you.",
+    "he": "בסדר, לא נורא. אבל הרופא עסוק עכשיו עם תור אחר. באחת־עשרה יש לו רגע בשבילך."
+   },
+   {
+    "who": "Tomer",
+    "t": "¿A las once? ¡Como el jueves! Bueno, vale, espero aquí. Y gracias, de verdad.",
+    "en": "At eleven? Like Thursday! Well, OK, I'll wait here. And thanks, really.",
+    "he": "באחת־עשרה? כמו ביום חמישי! טוב, בסדר, אני מחכה כאן. ותודה, באמת."
    }
   ],
   "questions": [
