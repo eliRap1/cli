@@ -1,4 +1,5 @@
-// Settings: interface language, daily time, skill profile, voice, optional AI key, backup.
+// Settings: interface language, daily time and pace, text size, skill profile, voice, optional AI key, backup,
+// and starting a language again or removing it (ROADMAP B20–B22).
 
 import { h, go, refresh, toast, say } from '../ui.js';
 import { t } from '../i18n.js';
@@ -8,6 +9,32 @@ import { profileEditor, segmented } from './parts.js';
 import { voicesFor, hasVoice, onVoices } from '../tts.js';
 import { MODELS, aiModel, modelName, estimateCost, money } from '../ai.js';
 import { reminderIcs } from '../motivation.js';
+import { RETENTIONS } from '../srs.js';
+import { talkSlotRow } from './kit.js';
+import { meSettingsCard } from './me.js';
+import { TEXT_SIZES, textSize, resetCourse, removeCourse } from '../checkpoint.js';
+
+// ── Accessibility (B22) ──────────────────────────────────────────────────────────────────────────────────
+// The text size: every size in css/app.css is in rem, so the root font size scales the whole interface. Set
+// here when the app starts (app.js imports this module before the first screen) and whenever it changes.
+export function applyTextSize(st = state) {
+  const pct = textSize(st);
+  if (globalThis.document) document.documentElement.style.fontSize = pct === 100 ? '' : pct + '%';
+}
+applyTextSize();
+// A scrolling area must be reachable from the keyboard (axe: scrollable-region-focusable). The session's body
+// scrolls once the answer sheet with its rule takes the lower half of the screen, and may then hold nothing
+// focusable: it is given a tab stop and a name when it appears. (Owned by js/views/session.js: this keeps the
+// rule in one place until that file sets them itself.)
+if (globalThis.document && globalThis.MutationObserver) {
+  const mark = (root) => root.querySelectorAll?.('.s-body:not([tabindex])').forEach((el) => {
+    el.tabIndex = 0;
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'region');
+    if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', t('a11yExercise'));
+  });
+  const app = document.getElementById('app');
+  if (app) new MutationObserver(() => mark(app)).observe(app, { childList: true, subtree: true });
+}
 
 // Saves a backup file and remembers when, so Home can remind the learner now and then.
 export function downloadBackup() {
@@ -102,11 +129,24 @@ export function settingsView() {
     toast(t('planAdded'));
   };
   const planCard = h('section.card',
-    h('h3', t('planTitle')),
+    h('h2.ch', t('planTitle')),
     h('p.hint', t('planSub')),
     cueRow,
     row(t('planTime'), timeInput),
-    h('button.btn.ghost', { type: 'button', onclick: addReminder }, t('planAdd')));
+    h('button.btn.ghost', { type: 'button', onclick: addReminder }, t('planAdd')),
+    talkSlotRow());
+
+  // The pace (B20): what the engine schedules reviews for. The line under it says what the choice costs.
+  const paceLine = (r) => t(r === 0.85 ? 'setPaceFaster' : 'setPaceSteady');
+  const paceSeg = segmented(RETENTIONS.map((r) => [r, t(r === 0.85 ? 'paceFaster' : 'paceSteady')]), state.settings.retention, (v) => {
+    set('retention', v);
+    const line = document.getElementById(paceSeg.getAttribute('aria-describedby'));
+    if (line) line.textContent = paceLine(v);
+  });
+  const paceRow = row(t('setPace'), paceSeg, paceLine(state.settings.retention));
+
+  // Each language: start it again or remove it (B21). Both are confirmed in place, with a backup offered first.
+  const courseRows = Object.keys(state.courses).filter((id) => COURSES[id]).map((id) => courseRow(id));
 
   // The phone's voice list often arrives a moment after the page: redraw once it does.
   const stop = voices.length ? null : onVoices(() => { if (voicesFor(course.lang).length) { stop?.(); refresh(); } });
@@ -115,14 +155,21 @@ export function settingsView() {
     h('section.card',
       row(t('setUi'), segmented([['en', 'English'], ['he', 'עברית']], ui, (v) => { state.ui = v; save(); refresh(); })),
       row(t('setMinutes'), segmented([5, 10, 15, 20].map((m) => [m, String(m)]), state.settings.minutes, (v) => set('minutes', v)), t('setMinutesSub')),
-      row(t('setTheme'), segmented([['auto', t('thAuto')], ['light', t('thLight')], ['dark', t('thDark')]], state.settings.theme, (v) => { set('theme', v); refresh(); }))),
+      paceRow,
+      row(t('setTheme'), segmented([['auto', t('thAuto')], ['light', t('thLight')], ['dark', t('thDark')]], state.settings.theme, (v) => { set('theme', v); refresh(); })),
+      row(t('setText'), segmented(TEXT_SIZES.map((p) => [p, p + '%']), textSize(state), (v) => {
+        state.ext.display = { text: v };
+        save();
+        applyTextSize();
+      }), t('setTextSub'))),
     planCard,
+    meSettingsCard(),
     h('section.card',
-      h('h3', t('setProfile', { lang: course.name[ui] })),
+      h('h2.ch', t('setProfile', { lang: course.name[ui] })),
       h('p.hint', t('setProfileSub')),
       profileEditor(cs.profile, save)),
     h('section.card',
-      h('h3', t('setSound')),
+      h('h2.ch', t('setSound')),
       row(t('setVoice', { lang: course.name[ui] }), voiceSel, voices.length ? null : t(hasVoice(course.lang) === null ? 'setVoiceLoading' : 'setVoiceNone')),
       row(t('setRate'), segmented([[0.8, '0.8×'], [1, '1×'], [1.15, '1.15×']], state.settings.rate, (v) => set('rate', v))),
       row(t('setAudio'), segmented([[true, t('on')], [false, t('off')]], state.settings.audio, (v) => { set('audio', v); set('audioOff', ''); }), t('setAudioSub')),
@@ -131,11 +178,15 @@ export function settingsView() {
       Object.keys(state.courses).some((id) => ['es', 'fr', 'it', 'pt'].includes(id))
         ? row(t('setStrict'), segmented([[false, t('off')], [true, t('on')]], state.settings.strictAccents, (v) => set('strictAccents', v)), t('setStrictSub')) : null),
     h('section.card',
-      h('h3', t('setAi')),
+      h('h2.ch', t('setAi')),
       h('p.hint', t('setAiSub')),
       key, row(t('setModel'), model, costLine(inUse))),
+    h('section.card.cr-card',
+      h('h2.ch', t('setCourses')),
+      h('p.hint', t('setCoursesSub')),
+      courseRows),
     h('section.card',
-      h('h3', t('setData')),
+      h('h2.ch', t('setData')),
       h('p.hint', t('setDataSub')),
       h('p.hint', state.backupAt ? t('lastBackup', { date: new Date(state.backupAt).toLocaleDateString(ui) }) : t('noBackup')),
       h('div.row.wrap',
@@ -144,5 +195,44 @@ export function settingsView() {
         h('button.btn.ghost.danger', { type: 'button', onclick: () => { if (confirm(t('resetConfirm'))) { resetAll(); location.hash = ''; location.reload(); } } }, t('reset')))),
     h('button.btn.link', { type: 'button', onclick: () => go('method') }, t('howWorks')));
   root._cleanup = () => stop?.();
+  applyTextSize(); // (a backup just imported may carry another size)
   return root;
+}
+
+// One language in "Your languages": its name and how far it is, two buttons, and the confirmation that opens
+// under them — what goes and what stays, a backup first, then the button that does it.
+function courseRow(id) {
+  const ui = state.ui;
+  const course = COURSES[id];
+  const lang = course.name[ui];
+  const met = course.items.filter((i) => state.courses[id]?.intro?.[i.id]).length;
+  const panel = h('div.cr-confirm', { hidden: true, role: 'group', 'aria-label': lang });
+  const ask = (kind) => {
+    const doIt = () => {
+      if (kind === 'reset') resetCourse(state, id);
+      else removeCourse(state, id);
+      save();
+      toast(t(kind === 'reset' ? 'crResetDone' : 'crRemoveDone', { lang }));
+      // With no language left, the app starts its first-run setup.
+      if (!state.onboarded) { location.hash = ''; location.reload(); return; }
+      refresh();
+    };
+    panel.replaceChildren(
+      h('p', t(kind === 'reset' ? 'crResetQ' : 'crRemoveQ', { lang })),
+      h('p.hint', t('crBackupHint')),
+      h('div.row.wrap',
+        h('button.btn.ghost', { type: 'button', onclick: () => { downloadBackup(); toast(t('crBackupSaved')); } }, t('crBackupFirst')),
+        h('button.btn.ghost.danger', { type: 'button', onclick: doIt }, t(kind === 'reset' ? 'crResetGo' : 'crRemoveGo', { lang })),
+        h('button.btn.link', { type: 'button', onclick: () => { panel.hidden = true; } }, t('cancel'))));
+    panel.hidden = false;
+    panel.querySelector('p').tabIndex = -1;
+    panel.querySelector('p').focus();
+  };
+  return h('div.cr-row',
+    h('div.set-row',
+      h('div.set-k', h('span', lang), h('div.sub', t('crItems', { n: met, of: course.items.length }))),
+      h('div.row.wrap.cr-btns',
+        h('button.btn.ghost.small', { type: 'button', onclick: () => ask('reset') }, t('crReset')),
+        h('button.btn.ghost.small.danger', { type: 'button', onclick: () => ask('remove') }, t('crRemove')))),
+    panel);
 }

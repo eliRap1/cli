@@ -436,6 +436,14 @@ export const METHOD = [
   },
   {
     title: { en: 'Sentences, not word lists', he: 'משפטים, לא רשימות מילים' },
+    // (ROADMAP §2: in the literacy course the words are known already; what grows is what can be read)
+    script: {
+      title: { en: 'Words you already say, then sentences and texts', he: 'מילים שאתם כבר אומרים, ואז משפטים וטקסטים' },
+      body: {
+        en: 'Every word here is one you already say. You first read and spell single words, then whole sentences, then short texts and messages that use only the letters and rules you have met, so that reading grows from words you know to real print.',
+        he: 'כל מילה כאן היא מילה שאתם כבר אומרים. קודם קוראים ומאייתים מילים בודדות, אחר כך משפטים שלמים, ואז טקסטים והודעות קצרים שמשתמשים רק באותיות ובכללים שכבר פגשתם, כך שהקריאה מתפתחת ממילים מוכרות לטקסט אמיתי.',
+      },
+    },
     body: {
       en: 'You learn things you can actually say. Every new sentence adds one or two new words to ones you already know, so vocabulary and grammar arrive together, in context, in the order of how useful they are.',
       he: 'לומדים דברים שאפשר באמת לומר. כל משפט חדש מוסיף מילה או שתיים למה שכבר מוכר, כך שאוצר המילים והדקדוק מגיעים יחד, בהקשר, ולפי מידת השימושיות שלהם.',
@@ -519,6 +527,32 @@ METHOD.push(
     body: {
       en: 'In experiments, seeing a broken streak made people less likely to keep going, and being able to repair it softened that; missing a single day does not undo a habit. So one missed day a week counts as a rest day, and your total days and best streak can never be lost.',
       he: 'בניסויים, רצף שנשבר הפחית את הסיכוי שאנשים ימשיכו, והאפשרות לתקן אותו ריככה את ההשפעה; ויום אחד שמפספסים לא מבטל הרגל. לכן יום אחד שמפספסים בשבוע נחשב יום מנוחה, וסך ימי התרגול ושיא הרצף לעולם לא הולכים לאיבוד.',
+    },
+  },
+  // What ten minutes a day can honestly do (ROADMAP §2): the hours, set against what courses plan for a level.
+  {
+    title: { en: 'What 10 minutes can do', he: 'מה אפשר לעשות ב-10 דקות' },
+    body: {
+      en: 'Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit. Courses that take adults to everyday conversation (A2) plan 150–250 hours. Add hands-free listening and one conversation a week and, in our judgement, basic everyday conversation is realistic in 12–18 months.',
+      he: 'עשר דקות ביום הן בערך 60 שעות בשנה. זה בונה את ביטויי הליבה, את הצלילים ואת ההרגל. קורסים שמביאים מבוגרים לשיחה יומיומית (A2) מתכננים 150–250 שעות. הוסיפו האזנה תוך כדי הליכה או נסיעה ושיחה אחת בשבוע, ולהערכתנו שיחה יומיומית בסיסית אפשרית בתוך 12–18 חודשים.',
+    },
+    // German takes longer than the 12–18 months of §2 (FSI: about 900 class hours, against 600–750 for the
+    // other four): the German course says so.
+    course: {
+      de: {
+        title: { en: 'What 10 minutes can do', he: 'מה אפשר לעשות ב-10 דקות' },
+        body: {
+          en: 'Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit. Courses that take adults to everyday conversation (A2) plan 150–250 hours. Add hands-free listening and one conversation a week and, in our judgement, basic everyday conversation is realistic in 12–18 months in Spanish, French, Italian or Portuguese. German takes longer: language schools for diplomats plan about a third more hours for it than for those languages.',
+          he: 'עשר דקות ביום הן בערך 60 שעות בשנה. זה בונה את ביטויי הליבה, את הצלילים ואת ההרגל. קורסים שמביאים מבוגרים לשיחה יומיומית (A2) מתכננים 150–250 שעות. הוסיפו האזנה תוך כדי הליכה או נסיעה ושיחה אחת בשבוע, ולהערכתנו שיחה יומיומית בסיסית אפשרית בתוך 12–18 חודשים בספרדית, בצרפתית, באיטלקית או בפורטוגזית. גרמנית לוקחת יותר זמן: בתי ספר לשפות של דיפלומטים מתכננים לה בערך שליש יותר שעות מאשר לשפות האלה.',
+        },
+      },
+    },
+    script: {
+      title: { en: 'What 10 minutes can do', he: 'מה אפשר לעשות ב-10 דקות' },
+      body: {
+        en: 'You already speak Russian; reading and writing need volume, and 10 minutes a day is enough for that. The letters and the main spelling rules take weeks, not years; after that, every text you read makes the next one easier.',
+        he: 'אתם כבר מדברים רוסית; קריאה וכתיבה צריכות כמות, ו-10 דקות ביום מספיקות לזה. האותיות וכללי הכתיב העיקריים לוקחים שבועות, לא שנים; אחר כך כל טקסט שקראתם מקל על הבא.',
+      },
     },
   },
 );

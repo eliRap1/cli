@@ -354,7 +354,8 @@ async function run(browser, { ui, theme }) {
   await seed(page, { ui, theme, course: 'ru', units: 10 });
   await nav(page, '#/course');
   await page.locator('.units').waitFor();
-  const ruLink = (await page.locator('header.top a[href="#/listen"]').innerText()).trim();
+  // (the literacy course's header link opens the reading track, #/reading, rather than #/listen)
+  const ruLink = (await page.locator('header.top a[href="#/reading"]').innerText()).trim();
   check(ruLink === (L === 'en' ? 'Reading' : 'קריאה'), `${L}: the Russian course's Listen link says "${ruLink}"`);
   await nav(page, '#/progress');
   await page.locator('.stats').first().waitFor();
@@ -378,7 +379,7 @@ async function narrowHeaders(browser) {
       await nav(page, '#/course');
       await page.locator('header.top h1').waitFor();
       const r = await page.evaluate(() => {
-        const h1 = document.querySelector('header.top h1'), a = document.querySelector('header.top .course-listen').getBoundingClientRect();
+        const h1 = document.querySelector('header.top h1'), a = document.querySelector('header.top .course-listen, header.top .course-reading').getBoundingClientRect();
         return { cut: h1.scrollWidth > h1.clientWidth + 1, wide: document.documentElement.scrollWidth > innerWidth + 1, link: a.left >= 0 && a.right <= innerWidth && a.width > 0 };
       });
       check(!r.cut && !r.wide && r.link, `360 ${ui} ${course}: Course header ${JSON.stringify(r)}`);

@@ -16,6 +16,8 @@ import * as S from '../scenes.js';
 import * as L from '../listen.js';
 import { inDays, MIC_GONE, put } from './scene.js';
 import { connectedMinutes, weekLine } from './listen.js';
+// (the talk kit's card: "before you talk", "after you talked", the weekly conversation — W1-K, B8)
+import { kitCard } from './kit.js';
 // (the story view, for whether it takes a part to play: #/story?unit=…&role=…)
 import * as storyView from './story.js';
 
@@ -93,6 +95,8 @@ function convCard(course, cs) {
 }
 
 // ── Listen: the Listen screen (#/listen) has no tab; it is one tap from here and from the Course screen ──
+// In the literacy course the texts are read on the reading track (#/reading: timed, the same schedule), so the
+// button goes there.
 // This week's connected listening (reading, in the literacy course), and what is ready to be heard again,
 // by name — "Ready to hear again" alone would not say what is.
 const DUE_NAMED = 2;
@@ -110,7 +114,7 @@ function listenCard(course, cs, now) {
   const due = L.dueListens(course, cs, now);
   return card('.tk-listen', t(reads ? 'lsTitleRead' : 'lsTitle'), t(reads ? 'lsLeadRead' : 'lsLead'),
     h('div.tk-row', h('span.tk-count', weekLine(course, week)),
-      h('button.btn.primary.small', { type: 'button', onclick: () => go('listen') },
+      h('button.btn.primary.small', { type: 'button', onclick: () => go(reads ? 'reading' : 'listen') },
         icon(reads ? 'eye' : 'ear', 18), ' ', t(reads ? 'tkRead' : 'tkListen'))),
     due.length ? h('p.hint.tk-due', dueLine(course, due)) : null);
 }
@@ -168,6 +172,7 @@ function talkView() {
     listenCard(course, cs, now),
     quickCard(course, cs, me),
     sayCard(course, cs),
+    kitCard(course),
     aiCard());
 }
 

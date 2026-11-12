@@ -1,22 +1,23 @@
-// Progress: what is in long-term memory, how each skill is doing, and how consistent the habit is.
+// Progress: where you stand (an honest level line, never a level claimed), what you can do, how each skill is
+// doing, where your time goes, what is in long-term memory, and how consistent the habit is (ROADMAP B13, B19).
 
 import { h, icon, tl, meaning, playBtn, go } from '../ui.js';
 import { SKILL_ICON } from './parts.js';
-import { t, STRINGS } from '../i18n.js';
+import { t } from '../i18n.js';
 import { state, courseState, streak, retention } from '../store.js';
 import { COURSES } from '../courses.js';
-import { SKILLS, parseCid, cid } from '../engine.js';
+import { SKILLS, parseCid, cid, weakCards } from '../engine.js';
 import { DAY, dayKey, dayStart, addDays } from '../srs.js';
 import { streakInfo } from '../motivation.js';
 import { levelBox, weekStrip, badge, milestoneFromId, dayFormat } from './motiv.js';
 import { soundsCard } from './sounds.js';
 import { connectedMinutes, weekLine } from './listen.js';
+import { levelCard, candoCard, endCard, hoursText } from './checkpoint.js';
+import * as CP from '../checkpoint.js';
 
-// ROADMAP §2 asks for the listening bar to say what it measures ("Listening (taught sentences)") beside
-// connected listening. The label's string belongs to js/strings/progress2.js; until it is there, the bar
-// keeps its plain name and the connected-listening line below it makes the difference.
-const TAUGHT = 'pListenTaught';
-const skillName = (sk) => t(sk === 'listen' && STRINGS[TAUGHT] ? TAUGHT : 'sk_' + sk);
+// The listening bar is accuracy on single taught sentences: its name says so (ROADMAP §2), beside the line
+// of connected listening under it.
+const skillName = (sk) => t(sk === 'listen' ? 'pListenTaught' : 'sk_' + sk);
 
 const SOLID = 21; // days of stability after which an item counts as "in long-term memory"
 
@@ -24,6 +25,29 @@ export function itemStrength(cs, item) {
   const cards = ['comp', 'prod'].map((ty) => cs.cards[cid(item.id, ty)]).filter(Boolean);
   if (!cards.length) return 0;
   return cards.reduce((a, c) => a + Math.min(1, c.s / SOLID), 0) / cards.length;
+}
+
+// "Where your time goes", the last 7 days: connected listening (reading, in the literacy course), speaking in
+// your own words, the rest of the app, and what was logged outside it — with the week set against a year and
+// the benchmark of §2, so ten minutes a day is seen for what it is.
+function timeCard(course, now) {
+  const appMin = CP.appMs(state.days, course.id, { span: 7, now }) / 60000;
+  const open = CP.kindMs(state.days, course.id, 'speak-open', { span: 7, now }) / 60000;
+  const split = CP.timeSplit({ appMin, connected: connectedMinutes(course, { days: 7, now }), open, outside: CP.outsideMin(state.ext.outside, course.id, { span: 7, now }) });
+  const max = Math.max(1, ...split.rows.map((r) => r.min));
+  const label = (key) => t(key === 'connected' && course.script ? 'p2T_connectedRead' : 'p2T_' + key);
+  // (the literacy course has no speaking of its own, nor real conversations to log in the language it teaches to read)
+  const rows = split.rows.filter((r) => !(course.script && (r.key === 'open' || r.key === 'talk')) || r.min > 0);
+  return h('section.card.p2-time',
+    h('h2.ch', t('p2TimeTitle')),
+    h('p.sub', t('p2TimeSub')),
+    h('ul.p2-rows', rows.map((r) => h('li.p2-row',
+      h('span.p2-k', label(r.key)),
+      h('span.p2-bar', { 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round((r.min / max) * 100)}%` })),
+      h('span.p2-v', t('nMin', { n: Math.round(r.min) })))) ),
+    h('p', t('p2Week', { t: hoursText(split.total), lang: course.name[state.ui], y: CP.yearHours(split.total) })),
+    h('p.hint', t(course.script ? 'p2BenchScript' : 'p2Bench')),
+    h('a.btn.link.small', { href: '#/kit?at=outside' }, t('p2LogOutside')));
 }
 
 export function progressView() {
@@ -35,23 +59,28 @@ export function progressView() {
   const met = course.items.filter((i) => cs.intro[i.id]);
   const solid = met.filter((i) => itemStrength(cs, i) >= 1).length;
   const ret = retention(course.id, 30, now);
-  const totalMs = Object.values(state.days).reduce((a, d) => a + (d.by?.[course.id] || 0), 0);
-  const totalMin = Math.round(totalMs / 60000);
-  const hours = Math.floor(totalMin / 60), mins = totalMin % 60;
+  // Time with the language: the app's own, plus what was logged outside it (B19).
+  const appMin = CP.appMs(state.days, course.id) / 60000;
+  const out = CP.outsideMin(state.ext.outside, course.id);
+  const outMin = out['talk-real'] + out['listen-extra'];
+  const totalMin = Math.round(appMin + outMin);
 
   const stat = (v, k, sub) => h('div.stat', h('div.stat-v', v), h('div.stat-k', k), sub ? h('div.sub', sub) : null);
   const stats = h('div.stats',
     stat(met.length, t('pMet'), t('ofN', { n: course.items.length })),
     stat(solid, t('pSolid'), t('pSolidSub')),
     stat(ret == null ? '–' : Math.round(ret * 100) + '%', t('pRetention'), t('pRetentionSub')),
-    stat(hours ? t('hoursMin', { h: hours, m: mins }) : mins, hours ? t('pTime') : t('pMinutes'), t('pStreak', { n: streak(now) })));
+    // (hours to one decimal: "1 h 36 min" does not fit a tile in large type, least of all in Hebrew)
+    stat(totalMin >= 60 ? (Math.round(totalMin / 6) / 10).toLocaleString(ui) : totalMin, totalMin >= 60 ? t('p2Total') : t('p2TotalMin'),
+      outMin ? t('p2TotalSub', { app: hoursText(appMin), out: hoursText(outMin) }) : t('pStreak', { n: streak(now) })));
 
   // A reading-and-spelling course has no listening or speaking exercises: no empty bars for them.
   // The listening bar is accuracy on single taught sentences; under it, the minutes of connected listening
-  // this week (stories and texts heard; read, in the literacy course, under its reading bar), a link to Listen.
+  // this week (stories and texts heard; read, in the literacy course, under its reading bar), a link to the
+  // screen where they are heard (read, in the literacy course: #/reading).
   const connected = course.script ? 'read' : 'listen';
   const week = connectedMinutes(course, { days: 7, now });
-  const skills = h('div.card', h('h3', t('pSkills')), SKILLS.filter((sk) => !course.script || sk === 'read' || sk === 'write').map((sk) => {
+  const skills = h('section.card', h('h2.ch', t('pSkills')), SKILLS.filter((sk) => !course.script || sk === 'read' || sk === 'write').map((sk) => {
     const rec = cs.sk[sk];
     const acc = rec && rec.recent.length ? rec.recent.reduce((a, b) => a + b, 0) / rec.recent.length : null;
     return [h('div.meter',
@@ -59,10 +88,9 @@ export function progressView() {
       h('div.meter-bar', h('div', { style: `width:${acc == null ? 0 : Math.round(acc * 100)}%` })),
       h('div.meter-v', acc == null ? '–' : Math.round(acc * 100) + '%'),
       h('div.sub', rec ? t('nAttempts', { n: rec.n }) : t('notYetPractised'))),
-    sk === connected ? h('a.meter-note', { href: '#/listen' }, icon(course.script ? 'eye' : 'ear', 16),
+    sk === connected ? h('a.meter-note', { href: course.script ? '#/reading' : '#/listen' }, icon(course.script ? 'eye' : 'ear', 16),
       h('span', weekLine(course, week)), icon('chev', 14)) : null];
   }), h('p.hint', t('pSkillsHint')));
-
 
   // Reviews coming up in the next 7 days.
   const start = dayStart(now);
@@ -74,18 +102,20 @@ export function progressView() {
   }
   const max = Math.max(1, ...counts);
   const fmt = dayFormat(ui);
-  const forecast = h('div.card', h('h3', t('pForecast')), h('div.bars', counts.map((n, i) =>
+  const forecast = h('section.card', h('h2.ch', t('pForecast')), h('div.bars', counts.map((n, i) =>
     h('div.bar-col', h('div.bar-n', n || ''), h('div.bar-v', { style: `height:${Math.round((n / max) * 100)}%` }),
       h('div.bar-k', i === 0 ? t('today') : fmt.format(new Date(start + i * DAY + DAY / 2)))))));
 
-
-  const weak = Object.entries(cs.cards)
-    .filter(([id, c]) => c.lapses > 0 && course.byId[parseCid(id).itemId])
-    .sort((a, b) => b[1].lapses - a[1].lapses);
-  const weakItems = [...new Set(weak.map(([id]) => course.byId[parseCid(id).itemId]))].slice(0, 6);
-  const weakCard = weakItems.length ? h('div.card', h('h3', t('drill_weak')),
-    h('ul.items', weakItems.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it)))))),
-    h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=weak') }, t('practiseWeak'))) : null;
+  // Weak spots by the rule the drill behind the button and Home's tile use (js/engine.js isWeak: missed in the
+  // last 30 days, or forgotten twice or more), so the card lists only what that drill will ask.
+  const weakItems = [...new Set(weakCards(course, cs, now).map((w) => w.item))].slice(0, 6);
+  // "My mistakes" (#/mistakes, B16): the last wrong answers next to the right ones, once there are any.
+  const misses = Object.keys(cs.miss || {}).length;
+  const mistakes = misses ? h('a.btn.ghost.p2-mistakes', { href: '#/mistakes' }, icon('pen', 18), h('span', t('p2Mistakes'))) : null;
+  const weakCard = weakItems.length || misses ? h('section.card', h('h2.ch', t('drill_weak')),
+    weakItems.length ? h('ul.items', weakItems.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it)))))) : null,
+    weakItems.length ? h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=weak') }, t('practiseWeak')) : null,
+    mistakes, mistakes ? h('p.hint', t('p2MistakesSub')) : null) : null;
 
   // What the learner's own pace means for the rest of the course.
   // (the last week: the rate slows as reviews build up, and older weeks would overstate it)
@@ -97,8 +127,8 @@ export function progressView() {
   }
   const left = course.items.length - met.length;
   const pace = activeDays >= 3 && recentNew > 0 ? recentNew / span : 0;
-  const outlook = h('div.card',
-    h('h3', t('pOutlook')),
+  const outlook = h('section.card',
+    h('h2.ch', t('pOutlook')),
     span < 7 ? h('p', t('pTooEarly'))
       : pace && left ? h('p', t('pPace', { n: (Math.round(pace * 10) / 10).toLocaleString(ui), weeks: Math.max(1, Math.ceil(left / pace / 7)) })) : null,
     h('p.hint', t(course.script ? 'pHonestScript' : 'pHonest')));
@@ -113,19 +143,20 @@ export function progressView() {
     if (!top.has(key) || top.get(key).n < m.n) top.set(key, m);
   }
   const reached = [...top.values()];
-  const motiv = h('div.card',
-    h('h3', t('weekTitle')), weekStrip(now),
+  const motiv = h('section.card',
+    h('h2.ch', t('weekTitle')), weekStrip(now),
     h('div.stats',
       h('div.stat.gold', h('div.stat-v', info.best), h('div.stat-k', t('bestStreak'))),
       h('div.stat', h('div.stat-v', info.total), h('div.stat-k', t('totalDays')))),
     h('p.hint', t('restNote')),
-    h('h3', t('milestonesTitle')),
+    h('h2.ch', t('milestonesTitle')),
     reached.length ? h('div.badges', reached.map((m) => badge(m))) : h('p.hint', t('noMilestones')),
     levelBox(cs.xp || 0),
     h('p.hint', t('pointsHint')));
 
   return h('div.page',
     h('header.top', h('h1', t('navProgress')), h('div.sub', course.name[ui])),
-    // What you know first, then what to work on, then the habit.
-    stats, skills, soundsCard(course, cs), weakCard, forecast, outlook, motiv);
+    // What you know and where you stand first, then what to work on and where the time goes, then the habit.
+    stats, levelCard(course, cs, now), endCard(course, cs), candoCard(course, cs),
+    skills, timeCard(course, now), soundsCard(course, cs), weakCard, forecast, outlook, motiv);
 }

@@ -128,8 +128,16 @@ export function onboardingView({ add = false } = {}) {
   function stepMinutes() {
     if (goalFor !== course.id) { goal = { kind: null, date: '' }; goalFor = course.id; }
     // The four buttons are named by the question above them.
-    const minutes = segmented([5, 10, 15, 20].map((m) => [m, t('nMin', { n: m })]), state.settings.minutes, (v) => { state.settings.minutes = v; paintEst(); }, '.wide');
+    // What each daily time can do, one line each (ROADMAP §2), the chosen one marked: 5 keeps what you know,
+    // 10 is steady progress, 15–20 noticeably faster. The buttons are described by the list.
+    const MIN_LINE = { 5: 'obMin5', 10: 'obMin10', 15: 'obMin15', 20: 'obMin20' };
+    const lines = h('ul.ob-mins', { id: 'ob-mins' }, [5, 10, 15, 20].map((m) => h('li', { 'data-min': m },
+      h('b', t('nMin', { n: m })), ' ', t(MIN_LINE[m]))));
+    const mark = (v) => lines.querySelectorAll('li').forEach((li) => li.classList.toggle('on', Number(li.dataset.min) === v));
+    const minutes = segmented([5, 10, 15, 20].map((m) => [m, t('nMin', { n: m })]), state.settings.minutes, (v) => { state.settings.minutes = v; mark(v); paintEst(); }, '.wide');
     minutes.setAttribute('aria-labelledby', 'ob-minutes');
+    minutes.setAttribute('aria-describedby', 'ob-mins');
+    mark(state.settings.minutes);
     // With a trip date, how the daily time compares with it (the engine run forward on a course state like
     // the one about to be made: placement included).
     const est = h('div.ob-est');
@@ -157,6 +165,7 @@ export function onboardingView({ add = false } = {}) {
       h('h1#ob-minutes', t('obMinutes')),
       h('p.lead', t('obMinutesSub')),
       minutes,
+      lines,
       h('p.hint', t('obMinutesHint')),
       h('section.ob-goal', h('h2', t('glOnb')), picker, est),
       h('section.ob-me', aboutBtn, about),

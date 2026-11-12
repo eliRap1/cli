@@ -1,5 +1,99 @@
-/* Styles of the checkpoint package. Linked once from index.html, after css/app.css.
-   Use only the :root tokens of css/app.css (colours, type, space, radius, shadow, motion), so light and dark
-   both work without rules of their own. Put any RTL rule here too, preferably with logical properties
-   (margin-inline-start, inset-inline-end, text-align: start) instead of html[dir="rtl"] overrides.
-   Prefix every selector with the package's own class, so nothing here restyles another screen. */
+/* Styles of the checkpoint package (W2-P): checkpoints, can-do lists, the level line and the course end
+   (cp-*), and the package's other pieces — Progress's "Where your time goes" (p2-*), Settings' languages
+   (cr-*), the onboarding minute lines (ob-mins) and Home's headline (hm-*). Linked once from index.html,
+   after css/app.css. Only the :root tokens of css/app.css, so light and dark both work without rules of
+   their own; logical properties (margin-inline-start, inset-inline-end, text-align: start) for RTL. */
+
+/* ── Progress: where you stand, what you can do ─────────────────────────────── */
+.cp-card p { line-height: 1.5; }
+.cp-level { font-size: var(--t-lg); font-weight: 750; color: var(--accent); }
+.cp-level.long { font-size: var(--t-base); font-weight: 650; }
+.cp-card .cp-go { margin-top: var(--s1); }
+.cp-sit { font-size: var(--t-md); }
+.cp-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.cp-cando { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--s2); align-items: start; }
+.cp-tick {
+  width: 22px; height: 22px; border-radius: 50%; margin-top: 1px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--edge); color: var(--good-ink);
+}
+.cp-cando.solid .cp-tick { background: var(--good-fill); border-color: var(--good-fill); }
+.cp-cando.met .cp-tick { border-color: var(--accent); }
+.cp-cando.open { color: var(--muted); }
+.cp-unit { font-weight: 650; font-size: var(--t-md); }
+.cp-cando ul { margin: 2px 0 0; padding-inline-start: 18px; font-size: var(--t-md); line-height: 1.45; }
+/* a unit that lists no situations yet: its title only, a step quieter than the units that do */
+.cp-cando.bare .cp-unit { font-weight: 500; }
+.cp-list:has(> .bare) { gap: var(--s2); }
+.cp-partial { margin-top: 0; }
+.cp-ahead > summary { cursor: pointer; font-weight: 650; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
+.cp-ahead[open] > summary { margin-bottom: var(--s2); }
+.cp-end h2.ch { margin-bottom: 2px; }
+.cp-end .btn.link.small { margin-inline-start: -12px; }
+
+/* ── The course-end screen ─────────────────────────────────────────────────── */
+.cp-page .card { margin-top: 0; }
+.cp-check { display: flex; gap: var(--s2); align-items: flex-start; font-size: var(--t-sm); color: var(--warn); background: var(--warn-soft); padding: var(--s2) var(--s3); border-radius: var(--r-sm); }
+.cp-check .ico { flex: none; margin-top: 1px; }
+.cp-res { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.cp-res b { font-weight: 700; }
+.cp-res .sub { font-size: var(--t-md); }
+
+/* ── The checkpoint run ────────────────────────────────────────────────────── */
+.cp-run .cp-top { flex: 1; text-align: center; font-weight: 700; color: var(--muted); padding-inline-end: 44px; }
+.cp-run .s-body:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.cp-run .prompt > p { max-width: 34em; line-height: 1.5; }
+.cp-run .cp-intro h1 { margin-top: var(--s2); }
+.cp-play { min-height: 52px; }
+.cp-text { margin-top: 0; }
+.cp-run .choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.cp-run .answer { width: 100%; }
+.cp-dict { width: 100%; text-align: start; display: flex; flex-direction: column; gap: 2px; }
+.cp-dict .tl { font-size: var(--t-lg); line-height: 1.5; }
+.cp-miss { color: var(--bad); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.cp-clock {
+  font-size: var(--t-3xl); font-weight: 750; font-variant-numeric: tabular-nums; color: var(--accent);
+  width: 96px; height: 96px; border-radius: 50%; border: 4px solid var(--accent-soft);
+  display: flex; align-items: center; justify-content: center; margin-top: var(--s2);
+}
+.cp-open .hint:last-child { margin-top: -6px; }
+.cp-write { min-height: 8em; resize: vertical; font-family: var(--font-tl); font-size: var(--t-lg); text-align: start; }
+.cp-sts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s4); }
+.cp-st { display: flex; flex-direction: column; gap: 6px; padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
+.cp-st:last-child { border-bottom: 0; }
+.cp-st p { font-size: var(--t-md); line-height: 1.5; text-align: start; }
+.cp-st .sub { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: var(--t-xs); }
+:lang(he) .cp-st .sub { letter-spacing: 0; font-size: var(--t-sm); }
+.cp-st .seg { display: flex; }
+.cp-st .seg button { flex: 1; min-height: 44px; }
+.cp-result .ico { color: var(--gold-ink); }
+.cp-sum { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--t-base); text-align: center; }
+
+/* ── Progress: where your time goes ────────────────────────────────────────── */
+.p2-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.p2-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; font-size: var(--t-md); }
+.p2-k { min-width: 0; grid-row: 1; grid-column: 1; }
+.p2-v { grid-row: 1; grid-column: 2; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; font-size: var(--t-sm); }
+.p2-bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.p2-bar > span { display: block; height: 100%; min-width: 0; border-radius: 99px; background: var(--accent); }
+.p2-time .btn.link.small { align-self: flex-start; margin-inline-start: -12px; text-decoration: none; }
+.p2-mistakes { align-self: stretch; display: inline-flex; gap: 8px; text-decoration: none; }
+
+/* ── Settings: your languages ──────────────────────────────────────────────── */
+.cr-row + .cr-row { border-top: 1px solid var(--line); padding-top: var(--s3); }
+.cr-btns { gap: 6px; flex: 1 1 100%; }
+.cr-btns .btn { white-space: nowrap; }
+.cr-confirm { margin-top: var(--s3); padding: var(--s3); border-radius: var(--r-sm); background: var(--bad-soft); display: flex; flex-direction: column; gap: var(--s2); }
+.cr-confirm[hidden] { display: none; }
+.cr-confirm p { font-size: var(--t-md); line-height: 1.5; }
+.cr-confirm .hint { text-align: start; color: var(--ink); }
+/* (one action a line: the button that erases is long, and must never be the one hit by accident) */
+.cr-confirm .row.wrap { gap: 6px; flex-direction: column; align-items: stretch; }
+.cr-confirm .row.wrap > .btn { flex: none; }
+
+/* ── Onboarding: one line per daily time ───────────────────────────────────── */
+.ob-mins { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--t-sm); color: var(--muted); }
+.ob-mins li { padding: 4px 10px; border-radius: var(--r-sm); }
+.ob-mins li.on { background: var(--accent-soft); color: var(--ink); }
+.ob-mins b { font-weight: 700; color: var(--ink); }
+.cp-keys { width: 100%; }

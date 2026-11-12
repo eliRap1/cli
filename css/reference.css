@@ -1,5 +1,113 @@
-/* Styles of the reference package. Linked once from index.html, after css/app.css.
-   Use only the :root tokens of css/app.css (colours, type, space, radius, shadow, motion), so light and dark
-   both work without rules of their own. Put any RTL rule here too, preferably with logical properties
-   (margin-inline-start, inset-inline-end, text-align: start) instead of html[dir="rtl"] overrides.
-   Prefix every selector with the package's own class, so nothing here restyles another screen. */
+/* Styles of the reference package (W2-G): the search, Phrasebook and Grammar views on the Course screen (rf-),
+   and the mistake notebook, #/mistakes (mk-). Linked once from index.html, after css/app.css.
+   Only the :root tokens of css/app.css (colours, type, space, radius, shadow, motion), so light and dark
+   both follow them; logical properties (inline-start / inline-end, text-align: start) for right to left.
+   Every selector starts with an rf- or mk- class. */
+
+/* ── the search field ──────────────────────────────────────── */
+.rf-search { position: relative; display: flex; align-items: center; }
+.rf-search .rf-glyph { position: absolute; inset-inline-start: 14px; color: var(--muted); pointer-events: none; }
+.rf-search .rf-input {
+  flex: 1; min-width: 0; min-height: 48px; border-radius: var(--r-pill); border: 1px solid var(--edge);
+  background: var(--raised); color: var(--ink); font: inherit; font-size: var(--t-base);
+  padding-block: 0; padding-inline: 44px 48px; -webkit-appearance: none; appearance: none;
+}
+.rf-search .rf-input::placeholder { color: var(--muted); opacity: 1; }
+.rf-search .rf-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+/* (the browser's own clear button: ours is the one the screen reader names, in both languages) */
+.rf-search .rf-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.rf-search .rf-clear { position: absolute; inset-inline-end: 2px; border-color: transparent; background: none; color: var(--muted); }
+.rf-search .rf-clear[hidden] { display: none; }
+.rf-status { margin: calc(-1 * var(--s2)) 0 0; color: var(--muted); font-size: var(--t-sm); font-weight: 600; }
+.rf-status[hidden] { display: none; }
+.rf-seg.seg { width: 100%; }
+
+/* ── lists: results, the phrasebook, grammar ───────────────── */
+.rf-body { display: flex; flex-direction: column; gap: var(--s4); }
+.rf-lead { text-align: start; margin: 0; }
+.rf-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rf-list.card { padding-block: var(--s1); padding-inline: var(--s4); gap: 0; }
+.rf-row { display: flex; align-items: center; gap: var(--s3); padding: 10px 0; border-top: 1px solid var(--line); min-height: 64px; }
+.rf-row:first-child { border-top: 0; }
+.rf-play { display: flex; gap: 6px; flex: none; }
+.rf-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.35; overflow-wrap: anywhere; }
+.rf-text .tl { font-size: 1.125rem; }
+.rf-where { color: var(--muted); font-size: var(--t-xs); font-weight: 600; }
+.rf-heard { flex: none; width: 18px; display: inline-flex; justify-content: center; color: var(--muted); }
+.rf-unit-row { padding: 0; }
+.rf-unit {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s3); min-height: 64px; padding-block: 8px;
+  color: inherit; text-decoration: none; border-radius: var(--r-sm);
+}
+.rf-unit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rf-unit > .ico { color: var(--faint); }
+.rf-unit-title { font-weight: 700; }
+/* nothing found: the status line itself says so (it is the live region), in the ink colour */
+.rf-status.rf-none { color: var(--ink); font-size: var(--t-base); }
+.rf-scope { text-align: start; margin: 0; }
+.rf-more { align-self: center; }
+.rf-practise { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.rf-practise .sub { flex: 1 1 12rem; }
+.rf-topics { row-gap: var(--s2); }
+
+/* A group that opens: a unit of the phrasebook, a unit's pattern in Grammar. */
+.rf-groups { display: flex; flex-direction: column; gap: var(--s3); }
+.rf-group.card { padding: 0; gap: 0; }
+.rf-group summary {
+  display: flex; align-items: center; gap: var(--s3); min-height: 56px; padding: 10px var(--s4);
+  list-style: none; cursor: pointer; border-radius: var(--r-lg);
+}
+.rf-group summary::-webkit-details-marker { display: none; }
+.rf-group summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rf-group summary > .ico { color: var(--faint); transition: transform var(--d2) var(--ease); }
+.rf-group[open] summary > .ico { transform: rotate(90deg); }
+[dir="rtl"] .rf-group[open] summary > .ico { transform: rotate(-90deg); }
+.rf-group-title { flex: 1; min-width: 0; font-weight: 700; line-height: 1.3; }
+.rf-count {
+  flex: none; min-width: 28px; padding: 2px 8px; border-radius: var(--r-pill); background: var(--sunken);
+  color: var(--muted); font-size: var(--t-xs); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
+}
+.rf-group > .rf-list { padding: 0 var(--s4) var(--s2); }
+.rf-pattern { display: flex; flex-direction: column; gap: 8px; padding: 0 var(--s4) var(--s4); font-size: var(--t-md); }
+.rf-pattern p { margin: 0; line-height: 1.6; }
+.rf-pattern .rf-open { align-self: flex-start; margin-inline-start: -12px; }
+
+/* ── the mistake notebook ──────────────────────────────────── */
+.mk-page .lead { margin: 0; }
+.mk-all { align-self: stretch; }
+.mk-empty p { margin: 0; }
+.mk-group h2 { margin: 0; font-size: var(--t-lg); line-height: 1.3; }
+.mk-n { color: var(--muted); font-size: var(--t-sm); font-weight: 600; white-space: nowrap; }
+.mk-rule {
+  font-size: var(--t-md); line-height: 1.5; padding: 8px 12px; border-radius: var(--r-sm);
+  background: var(--sunken); border-inline-start: 3px solid var(--accent);
+}
+.mk-rule p { margin: 0; }
+.mk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.mk-entry { display: flex; flex-direction: column; gap: 6px; padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.mk-entry:first-child { border-top: 0; padding-top: 0; }
+.mk-yours, .mk-q { color: var(--muted); font-size: var(--t-base); line-height: 1.4; overflow-wrap: anywhere; }
+.mk-yours .tl, .mk-q .tl { color: var(--ink); }
+.mk-q .icon-btn { width: 36px; height: 36px; vertical-align: middle; margin-inline-start: 6px; }
+.mk-yours .miss { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--bad); }
+.mk-yours .miss.ch { text-decoration: none; color: var(--bad); font-weight: 700; background: var(--bad-soft); border-radius: 3px; padding: 0 1px; }
+.mk-none { font-style: italic; }
+.mk-answer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.mk-answer .fb-k { flex-basis: 100%; }
+.mk-answer > .tl, .mk-answer > bdi { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.mk-answer mark { background: none; color: var(--bad); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.mk-answer mark.ch { text-decoration: none; background: var(--bad-soft); color: var(--bad); border-radius: 3px; box-shadow: inset 0 -2px 0 var(--bad); padding: 0 1px; }
+.mk-play { display: inline-flex; gap: 6px; flex: none; margin-inline-start: auto; }
+/* A comma or a capital left out (the Russian commas and capitals check): a comma is one narrow glyph, so its
+   mark is widened to be seen; the reason under the answer, as on the answer screen. */
+.mk-answer mark.mk-punct { padding: 0 3px; }
+.mk-why {
+  font-size: var(--t-md); line-height: 1.45; padding: 8px 12px; border-radius: var(--r-sm);
+  background: var(--sunken); border-inline-start: 3px solid var(--bad);
+}
+.mk-why p { margin: 0; }
+.mk-meaning { margin-top: -2px; }
+.mk-when { color: var(--muted); font-size: var(--t-xs); font-weight: 600; }
+.mk-practise { align-self: flex-start; }
+
+.mk-from-summary { align-self: flex-start; }

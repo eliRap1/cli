@@ -7,12 +7,15 @@ import { spellingTrap } from './slips.js';
 import { slots, exerciseSkills } from './registry.js';
 import { state, MISS_MAX, OWN_MAX, courseState, save } from './store.js';
 import { diffWords, normalize, fold, distance, STAND_IN } from './grade.js';
+import { withPunct, punctNote } from './punct.js';
 import { COURSES, registerOwn } from './courses.js';
 import { addPseudo, ratePseudo, duePseudo } from './pseudo.js';
 
 export const SKILLS = ['listen', 'read', 'speak', 'write'];
 // qa: Quick questions — only heard questions (and statements with rejoinders) answered in the language (B2).
-export const MODES = ['daily', 'listen', 'read', 'speak', 'write', 'weak', 'qa'];
+// custom: "Practise these" from the reference search or the mistake notebook (B16, B17) — only the cards of
+// the items (or the cards) asked for, due or not, rated as any review (customCards).
+export const MODES = ['daily', 'listen', 'read', 'speak', 'write', 'weak', 'qa', 'custom'];
 // How much practice a skill needs for each self-rated level: 0 = none yet, 1 = some, 2 = strong.
 const NEED = [1, 0.55, 0];
 
@@ -473,6 +476,45 @@ export function recordMiss(cs, id, { input = '', ex = '', gap = '' } = {}, now =
   return box[id];
 }
 
+// How long a wrong answer counts: the mistake notebook shows this many days of cs.miss, and a card missed
+// in them is a weak spot (B16).
+export const MISS_DAYS = 30;
+// Weak spots (B16): a card missed in the last MISS_DAYS days, or one that has lapsed twice or more. Not every
+// card that ever lapsed once — after a few months that was nearly everything (363 of 476 items at day 150),
+// and a drill of everything is no drill. A first answer that was wrong is a miss without a lapse: it counts
+// while it is recent.
+export function isWeak(cs, id, card = cs?.cards?.[id], now = Date.now()) {
+  if (!card) return false;
+  const at = cs.miss?.[id]?.ts;
+  return (Number.isFinite(at) && at >= now - MISS_DAYS * DAY) || (card.lapses || 0) >= 2;
+}
+// The weak cards of a course that are still practised, the most lapsed first, then the most recently missed:
+// [{ id, card, item }]. For Progress (its weak-spots card) and the weak-spots drill alike.
+export function weakCards(course, cs, now = Date.now(), me) {
+  syncOwn(course, cs);
+  return Object.entries(cs.cards)
+    .filter(([id, card]) => drillable(course, cs, id, card, 'weak', me, { now }))
+    .map(([id, card]) => ({ id, card, item: course.byId[parseCid(id).itemId] }))
+    .sort((a, b) => (b.card.lapses || 0) - (a.card.lapses || 0) || (cs.miss?.[b.id]?.ts || 0) - (cs.miss?.[a.id]?.ts || 0));
+}
+
+// The cards a "Practise these" session asks (mode custom): ids are item ids (both of the item's cards) or card
+// ids (`<item>|p`, `<item>|c`: that card alone, as the mistake notebook passes them). Only cards the learner has
+// and still practises (activeCard: not a switched-off skill, not the other gender's sentence to say); an id
+// that is not one of this course's is left out. Each card once, in the order asked.
+export function customCards(course, cs, ids = [], me) {
+  syncOwn(course, cs);
+  const out = new Set();
+  for (const raw of Array.isArray(ids) ? ids : []) {
+    const id = String(raw || '').trim();
+    if (!id) continue;
+    const one = /\|[pc]$/.test(id);
+    const list = one ? [id] : [cid(id, 'prod'), cid(id, 'comp')];
+    for (const c of list) if (cs.cards[c] && course.byId[parseCid(c).itemId] && activeCard(course, cs, c, me)) out.add(c);
+  }
+  return [...out];
+}
+
 // A leech's next showing is preceded by a contrast card: once per miss.
 export function needsContrast(cs, id) {
   const card = cs.cards[id], miss = cs.miss?.[id];
@@ -571,6 +613,24 @@ export function filledGap(text, gap, input, lang = '') {
     }
   }
   return null;
+}
+
+// A gap typed on its own, in the literacy course (js/punct.js, B10): its commas and capitals are checked in the
+// sentence it fills, so that a name keeps its capital wherever the gap stands — but the capital that only its
+// place gives a word (the first of a sentence, or of quoted speech) is not asked of it: the screen writes the
+// sentence, the learner one word of it, and "обычно" in "____ пью чай." is the word, rightly spelt.
+export const PLACE_CAPITALS = ['capital', 'quote'];
+// plain: checkTyped's verdict on the gap without punct; sentence: the item's; filled: that sentence with the gap
+// filled (filledGap); punct: as checkTyped takes it ({ course, unit }). Returns plain, or withPunct's verdict on
+// what the gap can hold (best stays the gap's).
+export function gapPunct(plain, sentence, filled, punct) {
+  if (!plain || plain.result === 'wrong' || !punct || !filled || !sentence) return plain;
+  const r = withPunct({ ...plain, best: sentence }, filled, punct);
+  const rest = (r.punct || []).filter((x) => !PLACE_CAPITALS.includes(x.kind));
+  if (!rest.length) return plain;
+  const note = punctNote(rest);
+  // (from unit 16 on a slip makes the answer wrong, with the reason; before, it is a note on a right one)
+  return { ...r, best: plain.best, punct: rest, ...(r.result === 'wrong' ? { why: note } : { note }) };
 }
 
 // The wrong words of one side of a word diff, in runs of neighbours (at most three words: a name or a
@@ -697,11 +757,13 @@ const FORCE = {
 
 // Can this card be used in a single-skill or weak-spots drill? Letters belong only to reading
 // (through whichever card they have); weak spots are drawn from the traces that are still active.
-function drillable(course, cs, id, card, mode, me) {
+// now: the clock a recent miss is measured against (isWeak); custom: the cards a "Practise these" session asks.
+function drillable(course, cs, id, card, mode, me, { now = Date.now(), custom = null } = {}) {
   const { itemId, type } = parseCid(id);
   const item = course.byId[itemId];
   if (!item) return false;
-  if (mode === 'weak') return card.lapses > 0 && activeCard(course, cs, id, me);
+  if (mode === 'weak') return isWeak(cs, id, card, now) && activeCard(course, cs, id, me);
+  if (mode === 'custom') return !!custom && custom.has(id) && activeCard(course, cs, id, me);
   const f = FORCE[mode];
   if (!f || !(card.reps > 0)) return false;
   if (item.k === 'l') return mode === 'read' && activeCard(course, cs, id, me);
@@ -794,10 +856,10 @@ export function removeOwnItem(courseOrId, key, opts = {}) {
   return true;
 }
 
-export function drillCount(course, cs, mode, me) {
+export function drillCount(course, cs, mode, me, now = Date.now()) {
   syncOwn(course, cs);
   if (mode === 'qa') return quickQuestions(course, cs, me).length;
-  return Object.entries(cs.cards).filter(([id, c]) => drillable(course, cs, id, c, mode, me)).length;
+  return Object.entries(cs.cards).filter(([id, c]) => drillable(course, cs, id, c, mode, me, { now })).length;
 }
 
 // ── Transformation drills (B12) ──────────────────────────────────────────────────────────────────────
@@ -928,10 +990,13 @@ export class Session {
   // me: the learner's details (state.ext.me by default); retention: the pace setting (state.settings by
   // default); wordsToday: words of the words lane already met today in this course.
   // freeToday: letters and trap-free words of the literacy course already met today (freeItem).
-  constructor({ course, cs, minutes = 10, mode = 'daily', tog = { audio: true, mic: true }, now = Date.now(), rng = Math.random, recentAccuracy = null, newToday = 0, onLog = null, catchUp = false, pace = 5, me = null, retention = null, wordsToday = 0, freeToday = 0 }) {
+  // ids: for mode custom, the items or cards to practise (customCards).
+  constructor({ course, cs, minutes = 10, mode = 'daily', tog = { audio: true, mic: true }, now = Date.now(), rng = Math.random, recentAccuracy = null, newToday = 0, onLog = null, catchUp = false, pace = 5, me = null, retention = null, wordsToday = 0, freeToday = 0, ids = null }) {
     if (!MODES.includes(mode)) mode = 'daily';
     Object.assign(this, { course, cs, minutes, mode, tog, rng, onLog, recentAccuracy, newToday, catchUp, pace, wordsToday, freeToday });
     this.me = learner(me);
+    // (decided once: a card answered in this session stays asked for, whatever its schedule becomes)
+    this.custom = mode === 'custom' ? new Set(customCards(course, cs, ids || [], this.me)) : null;
     this.retention = retentionOf(retention);
     // Ceiling on new items per day, across all of the day's sessions, so a keen day doesn't bury the
     // following days in reviews.
@@ -1057,8 +1122,10 @@ export class Session {
       // takes an early review in its stride). Nothing new, no story.
       picks = quickQuestions(course, cs, this.me, now).slice(0, capacity).map((q) => ({ id: q.id, card: cs.cards[q.id], r: q.r }));
     } else {
+      // (custom: the cards asked for, due or not, the weakest memory first — FSRS takes an early review in its
+      // stride; what does not fit the session's minutes is added as it runs, by pad)
       picks = Object.entries(cs.cards)
-        .filter(([id, c]) => drillable(course, cs, id, c, mode, this.me))
+        .filter(([id, c]) => drillable(course, cs, id, c, mode, this.me, { now, custom: this.custom }))
         .map(([id, card]) => ({ id, card, r: cardR(card, now) }))
         .sort((a, b) => (mode === 'weak' ? b.card.lapses - a.card.lapses : 0) || a.r - b.r)
         .slice(0, capacity);
@@ -1223,7 +1290,7 @@ export class Session {
     const free = (id) => !inQueue.has(id) && !this.graded.has(id);
     const usable = ([id, c]) => {
       if (!free(id)) return false;
-      if (this.mode !== 'daily') return drillable(this.course, this.cs, id, c, this.mode, this.me);
+      if (this.mode !== 'daily') return drillable(this.course, this.cs, id, c, this.mode, this.me, { now, custom: this.custom });
       if (!(c.reps > 0) || !activeCard(this.course, this.cs, id, this.me)) return false;
       if (!broad && c.due > now + 2 * DAY) return false;
       // Marked as known at placement: not used as filler before it is due (in a literacy course its

@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { review, newCard, intervalFor, retrievability, DAY, dayStart } from '../js/srs.js';
 import { checkTyped, checkSpoken, diffWords, normalize } from '../js/grade.js';
-import { Session, cardTypes, typesFor, pickExercise, clozeGap, newBudget, buildChoices, dueCards, drillCount, markKnown, cid } from '../js/engine.js';
+import { Session, cardTypes, typesFor, pickExercise, clozeGap, newBudget, buildChoices, dueCards, drillCount, markKnown, cid, isWeak } from '../js/engine.js';
 import { sanitize, state, recentAccuracy, todayMs } from '../js/store.js';
 import { COURSES, COURSE_LIST } from '../js/courses.js';
 import { KEYS, METHOD, TIPS, SCENARIOS, STRINGS } from '../js/i18n.js';
@@ -845,7 +845,8 @@ test('engine: a switched-off skill is neither served, counted nor drilled; lette
   assert.equal(planned, Math.min(newBudget(10, Math.max(dueNow.length, Math.round(soon / 3)), null), s.newCap), 'the budget ignores the abandoned cards');
   const weak = new Session({ course, cs, minutes: 10, mode: 'weak', now, rng: rngFrom(6) });
   assert.ok(weak.queue.length > 0 && weak.queue.every((x) => x.type === 'comp'), 'weak spots come from the active skills only');
-  assert.equal(drillCount(course, cs, 'weak'), Object.entries(cs.cards).filter(([id, c]) => c.lapses > 0 && id.endsWith('|c')).length);
+  // (weak spots: missed in the last 30 days or lapsed twice — engine.isWeak — and only the active comprehension trace)
+  assert.equal(drillCount(course, cs, 'weak', undefined, now), Object.entries(cs.cards).filter(([id, c]) => isWeak(cs, id, c, now) && id.endsWith('|c')).length);
 
   // Russian: letters learned as recognition keep being reviewed after reading is marked "Well".
   const ru = COURSES.ru, rs = blankCs(ru);

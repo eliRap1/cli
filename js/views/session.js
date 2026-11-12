@@ -4,7 +4,7 @@ import { h, icon, tl, rich, say, playBtn, toast, go, leave, mixed } from '../ui.
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime, logAttempt, countNew, newToday, freeToday, countWords, wordsToday, recentAccuracy, pace, todayMs } from '../store.js';
 import { COURSES } from '../courses.js';
-import { Session, buildChoices, exSkills, promptOf, contrastOf, retryHint, withName, meaningWithName, drillUnchanged, drillGrading } from '../engine.js';
+import { Session, buildChoices, exSkills, promptOf, contrastOf, retryHint, withName, meaningWithName, drillUnchanged, drillGrading, filledGap, gapPunct } from '../engine.js';
 import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown, gapAnswers, nearMiss } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake, aiProblem } from '../ai.js';
@@ -13,7 +13,7 @@ import { newMilestones, headline, levelInfo } from '../motivation.js';
 import { levelBox, badge } from './motiv.js';
 import { renderStory } from './story.js';
 import { keyRow } from './parts.js';
-import { explainSlips } from '../slips.js';
+import { explainSlips, boundarySlips } from '../slips.js';
 import { recordButton } from '../record.js';
 import { stepView, exerciseView } from '../registry.js';
 
@@ -26,7 +26,9 @@ const NEW_CUTOFF = 90000;
 const SLOW_AFTER = 21, SLOW_MS = 8000;
 const TIMED = ['speak', 'answer-it'];
 
-export function sessionView({ mode = 'daily', min, more, rest }) {
+// ids (mode custom, "Practise these" from the reference search or the mistake notebook): item or card ids,
+// comma-separated — #/session?mode=custom&ids=es01:hola,es02:soy%7Cp.
+export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
   const ui = state.ui;
@@ -50,6 +52,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     // the learner's own details (About me: gender for the prompts and the sentences practised) and pace
     me: state.ext.me || {},
     retention: state.settings.retention,
+    ids: mode === 'custom' ? String(ids || '').split(',').filter(Boolean) : null,
     catchUp: !left && !!min && Number(min) < 5,
     onLog: ({ step, correct, rating, review, now }) => logAttempt({
       courseId: course.id, cardId: step.cid, ex: step.ex, skills: exSkills(step.ex, course, step.how), correct, rating, review, now,
@@ -531,7 +534,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         // The gap filled, or the whole sentence typed — but not a short alternative ("Regular" for "Más o
         // ____."), which fills no gap.
         const whole = targets.filter((x, i) => i === 0 || normalize(x, course.lang).split(' ').length > 2);
-        typed(t('fillGap'), [h('div.meaning', mean(item)), h('div.cloze', clozeLine(item, gap))], [...gapAnswers(item, gap, course.lang), ...whole], false);
+        typed(t('fillGap'), [h('div.meaning', mean(item)), h('div.cloze', clozeLine(item, gap))], [...gapAnswers(item, gap, course.lang), ...whole], false, { gap });
         break;
       }
       case 'speak':
@@ -630,8 +633,9 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     body.append(h('div.prompt', h('div.label', label), promptNode), grid);
   }
 
-  // prompt: the English meaning the pronoun rule reads (the item's, unless given); drill: a transformation.
-  function typed(label, promptNode, targets, hintable, { pronouns = true, anyNumber = false, answerIt = false, prompt = null, drill = false } = {}) {
+  // prompt: the English meaning the pronoun rule reads (the item's, unless given); drill: a transformation;
+  // gap: the word a gap stands for (cloze), so that a gap typed alone is checked in its sentence.
+  function typed(label, promptNode, targets, hintable, { pronouns = true, anyNumber = false, answerIt = false, prompt = null, drill = false, gap = '' } = {}) {
     const input = h('input.answer', {
       type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off',
       autocorrect: 'off', spellcheck: false, enterKeyHint: 'done', maxLength: 300, 'aria-label': label,
@@ -652,12 +656,20 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       // In a drill, the sentence it starts from, typed back unchanged, is wrong — whatever the grader would
       // forgive in it (a number drill starts from the digits the answer must spell out).
       const unchanged = drill && drillUnchanged(step.item, input.value, course.lang);
+      // In the literacy course a written answer's commas and capitals count too (js/punct.js, B10) — a gap typed
+      // alone in the sentence it fills, without the capital only its place would give it (engine gapPunct).
+      const punct = course.script ? { course, unit: step.item.unit } : null;
+      const filled = gap && punct ? filledGap(step.item.t, gap, input.value, course.lang) : null;
+      const alone = !!filled && filled !== input.value.trim();
       // In a literacy course spelling is the skill: no slip is waved through as a typo. In a drill that starts
       // from a number in digits, the digits are what is to change: typed again, they do not count as the words.
-      const r = unchanged ? { result: 'wrong' } : checkTyped(input.value, targets, {
+      const opts = {
         lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: prompt ?? (answerIt ? '' : step.item.en), anyNumber,
         ownName: !step.item.x && step.ex !== 'dictation', slots: answerIt, hyphens: true, ...(drill ? drillGrading(step.item) : {}),
-      });
+      };
+      const r = unchanged ? { result: 'wrong' }
+        : alone ? gapPunct(checkTyped(input.value, targets, opts), step.item.t, filled, punct)
+          : checkTyped(input.value, targets, { ...opts, punct });
       const correct = r.result !== 'wrong';
       input.disabled = true;
       if (answerIt && !correct && allKnown(input.value, course.lexicon, course.lang) && !nearMiss(input.value, targets, course.lang, { question: step.item.t })) {
@@ -864,6 +876,14 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     const stressed = new Map((item.st || '').split(/\s+/).map((w) => [w.replace(/[\u0301]/g, '').toLowerCase().replace(/[^\p{L}]/gu, ''), w]));
     const why = !correct && d ? explainSlips(course, d.target.filter((w) => w.typed)
       .map((w) => ({ typed: w.typed, target: w.w, st: stressed.get(w.w.toLowerCase().replace(/[^\p{L}]/gu, '')) })), { unit: item.unit }) : [];
+    // Words run together or split apart (незнаю, в месте): a word-by-word comparison cannot see them, so the
+    // whole answer is compared too — each rule once, and only from its unit on. (A dropped hyphen is named
+    // below, word by word.)
+    if (!correct && typedAnswer && input) {
+      for (const b of boundarySlips(course, input, item.t, { unit: item.unit, hyphens: false })) {
+        if (!why.some((w) => w.unit === b.unit || w.text.en === b.text.en)) why.push(b);
+      }
+    }
     for (const w of why) rows.push(h('div.fb-why', ...rich(w.text[ui], course)));
     // A Russian word typed without its hyphen ("кто то", "ктото"): every letter is right, so say why it is not.
     if (!correct && typedAnswer && input && course.lang.startsWith('ru')) {
@@ -985,7 +1005,10 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       // What went wrong comes first: it is the one thing on this screen worth acting on.
       s.mistakes.length ? h('div.card',
         h('h3', t('toReview')),
-        h('ul.items', s.mistakes.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', mean(it))))))) : null,
+        h('ul.items', s.mistakes.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', mean(it)))))),
+        // (the mistake notebook keeps them, with what was answered, for 30 days: B16. It takes the session's
+        // place in the history, so that Back from it does not start another session.)
+        h('button.btn.link.small.mk-from-summary', { type: 'button', onclick: () => location.replace('#/mistakes') }, t('mkOpen'))) : null,
       any ? h('div.stats',
         s.story ? stat(`${s.story.correct}/${s.story.total}`, t('sStory'), '.hl.wide') : null,
         stat(mins, t(mins === 1 ? 'sMinutes1' : 'sMinutes')),

@@ -324,10 +324,13 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
   check(await page.locator('#nav a[href="#/listen"]').count() === 0, 'Russian: a Listen tab in the bar');
   check(await page.title() === 'קריאה · Daber', 'Russian title: ' + await page.title());
   check(await page.locator('.ls-page h1').innerText() === 'קריאה', 'Russian heading');
-  const ruItem = await page.locator('.ls-item').first().innerText();
+  // (a text read before: the library's texts not read yet come first in the list now, so the row is found by
+  // what it says — "Last read", "Time to read it again")
+  const readRow = page.locator('.ls-item', { hasText: 'קריאה אחרונה' }).first();
+  const ruItem = await readRow.innerText();
   check(/קריאה אחרונה/.test(ruItem) && /הגיע הזמן לקרוא שוב/.test(ruItem), 'Russian entry: ' + ruItem.replace(/\n/g, ' | '));
   check(!/האזנה|הקשבה|להקשיב/.test(await page.locator('.ls-page').innerText()), 'the Russian listen screen talks of listening');
-  await page.locator('.ls-item').first().getByRole('button', { name: /^קריאה/ }).click();
+  await readRow.getByRole('button', { name: /^קריאה/ }).click();
   await page.locator('.ls-card .eyebrow').waitFor();
   check(await page.locator('.ls-card .eyebrow').innerText() === 'קריאה חוזרת', 'Russian eyebrow: ' + await page.locator('.ls-card .eyebrow').innerText());
   await page.locator('.s-foot .btn.primary').click();
@@ -339,10 +342,12 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
   await page.locator('.ls-page h1').waitFor();
   st = await stored(page);
   check(Object.values(st.days).some((d) => d.kinds?.ru?.reading > 0), 'Russian: time not booked as reading');
-  // The Course screen's link says "reading" in Russian, and "listen" again after switching back to Spanish.
+  // The Course screen's link says "reading" in Russian — and leads to the reading track (js/views/reading.js), where
+  // the literacy course reads its texts — and "listen" again after switching back to Spanish.
   await page.evaluate(() => { location.hash = '#/course'; });
-  await page.locator('header.top a[href="#/listen"]').waitFor();
-  check((await page.locator('header.top a[href="#/listen"]').innerText()).trim() === 'קריאה', 'Russian link: ' + await page.locator('header.top a[href="#/listen"]').innerText());
+  await page.locator('header.top a[href="#/reading"]').waitFor();
+  check((await page.locator('header.top a[href="#/reading"]').innerText()).trim() === 'קריאה', 'Russian link: ' + await page.locator('header.top a[href="#/reading"]').innerText());
+  check(await page.locator('header.top a[href="#/listen"]').count() === 0, 'Russian: a Listen link in the Course header');
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('daber.v1')); s.course = 'es'; s.ui = 'en'; localStorage.setItem('daber.v1', JSON.stringify(s)); });
   await page.reload();
   await page.locator('header.top a[href="#/listen"]').waitFor();

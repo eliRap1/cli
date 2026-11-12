@@ -5,13 +5,14 @@ offline, keeps all progress on the device, and has an English and a Hebrew (righ
 
 | Course | For | Where it takes you (judgement) | Size now |
 | --- | --- | --- | --- |
-| Spanish | starting from zero | from zero to A1, with most A2 grammar (about 400 words); growing | 40 units, 553 items, 40 conversations |
-| German | starting from zero | the first half of A1; growing | 15 units, 182 items, 15 conversations |
-| Russian | people who understand spoken Russian but can't read or write it | reading Cyrillic, the main spelling rules, short messages; growing | 18 units, 205 items, 12 reading texts |
-| French, Italian, Portuguese (Brazil) | starting from zero | starter courses, short of A1; more units are coming | 16 units, 190–200 items, 16 conversations each |
+| Spanish | starting from zero | from zero to A1, with most A2 grammar (about 600 words); growing | 61 units, 852 items, 61 conversations, 3 scenes |
+| German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1); growing | 40 units, 536 items, 40 conversations |
+| French, Italian, Portuguese (Brazil) | starting from zero | from zero toward A2 (about 340–380 words now: short of A1); growing | 30 units, 390–403 items, 30 conversations each; French also 2 scenes |
+| Russian | people who understand spoken Russian but can't read or write it | reading Cyrillic, the main spelling rules, short messages and texts (literacy: no CEFR level is claimed) | 36 units, 464 items, 30 texts to read and 6 graded texts |
 
-The levels are estimates from vocabulary and grammar covered, not from a test: no course reaches the roughly
-700–1,000 words of a solid A1 yet. `npm run validate -- --coverage` measures each course (below).
+The levels are estimates from vocabulary and grammar covered, not from a test: the word counts are lemmas in the
+item targets (`node tools/validate.mjs <id> --coverage`), and no course reaches the roughly 700–1,000 words of a
+solid A1 yet. The app says the same: Progress shows "working toward A1" or "toward A2", never "you are A2".
 
 ## How it teaches
 
@@ -52,15 +53,33 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
   answer and missed it (*Estoy hambre*, *No hambre*): that is marked wrong and compared with the answer.
 - **Motivation that tells the truth.** Points for recall (most for producing, a bonus for remembering after a
   long gap), levels, milestones, a streak that forgives one missed day a week, and a "when will I practise"
-  plan with a calendar reminder.
+  plan with a calendar reminder. Home leads with the phrases you could say today; Progress shows what each
+  unit lets you do (ticked once it is in long-term memory), where your time goes, and a level line worded
+  "working toward A1 / A2" from words met, hours with the language (logged time outside the app included)
+  and the last checkpoint.
+- **Checkpoints, not exams.** Every 10 units: a text at normal speed with gist and detail questions; a
+  dictation; three timed minutes of speaking (writing, in Russian), rated by yourself; and the CEFR
+  self-assessment (in Russian, for reading and writing, with no level named). The text is one you have not heard
+  where there is one (a library text, or a conversation you have not had yet); most courses have no library
+  texts yet, so it is often the conversation of the tenth unit, heard before, and the checkpoint says so. At the
+  end of a course: what it lets you do (only the newer units list their situations so far, and the screen says
+  so), a 5-minute maintenance mode, and places to go on to (marked as unchecked: we cannot verify that they are
+  still available).
 
 ## What it will not do on its own
 
-Ten minutes a day is about 60 hours a year. That builds the core sentences, the sound of the language and
-the habit — in our judgement roughly a solid A1 in a year, once a course has the content for it. Courses
-that take adults to everyday conversation (A2) plan 150–250 hours. It does not make anyone fluent. Conversation is learned by having conversations: once the first units feel easy, talk with a
-person every week (a tutor, a language partner, a friend), use the sentences practised here, and ask to be
-corrected; and add real listening such as shows and podcasts. The app says so on its *How this works* page.
+Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit — in our
+judgement roughly a solid A1 in a year, once a course has the content for it. Courses that take adults to
+everyday conversation (A2) plan 150–250 hours (Goethe-Institut: A1 60–150, A2 150–260). Add about 20 minutes of
+listening to known material on the way somewhere and one 30-minute conversation a week, and it comes to about
+190 hours a year: in our judgement, basic everyday conversation is realistic in 12–18 months for Spanish,
+French, Italian and Portuguese; German takes longer. It does not make anyone fluent. Conversation is learned
+by having conversations: once the first units feel easy, talk with a person every week (a tutor, a language
+partner, a friend), use the sentences practised here, and ask to be corrected; and add real listening such as
+shows and podcasts. The Russian course is the exception: the spoken language is already there, and reading and
+writing need volume, which 10 minutes a day can give in months. The app says all this on its *How this works*
+page, and Settings offers a *Faster* pace (reviews at about 85% instead of 90%: more new words, a few more
+forgotten).
 
 ## Using it
 
@@ -75,7 +94,8 @@ To use it on a phone, host the repository root on any static host. With GitHub P
 Open the published address on the phone and choose *Add to Home Screen* / *Install app*.
 
 Progress lives in the browser's storage on that device. *Settings → Export backup* saves it to a file that
-can be imported on another device.
+can be imported on another device. *Settings → Your languages* starts one language again or removes it (each
+asks first, with a backup offered); *Text size* scales the whole interface (100–150%).
 
 ### Voices and microphone
 
@@ -115,16 +135,17 @@ js/listen.js       connected listening: the re-listen schedule, the graded libra
 js/scenes.js       spoken scenes with branches, and "Say it your way"
 js/sounds.js       hearing the sounds: minimal pairs and their record per contrast
 js/record.js       record and compare, and shadowing (a take stays in memory, never stored or sent)
-js/kit.js          talk kit: "before you talk" and "after you talked" (being built)
-js/reading.js, js/punct.js   Russian reading track and punctuation checks (being built)
-js/checkpoint.js, js/walk.js, js/fluency.js, js/search.js   checkpoints, hands-free walk, fluency, search (planned)
+js/kit.js          talk kit: "before you talk" and "after you talked", About me, goals and tracks
+js/reading.js, js/punct.js   Russian reading track and punctuation checks
+js/checkpoint.js   checkpoints, can-do lists, the course end, the honest level line, time by kind, reset of a course
+js/walk.js, js/fluency.js, js/search.js   hands-free walk, fluency, search (being built)
 js/motivation.js   points, levels, streak, milestones, reminder file
 js/store.js        state (self-repairing), statistics, time by kind, backup
 js/tts.js          speech synthesis (a voice per speaker where the phone has several) and recognition
 js/ai.js           optional tutor (Claude Messages API), cost estimates
 js/i18n.js         interface strings, English and Hebrew; each feature adds its own in js/strings/
-js/views/          screens: home, session, story, course, progress, talk, scene, listen, sounds, numbers,
-                   tutor, settings, onboarding, placement
+js/views/          screens: home, session, story, course, progress, checkpoint (and course end), talk, scene,
+                   listen, sounds, numbers, reading, kit, me, tutor, settings, onboarding, placement
 data/              course content and stories — see data/FORMAT.md
 data/<id>-library.js, -scenes.js, -sounds.js, -words.js
                    graded texts, spoken scenes, sound contrasts and the words lane (filled as content grows)

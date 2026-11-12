@@ -326,7 +326,8 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
     const kit = await import('./js/views/kit.js');
     const me = await import('./js/views/me.js');
     const page = document.querySelector('.page');
-    page.append(kit.kitCard(COURSES.es), kit.talkSlotRow(), me.meSettingsCard());
+    // (the Talk tab renders its own kit card now; only the pieces other screens show are added here)
+    page.append(kit.talkSlotRow(), me.meSettingsCard());
     const line = me.goalLine(COURSES.es, state.courses.es);
     if (line) page.append(line);
   });

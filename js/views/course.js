@@ -1,4 +1,6 @@
 // Course map: every unit, its pattern and its items — a reference to browse and a way to skip what you know.
+// Above it, the reference (js/views/reference.js, B17): a search over what was met, and the Phrasebook and
+// Grammar views beside the units.
 
 import { h, icon, tl, rich, meaning, playBtn, refresh, toast, go } from '../ui.js';
 import { t } from '../i18n.js';
@@ -6,8 +8,11 @@ import { state, save, courseState } from '../store.js';
 import { COURSES } from '../courses.js';
 import { markKnown, storyUnlocked, placementRows } from '../engine.js';
 import { itemStrength } from './progress.js';
+import { readingLink } from './reading.js';
+import { referenceView } from './reference.js';
 
-export function courseView({ unit: focus } = {}) {
+// unit: the unit to open (and bring into view); tab, q, topic: the reference's view, search and topic.
+export function courseView({ unit: focus, tab = 'units', q = '', topic = '' } = {}) {
   const ui = state.ui;
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
@@ -25,12 +30,8 @@ export function courseView({ unit: focus } = {}) {
     location.replace('#/course' + (next ? '?unit=' + next.id : ''));
   }
 
-  const page = h('div.page',
-    h('header.top', h('h1', course.name[ui]), h('div.sub', { lang: course.lang, dir: 'ltr' }, course.native),
-      // Connected listening (reading texts, in the literacy course) has no tab: its screen is one tap from
-      // here, where the conversations come from, and from the Talk tab.
-      h('a.btn.ghost.small.course-listen', { href: '#/listen' },
-        icon(course.script ? 'eye' : 'ear', 18), h('span', t(course.script ? 'navListenRead' : 'navListen')))),
+  // The map itself: the Units view of the reference.
+  const map = () => [
     h('p.lead', t('courseLead')),
     placementRows(course, cs).length
       ? h('button.btn.ghost', { type: 'button', onclick: () => go('placement') }, t('courseCheck')) : null,
@@ -61,9 +62,20 @@ export function courseView({ unit: focus } = {}) {
           seen < unit.items.length
             ? h('button.btn.link', { type: 'button', onclick: () => skipUnit(unit) }, t('skipUnit')) : null));
     })),
-    h('p.hint', t(course.units.length <= 10 ? 'courseEndsStarter' : 'courseEnds')));
+    h('p.hint', t(course.units.length <= 10 ? 'courseEndsStarter' : 'courseEnds')),
+  ];
+
+  // A unit asked for (?unit=…) is shown in the map, whatever the address said before.
+  const asked = focus && course.unitById[focus];
+  const page = h('div.page.rf-page',
+    h('header.top', h('h1', course.name[ui]), h('div.sub', { lang: course.lang, dir: 'ltr' }, course.native),
+      // Connected listening has no tab: its screen is one tap from here, where the conversations come from, and
+      // from the Talk tab. In the literacy course the texts are read on the reading track instead (js/views/reading.js).
+      course.script ? readingLink(course)
+        : h('a.btn.ghost.small.course-listen', { href: '#/listen' }, icon('ear', 18), h('span', t('navListen')))),
+    ...referenceView(course, cs, asked ? { map } : { tab, q, topic, map }));
   // Bring the unit asked for into view once the page is on screen.
-  if (focus && course.unitById[focus]) {
+  if (asked) {
     requestAnimationFrame(() => page.querySelector(`[data-unit="${focus}"]`)?.scrollIntoView({ block: 'start' }));
   }
   return page;

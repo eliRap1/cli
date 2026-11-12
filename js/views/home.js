@@ -1,17 +1,25 @@
-// Home: today's goal, the one big button, and single-skill drills.
+// Home: today's goal, the one big button, and single-skill drills. Its headline is what the learner could say
+// today (ROADMAP B19); what is in long-term memory is on Progress.
 
 import { h, icon, mark, go, refresh, ring } from '../ui.js';
 import { t, TIPS } from '../i18n.js';
 import { state, save, courseState, streak, todayMs, storage, pace, recentAccuracy } from '../store.js';
 import { downloadBackup } from './settings.js';
 import { COURSES } from '../courses.js';
-import { dueCards, drillCount, newBudget, daysAway, offerCatchUp } from '../engine.js';
+import { dueCards, drillCount, newBudget, daysAway, offerCatchUp, unitOrder } from '../engine.js';
 import { hasVoice } from '../tts.js';
-import { dayKey, addDays } from '../srs.js';
-import { streakInfo, practised, itemStrength } from '../motivation.js';
+import { dayKey, addDays, DAY } from '../srs.js';
+import { streakInfo, practised } from '../motivation.js';
 import { weekStrip, weakestSkill } from './motiv.js';
 import { soundsDrill } from './sounds.js';
 import { numbersDrill } from './numbers.js';
+import { readingDrill } from './reading.js';
+import { goalLine } from './me.js';
+import { homeCards } from './checkpoint.js';
+import { phrasesYouCanSay, slowWeeks } from '../checkpoint.js';
+
+// "3 Mar": a day and a month, in the interface's language.
+const shortDate = (ts) => new Date(ts).toLocaleDateString(state.ui, { day: 'numeric', month: 'short' });
 
 export function homeView() {
   const ui = state.ui;
@@ -85,11 +93,11 @@ export function homeView() {
     icon(ico, 22), h('div.drill-k', t(course.script && mode === 'speak' ? 'drill_readAloud' : 'drill_' + mode)),
     h('div.sub', mode === 'listen' && mute && n ? t('soundIsOff')
       : n && mode === weakest ? t(weak.why === 'unused' ? 'recUnused' : 'recDrill') : n ? t('nItems', { n }) : t('drillEmpty')));
-  // The skills, then the Sounds and Numbers screens (none where a course has no contrasts or number levels),
-  // and Weak spots last: an odd tile at the end takes the whole row.
+  // The skills, then the Sounds, Numbers and (in the literacy course) Reading screens (none where a course has
+  // no contrasts, number levels or texts), and Weak spots last: an odd tile at the end takes the whole row.
   const drillGrid = h('div.drills',
     drills.filter(([m]) => m !== 'weak').map(tile),
-    soundsDrill(course, cs), numbersDrill(course, cs),
+    soundsDrill(course, cs), numbersDrill(course, cs), readingDrill(course, cs),
     drills.filter(([m]) => m === 'weak').map(tile));
   // Everything lives on this phone: say so when saving fails, and suggest a backup once a month.
   const unsaved = !storage.ok || storage.failed ? h('section.card.warn', h('p', t('unsaved')),
@@ -104,7 +112,9 @@ export function homeView() {
   const backupDue = !unsaved && info.total >= 10 && now - (state.backupAt || 0) > 30 * 86400000
     ? h('section.card.callout', icon('shield'), h('div', h('div', t('backupNudge')),
       h('button.btn.link.small', { type: 'button', onclick: () => { downloadBackup(); refresh(); } }, t('backupNow')))) : null;
-  const solid = course.items.filter((i) => cs.intro[i.id] && itemStrength(cs, i) >= 1).length;
+  // The headline: what could be said today without help (production cards recalled now with R ≥ 0.9 whose last
+  // answer was right) — in the literacy course, written.
+  const phrases = phrasesYouCanSay(course, cs, { log: state.log, now });
   let weekMs = 0;
   for (let i = 0; i < 7; i++) weekMs += state.days[dayKey(addDays(now, -i))]?.by?.[course.id] || 0;
   const comeback = back ? h('section.card.callout.accent',
@@ -119,13 +129,20 @@ export function homeView() {
   }
   const longer = 15;
   const slow = fresh && !met && !back && slowDays >= 3;
-  const more = slow && state.settings.minutes < longer ? newBudget(longer, due, recentAccuracy(course.id), pace(course.id)) : 0;
+  const acc = recentAccuracy(course.id), speed = pace(course.id);
+  const more = slow && state.settings.minutes < longer ? newBudget(longer, due, acc, speed) : 0;
+  // In weeks, not today (ROADMAP §2): when a unit a little way ahead comes at today's time and at the longer one.
+  const weeks = more > 1 ? slowWeeks({ course, cs, order: unitOrder(course, cs), rateNow: newBudget(state.settings.minutes, due, acc, speed), rateLonger: more }) : null;
+  const slowText = weeks ? t('slowWeeks', {
+    min: state.settings.minutes, longer, n: weeks.unit.index + 1, unit: weeks.unit.title[ui],
+    soon: shortDate(now + weeks.daysLonger * DAY), late: shortDate(now + weeks.days * DAY),
+  }) : more > 1 ? t('slowNew', { min: state.settings.minutes, n: more, longer }) : t('slowPile');
   const slowNote = slow ? h('section.card.callout', icon('trend'),
-    h('div', h('div', more > 1 ? t('slowNew', { min: state.settings.minutes, n: more, longer }) : t('slowPile')),
+    h('div', h('div', slowText),
       more > 1 ? h('button.btn.link.small', { type: 'button', onclick: () => go(`session?mode=daily&min=${longer}`) }, t('slowTry', { longer })) : null)) : null;
   // The week, the habit and what is in long-term memory — only once there is something to show.
   const motiv = info.total ? h('section.card.motiv',
-    h('div.kv', h('b', solid), ' ', t('pSolid'), ' · ', t('weekMin', { n: Math.floor(weekMs / 60000), goal: state.settings.minutes * 7 })),
+    h('div.kv.hm-phrases', h('b', phrases), ' ', t(course.script ? 'hmPhrasesScript' : 'hmPhrases'), ' · ', t('weekMin', { n: Math.floor(weekMs / 60000), goal: state.settings.minutes * 7 })),
     weekStrip(now),
     info.current > 0 ? h('p.hint', t(!info.doneToday ? 'streakSave' : info.restUsed ? 'restUsed' : 'restLeft')) : null,
     h('button.btn.link.small', { type: 'button', onclick: () => go('settings') },
@@ -146,10 +163,12 @@ export function homeView() {
     noVoice,
     comeback,
     hero,
+    homeCards(course, cs, now),
     slowNote,
+    goalLine(course, cs, now),
     micNote,
     motiv,
-    h('h3.section', t('trainOne')),
+    h('h2.section', t('trainOne')),
     anyDrill ? drillGrid : h('p.hint', t('drillsLater')),
     backupDue,
     h('a.card.tip', { href: '#/method' },
