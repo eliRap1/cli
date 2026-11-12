@@ -374,6 +374,8 @@ export function buildCourse(raw, extra = {}) {
   const taken = { t: new Set(course.items.map((i) => normalize(i.t, raw.lang))), en: new Set(course.items.map((i) => i.en)), he: new Set(course.items.map((i) => i.he)) };
   // Everyone who speaks in a conversation of this course: a name in a line is not a word to practise.
   const people = new Set(Object.values(stories).flatMap((st) => st.lines.map((l) => normalize(l.who || '', raw.lang))).filter(Boolean));
+  // (kept: the contrast card tells a name the learner swapped for their own from a word they got wrong)
+  course.people = people;
   for (const unit of course.units) {
     unit.transfer = [];
     if (!unit.story) continue;

@@ -3,7 +3,9 @@
 // recalled, the spoken retry that names the slip, the last miss and the latency kept per card, the feminine
 // Hebrew prompt, the words lane; then a transformation drill (written and said), a message to answer,
 // Quick questions with the learner's own name, an own sentence marked as such, and the grader's one line
-// under the verdict (why a wrong answer is wrong, a note on a right one).
+// under the verdict (why a wrong answer is wrong, a note on a right one); and the review fixes: the contrast
+// card after a real mistake, a heard question and a gap, a number drill typed unchanged, a drill said
+// unchanged, and Enter in the message box.
 //   BASE=http://localhost:8093/ node tests/engine2.e2e.cjs [screenshot-folder]
 const { chromium } = require('playwright');
 const OUT = process.argv[2] || null;
@@ -517,6 +519,109 @@ const fakes = () => {
     }
     if (!seen) errors.push(`${ui}: the polite-word check never came`);
   }
+
+  // ════ Review fixes ══════════════════════════════════════════════════════════════════════════════════
+  // 11. The contrast card after a real mistake (Soy for Estoy): no "my answer was right", and nothing else in
+  // the footer but "Got it" (a missing button was once written out as the text "null").
+  for (const [ui, theme] of [['en', 'light'], ['he', 'dark']]) {
+    await setup({ course: 'es', ui, theme, intro: 4, cards: { 'es03:estoy_cansada|p': { lapses: 4 } }, miss: { 'es03:estoy_cansada|p': { input: 'Soy cansada', ts: Date.now() - DAY, ex: 'produce' } } });
+    await open('session');
+    if (!(await reach('.card.contrast', 6))) { errors.push(`${ui}: no contrast card after a real mistake`); await shot('x-fail-' + ui); continue; }
+    const foot = await page.locator('.s-foot').innerText();
+    if (/null/.test(foot)) errors.push(`${ui}: the contrast footer reads "null": ${foot}`);
+    if (await page.locator('.s-foot .btn.link').count()) errors.push(`${ui}: "my answer was right" offered for a real mistake`);
+    if ((await page.locator('.s-foot').evaluate((el) => [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).length)) > 0) errors.push(`${ui}: loose text in the contrast footer`);
+    if (!/Soy/.test(await page.locator('.ct-yours').innerText()) || !/Estoy/.test(await page.locator('.ct-answer').innerText())) errors.push(`${ui}: the contrast does not compare Soy and Estoy`);
+    await shot(`x1-contrast-mistake-${ui}-${theme}`);
+    await overflowNow(`contrast ${ui}`);
+  }
+  // 12. After a heard question answered wrong: the question, and an answer that fits it — never the
+  // question shown as the right answer. After a gap: the sentence with the word that was typed in it.
+  for (const [ui, theme] of [['en', 'light'], ['he', 'dark']]) {
+    await setup({ course: 'es', ui, theme, intro: 3, cards: { 'es02:como_te_llamas|c': { lapses: 5 } }, miss: { 'es02:como_te_llamas|c': { input: 'Tengo veinte años', ts: Date.now() - DAY, ex: 'answer-it' } } });
+    await open('session');
+    if (!(await reach('.card.contrast', 6))) { errors.push(`${ui}: no contrast card after a heard question`); continue; }
+    const q = await page.locator('.ct-question').innerText().catch(() => '');
+    const ans = await page.locator('.ct-answer').innerText();
+    if (!/¿Cómo te llamas\?/.test(q) || !(ui === 'he' ? /השאלה/ : /the question/i).test(q)) errors.push(`${ui}: the question is not shown as the question: ${q}`);
+    if (!/Me llamo/.test(ans) || /llamas/.test(ans)) errors.push(`${ui}: the answer compared is not one that fits: ${ans}`);
+    if (!(ui === 'he' ? /אפשר לענות/ : /you could answer/i).test(await page.locator('.card.contrast').innerText())) errors.push(`${ui}: the answer row is not labelled as a possible answer`);
+    await shot(`x2-contrast-answer-it-${ui}-${theme}`);
+    await overflowNow(`contrast answer-it ${ui}`);
+  }
+  await setup({ course: 'es', intro: 3, cards: { 'es02:no_soy_de_aqui|p': { lapses: 4 } }, miss: { 'es02:no_soy_de_aqui|p': { input: 'estás', ts: Date.now() - DAY, ex: 'cloze', gap: 'soy' } } });
+  await open('session');
+  if (await reach('.card.contrast', 6)) {
+    const yours = flat(await page.locator('.ct-yours').innerText());
+    if (!/No estás de aquí/.test(yours)) errors.push('the gap contrast does not show the sentence with the word typed: ' + yours);
+    if ((await page.locator('.ct-answer mark').count()) !== 1) errors.push('the gap contrast marks more than the gap word');
+    await shot('x3-contrast-cloze');
+  } else errors.push('no contrast card after a gap');
+
+  // 13. A number drill: the digits typed again are the sentence started from — wrong, with that said.
+  {
+    const n10 = await page.evaluate(async () => { const { COURSES } = await import('./js/courses.js'); return COURSES.fr.units.findIndex((u) => u.id === 'fr10') + 1; });
+    for (const [ui, theme] of [['en', 'light'], ['he', 'dark']]) {
+      await setup({ course: 'fr', ui, theme, intro: n10, allDrills: true, profile: { listen: 0, read: 0, speak: 2, write: 0 }, ext: { reply: { cards: {}, last: Date.now() } }, cards: { 'fr10:d:age_32|p': { s: 6, lapses: 0 } } });
+      await open('session');
+      if (!(await reach('.drill', 12))) { errors.push(`${ui}: the number drill never came`); continue; }
+      if (!/32/.test(await page.locator('.drill-from').innerText())) { errors.push(`${ui}: another drill came: ${await page.locator('.drill-from').innerText()}`); continue; }
+      await page.locator('input.answer').fill("J'ai 32 ans.");
+      await page.locator('.s-foot .btn.primary').last().click();
+      await page.locator('.fb').waitFor();
+      if (!(await page.locator('.fb.bad').count())) errors.push(`${ui}: the digits typed again were counted: ${(await page.locator('.fb').innerText()).slice(0, 120)}`);
+      if (!(ui === 'he' ? /זה המשפט שהתחלתם ממנו/ : /That is the sentence you started from/).test(await page.locator('.fb').innerText())) errors.push(`${ui}: the sheet does not say the sentence is unchanged`);
+      if (await page.locator('.fb .btn.link', { hasText: ui === 'he' ? 'התשובה שלי הייתה נכונה' : 'My answer was right' }).count()) errors.push(`${ui}: an unchanged drill can be overruled as right`);
+      await shot(`x4-number-drill-${ui}-${theme}`);
+      await page.locator('.fb .btn.primary').click();
+      const cs = await saved('fr');
+      if (!(cs.cards['fr10:d:age_32|p'].lapses === 1)) errors.push(`${ui}: the number drill was not counted as missed: ${JSON.stringify(cs.cards['fr10:d:age_32|p'])}`);
+    }
+  }
+
+  // 14. A drill said unchanged: a free second try that says so, then the same line — not "You said: … =
+  // its meaning", as for another known phrase.
+  {
+    const n9 = await page.evaluate(async () => { const { COURSES } = await import('./js/courses.js'); return COURSES.pt.units.findIndex((u) => u.id === 'pt09') + 1; });
+    await setup({ course: 'pt', intro: n9, allDrills: true, profile: { listen: 0, read: 0, speak: 0, write: 2 }, ext: { reply: { cards: {}, last: Date.now() } }, cards: { 'pt09:d:pode_falar_devagar|p': { s: 6 } } });
+    await open('session');
+    if (!(await reach('.drill .mic, .drill ~ * .mic, .mic', 12)) || !(await page.locator('.drill').count())) errors.push('the spoken drill never came');
+    else {
+      await page.evaluate(() => { window.__say = 'Fala mais devagar, por favor'; });
+      await page.locator('.mic').click();
+      await page.locator('.heard.retry').waitFor({ timeout: 4000 }).catch(() => {});
+      const msg = await page.locator('.heard').innerText();
+      if (!/sentence you started from/.test(msg)) errors.push('the retry of a drill said unchanged does not say so: ' + msg);
+      if (await page.locator('.fb').count()) errors.push('a drill said unchanged was marked at once, with no second try');
+      await shot('x5-drill-said-unchanged-retry');
+      await page.locator('.mic').click();
+      await page.locator('.fb').waitFor({ timeout: 4000 });
+      const fb = await page.locator('.fb').innerText();
+      if (/you said:/i.test(fb)) errors.push('a drill said unchanged is shown as another known phrase: ' + fb.slice(0, 160));
+      if (!/That is the sentence you started from/.test(fb)) errors.push('the sheet of a drill said unchanged does not say so: ' + fb.slice(0, 160));
+      if (await page.locator('.fb .btn.link', { hasText: 'My answer was right' }).count()) errors.push('a drill said unchanged can be overruled as right');
+      await shot('x6-drill-said-unchanged');
+      await page.locator('.fb .btn.primary').click();
+    }
+  }
+
+  // 15. The message to answer: Enter starts a new line in the answer box; Ctrl + Enter compares.
+  await setup({ course: 'fr', intro: fr.all, allDrills: true });
+  await open('session');
+  if (await reach('.card.reply', 10)) {
+    const box = page.locator('textarea.rp-input');
+    await box.click();
+    await box.pressSequentially('Bonjour Léa', { delay: 10 });
+    await box.press('Enter');
+    await box.pressSequentially('Je vais bien.', { delay: 10 });
+    if (await page.locator('.fb').count()) errors.push('Enter in the answer box compared the answer');
+    const v = await box.inputValue();
+    if (v !== 'Bonjour Léa\nJe vais bien.' || (await box.isDisabled())) errors.push('Enter did not start a new line: ' + JSON.stringify(v));
+    if (await box.getAttribute('enterkeyhint')) errors.push('the answer box still says Enter is "done"');
+    await box.press('Control+Enter');
+    await page.locator('.fb.neutral').waitFor({ timeout: 4000 }).catch(() => errors.push('Ctrl + Enter did not compare'));
+    await shot('x7-reply-two-lines');
+  } else errors.push('no message to answer (Enter)');
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   if (overflow) errors.push('horizontal overflow');

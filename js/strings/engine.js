@@ -17,6 +17,7 @@ export default {
   contrastTitle: ['Look at the difference', 'שימו לב להבדל'],
   lastTime: ['Last time:', 'בפעם הקודמת:'],
   rightAnswer: ['Right:', 'נכון:'],
+  contrastQuestion: ['The question:', 'השאלה:'],
   contrastNone: ['Last time it did not come. Read it once more.', 'בפעם הקודמת זה לא עלה. קראו את זה שוב.'],
   contrastSoon: ['It comes back to practise in a moment.', 'עוד רגע זה יחזור לתרגול.'],
   // a spoken first try that was real words and close: the retry says what to look at
@@ -29,6 +30,7 @@ export default {
   drillSay: ['Change the sentence and say it', 'שנו את המשפט ואמרו אותו'],
   drillFrom: ['Started from:', 'המשפט המקורי:'],
   drillSame: ['That is the sentence you started from: change it as asked.', 'זה המשפט שהתחלתם ממנו: צריך לשנות אותו כמו שהתבקש.'],
+  drillSameRetry: ['Heard: "{heard}". That is the sentence you started from: change it as asked, and try once more.', 'נשמע: "{heard}". זה המשפט שהתחלתם ממנו: שנו אותו כמו שהתבקש ונסו שוב.'],
   // the learner's own sentences (B8): added by the learner, checked by nobody
   ownItem: ['Yours, not checked', 'שלכם, לא נבדק'],
   ownNote: ['You added this sentence yourself: nobody has checked it.', 'את המשפט הזה הוספתם בעצמכם: אף אחד לא בדק אותו.'],

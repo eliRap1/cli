@@ -6,7 +6,7 @@ import { pointsFor, practised } from './motivation.js';
 import { spellingTrap } from './slips.js';
 import { slots, exerciseSkills } from './registry.js';
 import { state, MISS_MAX, OWN_MAX, courseState, save } from './store.js';
-import { diffWords, normalize, fold, STAND_IN } from './grade.js';
+import { diffWords, normalize, fold, distance, STAND_IN } from './grade.js';
 import { COURSES, registerOwn } from './courses.js';
 import { addPseudo, ratePseudo, duePseudo } from './pseudo.js';
 
@@ -31,6 +31,17 @@ export const LEECH = 4;
 export const WORDS_CAP = 3;
 // Transformation drills released a day once a unit's story is done (B12, judgement: "2–3 a day").
 export const DRILLS_A_DAY = 3;
+// Drills released per unit: their reviews add up (a simulation gave them over 2 of 10 minutes from month 2
+// with every drill released, at the cost of new items). Five, spread over the unit's set, keep the pattern
+// practised in varied sentences; the rest stay as data for later use.
+export const DRILLS_PER_UNIT = 5;
+// Up to `max` of a unit's drills, evenly spread over the list (the first, the last and between).
+export function drillsOf(unit, max = DRILLS_PER_UNIT) {
+  const all = unit.drillItems || [];
+  if (all.length <= max) return all;
+  const picked = new Set(Array.from({ length: max }, (_, i) => Math.round((i * (all.length - 1)) / (max - 1))));
+  return all.filter((_, i) => picked.has(i));
+}
 // A message to answer in writing comes back at most once in this many days per course (B10, judgement):
 // about two minutes of a ten-minute day, every few days.
 export const REPLY_EVERY = 3;
@@ -449,10 +460,12 @@ export function creditCard(card, now, rng = Math.random, retention) {
 }
 
 // cs.miss[cardId] = { input, ts, ex }: the last wrong answer per card (contract with the mistakes notebook,
-// B16), the newest MISS_MAX kept. A new miss clears the mark that its contrast was shown (c).
-export function recordMiss(cs, id, { input = '', ex = '' } = {}, now = Date.now()) {
+// B16), the newest MISS_MAX kept. A new miss clears the mark that its contrast was shown (c). gap: in a gap
+// exercise, the word the gap stood for (input is only what was typed in it), so the sentence can be rebuilt.
+export function recordMiss(cs, id, { input = '', ex = '', gap = '' } = {}, now = Date.now()) {
   const box = (cs.miss ||= {});
   box[id] = { input: String(input || '').slice(0, 300), ts: now, ex: String(ex || '') };
+  if (ex === 'cloze' && gap) box[id].gap = String(gap).slice(0, 60);
   const ids = Object.keys(box);
   if (ids.length > MISS_MAX) {
     ids.sort((a, b) => box[a].ts - box[b].ts).slice(0, ids.length - MISS_MAX).forEach((k) => delete box[k]);
@@ -466,26 +479,150 @@ export function needsContrast(cs, id) {
   return !!card && card.lapses >= LEECH && !!miss && !miss.c;
 }
 
-// What the contrast card shows: the last wrong answer against the target, word by word, and whether the
-// only difference is a name (the learner's own, or Dani's stand-in) or one of the item's alternatives —
-// then the learner may say their answer was right.
-// me: the learner's details — their own name stands in the target where it says Dani (withName).
-export function contrastOf(course, item, miss, me) {
+// What the contrast card shows: the last wrong answer against what was asked for, word by word, and whether
+// the only difference is a name (the learner's own put for Dani's, or for a place) or one of the item's
+// alternatives — then the learner may say their answer was right. What the answer is compared with depends
+// on the exercise it was given in (miss.ex):
+//   answer-it: a reply to a heard question — compared with the closest answer that would have fitted
+//     (course.replies, the met ones first), never with the question itself (returned as answer);
+//   cloze: only the gap was typed — the sentence with that word in the gap (miss.gap, else item.c) is
+//     compared (returned as said), unless the whole sentence was typed;
+//   anything else: the answer against the item's sentence.
+// me: the learner's details — their own name stands in the target where it says Dani (withName); cs: the
+// learner's state, to prefer replies already met.
+// Returns { input, said, diff, right, answer }: diff null when there is nothing to compare (nothing typed,
+// or the gap or the replies cannot be found).
+export function contrastOf(course, item, miss, me, { cs = null } = {}) {
   const input = String(miss?.input || '').trim();
-  if (!input) return { input: '', diff: null, right: false };
-  const diff = diffWords(input, withName(item.t, course, me, item), course.lang);
+  const out = { input, said: input, diff: null, right: false, answer: null };
+  if (!input) return out;
+  const lang = course.lang;
+  let target = item;
+  if (miss.ex === 'answer-it') {
+    const all = course.replies?.[item.id] || [];
+    const met = cs ? all.filter((r) => r.lit || cs.intro?.[r.id]) : [];
+    let best = null;
+    for (const r of met.length ? met : all) {
+      for (const t of [r.t, ...(r.alt || [])]) {
+        const d = diffWords(input, withName(t, course, me, r), lang);
+        // (the most words in common, a misspelt one as half: the answer the learner was nearest to; on a tie
+        // the first listed, the answer the course teaches for it)
+        const score = d.matched + 0.5 * d.target.filter((w) => !w.ok && w.letters).length;
+        if (!best || score > best.score) best = { r, t, d, score };
+      }
+    }
+    if (!best) return out;
+    target = { ...best.r, t: best.t };
+    out.answer = target;
+    out.diff = best.d;
+  } else {
+    if (miss.ex === 'cloze') {
+      const filled = filledGap(item.t, miss.gap || item.c, input, lang);
+      if (!filled) return out;
+      out.said = filled;
+    }
+    out.diff = diffWords(out.said, withName(item.t, course, me, item), lang);
+  }
   // (in a dictation only what was said is right: neither another name nor another wording)
-  if (miss.ex === 'dictation') return { input, diff, right: false };
-  const core = (w) => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
-  // a name: Dani (the learner's stand-in), or a capitalised word that does not start the sentence
-  const first = diff.target.findIndex((w) => core(w.w));
-  const isName = (w, k) => core(w.w) === STAND_IN || (k !== first && /^\p{Lu}/u.test(core(w.w)));
-  const wrongT = diff.target.map((w, k) => ({ w, k })).filter(({ w }) => !w.ok);
-  const wrongU = diff.input.filter((w) => !w.ok);
-  const onlyNames = wrongT.length > 0 && wrongT.length === wrongU.length && wrongT.every(({ w, k }) => isName(w, k)) && wrongU.every((w) => /^\p{L}+$/u.test(core(w.w)));
-  const same = (a) => fold(normalize(a, course.lang), course.lang) === fold(normalize(input, course.lang), course.lang);
-  const asAlt = [...item.alt, ...(item.hom || [])].some(same);
-  return { input, diff, right: onlyNames || asAlt };
+  if (miss.ex === 'dictation') return out;
+  const { diff } = out;
+  const first = diff.target.findIndex((w) => bareWord(w.w));
+  const own = ownWords(me, lang);
+  // The words that differ, in runs (a place may be two words: Tel Aviv for Haifa), paired in order: each
+  // run of the target a name, each run typed in its place a name too.
+  const tRuns = wrongRuns(diff.target), uRuns = wrongRuns(diff.input);
+  const onlyNames = tRuns.length > 0 && tRuns.length === uRuns.length && tRuns.every((r, n) =>
+    r.ws.every((w, j) => nameAt(course, target, w, r.start + j === first, own))
+    && uRuns[n].ws.every((w) => nameTyped(course, r.ws.join(' '), w, own)));
+  const same = (a) => fold(normalize(a, lang), lang) === fold(normalize(out.said, lang), lang);
+  const asAlt = [target.t, withName(target.t, course, me, target), ...(target.alt || []), ...(target.hom || [])].some(same);
+  out.right = onlyNames || asAlt;
+  return out;
+}
+
+// The sentence a gap answer stands for: the word typed put into the gap, found as the gap step finds it
+// (also after an elision: m'____), or the whole sentence when that was typed. null: the gap is not there.
+export function filledGap(text, gap, input, lang = '') {
+  const typed = String(input || '').trim();
+  const g = normalize(gap || '', lang);
+  if (!typed || !g || !text) return null;
+  const count = (s) => normalize(s, lang).split(' ').filter(Boolean).length;
+  // (more words than the gap holds, and about as many as the sentence has, or far more than the gap: the
+  // whole sentence was typed — "no soy" in the gap of "No ____ de aquí." was typed in the gap)
+  const n = count(typed), ng = count(gap);
+  if (n > ng && (n >= count(text) - 1 || n > ng + 2)) return typed;
+  const toks = String(text).split(/(\s+)/);
+  for (let i = 0; i < toks.length; i++) {
+    const w = toks[i];
+    if (!w.trim()) continue;
+    if (normalize(w, lang) === g) {
+      const m = w.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u);
+      toks[i] = m[1] + typed + m[3];
+      return toks.join('');
+    }
+    if (/['’]/.test(w)) {
+      const parts = w.split(/(['’])/);
+      const k = parts.findIndex((part) => normalize(part, lang) === g);
+      if (k >= 0) {
+        parts[k] = typed + parts[k].match(/[^\p{L}\p{N}]*$/u)[0];
+        toks[i] = parts.join('');
+        return toks.join('');
+      }
+    }
+  }
+  return null;
+}
+
+// The wrong words of one side of a word diff, in runs of neighbours (at most three words: a name or a
+// place, not a sentence). { start, ws }.
+function wrongRuns(pieces) {
+  const runs = [];
+  pieces.forEach((p, k) => {
+    if (p.ok) return;
+    const last = runs[runs.length - 1];
+    if (last && last.end === k - 1 && last.ws.length < 3) { last.ws.push(p.w); last.end = k; } else runs.push({ start: k, end: k, ws: [p.w] });
+  });
+  return runs;
+}
+
+// Formal "you" is written with a capital inside a sentence (Sie, Lei, Usted, Вы): a word of the language
+// that the learner must get right, never a name.
+const FORMAL = new Set(['sie', 'ihnen', 'ihr', 'ihre', 'ihren', 'ihrem', 'ihrer', 'lei', 'la', 'le', 'loro', 'usted', 'ustedes', 'vous',
+  'você', 'vocês', 'вы', 'вас', 'вам', 'вами', 'ваш', 'ваша', 'ваше', 'ваши']);
+const bareWord = (w) => String(w).replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// The learner's own name and city, word by word (About me): what they may put for Dani or for a place.
+function ownWords(me, lang) {
+  const m = learner(me);
+  return new Set([m.name, m.city].filter((x) => typeof x === 'string').flatMap((x) => normalize(x, lang).split(' ')).filter(Boolean));
+}
+// Is this word of the target a name the learner may put their own in place of? Dani (the stand-in), the
+// learner's own name or city, someone who speaks in the course's conversations (Luis, Giulia), or a
+// capitalised word inside the sentence that its meaning also has as it is (Israel in "I come from
+// Israel", Madrid) — not just any capitalised word: every German noun has a capital, and so has the
+// formal Sie or Lei.
+function nameAt(course, item, w, first, own) {
+  const c = bareWord(w), n = normalize(c, course.lang);
+  if (!c) return false;
+  if (c === STAND_IN) return true;
+  // (the learner's own name where the sentence says Dani, whatever its capitals; elsewhere with a capital —
+  // "¿Qué tal?" has no name in it for a learner called Tal)
+  if (own.has(n) && (/^\p{Lu}/u.test(c) || new RegExp(`\\b${STAND_IN}\\b`).test(item.t))) return true;
+  if (!/^\p{Lu}/u.test(c) || FORMAL.has(n)) return false;
+  if (course.people?.has(n)) return true;
+  if (first) return false;
+  return new RegExp(`(^|[^\\p{L}])${escRe(c)}($|[^\\p{L}])`, 'u').test(item.en || '');
+}
+// Is the word typed in its place a name too? The learner's own, or a word that is no word of the course
+// (Noa, Haifa) and no misspelling of the target's (Isreal for Israel): "der Tee" for "der Kaffee" is a
+// mistake, whatever the capitals.
+function nameTyped(course, target, typed, own) {
+  const c = bareWord(typed), n = normalize(c, course.lang);
+  if (c.length < 2 || !/^\p{L}+(['’-]\p{L}+)*$/u.test(c)) return false;
+  if (own.has(n)) return true;
+  if (course.lexicon?.has(n)) return false;
+  const a = fold(n, course.lang), b = fold(normalize(bareWord(target), course.lang), course.lang);
+  return distance(a, b) > Math.max(1, Math.floor(b.length / 3));
 }
 
 // A spoken first attempt that was real words and close (one word off): the retry names the contrast rather
@@ -665,6 +802,13 @@ export function drillCount(course, cs, mode, me) {
 
 // ── Transformation drills (B12) ──────────────────────────────────────────────────────────────────────
 
+// A drill answered with the sentence it started from changed nothing: wrong, whatever the grader would
+// forgive in it (J'ai 32 ans. for J'ai trente-deux ans. reads right to a grader that takes digits).
+export const drillUnchanged = (item, input, lang = '') => item.k === 'd' && !!item.from && normalize(input, lang) === normalize(item.from, lang);
+// What a drill changes the grader's rules on: one that starts from a number in digits asks for it in
+// words, so digits typed again do not count as the words (checkTyped's digits rule is off).
+export const drillGrading = (item) => (item.k === 'd' && /\d/.test(item.from || '') ? { digits: false } : {});
+
 // A unit's drills are released once its story is done (the day after its last item, like the story
 // itself, when the unit has no story): the pattern has been met in use by then.
 export function drillsReady(unit, cs, now) {
@@ -684,7 +828,7 @@ export function releaseDrills(course, cs, now, room = DRILLS_A_DAY) {
   if (n <= 0) return out;
   for (const unit of unitOrder(course, cs)) {
     if (!drillsReady(unit, cs, now)) continue;
-    for (const item of unit.drillItems) {
+    for (const item of drillsOf(unit)) {
       if (cs.intro[item.id]) continue;
       cs.intro[item.id] = now;
       cs.cards[cid(item.id, 'prod')] ||= newCard(now);
@@ -1329,7 +1473,7 @@ export class Session {
       }
     }
     if (!correct) {
-      recordMiss(this.cs, id, { input, ex: step.ex }, now);
+      recordMiss(this.cs, id, { input, ex: step.ex, gap: step.gap }, now);
       const tries = (this.retries.get(id) || 0) + 1;
       this.retries.set(id, tries);
       // Far enough away that the correction has left short-term memory. At most MAX_RETRIES times.

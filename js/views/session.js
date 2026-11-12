@@ -4,7 +4,7 @@ import { h, icon, tl, rich, say, playBtn, toast, go, leave, mixed } from '../ui.
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime, logAttempt, countNew, newToday, freeToday, countWords, wordsToday, recentAccuracy, pace, todayMs } from '../store.js';
 import { COURSES } from '../courses.js';
-import { Session, buildChoices, exSkills, promptOf, contrastOf, retryHint, withName, meaningWithName } from '../engine.js';
+import { Session, buildChoices, exSkills, promptOf, contrastOf, retryHint, withName, meaningWithName, drillUnchanged, drillGrading } from '../engine.js';
 import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown, gapAnswers, nearMiss } from '../grade.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake, aiProblem } from '../ai.js';
@@ -138,6 +138,8 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     if (e.key !== 'Enter' || !onEnter || e.repeat) return;
     // A focused button, link or menu keeps its own Enter behaviour.
     if (e.target.closest && e.target.closest('button, a, select, summary')) return;
+    // In a box for a longer answer (a message), Enter starts a new line; Ctrl or Cmd + Enter sends.
+    if (e.target.tagName === 'TEXTAREA' && !(e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
     onEnter();
   };
@@ -339,24 +341,31 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
 
   // Before a leech's next showing (missed four times or more): the last wrong answer against the right one,
   // the unit's rule in one line, and — when only a name or another wording differed — a way to say the
-  // answer was right. The exercise itself follows a little later (engine finishContrast).
+  // answer was right. The exercise itself follows a little later (engine finishContrast). After a heard
+  // question answered wrong, the question is shown and the answer is compared with one that would have
+  // fitted (not with the question); after a gap, the sentence with the word that was typed in it.
   function contrastStep() {
     const current = step;
     const { item } = current;
-    const c = contrastOf(course, item, current.miss, session.me);
+    const c = contrastOf(course, item, current.miss, session.me, { cs });
     const unit = course.unitById[item.unit];
     const rule = unit?.pattern?.[ui] ? unit.pattern[ui].split('\n').find((x) => x.trim()) : null;
-    const target = c.diff ? line(c.diff.target, 'mark') : [named(item)];
+    const answer = c.answer || item;
+    const target = c.diff ? line(c.diff.target, 'mark') : [named(answer)];
+    const tlSpan = (cls, ...kids) => h('span.tl' + cls, { lang: course.lang, dir: 'ltr' }, ...kids);
     body.append(h('div.card.contrast',
       h('div.eyebrow', t('contrastEyebrow')),
       h('h2', t('contrastTitle')),
+      // (the heard question the answer was for)
+      c.answer ? h('div.ct-row.ct-question', h('span.fb-k', t('contrastQuestion')), tlSpan('', named(item)), playBtn(item, course)) : null,
+      c.answer ? h('div.ct-meaning.sub', mean(item)) : null,
       c.input
-        ? h('div.ct-row', h('span.fb-k', t('lastTime')), h('span.tl.ct-yours', { lang: course.lang, dir: 'ltr' }, line(c.diff.input, 'span.miss')))
+        ? h('div.ct-row', h('span.fb-k', t('lastTime')), tlSpan('.ct-yours', c.diff ? line(c.diff.input, 'span.miss') : c.said))
         : h('p.hint', t('contrastNone')),
-      h('div.ct-row', h('span.fb-k', t('rightAnswer')), h('span.tl.ct-answer', { lang: course.lang, dir: 'ltr' }, target), playBtn(item, course)),
+      h('div.ct-row', h('span.fb-k', t(c.answer ? 'couldAnswer' : 'rightAnswer')), tlSpan('.ct-answer', target), playBtn(answer, course)),
       // (a drill: the sentence it starts from, then what to change)
-      item.k === 'd' ? h('div.ct-row.ct-from', h('span.fb-k', t('drillFrom')), h('span.tl', { lang: course.lang, dir: 'ltr' }, item.from)) : null,
-      h('div.ct-meaning', mean(item)),
+      item.k === 'd' ? h('div.ct-row.ct-from', h('span.fb-k', t('drillFrom')), tlSpan('', item.from)) : null,
+      h('div.ct-meaning', mean(answer)),
       rule ? h('div.note.ct-rule', rich(rule, course)) : item.frame ? h('div.note.ct-rule', frameLine(item)) : null),
       h('p.hint', t('contrastSoon')));
     const done = (right) => {
@@ -364,9 +373,11 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       session.finishContrast(current, { right });
       advance();
     };
-    foot.append(
+    // (append() would write a missing node as the text "null")
+    foot.append(...[
       c.right ? h('button.btn.link', { type: 'button', onclick: () => done(true) }, t('wasRight')) : null,
-      primary(t('gotIt'), () => done(false)));
+      primary(t('gotIt'), () => done(false)),
+    ].filter(Boolean));
     onEnter = () => done(false);
     if (tog.audio) say(item, course);
   }
@@ -388,7 +399,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     }, t('replyMeaning'));
     const input = h('textarea.answer.rp-input', {
       lang: course.lang, dir: 'ltr', rows: 3, maxLength: 400, autocomplete: 'off', autocapitalize: 'sentences',
-      autocorrect: 'off', spellcheck: false, enterKeyHint: 'done', 'aria-label': t('replyLabel'), placeholder: t('replyPlaceholder'),
+      autocorrect: 'off', spellcheck: false, 'aria-label': t('replyLabel'), placeholder: t('replyPlaceholder'),
     });
     if (draft) { input.value = draft; draft = ''; }
     body.append(h('div.card.reply',
@@ -638,10 +649,14 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
     if (step.hinted && hintable) showHint();
     const check = () => {
       if (!input.value.trim()) return input.focus();
-      // In a literacy course spelling is the skill: no slip is waved through as a typo.
-      const r = checkTyped(input.value, targets, {
+      // In a drill, the sentence it starts from, typed back unchanged, is wrong — whatever the grader would
+      // forgive in it (a number drill starts from the digits the answer must spell out).
+      const unchanged = drill && drillUnchanged(step.item, input.value, course.lang);
+      // In a literacy course spelling is the skill: no slip is waved through as a typo. In a drill that starts
+      // from a number in digits, the digits are what is to change: typed again, they do not count as the words.
+      const r = unchanged ? { result: 'wrong' } : checkTyped(input.value, targets, {
         lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: prompt ?? (answerIt ? '' : step.item.en), anyNumber,
-        ownName: !step.item.x && step.ex !== 'dictation', slots: answerIt, hyphens: true,
+        ownName: !step.item.x && step.ex !== 'dictation', slots: answerIt, hyphens: true, ...(drill ? drillGrading(step.item) : {}),
       });
       const correct = r.result !== 'wrong';
       input.disabled = true;
@@ -661,10 +676,9 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       const slow = timed && correct && step.latency > SLOW_MS;
       // The grader's one line: why a wrong answer is wrong (a sound slip), or a note on a right one (a polite
       // word added, a number in digits) — and in a drill, an answer that changed nothing.
-      const unchanged = drill && !correct && normalize(input.value, course.lang) === normalize(step.item.from, course.lang);
       feedback({
         correct, rating: correct ? (r.result === 'ok' && !step.hinted && !step.peeked && !slow ? 3 : 2) : 1, verdict: r.result, input: input.value,
-        typedAnswer: !answerIt, answerIt, best: r.best, slow, why: unchanged ? { en: t('drillSame'), he: t('drillSame') } : r.why, note: r.note,
+        typedAnswer: !answerIt, answerIt, best: r.best, slow, why: unchanged ? { en: t('drillSame'), he: t('drillSame') } : r.why, note: r.note, unchanged,
       });
     };
     const giveUp = () => {
@@ -709,8 +723,12 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
         const said = prompt ?? (answerIt ? '' : step.item.en);
         const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: said, anyNumber, ownName: !step.item.x, slots: answerIt });
-        // Heard clearly, and it is another phrase the learner knows: no retry, but a contrast.
-        const other = r.ok ? null : course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
+        // A drill said as it started (heard as its starting sentence).
+        const drill = step.ex === 'transform';
+        const unchanged = drill && !r.ok && checkSpoken([r.heard], [step.item.from], course.lang, course.lexicon, { pronouns, prompt: '', ownName: !step.item.x }).ok;
+        // Heard clearly, and it is another phrase the learner knows: no retry, but a contrast. (Not in a drill:
+        // there the sentence started from is itself known, and the retry says to change it.)
+        const other = r.ok || drill ? null : course.items.find((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l'
           && !targets.includes(o.t) && ['ok', 'accent'].includes(checkTyped(r.heard, [o.t, ...o.alt, ...(o.hom || [])], { lang: course.lang, lexicon: course.lexicon }).result));
         if (other && !answerIt) {
           status.className = 'heard';
@@ -727,9 +745,9 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
           step.spokenOnce = true;
           const near = retryHint(r.heard, targets, course);
           status.className = 'heard retry';
-          status.textContent = near
-            ? t(near.kind === 'verb' ? 'retryVerb' : near.kind === 'ending' ? 'retryEnding' : 'retryWord', { heard: r.heard, w: near.said, pair: near.pair || '' })
-            : t('heardRetry', { heard: r.heard });
+          status.textContent = unchanged ? t('drillSameRetry', { heard: r.heard })
+            : near ? t(near.kind === 'verb' ? 'retryVerb' : near.kind === 'ending' ? 'retryEnding' : 'retryWord', { heard: r.heard, w: near.said, pair: near.pair || '' })
+              : t('heardRetry', { heard: r.heard });
           return;
         }
         status.className = 'heard';
@@ -746,7 +764,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
         // The grader's line for what was heard: a polite word added to a right answer, or a sound the
         // language tells apart that was missed (caro for carro).
         const g = r.heard ? checkTyped(r.heard, targets, { lang: course.lang, lexicon: course.lexicon, typos: false, pronouns, prompt: said, anyNumber, ownName: !step.item.x, slots: answerIt }) : {};
-        feedback({ correct: r.ok, rating: r.ok ? (step.spokenOnce || step.peeked || slow ? 2 : 3) : 1, input: r.heard, spoken: !answerIt, answerIt, heardIt: answerIt, slow, why: r.ok ? null : g.why, note: r.ok ? g.note : null });
+        feedback({ correct: r.ok, rating: r.ok ? (step.spokenOnce || step.peeked || slow ? 2 : 3) : 1, input: r.heard, spoken: !answerIt, answerIt, heardIt: answerIt, slow, why: r.ok ? null : unchanged ? { en: t('drillSame'), he: t('drillSame') } : g.why, note: r.ok ? g.note : null, unchanged });
       }).catch((e) => {
         if (listening !== mine) return;
         listening = null;
@@ -772,7 +790,7 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
 
   // why / note: the grader's own line ({ en, he }, [[…]] in the language) — why a wrong answer is wrong (a
   // sound slip), or a note on a right one (a polite word added, a number in digits).
-  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false, slow = false, free = false, recall = false, why: whyLine = null, note: noteLine = null }) {
+  function feedback({ correct = false, rating = 1, verdict = '', input = '', typedAnswer = false, spoken = false, selfGrade = false, gaveUp = false, best = '', chosen = false, picked = null, saidOther = null, answerIt = false, heardIt = false, slow = false, free = false, recall = false, why: whyLine = null, note: noteLine = null, unchanged = false }) {
     const current = step;
     const { item } = current;
     stopListening();
@@ -875,8 +893,8 @@ export function sessionView({ mode = 'daily', min, more, rest }) {
       pending = commit;
       const side = [];
       // In the spelling course a typed answer is judged letter by letter: nothing for a person to overrule
-      // (reading aloud can still be misheard).
-      const overrulable = !correct && !gaveUp && !saidOther && (typedAnswer || spoken || answerIt) && !(course.script && typedAnswer);
+      // (reading aloud can still be misheard). Nor is a drill given back as it started (unchanged).
+      const overrulable = !correct && !gaveUp && !saidOther && !unchanged && (typedAnswer || spoken || answerIt) && !(course.script && typedAnswer);
       commit.settled = !overrulable;
       if (overrulable) {
         const b = h('button.btn.link', {

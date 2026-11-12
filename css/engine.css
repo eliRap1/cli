@@ -54,6 +54,9 @@
 .drill-cue > span:last-child { padding: 6px 14px; border-radius: var(--r-md); background: var(--accent-soft); color: var(--ink); }
 .fb-from .tl { color: var(--muted); }
 .ct-from { font-size: var(--t-base); color: var(--muted); }
+/* (the heard question a wrong answer was for: smaller, the answers below are the point) */
+.ct-question { font-size: var(--t-lg); }
+.ct-question + .ct-meaning { margin-top: calc(-1 * var(--s2)); }
 
 /* ── the learner's own sentence: nobody has checked it ─────────────────────── */
 .eyebrow.own-tag {

@@ -39,8 +39,9 @@ const SAFE = /^[a-z][a-z0-9_-]{0,31}$/i;
 const CARD_ID = /\|[cp]$/;
 
 // ── the engine's own saved data (W1-E, ROADMAP B3, B16, B25) ─────────────────────────────────────────
-// cs.miss[cardId] = { input, ts, ex, c? }: the last wrong answer per card, for the contrast card before a
-// leech's next showing (c: when that contrast was shown) and for the mistakes notebook (B16). The newest
+// cs.miss[cardId] = { input, ts, ex, c?, gap? }: the last wrong answer per card, for the contrast card before
+// a leech's next showing (c: when that contrast was shown; gap: in a gap exercise, the word the gap stood
+// for, input being only what was typed in it) and for the mistakes notebook (B16). The newest
 // MISS_MAX are kept: an old slip says little about what is hard now.
 export const MISS_MAX = 300;
 export function cleanMiss(raw) {
@@ -49,6 +50,7 @@ export function cleanMiss(raw) {
     .map(([id, m]) => {
       const row = { input: typeof m.input === 'string' ? m.input.slice(0, 300) : '', ts: m.ts, ex: typeof m.ex === 'string' ? m.ex.slice(0, 32) : '' };
       if (Number.isFinite(m.c)) row.c = m.c;
+      if (typeof m.gap === 'string' && m.gap) row.gap = m.gap.slice(0, 60);
       return [id, row];
     })
     .sort((a, b) => b[1].ts - a[1].ts)

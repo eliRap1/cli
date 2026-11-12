@@ -13,7 +13,7 @@ import {
   creditable, creditCard, recordMiss, needsContrast, contrastOf, retryHint, noteLatency, literacyWriting, freeItem,
   otherGender, promptOf, exSkills, SOLID, MAX_RETRIES, LEECH, WORDS_CAP,
   MODES, DRILLS_A_DAY, REPLY_EVERY, releaseDrills, drillsReady, quickQuestions, quickSteps, drillCount, syncReplies, nextReply,
-  addOwnItem, removeOwnItem, syncOwn, withName, meaningWithName, lookAlikes,
+  addOwnItem, removeOwnItem, syncOwn, withName, meaningWithName, lookAlikes, filledGap, drillUnchanged, drillGrading,
 } from '../js/engine.js';
 import { COURSES, buildCourse, registerOwn } from '../js/courses.js';
 import { review, newCard, intervalFor, cardR, DAY, dayStart } from '../js/srs.js';
@@ -966,4 +966,150 @@ test('look-alikes: once the other word is taught it is always one of the options
   let forced = 0;
   for (let seed = 1; seed <= 12; seed++) if (buildChoices(a, { course, cs, ui: 'en', rng: rngFrom(seed), me: ME }).some((o) => o.item.id === b.id)) forced++;
   assert.ok(forced < 12);
+});
+
+// ════ Review fixes: the contrast card compares what the exercise asked for, and offers "my answer was
+// right" only for a name; a drill answered with its starting sentence is wrong ═══════════════════════════
+
+// A German and an Italian course of their own: every noun has a capital, and so has the formal Sie / Lei.
+const DE = buildCourse({
+  id: 'dz', lang: 'de-DE', name: { en: 'Test', he: 'בדיקה' }, script: false, defaultProfile: { listen: 0, read: 0, speak: 0, write: 0 },
+  units: [{ id: 'dz01', title: { en: 'One', he: 'אחת' }, pattern: { en: 'Nouns.', he: 'שמות עצם.' }, items: [
+    ['kaffee', 'der Kaffee', 'the coffee', 'הקפה'],
+    ['tee', 'der Tee', 'the tea', 'התה'],
+    ['wasser', 'Ich möchte ein Wasser.', "I'd like a water.", 'אני רוצה מים.'],
+    ['milch', 'die Milch', 'the milk', 'החלב'],
+    ['sprechen_sie', 'Sprechen Sie Englisch?', 'Do you speak English? (formal)', 'אתה מדבר אנגלית? (רשמי)'],
+    ['sprichst_du', 'Sprichst du Deutsch?', 'Do you speak German?', 'אתה מדבר גרמנית?'],
+    ['aus_israel', 'Ich komme aus Israel.', 'I come from Israel.', 'אני מישראל.'],
+    ['heisse', 'Ich heiße Dani.', 'My name is Dani.', 'קוראים לי דני.'],
+    ['wohne', 'Ich wohne in Tel Aviv.', 'I live in Tel Aviv.', 'אני גר בתל אביב.'],
+  ] }],
+});
+const IT = buildCourse({
+  id: 'iz', lang: 'it-IT', name: { en: 'Test', he: 'בדיקה' }, script: false, defaultProfile: { listen: 0, read: 0, speak: 0, write: 0 },
+  units: [{ id: 'iz01', title: { en: 'One', he: 'אחת' }, pattern: { en: 'Lei.', he: 'Lei.' }, items: [
+    ['e_lei', 'E Lei?', 'And you? (formal)', 'ואתה? (רשמי)'],
+    ['e_tu', 'E tu?', 'And you?', 'ואתה?'],
+  ] }],
+});
+
+test('contrast card: "my answer was right" for a name or a place of the learner\'s own, never for a German noun or the formal Sie / Lei', () => {
+  const right = (course, id, input, me = ME) => contrastOf(course, course.byId[id], { input, ex: 'produce' }, me).right;
+  // real mistakes, whatever the capitals
+  assert.equal(right(DE, 'dz01:kaffee', 'der Tee'), false, 'another noun of the course');
+  assert.equal(right(DE, 'dz01:wasser', 'Ich möchte ein Milch.'), false);
+  assert.equal(right(DE, 'dz01:sprechen_sie', 'Sprechen du Englisch?'), false, 'the formal Sie is no name');
+  assert.equal(right(IT, 'iz01:e_lei', 'E tu?'), false, 'nor the formal Lei');
+  assert.equal(right(DE, 'dz01:aus_israel', 'Ich komme aus Isreal.'), false, 'a misspelt place is not another place');
+  assert.equal(right(DE, 'dz01:kaffee', 'der Kafee'), false, 'a misspelt noun is not a name');
+  assert.equal(right(DE, 'dz01:aus_israel', 'Ich komme aus Deutsch.'), false, 'a word of the course is not a place');
+  // names and places of the learner's own
+  assert.equal(right(DE, 'dz01:aus_israel', 'Ich komme aus Haifa.'), true, 'a place that is no word of the course');
+  assert.equal(right(DE, 'dz01:wohne', 'Ich wohne in Ramat Gan.'), true, 'a place of two words for another of two');
+  assert.equal(right(DE, 'dz01:wohne', 'Ich wohne in Haifa.'), true, 'one word for two');
+  assert.equal(right(DE, 'dz01:heisse', 'Ich heiße Noa.'), true, 'the learner\'s name for Dani');
+  assert.equal(right(DE, 'dz01:heisse', 'Ich heiße Nao.', { name: 'Noa' }), false, 'a misspelling of the learner\'s own name');
+  assert.equal(right(DE, 'dz01:heisse', 'Ich heiße Noa.', { name: 'Noa' }), true, 'the learner\'s own name, as the card shows it');
+  // the real courses: a capitalised word of a sentence (a German noun, a formal "you", a name) swapped for
+  // another word of the course is never offered as right
+  let n = 0;
+  for (const id of ['es', 'fr', 'it', 'pt', 'de']) {
+    const c = COURSES[id];
+    const pool = [...c.lexicon].filter((w) => /^\p{L}{3,}$/u.test(w)).sort();
+    for (const it of c.items.slice(0, 400)) {
+      const ws = it.t.split(' ');
+      ws.forEach((w, k) => {
+        const core = w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+        if (!k || !/^\p{Lu}\p{L}+$/u.test(core)) return;
+        const other = pool[(n * 7919 + k) % pool.length];
+        if (other === core.toLowerCase()) return;
+        const input = ws.map((x, j) => (j === k ? x.replace(core, other[0].toUpperCase() + other.slice(1)) : x)).join(' ');
+        const c2 = contrastOf(c, it, { input, ex: 'produce' }, ME);
+        if (c2.right) assert.ok([it.t, ...it.alt, ...(it.hom || [])].some((a) => a.toLowerCase() === input.toLowerCase()), `${id} ${it.t} ← ${input}`);
+        n++;
+      });
+    }
+  }
+  assert.ok(n > 100, `${n} swaps tried`);
+});
+
+test('contrast card: after a heard question, the answer is compared with one that fits; after a gap, the sentence with the word typed in it', () => {
+  const q = YY.byId['yy01:como_vai'];
+  const cs = blank(YY);
+  cs.intro['yy01:tudo_bem'] = NOW - DAY;
+  // an answer that does not fit: compared with the answer the course teaches, never with the question
+  const a = contrastOf(YY, q, { input: 'Moro em Haifa.', ex: 'answer-it' }, ME, { cs });
+  assert.equal(a.answer.t, 'Tudo bem.');
+  assert.ok(!a.diff.target.some((w) => /Como|vai/.test(w.w)), 'the question is not shown as the right answer');
+  assert.equal(a.right, false);
+  // a near miss: the closest answer, word by word
+  const b = contrastOf(YY, q, { input: 'Bem obrigada', ex: 'answer-it' }, ME, { cs });
+  assert.equal(b.answer.t, 'Bem, obrigado.', 'the closest answer, a short one too');
+  assert.deepEqual(b.diff.input.filter((w) => !w.ok).map((w) => w.w), ['obrigada']);
+  // only the place differs from an answer: the learner's own place, right
+  const where = contrastOf(YY, YY.byId['yy02:onde_mora'], { input: 'Moro em Haifa.', ex: 'answer-it' }, ME, { cs });
+  assert.equal(where.answer.t, 'Moro em Tel Aviv.');
+  assert.equal(where.right, true);
+  // no answers listed: what was said, and nothing to compare
+  assert.equal(contrastOf(YY, YY.byId['yy01:por_que'], { input: 'Sim', ex: 'answer-it' }, ME).diff, null);
+
+  // a gap: the sentence with the word typed in it
+  const es = ZZ.byId['zz01:estoy_cansada'];
+  const g = contrastOf(ZZ, es, { input: 'Soy', ex: 'cloze', gap: 'Estoy' }, ME);
+  assert.equal(g.said, 'Soy cansada.');
+  assert.deepEqual(g.diff.target.filter((w) => !w.ok).map((w) => w.w), ['Estoy'], 'only the gap is marked');
+  assert.equal(contrastOf(ZZ, es, { input: 'Estoy cansado', ex: 'cloze', gap: 'cansada' }, ME).said, 'Estoy cansado', 'the whole sentence typed');
+  assert.equal(contrastOf(ZZ, es, { input: 'Soy', ex: 'cloze', gap: 'nada' }, ME).diff, null, 'a gap that is not there: nothing to compare');
+  assert.equal(filledGap("Je m'appelle Dani.", 'appelle', 'apelle', 'fr-FR'), "Je m'apelle Dani.", 'after an elision');
+  assert.equal(filledGap('¿Hablas español?', 'Hablas', 'Hablo', 'es-ES'), '¿Hablo español?', 'punctuation kept');
+
+  // the session keeps the gap with the miss, and the repair step keeps it
+  const cs2 = blank(ZZ);
+  const id = cid(es.id, 'prod');
+  cs2.cards[id] = card({ lapses: 3 });
+  cs2.intro[es.id] = NOW - 30 * DAY;
+  const s = new Session({ course: ZZ, cs: cs2, minutes: 10, now: NOW, rng: rngFrom(1), me: ME });
+  const step = { ...s.queue.find((x) => x.cid === id) };
+  step.ex = 'cloze';
+  step.gap = 'cansada';
+  s.answer(step, { correct: false, rating: 1, input: 'cansado' }, NOW);
+  assert.deepEqual(cs2.miss[id], { input: 'cansado', ts: NOW, ex: 'cloze', gap: 'cansada' });
+  const st = sanitize({ v: 1, courses: { zz: { ...cs2 } } });
+  assert.equal(st.courses.zz.miss[id].gap, 'cansada');
+  // a leech now: its contrast card compares the sentence with the word typed in it
+  const s2 = new Session({ course: ZZ, cs: cs2, minutes: 10, now: NOW + DAY, rng: rngFrom(1), me: ME });
+  const c = s2.queue.find((x) => x.kind === 'contrast' && x.cid === id);
+  assert.ok(c, 'a contrast card before the leech');
+  assert.equal(contrastOf(ZZ, es, c.miss, ME).said, 'Estoy cansado.');
+});
+
+test('drills: the sentence started from is never a right answer — nor, in a number drill, the digits typed again', () => {
+  const NUM = buildCourse({
+    id: 'nz', lang: 'fr-FR', name: { en: 'Test', he: 'בדיקה' }, script: false, defaultProfile: { listen: 0, read: 0, speak: 0, write: 0 },
+    units: [{ id: 'nz01', title: { en: 'One', he: 'אחת' }, pattern: { en: 'Numbers.', he: 'מספרים.' }, items: [['age', "J'ai vingt ans.", "I'm twenty.", 'אני בן עשרים.']],
+      drills: [
+        { id: 'age_32', cue: { en: 'Say it in words.', he: 'אמרו את זה במילים.' }, from: "J'ai 32 ans.", to: "J'ai trente-deux ans." },
+        { id: 'n21', cue: { en: 'Write the number in words', he: 'כתבו את המספר במילים' }, from: '21', to: 'vingt et un' },
+        { id: 'tu', cue: { en: 'Say it to a friend.', he: 'אמרו את זה לחבר.' }, from: "J'ai vingt ans.", to: 'Tu as vingt ans.' },
+      ] }],
+  });
+  const opts = (c, d) => ({ lang: c.lang, lexicon: c.lexicon, typos: !c.script, pronouns: true, prompt: '', ownName: true, hyphens: true, ...drillGrading(d) });
+  const d = NUM.byId['nz01:d:age_32'];
+  // (without the drill's rule, the grader reads the digits as the words: the bug)
+  assert.equal(checkTyped(d.from, [d.t], { lang: NUM.lang, lexicon: NUM.lexicon, prompt: '' }).result, 'spelling');
+  assert.deepEqual(drillGrading(d), { digits: false });
+  assert.deepEqual(drillGrading(NUM.byId['nz01:d:tu']), {}, 'a drill without digits keeps the grader\'s rules');
+  assert.deepEqual(drillGrading(NUM.byId['nz01:age']), {}, 'not a drill');
+  for (const c of [NUM, ...['fr', 'it', 'pt', 'de', 'ru'].map((id) => COURSES[id])]) {
+    for (const x of c.drillItems) {
+      const targets = [x.t, ...x.alt];
+      assert.ok(drillUnchanged(x, x.from, c.lang) && drillUnchanged(x, ` ${x.from.toLowerCase()} `, c.lang), `${x.id}: unchanged`);
+      assert.ok(!drillUnchanged(x, x.t, c.lang), `${x.id}: the answer is a change`);
+      assert.equal(checkTyped(x.from, targets, opts(c, x)).result, 'wrong', `${x.id}: "${x.from}" typed back`);
+      assert.notEqual(checkTyped(x.t, targets, opts(c, x)).result, 'wrong', `${x.id}: the answer itself`);
+    }
+  }
+  assert.equal(checkTyped("J'ai 32 ans", [d.t], opts(NUM, d)).result, 'wrong', 'digits without the full stop');
+  assert.equal(checkTyped('21', ['vingt et un'], opts(NUM, NUM.byId['nz01:d:n21'])).result, 'wrong');
 });
