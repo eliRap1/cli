@@ -1,6 +1,7 @@
 // Answer checking for typed and spoken responses.
 
 import { numberWords } from './numbers.js';
+import { withPunct } from './punct.js';
 
 const PUNCT = /[¿¡?!.,;:"«»„“”‚()[\]…—–\-/]/g;
 const APOS = /['’‘`´]/g;
@@ -551,7 +552,10 @@ function politeCores(input, lang) {
 // number word was what was said.
 // A right answer may carry note: { code: 'polite' | 'digits', en, he } and a wrong one why: { code, en, he }
 // (a sound slip, see soundSlip) — one line to show under the verdict. [[…]] marks the target language.
+// punct: in the literacy course, { course, unit } of the item (typed answers only, never speech): its commas
+// and capitals are checked too (js/punct.js) — a warning before unit 16, a wrong answer from there on.
 export function checkTyped(input, targets, opts = {}) {
+  if (opts.punct) return withPunct(checkTyped(input, targets, { ...opts, punct: null }), input, opts.punct, { lexicon: opts.lexicon });
   const r = grade(input, targets, opts);
   if (r.result !== 'wrong') return r;
   const { lang = '', pronouns = true, typos = true, anyNumber = false } = opts;
@@ -984,6 +988,72 @@ const ON_THEIR_OWN = {
 };
 const ON_THEIR_OWN_SET = Object.fromEntries(Object.entries(ON_THEIR_OWN).map(([id, list]) => [id, new Set(list.split(' '))]));
 
+// The persons of "to be" and "to have" (BE_HAVE), as a bit each: I, you, he / she, we, you all, they. A form
+// that serves two persons has both (Italian sono: I and they; German sind: we and they); a/b: two forms of one
+// person (Brazilian tô = estou). "-": no such form taught.
+const PERSONS = {
+  es: ['soy eres es somos sois son', 'estoy estás está estamos estáis están', 'tengo tienes tiene tenemos tenéis tienen'],
+  pt: ['sou és é somos - são', 'estou/tô estás está/tá estamos - estão', 'tenho tens tem temos - têm'],
+  fr: ['suis es est sommes êtes sont', 'ai as a avons avez ont'],
+  it: ['sono sei è siamo siete sono', 'ho hai ha abbiamo avete hanno', 'sto stai sta stiamo state stanno'],
+  de: ['bin bist ist sind seid sind', 'habe/hab hast hat haben habt haben'],
+};
+const PERSONS_OF = Object.fromEntries(Object.entries(PERSONS).map(([id, verbs]) => {
+  const m = new Map();
+  for (const v of verbs) v.split(' ').forEach((slot, p) => slot.split('/').filter((x) => x !== '-').forEach((x) => m.set(x, (m.get(x) || 0) | (1 << p))));
+  return [id, m];
+}));
+// Subject pronouns, per language (a gente: its gente).
+const SUBJ = {
+  es: 'yo tú él ella usted nosotros nosotras vosotros ellos ellas ustedes', pt: 'eu tu você ele ela gente nós vocês eles elas',
+  it: 'io tu lui lei noi voi loro', fr: 'je j tu il elle on nous vous ils elles', de: 'ich du er sie es wir ihr',
+};
+const SUBJ_SET = Object.fromEntries(Object.entries(SUBJ).map(([id, list]) => [id, new Set(list.split(' '))]));
+const NEGATION = new Set(['no', 'não', 'non', 'ne', 'n', 'nicht']);
+// Does a subject pronoun stand right before the k-th word (a negation or an object pronoun may come between)?
+function subjectBefore(w, k, id) {
+  let j = k - 1;
+  while (j >= 0 && (NEGATION.has(w[j]) || (SKIP[id] || []).includes(w[j]))) j--;
+  return j >= 0 && !!SUBJ_SET[id]?.has(w[j]);
+}
+// Is the k-th word of a listed answer a verb, so that an -o / -a ending on it is a person, not a gender?
+// After a subject ("Eu gosto", "Io abito"), or opening its clause with more to come ("Moro em Tel Aviv",
+// "Quiero un café", "Não gosto de futebol") — unless it is a participle or an adjective of the -ado / -ido
+// kind, said of the speaker ("Obrigado pela ajuda", "Encantado de conocerte"). After "to be" it describes
+// (Estou cansada), and alone it is a word about the speaker (Obrigada).
+function verbAt(w, k, id) {
+  if (!['es', 'pt', 'it'].includes(id)) return false;
+  if (subjectBefore(w, k, id)) return true;
+  const opens = k === 0 || [...(YES_NO[id] || []), 'não', 'no', 'non'].includes(w[k - 1]);
+  return opens && k < w.length - 1 && !/([aiu]d|[aiu]t)[oa]s?$/.test(w[k]);
+}
+// Small words that hold two words together and are never dropped from an answer (a preposition).
+// Not Portuguese a / o, which are articles too ("Ela é minha irmã" is as right as "a minha irmã"), and not
+// "with" ("tres euros cincuenta" for "tres euros con cincuenta", "caffè latte" are said).
+const DROPPED = { es: ['de', 'a', 'en'], pt: ['de', 'em'], it: ['di', 'a', 'in', 'da'], fr: ['de', 'd', 'à', 'en'] };
+// Portuguese gostar (folded) and what may follow it without "de": its contractions, adverbs, yes / no, a pause.
+const GOSTAR = /^gost(o|a|as|amos|am|ei|ou|aram|ava|avam|aria|ariam|ando)$/;
+const NOT_AFTER_GOSTAR = new Set(('de do da dos das dele dela deles delas daqui dali disso disto daquilo daquele daquela dessa desse desta deste'
+  + ' muito muita mais menos demais bastante tanto pouco um mesmo sim nao tambem e mas ou nada so que quando se assim ne bem').split(' '));
+// The listed answer closest to what was said, by letters.
+function closest(said, targets, norm) {
+  let best = targets[0] || null, d = Infinity;
+  for (const t of targets) { const x = distance(norm(t), said); if (x < d) { d = x; best = t; } }
+  return best;
+}
+// A listed answer's words, and the same with its first run of names and places (Tel Aviv) taken as one to
+// three words of the learner's own (SLOT).
+const SLOT = '\u0002';
+function slotted(ws, isSlot) {
+  const a = ws.findIndex((x) => isSlot(x));
+  if (a < 0) return [ws];
+  let b = a;
+  while (b + 1 < ws.length && isSlot(ws[b + 1])) b++;
+  const out = [ws];
+  for (let n = 1; n <= 3; n++) if (n !== b - a + 1) out.push([...ws.slice(0, a), ...Array(n).fill(SLOT), ...ws.slice(b + 1)]);
+  return out;
+}
+
 // A heard question answered with a listed answer that has one or two words wrong only in their ending
 // or article ("Quiero una café", "Tengo dos hijo", "Ich heißt Noa"), or with the question itself said
 // back: wrong, compared with that answer — not an answer of the learner's own to grade themselves.
@@ -1012,23 +1082,56 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
     if (t) return t;
   }
   const f = (w) => fold(w, lang);
+  const id = lang.slice(0, 2);
   const genderSwap = (a, b) => [[a, b], [b, a]].some(([x, y]) => (x.length >= 3 && /o$/.test(x) && y === x.slice(0, -1) + 'a')
-    || (/os$/.test(x) && y === x.slice(0, -2) + 'as') || (lang.startsWith('fr') && x.length >= 3 && y === x + 'e'));
+    || (/os$/.test(x) && y === x.slice(0, -2) + 'as') || (id === 'fr' && x.length >= 3 && y === x + 'e'));
   const stem = (a, b) => {
     let p = 0;
     while (p < a.length && p < b.length && a[p] === b[p]) p++;
     return p >= 3 || (p >= 2 && Math.max(a.length, b.length) <= 4);
   };
-  for (const t of targets) {
-    const w = norm(t).split(' ').filter(Boolean);
-    if (w.length !== u.length) continue;
-    // (a listed name or place is the learner's own to fill: not a difference)
-    const slot = (x) => SLOT_NAMES.has(x.charAt(0).toUpperCase() + x.slice(1));
+  // (a listed name or place is the learner's own to fill: not a difference)
+  const slot = (x) => x === SLOT || SLOT_NAMES.has(x.charAt(0).toUpperCase() + x.slice(1));
+  // Each listed answer as words, also with each run of its names and places (Tel Aviv) standing for one to
+  // three words of the learner's own (Haifa, Ramat Gan): "Mora em Haifa" is compared with "Moro em Tel Aviv".
+  // (a word in such a run must look like a name or a place — capitalised, or a place people say — since
+  // "Sou daqui" for "Sou de Israel" is an answer of its own, not a dropped "de")
+  const listedWords = targets.flatMap((t) => slotted(norm(t).split(' ').filter(Boolean), slot).map((w) => ({ t, w })));
+  const caps = new Set(String(input).split(/[\s.,!?¿¡;:]+/).slice(1).filter((x) => /^\p{Lu}/u.test(x)).map((x) => words(x, lang)));
+  const placeLike = (x) => caps.has(x) || GIVEN.has(x) || PLACES.has(x);
+  // An answer that is listed is no near miss (the grader takes it before this is asked).
+  if (listedWords.some(({ w }) => w.length === u.length && w.every((x, k) => f(x) === f(u[k])))) return null;
+  for (const { t, w } of listedWords) {
+    if (w.length !== u.length || w.some((x, k) => x === SLOT && !placeLike(u[k]))) continue;
     const diff = w.map((x, k) => k).filter((k) => f(w[k]) !== f(u[k]) && !slot(w[k]));
     if (!diff.length || diff.length > 2) continue;
-    if (diff.every((k) => stem(f(u[k]), f(w[k])) && !genderSwap(f(u[k]), f(w[k])))) return t;
+    // (an -o / -a ending is a gender only where the word describes someone — "Estou cansada" — not on a
+    // verb, where it is another person: "Eu gosta", "Mora em Haifa" for "Moro em…")
+    if (diff.every((k) => stem(f(u[k]), f(w[k])) && !(genderSwap(f(u[k]), f(w[k])) && !verbAt(w, k, id)))) return t;
   }
-  const id = lang.slice(0, 2);
+  // A small word of a listed answer left out: "Preciso ajuda" for "Preciso de ajuda", "Gosto dançar" for
+  // "Gosto de dançar", "Moro Haifa" — never a shorter answer of the learner's own, which drops a verb or a
+  // whole phrase, not the preposition that holds two words together.
+  const preps = new Set((DROPPED[id] || []).map(f));
+  for (const { t, w } of listedWords) {
+    if (w.length !== u.length + 1) continue;
+    const same = (x, y) => f(x) === f(y ?? '') || (slot(x) && !!y && placeLike(y));
+    const k = w.findIndex((x, j) => !same(x, u[j]));
+    if (k > 0 && k < w.length - 1 && preps.has(f(w[k])) && w.slice(k + 1).every((x, j) => same(x, u[k + j]))) return t;
+  }
+  // Portuguese "gostar de" always keeps its de, before a noun and before a verb ("Gosto dançar", "Eu gosto
+  // cerveja"), even when no listed answer has the words: compared with the listed answer closest to it.
+  if (id === 'pt') {
+    const k = u.findIndex((x, j) => GOSTAR.test(f(x)) && u[j + 1] && !NOT_AFTER_GOSTAR.has(f(u[j + 1])));
+    if (k >= 0) return closest(u.join(' '), targets, norm);
+    // …and "a gente" takes the verb of ele / ela, never of nós ("A gente somos de Israel").
+    const g = u.findIndex((x, j) => f(x) === 'gente' && j > 0 && f(u[j - 1]) === 'a');
+    if (g > 0) {
+      let j = g + 1;
+      while (j < u.length && (SKIP.pt.includes(u[j]) || u[j] === 'não')) j++;
+      if (u[j] && /mos$/.test(f(u[j]))) return closest(u.join(' '), targets, norm);
+    }
+  }
   const listed = targets.map((t) => ({ t, w: norm(t).split(' ').filter(Boolean) }));
   // To be for to have: the same answer once both are one verb (j' counts as je), with another of the
   // verbs in its place — not another form of the same one (tô for estou is right).
@@ -1039,6 +1142,18 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
     const said = key(u);
     const hit = listed.find(({ w }) => key(w) === said && which(w) !== which(u));
     if (hit) return hit.t;
+    // The same verb in another person, with the listed answer's own subject kept ("A gente somos" for "A
+    // gente é", "Eu é", "Io sei"): the verb no longer agrees. (Without a subject it may be the learner's
+    // own: "Somos de Israel" for a couple.)
+    const persons = PERSONS_OF[id];
+    for (const { t, w } of listed) {
+      if (w.length !== u.length) continue;
+      const diff = w.map((x, k) => k).filter((k) => f(w[k]) !== f(u[k]));
+      if (diff.length !== 1) continue;
+      const k = diff[0], a = persons.get(u[k]), b = persons.get(w[k]);
+      if (!a || !b || verbOf.get(u[k]) !== verbOf.get(w[k]) || (a & b)) continue;
+      if (subjectBefore(w, k, id)) return t;
+    }
   }
   const said = u.map(f), saidKey = said.join(' ');
   const subject = new Set([...(PRONOUNS[id] || []), ...(SUBJECTS[id] || [])].map(f));

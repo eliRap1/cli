@@ -440,14 +440,16 @@ select {
   transition: transform var(--d1) var(--ease), background-color var(--d2), border-color var(--d2);
 }
 .drill:active { transform: scale(.975); border-color: var(--accent); }
-.drill .ico {
+/* (button.drill: Home's tiles. The transformation prompt of a session is a div.drill of css/engine.css, and
+   its play button's icon and its lines are not a tile's.) */
+button.drill .ico {
   grid-row: span 2; width: 40px; height: 40px; border-radius: 12px; align-items: center; justify-content: center;
   background: var(--accent-soft); color: var(--accent);
 }
 .drill-k { font-weight: 700; font-size: var(--t-md); line-height: 1.25; align-self: end; }
-.drill .sub { align-self: start; font-variant-numeric: tabular-nums; }
+button.drill .sub { align-self: start; font-variant-numeric: tabular-nums; }
 .drill:disabled { box-shadow: none; background: none; border-style: dashed; color: var(--muted); }
-.drill:disabled .ico { background: var(--sunken); color: var(--faint); }
+button.drill:disabled .ico { background: var(--sunken); color: var(--faint); }
 .drill:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 /* ── onboarding ─────────────────────────────────────────────── */
@@ -679,6 +681,8 @@ html[dir="rtl"] .pick-native[dir="ltr"] { text-align: right; }
 .mic.live::after { animation-delay: .9s; }
 .mic-wrap .hint { font-size: var(--t-md); font-weight: 600; }
 .heard { min-height: 1.5em; color: var(--muted); font-style: italic; text-align: center; }
+/* (a role-play line shown after the recogniser failed: why, above the line) */
+.heard-note { font-style: normal; font-size: var(--t-sm); margin-bottom: 6px; }
 
 /* feedback: a sheet that rises from the bottom edge */
 .fb {
@@ -1089,7 +1093,7 @@ body.bare #toast { bottom: auto; top: calc(64px + env(safe-area-inset-top)); }
   align-self: flex-start; padding: 6px 14px; border-radius: var(--r-pill);
   background: var(--good-soft); color: var(--good); font-weight: 750; font-size: var(--t-md); font-variant-numeric: tabular-nums; background: var(--sunken); color: var(--ink); }
 .drill.rec { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, var(--e1); }
-.drill.rec .sub { color: var(--accent); font-weight: 650; }
+button.drill.rec .sub { color: var(--accent); font-weight: 650; }
 input.time { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--raised); padding: 0 14px; font-weight: 600; }
 
 /* long answers and the rule shown on a mistake */
@@ -1126,6 +1130,10 @@ html[dir="rtl"] .pl-words { justify-content: flex-end; }
 .story-row.text > bdi { flex: 1; min-width: 0; }
 
 /* ── links between screens: Listen from the Course header, connected listening in Progress ── */
+/* The title never shrinks below its longest word ("Portuguese" next to its pill and the link does not fit
+   a 360 px phone): when the three do not fit one row, the link goes to a row of its own, then the pill. */
+.top:has(> .course-listen) { flex-wrap: wrap; row-gap: 8px; }
+.top:has(> .course-listen) h1 { flex: 1 1 auto; min-width: min-content; }
 .top .course-listen {
   flex: none; min-height: 40px; padding: 6px 12px; gap: 6px; border-radius: var(--r-pill);
   font-size: var(--t-sm); font-weight: 700; color: var(--accent); text-decoration: none;

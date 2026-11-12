@@ -6823,15 +6823,15 @@ export default {
    },
    {
     "who": "Andrés",
-    "t": "Sí, pero yo trabajo aquí. Y yo vengo por otra calle: está mucho más cerca.",
-    "en": "Yes, but I work here. And I come by another street: it is much closer.",
-    "he": "כן, אבל אני עובד כאן. ואני בא ברחוב אחר: הוא הרבה יותר קרוב."
+    "t": "Sí, pero yo trabajo aquí. Siempre vengo por otra calle, y llego antes.",
+    "en": "Yes, but I work here. I always come along another street, and I get here sooner.",
+    "he": "כן, אבל אני עובד כאן. אני תמיד בא דרך רחוב אחר, ומגיע מהר יותר."
    },
    {
     "who": "Tomer",
-    "t": "¡Pues la próxima vez, dígame esa calle a mí también!",
-    "en": "Well, next time, tell me that street too!",
-    "he": "אז בפעם הבאה, תגיד גם לי את הרחוב הזה!",
+    "t": "¡Pues la próxima vez, dígame a mí también por dónde viene!",
+    "en": "Well, next time, tell me which way you come too!",
+    "he": "אז בפעם הבאה, תגיד גם לי באיזו דרך אתה בא!",
     "use": true
    },
    {
@@ -6852,6 +6852,18 @@ export default {
     "en": "Take one pill every eight hours. And now sit down here for a moment and rest.",
     "he": "קח כדור אחד כל שמונה שעות. ועכשיו שב כאן רגע ותנוח.",
     "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Gracias. ¿Cuánto es?",
+    "en": "Thanks. How much is it?",
+    "he": "תודה. כמה זה?"
+   },
+   {
+    "who": "Andrés",
+    "t": "Son ocho euros. Y si necesita algo, llámeme: ya sabe dónde estoy.",
+    "en": "That's eight euros. And if you need anything, call me: you know where I am now.",
+    "he": "שמונה יורו. ואם אתה צריך משהו, תתקשר אליי: אתה כבר יודע איפה אני."
    }
   ],
   "questions": [
@@ -6940,15 +6952,15 @@ export default {
   "lines": [
    {
     "who": "Marta",
-    "t": "Ana, ¿qué te pasa? Hoy estás muy triste.",
-    "en": "Ana, what's wrong? You're very sad today.",
-    "he": "אנה, מה קרה? את מאוד עצובה היום."
+    "t": "Ana, ¿qué te pasa? Hoy estás muy triste, y no has comido nada.",
+    "en": "Ana, what's wrong? You're very sad today, and you haven't eaten anything.",
+    "he": "אנה, מה קרה? את מאוד עצובה היום, ולא אכלת כלום."
    },
    {
     "who": "Ana",
-    "t": "Es que hace cuatro meses que no veo a mi novio. No sé qué hacer.",
-    "en": "It's just that I haven't seen my boyfriend for four months. I don't know what to do.",
-    "he": "פשוט לא ראיתי את החבר שלי כבר ארבעה חודשים. אני לא יודעת מה לעשות."
+    "t": "Es que hace cuatro meses que no veo a mi novio. Hablamos todos los días, pero no es lo mismo. No sé qué hacer.",
+    "en": "It's just that I haven't seen my boyfriend for four months. We talk every day, but it's not the same. I don't know what to do.",
+    "he": "פשוט לא ראיתי את החבר שלי כבר ארבעה חודשים. אנחנו מדברים כל יום, אבל זה לא אותו דבר. אני לא יודעת מה לעשות."
    },
    {
     "who": "Marta",
@@ -6958,9 +6970,9 @@ export default {
    },
    {
     "who": "Ana",
-    "t": "Porque tengo mucho trabajo, y el billete es muy caro. ¿Tú qué harías?",
-    "en": "Because I have a lot of work, and the ticket is very expensive. What would you do?",
-    "he": "כי יש לי המון עבודה, והכרטיס מאוד יקר. מה את היית עושה?"
+    "t": "Porque tengo mucho trabajo, y el billete es muy caro. ¿Tú qué harías en mi lugar?",
+    "en": "Because I have a lot of work, and the ticket is very expensive. What would you do in my place?",
+    "he": "כי יש לי המון עבודה, והכרטיס מאוד יקר. מה את היית עושה במקומי?"
    },
    {
     "who": "Marta",
@@ -6971,9 +6983,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Sí, pero yo que tú, no iría en agosto: en Israel hace mucho calor.",
-    "en": "Yes, but if I were you, I wouldn't go in August: it's very hot in Israel.",
-    "he": "כן, אבל אם הייתי במקומך, לא הייתי נוסע באוגוסט: בישראל חם מאוד.",
+    "t": "Sí, pero yo que tú, no iría ahora: en Israel todavía hace mucho calor.",
+    "en": "Yes, but if I were you, I wouldn't go now: it's still very hot in Israel.",
+    "he": "כן, אבל אם הייתי במקומך, לא הייתי נוסע עכשיו: בישראל עדיין חם מאוד.",
     "use": true
    },
    {
@@ -6984,9 +6996,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "En primavera. Es mucho mejor.",
-    "en": "In spring. It's much better.",
-    "he": "באביב. זה הרבה יותר טוב."
+    "t": "En primavera. No hace tanto calor, y es mucho mejor.",
+    "en": "In spring. It isn't so hot, and it's much better.",
+    "he": "באביב. לא כל כך חם, וזה הרבה יותר טוב."
    },
    {
     "who": "Ana",
@@ -7003,21 +7015,27 @@ export default {
    },
    {
     "who": "Ana",
-    "t": "¡Tienes razón! Lo llamo ahora mismo.",
-    "en": "You're right! I'll call him right now.",
-    "he": "את צודקת! אני מתקשרת אליו עכשיו."
+    "t": "¡Tienes razón! Él tiene vacaciones en octubre. Lo llamo ahora mismo.",
+    "en": "You're right! He has holidays in October. I'll call him right now.",
+    "he": "את צודקת! יש לו חופש באוקטובר. אני מתקשרת אליו עכשיו."
+   },
+   {
+    "who": "Marta",
+    "t": "Y podrías ayudarle a pagar el billete. Es un buen regalo, ¿no?",
+    "en": "And you could help him pay for the ticket. It's a nice present, isn't it?",
+    "he": "ואת יכולה לעזור לו לשלם על הכרטיס. זאת מתנה טובה, לא?"
    },
    {
     "who": "Tomer",
-    "t": "Sería mejor esperar un poco: en Israel ya es muy tarde.",
-    "en": "It would be better to wait a bit: it's already very late in Israel.",
-    "he": "עדיף לחכות קצת: בישראל כבר מאוד מאוחר."
+    "t": "Sería mejor esperar un poco: ahora estará trabajando.",
+    "en": "It would be better to wait a bit: he'll be at work now.",
+    "he": "עדיף לחכות קצת: הוא בטח בעבודה עכשיו."
    },
    {
     "who": "Ana",
-    "t": "¿Esperar más? ¡No, gracias!",
-    "en": "Wait any longer? No, thanks!",
-    "he": "לחכות עוד? לא, תודה!"
+    "t": "¿Esperar más? ¡No, gracias! Llevo cuatro meses esperando.",
+    "en": "Wait any longer? No, thanks! I've been waiting for four months.",
+    "he": "לחכות עוד? לא, תודה! אני מחכה כבר ארבעה חודשים."
    }
   ],
   "questions": [
@@ -7047,13 +7065,13 @@ export default {
    },
    {
     "q": {
-     "en": "Why doesn't Tomer want Ana to go in August?",
-     "he": "למה תומר לא רוצה שאנה תיסע באוגוסט?"
+     "en": "Why doesn't Tomer want Ana to go now?",
+     "he": "למה תומר לא רוצה שאנה תיסע עכשיו?"
     },
     "options": [
      {
-      "en": "It's very hot in Israel",
-      "he": "בישראל חם מאוד"
+      "en": "It's still very hot in Israel",
+      "he": "בישראל עדיין חם מאוד"
      },
      {
       "en": "Tickets are cheaper in spring",
@@ -7092,7 +7110,7 @@ export default {
     "lines": [
      9,
      10,
-     12
+     13
     ]
    }
   ]
@@ -7105,9 +7123,9 @@ export default {
   "lines": [
    {
     "who": "Ana",
-    "t": "Gracias por venir, Tomer. Mañana me voy a Israel. Toma, las llaves de mi casa.",
-    "en": "Thanks for coming, Tomer. Tomorrow I'm off to Israel. Here, the keys to my place.",
-    "he": "תודה שבאת, תומר. מחר אני טסה לישראל. הנה, המפתחות של הבית שלי."
+    "t": "Gracias por venir, Tomer. Mañana me voy a Barcelona por trabajo. Toma, las llaves de mi casa.",
+    "en": "Thanks for coming, Tomer. Tomorrow I'm going to Barcelona for work. Here, the keys to my place.",
+    "he": "תודה שבאת, תומר. מחר אני נוסעת לברצלונה בענייני עבודה. הנה, המפתחות של הבית שלי."
    },
    {
     "who": "Tomer",
@@ -7167,9 +7185,21 @@ export default {
    },
    {
     "who": "Ana",
-    "t": "Claro. Mira, ¡aquí está!",
-    "en": "Of course. Look, here he is!",
-    "he": "בטח. תראה, הנה הוא!"
+    "t": "Claro. Pero no lo toques todavía: habla con él un poco primero.",
+    "en": "Of course. But don't touch him yet: talk to him a bit first.",
+    "he": "בטח. אבל אל תיגע בו עדיין: תדבר איתו קצת קודם."
+   },
+   {
+    "who": "Tomer",
+    "t": "Vale, vale. ¿Y cómo se llama?",
+    "en": "OK, OK. And what's his name?",
+    "he": "בסדר, בסדר. ואיך קוראים לו?"
+   },
+   {
+    "who": "Ana",
+    "t": "Se llama Pequeño. Mira, ¡aquí está!",
+    "en": "He's called Pequeño, \"Tiny\". Look, here he is!",
+    "he": "קוראים לו פקניו, \"קטנצ'יק\". תראה, הנה הוא!"
    },
    {
     "who": "Tomer",
@@ -7249,13 +7279,13 @@ export default {
       "he": "הכלב יותר גדול ממנו"
      },
      {
-      "en": "Ana isn't going to Israel",
-      "he": "אנה לא נוסעת לישראל"
+      "en": "Ana isn't going to Barcelona",
+      "he": "אנה לא נוסעת לברצלונה"
      }
     ],
     "answer": 1,
     "lines": [
-     11
+     13
     ]
    }
   ]
@@ -7274,9 +7304,9 @@ export default {
    },
    {
     "who": "Marta",
-    "t": "¿Y la ventana?",
-    "en": "And the window?",
-    "he": "והחלון?"
+    "t": "¿Calor? ¡Sí, mucho! ¿Y la ventana?",
+    "en": "Hot? Yes, very! And the window?",
+    "he": "חם? כן, מאוד! והחלון?"
    },
    {
     "who": "Javier",
@@ -7346,6 +7376,12 @@ export default {
     "t": "Pues yo me voy a la ochocientos uno. ¡Buenas noches, Javier!",
     "en": "Well, I'm going to 801. Good night, Javier!",
     "he": "ואני הולכת ל־801. לילה טוב, חוויאר!"
+   },
+   {
+    "who": "Javier",
+    "t": "¡Buenas noches! Y mañana, si te duele la espalda, ¡no me llames!",
+    "en": "Good night! And tomorrow, if your back hurts, don't call me!",
+    "he": "לילה טוב! ומחר, אם יכאב לך הגב, אל תתקשרי אליי!"
    }
   ],
   "questions": [
@@ -7379,7 +7415,7 @@ export default {
    {
     "q": {
      "en": "What does Rafa say at first?",
-     "he": "מה רפא אומר בהתחלה?"
+     "he": "מה ראפה אומר בהתחלה?"
     },
     "options": [
      {
@@ -7442,9 +7478,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "¡Qué bien! ¿Y cuántos días va a estar aquí?",
-    "en": "Great! And how many days is he going to be here?",
-    "he": "איזה יופי! וכמה ימים הוא יהיה כאן?"
+    "t": "¡Qué bien! ¿Y cuántos días va a estar aquí contigo?",
+    "en": "Great! And how many days is he going to be here with you?",
+    "he": "איזה יופי! וכמה ימים הוא יהיה כאן איתך?"
    },
    {
     "who": "Ana",
@@ -7492,9 +7528,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "¿Yo? ¡Yo nunca llego tarde!",
-    "en": "Me? I'm never late!",
-    "he": "אני? אני אף פעם לא מאחר!"
+    "t": "¿Yo? ¡Yo nunca llego tarde! Bueno… solo a veces.",
+    "en": "Me? I'm never late! Well… only sometimes.",
+    "he": "אני? אני אף פעם לא מאחר! טוב… רק לפעמים."
    },
    {
     "who": "Ana",
@@ -7549,8 +7585,8 @@ export default {
     },
     "options": [
      {
-      "en": "To bring anything",
-      "he": "להביא משהו"
+      "en": "To go to the airport",
+      "he": "לנסוע לשדה התעופה"
      },
      {
       "en": "To be late",
@@ -7633,9 +7669,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "No, eso es para abrir cerveza. Lo que necesito es para el vino.",
-    "en": "No, that's for opening beer. What I need is for wine.",
-    "he": "לא, זה לפתוח בירה. מה שאני צריך זה בשביל יין.",
+    "t": "No, eso es para abrir cerveza. Lo que necesito es algo para el vino.",
+    "en": "No, that's for opening beer. What I need is something for wine.",
+    "he": "לא, זה לפתוח בירה. מה שאני צריך זה משהו בשביל יין.",
     "use": true
    },
    {
@@ -7680,6 +7716,24 @@ export default {
     "en": "Of course! Well, what you need isn't this: Ana already has three. What she never has is wine!",
     "he": "ברור! אז מה שאתה צריך זה לא זה: לאנה כבר יש שלושה. מה שאף פעם אין לה זה יין!",
     "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "¿En serio? Entonces, ¿dónde está el vino?",
+    "en": "Really? So where is the wine?",
+    "he": "ברצינות? אז איפה היין?"
+   },
+   {
+    "who": "Rosa",
+    "t": "Allí, a la izquierda. El que está en la mesa es muy bueno, y no es caro.",
+    "en": "Over there, on the left. The one on the table is very good, and it isn't expensive.",
+    "he": "שם, משמאל. זה שעל השולחן טוב מאוד, והוא לא יקר."
+   },
+   {
+    "who": "Tomer",
+    "t": "Pues me llevo una botella.",
+    "en": "Then I'll take a bottle.",
+    "he": "אז אני לוקח בקבוק אחד."
    }
   ],
   "questions": [
@@ -7824,7 +7878,7 @@ export default {
     "who": "Luis",
     "t": "¡Hola a todos! Siento llegar tarde. Es que había mucho tráfico.",
     "en": "Hi, everyone! Sorry I'm late. There was a lot of traffic.",
-    "he": "שלום לכולם! סליחה שאני מאחר. היה המון פקקים.",
+    "he": "שלום לכולם! סליחה שאני מאחר. היו המון פקקים.",
     "use": true
    },
    {
@@ -7851,6 +7905,18 @@ export default {
     "t": "No pasa nada. ¡Tenemos vino!",
     "en": "Never mind. We've got wine!",
     "he": "לא נורא. יש לנו יין!"
+   },
+   {
+    "who": "Ana",
+    "t": "Bueno, pues a la mesa. Espero que os guste: he hecho pollo con verduras.",
+    "en": "Well then, to the table. I hope you like it: I've made chicken with vegetables.",
+    "he": "טוב, אז לשולחן. אני מקווה שתאהבו: הכנתי עוף עם ירקות."
+   },
+   {
+    "who": "Luis",
+    "t": "¡Qué bien! Me alegro de haber venido.",
+    "en": "Great! I'm glad I came.",
+    "he": "איזה יופי! אני שמח שבאתי."
    }
   ],
   "questions": [
@@ -7984,9 +8050,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "No, no había estado nunca. Ana había reservado un hotel muy bonito, cerca de la playa.",
-    "en": "No, I had never been. Ana had booked a very nice hotel, near the beach.",
-    "he": "לא, אף פעם לא הייתי שם. אנה הזמינה מלון מאוד יפה, ליד הים."
+    "t": "Yo sí, de pequeño. Pero Noam no había estado nunca. Ana había reservado un hotel muy bonito, cerca de la playa.",
+    "en": "I had, as a kid. But Noam had never been. Ana had booked a very nice hotel, near the beach.",
+    "he": "אני כן, כשהייתי קטן. אבל נועם אף פעם לא היה שם. אנה הזמינה מלון מאוד יפה, ליד הים."
    },
    {
     "who": "Marta",
@@ -8008,9 +8074,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Fuimos a casa de la madre de Ana. Nunca había comido tanto.",
-    "en": "We went to Ana's mother's place. I had never eaten so much.",
-    "he": "הלכנו לבית של אמא של אנה. אף פעם לא אכלתי כל כך הרבה.",
+    "t": "Fuimos a casa de una amiga de Ana. Nunca había comido tanto.",
+    "en": "We went to a friend of Ana's. I had never eaten so much.",
+    "he": "הלכנו לחברה של אנה. אף פעם לא אכלתי כל כך הרבה.",
     "use": true
    },
    {
@@ -8090,8 +8156,8 @@ export default {
       "he": "הם שוב פספסו את הרכבת"
      },
      {
-      "en": "They slept at Ana's mother's",
-      "he": "הם ישנו אצל אמא של אנה"
+      "en": "They slept at a friend of Ana's",
+      "he": "הם ישנו אצל חברה של אנה"
      }
     ],
     "answer": 1,

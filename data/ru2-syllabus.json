@@ -1,6 +1,6 @@
 {
- "note": "Syllabus for Russian (literacy for heritage speakers) units ru19–ru24 (ROADMAP §C.6), the contract for data/ru2.js. The learners already speak Russian, so the vocabulary is not limited to taught words (tools/known.mjs does not gate this course): every item and text uses words a heritage speaker knows from home. What is limited is the spelling: each unit drills one rule, and its reading text holds several words that practise that rule and the rules before it. Drills ('from' sentences) do use known words only — the validator checks them. Units are taught after ru16 (data/ru.js 'order'), in this order. Every item has a stress-marked form (st) except single words whose stress is shown by ё. Each unit adds one line to the course-level 'slips' in data/ru.js. For story writers: js/courses.js swaps the RU_GENDER pairs after 'Я' and one-word pairs from item alternatives into story lines; the lines here avoid both.",
- "rationale": "ru07–ru18 cover the spelling a heritage speaker cannot hear: unstressed vowels and endings, voicing, жи–ши, ь and ъ, -тся / -ться, г for 'v', silent letters and double letters. ru19–ru24 are the next six rules that trip up people who write the way they speak: where there is no soft sign although you hear softness (ru19, next to ru11's ь); prefixes that change з to с before a voiceless consonant (ru20, next to ru09's voicing, which goes the other way: the spelling follows the sound here); н or нн in adjectives made from nouns (ru21, after ru15's double letters); не apart or together (ru22), and words glued, split or hyphenated (ru23) — the two rules js/slips.js boundarySlips already names; and о or ё after ж ш ч щ (ru24, after ru10's жи–ши). Recurring characters, as in ru07–ru18: Аня (student) and Даня (works), their Мама, Бабушка and Дедушка. The texts follow ROADMAP C.6's genres and grow from about 80 to about 120 words: a family WhatsApp thread, a shop notice, Anya's product review, a chat about a flat, a family group chat, Grandma's note on the fridge.",
+ "note": "Syllabus for Russian (literacy for heritage speakers) units ru19–ru30 (ROADMAP §C.6), the contract for data/ru2.js. The learners already speak Russian, so the vocabulary is not limited to taught words (tools/known.mjs does not gate this course): every item and text uses words a heritage speaker knows from home. What is limited is the spelling: each unit drills one rule, and its reading text holds several words that practise that rule and the rules before it. Drills ('from' sentences) do use known words only — the validator checks them. Units are taught after ru16 (data/ru.js 'order'), in this order. Every item has a stress-marked form (st) except single words whose stress is shown by ё. Each unit adds one line to the course-level 'slips' in data/ru.js. For story writers: js/courses.js swaps the RU_GENDER pairs after 'Я' and one-word pairs from item alternatives into story lines; the lines here avoid both. From ru25 on, items are third-person or gender-neutral wherever the rule itself is a gender ending (учился / училась are both taught to everyone), so no item needs g; first-person items whose Hebrew differs by gender carry hf. ru29 and ru30 teach punctuation: their targets carry the commas, quotation marks and dashes being taught, which the grader does not check yet: js/punct.js exists, but no typed answer is passed to it yet.",
+ "rationale": "ru07–ru18 cover the spelling a heritage speaker cannot hear: unstressed vowels and endings, voicing, жи–ши, ь and ъ, -тся / -ться, г for 'v', silent letters and double letters. ru19–ru24 are the next six rules that trip up people who write the way they speak: where there is no soft sign although you hear softness (ru19, next to ru11's ь); prefixes that change з to с before a voiceless consonant (ru20, next to ru09's voicing, which goes the other way: the spelling follows the sound here); н or нн in adjectives made from nouns (ru21, after ru15's double letters); не apart or together (ru22), and words glued, split or hyphenated (ru23) — the two rules js/slips.js boundarySlips already names; and о or ё after ж ш ч щ (ru24, after ru10's жи–ши). Recurring characters, as in ru07–ru18: Аня (student) and Даня (works), their Мама, Бабушка and Дедушка. The texts follow ROADMAP C.6's genres and grow from about 80 to about 120 words: a family WhatsApp thread, a shop notice, Anya's product review, a chat about a flat, a family group chat, Grandma's note on the fridge. ru25–ru30 move from letters to endings and punctuation, the next things a heritage speaker writes by ear: adjective endings chosen by asking the question (ru25, building on ru13's -ого and ru17's noun endings); the genitive plural after много / нет / пять, with its -ов / -ей / zero endings and the fleeting vowel (ru26: денег, яблок, туфель, носков); the instrumental, with о / е after ж ш ч щ ц by stress (ru27, building on ru24); -ся or -сь after a consonant or a vowel (ru28, next to ru12's -тся / -ться); commas around little words and names in address (ru29); and quoting people — « », — сказал он, dialogue dashes, indirect questions (ru30). The texts follow ROADMAP C.6 and grow from about 150 to about 250 words: a letter to Grandma, Grandma's recipe for сырники, Anya's diary, how Mom and Dad met, Grandma's voice messages, and a children's story with dialogue. Anya has moved into the flat of ru22 (strict landlady, top floor); Danya's friend Misha from ru22 is a regular; Grandpa turns eighty.",
  "units": [
   {
    "id": "ru19",
@@ -157,6 +157,156 @@
     "Бабушка печёт пирожки. — Grandma is baking pirozhki."
    ],
    "story": "Grandma's note on the fridge for Danya, who is staying over, about 115 words, 12 lines: gone to the doctor, back at two; the cabbage pirozhki are on the table under a towel, still hot; eat them with black tea, not cola, two and no more; cut bread with the big knife; the new toothbrush is in the yellow bag; Grandpa is asleep, so whisper; at three take Grandpa to his chess club; take the black umbrella; lock the door with the key and don't open to strangers; heat up the soup; don't wash up or you'll break a cup again; love, Grandma — money for bread in the black purse. Rule words: врачу, пирожки, горячие, чёрным, пирожка, ножом, щётка, жёлтой, шёпотом, кружок, чёрный, пойдёт, ключом, чужим, горячим, разобьёшь, чёрном."
+  },
+  {
+   "id": "ru25",
+   "title_en": "Adjective endings: ask the question",
+   "title_he": "סיומות של שמות תואר: שואלים את השאלה",
+   "situation": "Where you live and come from, who you are going to see, what you drink: a new building, the top floor, last and next year, a small town, a present for a younger brother, the dentist, coffee with cold milk, tea with homemade jam, no hot water.",
+   "pattern": "Ask the adjective its question and copy the question's ending: какого? → -ого, какому? → -ому, каким? → -ым, о каком? → -ом; какой? → -ой, какую? → -ую (feminine). Soft adjectives (синий, последний, домашний) and unstressed endings after ж ш ч щ turn о into е and ы into и: синего, с синим, в синем, хорошего, с хорошим, в следующем, горячей; under stress о stays: большого, чужом.",
+   "new_vocab": ["последний — last, top (floor)", "прошлый — last (year)", "следующий — next", "маленький — small", "младший — younger", "старший — older", "зубной врач — dentist", "холодный — cold", "домашний — homemade", "варенье — jam", "приятно — nice, pleasant", "человек — person", "горячий — hot", "синий — blue", "платье — dress", "работа — job"],
+   "items": [
+    "Они живут в новом доме. — They live in a new building.",
+    "на последнем этаже — on the top floor",
+    "в прошлом году — last year",
+    "в следующем году — next year",
+    "Я из маленького города. — I'm from a small town.",
+    "Это подарок для младшего брата. — This is a present for my younger brother.",
+    "Я иду к зубному врачу. — I'm going to the dentist.",
+    "Позвони старшему брату. — Call your older brother. (informal)",
+    "Кофе с холодным молоком. — Coffee with cold milk.",
+    "Чай с домашним вареньем. — Tea with homemade jam.",
+    "Приятно поговорить с хорошим человеком. — It's nice to talk with a good person.",
+    "Нет горячей воды. — There's no hot water.",
+    "Она была в синем платье. — She was in a blue dress.",
+    "Расскажи о новой работе! — Tell me about your new job! (informal)"
+   ],
+   "story": "A letter to Grandma, about 150 words, 13 lines. Anya writes Grandma the real letter in Russian she asked for: a month in her new flat, in an old building on a quiet street, on the top floor with a sea view; the strict landlady with a kind heart treated her to tea with homemade jam and talked about her younger son; university was hard last year, easier this year; she works evenings in a small café; Danya comes with his friend Misha; a small filling at the dentist; how is Grandpa's blood pressure, did he see the new doctor; go for walks in good weather; she misses Grandma's cabbage pirozhki and their long talks. Rule words: в новой квартире, в старом доме, на тихой улице, на последнем этаже, с добрым сердцем, с домашним вареньем, о своём младшем сыне, в прошлом году, в этом году, в маленьком кафе, со своим другом, к зубному врачу, к новому врачу, в хорошую погоду, по нашим долгим разговорам."
+  },
+  {
+   "id": "ru26",
+   "title_en": "After много, нет, пять: -ов, -ей or no ending",
+   "title_he": "אחרי много, нет, пять: -ов, -ей או בלי סיומת",
+   "situation": "Shopping, cooking, counting people and time: no money, five minutes, lots of apples, a kilo of tomatoes, a pair of socks or shoes, a table for five, lots to do, no seats, how many times.",
+   "pattern": "After много, мало, нет, сколько, несколько and 5+ the plural answers чего?: -ов for most hard masculine nouns (помидоров, носков), -ев after й and after an unstressed ц (музеев, месяцев; but огурцов), -ей after ь and ж ш ч щ (дней, людей, ключей), no ending for nouns in -а and -о (минут, мест, яблок), often with о or е slipping in (ложек, денег, окон); a noun in -я often keeps its softness with ь (неделя → недель), and -ия becomes -ий (станций). By heart: туфель, сапог, ботинок, раз, человек, лет, десять яиц — but носков.",
+   "new_vocab": ["деньги — money (нет денег)", "минута — minute", "яблоко — apple", "килограмм — kilogram", "помидор — tomato", "носки — socks", "туфли — shoes", "лет — years (after 5+)", "люди — people", "столик — (restaurant) table", "дело — thing to do (много дел)", "место — seat, place", "раз — time (сколько раз)", "ребёнок — baby, child", "месяц — month", "ключи — keys"],
+   "items": [
+    "У меня нет денег. — I don't have any money.",
+    "Буду через пять минут. — I'll be there in five minutes.",
+    "много яблок — lots of apples",
+    "килограмм помидоров — a kilo of tomatoes",
+    "пара носков — a pair of socks",
+    "пара туфель — a pair of smart shoes",
+    "Дедушке восемьдесят лет. — Grandpa is eighty.",
+    "Там было много людей. — There were a lot of people there.",
+    "Столик на пять человек, пожалуйста. — A table for five, please.",
+    "У меня много дел. — I've got a lot to do.",
+    "Мест нет. — No seats left.",
+    "Сколько раз тебе говорить? — How many times do I have to tell you? (informal)",
+    "Ребёнку восемь месяцев. — The baby is eight months old.",
+    "У меня нет ключей. — I don't have the keys."
+   ],
+   "story": "Grandma's recipe for сырники, written for Anya, about 160 words, 13 lines: half a kilo of tvorog, two eggs, five spoons of flour, three spoons of sugar, a pinch of salt, vanilla sugar and a handful of raisins (rinsed, soaked ten minutes); the tvorog must be dry; mix, add flour, a couple more spoons if the dough sticks; make about twelve small syrniki and roll them in flour; fry five minutes a side over medium heat; not too much oil, turn once; serve with sour cream, jam or honey; enough for four people — or one hungry Danya; everyone makes a few failed ones at first. Rule words: сырников, ложек, ложки, минут, пару ложек, штук, небольших сырников, человек, несколько неудачных сырников (and with -ями / -ом instrumentals from ru27 to come)."
+  },
+  {
+   "id": "ru27",
+   "title_en": "с кем? с чем? Instrumental endings",
+   "title_he": "с кем? с чем? סיומות של יחסת הכלי",
+   "situation": "Who you are with and what you do things with: going to the cinema with Anya, living with a friend, coming with a husband, tea with lemon or milk, a pie with cherries, too much salt, a pen not a pencil, working as a nurse, proud of a daughter.",
+   "pattern": "кем? чем?: masculine -ом (с братом, с лимоном), -ем after a soft consonant or й (с учителем, с чаем), -ём under stress (с рублём); after ж ш ч щ ц -о́м under stress, -ем without (с врачом, с отцом, but с мужем, с месяцем); feminine -ой (с подругой), -ей for -я nouns and after an unstressed ж ш ч щ ц (с Аней, с вишней, с Машей, с улицей); -ью for feminine nouns in -ь (с солью, с дочерью); plural -ами / -ями (с друзьями), с детьми.",
+   "new_vocab": ["кино — cinema", "дружить с — to be friends with", "подруга — (female) friend", "муж — husband", "отец — father", "переборщить — to overdo", "соль — salt", "гордиться — to be proud of", "дочь — daughter (дочерью)", "учитель — teacher", "лимон — lemon", "вишня — cherry", "медсестра — nurse", "дети — children (с детьми)", "друзья — friends", "карандаш — pencil"],
+   "items": [
+    "Я иду в кино с Аней. — I'm going to the cinema with Anya.",
+    "Он дружит с Машей. — He's friends with Masha.",
+    "Она живёт с подругой. — She lives with a friend (a woman).",
+    "Она пришла с мужем. — She came with her husband.",
+    "Мальчик гуляет с отцом. — The boy is out for a walk with his father.",
+    "Не переборщи с солью! — Don't overdo the salt! (informal)",
+    "Мама гордится дочерью. — Mom is proud of her daughter.",
+    "Я поговорю с учителем. — I'll talk to the teacher (a man).",
+    "Чай с лимоном или с молоком? — Tea with lemon or with milk?",
+    "пирог с вишней — a pie with cherries",
+    "Она работает медсестрой. — She works as a nurse.",
+    "Мы гуляли с детьми. — We went for a walk with the kids.",
+    "Я встречаюсь с друзьями. — I'm meeting up with friends.",
+    "Пиши ручкой, не карандашом. — Write with a pen, not a pencil. (informal)"
+   ],
+   "story": "Anya's diary, one week, about 180 words, 14 lines: Monday a row with the landlady about her music, then cinema with Masha and tea with cherry pie; Tuesday over her textbooks, Masha brings her notes; Mom says Dad has become another person — jogging, porridge with a banana; Wednesday she takes Grandma to the doctor, young and polite, who says less salt — Grandma is offended; Thursday at the café with the new girl Olya, who wants to become a nurse; Friday the exam passed, celebrated with friends with pizza and ice cream; Saturday lunch at Grandma's with the whole family, Grandpa argues with Danya about football, Anya and Mom do the dishes, Grandma sends her home with jam and pirozhki; tomorrow she'll write with a pen in a real diary. Rule words: с хозяйкой, музыкой, с Машей, с вишнёвым пирогом, над учебниками, с конспектами, другим человеком, овсянкой с бананом, с бабушкой, молодым, вежливым, с солью, с чесноком, с новенькой, Олей, медсестрой, с друзьями, пиццей, мороженым, всей семьёй, с мамой, с папой, с Даней, с дедушкой, с собой, с пирожками, ручкой."
+  },
+  {
+   "id": "ru28",
+   "title_en": "-ся or -сь",
+   "title_he": "-ся או -сь",
+   "situation": "Talking about studies, meeting people, worrying and things working out: he studied, she studied, I study, what do you do, don't worry, meet my sister, let's meet, we met at a wedding, it worked out, the shop opens.",
+   "pattern": "-ся after a consonant (учился, вернулся, встретимся), -сь after a vowel (училась, учились, учусь, улыбаюсь); ь and й count as consonants (занимаешься, не волнуйся, познакомься), so the polite or plural command in -те takes -сь (не волнуйтесь, познакомьтесь). -тся / -ться is still decided by the question (unit 12).",
+   "new_vocab": ["учиться — to study (учился, училась, учусь)", "университет — university", "заниматься — to do, to study", "волноваться — to worry", "познакомиться — to meet, get to know", "встретиться — to meet up", "свадьба — wedding", "получиться — to work out", "открываться — to open", "бояться — to be afraid", "вернуться — to come back"],
+   "items": [
+    "Он учился в Москве. — He studied in Moscow.",
+    "Она училась в Хайфе. — She studied in Haifa.",
+    "Я учусь в университете. — I study at university.",
+    "Чем ты занимаешься? — What do you do? (informal)",
+    "Не волнуйся! — Don't worry! (informal)",
+    "Не волнуйтесь! — Don't worry! (formal, or to a group)",
+    "Познакомьтесь, это моя сестра. — Meet my sister. (formal, or to a group)",
+    "Давай встретимся в шесть. — Let's meet at six. (informal)",
+    "Мы познакомились на свадьбе. — We met at a wedding.",
+    "Всё получилось! — It all worked out!",
+    "Магазин открывается в девять. — The shop opens at nine.",
+    "Мне надо заниматься. — I need to study (do my homework).",
+    "Я не боюсь. — I'm not afraid.",
+    "Папа вернулся с работы. — Dad is back from work."
+   ],
+   "story": "A short story: how Mom and Dad met, told by Anya, about 200 words, 15 lines. Twenty-five years ago at a friend's wedding; Dad, a shy student, stood by the wall smiling and didn't dare ask anyone to dance; Mom noticed the tall guy in the funny blue suit and went up to him; he admitted he couldn't dance; she laughed — neither could she, but she wasn't afraid; they danced till morning and the bride was offended that everyone watched them; a week later he plucked up his courage and asked her to the cinema; the film was boring, but they walked the seafront and couldn't stop talking; Mom decided then; a year later they married, then Anya was born, then Danya; Dad still can't dance, Mom laughs, he smiles and says he was simply lucky. Rule words: познакомились, учился, стеснялся, улыбался, решался, испугался, признался, рассмеялась, боялась, смеялись, обижалась, решиться, собрался, оказался, наговориться, призналась, поженились, родилась, научился, смеётся, улыбается."
+  },
+  {
+   "id": "ru29",
+   "title_en": "Commas around little words",
+   "title_he": "פסיקים סביב מילים קטנות",
+   "situation": "Messages and talk full of 'of course', 'probably', 'by the way', 'unfortunately', 'I think' — and calling people by name: Mom, are you home? Thanks, Grandma! Kids, dinner!",
+   "pattern": "Little words that give the speaker's view — конечно, наверное, кажется, кстати, к сожалению, к счастью, по-моему, во-первых, наоборот — are set off by commas; so are the name or word you call someone by (Мама, ты дома? Спасибо, бабушка!) and пожалуйста inside a request. Words that belong to the sentence — поэтому, ведь, даже, вдруг, тоже — take no commas of their own. The grader does not check punctuation yet.",
+   "new_vocab": ["конечно — of course", "наверное — probably", "кстати — by the way", "к сожалению — unfortunately", "к счастью — luckily", "обошлось — it turned out fine", "по-моему — in my opinion", "отличная идея — a great idea", "кажется — it seems", "опаздывать — to be late", "наоборот — on the contrary", "ребята — guys, kids", "ужинать — to have dinner", "аптека — pharmacy", "дорогая — dear (to a woman)", "поэтому — so, therefore"],
+   "items": [
+    "Конечно, я приду! — Of course I'll come!",
+    "Он, наверное, дома. — He's probably at home.",
+    "Кстати, где ключи? — By the way, where are the keys?",
+    "К сожалению, я не смогу. — Unfortunately, I won't be able to.",
+    "К счастью, всё обошлось. — Luckily, it all turned out fine.",
+    "По-моему, это отличная идея. — In my opinion, it's a great idea.",
+    "Кажется, мы опаздываем. — It seems we are running late.",
+    "Наоборот, мне очень нравится! — On the contrary, I really like it!",
+    "Мама, ты дома? — Mom, are you home?",
+    "Спасибо, бабушка! — Thank you, Grandma!",
+    "Ребята, идите ужинать! — Kids, come and have dinner!",
+    "Извините, пожалуйста, где здесь аптека? — Excuse me, where is the pharmacy around here? (formal)",
+    "Как дела, дорогая? — How are you, dear? (to a woman)",
+    "Шёл дождь, поэтому мы остались дома. — It was raining, so we stayed at home."
+   ],
+   "story": "Grandma's voice messages to Anya, written out, about 220 words, 17 lines: you're probably at work, so a voice message; first, thanks for the letter, read to Grandpa twice — still with mistakes, of course, but very good; second, the syrniki that came out as pancakes, according to Danya — never mind, sweetheart, drier tvorog; by the way, Grandpa's blood pressure is normal, thank God, he walks every day, even in the rain, and has quit smoking 'for the great-grandchildren' — a hint; seriously, we're proud of you; Saturday is Grandpa's eightieth birthday — come with Danya, of course, and bring Misha, a good boy, I think; Mom will probably bake a cake, Danya, it seems, will bring his guitar; if the weather is good, the yard, like last year; tell Aunt Valya, please, she's invited too; so, at three — Grandpa says the cake must be chocolate; kisses, call back when you can, okay? Rule words: наверное, поэтому, во-первых, моя дорогая, конечно, честное слово, во-вторых, к сожалению, деточка, кстати, слава богу, даже, представь себе, между прочим, если серьёзно, кажется, может быть, по-моему, пожалуйста, в общем, Аня, моя хорошая, ладно."
+  },
+  {
+   "id": "ru30",
+   "title_en": "Quoting people",
+   "title_he": "ציטוט דבריו של מישהו",
+   "situation": "Saying what someone said or asked, and asking what you do not know: I don't know where he is, I'll ask when he's coming, tell him I'll call back, Dad said 'Well done!', a line of dialogue in a story.",
+   "pattern": "Exact words in « »: «Я дома», — сказал он (comma after », then a dash); «Ты дома?» — спросила мама (? or ! stays inside, no comma); Папа сказал: «Молодец!» (colon, capital). In a dialogue each line opens with a dash: — Кто там? — спросил дедушка. Reported words: a comma before что, no quotes. An indirect question: a comma before the question word and a full stop, unless the whole sentence asks (Я не знаю, где он. / Ты знаешь, куда он пошёл?). The grader does not check punctuation yet. The dash between subject and predicate (Москва — столица), which ROADMAP C.6 lists for ru30, is left for a later unit (proposed: ru35, everyday genres), so that ru30 keeps one pattern.",
+   "new_vocab": ["спросить — to ask (спрошу)", "прийти — to come (придёт)", "пойти — to go (пошёл)", "пройти — to get (somewhere)", "сказать — to say (сказал)", "молодец — well done", "молчать — to be silent", "можно ли — whether one may", "войти — to come in", "перезвонить — to call back"],
+   "items": [
+    "Я не знаю, где он. — I don't know where he is.",
+    "Я спрошу, когда он придёт. — I'll ask when he's coming.",
+    "Не помню, как его зовут. — I don't remember his name.",
+    "Ты знаешь, куда он пошёл? — Do you know where he went? (informal)",
+    "Скажите, пожалуйста, как пройти к морю? — Could you tell me how to get to the sea? (formal)",
+    "Он сказал, что придёт. — He said he would come.",
+    "«Я дома», — сказал он. — \"I'm home,\" he said.",
+    "«Ты дома?» — спросила мама. — \"Are you home?\" Mom asked.",
+    "Папа сказал: «Молодец!» — Dad said, \"Well done!\"",
+    "— Я сейчас приду, — сказала мама. — \"I'll be right there,\" said Mom. (a line of dialogue)",
+    "— Кто там? — спросил дедушка. — \"Who's there?\" asked Grandpa. (a line of dialogue)",
+    "Не понимаю, почему он молчит. — I don't understand why he isn't saying anything.",
+    "Спроси, можно ли войти. — Ask whether we can come in. (informal)",
+    "Скажи ему, что я перезвоню. — Tell him I'll call back. (informal)"
+   ],
+   "story": "A children's story with dialogue, about 250 words, 20 lines: a little hedgehog, brave by day but afraid of the dark, can't sleep — something is rustling outside and he doesn't know who it is; dialogue with Mom (— Мама, ты спишь? — тихо спросил он.), 'What if it's a wolf?'; Mom: «Давай посмотрим вместе»; with a torch on the porch they find a little grey mouse crying under a bush (— Почему ты плачешь? — спросил ёжик.); she doesn't know where her home is; he asks what it is like (— Под большим старым дубом, с красной дверью, — ответила мышка.); he knows the oak; 'aren't you afraid of the dark?' — 'a little, but with Mom and a torch it isn't scary'; the mouse's mom, too worried to sleep, gives them tea with raspberry jam; at home the hedgehog asks whether he may sleep with the torch (— Можно, — улыбнулась мама. — Только ты ведь уже ничего не боишься.); he falls asleep at once, and from then on he visits the mouse, even in the evening. Rule features: one author-first quote in « » (Мама … сказала: «…»); every dialogue turn opens with a dash (— …, — ответила мышка; — …? — спросил ёжик), with the author's words in the middle of a turn (— Немножко боюсь, — честно признался ёжик. — Но…); не знал, кто там ходит; слышу, как он шуршит; не знаю, где мой дом; спросил, какой у неё дом; спросил, можно ли ему спать."
   }
  ]
 }

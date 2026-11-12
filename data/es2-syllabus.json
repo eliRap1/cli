@@ -950,7 +950,7 @@
     "rellene_firme — Rellene este formulario y firme aquí. (r)",
     "en_que_puedo_ayudarle — Dígame, ¿en qué puedo ayudarle? (r)"
    ],
-   "story": "Tomer asks an older man, Andrés, for a pharmacy: straight on to the traffic lights, left, cross the street. In the pharmacy the same man asks him in — he works there and came by a shorter street. Tomer asks for that street next time; Andrés gives him pills for his back and tells him to sit down and rest."
+   "story": "Tomer asks an older man, Andrés, for a pharmacy: straight on to the traffic lights, left, cross the street. In the pharmacy the same man asks him in — he works there, always comes by another street and gets there sooner. Next time, tell me your way too! Andrés gives him pills for his back, tells him to sit down and rest, and: if you need anything, call me."
   },
   {
    "id": "es49",
@@ -997,7 +997,7 @@
     "te_importaria — ¿Te importaría cerrar la ventana?",
     "deberiamos_irnos — Ya es tarde, deberíamos irnos."
    ],
-   "story": "Ana has not seen her boyfriend in Israel for four months and does not know what to do. Marta: if I were you, I would talk to the boss — you should take a holiday. Tomer: not in August, it is too hot in Israel; better in spring. It is September: Ana cannot wait that long. Marta: why does he not come to Spain? Ana calls him at once — Tomer says it would be better to wait, it is late in Israel. Wait any longer? No, thanks."
+   "story": "Ana has not seen her boyfriend in Israel for four months (they talk every day, but it is not the same) and does not know what to do. Marta: if I were you, I would talk to the boss — you should take a holiday. Tomer: not now, it is still too hot in Israel; better in spring. It is September: Ana cannot wait that long. Marta: why does he not come to Spain? He has holidays in October; Ana will call him at once, and could help him pay for the ticket. Tomer: better to wait, he will be at work now. Wait any longer? No, thanks: she has waited four months."
   },
   {
    "id": "es50",
@@ -1046,7 +1046,7 @@
     "no_abras_ventana — No abras la ventana, que hace frío.",
     "no_os_preocupeis — No os preocupéis."
    ],
-   "story": "Ana leaves for Israel and gives Tomer the keys of her flat and her dog. Do not leave him alone, do not open the window, do not make noise (the neighbours get up early), do not forget the keys, do not be late: he eats at eight. Then she shows him the dog: it is bigger than Tomer. Do not be scared — he is more scared than you."
+   "story": "Ana leaves for Barcelona for work and gives Tomer the keys of her flat and her dog. Do not leave him alone, do not open the window, do not make noise (the neighbours get up early), do not forget the keys, do not be late: he eats at eight. Do not touch him yet — talk to him first. His name is Pequeño, and he is bigger than Tomer. Do not be scared — he is more scared than you."
   },
   {
    "id": "es51",
@@ -1092,7 +1092,7 @@
     "ahora_se_lo_cambio — Lo siento mucho. Ahora mismo se lo cambio. (r)",
     "no_quedan_habitaciones — Lo siento, no nos quedan habitaciones. (r)"
    ],
-   "story": "Marta and her brother Javier in a hotel: the air conditioning does not work, the window will not close, there is no hot water. Rafa at the desk is very sorry: no rooms left — except 801, big and with air conditioning. But the lift does not work. Javier stays in 112; Marta takes the eighth floor."
+   "story": "Marta and her brother Javier in a hotel: the air conditioning does not work, the window will not close, there is no hot water. Rafa at the desk is very sorry: no rooms left — except 801, big and with air conditioning. But the lift does not work. Javier stays in 112; Marta takes the eighth floor. Javier: and if your back hurts tomorrow, do not call me!"
   },
   {
    "id": "es52",
@@ -1184,7 +1184,7 @@
     "la_que_esta — Esa no, la que está a la derecha.",
     "regalo_que_me_diste — Me encanta el regalo que me diste."
    ],
-   "story": "Tomer in Rosa's shop: the word will not come — a thing for opening wine bottles. Not the beer opener: the one on the right. It is for dinner at a friend's, whose boyfriend arrived from Israel. Ana, on the second floor, with the big dog? Rosa knows her: Ana already has three of those — what she never has is wine."
+   "story": "Tomer in Rosa's shop: the word will not come — a thing for opening wine bottles. Not the beer opener: what he needs is something for wine; the one on the right. It is for dinner at a friend's, whose boyfriend arrived from Israel. Ana, on the second floor, with the big dog? Rosa knows her: Ana already has three of those — what she never has is wine. The one on the table is good and not dear: Tomer takes a bottle."
   },
   {
    "id": "es54",
@@ -1223,7 +1223,7 @@
     "contento_f — Estoy muy contenta de que vengas. (woman speaking)",
     "te_molesta_que_abra — ¿Te molesta que abra la ventana?"
    ],
-   "story": "Dinner at Ana's: so glad Tomer came; he brings wine, as Rosa advised. Noam is glad to see him again and glad his back is better. Marta is ill — what a pity she is not here. Luis arrives late (the traffic) and has left the tortilla on his own table; it annoys Ana that he always forgets everything. Never mind: there is wine."
+   "story": "Dinner at Ana's: so glad Tomer came; he brings wine, as Rosa advised. Noam is glad to see him again and glad his back is better. Marta is ill — what a pity she is not here. Luis arrives late (the traffic) and has left the tortilla on his own table; it annoys Ana that he always forgets everything. Never mind: there is wine. To the table — Ana hopes they like her chicken; Luis is glad he came."
   },
   {
    "id": "es55",
@@ -1265,7 +1265,7 @@
     "habia_perdido_autobus — Había perdido el último autobús.",
     "todavia_no_habia_llegado — Cuando llegué, todavía no había llegado nadie."
    ],
-   "story": "Tomer tells Marta about the weekend in Valencia: when they got to the station the train had already left (Noam had left his phone at Ana's); at the hotel they had cancelled the booking because it was so late; they slept at Ana's mother's, where Tomer had never eaten so much. And on Sunday the train had already left again."
+   "story": "Tomer tells Marta about the weekend in Valencia: when they got to the station the train had already left (Noam had left his phone at Ana's). Tomer had been there as a kid; Noam never had. At the hotel Ana had booked they had cancelled the booking because it was so late; they slept at a friend of Ana's, where Tomer had never eaten so much. And on Sunday the train had already left again."
   }
  ]
 }

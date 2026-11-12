@@ -501,7 +501,7 @@
     "Ich bin zu Hause geblieben. — I stayed at home.",
     "Wir sind an den See gefahren. — We went to the lake.",
     "Ich bin gestern nach Berlin geflogen. — I flew to Berlin yesterday.",
-    "Ich bin heute früh aufgestanden. — I got up early today.",
+    "Heute bin ich früh aufgestanden. — I got up early today.",
     "Ich bin im Kino eingeschlafen. — I fell asleep in the cinema.",
     "Was ist passiert? — What happened?",
     "Keine Sorge, es ist nichts passiert. — Don't worry, nothing happened.",
@@ -597,7 +597,7 @@
    "title_he": "אצל הרופא",
    "topic": "health",
    "situation": "Saying what hurts and since when, at the doctor's and the pharmacy; understanding the doctor's questions and instructions.",
-   "pattern": "Mir tut … weh with the body part as subject (Mir tun die Füße weh for two); -schmerzen nouns, always plural (Ich habe Kopfschmerzen); seit + present for what is still going on, a plural after seit adds -n (seit drei Tagen); the doctor's Sie-questions and orders.",
+   "pattern": "Mir tut … weh with the body part as subject (Mir tun die Füße weh for a plural); -schmerzen nouns, always plural (Ich habe Kopfschmerzen); seit + present for what is still going on, a plural after seit adds -n (seit drei Tagen); the doctor's Sie-questions and orders.",
    "new_vocab": [
     "fehlt — is missing (Was fehlt Ihnen?)",
     "tut … weh (wehtun) — hurts",

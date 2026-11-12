@@ -107,10 +107,11 @@ A unit may also carry (all optional, all checked by the validator):
 ```
 
 - `cando`: what the unit lets the learner do, 2–3 statements; ticked in Progress when the unit is solid.
-- `talk.model`: the model answer "Say it your way" shows after the learner has spoken — one answer per question
-  (a list as long as `q`), or one string for the whole task. It is in the course language, with "Dani" where the
-  learner's own name goes (the app puts theirs in). Without it the app builds a model from the unit's items. Every
-  word of it must be taught by the end of the unit (validator; only a note in Russian, which the learner speaks).
+- `talk.model`: the model answer of "Say it your way", behind its "Show a model answer" button, so that the
+  learner tries first — one answer per question (a list as long as `q`), or one string for the whole task. It is
+  in the course language, with "Dani" (the whole word) where the learner's own name goes (the app puts theirs in).
+  Without it the app builds a model from the unit's items. Every word of it must be taught by the end of the unit
+  (validator; only a note in Russian, which the learner speaks).
 - `drills`: `id` is `[a-z0-9_]+`, unique in the unit (progress is kept under it). Every word of `from` must be
   known by the end of the unit (validator); `to` may hold the new forms the drill teaches (the validator notes
   them). `alt`: other right answers.

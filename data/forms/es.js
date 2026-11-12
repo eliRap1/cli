@@ -1097,4 +1097,6 @@ rellenaré rellenaréis rellenaremos rellenaría rellenaríais rellenaríamos re
 rellenas rellenase rellenases rellenaste rellenasteis rellene rellené rellenéis rellenemos rellenen rellenes
 relleno rellenó semáforo semáforos sentaos siéntelo siéntense siéntese sitio sitios tocase tocases tómalo
 tómate tómatelo tómelo tómese tráfico
+acompaña acompañaba acompañado acompañamos acompañan acompañando acompañar acompañará acompañaría
+acompañas acompañé acompañemos acompañen acompañes acompaño acompañó
 `;

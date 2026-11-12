@@ -1,0 +1,194 @@
+// Grading fixes of round 2 found by the content writers, and the Russian spelling rules of units 19–28
+// (W1-R; ROADMAP B10 and the PLAN notes). node --test tests/grade2.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { checkTyped, checkSpoken, answerForms, allKnown, nearMiss, regularised } from '../js/grade.js';
+import { explainSlips, boundarySlips } from '../js/slips.js';
+import { COURSES, otherGender } from '../js/courses.js';
+import { normalize } from '../js/grade.js';
+
+// A heard question answered in the language, as the session grades it (tests/grade.test.mjs does the same).
+function answerIt(c, q, input) {
+  const C = COURSES[c], item = C.byId[q];
+  const answers = answerForms((C.replies[q] || []).flatMap((r) => [r.t, ...r.alt, ...(r.hom || [])]), C.lang);
+  const r = checkTyped(input, answers, { lang: C.lang, lexicon: C.lexicon, typos: !C.script, pronouns: true, prompt: '', anyNumber: true, ownName: true, slots: true });
+  if (r.result !== 'wrong') return 'ok';
+  return allKnown(input, C.lexicon, C.lang) && !nearMiss(input, answers, C.lang, { question: item.t }) ? 'free' : 'wrong';
+}
+const produce = (c, id, input, extra = {}) => {
+  const C = COURSES[c], it = C.byId[id];
+  return checkTyped(input, [it.t, ...it.alt], { lang: C.lang, lexicon: C.lexicon, typos: !C.script, pronouns: true, prompt: it.en, ...extra });
+};
+
+test('œ typed as oe is the same letters: counted, like a missing accent', () => {
+  assert.equal(produce('fr', 'fr11:un_frere_et_une_soeur', "J'ai un frère et une soeur.").result, 'accent');
+  assert.equal(produce('fr', 'fr21:vous_avez_des_oeufs', 'Vous avez des oeufs ?').result, 'accent');
+  assert.equal(produce('fr', 'fr11:un_frere_et_une_soeur', "J'ai un frère et une sœur.").result, 'ok');
+  // strict accents: still the accent rule (a missing mark), never a typo
+  assert.equal(produce('fr', 'fr21:vous_avez_des_oeufs', 'Vous avez des oeufs ?', { strict: true }).result, 'wrong');
+});
+
+test('Portuguese answer-it: a verb in the wrong person and a dropped "de" are near misses, a gender is not', () => {
+  for (const [q, s] of [
+    ['pt16:voce_gosta_de_cerveja', 'Eu gosta de cerveja'], ['pt13:onde_voce_mora', 'Mora em Haifa'], ['pt16:voce_gosta_de_dancar', 'Gosto dançar'],
+    ['pt16:o_que_gosta_de_fazer', 'Gosto dançar'], ['pt14:o_senhor_precisa', 'Preciso ajuda'], ['pt14:de_onde_voces_sao', 'A gente somos de Israel'],
+  ]) assert.equal(answerIt('pt', q, s), 'wrong', `${q}: ${s}`);
+  // the comparison is with a listed answer
+  const pt = (q) => answerForms(COURSES.pt.replies[q].flatMap((r) => [r.t, ...r.alt]), 'pt-BR');
+  assert.equal(nearMiss('Eu gosta de cerveja', pt('pt16:voce_gosta_de_cerveja'), 'pt-BR', { question: 'Você gosta de cerveja?' }), 'Eu gosto de cerveja.');
+  assert.equal(nearMiss('Preciso ajuda', pt('pt14:o_senhor_precisa'), 'pt-BR', { question: 'O senhor precisa de ajuda?' }), 'Preciso de ajuda.');
+  assert.equal(nearMiss('A gente somos de Israel', pt('pt14:de_onde_voces_sao'), 'pt-BR', { question: 'De onde vocês são?' }), 'A gente é de Israel.');
+  assert.ok(/^Moro em /.test(nearMiss('Mora em Haifa', pt('pt13:onde_voce_mora'), 'pt-BR', { question: 'Onde você mora?' })));
+  // a real gender variant stays the learner's own (or right): cansado / cansada, obrigado / obrigada
+  const tired = answerForms(['Estou cansado.'], 'pt-BR');
+  assert.equal(nearMiss('Estou cansada', tired, 'pt-BR', { question: 'Você está cansado?' }), null);
+  assert.equal(nearMiss('Obrigada pela ajuda', answerForms(['Obrigado pela ajuda.'], 'pt-BR'), 'pt-BR', { question: 'Tudo certo?' }), null);
+  assert.equal(nearMiss('Sono stanca', answerForms(['Sono stanco.'], 'it-IT'), 'it-IT', { question: 'Sei stanco?' }), null);
+  // answers of the learner's own stay free: a place of their own, a shorter answer, "Sou daqui"
+  for (const [q, s] of [['pt13:onde_voce_mora', 'Moro em Ramat Gan'], ['pt13:onde_voce_mora', 'Moro perto daqui'], ['pt02:de_onde', 'Sou daqui'],
+    ['pt16:voce_gosta_de_futebol', 'Gosto muito'], ['pt14:de_onde_voces_sao', 'Somos de Haifa']]) {
+    assert.notEqual(answerIt('pt', q, s), 'wrong', `${q}: ${s}`);
+  }
+  // the same in the other Romance languages: a dropped preposition, a person that does not agree with its subject
+  assert.ok(nearMiss('Vivo Tel Aviv', answerForms(['Vivo en Tel Aviv.'], 'es-ES'), 'es-ES', { question: '¿Dónde vives?' }));
+  assert.ok(nearMiss('Io è di Roma', answerForms(['Io sono di Roma.'], 'it-IT'), 'it-IT', { question: 'Di dove sei?' })); // (not "sei": it is also six, and numbers may vary)
+  assert.equal(nearMiss('Somos de Israel', answerForms(['Soy de Israel.'], 'es-ES'), 'es-ES', { question: '¿De dónde eres?' }), null, 'no subject: maybe a couple');
+  // "con" may go (tres euros cincuenta), and a listed answer is never a near miss
+  assert.equal(nearMiss('Tres euros cincuenta', answerForms(['Tres euros con cincuenta.'], 'es-ES'), 'es-ES', { question: '¿Cuánto es?' }), null);
+  assert.equal(nearMiss('Je parle un peu français', answerForms(['Je parle un peu de français.', 'Je parle un peu français.'], 'fr-FR'), 'fr-FR', { question: 'Tu parles français ?' }), null);
+});
+
+test('French: an added accent that makes another real form is wrong; a real word after an elision is no typo', () => {
+  for (const [id, s] of [['fr27:je_me_leve_a_sept_heures', 'Je me levé à sept heures.'], ['fr26:je_t_invite', "Je t'invité !"], ['fr26:ca_marche', 'Ça marché !']]) {
+    const r = produce('fr', id, s);
+    assert.equal(r.result, 'wrong', s);
+    assert.equal(r.why?.code, 'other-word', s);
+    assert.ok(r.why.en && /[֐-׿]/.test(r.why.he));
+  }
+  assert.equal(produce('fr', 'fr27:je_m_habille_et_je_pars', "Je m'habile et je pars au travail.").result, 'wrong');
+  // a missing accent is still the warning, and a real slip still a typo
+  assert.equal(produce('fr', 'fr27:je_me_leve_a_sept_heures', 'Je me leve a sept heures.').result, 'accent');
+  assert.equal(produce('fr', 'fr26:ca_marche', 'Ca marche !').result, 'accent');
+  assert.equal(produce('fr', 'fr27:je_m_habille_et_je_pars', "Je m'habillle et je pars au travail.").result, 'typo');
+});
+
+test('a verb taught as irregular, given its regular ending, is wrong with the reason (narrow)', () => {
+  const r = produce('fr', 'fr23:prenez_la_premiere_rue_a_droite', 'Prendez la première rue à droite.');
+  assert.equal(r.result, 'wrong');
+  assert.equal(r.why?.code, 'irregular');
+  assert.match(r.why.en, /prendre/);
+  const lex = COURSES.fr.lexicon;
+  assert.equal(regularised('comprendons', 'comprenons', 'fr-FR', lex)?.verb, 'comprendre');
+  assert.equal(regularised('prendent', 'prennent', 'fr-FR', lex)?.verb, 'prendre');
+  assert.equal(regularised('teno', 'tengo', 'es-ES', COURSES.es.lexicon)?.verb, 'tener');
+  // not for a regular verb, a real word, or a slip that is something else
+  assert.equal(regularised('parlons', 'parlez', 'fr-FR', lex), null);
+  assert.equal(regularised('prenons', 'prenez', 'fr-FR', lex), null);
+  assert.equal(regularised('tenga', 'tengo', 'es-ES', COURSES.es.lexicon), null);
+});
+
+test('French story lines get the other gender also after j\'étais, je me suis … and Désolé', () => {
+  const real = (w) => COURSES.fr.lexicon.has(normalize(w, 'fr-FR'));
+  const cases = [
+    ['Je suis très fatigué.', 'Je suis très fatiguée.'],
+    ["Quand j'étais petite, je travaillais avec mon père.", "Quand j'étais petit, je travaillais avec mon père."],
+    ["J'étais très fatigué, alors j'ai pris un café.", "J'étais très fatiguée, alors j'ai pris un café."],
+    ['Ce matin, je me suis levé tard.', 'Ce matin, je me suis levée tard.'],
+    ['Je ne me suis pas levée tôt.', 'Je ne me suis pas levé tôt.'],
+    ['Je ne suis pas fatigué.', 'Je ne suis pas fatiguée.'],
+    ['Ce soir ? Désolé, je ne peux pas.', 'Ce soir ? Désolée, je ne peux pas.'],
+    ['Non, désolée. Il n\'y a pas de table.', 'Non, désolé. Il n\'y a pas de table.'],
+  ];
+  for (const [a, b] of cases) assert.equal(otherGender('fr', a, real), b, a);
+  // never: a participle that does not agree, someone else, a name, the learner addressed
+  for (const a of ['Je me suis dit que non.', 'Il est désolé.', 'Je suis Léa.', 'Et toi, Dani, tu es allé où ?', "Je suis d'Israël."]) assert.equal(otherGender('fr', a, real), a, a);
+  // every French story line still reads right in the other gender (the patterns that changed it, checked by hand)
+  for (const u of COURSES.fr.units) for (const l of u.story?.lines || []) {
+    const x = otherGender('fr', l.t, real);
+    if (x === l.t) continue;
+    assert.equal(x.split(/\s+/).length, l.t.split(/\s+/).length, l.t);
+    assert.ok(/(suis|étais|Désolé|désolé)/i.test(l.t), l.t);
+  }
+});
+
+test('Russian slips of units 19–28: each explained by its rule, and only from its unit on', () => {
+  const ru = COURSES.ru;
+  const why = (typed, target, unit, st) => explainSlips(ru, [{ typed, target, st }], { unit }).map((x) => x.unit);
+  const rules = [
+    ['ru19', [['девочька', 'девочка'], ['ночьной', 'ночной'], ['женьщина', 'женщина'], ['поньчик', 'пончик'], ['помощьник', 'помощник']]],
+    ['ru20', [['безплатно', 'бесплатно'], ['разписание', 'расписание'], ['зделать', 'сделать'], ['бесопасно', 'безопасно'], ['черезчур', 'чересчур'],
+      ['взпомнить', 'вспомнить'], ['расказать', 'рассказать'], ['бесонница', 'бессонница']]],
+    ['ru21', [['кожанная', 'кожаная'], ['куринный', 'куриный'], ['деревяный', 'деревянный'], ['осений', 'осенний'], ['современый', 'современный']]],
+    ['ru24', [['жолтый', 'жёлтый'], ['шол', 'шёл'], ['чорный', 'чёрный'], ['ножём', 'ножом'], ['чужёй', 'чужой'], ['пирожёк', 'пирожок']]],
+  ];
+  for (const [unit, list] of rules) {
+    if (!ru.slips[unit]) continue;
+    for (const [a, b] of list) {
+      assert.deepEqual(why(a, b, unit), [unit], `${a} → ${b}`);
+      assert.deepEqual(why(a, b), [unit], `${a} → ${b} (no unit given)`);
+      assert.deepEqual(why(a, b, 'ru10').includes(unit), false, `${a}: not before ${unit}`);
+    }
+  }
+  // ru24 is checked before the stressed-vowel exit: a stress mark on the ё does not hide it
+  if (ru.slips.ru24) assert.deepEqual(why('жолтый', 'жёлтый', 'ru24', 'жёлтый'), ['ru24']);
+  // a root is not a prefix: низкий keeps its final-consonant rule
+  assert.deepEqual(why('нискиф', 'низкий'), ['ru09']);
+  assert.deepEqual(why('росия', 'россия'), ['ru15'], 'Россия is no prefix');
+  // units 25–28, once the course has them: the item's own unit names the ending
+  const later = [['ru25', 'хорошем', 'хорошим'], ['ru25', 'новам', 'новом'], ['ru26', 'яблоков', 'яблок'], ['ru26', 'месяцов', 'месяцев'],
+    ['ru27', 'подругай', 'подругой'], ['ru27', 'мужом', 'мужем'], ['ru27', 'врачем', 'врачом'], ['ru28', 'училася', 'училась'], ['ru28', 'волнуйсь', 'волнуйся']];
+  for (const [unit, a, b] of later) if (ru.slips[unit] && ru.unitById[unit]) assert.deepEqual(why(a, b, unit), [unit], `${a} → ${b}`);
+  // …and before them the older rule still speaks (ru17 for an unstressed ending)
+  assert.deepEqual(why('мамай', 'мамой', 'ru17'), ['ru17']);
+  // a course without those lines falls back to the older rule instead of saying nothing
+  const old = { ...ru, slips: Object.fromEntries(Object.entries(ru.slips).filter(([k]) => !['ru25', 'ru27'].includes(k))) };
+  assert.deepEqual(explainSlips(old, [{ typed: 'хорошем', target: 'хорошим' }], { unit: 'ru25' }).map((x) => x.unit), ['ru17']);
+});
+
+test('Russian word boundaries: a dropped hyphen and "вообщем" are unit 23, once reached', () => {
+  const ru = COURSES.ru;
+  const b = (input, target, unit) => boundarySlips(ru, input, target, { unit }).map((x) => x.unit);
+  for (const [input, target] of [['мы опоздали изза пробки', 'Мы опоздали из-за пробки.'], ['мы опоздали из за пробки', 'Мы опоздали из-за пробки.'],
+    ['что то случилось', 'Что-то случилось?'], ['наконец то', 'Наконец-то!'], ['вообщем всё хорошо', 'В общем, всё хорошо.'], ['я вообщем не понимаю', 'Я вообще не понимаю.']]) {
+    assert.deepEqual(b(input, target, 'ru23'), ['ru23'], input);
+    assert.deepEqual(b(input, target, 'ru10'), [], `${input}: not before unit 23`);
+  }
+  assert.deepEqual(b('Мы опоздали из-за пробки', 'Мы опоздали из-за пробки.', 'ru23'), []);
+  assert.deepEqual(b('я незнаю', 'Я не знаю.', 'ru22'), ['ru22']);
+});
+
+test('Russian punctuation and capitals: a warning before unit 16, wrong from there on, never in speech', () => {
+  const ru = COURSES.ru;
+  const typed = (input, target, unit) => checkTyped(input, [target], { lang: ru.lang, lexicon: ru.lexicon, typos: false, hyphens: true, punct: { course: ru, unit } });
+  // from unit 16 on: wrong, with the reason
+  for (const [input, target, kind] of [
+    ['Я думаю что он прав.', 'Я думаю, что он прав.', 'comma'], ['Я хочу но не могу', 'Я хочу, но не могу.', 'comma'], ['Напиши когда будешь дома', 'Напиши, когда будешь дома.', 'comma'],
+    ['Привет как дела?', 'Привет, как дела?', 'greeting'], ['привет, как дела?', 'Привет, как дела?', 'capital'],
+  ]) {
+    const r = typed(input, target, 'ru16');
+    assert.equal(r.result, 'wrong', input);
+    assert.equal(r.why?.code, 'punct', input);
+    assert.ok(r.why.kinds.includes(kind), `${input}: ${r.why.kinds}`);
+    assert.ok(r.why.en && /[֐-׿]/.test(r.why.he), input);
+  }
+  // before unit 16: counted, rated below a clean answer ('spelling'), with a note
+  const early = typed('это мама', 'Это мама.', 'ru02');
+  assert.equal(early.result, 'spelling');
+  assert.equal(early.note?.code, 'punct');
+  assert.deepEqual(early.note.kinds, ['capital']);
+  // right as written: unchanged
+  assert.equal(typed('Я думаю, что он прав.', 'Я думаю, что он прав.', 'ru16').result, 'ok');
+  assert.equal(typed('Это мама', 'Это мама.', 'ru02').result, 'ok');
+  // a word item has no capital to ask for; an alternative answer is checked against itself
+  assert.equal(typed('мама', 'мама', 'ru01').result, 'ok');
+  assert.equal(checkTyped('Я думаю, он прав.', ['Я думаю, что он прав.', 'Я думаю, он прав.'], { lang: ru.lang, lexicon: ru.lexicon, typos: false, punct: { course: ru, unit: 'ru16' } }).result, 'ok');
+  // a comma the target does not have is never asked for, nor one of another kind (a list, two clauses)
+  assert.equal(typed('Я опаздываю извини.', 'Я опаздываю, извини.', 'ru16').result, 'ok');
+  // a wrong word stays wrong for its own reason
+  assert.equal(typed('Я думаю что он прав', 'Я знаю, что он прав.', 'ru16').why, undefined);
+  // speech: no commas from a recogniser, so no check
+  assert.ok(checkSpoken(['я думаю что он прав'], ['Я думаю, что он прав.'], ru.lang, ru.lexicon).ok);
+  // other courses: no check, whatever is passed
+  assert.equal(checkTyped('quiero un café', ['Quiero un café.'], { lang: 'es-ES', lexicon: COURSES.es.lexicon, punct: { course: COURSES.es, unit: 'es04' } }).result, 'ok');
+});

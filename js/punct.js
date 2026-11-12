@@ -1,4 +1,152 @@
-// Russian punctuation checks for writing (W1-R, ROADMAP B10). Pure.
-// Stub created in Wave 0 so that other packages can import it before it is built; the owner fills it.
+// Russian punctuation and capitals in a written answer (W1-R, ROADMAP B10). Pure: no DOM, loads in Node.
+//
+// The grader compares words and leaves punctuation and case out (js/grade.js PUNCT), which is right for
+// every course but one: in the literacy course, writing a message properly is the skill. Unit 16 teaches
+// the commas and capitals of everyday messages, so from there on they count:
+//   · a comma before что, но, а, когда, если, потому что (Я думаю, что он прав. Я хочу, но не могу.);
+//   · a greeting, and a name or a word used to call someone, set off by commas (Привет, как дела? Мама, я дома.);
+//   · a capital letter at the start of a sentence, and at the start of a name.
+// Units 29 and 30, once the course has them, add the commas around little words (конечно, кстати, во-первых)
+// and before a question inside a sentence (Я не знаю, где он).
+// The check follows the answer it is compared with: only a comma that answer has is asked for, and only
+// these kinds — a comma the learner adds, or one of another kind left out, is never held against them.
+// Before unit 16 a slip here is a warning (the answer counts, rated "hard"); from unit 16 on it costs the
+// item. Typed answers only: a speech recogniser writes no commas, and checkSpoken never asks.
 
-export {};
+const CONJ = new Set(['что', 'но', 'а', 'когда', 'если', 'потому']);
+// Unit 29: little words set off by commas (вводные слова), and unit 30: words that open a question inside a sentence.
+const LITTLE = new Set(['конечно', 'наверное', 'кстати', 'во-первых', 'во-вторых', 'в-третьих', 'например', 'по-моему', 'по-твоему',
+  'сожалению', 'счастью', 'значит', 'кажется', 'пожалуй', 'видимо', 'правда', 'вообще-то', 'может', 'наоборот', 'пожалуйста', 'общем', 'кстати']);
+const QUESTION = new Set(['где', 'куда', 'откуда', 'кто', 'как', 'почему', 'зачем', 'сколько', 'какой', 'какая', 'какое', 'какие', 'чей', 'чья', 'чьё', 'чье', 'ли']);
+// Greetings and polite words that open a message and are set off by a comma (Привет, …; Доброе утро, …).
+const GREET = new Set(['привет', 'здравствуй', 'здравствуйте', 'пока', 'алло', 'доброе', 'добрый', 'спокойной', 'спасибо', 'извини', 'извините', 'прости', 'простите']);
+// Words people call each other by, which take commas like a name (Мама, я дома. Спасибо, бабушка!).
+const ADDRESS = new Set(['мама', 'папа', 'мамочка', 'папочка', 'мам', 'пап', 'бабушка', 'дедушка', 'бабуля', 'дедуля', 'ба', 'сынок', 'сын', 'дочка',
+  'доченька', 'дочь', 'сестрёнка', 'сестренка', 'братик', 'ребята', 'друзья', 'дорогой', 'дорогая', 'дорогие', 'милый', 'милая', 'солнышко',
+  'тётя', 'тетя', 'дядя', 'малыш', 'коллеги', 'внучек', 'внучка', 'внучок', 'родной', 'родная']);
+
+const norm = (w) => w.toLowerCase().replace(/́/g, '').replace(/ё/g, 'е').replace(/[‐‑]/g, '-');
+const isUpper = (w) => { const ch = w.replace(/^[^\p{L}]+/u, '')[0] || ''; return ch !== ch.toLowerCase(); };
+
+// The words of a text, each with what stands before it: { raw, w, sep, start } — start: it opens a sentence.
+export function tokens(text) {
+  const s = String(text ?? '');
+  const out = [];
+  const re = /[\p{L}\p{M}]+(?:[-‐‑][\p{L}\p{M}]+)*/gu;
+  let last = 0, m;
+  while ((m = re.exec(s))) {
+    const sep = s.slice(last, m.index);
+    out.push({ raw: m[0], w: norm(m[0]), sep, start: !out.length || /[.!?…]/.test(sep) });
+    last = m.index + m[0].length;
+  }
+  return out;
+}
+
+// Word-by-word pairs of two texts (longest common subsequence of their words): [[ti, ui], …].
+function align(a, b) {
+  const m = a.length, n = b.length;
+  const L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = a[i].w === b[j].w ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = [];
+  let i = 0, j = 0;
+  while (i < m && j < n) {
+    if (a[i].w === b[j].w) { out.push([i, j]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return out;
+}
+
+// How strict the check is for an item of `unitId`: null (not a literacy course with unit 16, or no unit),
+// or { level: 'warn' | 'strict', little, questions } — little / questions: units 29 / 30 reached.
+export function punctLevel(course, unitId) {
+  if (!course?.script || !String(course.lang || '').startsWith('ru')) return null;
+  const at = (id) => course.unitById?.[id]?.index ?? -1;
+  const from = at('ru16'), here = at(unitId);
+  if (from < 0 || here < 0) return null;
+  const reached = (id) => at(id) >= 0 && here >= at(id);
+  return { level: here >= from ? 'strict' : 'warn', little: reached('ru29'), questions: reached('ru30') };
+}
+
+// What is missing from `input` compared with `target`: a list of { kind, word } in the order they occur,
+// kind 'comma' | 'greeting' | 'address' | 'little' | 'capital' | 'name'. Empty: nothing missing.
+// opts.names: the people of the course's texts (Аня, Даня), and opts.lexicon: its words — to tell a name that
+// opens a sentence ("Аня, ты спишь?") from a word.
+export function missingMarks(input, target, { little = false, questions = false, lexicon = null, names = null } = {}) {
+  const t = tokens(target), u = tokens(input);
+  if (!t.length || !u.length) return [];
+  const out = [];
+  const pairs = align(t, u);
+  const at = new Map(pairs);
+  const name = (x) => !x.start && isUpper(x.raw);
+  const known = (w) => !!lexicon && w.split('-').every((p) => lexicon.has(p));
+  const nameLike = (x) => isUpper(x.raw) && (!x.start || !!names?.has(x.w) || (!!lexicon && !known(x.w)));
+  const callWord = (x) => ADDRESS.has(x.w) || nameLike(x);
+  // The words of the target from k on, up to the next comma or the end of the sentence.
+  const segment = (k) => {
+    const seg = [t[k]];
+    for (let j = k + 1; j < t.length && !/[,.!?…;:—–]/.test(t[j].sep); j++) seg.push(t[j]);
+    return seg;
+  };
+  for (let k = 1; k < t.length; k++) {
+    if (!/,/.test(t[k].sep) || !at.has(k)) continue;
+    const j = at.get(k);
+    if (j === 0 || /,/.test(u[j].sep)) continue;
+    // (the comma's left side: from the start of its sentence or the comma before)
+    let s = k - 1;
+    while (s > 0 && !t[s].start && !/[,;:—–]/.test(t[s].sep)) s--;
+    const left = t.slice(s, k), right = segment(k);
+    const endsSentence = k + right.length >= t.length || /[.!?…]/.test(t[k + right.length].sep);
+    const say = (xs) => xs.map((x) => x.raw).join(' ');
+    let issue = null;
+    // In this order: a joining word (что, но…), a little word (unit 29), a name or call word, a greeting, and a
+    // question inside a sentence (unit 30: "Я не знаю, где он", "Спроси, можно ли войти") — so "Кстати, где
+    // ключи?" is about кстати, and "Привет, как дела?" about the greeting.
+    const lw = little ? [...left.slice(-3), ...right.slice(0, 3)].find((x) => LITTLE.has(x.w)) : null;
+    if (CONJ.has(t[k].w)) issue = { kind: 'comma', word: t[k].raw };
+    else if (lw) issue = { kind: 'little', word: lw.raw };
+    else if (right.length <= 2 && endsSentence && right.every(callWord)) issue = { kind: 'address', word: say(right) };
+    else if (left[0].start && left.length <= 2 && GREET.has(left[0].w)) issue = { kind: 'greeting', word: say(left) };
+    else if (left[0].start && left.length <= 2 && left.every(callWord)) issue = { kind: 'address', word: say(left) };
+    else if (questions && (QUESTION.has(t[k].w) || t[k + 1]?.w === 'ли')) issue = { kind: 'comma', word: t[k].raw };
+    if (issue && !out.some((x) => x.kind === issue.kind && x.word === issue.word)) out.push(issue);
+  }
+  // Capitals: the answer starts with one when the target is a sentence (starts with one); every word the
+  // target writes with one keeps it — a sentence's first word, a name. (A word after "?" or "!" in quoted
+  // speech is not capitalised: «Кто там?» — спросил дедушка. Only the target's own capitals are asked for.)
+  const capital = isUpper(t[0].raw) && !isUpper(u[0].raw) ? { kind: 'capital', word: u[0].raw } : null;
+  for (const [ti, ui] of pairs) {
+    if (!isUpper(t[ti].raw) || isUpper(u[ui].raw)) continue;
+    const issue = name(t[ti]) ? { kind: 'name', word: t[ti].raw } : { kind: 'capital', word: u[ui].raw };
+    if (issue.kind === 'capital' && capital) continue;
+    if (!out.some((x) => x.kind === issue.kind)) out.push(issue);
+  }
+  if (capital) out.push(capital);
+  return out;
+}
+
+// The line shown under the verdict, English and Hebrew; [[…]] marks Russian. At most two issues are named.
+const LINES = {
+  comma: (w) => ({ en: `Put a comma before [[${w}]].`, he: `שמים פסיק לפני [[${w}]].` }),
+  greeting: (w) => ({ en: `A greeting is set off by a comma: [[${w},]] …`, he: `ברכה מופרדת בפסיק: [[${w},]] …` }),
+  address: (w) => ({ en: `A name, or a word you call someone by, is set off by commas: [[${w}]].`, he: `שם, או מילה שבה פונים למישהו, מופרדים בפסיקים: [[${w}]].` }),
+  little: (w) => ({ en: `A little word such as [[${w}]] is set off by commas.`, he: `מילה קטנה כמו [[${w}]] מופרדת בפסיקים.` }),
+  capital: (w) => ({ en: `A sentence starts with a capital letter: [[${w[0].toUpperCase() + w.slice(1)}]].`, he: `משפט מתחיל באות גדולה: [[${w[0].toUpperCase() + w.slice(1)}]].` }),
+  name: (w) => ({ en: `A name starts with a capital letter: [[${w}]].`, he: `שם מתחיל באות גדולה: [[${w}]].` }),
+};
+export function punctNote(issues) {
+  const lines = issues.slice(0, 2).map((x) => LINES[x.kind](x.word));
+  return { code: 'punct', kinds: issues.map((x) => x.kind), en: lines.map((l) => l.en).join(' '), he: lines.map((l) => l.he).join(' ') };
+}
+
+// For js/grade.js checkTyped: a right answer, checked for its commas and capitals. punct: { course, unit } (or
+// what punctLevel returns). Returns the result unchanged, or — with something missing — 'spelling' with a
+// note (before unit 16: it counts, rated below a clean answer) or 'wrong' with the reason (from unit 16 on).
+export function withPunct(r, input, punct, { lexicon = null } = {}) {
+  if (!r || r.result === 'wrong' || !punct) return r;
+  const p = punct.course ? punctLevel(punct.course, punct.unit) : punct;
+  if (!p || !p.level) return r;
+  const names = punct.course?.people || p.names || null;
+  const issues = missingMarks(input, r.best, { little: !!p.little, questions: !!p.questions, lexicon: lexicon || punct.course?.lexicon || null, names });
+  if (!issues.length) return r;
+  const note = punctNote(issues);
+  return p.level === 'strict' ? { ...r, result: 'wrong', why: note, punct: issues } : { ...r, result: r.result === 'ok' ? 'spelling' : r.result, note, punct: issues };
+}

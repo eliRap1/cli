@@ -62,18 +62,39 @@ export function keyRow(input, course, onSwap) {
     onpointerdown: (e) => { e.preventDefault(); fn(); },
     onclick: (e) => { if (e.detail === 0) fn(); },
   });
-  const put = (ch) => act(() => input.setRangeText(ch, input.selectionStart, input.selectionEnd, 'end'));
+  // A one-shot Shift (ROADMAP B10): the next letter is a capital, then the keys are small again — a
+  // sentence or a name starts with a capital, and from unit 16 on the literacy course checks it.
+  let shift = false;
+  const letters = [];
+  let shiftKey = null;
+  const setShift = (on) => {
+    shift = on;
+    if (!shiftKey) return;
+    shiftKey.setAttribute('aria-pressed', String(on));
+    shiftKey.classList.toggle('on', on);
+    for (const b of letters) b.textContent = on ? b.dataset.ch.toLocaleUpperCase(course.lang) : b.dataset.ch;
+  };
+  const put = (ch) => act(() => {
+    const big = shift && /\p{L}/u.test(ch);
+    input.setRangeText(big ? ch.toLocaleUpperCase(course.lang) : ch, input.selectionStart, input.selectionEnd, 'end');
+    if (big) setShift(false);
+  });
   const back = act(() => {
     const a = input.selectionStart, b = input.selectionEnd;
     if (a !== b) input.setRangeText('', a, b, 'end');
     else if (a > 0) input.setRangeText('', a - 1, a, 'end');
   });
   const key = (ch, cls = '') => h('button.key' + cls, { type: 'button', tabIndex: -1, 'aria-label': ch === ' ' ? t('keySpace') : null, ...on(put(ch)) }, ch === ' ' ? h('span.space-bar') : ch);
+  // A letter key remembers its small letter, so Shift can show the capital on it.
+  const letter = (ch) => { const b = key(ch); b.dataset.ch = ch; letters.push(b); return b; };
   const swap = (sys) => () => { if (!input.disabled) onSwap(sys); };
   if (course.script && course.keyboard && !state.settings.sysKb) {
     input.inputMode = 'none';
+    shiftKey = h('button.key.wide.shift', { type: 'button', tabIndex: -1, 'aria-label': t('keyShift'), 'aria-pressed': 'false', ...on(() => { if (!input.disabled) setShift(!shift); }) }, shiftIcon());
+    const rows = course.keyboard.map((row) => [...row].map((ch) => letter(ch)));
+    // (Shift opens the last row of letters, where a phone keyboard has it)
     return h('div.kbd', { lang: course.lang, dir: 'ltr' },
-      course.keyboard.map((row) => h('div.kbd-row', [...row].map((ch) => key(ch)))),
+      rows.map((keys, i) => h('div.kbd-row', i === rows.length - 1 ? [shiftKey, ...keys] : keys)),
       h('div.kbd-row',
         h('button.key.wide', { type: 'button', tabIndex: -1, 'aria-label': t('kbdSystem'), ...on(swap(true)) }, icon('kbd', 20)),
         key(','), key('?'), key(' ', '.space'), key('.'), key('!'), key('-'),
@@ -84,4 +105,12 @@ export function keyRow(input, course, onSwap) {
   return h('div.keys', { dir: 'ltr' },
     course.keys.map((ch) => key(ch)),
     course.script ? h('button.key', { type: 'button', tabIndex: -1, 'aria-label': t('kbdApp'), ...on(swap(false)) }, icon('kbd', 18)) : null);
+}
+
+// The Shift key's arrow, drawn in the icon family's style (24px grid, 1.75 stroke): js/ui.js has no such icon.
+function shiftIcon(size = 20) {
+  const span = document.createElement('span');
+  span.className = 'ico';
+  span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 4.5 12.5H9V19h6v-6.5h4.5z"/></svg>`;
+  return span;
 }

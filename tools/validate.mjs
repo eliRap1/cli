@@ -270,12 +270,15 @@ for (const id of ids) {
         warns.push(...d.warns);
         // A unit's model answer is said by the learner: every word of it taught by the end of the unit. The
         // Russian course teaches spelling to people who speak Russian, so there it is only a note.
+        // "Dani" stands for the learner's name as a whole word only, as the app reads it (grade.js, engine.js):
+        // "Daniel" is a name of its own, to be taught like any other word.
         const { STAND_IN } = await import('../js/grade.js');
+        const standIn = new RegExp(`(?<![\\p{L}\\p{N}])${STAND_IN}(?![\\p{L}\\p{N}])`, 'gu');
         for (const u of built.units) {
           const m = u.talk?.model;
           if (!m) continue;
           const known = cov.knownAfter(built, u.index, { stories: 'through' });
-          const said = (Array.isArray(m) ? m : [m]).map((x) => String(x).replaceAll(STAND_IN, ' '));
+          const said = (Array.isArray(m) ? m : [m]).map((x) => String(x).replace(standIn, ' '));
           const unknown = [...new Set(said.flatMap((x) => cov.unknownIn(x, known, built).unknown))];
           if (unknown.length) (id === 'ru' ? warns : errs).push(`${u.id}: talk.model words not taught by the end of the unit: ${unknown.join(', ')}`);
         }

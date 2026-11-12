@@ -18,6 +18,9 @@ import { aiReady } from '../ai.js';
 
 const pick = (o) => o[state.ui] || o.en;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// After a recording is stopped, the time its microphone takes to be let go (the recorder's last data, then
+// its stop event) before anything is said: see away() in renderStory.
+const MIC_GAP = 250;
 
 // This view takes a part to play from the address (#/story?unit=…&role=…): the Talk tab shows its "Be <name>"
 // buttons only while this is so (js/views/talk.js).
@@ -172,7 +175,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
     const rows = textRows({ lines: story.lines, course, missed, play: (l) => { if (audioOn()) speak(l.t, course.lang, voice(l.who)); } });
     // Speaking the conversation: the device plays the others, the learner says one character's lines.
     const roles = cast.length ? h('div.story-roles', h('div.label', t('storyRolesLead')),
-      h('div.row.wrap', cast.map((who) => h('button.btn.ghost', { type: 'button', onclick: () => { stop(); roleplay(who); } }, t('storyBe', { who }))))) : null;
+      h('div.row.wrap', cast.map((who) => h('button.btn.ghost', { type: 'button', onclick: () => away(() => roleplay(who)) }, t('storyBe', { who }))))) : null;
     show(
       h('div.card.story', head(),
         total ? h('div.story-score', t('storyScore', { ok: correct, n: total })) : null,
@@ -180,7 +183,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
         roles,
         // A text message read is one to answer: written to the tutor, which corrects the spelling.
         course.script && writeBack && !story.noReply ? h('div.story-roles.write-back', h('div.label', t('writeBackLead')),
-          h('button.btn.ghost', { type: 'button', onclick: () => { stop(); writeBack({ correct, total }); } }, icon('pen', 18), ' ', t('writeBack'))) : null,
+          h('button.btn.ghost', { type: 'button', onclick: () => away(() => writeBack({ correct, total })) }, icon('pen', 18), ' ', t('writeBack'))) : null,
         h('p.hint', t('storyShadow')),
         h('div.story-rows', rows),
         // The whole conversation said after the voice, line by line (js/record.js; null without a recorder),
@@ -190,9 +193,9 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
       // When the text scrolls to a missed line, the offer to play a part (or to write back) stays one tap away.
       (roles || (course.script && writeBack && !story.noReply)) && missed.size ? h('div.row',
         roles ? h('button.btn.link', { type: 'button', onclick: () => roles.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, t('storyPlayPart'))
-          : h('button.btn.link', { type: 'button', onclick: () => { stop(); writeBack({ correct, total }); } }, t('writeBack')),
-        primary(t('continue'), () => { stop(); done({ correct, total }); }))
-        : primary(t('continue'), () => { stop(); done({ correct, total }); }));
+          : h('button.btn.link', { type: 'button', onclick: () => away(() => writeBack({ correct, total })) }, t('writeBack')),
+        primary(t('continue'), () => away(() => done({ correct, total }))))
+        : primary(t('continue'), () => away(() => done({ correct, total }))));
     const first = rows.find((r, n) => missed.has(n));
     if (first) requestAnimationFrame(() => first.scrollIntoView({ block: 'center' }));
   }
@@ -202,6 +205,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
   async function roleplay(who) {
     phase = 'roleplay';
     const mine = ++token;
+    setEnter(null); // (Enter was the reveal's Continue: it must not end the part half-way)
     const log = h('div.story-rows.roleplay');
     const status = h('div.heard', { 'aria-live': 'polite' });
     const foot2 = h('div.row.wrap');
@@ -236,28 +240,41 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
     }));
   }
 
-  // One line of the learner's: said into the microphone (one free retry), or said aloud and self-checked.
+  // One line of the learner's: said into the microphone (one free retry), or said aloud and checked by the
+  // learner against the line, which is shown first. A part played from the Talk tab starts before the text
+  // has been on screen at all: a verdict on a line not seen would be a guess, and so would its score.
   function yourLine(l, status, foot2, mine) {
     return new Promise((resolve) => {
       status.className = 'heard';
       status.textContent = '';
-      const finish = (ok) => { listening?.stop(); listening = null; foot2.replaceChildren(); resolve(ok); };
-      // Said aloud, the learner judges: as without a microphone, and also after "Show answer" or when the
-      // recogniser fails (offline, no permission) — a broken recogniser must not fail every line.
-      const selfCheck = () => foot2.replaceChildren(
-        h('button.btn.bad', { type: 'button', onclick: () => finish(false) }, t('notYet')),
-        h('button.btn.good', { type: 'button', onclick: () => finish(true) }, t('gotItSelf')));
+      let mic = null;
+      const finish = (ok) => { listening?.stop(); listening = null; setEnter(null); foot2.replaceChildren(); resolve(ok); };
+      // The line, then the learner's own verdict: after "Show answer", without a microphone, and when the
+      // recogniser fails (offline, no permission) — a broken recogniser must not fail every line. note: why
+      // the microphone did not check it, above the line (the learner has just said it). Enter gives no
+      // verdict: that is the learner's to choose.
+      const showLine = (note = '') => {
+        listening?.stop();
+        listening = null;
+        mic?.classList.remove('live');
+        status.className = 'heard';
+        status.replaceChildren(note ? h('div.heard-note', note) : '', h('bdi', tl(l.st || l.t, course)));
+        setEnter(null);
+        foot2.replaceChildren(
+          h('button.btn.bad', { type: 'button', onclick: () => finish(false) }, t('notYet')),
+          h('button.btn.good', { type: 'button', onclick: () => finish(true) }, t('gotItSelf')));
+      };
+      // Without a recogniser: said aloud first, then the line on "Show answer".
+      const sayAloud = () => {
+        status.className = 'heard';
+        status.textContent = t('storySayIt');
+        const show = primary(t('showAnswer'), () => showLine());
+        show.classList.add('rp-show');
+        foot2.replaceChildren(show);
+      };
       if (canRecognize && state.settings.mic !== false) {
         let tries = 0;
-        const mic = h('button.mic.small', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 30));
-        const showLine = () => {
-          listening?.stop();
-          listening = null;
-          mic.classList.remove('live');
-          status.className = 'heard';
-          status.replaceChildren(h('bdi', tl(l.st || l.t, course)));
-          selfCheck();
-        };
+        mic = h('button.mic.small', { type: 'button', 'aria-label': t('tapSpeak') }, icon('mic', 30));
         mic.onclick = () => {
           if (listening) return listening.stop();
           stopSpeaking();
@@ -279,15 +296,12 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
             if (listening !== rec || mine !== token) return;
             listening = null;
             mic.classList.remove('live');
-            status.className = 'heard';
-            status.textContent = t(e.message === 'network' ? 'micNetwork' : 'micError');
-            selfCheck();
+            showLine(t(e.message === 'network' ? 'micNetwork' : 'micError'));
           });
         };
-        foot2.replaceChildren(mic, h('button.btn.link', { type: 'button', onclick: showLine }, t('showAnswer')));
+        foot2.replaceChildren(mic, h('button.btn.link', { type: 'button', onclick: () => showLine() }, t('showAnswer')));
       } else {
-        status.textContent = t('storySayIt');
-        selfCheck();
+        sayAloud();
       }
     });
   }
@@ -302,16 +316,38 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
     }
   }
 
-  function stop() {
+  // Stops what plays, and what records: the reveal's "Shadow the whole conversation" and a take of one of
+  // its "Record" buttons. Left to itself, js/record.js stops them only once their part of the screen is
+  // gone, up to 400 ms later — the shadowing then silences the voice, by then the role-play's first line or
+  // the next step's — and keeps the microphone open meanwhile. record.js has no stop for other screens to
+  // call, so their own Stop buttons do it. A take stopped by its button goes on to be compared unless its
+  // box has left the screen: it is taken off, as the screen is being left (takes: false, when sound is
+  // switched off, leaves takes alone). Returns whether something was recording.
+  function stop({ takes = true } = {}) {
     token++;
     listening?.stop();
     listening = null;
+    const shadow = [...body.querySelectorAll('.rec-sh-stop:not([hidden])')];
+    const live = takes ? [...body.querySelectorAll('.rec-btn.live')] : [];
+    shadow.forEach((b) => b.click());
+    live.forEach((b) => { b.click(); b.closest('.rec-box')?.remove(); });
     stopSpeaking();
+    return shadow.length + live.length > 0;
+  }
+
+  // Leaves the reveal for what comes next (a part to play, the next step, the tutor). After a recording, a
+  // moment later: its microphone is let go just after it stops, and record.js's rule is that nothing is
+  // said while a microphone is open (iOS turns the voice down then). Leaving another way meanwhile (the
+  // close button, another choice) cancels it.
+  function away(fn) {
+    if (!stop()) return fn();
+    const mine = token;
+    setTimeout(() => { if (mine === token) fn(); }, MIC_GAP);
   }
 
   // Sound was switched off: whatever is playing stops, and a story that was being listened to is read.
   function mute() {
-    stop();
+    stop({ takes: false });
     if (phase === 'listen') read();
   }
 

@@ -3251,8 +3251,7 @@ export default {
     "who": "Julia",
     "t": "Tomer, das ist Berlin. Hier ist die Miete immer hoch.",
     "en": "Tomer, this is Berlin. The rent here is always high.",
-    "he": "תומר, זו ברלין. פה שכר הדירה תמיד גבוה.",
-    "use": true
+    "he": "תומר, זו ברלין. פה שכר הדירה תמיד גבוה."
    },
    {
     "who": "Frau Weber",
@@ -3271,7 +3270,8 @@ export default {
     "who": "Frau Weber",
     "t": "Ab Montag. Hier sind die Schlüssel.",
     "en": "From Monday. Here are the keys.",
-    "he": "מיום שני. הנה המפתחות."
+    "he": "מיום שני. הנה המפתחות.",
+    "use": true
    },
    {
     "who": "Julia",
@@ -3390,9 +3390,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Ja, mir ist sehr kalt. Ist das Wetter in Berlin immer so?",
-    "en": "Yes, I'm very cold. Is the weather in Berlin always like this?",
-    "he": "כן, קר לי מאוד. מזג האוויר בברלין תמיד ככה?",
+    "t": "Ja, mir ist sehr kalt. Ist das Wetter hier immer so?",
+    "en": "Yes, I'm very cold. Is the weather here always like this?",
+    "he": "כן, קר לי מאוד. מזג האוויר פה תמיד ככה?",
     "use": true
    },
    {
@@ -3859,14 +3859,14 @@ export default {
     "who": "Tomer",
     "t": "Ihr Bruder? Und wie findest du ihn?",
     "en": "Her brother? And what do you think of him?",
-    "he": "האח שלה? ומה דעתך עליו?"
+    "he": "האח שלה? ומה דעתך עליו?",
+    "use": true
    },
    {
     "who": "Anna",
     "t": "Ich finde ihn sehr nett. Er ist Lehrer in Potsdam.",
     "en": "I think he's very nice. He's a teacher in Potsdam.",
-    "he": "הוא נראה לי נחמד מאוד. הוא מורה בפוטסדאם.",
-    "use": true
+    "he": "הוא נראה לי נחמד מאוד. הוא מורה בפוטסדאם."
    },
    {
     "who": "Max",
@@ -4009,9 +4009,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Ja, sehr! Das schmeckt mir wirklich gut.",
-    "en": "Yes, very much! I really like it.",
-    "he": "כן, מאוד! זה ממש טעים לי.",
+    "t": "Ja, sehr! Das schmeckt mir.",
+    "en": "Yes, very much! I like it.",
+    "he": "כן, מאוד! זה טעים לי.",
     "use": true
    },
    {
@@ -4171,9 +4171,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Ich fühle mich nicht gut. Ich habe Kopfschmerzen und Fieber.",
-    "en": "I don't feel well. I have a headache and a temperature.",
-    "he": "אני לא מרגיש טוב. יש לי כאב ראש וחום.",
+    "t": "Ich fühle mich nicht gut. Ich habe Fieber und Kopfschmerzen.",
+    "en": "I don't feel well. I have a temperature and a headache.",
+    "he": "אני לא מרגיש טוב. יש לי חום וכאב ראש.",
     "use": true
    },
    {
@@ -4235,9 +4235,9 @@ export default {
    },
    {
     "who": "Dr. Wolf",
-    "t": "Gute Besserung, Tomer!",
-    "en": "Get well soon, Tomer!",
-    "he": "רפואה שלמה, תומר!"
+    "t": "Gute Besserung!",
+    "en": "Get well soon!",
+    "he": "רפואה שלמה!"
    }
   ],
   "questions": [
@@ -4377,9 +4377,9 @@ export default {
    },
    {
     "who": "Frau Neumann",
-    "t": "Gut. Und wie ist Ihr Nachname? Würden Sie das bitte buchstabieren?",
-    "en": "Good. And what's your surname? Would you spell it, please?",
-    "he": "טוב. ומה שם המשפחה שלך? תוכל לאיית אותו, בבקשה?"
+    "t": "Gut. Wie war noch mal Ihr Nachname? Würden Sie das bitte buchstabieren?",
+    "en": "Good. What was your surname again? Would you spell it, please?",
+    "he": "טוב. מה היה שם המשפחה שלך? תוכל לאיית אותו, בבקשה?"
    },
    {
     "who": "Tomer",

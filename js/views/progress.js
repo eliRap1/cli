@@ -10,7 +10,7 @@ import { DAY, dayKey, dayStart, addDays } from '../srs.js';
 import { streakInfo } from '../motivation.js';
 import { levelBox, weekStrip, badge, milestoneFromId, dayFormat } from './motiv.js';
 import { soundsCard } from './sounds.js';
-import { connectedMinutes } from './listen.js';
+import { connectedMinutes, weekLine } from './listen.js';
 
 // ROADMAP §2 asks for the listening bar to say what it measures ("Listening (taught sentences)") beside
 // connected listening. The label's string belongs to js/strings/progress2.js; until it is there, the bar
@@ -60,7 +60,7 @@ export function progressView() {
       h('div.meter-v', acc == null ? '–' : Math.round(acc * 100) + '%'),
       h('div.sub', rec ? t('nAttempts', { n: rec.n }) : t('notYetPractised'))),
     sk === connected ? h('a.meter-note', { href: '#/listen' }, icon(course.script ? 'eye' : 'ear', 16),
-      h('span', t(course.script ? 'lsWeekRead' : 'lsWeek', { n: week })), icon('chev', 14)) : null];
+      h('span', weekLine(course, week)), icon('chev', 14)) : null];
   }), h('p.hint', t('pSkillsHint')));
 
 

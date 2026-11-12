@@ -53,7 +53,21 @@ const MORE_UNITS = { es: [es2], de: [de2], fr: [fr2], it: [it2], pt: [pt2], ru: 
 // "I am" + an adjective (with an optional "very"), per language, and the adjective's feminine.
 const FIRST_PERSON = {
   // (fem: the other gender's form — feminine for a masculine word, masculine for a feminine one)
-  fr: { re: /(\b[Jj]e suis (?:très |pas |un peu )?)(\p{L}+)/u, fem: (w) => (/ée$|te$/.test(w) ? w.slice(0, -1) : /euse$/.test(w) ? w.slice(0, -3) + 'x' : /[éti]$/.test(w) ? w + 'e' : /eux$/.test(w) ? w.slice(0, -1) + 'se' : null) },
+  // more: other ways French speaks of the speaker, used for the other gender's form only (re alone scores a
+  // line in pickLines, so the lines picked stay those of before): "Je ne suis pas fatigué", "j'étais
+  // petite", "je me suis levé(e)" and a "Désolé(e)" that opens a clause (cap: it is capitalised there).
+  fr: {
+    re: /(\b[Jj]e suis (?:très |pas |un peu )?)(\p{L}+)/u,
+    more: [
+      { re: /((?:^|[^\p{L}])[Jj]e ne suis (?:pas |plus |jamais )(?:très |encore |du tout )?)(\p{L}+)/u },
+      { re: /((?:^|[^\p{L}])[Jj]['’](?:étais|ai été) (?:très |un peu |pas |si |tellement |toujours |déjà )?)(\p{L}+)/u },
+      { re: /((?:^|[^\p{L}])[Jj]e (?:ne )?(?:me |m['’])suis (?:pas |bien |déjà |vite |enfin |trop )?)(\p{L}+)/u },
+      { re: /((?:^|[.!?…,;:—–]\s*))([Dd]ésolée?)(?!\p{L})/u, cap: true },
+    ],
+    // (a participle that does not agree after "me": je me suis dit, demandé, fait faire, rendu compte)
+    keep: new Set(['dit', 'demandé', 'parlé', 'téléphoné', 'écrit', 'promis', 'permis', 'souri', 'plu', 'menti', 'ressemblé', 'fait', 'rendu', 'acheté', 'lavé les']),
+    fem: (w) => (/ée$|te$/.test(w) ? w.slice(0, -1) : /euse$/.test(w) ? w.slice(0, -3) + 'x' : /[éti]$/.test(w) ? w + 'e' : /eux$/.test(w) ? w.slice(0, -1) + 'se' : null),
+  },
   es: { re: /(\b(?:[Ee]stoy|[Ss]oy|[Dd]e(?= pequeñ)) (?:muy |un poco )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
   it: { re: /(\b(?:[Ss]ono|[Ss]to) (?:molto |un po' )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
   pt: { re: /(\b(?:[Ee]stou|[Ss]ou|[Tt]ô) (?:muito |um pouco )?)(\p{L}+)/u, fem: (w) => (/o$/.test(w) ? w.slice(0, -1) + 'a' : /a$/.test(w) ? w.slice(0, -1) + 'o' : null) },
@@ -66,6 +80,26 @@ const RU_GENDER = new Map([['занят', 'занята'], ['рад', 'рада'
   ['позвонил', 'позвонила'], ['сказал', 'сказала'], ['купил', 'купила'], ['видел', 'видела'], ['знал', 'знала'], ['забыл', 'забыла'], ['понял', 'поняла'],
   ['сделал', 'сделала'], ['приготовил', 'приготовила'], ['написал', 'написала'], ['работал', 'работала'], ['думал', 'думала']]
   .flatMap(([m, f]) => [[m, f], [f, m]]));
+// A line about the speaker in the other gender's form ("Je suis fatigué" → "Je suis fatiguée", "j'étais
+// petite" → "j'étais petit", "Désolé, …" → "Désolée, …"), or the line itself. real(word): the form is a word of
+// the language (not "sono io" → "ia"). Each pattern's matches are replaced from the last, so earlier offsets hold.
+const patternsCache = {};
+export function otherGender(courseId, text, real = () => true) {
+  const me = FIRST_PERSON[courseId];
+  if (!me) return text;
+  const pats = (patternsCache[courseId] ||= [{ re: me.re }, ...(me.more || [])].map((p) => ({ re: new RegExp(p.re.source, 'gu'), cap: !!p.cap })));
+  let out = String(text);
+  for (const { re, cap } of pats) {
+    for (const m of [...out.matchAll(re)].reverse()) {
+      const w = m[2], low = w.toLowerCase();
+      const fem = me.fem(low);
+      if (!fem || w.length < 3 || (!cap && w[0] !== low[0]) || me.keep?.has(low) || !real(fem)) continue;
+      const at = m.index + m[1].length;
+      out = out.slice(0, at) + (w[0] !== low[0] ? fem[0].toUpperCase() + fem.slice(1) : fem) + out.slice(at + w.length);
+    }
+  }
+  return out;
+}
 // Words that carry no content of their own in a story line.
 const INTERJECTIONS = new Set(['ok', 'okay', 'oh', 'ah', 'eh', 'euh', 'hm', 'hmm', 'mmm', 'ay', 'uf', 'uff', 'oi', 'ops', 'ой', 'ах', 'ну']);
 const STORIES = { es: esStories, de: deStories, ru: ruStories, fr: frStories, it: itStories, pt: ptStories };
@@ -354,18 +388,8 @@ export function buildCourse(raw, extra = {}) {
     // (not "sono io" → "ia", "sou o Pedro" → "a Pedro", "sono otto" → "otta").
     const me = FIRST_PERSON[raw.id];
     if (me) {
-      const re = new RegExp(me.re.source, 'gu');
       const real = (w) => course.lexicon.has(normalize(w, raw.lang)) || formsSet.has(normalize(w, raw.lang)) || (raw.id === 'ru' && RU_GENDER.has(w));
-      const swap = (text) => {
-        let swapped = text;
-        for (const m of text.matchAll(re)) {
-          const w = m[2], fem = me.fem(w);
-          if (!fem || w.length < 3 || w[0] !== w[0].toLowerCase() || !real(fem)) continue;
-          const at = m.index + m[1].length;
-          swapped = swapped.slice(0, at) + fem + swapped.slice(at + w.length);
-        }
-        return swapped;
-      };
+      const swap = (text) => otherGender(raw.id, text, real);
       // (the line itself, and each other wording of it: "Je suis fatiguée. J'aimerais un café.")
       for (const text of [line, ...out]) { const x = swap(text); if (x !== text) out.push(x); }
     }

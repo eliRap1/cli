@@ -7,7 +7,7 @@
 // the current line marked and its few new words a tap away.
 
 import { h, icon, tl, toast, go, leave } from '../ui.js';
-import { t } from '../i18n.js';
+import { t, STRINGS } from '../i18n.js';
 import { state, save, courseState, addTime, timeOf } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerStep, registerRoute } from '../registry.js';
@@ -15,6 +15,7 @@ import { speak, stopSpeaking, reviewVoice, regionName } from '../tts.js';
 import { words } from '../grade.js';
 import { DAY, dayStart } from '../srs.js';
 import * as L from '../listen.js';
+import { outsideMinutes } from '../kit.js';
 import { castOf, textRows, shadowBlock } from './story.js';
 
 const pick = (o) => (o ? o[state.ui] || o.en : '');
@@ -27,12 +28,25 @@ const KINDS = ['dialogue', 'message', 'voicemail', 'notice', 'menu', 'monologue'
 const byCourse = (listen, read) => ({ toString: () => (COURSES[state.course]?.script ? read : listen) });
 const TITLE = byCourse('lsTitle', 'lsTitleRead');
 
-// Minutes of connected listening in the last `days` days (today included): stories and texts heard in a
-// session or from here, and "Play all in a row" — in the literacy course, texts read. Shown here, on the
-// Talk tab and in Progress, beside the bar for single taught sentences.
+// Minutes of connected listening in the app in the last `days` days (today included): stories and texts
+// heard in a session or from here, and "Play all in a row" — in the literacy course, texts read. Play all
+// books its time as 'listen-extra', the kind that also holds the listening a learner logs from outside the
+// app (the kit's one tap "listened N min", js/kit.js): those logged minutes are taken out again, so the
+// number is only what was heard here, as the screens that show it say. Shown here, on the Talk tab and in
+// Progress, beside the bar for single taught sentences.
 export function connectedMinutes(course, { days = 7, now = Date.now() } = {}) {
-  const kinds = course.script ? ['reading'] : ['listen', 'listen-extra'];
-  return Math.round(kinds.reduce((ms, kind) => ms + timeOf(course.id, { kind, days, now }), 0) / 60000);
+  const ms = (kind) => timeOf(course.id, { kind, days, now });
+  if (course.script) return Math.round(ms('reading') / 60000);
+  const outside = outsideMinutes(course.id, { days, now })['listen-extra'] || 0;
+  return Math.max(0, Math.round((ms('listen') + ms('listen-extra')) / 60000 - outside));
+}
+
+// "Connected listening this week: N min" (reading texts, in the literacy course). Hebrew says one minute
+// as "דקה אחת", not "1 דקות": a one-minute string (lsWeek1 / lsWeekRead1, js/strings/listen.js) is used once
+// it is there.
+export function weekLine(course, n) {
+  const key = course.script ? 'lsWeekRead' : 'lsWeek';
+  return t(n === 1 && STRINGS[key + '1'] ? key + '1' : key, { n });
 }
 
 // What a source is called: "Conversation · unit 3", "Voicemail · after unit 8".
@@ -510,7 +524,7 @@ function listenView() {
   return h('div.page.ls-page',
     h('header.top', h('h1', t(String(TITLE))), h('div.sub', course.name[ui])),
     h('p.lead', t(course.script ? 'lsLeadRead' : 'lsLead')),
-    h('div.ls-week', icon(course.script ? 'eye' : 'ear', 20), h('span', t(course.script ? 'lsWeekRead' : 'lsWeek', { n: week }))),
+    h('div.ls-week', icon(course.script ? 'eye' : 'ear', 20), h('span', weekLine(course, week))),
     anyHeard && !course.script ? h('button.btn.primary.ls-allbtn', { type: 'button', onclick: () => go('listen-play?all=1') }, icon('play', 20), ' ', t('lsPlayAll')) : null,
     open.length ? h('ul.ls-list', open.map(item)) : h('div.card.ls-empty', h('p', t(course.script ? 'lsEmptyRead' : 'lsEmpty'))),
     locked > 0 && open.length ? h('p.hint', locked === 1 ? t('lsLocked1') : t('lsLocked', { n: locked })) : null);

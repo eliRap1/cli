@@ -15,7 +15,7 @@ import { aiReady, aiModel, modelName, money, estimateCost, cheapestModel, sayCor
 import * as S from '../scenes.js';
 import * as L from '../listen.js';
 import { inDays, MIC_GONE, put } from './scene.js';
-import { connectedMinutes } from './listen.js';
+import { connectedMinutes, weekLine } from './listen.js';
 // (the story view, for whether it takes a part to play: #/story?unit=…&role=…)
 import * as storyView from './story.js';
 
@@ -93,16 +93,26 @@ function convCard(course, cs) {
 }
 
 // ── Listen: the Listen screen (#/listen) has no tab; it is one tap from here and from the Course screen ──
-// This week's connected listening (reading, in the literacy course), and whether something is ready again.
+// This week's connected listening (reading, in the literacy course), and what is ready to be heard again,
+// by name — "Ready to hear again" alone would not say what is.
+const DUE_NAMED = 2;
+function dueLine(course, due) {
+  if (!due.length) return '';
+  const names = due.slice(0, DUE_NAMED).map((s) => pick(s.title));
+  const more = due.length - names.length;
+  // (titles often end in a question mark: a middle dot keeps them apart better than a comma; "+6" is
+  // isolated left to right, or the Hebrew line shows it as "6+")
+  return `${t(course.script ? 'lsDueNowRead' : 'lsDueNow')}: ${names.join(' · ')}${more > 0 ? ` (\u2066+${more}\u2069)` : ''}`;
+}
 function listenCard(course, cs, now) {
   const reads = !!course.script;
   const week = connectedMinutes(course, { days: 7, now });
-  const due = L.dueListens(course, cs, now).length;
+  const due = L.dueListens(course, cs, now);
   return card('.tk-listen', t(reads ? 'lsTitleRead' : 'lsTitle'), t(reads ? 'lsLeadRead' : 'lsLead'),
-    h('div.tk-row', h('span.tk-count', t(reads ? 'lsWeekRead' : 'lsWeek', { n: week })),
+    h('div.tk-row', h('span.tk-count', weekLine(course, week)),
       h('button.btn.primary.small', { type: 'button', onclick: () => go('listen') },
         icon(reads ? 'eye' : 'ear', 18), ' ', t(reads ? 'tkRead' : 'tkListen'))),
-    due ? h('p.hint', t(reads ? 'lsDueNowRead' : 'lsDueNow')) : null);
+    due.length ? h('p.hint.tk-due', dueLine(course, due)) : null);
 }
 
 // ── Quick questions (engine mode qa) ──

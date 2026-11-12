@@ -13,6 +13,17 @@ const TSA = /ть?ся$/;
 const TSA_HEARD = /(?:ц|тс|тц|цц|тьс|тьц)[ая]$/;
 // Written one way, said another: silent letters, and сч / жч said as щ (счастье, мужчина).
 const SILENT = /вств|стн|здн|лнц|рдц|здц|сч|жч|зч/;
+// чк, чн, нч, нщ, рщ, щн: never a ь between them (де́вочка, но́чной, по́нчик, же́нщина, помо́щник) — unit 19.
+const NO_SOFT = new Set(['чк', 'чн', 'нч', 'нщ', 'рщ', 'щн']);
+// Prefixes in з / с (unit 20): written с before a voiceless consonant, з otherwise (бесплатно / безопасно),
+// as the first letters of the word. The prefix с- is always с (сделать), and рас- / бес- before с keep both
+// letters (рассказать, бессонница).
+const Z_PREFIX = ['раз', 'рас', 'без', 'бес', 'из', 'ис', 'вз', 'вс', 'воз', 'вос', 'через', 'черес'];
+const DOUBLE_S = ['расс', 'бесс', 'исс', 'восс', 'чересс'];
+// An adjective's ending after the н / нн of its suffix (unit 21): длинный, осенний, кожаная, куриный.
+const ADJ_N = /(нн?)(ый|ий|ой|ая|яя|ое|ее|ые|ие|ого|его|ому|ему|ым|им|ом|ем|ую|юю|ых|их|ыми|ими|ей)$/;
+// Adjective endings a noun does not have (unit 25: ask the question — како́го? но́вого).
+const ADJ_END = /(ого|его|ому|ему|ым|им|ых|их|ыми|ими|ую|юю|ый|ые)$/;
 
 // Edit operations turning `typed` into `target` (both lower case): sub / del (letter missing in what was
 // typed) / ins (letter typed that is not in the word), each with its position in the target.
@@ -71,7 +82,26 @@ function ruleFor(e, word, stress = -1) {
     if (hush) return 'ru10';
     if (prev === 'ц' && ((e.t === 'и' && e.u === 'ы') || (e.t === 'ы' && e.u === 'и'))) return 'ru15';
     if ((e.t === 'ъ' && e.u === 'ь') || (e.t === 'ь' && e.u === 'ъ')) return 'ru06';
+    // о or ё after ж ш ч щ under stress (жолтый, шол, чорный; ножём, чужёй, пирожёк): unit 24, a rule of
+    // the stressed syllable itself. An unstressed ending after them (с товарищом, хорошого): unit 27.
+    if (HUSH.has(prev) && ((e.t === 'ё' && e.u === 'о') || (e.t === 'о' && e.u === 'ё'))) return 'ru24';
+    // (о is the stressed ending — врачо́м, unit 24's rule too; е the unstressed one — с му́жем, unit 17's)
+    if ((HUSH.has(prev) || prev === 'ц') && ((e.t === 'е' && e.u === 'о') || (e.t === 'о' && e.u === 'е')) && /^(ом|ем|ой|ей|ов|ев)$/.test(word.slice(e.at))) return ['ru27', e.t === 'о' ? 'ru24' : 'ru17'];
+    // з or с at the end of a prefix (безплатно, разписание, бесопасно, черезчур, взпомнить; зделать).
+    if ((e.t === 'с' && e.u === 'з') || (e.t === 'з' && e.u === 'с')) {
+      const head = word.slice(0, e.at);
+      // (only where the word keeps the rule — с before a voiceless consonant, з before anything else — so a
+      // root such as низкий, where з before к is the final-consonant rule, is not taken for a prefix)
+      const voiceless = VOICELESS.has(next);
+      if (Z_PREFIX.includes(head + e.t) && next && (e.t === 'с') === voiceless) return 'ru20';
+      if (e.at === 0 && e.t === 'с' && word[1] && !VOWEL.test(word[1]) && word[1] !== 'ь') return 'ru20';
+    }
+    // -ся after a consonant, -сь after a vowel (училася, улыбаюся; училсь): unit 28.
+    if (e.at === word.length - 1 && word[e.at - 1] === 'с' && ((e.t === 'ь' && e.u === 'я') || (e.t === 'я' && e.u === 'ь'))) return 'ru28';
     if (vowels && e.at === stress) return null;
+    // A vowel slip in an adjective's ending (с хорошем другом, нового as новава): ask the question, unit 25;
+    // until the course has it, the unstressed-ending rule of unit 17.
+    if (vowels && word.length >= 5 && ADJ_END.test(word) && e.at >= word.length - ADJ_END.exec(word)[0].length) return ['ru25', 'ru17'];
     // An unstressed inflected ending in a longer word (с мамой, на работе, помнишь): unit 17.
     if (vowels && word.length >= 4 && ENDINGS.has(word.slice(e.at)) && VOWEL.test(word.slice(0, e.at))) return VERB_ENDINGS.has(word.slice(e.at)) ? 'ru17:verb' : 'ru17';
     if (e.t === 'о' && e.u === 'а') return 'ru07';
@@ -86,6 +116,18 @@ function ruleFor(e, word, stress = -1) {
     return null;
   }
   const letter = e.op === 'del' ? e.t : e.u;
+  // A ь put between ч / щ and к / н, or н / р and ч / щ (девочька, ночьной, женьщина): unit 19.
+  if (e.op === 'ins' && letter === 'ь' && NO_SOFT.has((word[e.at - 1] || '') + (word[e.at] || ''))) return 'ru19';
+  // One с of рас- / бес- before с (расказать, бесмысленный): unit 20.
+  if (e.op === 'del' && letter === 'с' && DOUBLE_S.some((p) => word.startsWith(p) && e.at >= p.length - 2 && e.at < p.length)) return 'ru20';
+  // н or нн before an adjective's ending (деревяный, осений, современый; кожанная, куринный): unit 21.
+  if (letter === 'н') {
+    const m = ADJ_N.exec(word);
+    if (m && word.length >= 6) {
+      const at = word.length - m[0].length;
+      if (e.op === 'del' ? m[1] === 'нн' && e.at >= at && e.at < at + 2 : m[1] === 'н' && e.at >= at && e.at <= at + 1) return 'ru21';
+    }
+  }
   if (letter === 'ь') {
     const bare = word.replace('ь', '');
     if (/ть?ся$/.test(word) || /ть?ся$/.test(bare)) return 'ru12';
@@ -108,9 +150,26 @@ function ruleFor(e, word, stress = -1) {
 // earlier word (кофе, четыре) the same slip is the plain unstressed-vowel rule the learner has met.
 export function explainSlips(course, pairs, { unit = '' } = {}) {
   if (!course.slips) return [];
+  const itemUnit = unit;
   const at = (id) => course.unitById?.[id]?.index ?? -1;
   const endings = !unit || !course.unitById?.ru17 || at(unit) >= at('ru17');
+  // The rules of unit 19 on are named only from their unit on: an item of an earlier unit holding the same
+  // letters is just a word to learn (the existing gate of unit 17, for every later rule).
+  const reached = (id) => !unit || !LATER.has(id) || !course.unitById?.[id] || at(unit) >= at(id);
+  // A rule's line, when the course has it and the item has reached it: one of a list, in order (a later
+  // unit's rule first, the earlier one it refines second — ru25, then ru17).
+  const usable = (rule) => {
+    const [u, v] = rule.split(':');
+    return reached(u) && !!(v ? course.slips[u]?.[v] : course.slips[u])?.en;
+  };
+  const pick = (rule) => (Array.isArray(rule) ? rule : rule ? [rule] : []).find((r) => r.startsWith('ru17') || r.startsWith('ru18') ? true : usable(r)) || null;
   const seen = new Set(), out = [];
+  const push = (id) => {
+    if (seen.has(id) || !usable(id)) return false;
+    seen.add(id);
+    out.push({ unit: id, text: { en: course.slips[id].en, he: course.slips[id].he } });
+    return true;
+  };
   for (const { typed, target, st } of pairs) {
     const word = target.toLowerCase().replace(/[^\p{L}]/gu, '');
     const u = typed.toLowerCase().replace(/[^\p{L}]/gu, '');
@@ -118,17 +177,25 @@ export function explainSlips(course, pairs, { unit = '' } = {}) {
     // Two equally short readings of the slip (любоф: в→ф and no ь, or no в and ь→ф): the one the rules explain.
     // -тся / -ться written as heard (нравица, учица, нравитса): the -тся rule, whatever the letters.
     if (TSA.test(word) && TSA_HEARD.test(u) && u.replace(TSA_HEARD, '') === word.replace(TSA, '')) {
-      if (!seen.has('ru12') && course.slips.ru12?.en) { seen.add('ru12'); out.push({ unit: 'ru12', text: { en: course.slips.ru12.en, he: course.slips.ru12.he } }); }
+      push('ru12');
       continue;
     }
-    const explained = (list) => list.filter((e) => ruleFor(e, word, stress)).length;
+    // A genitive plural ending added, left out or swapped (яблоков for яблок, помидор for помидоров,
+    // месяцов for месяцев, ключов for ключей): unit 26.
+    const genPl = GEN_PL.some((x) => (u === word + x || word === u + x) && Math.min(u.length, word.length) >= 3)
+      || GEN_PL.some((x) => GEN_PL.some((y) => x !== y && u.endsWith(x) && word.endsWith(y) && u.slice(0, -2) === word.slice(0, -2) && word.length >= 5));
+    if (genPl && push('ru26')) continue;
+    const explained = (list) => list.filter((e) => pick(ruleFor(e, word, stress))).length;
     const [x, y] = [edits(u, word, 'sub'), edits(u, word, 'del')];
     const ops = explained(y) > explained(x) ? y : x;
     if (!ops.length || ops.length > 3) continue;
     for (const e of ops) {
-      let rule = ruleFor(e, word, stress);
+      let rule = pick(ruleFor(e, word, stress));
       // Before unit 17 the ending is just an unstressed vowel (units 7 and 8).
       if (!endings && rule && rule.startsWith('ru17')) rule = e.t === 'о' && e.u === 'а' ? 'ru07' : ['е', 'я'].includes(e.t) && ['и', 'е', 'я'].includes(e.u) ? 'ru08' : null;
+      // In an item of a later endings unit (adjectives, the genitive plural, the instrumental), an unheard
+      // noun or adjective ending is that unit's: its line asks the question that settles it.
+      if (rule === 'ru17' && ENDING_UNITS.includes(itemUnit) && usable(itemUnit)) rule = itemUnit;
       if (!rule || seen.has(rule)) continue;
       let [unit, variant] = rule.split(':');
       // Verb endings: unit 18 when the course splits them off, otherwise unit 17's line.
@@ -141,6 +208,10 @@ export function explainSlips(course, pairs, { unit = '' } = {}) {
   }
   return out.slice(0, 2);
 }
+// The rules gated by their unit (explainSlips: reached), and the genitive plural endings of unit 26.
+const LATER = new Set(['ru19', 'ru20', 'ru21', 'ru22', 'ru23', 'ru24', 'ru25', 'ru26', 'ru27', 'ru28', 'ru29', 'ru30']);
+const GEN_PL = ['ов', 'ев', 'ей'];
+const ENDING_UNITS = ['ru25', 'ru26', 'ru27'];
 
 // Does this word or sentence hold a spelling trap — something the ear does not settle? An unstressed о, е
 // or я in a word of two or more syllables, ь or ъ, a voiced consonant where it sounds voiceless, a
@@ -162,7 +233,7 @@ export function spellingTrap(text, st = '') {
 // ru22's rule, any other (вшколе, тоже / то же, в месте for вместе) unit ru23's — once the course has those
 // units; until then nothing is said. input: what was typed; target: the sentence it should have been. Word
 // by word comparisons (explainSlips) cannot see these: the two answers have a different number of words.
-export function boundarySlips(course, input, target) {
+export function boundarySlips(course, input, target, { unit = '' } = {}) {
   if (!course.slips) return [];
   const toks = (s) => String(s).toLowerCase().replace(/́/g, '').replace(/ё/g, 'е').split(/[^\p{L}-]+/u).filter(Boolean);
   const t = toks(target), u = toks(input);
@@ -171,5 +242,16 @@ export function boundarySlips(course, input, target) {
   for (let i = 0; i + 1 < t.length; i++) if (u.includes(t[i] + t[i + 1]) && !t.includes(t[i] + t[i + 1])) found.push(t[i] === 'не' ? 'ru22' : 'ru23');
   // split apart: one word of the target typed as two
   for (let i = 0; i + 1 < u.length; i++) if (t.includes(u[i] + u[i + 1]) && !u.includes(u[i] + u[i + 1])) found.push(u[i] === 'не' ? 'ru22' : 'ru23');
-  return [...new Set(found)].filter((x) => course.slips[x]?.en).map((x) => ({ unit: x, text: { en: course.slips[x].en, he: course.slips[x].he } })).slice(0, 2);
+  // a hyphenated word typed without its hyphen, run together or apart (изза, из за, что то, наконец то)
+  for (const w of t.filter((x) => /\p{L}-\p{L}/u.test(x))) {
+    const parts = w.split('-').filter(Boolean);
+    const joined = parts.join('');
+    const apart = u.some((x, i) => parts.every((p, k) => u[i + k] === p));
+    if (!u.includes(w) && (u.includes(joined) || apart)) found.push('ru23');
+  }
+  // "вообщем": вообще and в общем run into one word that does not exist
+  if (u.includes('вообщем')) found.push('ru23');
+  const at = (id) => course.unitById?.[id]?.index ?? -1;
+  const reached = (id) => !unit || !course.unitById?.[id] || at(unit) >= at(id);
+  return [...new Set(found)].filter((x) => course.slips[x]?.en && reached(x)).map((x) => ({ unit: x, text: { en: course.slips[x].en, he: course.slips[x].he } })).slice(0, 2);
 }
