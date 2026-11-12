@@ -287,37 +287,55 @@ const otherWordNote = (a, b) => ({ code: 'other-word', en: `[[${a}]] is another 
 const elided = (t, lang) => [...String(t).matchAll(/(\p{L}+)['’‘`´]/gu)].map((m) => normalize(m[1], lang));
 
 // A verb taught as irregular, given the regular ending of its class: "prendez" for "prenez" (prendre),
-// "comprendons" for "comprenons". Narrow on purpose, so that it never names a verb for a slip that is not one:
-//   · the typed word is no word of the language, and is the infinitive's stem (three letters or more) plus a
-//     regular ending of the we / you-all / they forms — endings of two letters or more, which only verbs have;
-//   · the target is a word of the language with that same ending, and starts as the stem does (three letters);
-//   · the stem is a verb's: the lexicon has it with another regular ending of its class, or on its own (il prend).
-// (Single-letter endings — teno for tengo — are left out: -o, -a and -e end nouns and adjectives too.)
-const INFINITIVE = {
-  fr: { er: 'ons ez ent', ir: 'issons issez issent', re: 'ons ez ent' },
-  es: { ar: 'amos áis an', er: 'emos éis en', ir: 'imos ís en' },
-  it: { are: 'iamo ate ano', ere: 'iamo ete ono', ire: 'iamo ite ono' },
-  pt: { ar: 'amos am', er: 'emos em', ir: 'imos em' },
+// "teno" for "tengo" (tener), "mangons" for "mangeons". Narrow on purpose, so that it never names a verb for
+// a slip that is not one: only the verbs listed here, which the courses teach as irregular, each with the
+// stems its irregular forms are built on (pren- and prenn- for prendre). It is that, and nothing else, when
+//   · the typed word is no word of the language, and is the infinitive's stem plus a regular ending of its
+//     class (the present and the imperative), and
+//   · the target is a word of the language: one of the verb's irregular stems plus that same ending.
+const IRREGULAR = {
+  fr: {
+    prendre: 'pren prenn', comprendre: 'compren comprenn', apprendre: 'appren apprenn', surprendre: 'surpren surprenn',
+    venir: 'vien vienn', revenir: 'revien revienn', devenir: 'devien devienn', tenir: 'tien tienn', obtenir: 'obtien obtienn',
+    appeler: 'appell', rappeler: 'rappell', jeter: 'jett', acheter: 'achèt', lever: 'lèv', enlever: 'enlèv', préférer: 'préfèr',
+    espérer: 'espèr', répéter: 'répèt', manger: 'mange', nager: 'nage', voyager: 'voyage', changer: 'change', partager: 'partage',
+    commencer: 'commenç', envoyer: 'envoi', nettoyer: 'nettoi',
+  },
+  es: {
+    tener: 'teng tien', obtener: 'obteng obtien', mantener: 'manteng mantien', querer: 'quier', poder: 'pued', volver: 'vuelv',
+    dormir: 'duerm', pedir: 'pid', servir: 'sirv', repetir: 'repit', seguir: 'sig sigu', sentir: 'sient', preferir: 'prefier',
+    pensar: 'piens', empezar: 'empiez', cerrar: 'cierr', entender: 'entiend', perder: 'pierd', encontrar: 'encuentr', contar: 'cuent',
+    costar: 'cuest', recordar: 'recuerd', jugar: 'jueg', venir: 'veng vien', hacer: 'hag', poner: 'pong', salir: 'salg',
+    conocer: 'conozc', traer: 'traig',
+  },
+  it: { venire: 'veng vien', tenere: 'teng tien', volere: 'vogli vuo vuol', potere: 'poss puo', rimanere: 'rimang', salire: 'salg' },
+  pt: { fazer: 'faç', dizer: 'dig', trazer: 'trag', poder: 'poss', ouvir: 'ouç', pedir: 'peç', perder: 'perc', medir: 'meç' },
 };
-const INF_ENDINGS = Object.fromEntries(Object.entries(INFINITIVE).map(([id, cls]) => [id, Object.entries(cls).map(([inf, list]) => [inf, list.split(' ')])]));
+const ENDINGS = {
+  fr: { er: 'e es ons ez ent', ir: 'is it issons issez issent ons ez ent', re: 's ons ez ent' },
+  es: { ar: 'o as a amos áis an', er: 'o es e emos éis en', ir: 'o es e imos ís en' },
+  it: { are: 'o i a iamo ate ano', ere: 'o i e iamo ete ono', ire: 'o i e iamo ite ono' },
+  pt: { ar: 'o as a amos am', er: 'o es e emos em', ir: 'o es e imos em' },
+};
+// [verb, regular stem, regular endings, irregular stems], per language
+const IRREGULAR_STEMS = Object.fromEntries(Object.entries(IRREGULAR).map(([id, verbs]) => [id, Object.entries(verbs).map(([verb, stems]) => {
+  const cls = Object.keys(ENDINGS[id]).find((x) => verb.endsWith(x));
+  return [verb, verb.slice(0, -cls.length), ENDINGS[id][cls].split(' '), stems.split(' ')];
+})]));
 export function regularised(a, b, lang, lexicon) {
-  const classes = INF_ENDINGS[lang.slice(0, 2)];
-  if (!classes || !lexicon || a === b || lexicon.has(a) || !lexicon.has(b)) return null;
-  for (const [inf, endings] of classes) {
-    for (const end of endings) {
-      if (!a.endsWith(end) || !b.endsWith(end)) continue;
-      const stem = a.slice(0, a.length - end.length);
-      if (stem.length < 3 || b.slice(0, 3) !== stem.slice(0, 3) || !lexicon.has(stem + inf)) continue;
-      const conjugated = lexicon.has(stem) || endings.some((e) => e !== end && lexicon.has(stem + e));
-      if (conjugated) return { typed: a, target: b, verb: stem + inf };
-    }
+  const verbs = IRREGULAR_STEMS[lang.slice(0, 2)];
+  if (!verbs || !lexicon || a === b || lexicon.has(a) || !lexicon.has(b)) return null;
+  for (const [verb, stem, endings, stems] of verbs) {
+    if (!a.startsWith(stem)) continue;
+    const end = a.slice(stem.length);
+    if (endings.includes(end) && stems.some((x) => b === x + end)) return { typed: a, target: b, verb };
   }
   return null;
 }
 const irregularNote = ({ typed, target, verb }) => ({
   code: 'irregular',
-  en: `Not [[${typed}]]: [[${verb}]] does not follow the regular pattern here — [[${target}]].`,
-  he: `לא [[${typed}]]: הפועל [[${verb}]] לא נוטה כאן לפי הדגם הרגיל — [[${target}]].`,
+  en: `[[${verb}]] does not follow the regular pattern here: [[${target}]], not [[${typed}]].`,
+  he: `הפועל [[${verb}]] יוצא דופן כאן: [[${target}]], לא [[${typed}]].`,
 });
 
 // Spellings that sound the same, per language (on folded text).
