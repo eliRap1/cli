@@ -5,14 +5,15 @@
 //                      engine reads it (learner(): gender for the Hebrew prompts and gendered items, the name in
 //                      place of "Dani"); the tutor gets it only when aiOk is true (ai.js aboutLearner).
 //   state.ext.outside  [{ ts, course, kind: 'talk-real' | 'listen-extra', min }]   time with the language outside
-//                      the app (B8), newest last; also booked as practice time of that kind (store addTime).
+//                      the app (B8), newest last; also booked by kind in days[k].kinds, never as app practice
+//                      time (days[k].ms and .by stay as they were: the daily goal, streak and pace are the app's).
 //   state.ext.kit      { talk?: { day, time, min } }   the weekly "When do you talk?" slot (B8).
 //   cs.ext.kit         { log: [{ ts, min, words: [{ l1, t }], fixes: [t], own: [key] }] }   "After you talked".
 //   cs.ext.goal        { kind, date?, ts, est? }   what the learner is learning for (B25); cs.track holds the
 //                      units to teach first (the engine follows it). est: the last trip estimate, cached.
 
 import { registerSanitizer, sanitizer } from './registry.js';
-import { state, addTime } from './store.js';
+import { state } from './store.js';
 import { Session, learner, otherGender, withName, meaningWithName, promptOf, addOwnItem, unitOrder } from './engine.js';
 import { itemStrength, reminderIcs } from './motivation.js';
 import { dayKey, dayStart, DAY } from './srs.js';
@@ -163,7 +164,8 @@ const STEP_GUARD = 600; // steps in one simulated day at most: a plan that never
 // with probability `accuracy`. Day 0 is today, with `usedMs` of it already practised and `newToday` items
 // already met. Returns { doneAt: the day every item of `units` has been met (day start), or null within `days`;
 // by: units met in full at the end; of }.
-export function simulateTrack({ course, cs, units, minutes = 10, days = 90, now = Date.now(), pace = 5, accuracy = 0.85, me = {}, usedMs = 0, newToday = 0, seed = 7 }) {
+// (a generator that pauses after each simulated day, so that tripPlanLater can let the screen breathe)
+function* trackRun({ course, cs, units, minutes = 10, days = 90, now = Date.now(), pace = 5, accuracy = 0.85, me = {}, usedMs = 0, newToday = 0, seed = 7 }) {
   const of = units.length;
   const sim = JSON.parse(JSON.stringify(cs));
   sim.ext ||= {};
@@ -204,16 +206,19 @@ export function simulateTrack({ course, cs, units, minutes = 10, days = 90, now 
     }
     if (done()) return { doneAt: day, by: of, of };
     day = dayStart(day + DAY + 3 * 3600000); // (a day with a clock change is 23 or 25 hours)
+    yield;
   }
   return { doneAt: null, by: by(), of };
 }
+const drain = (run) => { for (;;) { const r = run.next(); if (r.done) return r.value; } };
+export const simulateTrack = (args) => drain(trackRun(args));
 
 // The trip estimate (B25): for each daily time in `options` (and the learner's own), whether the goal's units
 // are all met by the trip, and when; how many otherwise. With no date: when, within a year.
 // → null (no track) | { units, of, doneNow, past?, until, days, rows: [{ min, doneAt, by }], need, mine }
 //   need: the smallest daily time that covers the track in time (null: none of them does); mine: the row of
 //   the learner's own minutes.
-export function tripPlan({ course, cs, minutes = 10, now = Date.now(), pace = 5, accuracy = 0.85, me = {}, usedMs = 0, newToday = 0, options = PLAN_MINUTES }) {
+function* planRun({ course, cs, minutes = 10, now = Date.now(), pace = 5, accuracy = 0.85, me = {}, usedMs = 0, newToday = 0, options = PLAN_MINUTES }) {
   const goal = cs.ext?.goal;
   const units = goalUnits(course, cs);
   if (!goal || !units.length) return null;
@@ -226,11 +231,49 @@ export function tripPlan({ course, cs, minutes = 10, now = Date.now(), pace = 5,
   if (until && days < 0) return { ...base, past: true }; // (a trip today is not past: nothing more can be met by it)
   const span = Math.min(days, PLAN_MAX_DAYS);
   const mins = [...new Set([...options, minutes])].filter((m) => Number.isFinite(m) && m > 0).sort((a, b) => a - b);
-  base.rows = mins.map((min) => ({ min, ...simulateTrack({ course, cs, units, minutes: min, days: span, now, pace, accuracy, me, usedMs, newToday }) }));
+  // (the course state as it is now: worked out a slice at a time, the learner may go on meanwhile)
+  const frozen = JSON.parse(JSON.stringify(cs));
+  for (const min of mins) base.rows.push({ min, ...(yield* trackRun({ course, cs: frozen, units, minutes: min, days: span, now, pace, accuracy, me, usedMs, newToday })) });
   base.need = base.rows.find((r) => r.doneAt != null) || null;
   base.mine = base.rows.find((r) => r.min === minutes) || null;
   return base;
 }
+export const tripPlan = (args) => drain(planRun(args));
+
+// The same, worked out about `slice` ms at a time with the screen's turn in between: in one go it takes
+// 100–200 ms on a laptop and about a second on a slow phone, long enough to freeze Home. Resolves to the plan,
+// or null once `alive()` says nobody is waiting for it any more (the screen was left).
+export async function tripPlanLater(args, { slice = 12, alive = () => true, pause = () => new Promise((r) => setTimeout(r, 0)) } = {}) {
+  const clock = () => (globalThis.performance?.now ? performance.now() : Date.now());
+  const run = planRun(args);
+  let from = clock();
+  for (;;) {
+    const r = run.next();
+    if (r.done) return r.value;
+    if (clock() - from >= slice) {
+      await pause();
+      if (!alive()) return null;
+      from = clock();
+    }
+  }
+}
+
+// The answers' success rate the estimate assumes for weeks ahead: the learner's own over their last 200
+// graded answers (not 40, which one poor session can swing), drawn toward a usual 0.85 while there are few
+// (as if 40 such answers came first), then kept within 0.75–0.95 and rounded to 0.05. Why the band: the engine
+// keeps the load where most answers are right (below 0.7 it halves the new items), so a run of poor sessions
+// does not last for months — taken as the rate for the whole trip it moved the date by months (0.7 → 98 days,
+// 0.65 → 257, the Spanish track at 10 minutes). Rounded, so that the cached estimate is not worked out again
+// for a change that makes no difference. Conversation lines and drills are left out, as in store.recentAccuracy.
+export const ACC_PRIOR = 0.85, ACC_WINDOW = 200, ACC_WEIGHT = 40, ACC_MIN = 0.75, ACC_MAX = 0.95;
+export function planAccuracy(courseId, log = state.log) {
+  const rows = (Array.isArray(log) ? log : []).filter((r) => Array.isArray(r) && r[1] === courseId && !/:~|:d:/.test(String(r[2]))).slice(-ACC_WINDOW);
+  const ok = rows.filter((r) => r[4] > 1).length;
+  const acc = (ok + ACC_PRIOR * ACC_WEIGHT) / (rows.length + ACC_WEIGHT);
+  return Math.round(Math.min(ACC_MAX, Math.max(ACC_MIN, acc)) * 20) / 20;
+}
+// The measured pace, to the half exercise a minute (store.pace moves a little with every session).
+export const planPace = (p) => Math.round(Math.min(6, Math.max(2, Number(p) || 5)) * 2) / 2;
 
 // What the estimate depends on: the same key means the same answer, so it is worked out again only when one
 // of these has changed (another day, items met, the daily time, the date, the pace).
@@ -278,8 +321,12 @@ export function planVerdict(plan, minutes) {
 
 // ── "Before you talk" (B8) ────────────────────────────────────────────────────────────────────────────────
 export const ABOUT_MAX = 8, ABOUT_MIN = 6, QUESTIONS_MAX = 5, REPAIR_MAX = 6;
-// A sentence about the speaker, told by its English meaning (the one field every course has).
-const FIRST_PERSON = /^(I|I'm|I've|I'd|I'll|My|Me|Mine|We|We're|We've|We'd|Our)\b/;
+// Topics the card always takes from the newest end (what the learner is working on now); the older ones take
+// turns, week by week, for the places left. Judgement: three of eight sentences, two of five questions.
+export const ABOUT_FRESH = 3, QUESTIONS_FRESH = 2;
+// A sentence about the speaker, told by its English meaning (the one field every course has). Not "Me too" or
+// "Me neither": an answer to someone else's sentence says nothing about you on its own.
+const FIRST_PERSON = /^(I|I'm|I've|I'd|I'll|My|We|We're|We've|We'd|Our)\b/;
 const QUESTION = /\?\s*$/;
 // What asks for help in a conversation — again, slower, a spelling, a meaning — told by the English meaning
 // as well: a course without a repair list (data/FORMAT.md `repair`) still has such sentences, and they belong
@@ -302,14 +349,109 @@ function ownForms(items, me) {
     return !seen.has(key) && seen.add(key);
   });
 }
+// The learner's own form of a sentence whose other gender is only an alternative answer, not an item of its
+// own ("Sono molto contento", alt "Sono molto contenta"; "Estoy muy ocupada", alt "… ocupado"): an alt that
+// differs from the target in one word, by a gender ending of the course's language (German "gern" / "gerne" is
+// not one, French "pris" / "prise" is). Only a sentence about "I" (its English meaning): in "we" and "my boss"
+// the ending is not the speaker's. Where it still guesses wrong ("my friend", amigo / amiga), the sentence shown
+// is an accepted answer all the same. → { m, f } (the two sentences) or null.
+const O_A = [
+  (m, f) => m.length >= 4 && m.endsWith('o') && f === m.slice(0, -1) + 'a', // cansado / cansada, contento, solo
+  (m, f) => m.endsWith('or') && f === m + 'a', //                              profesor / profesora
+];
+const GENDER_ENDING = {
+  es: O_A, it: O_A, pt: O_A,
+  fr: [
+    (m, f) => m.endsWith('é') && f === m + 'e', //                             fatigué / fatiguée, né / née
+    (m, f) => m.length >= 4 && /[^aeiouyé]$/i.test(m) && f === m + 'e', //    pris / prise, content / contente
+    (m, f) => m.endsWith('en') && f === m + 'ne', //                           italien / italienne
+  ],
+  de: [(m, f) => m.length >= 4 && f === m + 'in'], //                          Lehrer / Lehrerin
+};
+const bare = (w) => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+// lang: the course's id ('es', 'fr'…), by default the item's own (its unit id starts with it).
+export function genderPair(it, lang = String(it.unit || '').replace(/\d.*$/, '')) {
+  const rules = GENDER_ENDING[lang];
+  if (!rules || speakerOf(it) || !/^I\b/.test(it.en || '') || !Array.isArray(it.alt)) return null;
+  const a = it.t.split(/\s+/);
+  for (const alt of it.alt) {
+    const b = String(alt).split(/\s+/);
+    if (a.length !== b.length) continue;
+    const diff = a.map((w, i) => [bare(w), bare(b[i])]).filter(([x, y]) => x !== y);
+    if (diff.length !== 1) continue;
+    const [x, y] = diff[0];
+    if (rules.some((same) => same(x, y))) return { m: it.t, f: alt };
+    if (rules.some((same) => same(y, x))) return { m: alt, f: it.t };
+  }
+  return null;
+}
+// What the learner says: their own form where the item has one only as an alt; else the item's target.
+export const ownText = (it, me, lang) => {
+  const g = me?.gender;
+  return (g === 'f' || g === 'm') ? genderPair(it, lang)?.[g] || it.t : it.t;
+};
 // Taught items only: not a letter, nor what people say to the learner (k: 'r'), a drill, a conversation line
 // or the learner's own (unchecked) sentence.
 const plainItem = (it) => !it.x && !it.own && it.k !== 'l' && it.k !== 'r' && it.k !== 'd' && it.lane !== 'words';
-const strongestFirst = (cs) => (a, b) => itemStrength(cs, b) - itemStrength(cs, a) || (cs.intro[a.id] || 0) - (cs.intro[b.id] || 0);
+// What a sentence says, for telling two that say the same apart: its English meaning without the bracketed
+// notes ("(informal)", "(woman speaking)"), the punctuation, and a "not" ("I'm tired" / "I'm not tired" are
+// one thing to say on a card).
+const sense = (it) => (it.en || it.t).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\b(not|n't)\b|n't\b/g, ' ').replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
+// The learner's name: "Soy Dani" and "Me llamo Dani" both say it — one is enough.
+const saysName = (it) => /\bDani\b/.test(it.t);
+
+// The card takes turns week by week — which older topics come up, which sentences of a topic — and stays the
+// same all week (a card shared on Monday is the one printed on Thursday).
+export const weekOf = (now) => Math.floor(dayStart(now) / (7 * DAY));
+const rotate = (list, n) => {
+  const k = list.length ? ((n % list.length) + list.length) % list.length : 0;
+  return [...list.slice(k), ...list.slice(0, k)];
+};
+
+// Up to `max` rows spread over their topics (units that share a `topic` tag are one topic): the `fresh` newest
+// topics every week, the older ones taking turns for the places left. One row from each chosen topic, newest
+// topic first, then a second (at most `per` from a topic, unless that leaves fewer than `min`). Within a topic
+// the higher `tier` first, the rows of a tier taking turns. A card that only took the strongest would show the
+// first units' sentences for good: once both memories pass 21 days, every item is as strong as the next.
+function spread(rows, { min, max, per, fresh, week, tier = () => 0 }) {
+  const topics = new Map();
+  for (const r of rows) {
+    if (!topics.has(r.topic)) topics.set(r.topic, { at: -1, rows: [] });
+    const tpc = topics.get(r.topic);
+    tpc.at = Math.max(tpc.at, r.pos);
+    tpc.rows.push(r);
+  }
+  const list = [...topics.values()].sort((a, b) => b.at - a.at);
+  for (const tpc of list) {
+    const tiers = [...new Set(tpc.rows.map(tier))].sort((a, b) => b - a);
+    tpc.rows = tiers.flatMap((x) => rotate(tpc.rows.filter((r) => tier(r) === x).sort((a, b) => a.ord - b.ord), week));
+  }
+  const left = Math.max(0, max - fresh);
+  const chosen = list.length <= max ? list : [...list.slice(0, fresh), ...rotate(list.slice(fresh), week * left).slice(0, left)];
+  const out = [];
+  for (let round = 0; out.length < max && (round < per || out.length < min); round++) {
+    const before = out.length;
+    for (const tpc of chosen) if (out.length < max && tpc.rows[round]) out.push(tpc.rows[round]);
+    if (out.length === before) break;
+  }
+  return out;
+}
+
+// One sentence of each meaning: the solid one, else the stronger, else the one taught first.
+function oneEach(rows) {
+  const best = new Map();
+  for (const r of rows) {
+    const k = sense(r.item);
+    const b = best.get(k);
+    if (!b || r.solid > b.solid || (r.solid === b.solid && (r.strength > b.strength || (r.strength === b.strength && r.ord < b.ord)))) best.set(k, r);
+  }
+  return rows.filter((r) => best.get(sense(r.item)) === r);
+}
 
 // The card, built from what the learner has met: { about: [{ unit, items }], questions, repair: [{ item, met }],
-// newest: unit | null }. Each item carries `solid` (both memories past 21 days).
-export function talkCard(course, cs, { me = learner() } = {}) {
+// newest: unit | null }. Each row carries `solid` (both memories past 21 days) and `t`, what the learner says
+// (ownText). It grows with the learner (see spread) and changes week by week (`now`).
+export function talkCard(course, cs, { me = learner(), now = Date.now() } = {}) {
   const met = (it) => !!cs.intro[it.id];
   // The course's repair list; without one, the sentences the learner has met that ask for help.
   const listed = (course.repair || []).map((id) => course.byId[id]).filter(Boolean);
@@ -318,32 +460,50 @@ export function talkCard(course, cs, { me = learner() } = {}) {
   const asksHelp = (it) => repairIds.has(it.id) || REPAIR_EN.test(it.en || '');
   const order = unitOrder(course, cs);
   const pos = new Map(order.map((u, i) => [u.id, i]));
-  const items = ownForms(order.flatMap((u) => u.items).filter((it) => plainItem(it) && met(it) && !otherGender(it, me)), me);
-  const tag = (it) => Object.assign(Object.create(null), { item: it, solid: itemStrength(cs, it) >= 1 });
+  const all = order.flatMap((u) => u.items);
+  const ord = new Map(all.map((it, i) => [it.id, i]));
+  const items = ownForms(all.filter((it) => plainItem(it) && met(it) && !otherGender(it, me)), me);
+  const week = weekOf(now);
+  const tag = (it) => {
+    const unit = course.unitById[it.unit];
+    const strength = itemStrength(cs, it);
+    return Object.assign(Object.create(null), {
+      item: it, t: ownText(it, me, course.id), solid: strength >= 1, strength,
+      // (units that share a topic share a group)
+      topic: unit.topic || unit.id, pos: pos.get(it.unit) ?? 0, ord: ord.get(it.id) ?? 0,
+    });
+  };
+  const view = ({ item, t, solid }) => Object.assign(Object.create(null), { item, t, solid });
 
-  // 6–8 sentences about yourself: the solid ones first, then the strongest of the rest.
-  const mine = items.filter((it) => FIRST_PERSON.test(it.en || '') && !QUESTION.test(it.t) && !asksHelp(it) && it.t.split(/\s+/).length >= 2)
-    .sort(strongestFirst(cs)).slice(0, ABOUT_MAX).map(tag);
+  // 6–8 sentences about yourself: solid ones when there are enough of them, spread over the topics — the
+  // newest every week, the others in turn — with the learner's name once, at the head of its topic.
+  const about = oneEach(items.filter((it) => FIRST_PERSON.test(it.en || '') && !QUESTION.test(it.t) && !asksHelp(it) && it.t.split(/\s+/).length >= 2).map(tag));
+  const solidOnly = about.filter((r) => r.solid).length >= ABOUT_MIN;
+  const pool = about.filter((r) => !solidOnly || r.solid);
+  // ("My name is…" before "I'm…": the way people say it when they meet)
+  const name = pool.filter((r) => saysName(r.item))
+    .sort((a, b) => Number(/^My name\b/.test(b.item.en || '')) - Number(/^My name\b/.test(a.item.en || '')) || b.solid - a.solid || b.strength - a.strength || a.ord - b.ord)[0];
+  const n = name ? 1 : 0;
+  const mine = [...(name ? [name] : []), ...spread(pool.filter((r) => !saysName(r.item)), {
+    min: ABOUT_MIN - n, max: ABOUT_MAX - n, per: 2, fresh: ABOUT_FRESH, week, tier: (r) => Number(r.solid),
+  })];
   const groups = new Map();
-  for (const row of mine.sort((a, b) => pos.get(a.item.unit) - pos.get(b.item.unit))) {
-    const unit = course.unitById[row.item.unit];
-    // (units that share a topic share a group)
-    const key = unit.topic || unit.id;
-    if (!groups.has(key)) groups.set(key, { unit, items: [] });
-    groups.get(key).items.push(row);
+  for (const row of mine.sort((a, b) => a.pos - b.pos || (a === name ? -1 : b === name ? 1 : a.ord - b.ord))) {
+    if (!groups.has(row.topic)) groups.set(row.topic, { unit: course.unitById[row.item.unit], items: [] });
+    groups.get(row.topic).items.push(view(row));
   }
 
-  // 5 questions to ask: those with answers in the course (its replies: the learner can be asked them back) and
-  // those put to the other person ("you") first, then the strongest.
+  // 5 questions to ask, one a topic where there are enough: within a topic, those with answers in the course
+  // first (its replies: the learner can be asked them back), then those put to the other person ("you").
   const score = (it) => (course.replies?.[it.id] ? 2 : 0) + (talksToYou(it) ? 1 : 0);
-  const asks = items.filter((it) => QUESTION.test(it.t) && !asksHelp(it))
-    .sort((a, b) => score(b) - score(a) || strongestFirst(cs)(a, b))
-    .slice(0, QUESTIONS_MAX).map(tag);
+  const asks = spread(oneEach(items.filter((it) => QUESTION.test(it.t) && !asksHelp(it)).map(tag)), {
+    min: QUESTIONS_MAX, max: QUESTIONS_MAX, per: 1, fresh: QUESTIONS_FRESH, week, tier: (r) => 2 * score(r.item) + Number(r.solid),
+  }).sort((a, b) => a.ord - b.ord).map(view);
 
   // Repair phrases: what saves a real conversation, so the ones not met yet are listed too, after the others.
   const repair = helpers.slice()
     .sort((a, b) => Number(met(b)) - Number(met(a)))
-    .slice(0, REPAIR_MAX).map((it) => ({ item: it, met: met(it), solid: itemStrength(cs, it) >= 1 }));
+    .slice(0, REPAIR_MAX).map((it) => ({ item: it, t: ownText(it, me, course.id), met: met(it), solid: itemStrength(cs, it) >= 1 }));
 
   // The newest unit: the one whose items were met most recently.
   let newest = null, last = -1;
@@ -354,24 +514,25 @@ export function talkCard(course, cs, { me = learner() } = {}) {
   return { about: [...groups.values()], questions: asks, repair, newest: last > 0 ? newest : null };
 }
 
-// What a card line says and means for this learner: their name in place of "Dani", the prompt addressed to them.
-export const lineOf = (course, item, ui, me) => ({
-  t: withName(item.t, course, me, item),
+// What a card line says and means for this learner: their own form (`text`, a row's t), their name in place of
+// "Dani", the prompt addressed to them.
+export const lineOf = (course, item, ui, me, text = item.t) => ({
+  t: withName(text, course, me, item),
   m: meaningWithName(promptOf(item, ui, me), ui, me, item),
 });
 
 // The card as plain text, to share or print. labels: { title, about, questions, repair, newest, notMet }.
 export function cardText(card, { course, ui = 'en', me = {}, labels }) {
   const pick = (o) => (o ? o[ui] || o.en || '' : '');
-  const line = (it, extra = '') => { const l = lineOf(course, it, ui, me); return `• ${l.t} — ${l.m}${extra}`; };
+  const line = (r, extra = '') => { const l = lineOf(course, r.item, ui, me, r.t); return `• ${l.t} — ${l.m}${extra}`; };
   const out = [labels.title, ''];
   if (card.about.length) {
     out.push(labels.about);
-    for (const g of card.about) { out.push(`  ${pick(g.unit.title)}`); for (const r of g.items) out.push('  ' + line(r.item)); }
+    for (const g of card.about) { out.push(`  ${pick(g.unit.title)}`); for (const r of g.items) out.push('  ' + line(r)); }
     out.push('');
   }
-  if (card.questions.length) { out.push(labels.questions); for (const r of card.questions) out.push(line(r.item)); out.push(''); }
-  if (card.repair.length) { out.push(labels.repair); for (const r of card.repair) out.push(line(r.item, r.met ? '' : ` (${labels.notMet})`)); out.push(''); }
+  if (card.questions.length) { out.push(labels.questions); for (const r of card.questions) out.push(line(r)); out.push(''); }
+  if (card.repair.length) { out.push(labels.repair); for (const r of card.repair) out.push(line(r, r.met ? '' : ` (${labels.notMet})`)); out.push(''); }
   if (card.newest) out.push(`${labels.newest}: ${pick(card.newest.title)}${card.newest.talk ? ' — ' + pick(card.newest.talk) : ''}`);
   return out.join('\n').trim() + '\n';
 }
@@ -414,8 +575,20 @@ export function cleanOutside(raw, { scope = 'global' } = {}) {
     .slice(-OUTSIDE_MAX);
 }
 
-// One tap: "talked N min" / "listened N min". Kept in state.ext.outside and booked as practice time of that
-// kind, so the day's and the course's totals and Progress count it. Returns the entry, or null.
+// Time outside the app is not practice in the app, so it stays out of the day's and the course's totals
+// (days[k].ms and .by): those are what the daily goal and Home's ring, the streak, and the measured pace are
+// worked out from (store.pace: exercises a minute of app time — an hour of podcast would cut the new items the
+// engine plans). Only its kind is booked, in days[k].kinds[course][kind] (the store's time kinds, which have no
+// other reader of these two that counts them as app time; the Listen screen takes the logged listening back out
+// of 'listen-extra'), and every entry is in state.ext.outside: total hours with the language (B19) add them.
+function bookOutside(courseId, kind, ms, now) {
+  const d = (state.days[dayKey(now)] ||= { ms: 0, n: 0, ok: 0, new: 0, by: {} });
+  const box = ((d.kinds ||= {})[courseId] ||= {});
+  box[kind] = Math.max(0, (box[kind] || 0) + ms);
+}
+
+// One tap: "talked N min" / "listened N min". Kept in state.ext.outside and booked as time of that kind (not
+// as app practice: see bookOutside). Returns the entry, or null.
 export function logOutside(courseId, kind, min, now = Date.now()) {
   const m = Math.round(Number(min));
   if (!COURSE_ID.test(courseId || '') || !OUTSIDE_KINDS.includes(kind) || !(m > 0 && m <= OUTSIDE_MIN_MAX)) return null;
@@ -423,24 +596,17 @@ export function logOutside(courseId, kind, min, now = Date.now()) {
   const list = Array.isArray(state.ext.outside) ? state.ext.outside : (state.ext.outside = []);
   list.push(entry);
   if (list.length > OUTSIDE_MAX) list.splice(0, list.length - OUTSIDE_MAX);
-  addTime(m * 60000, courseId, now, kind);
+  bookOutside(courseId, kind, m * 60000, now);
   return entry;
 }
 
-// Takes a logged entry back (a mistaken tap): out of the list, and its time out of that day's totals.
+// Takes a logged entry back (a mistaken tap): out of the list, and its time out of that day's kind.
 export function undoOutside(entry) {
   const list = state.ext.outside;
   const k = Array.isArray(list) ? list.findIndex((e) => e.ts === entry?.ts && e.course === entry.course && e.kind === entry.kind && e.min === entry.min) : -1;
   if (k < 0) return false;
   list.splice(k, 1);
-  const d = state.days[dayKey(entry.ts)];
-  if (d) {
-    const ms = entry.min * 60000;
-    const less = (o, key) => { if (o && Number.isFinite(o[key])) o[key] = Math.max(0, o[key] - ms); };
-    less(d, 'ms');
-    less(d.by, entry.course);
-    less(d.kinds?.[entry.course], entry.kind);
-  }
+  if (state.days[dayKey(entry.ts)]?.kinds?.[entry.course]) bookOutside(entry.course, entry.kind, -entry.min * 60000, entry.ts);
   return true;
 }
 
@@ -492,13 +658,16 @@ export function saveAfterTalk(course, cs, { min = 0, words = [], fixes = [], ui 
   if (!m && !ws.length && !fs.length) return null;
   const items = [];
   const meaningKey = ui === 'he' ? 'he' : 'en';
+  // (each its own millisecond: addOwnItem keys an item by its time, and a time already taken gets an 'x' more —
+  // forty sentences of one moment would grow past the 40 characters a key may have, and be lost)
+  let at = now;
   for (const w of ws) {
     if (!w.t) continue;
-    const it = addOwnItem(course, { t: w.t, [meaningKey]: w.l1, from: 'kit' }, { cs, now });
+    const it = addOwnItem(course, { t: w.t, [meaningKey]: w.l1, from: 'kit' }, { cs, now: at++ });
     if (it) items.push(it);
   }
   for (const t of fs) {
-    const it = addOwnItem(course, { t, from: 'kit' }, { cs, now });
+    const it = addOwnItem(course, { t, from: 'kit' }, { cs, now: at++ });
     if (it) items.push(it);
   }
   const box = isObj(cs.ext?.kit) ? cs.ext.kit : ((cs.ext ||= {}).kit = { log: [] });

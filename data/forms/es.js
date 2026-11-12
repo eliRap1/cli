@@ -1099,4 +1099,36 @@ relleno rellenó semáforo semáforos sentaos siéntelo siéntense siéntese sit
 tómate tómatelo tómelo tómese tráfico
 acompaña acompañaba acompañado acompañamos acompañan acompañando acompañar acompañará acompañaría
 acompañas acompañé acompañemos acompañen acompañes acompaño acompañó
+accidente accidentes ambulancia ambulancias avisaba avisabais avisábamos avisaban avisabas avisad avisada
+avisadas avisado avisados avisáis avisando avisara avisará avisaran avisarán avisaras avisarás avisaré
+avisaréis avisaremos avisaría avisaríais avisaríamos avisarían avisarías avisaron avisaste avisasteis avise
+aviséis avíseme avisemos avisen avísenme avises ayúdenme ayúdennos cartera carteras comisaría comisarías
+contarle contarme contarte cuéntale cuéntame cuéntamelo cuéntele cuénteme defendáis defendamos defended
+defendéis defendemos defender defenderá defenderán defenderás defenderé defenderéis defenderemos defendería
+defenderíais defenderíamos defenderían defenderías defendí defendía defendíais defendíamos defendían defendías
+defendida defendidas defendido defendidos defendiendo defendiera defendieran defendieras defendieron
+defendimos defendió defendiste defendisteis defienda defiendan defiendas defiende defienden defiendes defiendo
+definitiva definitivo denuncia denunciaba denunciabais denunciábamos denunciaban denunciabas denunciad
+denunciada denunciadas denunciado denunciados denunciáis denunciamos denuncian denunciando denunciar
+denunciara denunciará denunciaran denunciarán denunciaras denunciarás denunciaré denunciaréis denunciaremos
+denunciaría denunciaríais denunciaríamos denunciarían denunciarías denunciaron denuncias denunciaste
+denunciasteis denuncie denuncié denunciéis denunciemos denuncien denuncies denuncio denunció dependa dependáis
+dependamos dependan dependas depended dependéis dependemos dependerá dependerán dependerás dependeré
+dependeréis dependeremos dependería dependeríais dependeríamos dependerían dependerías dependes dependí
+dependía dependíais dependíamos dependían dependías dependido dependiendo dependiera dependieran dependieras
+dependieron dependimos dependió dependiste dependisteis echara echará echaran echarán echaras echarás echaré
+echaréis echaremos echaría echaríais echaríamos echarían echarías espéranos estropea estropeaba estropeabais
+estropeábamos estropeaban estropeabas estropead estropeada estropeadas estropeado estropeados estropeáis
+estropeamos estropean estropeando estropear estropeara estropeará estropearan estropearán estropearas
+estropearás estropearé estropearéis estropearemos estropearía estropearíais estropearíamos estropearían
+estropearías estropearon estropeas estropeaste estropeasteis estropee estropeé estropeéis estropeemos
+estropeen estropees estropeo estropeó opina opinaba opinabais opinábamos opinaban opinabas opinad opinado
+opináis opinamos opinan opinando opinar opinara opinará opinaran opinarán opinaras opinarás opinaré opinaréis
+opinaremos opinaría opinaríais opinaríamos opinarían opinarías opinaron opinas opinaste opinasteis opine opiné
+opinéis opinemos opinen opines opino opinó pregúntale pregúntales pregúntame pregúntele pregúnteles pregúnteme
+resumen retraso retrasos roba robaba robabais robábamos robaban robabas robad robada robadas robado robados
+robáis robamos roban robando robar robara robará robaran robarán robaras robarás robaré robaréis robaremos
+robaría robaríais robaríamos robarían robarías robaron robas robaste robasteis robe robé robéis robemos roben
+robes robo robó robos romperá romperán romperás romperé romperéis romperemos rompería romperíais romperíamos
+romperían romperías rompiera rompieran rompieras
 `;

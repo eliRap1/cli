@@ -1,18 +1,24 @@
-// Browser check of how the round's screens link up (W-INT), with fake voices, a fake recogniser and a fake
-// microphone (MediaRecorder, getUserMedia, playback), in English and in Hebrew (dark, right to left):
+// Browser check of how the round's screens link up (W-INT), with fake voices, a fake microphone
+// (MediaRecorder, getUserMedia, playback) and, in one run, a recogniser that fails, in English and in Hebrew
+// (dark, right to left):
 //   · five tabs at phone width (Listen has none: it is linked from Course and Talk), and Talk marked on #/tutor;
-//   · Listen reached from the Course screen's header and from a card on the Talk tab;
+//   · Listen reached from the Course screen's header and from a card on the Talk tab; the Course header of
+//     every course fits a 360 px phone;
 //   · the Sounds and Numbers tiles of Home open their screens, and Home's tiles keep their own look (the
-//     transformation drill's .drill rules of css/engine.css stay inside a session);
+//     transformation drill's div.drill rules of css/engine.css stay inside a session, and the tiles' icon
+//     style stays out of it);
 //   · "Be <name>" on the Talk tab starts the role-play at once (no listening first), shows each line before
-//     the learner judges it (no recogniser here), books no listening time, leaves the story's score alone,
-//     and returns to Talk; a part played for a story never heard does not mark it heard;
+//     the learner judges it (no recogniser; a recogniser that fails: the line with the reason), books no
+//     listening time, leaves the story's score alone, and returns to Talk; a part played for a story never
+//     heard does not mark it heard;
 //   · a story's reveal offers "Shadow the whole conversation" next to "Shadow 2 lines" (and not without a
-//     microphone recorder); leaving the reveal while it records ("Be <name>", Continue) stops it first: the
-//     microphone is let go before anything is said or the screen changes, and nothing is cut off after;
+//     microphone recorder); leaving the reveal while one of them records ("Be <name>", Continue) stops it
+//     first: the microphone is let go before anything is said or the screen changes, and nothing is cut off
+//     or compared after;
 //   · a conversation not heard yet, opened from Listen, returns to Listen and is then heard;
 //   · Progress, Listen and Talk: connected-listening minutes are what was heard in the app (not listening
-//     logged from outside it); the Talk card names what is ready to hear again;
+//     logged from outside it), one minute said as such in Hebrew; the Talk card names what is ready to hear
+//     again;
 //   · Progress: the Sounds card, and connected-listening minutes next to the taught-sentences bar;
 //   · Settings: the cheapest model chosen for a blank setting, each model with its cost for ten minutes.
 //   BASE=http://localhost:8093/ node tests/integration.e2e.cjs [screenshot-folder]
@@ -302,6 +308,21 @@ async function run(browser, { ui, theme }) {
   const left = ev.findIndex((e) => e[0] === 'hash');
   check(left >= 0 && ev.slice(0, left).some((e) => e[0] === 'mic-close'), `${L}: Continue left the reveal with the microphone open: ${JSON.stringify(ev)}`);
   await page.locator('.units').waitFor();
+  // ...and while a take of "Shadow 2 lines" records: let go before the screen changes, and not compared
+  // (nothing is said) once the learner has left.
+  await toReveal(page, 'es01');
+  await page.locator('.story .ls-shadow summary').click();
+  await page.evaluate(() => { window.__ev.length = 0; });
+  await page.locator('.story .ls-shadow .rec-btn').first().click();
+  await page.locator('.story .rec-btn.live').waitFor();
+  await page.evaluate(() => window.__ev.push([performance.now(), 'tap']));
+  await page.locator('.s-foot .btn.primary').last().click();
+  await page.locator('.units').waitFor();
+  await page.waitForTimeout(600);
+  ev = await page.evaluate(() => window.__ev.map((e) => e.slice(1)));
+  ev = ev.slice(ev.findIndex((e) => e[0] === 'tap') + 1);
+  const gone = ev.findIndex((e) => e[0] === 'hash');
+  check(gone >= 0 && ev.slice(0, gone).some((e) => e[0] === 'mic-close') && !ev.some((e) => e[0] === 'speak'), `${L}: a take being recorded when Continue was tapped: ${JSON.stringify(ev)}`);
 
   // ── 6. Progress: Sounds, and connected listening beside the taught-sentences bar ──
   await nav(page, '#/progress');

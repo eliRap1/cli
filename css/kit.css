@@ -95,6 +95,17 @@
   body.kt-printing .kt-page > :not(.kt-before),
   body.kt-printing .kt-page .kt-actions, body.kt-printing .kt-page .kt-play, body.kt-printing .kt-page .kt-copy { display: none !important; }
   body.kt-printing .kt-page { padding: 0; animation: none; }
+  body.kt-printing #app { box-shadow: none; } /* (the frame a wide screen draws round the app) */
   body.kt-printing .kt-before { box-shadow: none; border: 0; padding: 0; background: none; }
-  body.kt-printing .kt-line { break-inside: avoid; border-color: var(--line); background: none; }
+  body.kt-printing .kt-line { break-inside: avoid; border-color: var(--line); background: none; grid-template-columns: minmax(0, 1fr) auto; }
+  /* Paper is white, whichever theme is on screen: the dark theme's light ink printed as faint grey. The tokens
+     the card uses become the browser's own paper and ink (system colours, under a light colour scheme). */
+  body.kt-printing {
+    color-scheme: light;
+    --bg: Canvas; --surface: Canvas; --raised: Canvas; --sunken: Canvas; --gold-soft: Canvas;
+    --ink: CanvasText; --accent: CanvasText; --good: CanvasText; --gold-ink: CanvasText;
+    --muted: CanvasText; --faint: CanvasText; /* (GrayText prints at 3.9:1: too faint for the small meanings) */
+    --line: GrayText; --edge: GrayText;
+    background: var(--bg); color: var(--ink);
+  }
 }

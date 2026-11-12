@@ -9,9 +9,9 @@ import * as K from '../js/kit.js';
 import TRACKS from '../data/tracks.js';
 import { COURSES } from '../js/courses.js';
 import { nextNewItems, promptOf, learner, cid } from '../js/engine.js';
-import { state, sanitize, timeOf } from '../js/store.js';
+import { state, sanitize, timeOf, pace, todayMs, addTime } from '../js/store.js';
 import { sanitizer } from '../js/registry.js';
-import { reminderIcs } from '../js/motivation.js';
+import { reminderIcs, streakInfo } from '../js/motivation.js';
 import { aboutLearner } from '../js/ai.js';
 import { DAY, dayKey, dayStart } from '../js/srs.js';
 import kitStrings from '../js/strings/kit.js';
@@ -19,7 +19,7 @@ import meStrings from '../js/strings/me.js';
 import { STRINGS, DUPLICATES } from '../js/i18n.js';
 
 const NOW = new Date('2026-11-12T10:00:00').getTime();
-const es = COURSES.es, fr = COURSES.fr, ru = COURSES.ru;
+const es = COURSES.es, fr = COURSES.fr, ru = COURSES.ru, it = COURSES.it, de = COURSES.de;
 const blank = (course) => ({ started: NOW, profile: { ...course.defaultProfile }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: {} });
 // A learner who has met every item of the first n units (teaching order); the first `solid` of them long-term.
 function learnerOf(course, n, { solid = 0, step = DAY } = {}) {
@@ -33,7 +33,8 @@ function learnerOf(course, n, { solid = 0, step = DAY } = {}) {
   });
   return cs;
 }
-const fresh = () => { state.ext = {}; state.days = {}; state.ui = 'en'; };
+const fresh = () => { state.ext = {}; state.days = {}; state.log = []; state.ui = 'en'; };
+const aboutOf = (card) => card.about.flatMap((g) => g.items);
 
 // ── tracks (B25) ─────────────────────────────────────────────────────────────
 test('tracks: every unit id exists in its course, once; Spanish travel is the roadmap list', () => {
@@ -47,7 +48,13 @@ test('tracks: every unit id exists in its course, once; Spanish travel is the ro
       assert.ok(list.length >= 8 && list.length < course.units.length, `${id}.${goal}: a part of the course first (${list.length})`);
     }
   }
-  assert.deepEqual(TRACKS.es.travel, ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46']);
+  assert.deepEqual(TRACKS.es.travel, ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46', 'es59']);
+  // the other tracks keep the course's order: a unit put before the one that teaches its words gains nothing
+  for (const id of ['fr', 'it', 'pt', 'de']) {
+    const at = (u) => COURSES[id].units.findIndex((x) => x.id === u);
+    const list = TRACKS[id].travel;
+    assert.deepEqual(list, [...list].sort((a, b) => at(a) - at(b)), `${id}.travel in course order`);
+  }
   for (const id of ['es', 'fr', 'it', 'pt', 'de']) assert.ok(K.tracksOf(COURSES[id]).travel?.length, `${id} has a travel track`);
   assert.deepEqual(K.tracksOf(ru), {}, 'the literacy course keeps its order');
   assert.deepEqual(K.goalsFor(ru), ['read', 'social', 'work']);
@@ -228,8 +235,8 @@ test('card: 6–8 sentences about yourself from what was met, in your own form; 
     assert.notEqual(K.speakerOf(r.item), 'm', `not the man's form: ${r.item.t}`);
     assert.ok(!K.REPAIR_EN.test(r.item.en), `not a repair phrase: ${r.item.t}`);
   }
-  assert.ok(about.some((r) => r.item.t === 'Je suis fatiguée.'), 'her own form');
-  assert.ok(about[0].solid, 'the solid ones first');
+  assert.ok(!about.some((r) => r.t === 'Je suis fatigué.' || r.t === 'Je ne suis pas fatigué.'), 'not the man\'s form');
+  assert.ok(about.every((r) => r.solid), 'solid sentences, when there are enough of them');
   // grouped by unit, in teaching order
   const pos = card.about.map((g) => fr.units.indexOf(g.unit));
   assert.deepEqual(pos, [...pos].sort((a, b) => a - b));
@@ -240,15 +247,89 @@ test('card: 6–8 sentences about yourself from what was met, in your own form; 
   if (firstUnmet >= 0) assert.ok(card.repair.slice(firstUnmet).every((r) => !r.met));
   assert.equal(card.newest.id, fr.units[9].id, 'the unit met last');
   // a course without a repair list: the met sentences that ask for help
-  const es10 = K.talkCard(es, learnerOf(es, 10), { me: {} });
+  const bare = { ...es, repair: undefined };
+  const es10 = K.talkCard(bare, learnerOf(bare, 10), { me: {} });
   assert.ok(es10.repair.length >= 3 && es10.repair.every((r) => r.met && K.REPAIR_EN.test(r.item.en)), es10.repair.map((r) => r.item.t).join(' | '));
-  // no gender given: one of each pair, not both
-  const x = K.talkCard(fr, cs, { me: {} }).about.flatMap((g) => g.items).map((r) => r.item.t);
-  assert.ok(!(x.includes('Je suis fatigué.') && x.includes('Je suis fatiguée.')));
+  // with one, the list (the content package knows what saves a conversation), and none of it among the questions
+  if (es.repair?.length) {
+    const card = K.talkCard(es, learnerOf(es, 10), { me: {} });
+    assert.ok(card.repair.every((r) => es.repair.includes(r.item.id)));
+    assert.ok(!card.questions.some((r) => es.repair.includes(r.item.id)));
+  }
+  // her own form shows up as the weeks go round, his never; no gender given: one of each pair, not both
+  const weeks = [0, 1, 2, 3, 4, 5].map((w) => NOW + w * 7 * DAY);
+  const hers = weeks.flatMap((now) => aboutOf(K.talkCard(fr, learnerOf(fr, 3, { solid: 3 }), { me: { gender: 'f' }, now })).map((r) => r.t));
+  assert.ok(hers.includes('Je suis fatiguée.') && !hers.includes('Je suis fatigué.'), hers.join(' | '));
+  for (const now of weeks) {
+    const x = aboutOf(K.talkCard(fr, cs, { me: {}, now })).map((r) => r.t);
+    assert.ok(!(x.includes('Je suis fatigué.') && x.includes('Je suis fatiguée.')));
+  }
   // nothing met: nothing about you, but the repair phrases still help
   const none = K.talkCard(fr, blank(fr), { me: {} });
   assert.deepEqual([none.about.length, none.questions.length, none.newest], [0, 0, null]);
   assert.ok(none.repair.length > 0 && none.repair.every((r) => !r.met));
+});
+
+test('card: it grows with the learner — newer topics every week, the older ones in turn, the name once', () => {
+  const cs = learnerOf(es, 45, { solid: 45 });
+  const topic = (r) => es.unitById[r.item.unit].topic || r.item.unit;
+  const early = new Set(es.units.slice(0, 5).map((u) => u.id));
+  const cards = [0, 1, 2, 3].map((w) => K.talkCard(es, cs, { me: { gender: 'm' }, now: NOW + w * 7 * DAY }));
+  for (const card of cards) {
+    const about = aboutOf(card);
+    assert.ok(about.length >= K.ABOUT_MIN && about.length <= K.ABOUT_MAX, `${about.length} sentences`);
+    assert.ok(about.filter((r) => !early.has(r.item.unit)).length >= 5, 'most from past the first five units: ' + about.map((r) => r.item.unit).join(' '));
+    assert.ok(new Set(about.map(topic)).size >= 6, 'spread over the topics');
+    assert.equal(about.filter((r) => /\bDani\b/.test(r.item.t)).length, 1, 'the name once');
+    assert.ok(about.some((r) => r.t === 'Me llamo Dani.'), '"My name is…", the way people say it');
+    assert.ok(!about.some((r) => /^Me (too|neither)\b/i.test(r.item.en)), 'not "Me too": ' + about.map((r) => r.t).join(' | '));
+    const qs = card.questions;
+    assert.equal(qs.length, K.QUESTIONS_MAX);
+    assert.ok(new Set(qs.map(topic)).size === K.QUESTIONS_MAX, 'questions from five topics');
+    assert.ok(qs.filter((r) => !early.has(r.item.unit)).length >= 3, 'questions past the first units: ' + qs.map((r) => r.t).join(' | '));
+  }
+  // the newest topics every week; the others take turns
+  const topics = cards.map((c) => new Set(aboutOf(c).map(topic)));
+  const always = [...topics[0]].filter((x) => topics.every((s) => s.has(x)));
+  assert.ok(always.length >= K.ABOUT_FRESH && always.length < topics[0].size, `the same ${always.length} topics every week`);
+  assert.ok(new Set(topics.flatMap((s) => [...s])).size >= 15, 'four weeks cover many topics');
+  // the same all week (a card shared on Monday is the one printed on Thursday)
+  const sameWeek = K.weekOf(NOW + DAY) === K.weekOf(NOW) ? NOW + DAY : NOW - DAY;
+  const lines = (c) => [...aboutOf(c), ...c.questions].map((r) => r.t);
+  assert.deepEqual(lines(K.talkCard(es, cs, { me: { gender: 'm' }, now: sameWeek })), lines(cards[0]));
+  assert.notDeepEqual(lines(cards[1]), lines(cards[0]));
+  // one of two sentences that say the same thing: "I'm tired" / "I'm not tired"
+  const deCs = learnerOf(de, 8, { solid: 8 });
+  for (let w = 0; w < 6; w++) {
+    const x = aboutOf(K.talkCard(de, deCs, { me: {}, now: NOW + w * 7 * DAY })).map((r) => r.t);
+    assert.ok(!(x.includes('Ich bin müde.') && x.includes('Ich bin nicht müde.')), x.join(' | '));
+  }
+});
+
+test('card: the learner\'s own form where the other gender is only an alternative answer', () => {
+  const contento = it.byId['it03:sono_contento'];
+  assert.deepEqual(K.genderPair(contento), { m: 'Sono molto contento.', f: 'Sono molto contenta.' });
+  assert.equal(K.ownText(contento, { gender: 'f' }), 'Sono molto contenta.');
+  assert.equal(K.ownText(contento, { gender: 'm' }), 'Sono molto contento.');
+  assert.equal(K.ownText(contento, { gender: 'x' }), 'Sono molto contento.', 'rather not say: the item as it is');
+  assert.equal(K.ownText(es.byId['es24:ocupada'], { gender: 'm' }), 'Estoy muy ocupado.', 'the target is the woman\'s');
+  assert.equal(K.ownText(es.byId['es24:ocupado'], { gender: 'f' }), 'Ahora estoy ocupada, te llamo luego.');
+  assert.equal(K.ownText(es.byId['es07:soy_ingeniero'], { gender: 'f' }), 'Soy ingeniera.');
+  assert.equal(K.ownText(fr.byId['fr18:je_suis_ne_en_israel'], { gender: 'f' }), 'Je suis née en Israël.');
+  // not the speaker's ending: "my boss", "we", what is taken; German "gern" / "gerne" (an ending of French only)
+  for (const id of ['es26:por_telefono', 'es21:estamos_cansados', 'es30:me_lo_llevo']) assert.equal(K.genderPair(es.byId[id]), null, id);
+  for (const id of ['de10:ich_hoere_gern_musik', 'de31:ich_haette_gern_einen_termin']) if (de.byId[id]) assert.equal(K.genderPair(de.byId[id]), null, id);
+  assert.deepEqual(K.genderPair({ unit: 'de05', t: 'Ich bin Lehrer.', en: "I'm a teacher.", alt: ['Ich bin Lehrerin.'] }), { m: 'Ich bin Lehrer.', f: 'Ich bin Lehrerin.' });
+  assert.equal(K.genderPair({ unit: 'ru05', t: 'Я устал.', en: "I'm tired.", alt: ['Я устала.'] }), null, 'no rules for a language without them');
+  // through the card and its text, as the weeks go round
+  const cs = learnerOf(it, 3, { solid: 3 });
+  const cards = [0, 1, 2, 3, 4, 5].map((w) => K.talkCard(it, cs, { me: { gender: 'f' }, now: NOW + w * 7 * DAY }));
+  const said = cards.flatMap((c) => aboutOf(c).map((r) => r.t));
+  assert.ok(said.includes('Sono molto contenta.') && !said.includes('Sono molto contento.'), said.join(' | '));
+  const labels = { title: 'T', about: 'A', questions: 'Q', repair: 'R', newest: 'N', notMet: 'n' };
+  const text = cards.map((c) => K.cardText(c, { course: it, ui: 'en', me: { gender: 'f' }, labels })).join('\n');
+  assert.match(text, /Sono molto contenta\. — I'm very happy\./);
+  assert.ok(!/Sono molto contento\./.test(text));
 });
 
 test('card text: the sections, the learner\'s name, what is not learned yet', () => {
@@ -297,7 +378,8 @@ test('outside: one tap is kept and booked as time of its kind; undo takes it bac
   assert.deepEqual(a, { ts: NOW, course: 'es', kind: 'talk-real', min: 30 });
   assert.equal(state.ext.outside.length, 4);
   assert.equal(timeOf('es', { kind: 'talk-real', now: NOW }), 30 * 60000, 'booked by kind');
-  assert.equal(timeOf('es', { now: NOW }), 30 * 60000, 'and in the course\'s day');
+  assert.equal(timeOf('es', { now: NOW }), 0, 'not as app practice in the course\'s day');
+  assert.equal(state.days[dayKey(NOW)].ms, 0, 'nor in the day\'s');
   assert.deepEqual(K.outsideMinutes('es', { now: NOW }), { 'talk-real': 30, 'listen-extra': 15 }, 'the last 7 days, this course');
   assert.equal(K.logOutside('es', 'gaming', 10, NOW), null);
   assert.equal(K.logOutside('es', 'talk-real', 0, NOW), null);
@@ -305,7 +387,8 @@ test('outside: one tap is kept and booked as time of its kind; undo takes it bac
   assert.ok(K.undoOutside(a));
   assert.equal(K.undoOutside(a), false, 'once');
   assert.equal(timeOf('es', { kind: 'talk-real', now: NOW }), 0);
-  assert.equal(state.days[dayKey(NOW)].ms, 10 * 60000, 'only the French ten minutes are left that day');
+  assert.equal(timeOf('fr', { kind: 'talk-real', now: NOW }), 10 * 60000, 'only the French ten minutes are left that day');
+  assert.equal(state.days[dayKey(NOW)].ms, 0);
   assert.ok(K.undoOutside(b));
   // the sanitizer
   const clean = K.cleanOutside([{ ts: 2, course: 'es', kind: 'talk-real', min: 5 }, { ts: 1, course: 'es', kind: 'listen-extra', min: 3 }, { ts: 3, course: 'ES!', kind: 'talk-real', min: 5 },
@@ -360,6 +443,84 @@ test('after you talked: words with their target and corrections become own items
   assert.equal(back.ext.own.items.length, 3);
   assert.deepEqual(K.cleanKit({ log: [{ ts: 1, min: -3, words: [{ l1: 'x' }, 'y'], fixes: [1, 'ok'], own: ['A!', 'o1'] }] }, { scope: 'course' }),
     { log: [{ ts: 1, min: 0, words: [{ l1: 'x', t: '' }], fixes: ['ok'], own: ['o1'] }] });
+});
+
+test('after you talked: forty entries at once are forty own items, each with a key of its own', () => {
+  fresh();
+  const cs = learnerOf(es, 2);
+  const words = Array.from({ length: 20 }, (_, i) => ({ l1: 'word ' + i, t: `palabra número ${i}` }));
+  const fixes = Array.from({ length: 20 }, (_, i) => `Frase corregida número ${i}.`);
+  const res = K.saveAfterTalk(es, cs, { words, fixes, now: NOW });
+  assert.equal(res.items.length, 40);
+  assert.equal(res.entry.own.length, 40);
+  assert.ok(cs.ext.own.items.every((o) => /^[a-z0-9_]{1,40}$/.test(o.key)), 'every key short enough for the store');
+  const back = sanitize({ v: 1, ui: 'en', onboarded: true, course: 'es', courses: { es: cs } }).courses.es;
+  assert.equal(back.ext.own.items.length, 40, 'all kept on the next load');
+  assert.deepEqual(back.ext.kit.log[0].own, res.entry.own);
+});
+
+test('outside: logged time is not app practice — the pace, the daily goal and the streak are as they were', () => {
+  fresh();
+  // six days of 10 minutes and 50 exercises each (5 a minute), nothing yet today
+  for (let d = 1; d <= 6; d++) {
+    const ts = NOW - d * DAY;
+    addTime(10 * 60000, 'es', ts);
+    for (let i = 0; i < 50; i++) state.log.push([ts + i, 'es', 'es01:hola', 'speak', 3, 0]);
+  }
+  const look = (now) => ({ pace: pace('es', now), today: todayMs(now, 'es'), all: todayMs(now), done: streakInfo(state.days, now).doneToday, streak: streakInfo(state.days, now).current });
+  const before = look(NOW + 2000);
+  assert.equal(before.pace, 5);
+  K.logOutside('es', 'listen-extra', 60, NOW - 2 * DAY); // an hour of podcast two days ago
+  K.logOutside('es', 'talk-real', 15, NOW); // one tap today
+  K.saveAfterTalk(es, learnerOf(es, 2), { min: 45, now: NOW + 1000 }); // a conversation noted afterwards
+  assert.deepEqual(look(NOW + 2000), before);
+  // what it is booked as: its kinds, and the list
+  assert.equal(timeOf('es', { kind: 'talk-real', now: NOW + 2000 }), 60 * 60000);
+  assert.equal(timeOf('es', { kind: 'listen-extra', days: 7, now: NOW + 2000 }), 60 * 60000);
+  assert.deepEqual(K.outsideMinutes('es', { now: NOW + 2000 }), { 'talk-real': 60, 'listen-extra': 60 });
+});
+
+test('estimate: worked out a slice at a time gives the same answer, and stops when nobody waits', async () => {
+  const cs = learnerOf(es, 2);
+  K.setGoal(es, cs, 'travel', { date: dayKey(NOW + 40 * DAY), now: NOW });
+  const args = { course: es, cs, minutes: 10, now: NOW };
+  const sync = K.tripPlan(args);
+  let pauses = 0;
+  const later = await K.tripPlanLater(args, { slice: 0, pause: () => { pauses++; return Promise.resolve(); } });
+  assert.deepEqual(later, sync);
+  assert.ok(pauses > 20, `the screen gets its turns (${pauses})`);
+  let turns = 3;
+  assert.equal(await K.tripPlanLater(args, { slice: 0, alive: () => turns-- > 0, pause: () => Promise.resolve() }), null, 'the screen was left');
+  // the learner going on meanwhile does not change the answer being worked out
+  const live = JSON.parse(JSON.stringify(cs));
+  const moving = await K.tripPlanLater({ ...args, cs: live }, { slice: 0, pause: () => { live.intro[`es04:t${pauses++}`] = NOW; return Promise.resolve(); } });
+  assert.deepEqual(moving.rows, sync.rows);
+});
+
+test('estimate: the accuracy it assumes is smoothed and kept within 0.75–0.95; the pace to the half', () => {
+  const row = (ok, i, id = 'es01:hola', course = 'es') => [NOW - 10000 + i, course, id, 'speak', ok ? 3 : 1, 0];
+  const many = (n, ok, id) => Array.from({ length: n }, (_, i) => row(ok(i), i, id));
+  assert.equal(K.planAccuracy('es', []), K.ACC_PRIOR, 'nothing measured yet: the usual');
+  const good = many(200, (i) => i % 10 !== 0); // 90 %
+  assert.equal(K.planAccuracy('es', good), 0.9);
+  // one poor session (40 answers, half wrong): the last 40 alone would say 0.5
+  const poor = [...good, ...Array.from({ length: 40 }, (_, i) => row(i % 2 === 0, 500 + i))];
+  assert.ok(K.planAccuracy('es', poor) >= 0.8, `one session moves it a little (${K.planAccuracy('es', poor)})`);
+  assert.equal(K.planAccuracy('es', many(200, (i) => i % 2 === 0)), K.ACC_MIN, 'struggling for weeks: the floor');
+  assert.equal(K.planAccuracy('es', many(200, () => true)), K.ACC_MAX);
+  assert.equal(K.planAccuracy('es', many(20, () => false)), 0.75, 'a few answers move it only so far');
+  assert.equal(K.planAccuracy('es', many(200, () => false, 'es01:~1')), K.ACC_PRIOR, 'conversation lines do not count');
+  assert.equal(K.planAccuracy('fr', good), K.ACC_PRIOR, 'another course does not count');
+  for (const log of [good, poor, many(77, (i) => i % 3 !== 0)]) {
+    const a = K.planAccuracy('es', log);
+    assert.equal(Math.round(a * 20), a * 20, `${a}: to 0.05`);
+  }
+  assert.deepEqual([4.83, 4.7, 9, 1, undefined].map(K.planPace), [5, 4.5, 6, 2, 5]);
+  // the band's ends, for a learner who has met nothing: within the year at 10 minutes, and in order
+  const cs = blank(es);
+  K.setGoal(es, cs, 'travel', { now: NOW });
+  const at = (accuracy) => K.tripPlan({ course: es, cs, minutes: 10, now: NOW, accuracy, options: [10] }).rows[0].doneAt;
+  assert.ok(at(K.ACC_MIN) && at(K.ACC_MAX) && at(K.ACC_MAX) <= at(K.ACC_MIN));
 });
 
 test('estimate: a package\'s step is counted, but not every simulated day (its own schedule spaces it)', async () => {

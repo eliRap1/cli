@@ -148,7 +148,7 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
   const title = () => [h('div.eyebrow', kindLine(course, src)), h('h2', h('bdi', pick(src.title)))];
   const textRows = (opts = {}) => src.lines.map((l, n) => h('div.rd-line' + (opts.missed?.has(n) ? '.missed' : ''),
     l.who ? h('span.rd-who', l.who) : null,
-    opts.tap ? h('button.rd-say', { type: 'button', 'aria-label': `${t('lsPlayLine')}: ${l.t}`, onclick: () => speak(l.t, course.lang, voice(l.who)) }, icon('play', 18), h('span.rd-t', tl(l.st || l.t, course)))
+    opts.tap ? h('button.rd-say', { type: 'button', 'aria-label': `${t('lsPlayLine')}: ${l.t}`, onclick: () => { if (state.settings.audio !== false) speak(l.t, course.lang, voice(l.who)); } }, icon('play', 18), h('span.rd-t', tl(l.st || l.t, course)))
       : h('span.rd-t', tl(l.st || l.t, course)),
     opts.tap ? h('span.sub.rd-tr', { hidden: true }, pick(l)) : null,
     opts.missed?.has(n) ? h('span.story-tag', t('storyAnswerHere')) : null));
@@ -232,15 +232,17 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
       save();
       end();
     };
+    // (the screen opens at the top, on the speed — the headline of a read; the lines that hold a missed answer
+    // are marked, and one tap away)
+    const firstMiss = rows.find((_, n) => missed.has(n));
+    const missBtn = firstMiss ? h('button.btn.link.small', { type: 'button', onclick: () => firstMiss.scrollIntoView?.({ block: 'center', behavior: 'smooth' }) }, t('rdShowMissed')) : null;
     show(h('div.card.rd-card.rd-result', title(),
       speedLine, changeLine,
       total ? h('div.story-score', t('storyScore', { ok: correct, n: total })) : null,
       h('p.hint', t(state.settings.audio === false ? 'rdTapLineSilent' : 'rdTapLine')),
-      trBtn,
+      h('div.row.wrap.rd-result-btns', trBtn, missBtn),
       h('div.rd-text', { lang: course.lang, dir: 'ltr' }, rows)),
     primary(t('done'), finish));
-    const firstMiss = rows.find((_, n) => missed.has(n));
-    if (firstMiss) requestAnimationFrame(() => firstMiss.scrollIntoView?.({ block: 'center' }));
   }
   function end() {
     cleanup();
@@ -273,9 +275,10 @@ function runLadder(root, body, foot, course, cs, setEnter) {
     root._cleanup = () => time.stop();
     return;
   }
-  // Read aloud: the microphone when there is one (the word heard is checked), and always "I read it" / "Not yet".
+  // Read aloud: the microphone when there is one and it is on in Settings (the word heard is checked), and
+  // always "I read it" / "Not yet".
   const micBtn = (word, onOk, status) => {
-    if (!canRecognize) return null;
+    if (!canRecognize || state.settings.mic === false) return null;
     const b = h('button.btn.ghost', { type: 'button' }, icon('mic', 18), ' ', t('rdReadAloud'));
     b.onclick = () => {
       stopMic();
@@ -297,7 +300,9 @@ function runLadder(root, body, foot, course, cs, setEnter) {
     if (i >= list.length) return finish();
     const x = list[i];
     const status = h('p.rd-heard', { 'aria-live': 'polite' });
-    const hear = h('button.btn.link.small', { type: 'button', onclick: () => speak(x.w, course.lang, { rate: state.settings.rate }) }, icon('play', 18), ' ', t('rdHearIt'));
+    // (with sound off in Settings there is nothing to hear: no button)
+    const hear = state.settings.audio === false ? null
+      : h('button.btn.link.small', { type: 'button', onclick: () => speak(x.w, course.lang, { rate: state.settings.rate }) }, icon('play', 18), ' ', t('rdHearIt'));
     const label = h('div.label', t('rdLadderN', { i: i + 1, n: list.length }));
     if (phase === 'syl') {
       const next = () => step('whole');
@@ -395,18 +400,22 @@ function phoneView() {
 }
 
 // ── Links from other screens (one line each, added by their owners) ──────────
+// In the literacy course this screen is where texts are read: it lists what the listen screen lists, timed,
+// on the same schedule. So it takes the place of the listen screen's links there rather than standing beside
+// them — two screens with the same texts would leave the learner to guess which one to use.
 // The Home tile, beside Sounds and Numbers: texts due again, else the speed now. Null outside the literacy course.
 //   js/views/home.js drillGrid: soundsDrill(course, cs), numbersDrill(course, cs), readingDrill(course, cs),
 export function readingDrill(course, cs) {
   if (!course?.script) return null;
   const due = R.dueToReread(course, cs, Date.now()).length, wpm = R.currentWpm(cs);
   return h('button.drill.rd-drill', { type: 'button', onclick: () => go('reading') },
-    icon('eye', 22), h('div.drill-k', t('rdTitle')),
+    icon('book', 22), h('div.drill-k', t('rdTitle')),
     h('div.sub', due ? t('rdDrillDue', { n: due }) : wpm ? t('rdDrillWpm', { n: wpm }) : t('rdDrillSub')));
 }
-// The course header's link, beside "Reading" (the listen screen): js/views/course.js header.top, after .course-listen.
+// The course header's link in the literacy course, in place of the one to the listen screen ("Reading"), with
+// the same name: js/views/course.js header.top — course.script ? readingLink(course) : the .course-listen link.
 export const readingLink = (course) => (course?.script
-  ? h('a.btn.ghost.small.course-listen.rd-link', { href: '#/reading' }, icon('trend', 18), h('span', t('rdTitle'))) : null);
+  ? h('a.btn.ghost.small.course-reading', { href: '#/reading' }, icon('book', 18), h('span', t('navListenRead'))) : null);
 
 R.registerReading();
 // No tab of its own: the course header and Home link here (a line each, js/views/course.js and home.js).

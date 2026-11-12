@@ -233,7 +233,9 @@ export function spellingTrap(text, st = '') {
 // ru22's rule, any other (вшколе, тоже / то же, в месте for вместе) unit ru23's — once the course has those
 // units; until then nothing is said. input: what was typed; target: the sentence it should have been. Word
 // by word comparisons (explainSlips) cannot see these: the two answers have a different number of words.
-export function boundarySlips(course, input, target, { unit = '' } = {}) {
+// hyphens: false leaves a dropped hyphen out — for the session, which already names the word itself
+// ("[[кто-то]] is written with a hyphen."), so that the same slip is not explained twice.
+export function boundarySlips(course, input, target, { unit = '', hyphens = true } = {}) {
   if (!course.slips) return [];
   const toks = (s) => String(s).toLowerCase().replace(/́/g, '').replace(/ё/g, 'е').split(/[^\p{L}-]+/u).filter(Boolean);
   const t = toks(target), u = toks(input);
@@ -243,7 +245,7 @@ export function boundarySlips(course, input, target, { unit = '' } = {}) {
   // split apart: one word of the target typed as two
   for (let i = 0; i + 1 < u.length; i++) if (t.includes(u[i] + u[i + 1]) && !u.includes(u[i] + u[i + 1])) found.push(u[i] === 'не' ? 'ru22' : 'ru23');
   // a hyphenated word typed without its hyphen, run together or apart (изза, из за, что то, наконец то)
-  for (const w of t.filter((x) => /\p{L}-\p{L}/u.test(x))) {
+  for (const w of hyphens ? t.filter((x) => /\p{L}-\p{L}/u.test(x)) : []) {
     const parts = w.split('-').filter(Boolean);
     const joined = parts.join('');
     const apart = u.some((x, i) => parts.every((p, k) => u[i + k] === p));

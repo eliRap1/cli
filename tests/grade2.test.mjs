@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 
 import { checkTyped, checkSpoken, answerForms, allKnown, nearMiss, regularised } from '../js/grade.js';
 import { explainSlips, boundarySlips } from '../js/slips.js';
+import { missingMarks, courseNames, punctLevel } from '../js/punct.js';
 import { COURSES, otherGender } from '../js/courses.js';
 import { normalize } from '../js/grade.js';
 
@@ -45,11 +46,27 @@ test('Portuguese answer-it: a verb in the wrong person and a dropped "de" are ne
   assert.equal(nearMiss('Estou cansada', tired, 'pt-BR', { question: 'Você está cansado?' }), null);
   assert.equal(nearMiss('Obrigada pela ajuda', answerForms(['Obrigado pela ajuda.'], 'pt-BR'), 'pt-BR', { question: 'Tudo certo?' }), null);
   assert.equal(nearMiss('Sono stanca', answerForms(['Sono stanco.'], 'it-IT'), 'it-IT', { question: 'Sei stanco?' }), null);
+  // …also an adjective that opens the answer; a verb or a word that does not agree in its place is still a near miss
+  for (const [lang, listed, typed, q] of [['es-ES', 'Listo para salir.', 'Lista para salir', '¿Estás listo?'], ['pt-BR', 'Pronto para sair.', 'Pronta para sair', 'Você está pronto?'],
+    ['pt-BR', 'Solteiro, sem filhos.', 'Solteira, sem filhos', 'Você é casado?'], ['it-IT', 'Contento di essere qui.', 'Contenta di essere qui', 'Come stai?'],
+    ['es-ES', 'Nuevo en la ciudad.', 'Nueva en la ciudad', '¿Eres de aquí?']]) assert.equal(nearMiss(typed, answerForms([listed], lang), lang, { question: q }), null, typed);
+  for (const [lang, listed, typed, q] of [['es-ES', 'Quiero un café.', 'Quiera un café', '¿Qué quieres?'], ['es-ES', 'Claro que sí.', 'Clara que sí', '¿Puedes venir?'],
+    ['it-IT', 'Solo andata, grazie.', 'Sola andata, grazie', 'Andata e ritorno?']]) assert.ok(nearMiss(typed, answerForms([listed], lang), lang, { question: q }), typed);
   // answers of the learner's own stay free: a place of their own, a shorter answer, "Sou daqui"
   for (const [q, s] of [['pt13:onde_voce_mora', 'Moro em Ramat Gan'], ['pt13:onde_voce_mora', 'Moro perto daqui'], ['pt02:de_onde', 'Sou daqui'],
     ['pt16:voce_gosta_de_futebol', 'Gosto muito'], ['pt14:de_onde_voces_sao', 'Somos de Haifa']]) {
     assert.notEqual(answerIt('pt', q, s), 'wrong', `${q}: ${s}`);
   }
+  // gostar without its "de" only when what follows is plainly the thing liked (an infinitive, an article, the
+  // noun the question put after "de"); any other word starts an answer of the learner's own
+  for (const s of ['Gosto às vezes', 'Gosto as vezes', 'Não gosto nem um pouco', 'Gosto, claro', 'Gosto sempre', 'Gosto um pouco', 'Gosto mais ou menos', 'Gosto bastante']) {
+    assert.equal(answerIt('pt', 'pt16:voce_gosta_de_futebol', s), 'free', s);
+  }
+  for (const [q, s] of [['pt16:voce_gosta_de_futebol', 'Gosto futebol'], ['pt16:voce_gosta_de_futebol', 'Gosto o futebol'], ['pt16:voce_gosta_de_cerveja', 'Eu gosto cerveja'],
+    ['pt16:o_que_gosta_de_fazer', 'Gosto praia'], ['pt16:o_que_gosta_de_fazer', 'Gosto muito dançar'], ['pt16:o_que_gosta_de_fazer', 'Eu gosto falar português']]) {
+    assert.equal(answerIt('pt', q, s), 'wrong', `${q}: ${s}`);
+  }
+  assert.equal(nearMiss('Gosto futebol', pt('pt16:voce_gosta_de_futebol'), 'pt-BR', { question: 'Você gosta de futebol?' }), 'Não gosto de futebol.', 'compared with the answer that says it with "de"');
   // the same in the other Romance languages: a dropped preposition, a person that does not agree with its subject
   assert.ok(nearMiss('Vivo Tel Aviv', answerForms(['Vivo en Tel Aviv.'], 'es-ES'), 'es-ES', { question: '¿Dónde vives?' }));
   assert.ok(nearMiss('Io è di Roma', answerForms(['Io sono di Roma.'], 'it-IT'), 'it-IT', { question: 'Di dove sei?' })); // (not "sei": it is also six, and numbers may vary)
@@ -71,6 +88,13 @@ test('French: an added accent that makes another real form is wrong; a real word
   assert.equal(produce('fr', 'fr27:je_me_leve_a_sept_heures', 'Je me leve a sept heures.').result, 'accent');
   assert.equal(produce('fr', 'fr26:ca_marche', 'Ca marche !').result, 'accent');
   assert.equal(produce('fr', 'fr27:je_m_habille_et_je_pars', "Je m'habillle et je pars au travail.").result, 'typo');
+  // Spanish éste, ésta, sólo: an older spelling of the same word (the RAE allows it), still the accent warning
+  const es = COURSES.es, bar = es.byId['es53:bar_donde'];
+  if (bar) assert.equal(checkTyped('Éste es el bar donde nos conocimos.', [bar.t, ...bar.alt], { lang: es.lang, lexicon: es.lexicon }).result, 'accent');
+  for (const [typed, target] of [['Ésta es mi casa.', 'Esta es mi casa.'], ['Sólo quiero un café.', 'Solo quiero un café.']]) {
+    assert.equal(checkTyped(typed, [target], { lang: es.lang, lexicon: es.lexicon }).result, 'accent', typed);
+  }
+  assert.equal(checkTyped('Él está aquí.', ['El está aquí.'], { lang: es.lang, lexicon: es.lexicon }).result, 'wrong', 'él is another word');
 });
 
 test('a verb taught as irregular, given its regular ending, is wrong with the reason (narrow)', () => {
@@ -155,6 +179,9 @@ test('Russian word boundaries: a dropped hyphen and "вообщем" are unit 23
     assert.deepEqual(b(input, target, 'ru10'), [], `${input}: not before unit 23`);
   }
   assert.deepEqual(b('Мы опоздали из-за пробки', 'Мы опоздали из-за пробки.', 'ru23'), []);
+  // the session names a hyphenated word itself: with hyphens off, a dropped hyphen is not explained twice
+  assert.deepEqual(boundarySlips(ru, 'кто то', 'кто-то', { unit: 'ru30', hyphens: false }), []);
+  assert.deepEqual(boundarySlips(ru, 'вообщем всё хорошо', 'В общем, всё хорошо.', { unit: 'ru30', hyphens: false }).map((x) => x.unit), ['ru23']);
   assert.deepEqual(b('я незнаю', 'Я не знаю.', 'ru22'), ['ru22']);
 });
 
@@ -191,4 +218,42 @@ test('Russian punctuation and capitals: a warning before unit 16, wrong from the
   assert.ok(checkSpoken(['я думаю что он прав'], ['Я думаю, что он прав.'], ru.lang, ru.lexicon).ok);
   // other courses: no check, whatever is passed
   assert.equal(checkTyped('quiero un café', ['Quiero un café.'], { lang: 'es-ES', lexicon: COURSES.es.lexicon, punct: { course: COURSES.es, unit: 'es04' } }).result, 'ok');
+});
+
+test('Russian quoted speech starts with a capital, and a name used in address is set off wherever it stands', () => {
+  const ru = COURSES.ru;
+  const typed = (input, target, unit) => checkTyped(input, [target], { lang: ru.lang, lexicon: ru.lexicon, typos: false, punct: { course: ru, unit } });
+  // the first word of a quote is no name: "Quoted speech starts with a capital letter"
+  for (const [input, target, word] of [['Папа сказал молодец!', 'Папа сказал: «Молодец!»', 'Молодец'], ['Он сказал: «я дома».', 'Он сказал: «Я дома».', 'Я'],
+    ['Мама спросила: «ты дома?»', 'Мама спросила: «Ты дома?»', 'Ты'], ['Он сказал: — я дома.', 'Он сказал: — Я дома.', 'Я']]) {
+    const r = typed(input, target, 'ru30');
+    assert.equal(r.result, 'wrong', input);
+    assert.deepEqual(r.why.kinds, ['quote'], input);
+    assert.ok(r.why.en.includes(`[[${word}]]`) && /Quoted speech/.test(r.why.en) && /[֐-׿]/.test(r.why.he), r.why.en);
+  }
+  for (const id of ['ru30:papa_skazal_molodets', 'ru30:ya_doma_skazal_on', 'ru30:ty_doma_sprosila_mama']) {
+    const it = ru.byId[id];
+    if (!it) continue;
+    const r = checkTyped(it.t.toLowerCase(), [it.t, ...it.alt], { lang: ru.lang, lexicon: ru.lexicon, typos: false, punct: { course: ru, unit: it.unit } });
+    assert.ok(!r.why?.kinds?.includes('name'), `${id}: ${r.why?.en}`);
+  }
+  // a closing quote, and a word after "?" in quoted speech, ask for nothing
+  assert.equal(typed('«Кто там?» — спросил дедушка.', '«Кто там?» — спросил дедушка.', 'ru30').result, 'ok');
+  // address: both commas, in the middle of a sentence too, named by the word between them
+  const marks = (input, target) => missingMarks(input, target, { names: courseNames(ru) }).map((x) => `${x.kind}:${x.word}`);
+  assert.deepEqual(marks('Я дома мама не волнуйся', 'Я дома, мама, не волнуйся.'), ['address:мама']);
+  assert.deepEqual(marks('Я дома, мама не волнуйся', 'Я дома, мама, не волнуйся.'), ['address:мама']);
+  assert.deepEqual(marks('Спасибо Аня всё хорошо', 'Спасибо, Аня, всё хорошо.'), ['address:Аня']);
+  assert.deepEqual(marks('Спасибо, Аня всё хорошо', 'Спасибо, Аня, всё хорошо.'), ['address:Аня'], 'the closing comma is asked for');
+  assert.deepEqual(marks('Слушай Даня ты где?', 'Слушай, Даня, ты где?'), ['address:Даня'], 'слушай is no name');
+  assert.deepEqual(marks('Слушай ты где?', 'Слушай, ты где?'), [], 'a capital at the start of a sentence makes no name');
+  assert.deepEqual(marks('Аня ты спишь?', 'Аня, ты спишь?'), ['address:Аня'], 'a name of the course at the start');
+  assert.deepEqual(marks('Привет как дела?', 'Привет, как дела?'), ['greeting:Привет']);
+  assert.equal(typed('Дети идите ужинать!', 'Дети, идите ужинать!', 'ru29').why?.kinds?.[0], 'address');
+  // every target of the course, typed as it is written, is never flagged
+  const names = courseNames(ru);
+  for (const it of ru.items) for (const t of [it.t, ...(it.alt || [])]) {
+    const p = punctLevel(ru, it.unit) || {};
+    assert.deepEqual(missingMarks(t, t, { names, little: p.little, questions: p.questions }), [], t);
+  }
 });

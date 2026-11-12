@@ -8166,5 +8166,862 @@ export default {
     ]
    }
   ]
+ },
+ "es56": {
+  "title": {
+   "en": "Fifteen days in December",
+   "he": "חמישה־עשר יום בדצמבר"
+  },
+  "lines": [
+   {
+    "who": "Noam",
+    "t": "Bueno, mañana me voy. Ana, ¿por qué no vienes tú a Israel en diciembre?",
+    "en": "Well, tomorrow I'm off. Ana, why don't you come to Israel in December?",
+    "he": "טוב, מחר אני נוסע. אנה, למה שלא תבואי לישראל בדצמבר?"
+   },
+   {
+    "who": "Ana",
+    "t": "¿En diciembre? No creo que pueda: en diciembre tengo mucho trabajo.",
+    "en": "In December? I don't think I can: I have a lot of work in December.",
+    "he": "בדצמבר? לא נראה לי שאוכל: בדצמבר יש לי המון עבודה."
+   },
+   {
+    "who": "Noam",
+    "t": "Solo quince días. ¿Y tú qué opinas, Tomer?",
+    "en": "Just fifteen days. And what's your view, Tomer?",
+    "he": "רק חמישה־עשר יום. ומה דעתך, תומר?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Creo que es una buena idea. En diciembre en Tel Aviv no hace frío, y hace sol.",
+    "en": "I think it's a good idea. In December it isn't cold in Tel Aviv, and it's sunny.",
+    "he": "אני חושב שזה רעיון טוב. בדצמבר בתל אביב לא קר, ויש שמש.",
+    "use": true
+   },
+   {
+    "who": "Marta",
+    "t": "Pues yo no lo veo así. Ana todavía no habla hebreo muy bien.",
+    "en": "Well, I don't see it that way. Ana doesn't speak Hebrew very well yet.",
+    "he": "ואני לא רואה את זה ככה. אנה עוד לא מדברת עברית כל כך טוב."
+   },
+   {
+    "who": "Ana",
+    "t": "¡Oye! Llevo un año estudiando hebreo.",
+    "en": "Hey! I've been studying Hebrew for a year.",
+    "he": "היי! אני לומדת עברית כבר שנה."
+   },
+   {
+    "who": "Marta",
+    "t": "Ya, pero no creo que sea fácil. ¿Y el trabajo? ¿Y el perro?",
+    "en": "Sure, but I don't think it'll be easy. And work? And the dog?",
+    "he": "כן, אבל לא נראה לי שזה יהיה קל. ומה עם העבודה? ומה עם הכלב?",
+    "use": true
+   },
+   {
+    "who": "Luis",
+    "t": "Depende de lo que quieras, Ana. ¿Quieres ir o no?",
+    "en": "It depends on what you want, Ana. Do you want to go or not?",
+    "he": "תלוי מה את רוצה, אנה. את רוצה לנסוע או לא?",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "Quiero ir, claro. Pero no creo que mi jefe esté de acuerdo.",
+    "en": "I want to go, of course. But I don't think my boss will agree.",
+    "he": "ברור שאני רוצה לנסוע. אבל לא נראה לי שהבוס שלי יסכים.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Puede que tengas razón, pero podrías hablar con él.",
+    "en": "You may be right, but you could talk to him.",
+    "he": "יכול להיות שאת צודקת, אבל את יכולה לדבר איתו.",
+    "use": true
+   },
+   {
+    "who": "Noam",
+    "t": "¡Eso es! Y Pequeño se puede quedar con Tomer, como cuando fuiste a Barcelona.",
+    "en": "That's it! And Pequeño can stay with Tomer, like when you went to Barcelona.",
+    "he": "בדיוק! ופקניו יכול להישאר עם תומר, כמו כשנסעת לברצלונה."
+   },
+   {
+    "who": "Tomer",
+    "t": "¿Yo? Bueno… tampoco es para tanto. Pequeño ya me conoce.",
+    "en": "Me? Well… it's not that big a deal. Pequeño knows me already.",
+    "he": "אני? טוב… זה לא כזה נורא. פקניו כבר מכיר אותי."
+   },
+   {
+    "who": "Marta",
+    "t": "Pues yo creo que Pequeño no está de acuerdo. ¡Mira qué cara pone!",
+    "en": "Well, I think Pequeño doesn't agree. Look at the face he's making!",
+    "he": "ואני חושבת שפקניו לא מסכים. תראו איזה פרצוף הוא עושה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Noam suggest?",
+     "he": "מה נועם מציע?"
+    },
+    "options": [
+     {
+      "en": "That Tomer goes to Israel with him",
+      "he": "שתומר ייסע איתו לישראל"
+     },
+     {
+      "en": "That Ana takes a holiday in Barcelona",
+      "he": "שאנה תיקח חופשה בברצלונה"
+     },
+     {
+      "en": "That Ana comes to Israel in December",
+      "he": "שאנה תבוא לישראל בדצמבר"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     0
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Marta not think it is a good idea?",
+     "he": "למה מרתה חושבת שזה לא רעיון טוב?"
+    },
+    "options": [
+     {
+      "en": "Ana doesn't speak Hebrew very well yet",
+      "he": "אנה עוד לא מדברת עברית טוב"
+     },
+     {
+      "en": "It's cold in Tel Aviv in December",
+      "he": "בתל אביב קר בדצמבר"
+     },
+     {
+      "en": "Ana doesn't have any money",
+      "he": "לאנה אין כסף"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     4,
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Who would look after the dog?",
+     "he": "מי ישמור על הכלב?"
+    },
+    "options": [
+     {
+      "en": "Marta",
+      "he": "מרתה"
+     },
+     {
+      "en": "Tomer",
+      "he": "תומר"
+     },
+     {
+      "en": "Ana's boss",
+      "he": "הבוס של אנה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "es57": {
+  "title": {
+   "en": "Who said what?",
+   "he": "מי אמר מה?"
+  },
+  "lines": [
+   {
+    "who": "Luis",
+    "t": "Tomer, ¿sabes lo de Ana? Marta me dijo que se iba a Israel para siempre.",
+    "en": "Tomer, have you heard about Ana? Marta told me she was going to Israel for good.",
+    "he": "תומר, שמעת על אנה? מרתה אמרה לי שהיא נוסעת לישראל לתמיד."
+   },
+   {
+    "who": "Tomer",
+    "t": "¿Qué? ¿Cuándo te lo dijo?",
+    "en": "What? When did she tell you?",
+    "he": "מה? מתי היא אמרה לך?"
+   },
+   {
+    "who": "Luis",
+    "t": "Ayer, por teléfono. Me dijo que Ana estaba muy triste sin Noam.",
+    "en": "Yesterday, on the phone. She told me Ana was very sad without Noam.",
+    "he": "אתמול, בטלפון. היא אמרה לי שאנה מאוד עצובה בלי נועם.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "¡No me digas! ¿Y su trabajo? ¿Y Pequeño?",
+    "en": "No way! And her job? And Pequeño?",
+    "he": "מה אתה אומר! ומה עם העבודה שלה? ומה עם פקניו?"
+   },
+   {
+    "who": "Luis",
+    "t": "No lo sé. Pregúntale a ella: mira, ahí viene.",
+    "en": "I don't know. Ask her: look, here she comes.",
+    "he": "אני לא יודע. תשאל אותה: תראה, הנה היא באה."
+   },
+   {
+    "who": "Ana",
+    "t": "Hola, Tomer. Hola, Luis. ¿Qué os pasa?",
+    "en": "Hi, Tomer. Hi, Luis. What's up with you two?",
+    "he": "היי תומר. היי לואיס. מה קרה לכם?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ana, Luis dice que te vas a Israel para siempre. ¿Es verdad?",
+    "en": "Ana, Luis says you're going to Israel for good. Is it true?",
+    "he": "אנה, לואיס אומר שאת נוסעת לישראל לתמיד. זה נכון?",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "¡No, no! Le dije a Marta que iba a Israel en diciembre. Solo quince días.",
+    "en": "No, no! I told Marta I was going to Israel in December. Just fifteen days.",
+    "he": "לא, לא! אמרתי למרתה שאני נוסעת לישראל בדצמבר. רק חמישה־עשר יום.",
+    "use": true
+   },
+   {
+    "who": "Luis",
+    "t": "Pues yo le pregunté si era verdad, y me dijo que sí.",
+    "en": "Well, I asked her if it was true, and she said yes.",
+    "he": "אבל אני שאלתי אותה אם זה נכון, והיא אמרה שכן.",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "¡Marta! Ahora mismo la llamo.",
+    "en": "Marta! I'm calling her right now.",
+    "he": "מרתה! אני מתקשרת אליה עכשיו."
+   },
+   {
+    "who": "Ana",
+    "t": "Y otra cosa, Tomer: Noam me preguntó si venías tú también.",
+    "en": "And another thing, Tomer: Noam asked me if you were coming too.",
+    "he": "ועוד דבר, תומר: נועם שאל אותי אם גם אתה בא.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "¿Yo? Dile que no puedo. Si yo me voy, ¿quién se va a quedar con Pequeño?",
+    "en": "Me? Tell him I can't. If I go, who's going to stay with Pequeño?",
+    "he": "אני? תגידי לו שאני לא יכול. אם אני נוסע, מי יישאר עם פקניו?"
+   },
+   {
+    "who": "Ana",
+    "t": "Pues… eso te iba a preguntar yo.",
+    "en": "Well… that was what I was going to ask you.",
+    "he": "נו… את זה בדיוק התכוונתי לשאול אותך."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What did Marta tell Luis?",
+     "he": "מה מרתה אמרה ללואיס?"
+    },
+    "options": [
+     {
+      "en": "That Ana had a new job",
+      "he": "שלאנה יש עבודה חדשה"
+     },
+     {
+      "en": "That Ana was going to Israel for good",
+      "he": "שאנה נוסעת לישראל לתמיד"
+     },
+     {
+      "en": "That Noam was coming back to Madrid",
+      "he": "שנועם חוזר למדריד"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     0
+    ]
+   },
+   {
+    "q": {
+     "en": "What is Ana really going to do?",
+     "he": "מה אנה באמת עומדת לעשות?"
+    },
+    "options": [
+     {
+      "en": "Go to live in Israel",
+      "he": "לעבור לגור בישראל"
+     },
+     {
+      "en": "Go to Barcelona for work",
+      "he": "לנסוע לברצלונה בענייני עבודה"
+     },
+     {
+      "en": "Go to Israel for fifteen days in December",
+      "he": "לנסוע לישראל לחמישה־עשר יום בדצמבר"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "What was Ana going to ask Tomer?",
+     "he": "מה אנה התכוונה לשאול את תומר?"
+    },
+    "options": [
+     {
+      "en": "To look after Pequeño",
+      "he": "לשמור על פקניו"
+     },
+     {
+      "en": "To come to Israel with her",
+      "he": "לבוא איתה לישראל"
+     },
+     {
+      "en": "To call Marta",
+      "he": "להתקשר למרתה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     11,
+     12
+    ]
+   }
+  ]
+ },
+ "es58": {
+  "title": {
+   "en": "Fifteen days with Pequeño",
+   "he": "חמישה־עשר יום עם פקניו"
+  },
+  "lines": [
+   {
+    "who": "Ana",
+    "t": "Tomer, mañana me voy muy temprano. Te dejo la llave para que puedas entrar.",
+    "en": "Tomer, I'm leaving very early tomorrow. I'll leave you the key so you can get in.",
+    "he": "תומר, מחר אני נוסעת מוקדם מאוד. אני משאירה לך את המפתח כדי שתוכל להיכנס."
+   },
+   {
+    "who": "Tomer",
+    "t": "Vale. ¿Y cuándo vuelves?",
+    "en": "OK. And when are you coming back?",
+    "he": "בסדר. ומתי את חוזרת?"
+   },
+   {
+    "who": "Ana",
+    "t": "El día veinte. Cuando vuelva, te invito a cenar.",
+    "en": "On the twentieth. When I'm back, dinner's on me.",
+    "he": "בעשרים בחודש. כשאחזור, אני מזמינה אותך לארוחת ערב.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Me parece bien. ¿Y qué tengo que hacer con Pequeño?",
+    "en": "Sounds good. And what do I have to do with Pequeño?",
+    "he": "נשמע טוב. ומה אני צריך לעשות עם פקניו?"
+   },
+   {
+    "who": "Ana",
+    "t": "Cuando llegues por la mañana, tiene que comer. Después lo llevas a la calle.",
+    "en": "When you get there in the morning, he has to eat. Then you take him out.",
+    "he": "כשתגיע בבוקר, הוא צריך לאכול. אחר כך אתה מוציא אותו החוצה.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "¿Y por la noche?",
+    "en": "And in the evening?",
+    "he": "ובערב?"
+   },
+   {
+    "who": "Ana",
+    "t": "Igual. Y no te vayas hasta que termine de comer: si no, se pone muy triste.",
+    "en": "The same. And don't leave until he's finished eating: otherwise he gets very sad.",
+    "he": "אותו דבר. ואל תלך עד שהוא יסיים לאכול: אחרת הוא נעשה מאוד עצוב.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Vale, vale. ¿Algo más?",
+    "en": "OK, OK. Anything else?",
+    "he": "בסדר, בסדר. עוד משהו?"
+   },
+   {
+    "who": "Ana",
+    "t": "Sí: en cuanto llegue a Tel Aviv, te escribo. Y si pasa algo, llámame.",
+    "en": "Yes: as soon as I get to Tel Aviv, I'll text you. And if anything happens, call me.",
+    "he": "כן: ברגע שאגיע לתל אביב, אכתוב לך. ואם קורה משהו, תתקשר אליי.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Muy bien. Y avísame cuando estés en casa de Noam, para que yo sepa que estás bien.",
+    "en": "Fine. And let me know when you're at Noam's, so that I know you're OK.",
+    "he": "מצוין. ותודיעי לי כשתהיי אצל נועם, כדי שאדע שאת בסדר."
+   },
+   {
+    "who": "Ana",
+    "t": "Gracias, Tomer. Y una cosa más: no pierdas la llave, que no tengo otra.",
+    "en": "Thanks, Tomer. And one more thing: don't lose the key, I haven't got another one.",
+    "he": "תודה, תומר. ועוד דבר אחד: אל תאבד את המפתח, כי אין לי עוד אחד."
+   },
+   {
+    "who": "Tomer",
+    "t": "¿Yo? ¡Claro que no! Ya me conoces.",
+    "en": "Me? Of course not! You know me.",
+    "he": "אני? ברור שלא! את מכירה אותי."
+   },
+   {
+    "who": "Ana",
+    "t": "Sí… por eso te lo digo.",
+    "en": "Yes… that's why I'm telling you.",
+    "he": "כן… בגלל זה אני אומרת לך."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "When is Ana coming back?",
+     "he": "מתי אנה חוזרת?"
+    },
+    "options": [
+     {
+      "en": "On the twentieth",
+      "he": "בעשרים בחודש"
+     },
+     {
+      "en": "On the fifteenth",
+      "he": "בחמישה־עשר בחודש"
+     },
+     {
+      "en": "In January",
+      "he": "בינואר"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "What must Tomer not do?",
+     "he": "מה אסור לתומר לעשות?"
+    },
+    "options": [
+     {
+      "en": "Take Pequeño out",
+      "he": "להוציא את פקניו החוצה"
+     },
+     {
+      "en": "Call Ana in Tel Aviv",
+      "he": "להתקשר לאנה בתל אביב"
+     },
+     {
+      "en": "Leave before Pequeño has finished eating",
+      "he": "ללכת לפני שפקניו מסיים לאכול"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Ana tell Tomer not to lose the key?",
+     "he": "למה אנה אומרת לתומר לא לאבד את המפתח?"
+    },
+    "options": [
+     {
+      "en": "Noam needs it",
+      "he": "נועם צריך אותו"
+     },
+     {
+      "en": "She hasn't got another one",
+      "he": "אין לה עוד אחד"
+     },
+     {
+      "en": "It also opens Marta's flat",
+      "he": "הוא פותח גם את הדירה של מרתה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     10
+    ]
+   }
+  ]
+ },
+ "es59": {
+  "title": {
+   "en": "A very bad day",
+   "he": "יום ממש רע"
+  },
+  "lines": [
+   {
+    "who": "Lucía",
+    "t": "Buenas tardes. Pase y siéntese, por favor. ¿Qué le ha pasado?",
+    "en": "Good afternoon. Come in and sit down, please. What happened to you?",
+    "he": "צהריים טובים. היכנס ושב, בבקשה. מה קרה לך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Me han robado la cartera en el metro.",
+    "en": "My wallet has been stolen on the metro.",
+    "he": "גנבו לי את הארנק במטרו.",
+    "use": true
+   },
+   {
+    "who": "Lucía",
+    "t": "Lo siento. ¿Y cuándo pasó?",
+    "en": "I'm sorry. And when did it happen?",
+    "he": "אני מצטערת. ומתי זה קרה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Hace una hora. Había mucha gente, y cuando salí del metro, ya no tenía la cartera.",
+    "en": "An hour ago. There were lots of people, and when I got off the metro, I didn't have my wallet any more.",
+    "he": "לפני שעה. היו המון אנשים, וכשיצאתי מהמטרו, הארנק כבר לא היה אצלי.",
+    "use": true
+   },
+   {
+    "who": "Lucía",
+    "t": "¿Y qué tenía en la cartera?",
+    "en": "And what did you have in the wallet?",
+    "he": "ומה היה לך בארנק?"
+   },
+   {
+    "who": "Tomer",
+    "t": "La tarjeta, cincuenta euros… ¡y la llave de una amiga! Y su perro tiene que comer a las ocho.",
+    "en": "My card, fifty euros… and a friend's key! And her dog has to eat at eight.",
+    "he": "הכרטיס, חמישים אירו… והמפתח של חברה! והכלב שלה צריך לאכול בשמונה."
+   },
+   {
+    "who": "Lucía",
+    "t": "No se preocupe. ¿Por qué no llama a su amiga?",
+    "en": "Don't worry. Why don't you call your friend?",
+    "he": "אל תדאג. למה שלא תתקשר לחברה שלך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "No puedo: se me ha roto el móvil. Y mi amiga está en Israel.",
+    "en": "I can't: my phone has broken. And my friend is in Israel.",
+    "he": "אני לא יכול: נשבר לי הנייד. והחברה שלי בישראל.",
+    "use": true
+   },
+   {
+    "who": "Lucía",
+    "t": "¿Y no hay otra llave?",
+    "en": "And isn't there another key?",
+    "he": "ואין מפתח נוסף?"
+   },
+   {
+    "who": "Tomer",
+    "t": "No. Ella me dijo que no tenía otra.",
+    "en": "No. She told me she didn't have another one.",
+    "he": "לא. היא אמרה לי שאין לה עוד אחד."
+   },
+   {
+    "who": "Rosa",
+    "t": "¡Tomer! ¿Qué te pasa? ¿Estás bien?",
+    "en": "Tomer! What's wrong? Are you OK?",
+    "he": "תומר! מה קרה? אתה בסדר?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Fatal. Me han robado la cartera, se me ha roto el móvil y no puedo entrar en casa de Ana. ¡Y Pequeño no ha comido!",
+    "en": "Awful. My wallet's been stolen, my phone has broken and I can't get into Ana's place. And Pequeño hasn't eaten!",
+    "he": "נורא. גנבו לי את הארנק, נשבר לי הנייד ואני לא יכול להיכנס לבית של אנה. ופקניו לא אכל!"
+   },
+   {
+    "who": "Rosa",
+    "t": "¡No pasa nada! Ana me dio otra llave. Me dijo que era para ti.",
+    "en": "Never mind! Ana gave me another key. She told me it was for you.",
+    "he": "לא נורא! אנה נתנה לי עוד מפתח. היא אמרה לי שהוא בשבילך.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "¿Para mí? ¿Y por qué no me lo dijo?",
+    "en": "For me? So why didn't she tell me?",
+    "he": "בשבילי? אז למה היא לא אמרה לי?"
+   },
+   {
+    "who": "Rosa",
+    "t": "Porque te conoce, Tomer.",
+    "en": "Because she knows you, Tomer.",
+    "he": "כי היא מכירה אותך, תומר."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where was Tomer's wallet stolen?",
+     "he": "איפה גנבו לתומר את הארנק?"
+    },
+    "options": [
+     {
+      "en": "In Rosa's shop",
+      "he": "בחנות של רוזה"
+     },
+     {
+      "en": "At the police station",
+      "he": "בתחנת המשטרה"
+     },
+     {
+      "en": "On the metro",
+      "he": "במטרו"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "Why can't Tomer call Ana?",
+     "he": "למה תומר לא יכול להתקשר לאנה?"
+    },
+    "options": [
+     {
+      "en": "He doesn't have her number",
+      "he": "אין לו את המספר שלה"
+     },
+     {
+      "en": "His phone has broken",
+      "he": "הנייד שלו נשבר"
+     },
+     {
+      "en": "She doesn't answer the phone",
+      "he": "היא לא עונה לטלפון"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "Who has another key?",
+     "he": "למי יש עוד מפתח?"
+    },
+    "options": [
+     {
+      "en": "Rosa",
+      "he": "לרוזה"
+     },
+     {
+      "en": "Lucía",
+      "he": "ללוסיה"
+     },
+     {
+      "en": "Marta",
+      "he": "למרתה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     12
+    ]
+   }
+  ]
+ },
+ "es60": {
+  "title": {
+   "en": "Two minutes about Madrid",
+   "he": "שתי דקות על מדריד"
+  },
+  "lines": [
+   {
+    "who": "Sofía",
+    "t": "Buenos días, Tomer. Siéntese, por favor. Primera pregunta: ¿qué tal la vida en Madrid? Tiene dos minutos.",
+    "en": "Good morning, Tomer. Have a seat, please. First question: how is life in Madrid? You have two minutes.",
+    "he": "בוקר טוב, תומר. שב, בבקשה. שאלה ראשונה: איך החיים במדריד? יש לך שתי דקות."
+   },
+   {
+    "who": "Tomer",
+    "t": "Bueno, le voy a contar cómo llegué a España.",
+    "en": "Well, let me tell you how I came to Spain.",
+    "he": "טוב, אספר לך איך הגעתי לספרד."
+   },
+   {
+    "who": "Tomer",
+    "t": "Llegué a Madrid hace un año, para trabajar en una empresa pequeña.",
+    "en": "I came to Madrid a year ago, to work for a small company.",
+    "he": "הגעתי למדריד לפני שנה, כדי לעבוד בחברה קטנה.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Al principio no entendía nada. Hablaba muy poco, así que escuchaba mucho.",
+    "en": "At first I didn't understand a thing. I spoke very little, so I listened a lot.",
+    "he": "בהתחלה לא הבנתי כלום. דיברתי מעט מאוד, אז הקשבתי הרבה."
+   },
+   {
+    "who": "Tomer",
+    "t": "Por un lado, Madrid me gustó mucho desde el primer día: hay mucha vida en la calle.",
+    "en": "On the one hand, I liked Madrid a lot from the first day: there is a lot of life in the streets.",
+    "he": "מצד אחד, מדריד מצאה חן בעיניי מאוד מהיום הראשון: יש הרבה חיים ברחוב."
+   },
+   {
+    "who": "Tomer",
+    "t": "Por otro lado, echo de menos a mi familia y la playa de Tel Aviv.",
+    "en": "On the other hand, I miss my family and the beach in Tel Aviv.",
+    "he": "מצד שני, אני מתגעגע למשפחה שלי ולים של תל אביב.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Además, los pisos aquí son muy caros. Eso es lo malo de Madrid.",
+    "en": "What's more, flats here are very expensive. That's the bad thing about Madrid.",
+    "he": "חוץ מזה, הדירות כאן מאוד יקרות. זה מה שרע במדריד."
+   },
+   {
+    "who": "Tomer",
+    "t": "Sin embargo, tengo muy buenos amigos: Marta, Luis, Ana… y Pequeño, el perro de Ana.",
+    "en": "However, I have very good friends: Marta, Luis, Ana… and Pequeño, Ana's dog.",
+    "he": "עם זאת, יש לי חברים טובים מאוד: מרתה, לואיס, אנה… ופקניו, הכלב של אנה."
+   },
+   {
+    "who": "Tomer",
+    "t": "Lo bueno es que ahora me defiendo, y cada vez hablo mejor.",
+    "en": "The good thing is that now I get by, and I speak better and better.",
+    "he": "מה שטוב זה שעכשיו אני מסתדר, ואני מדבר יותר ויותר טוב.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Pero todavía me cuesta hablar por teléfono.",
+    "en": "But I still find it hard to talk on the phone.",
+    "he": "אבל עדיין קשה לי לדבר בטלפון.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "En general, estoy muy contento. Para mí, lo mejor de Madrid es la gente.",
+    "en": "All in all, I'm very happy. For me, the best thing about Madrid is the people.",
+    "he": "בסך הכול, אני מאוד מרוצה. מבחינתי, הדבר הכי טוב במדריד זה האנשים.",
+    "use": true
+   },
+   {
+    "who": "Sofía",
+    "t": "Muy bien. ¿Y qué es lo que menos le gusta?",
+    "en": "Very good. And what do you like least?",
+    "he": "טוב מאוד. ומה הכי פחות מוצא חן בעיניך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Lo que menos me gusta es el metro a las ocho de la mañana. ¡Hay tanta gente!",
+    "en": "What I like least is the metro at eight in the morning. There are so many people!",
+    "he": "מה שהכי פחות מוצא חן בעיניי זה המטרו בשמונה בבוקר. יש כל כך הרבה אנשים!"
+   },
+   {
+    "who": "Sofía",
+    "t": "Muy bien. Su español es muy bueno.",
+    "en": "Very good. Your Spanish is very good.",
+    "he": "טוב מאוד. הספרדית שלך טובה מאוד."
+   },
+   {
+    "who": "Tomer",
+    "t": "¿En serio? Gracias. Pues al principio no entendía nada…",
+    "en": "Really? Thanks. Well, at first I didn't understand a thing…",
+    "he": "באמת? תודה. כי בהתחלה לא הבנתי כלום…"
+   },
+   {
+    "who": "Sofía",
+    "t": "Ya lo sé. Me lo ha dicho tres veces.",
+    "en": "I know. You've told me three times.",
+    "he": "אני יודעת. אמרת לי את זה שלוש פעמים."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "When did Tomer come to Madrid?",
+     "he": "מתי תומר הגיע למדריד?"
+    },
+    "options": [
+     {
+      "en": "Two years ago",
+      "he": "לפני שנתיים"
+     },
+     {
+      "en": "A year ago",
+      "he": "לפני שנה"
+     },
+     {
+      "en": "As a child",
+      "he": "כשהיה ילד"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Tomer say is the bad thing about Madrid?",
+     "he": "מה, לפי תומר, רע במדריד?"
+    },
+    "options": [
+     {
+      "en": "Flats are very expensive",
+      "he": "הדירות מאוד יקרות"
+     },
+     {
+      "en": "The people",
+      "he": "האנשים"
+     },
+     {
+      "en": "There is no beach",
+      "he": "אין ים"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Sofía say \"Ya lo sé\"?",
+     "he": "למה סופיה אומרת \"Ya lo sé\"?"
+    },
+    "options": [
+     {
+      "en": "She read it in his exam",
+      "he": "היא קראה את זה במבחן שלו"
+     },
+     {
+      "en": "She knows Tomer's friends",
+      "he": "היא מכירה את החברים של תומר"
+     },
+     {
+      "en": "Tomer has already said it three times",
+      "he": "תומר כבר אמר את זה שלוש פעמים"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     14,
+     15
+    ]
+   }
+  ]
  }
 };

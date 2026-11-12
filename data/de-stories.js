@@ -4476,5 +4476,1468 @@ export default {
     ]
    }
   ]
+ },
+ "de32": {
+  "title": {
+   "en": "Late again?",
+   "he": "שוב באיחור?"
+  },
+  "lines": [
+   {
+    "who": "Anna",
+    "t": "Hallo, Julia! Schön, dass du da bist! Wo ist Tomer?",
+    "en": "Hi, Julia! How nice that you came! Where's Tomer?",
+    "he": "היי, יוליה! כמה טוב שבאת! איפה תומר?"
+   },
+   {
+    "who": "Julia",
+    "t": "Ich weiß nicht. Ich glaube, dass er noch im Zug ist.",
+    "en": "I don't know. I think he's still on the train.",
+    "he": "אני לא יודעת. אני חושבת שהוא עוד ברכבת.",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Im Zug? Oder ist er im Kino eingeschlafen?",
+    "en": "On the train? Or has he fallen asleep in the cinema?",
+    "he": "ברכבת? או שהוא נרדם בקולנוע?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Hallo! Tut mir leid, dass ich zu spät komme!",
+    "en": "Hi! Sorry I'm late!",
+    "he": "היי! סליחה שאני מאחר!"
+   },
+   {
+    "who": "Anna",
+    "t": "Kein Problem. Warum kommst du so spät?",
+    "en": "No problem. Why are you so late?",
+    "he": "אין בעיה. למה אתה מגיע כל כך מאוחר?",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Weil der Zug Verspätung hatte.",
+    "en": "Because the train was late.",
+    "he": "כי הרכבת איחרה.",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Der Zug? Ich finde, dass Tomer immer zu spät kommt!",
+    "en": "The train? I think Tomer is always late!",
+    "he": "הרכבת? לדעתי תומר תמיד מאחר!"
+   },
+   {
+    "who": "Julia",
+    "t": "Das stimmt nicht! Er kommt nicht immer zu spät.",
+    "en": "That's not true! He isn't always late.",
+    "he": "זה לא נכון! הוא לא תמיד מאחר.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Danke, Julia. Und wo ist Max? Kommt er auch?",
+    "en": "Thanks, Julia. And where's Max? Is he coming too?",
+    "he": "תודה, יוליה. ואיפה מקס? גם הוא בא?"
+   },
+   {
+    "who": "Julia",
+    "t": "Nein. Er kann nicht kommen, weil er morgen früh arbeiten muss.",
+    "en": "No. He can't come because he has to work early tomorrow.",
+    "he": "לא. הוא לא יכול לבוא כי הוא צריך לעבוד מחר מוקדם.",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Schade, dass er nicht kommen kann. Aber jetzt essen wir!",
+    "en": "A pity he can't come. But now let's eat!",
+    "he": "חבל שהוא לא יכול לבוא. אבל עכשיו אוכלים!"
+   },
+   {
+    "who": "Lukas",
+    "t": "Ja! Und ich hoffe, dass die Pizza noch warm ist.",
+    "en": "Yes! And I hope the pizza is still warm.",
+    "he": "כן! ואני מקווה שהפיצה עוד חמה."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why is Tomer late?",
+     "he": "למה תומר מאחר?"
+    },
+    "options": [
+     {
+      "en": "The train was late",
+      "he": "הרכבת איחרה"
+     },
+     {
+      "en": "He fell asleep in the cinema",
+      "he": "הוא נרדם בקולנוע"
+     },
+     {
+      "en": "He had to work",
+      "he": "הוא היה צריך לעבוד"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Why isn't Max coming?",
+     "he": "למה מקס לא בא?"
+    },
+    "options": [
+     {
+      "en": "He is ill",
+      "he": "הוא חולה"
+     },
+     {
+      "en": "He has to work early tomorrow",
+      "he": "הוא צריך לעבוד מחר מוקדם"
+     },
+     {
+      "en": "He doesn't like pizza",
+      "he": "הוא לא אוהב פיצה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     9
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Lukas think?",
+     "he": "מה לוקאס חושב?"
+    },
+    "options": [
+     {
+      "en": "That Tomer is always late",
+      "he": "שתומר תמיד מאחר"
+     },
+     {
+      "en": "That the train is never late",
+      "he": "שהרכבת אף פעם לא מאחרת"
+     },
+     {
+      "en": "That the pizza is cold",
+      "he": "שהפיצה קרה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6
+    ]
+   }
+  ]
+ },
+ "de33": {
+  "title": {
+   "en": "A film at eight",
+   "he": "סרט בשמונה"
+  },
+  "lines": [
+   {
+    "who": "Julia",
+    "t": "Tomer, wir gehen heute Abend ins Kino. Wenn du Zeit hast, komm doch mit!",
+    "en": "Tomer, we're going to the cinema this evening. If you have time, come along!",
+    "he": "תומר, אנחנו הולכים הערב לקולנוע. אם יש לך זמן, בוא איתנו!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich weiß nicht, ob ich Zeit habe. Ich bin noch bei der Arbeit.",
+    "en": "I don't know if I'll have time. I'm still at work.",
+    "he": "אני לא יודע אם יהיה לי זמן. אני עוד בעבודה."
+   },
+   {
+    "who": "Julia",
+    "t": "Wann kommst du nach Hause?",
+    "en": "When are you coming home?",
+    "he": "מתי אתה בא הביתה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Um sieben, glaube ich. Weißt du, wann der Film anfängt?",
+    "en": "At seven, I think. Do you know when the film starts?",
+    "he": "בשבע, אני חושב. את יודעת מתי הסרט מתחיל?",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Um acht. Max kommt auch mit.",
+    "en": "At eight. Max is coming too.",
+    "he": "בשמונה. גם מקס בא."
+   },
+   {
+    "who": "Tomer",
+    "t": "Super! Weißt du, ob Lukas und Anna auch kommen?",
+    "en": "Great! Do you know if Lukas and Anna are coming too?",
+    "he": "מעולה! את יודעת אם גם לוקאס ואנה באים?",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Das weiß ich nicht. Ich frage mal.",
+    "en": "I don't know. I'll ask.",
+    "he": "את זה אני לא יודעת. אני אשאל."
+   },
+   {
+    "who": "Tomer",
+    "t": "Gut. Wenn ich nach Hause komme, rufe ich dich an.",
+    "en": "Good. When I get home, I'll call you.",
+    "he": "טוב. כשאגיע הביתה, אתקשר אלייך."
+   },
+   {
+    "who": "Julia",
+    "t": "Und wenn du zu müde bist?",
+    "en": "And if you're too tired?",
+    "he": "ואם תהיה עייף מדי?",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Dann brauche ich einen Kaffee!",
+    "en": "Then I'll need a coffee!",
+    "he": "אז אצטרך קפה!",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Okay! Sag Bescheid, wenn du zu Hause bist.",
+    "en": "OK! Let me know when you're home.",
+    "he": "בסדר! תעדכן אותי כשתהיה בבית.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Alles klar. Bis dann!",
+    "en": "All right. See you!",
+    "he": "הכול ברור. נתראה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where is Tomer when Julia calls?",
+     "he": "איפה תומר כשיוליה מתקשרת?"
+    },
+    "options": [
+     {
+      "en": "At work",
+      "he": "בעבודה"
+     },
+     {
+      "en": "At home",
+      "he": "בבית"
+     },
+     {
+      "en": "At the cinema",
+      "he": "בקולנוע"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "When does the film start?",
+     "he": "מתי הסרט מתחיל?"
+    },
+    "options": [
+     {
+      "en": "At seven",
+      "he": "בשבע"
+     },
+     {
+      "en": "At eight",
+      "he": "בשמונה"
+     },
+     {
+      "en": "At ten",
+      "he": "בעשר"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "What will Tomer do if he is too tired?",
+     "he": "מה תומר יעשה אם יהיה עייף מדי?"
+    },
+    "options": [
+     {
+      "en": "Stay at home",
+      "he": "יישאר בבית"
+     },
+     {
+      "en": "Have a coffee",
+      "he": "ישתה קפה"
+     },
+     {
+      "en": "Call Max",
+      "he": "יתקשר למקס"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     8,
+     9
+    ]
+   }
+  ]
+ },
+ "de34": {
+  "title": {
+   "en": "In the fridge",
+   "he": "במקרר"
+  },
+  "lines": [
+   {
+    "who": "Tomer",
+    "t": "Julia, wo ist mein Handy? Ich finde es nicht.",
+    "en": "Julia, where's my phone? I can't find it.",
+    "he": "יוליה, איפה הטלפון שלי? אני לא מוצא אותו."
+   },
+   {
+    "who": "Julia",
+    "t": "Liegt es auf dem Tisch?",
+    "en": "Is it on the table?",
+    "he": "הוא על השולחן?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Nein, auf dem Tisch liegt nur meine Jacke.",
+    "en": "No, there's only my jacket on the table.",
+    "he": "לא, על השולחן יש רק את הז׳קט שלי.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Und in der Tasche?",
+    "en": "And in the bag?",
+    "he": "ובתיק?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Nein. Und meine Schlüssel sind auch nicht da!",
+    "en": "No. And my keys aren't there either!",
+    "he": "לא. וגם המפתחות שלי לא שם!",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Komm mal in die Küche! Hier ist die Milch — nicht im Kühlschrank!",
+    "en": "Come into the kitchen! Here's the milk — not in the fridge!",
+    "he": "בוא רגע למטבח! הנה החלב — לא במקרר!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ach so. Dann stell sie bitte in den Kühlschrank.",
+    "en": "Oh, I see. Then please put it in the fridge.",
+    "he": "אה, הבנתי. אז תכניסי אותו בבקשה למקרר.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Okay … Tomer! Im Kühlschrank liegt dein Handy!",
+    "en": "OK… Tomer! Your phone is in the fridge!",
+    "he": "בסדר… תומר! הטלפון שלך במקרר!",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Im Kühlschrank? Und die Schlüssel?",
+    "en": "In the fridge? And the keys?",
+    "he": "במקרר? והמפתחות?"
+   },
+   {
+    "who": "Julia",
+    "t": "Die sind auch hier — neben dem Käse!",
+    "en": "They're here too — next to the cheese!",
+    "he": "גם הם כאן — ליד הגבינה!",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Vielen Dank, Julia! Was machen wir jetzt?",
+    "en": "Thanks a lot, Julia! What shall we do now?",
+    "he": "תודה רבה, יוליה! מה עושים עכשיו?"
+   },
+   {
+    "who": "Julia",
+    "t": "Jetzt gehen wir ins Kino. Und das Handy kommt mit — nicht in den Kühlschrank!",
+    "en": "Now we're going to the cinema. And the phone comes along — not into the fridge!",
+    "he": "עכשיו הולכים לקולנוע. והטלפון בא איתנו — לא למקרר!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where was the milk?",
+     "he": "איפה היה החלב?"
+    },
+    "options": [
+     {
+      "en": "On the table",
+      "he": "על השולחן"
+     },
+     {
+      "en": "In the kitchen, not in the fridge",
+      "he": "במטבח, לא במקרר"
+     },
+     {
+      "en": "In Tomer's bag",
+      "he": "בתיק של תומר"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Where does Julia find the phone?",
+     "he": "איפה יוליה מוצאת את הטלפון?"
+    },
+    "options": [
+     {
+      "en": "In the fridge",
+      "he": "במקרר"
+     },
+     {
+      "en": "On the table",
+      "he": "על השולחן"
+     },
+     {
+      "en": "In the bag",
+      "he": "בתיק"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "Where are the keys?",
+     "he": "איפה המפתחות?"
+    },
+    "options": [
+     {
+      "en": "In Tomer's bag",
+      "he": "בתיק של תומר"
+     },
+     {
+      "en": "In the fridge, next to the cheese",
+      "he": "במקרר, ליד הגבינה"
+     },
+     {
+      "en": "On the table",
+      "he": "על השולחן"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     9
+    ]
+   }
+  ]
+ },
+ "de35": {
+  "title": {
+   "en": "The best cake in Potsdam",
+   "he": "העוגה הכי טובה בפוטסדאם"
+  },
+  "lines": [
+   {
+    "who": "Julia",
+    "t": "Tomer, am Sonntag fahren wir nach Potsdam. Nehmen wir den Zug oder den Bus?",
+    "en": "Tomer, on Sunday we're going to Potsdam. Shall we take the train or the bus?",
+    "he": "תומר, ביום ראשון אנחנו נוסעים לפוטסדאם. ניקח את הרכבת או את האוטובוס?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Am besten nehmen wir den Zug. Der Zug ist schneller als der Bus.",
+    "en": "We'd better take the train. The train is faster than the bus.",
+    "he": "הכי טוב שניקח את הרכבת. הרכבת מהירה יותר מהאוטובוס."
+   },
+   {
+    "who": "Julia",
+    "t": "Aber der Zug hat immer Verspätung!",
+    "en": "But the train is always late!",
+    "he": "אבל הרכבת תמיד מאחרת!",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Nicht immer. Und mit dem Bus müssen wir umsteigen.",
+    "en": "Not always. And by bus we have to change.",
+    "he": "לא תמיד. ובאוטובוס צריך להחליף.",
+    "use": true
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Hallo, ihr zwei! Tomer, was trinkst du lieber, Kaffee oder Tee?",
+    "en": "Hello, you two! Tomer, what would you like, coffee or tea?",
+    "he": "שלום לשניכם! תומר, מה אתה מעדיף, קפה או תה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Lieber Kaffee, bitte.",
+    "en": "Coffee, please.",
+    "he": "קפה, בבקשה."
+   },
+   {
+    "who": "Max",
+    "t": "Und ich trinke lieber Bier!",
+    "en": "And I'd rather have a beer!",
+    "he": "ואני מעדיף בירה!",
+    "use": true
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Max, es ist zwei Uhr! Hier, Tomer: Kuchen. Das ist der beste Kuchen in Potsdam!",
+    "en": "Max, it's two o'clock! Here, Tomer: cake. It's the best cake in Potsdam!",
+    "he": "מקס, השעה שתיים! הנה, תומר: עוגה. זאת העוגה הכי טובה בפוטסדאם!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Er schmeckt sehr gut! Viel besser als mein Kuchen.",
+    "en": "It's delicious! Much better than my cake.",
+    "he": "היא טעימה מאוד! הרבה יותר טובה מהעוגה שלי.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Stimmt! Dein Kuchen ist nicht so gut wie der hier.",
+    "en": "True! Your cake isn't as good as this one.",
+    "he": "נכון! העוגה שלך לא טובה כמו זאת."
+   },
+   {
+    "who": "Tomer",
+    "t": "Na ja … am liebsten esse ich Pizza!",
+    "en": "Oh well… what I like best is pizza!",
+    "he": "נו, טוב… הכי אני אוהב פיצה!"
+   },
+   {
+    "who": "Max",
+    "t": "Ich auch! Am besten bestellen wir heute Abend eine Pizza.",
+    "en": "Me too! Let's order a pizza tonight.",
+    "he": "גם אני! הכי טוב שנזמין הערב פיצה.",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does Tomer want to take the train?",
+     "he": "למה תומר רוצה לנסוע ברכבת?"
+    },
+    "options": [
+     {
+      "en": "It's faster than the bus",
+      "he": "היא מהירה יותר מהאוטובוס"
+     },
+     {
+      "en": "It's never late",
+      "he": "היא אף פעם לא מאחרת"
+     },
+     {
+      "en": "Julia likes it",
+      "he": "יוליה אוהבת אותה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Max prefer to drink?",
+     "he": "מה מקס מעדיף לשתות?"
+    },
+    "options": [
+     {
+      "en": "Coffee",
+      "he": "קפה"
+     },
+     {
+      "en": "Tea",
+      "he": "תה"
+     },
+     {
+      "en": "Beer",
+      "he": "בירה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Max suggest for the evening?",
+     "he": "מה מקס מציע לערב?"
+    },
+    "options": [
+     {
+      "en": "Ordering a pizza",
+      "he": "להזמין פיצה"
+     },
+     {
+      "en": "Baking a cake",
+      "he": "לאפות עוגה"
+     },
+     {
+      "en": "Taking the bus home",
+      "he": "לחזור הביתה באוטובוס"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     11
+    ]
+   }
+  ]
+ },
+ "de36": {
+  "title": {
+   "en": "No tickets, no train",
+   "he": "בלי כרטיסים, בלי רכבת"
+  },
+  "lines": [
+   {
+    "who": "Lukas",
+    "t": "Hallo, Tomer! Wo warst du am Samstag? Ich wollte dich anrufen.",
+    "en": "Hi, Tomer! Where were you on Saturday? I wanted to call you.",
+    "he": "היי, תומר! איפה היית בשבת? רציתי להתקשר אליך."
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich war mit Julia in Potsdam. Julia wollte ins Kino gehen.",
+    "en": "I was in Potsdam with Julia. Julia wanted to go to the cinema.",
+    "he": "הייתי עם יוליה בפוטסדאם. יוליה רצתה ללכת לקולנוע.",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Und? Wie war der Film?",
+    "en": "And? How was the film?",
+    "he": "נו? איך היה הסרט?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Wir haben keinen Film gesehen. Es gab keine Karten mehr!",
+    "en": "We didn't see a film. There were no tickets left!",
+    "he": "לא ראינו שום סרט. לא נשארו כרטיסים!",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Schade! Und dann?",
+    "en": "Pity! And then?",
+    "he": "חבל! ואז?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Dann sind wir essen gegangen. Aber wir mussten lange warten.",
+    "en": "Then we went out to eat. But we had to wait a long time.",
+    "he": "אז יצאנו לאכול. אבל היינו צריכים לחכות הרבה זמן.",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Wie lange?",
+    "en": "How long?",
+    "he": "כמה זמן?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Bis neun! Es waren so viele Leute da, und ich hatte so viel Hunger …",
+    "en": "Until nine! There were so many people there, and I was so hungry…",
+    "he": "עד תשע! היו שם כל כך הרבה אנשים, ואני הייתי כל כך רעב…"
+   },
+   {
+    "who": "Lukas",
+    "t": "Und wie bist du nach Hause gekommen?",
+    "en": "And how did you get home?",
+    "he": "ואיך הגעת הביתה?",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Es gab ein Problem mit dem Zug. Wir mussten ein Taxi nehmen.",
+    "en": "There was a problem with the train. We had to take a taxi.",
+    "he": "הייתה בעיה עם הרכבת. היינו צריכים לקחת מונית."
+   },
+   {
+    "who": "Lukas",
+    "t": "Ein Taxi von Potsdam? Das kostet viel!",
+    "en": "A taxi from Potsdam? That costs a lot!",
+    "he": "מונית מפוטסדאם? זה עולה הרבה!",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja … Und du? Was hast du am Samstag gemacht?",
+    "en": "Yes… And you? What did you do on Saturday?",
+    "he": "כן… ואתה? מה עשית בשבת?"
+   },
+   {
+    "who": "Lukas",
+    "t": "Ich war zu Hause, mit Pizza und einem Film. Kein Problem, kein Taxi!",
+    "en": "I was at home, with pizza and a film. No problem, no taxi!",
+    "he": "הייתי בבית, עם פיצה וסרט. בלי בעיות, בלי מונית!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why didn't Tomer and Julia see a film?",
+     "he": "למה תומר ויוליה לא ראו סרט?"
+    },
+    "options": [
+     {
+      "en": "There were no tickets left",
+      "he": "לא נשארו כרטיסים"
+     },
+     {
+      "en": "The cinema was closed",
+      "he": "הקולנוע היה סגור"
+     },
+     {
+      "en": "Julia was ill",
+      "he": "יוליה הייתה חולה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "What happened when they went out to eat?",
+     "he": "מה קרה כשהם יצאו לאכול?"
+    },
+    "options": [
+     {
+      "en": "They had to wait a long time",
+      "he": "הם היו צריכים לחכות הרבה זמן"
+     },
+     {
+      "en": "There was no pizza",
+      "he": "לא הייתה פיצה"
+     },
+     {
+      "en": "Tomer forgot his money",
+      "he": "תומר שכח את הכסף שלו"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5,
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "How did they get home?",
+     "he": "איך הם הגיעו הביתה?"
+    },
+    "options": [
+     {
+      "en": "By bus",
+      "he": "באוטובוס"
+     },
+     {
+      "en": "By train",
+      "he": "ברכבת"
+     },
+     {
+      "en": "By taxi",
+      "he": "במונית"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9
+    ]
+   }
+  ]
+ },
+ "de37": {
+  "title": {
+   "en": "Not late this time",
+   "he": "הפעם לא באיחור"
+  },
+  "lines": [
+   {
+    "who": "Anna",
+    "t": "Tomer, wie fühlst du dich? Bist du noch krank?",
+    "en": "Tomer, how are you feeling? Are you still ill?",
+    "he": "תומר, איך אתה מרגיש? אתה עוד חולה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Nein, mir geht es gut. Und ich freue mich auf Samstag!",
+    "en": "No, I'm fine. And I'm looking forward to Saturday!",
+    "he": "לא, אני בסדר. ואני כבר מחכה לשבת!",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Auf Samstag? Was ist am Samstag?",
+    "en": "Saturday? What's on Saturday?",
+    "he": "לשבת? מה יש בשבת?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Julia hat Geburtstag. Wir treffen uns um acht bei Max.",
+    "en": "It's Julia's birthday. We're meeting at eight at Max's.",
+    "he": "ליוליה יש יום הולדת. אנחנו נפגשים בשמונה אצל מקס.",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Ach so! Lukas und ich kommen auch. Max hat uns angerufen.",
+    "en": "Oh, I see! Lukas and I are coming too. Max called us.",
+    "he": "אה, הבנתי! גם לוקאס ואני באים. מקס התקשר אלינו."
+   },
+   {
+    "who": "Lukas",
+    "t": "Tomer, es ist zehn vor acht! Beeil dich!",
+    "en": "Tomer, it's ten to eight! Hurry up!",
+    "he": "תומר, השעה שמונה פחות עשרה! תזדרז!",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Einen Moment! Wo ist mein Schlüssel? Ich kann ihn nicht finden …",
+    "en": "One moment! Where's my key? I can't find it…",
+    "he": "רגע אחד! איפה המפתח שלי? אני לא מוצא אותו…"
+   },
+   {
+    "who": "Anna",
+    "t": "Er liegt auf dem Tisch! Komm, wir müssen uns beeilen!",
+    "en": "It's on the table! Come on, we have to hurry!",
+    "he": "הוא על השולחן! בוא, אנחנו צריכים להזדרז!",
+    "use": true
+   },
+   {
+    "who": "Max",
+    "t": "Hallo, Tomer! Schön, dass du da bist. Setz dich doch!",
+    "en": "Hi, Tomer! How nice that you came. Do sit down!",
+    "he": "היי, תומר! כמה טוב שבאת. שב, שב!"
+   },
+   {
+    "who": "Julia",
+    "t": "Tomer! Ich freue mich so!",
+    "en": "Tomer! I'm so happy!",
+    "he": "תומר! אני כל כך שמחה!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Alles Gute zum Geburtstag, Julia! Hier, für dich.",
+    "en": "Happy birthday, Julia! Here, for you.",
+    "he": "יום הולדת שמח, יוליה! הנה, בשבילך.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Danke! Und heute kommst du nicht zu spät!",
+    "en": "Thank you! And today you're not late!",
+    "he": "תודה! והיום אתה לא מאחר!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why is Tomer looking forward to Saturday?",
+     "he": "למה תומר מחכה לשבת?"
+    },
+    "options": [
+     {
+      "en": "It's Julia's birthday",
+      "he": "זה יום ההולדת של יוליה"
+     },
+     {
+      "en": "He's going on holiday",
+      "he": "הוא יוצא לחופשה"
+     },
+     {
+      "en": "He's going to the sea",
+      "he": "הוא נוסע לים"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1,
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Where and when do they meet?",
+     "he": "איפה ומתי הם נפגשים?"
+    },
+    "options": [
+     {
+      "en": "At Max's at eight",
+      "he": "אצל מקס בשמונה"
+     },
+     {
+      "en": "At the cinema at ten",
+      "he": "בקולנוע בעשר"
+     },
+     {
+      "en": "At Anna's at eight",
+      "he": "אצל אנה בשמונה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Where is Tomer's key?",
+     "he": "איפה המפתח של תומר?"
+    },
+    "options": [
+     {
+      "en": "In his bag",
+      "he": "בתיק שלו"
+     },
+     {
+      "en": "On the table",
+      "he": "על השולחן"
+     },
+     {
+      "en": "In the fridge",
+      "he": "במקרר"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7
+    ]
+   }
+  ]
+ },
+ "de38": {
+  "title": {
+   "en": "A jacket from Tel Aviv",
+   "he": "ז׳קט מתל אביב"
+  },
+  "lines": [
+   {
+    "who": "Anna",
+    "t": "Tomer, es ist so kalt! Wo ist deine Jacke?",
+    "en": "Tomer, it's so cold! Where's your jacket?",
+    "he": "תומר, כל כך קר! איפה הז׳קט שלך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Das ist meine Jacke. Sie ist aus Tel Aviv.",
+    "en": "This is my jacket. It's from Tel Aviv.",
+    "he": "זה הז׳קט שלי. הוא מתל אביב."
+   },
+   {
+    "who": "Anna",
+    "t": "Aus Tel Aviv? Die ist nicht warm! Komm, wir brauchen eine warme Jacke für dich.",
+    "en": "From Tel Aviv? It isn't warm! Come on, we need a warm jacket for you.",
+    "he": "מתל אביב? הוא לא חם! בוא, צריך למצוא לך ז׳קט חם."
+   },
+   {
+    "who": "Herr Becker",
+    "t": "Guten Tag! Kann ich Ihnen helfen?",
+    "en": "Hello! Can I help you?",
+    "he": "שלום! אפשר לעזור לכם?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, bitte. Ich suche eine warme Jacke, in Größe M.",
+    "en": "Yes, please. I'm looking for a warm jacket, in size M.",
+    "he": "כן, בבקשה. אני מחפש ז׳קט חם, במידה M."
+   },
+   {
+    "who": "Herr Becker",
+    "t": "Hier, bitte: die schwarze Jacke oder die blaue?",
+    "en": "Here you are: the black jacket or the blue one?",
+    "he": "הנה, בבקשה: הז׳קט השחור או הכחול?"
+   },
+   {
+    "who": "Anna",
+    "t": "Die blaue gefällt mir besser. Die Farbe steht dir gut!",
+    "en": "I like the blue one better. The colour suits you!",
+    "he": "הכחול מוצא חן בעיניי יותר. הצבע מתאים לך!",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Kann ich sie anprobieren?",
+    "en": "May I try it on?",
+    "he": "אפשר למדוד אותו?"
+   },
+   {
+    "who": "Herr Becker",
+    "t": "Gern. … Und? Passt sie?",
+    "en": "Of course… Well? Does it fit?",
+    "he": "בבקשה… נו? הוא במידה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, sie passt gut. Was kostet die blaue Jacke?",
+    "en": "Yes, it fits well. How much is the blue jacket?",
+    "he": "כן, הוא במידה. כמה עולה הז׳קט הכחול?",
+    "use": true
+   },
+   {
+    "who": "Herr Becker",
+    "t": "Zweihundert Euro. Die schwarze kostet neunzig.",
+    "en": "Two hundred euros. The black one costs ninety.",
+    "he": "מאתיים אירו. השחור עולה תשעים."
+   },
+   {
+    "who": "Tomer",
+    "t": "Zweihundert? Das ist mir zu teuer. Ich nehme die schwarze!",
+    "en": "Two hundred? That's too expensive for me. I'll take the black one!",
+    "he": "מאתיים? זה יקר לי מדי. אני אקח את השחור!",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Na ja … Schwarz steht dir auch gut.",
+    "en": "Oh well… black suits you too.",
+    "he": "נו, טוב… גם שחור מתאים לך.",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does Tomer need a new jacket?",
+     "he": "למה תומר צריך ז׳קט חדש?"
+    },
+    "options": [
+     {
+      "en": "His jacket from Tel Aviv isn't warm",
+      "he": "הז׳קט שלו מתל אביב לא חם"
+     },
+     {
+      "en": "He lost his jacket",
+      "he": "הוא איבד את הז׳קט שלו"
+     },
+     {
+      "en": "His jacket is too small",
+      "he": "הז׳קט שלו קטן מדי"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "Which jacket does Anna like better?",
+     "he": "איזה ז׳קט מוצא חן בעיני אנה יותר?"
+    },
+    "options": [
+     {
+      "en": "The black one",
+      "he": "השחור"
+     },
+     {
+      "en": "The blue one",
+      "he": "הכחול"
+     },
+     {
+      "en": "The red one",
+      "he": "האדום"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Tomer take the black jacket?",
+     "he": "למה תומר לוקח את הז׳קט השחור?"
+    },
+    "options": [
+     {
+      "en": "The blue one is too expensive",
+      "he": "הכחול יקר מדי"
+     },
+     {
+      "en": "The blue one doesn't fit",
+      "he": "הכחול לא במידה שלו"
+     },
+     {
+      "en": "Anna likes black better",
+      "he": "אנה מעדיפה שחור"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "de39": {
+  "title": {
+   "en": "The sea in November",
+   "he": "הים בנובמבר"
+  },
+  "lines": [
+   {
+    "who": "Tomer",
+    "t": "Hallo, Julia! Hast du Lust, am Samstag ans Meer zu fahren?",
+    "en": "Hi, Julia! Do you fancy going to the sea on Saturday?",
+    "he": "היי, יוליה! בא לך לנסוע לים בשבת?",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Ans Meer? Im November? Tomer, es ist kalt!",
+    "en": "To the sea? In November? Tomer, it's cold!",
+    "he": "לים? בנובמבר? תומר, קר!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich weiß. Aber das Meer fehlt mir so.",
+    "en": "I know. But I miss the sea so much.",
+    "he": "אני יודע. אבל אני כל כך מתגעגע לים.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Okay … aber nur mit der warmen Jacke!",
+    "en": "OK… but only with the warm jacket!",
+    "he": "בסדר… אבל רק עם הז׳קט החם!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Gute Idee! Wollen wir um acht den Zug nehmen?",
+    "en": "Good idea! Shall we take the train at eight?",
+    "he": "רעיון טוב! ניקח את הרכבת בשמונה?",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Um acht? Am Samstag? Lass uns lieber um zehn fahren.",
+    "en": "At eight? On a Saturday? Let's go at ten instead.",
+    "he": "בשמונה? בשבת? עדיף שניסע בעשר.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Gut, um zehn. Wollen wir Lukas und Anna auch fragen?",
+    "en": "Fine, at ten. Shall we ask Lukas and Anna too?",
+    "he": "טוב, בעשר. נשאל גם את לוקאס ואנה?"
+   },
+   {
+    "who": "Julia",
+    "t": "Nein, lass uns zusammen fahren — nur wir zwei.",
+    "en": "No, let's go together — just the two of us.",
+    "he": "לא, בוא ניסע ביחד — רק שנינו.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Okay! Und am Abend gehen wir zusammen essen, ja?",
+    "en": "OK! And in the evening we'll go out to eat together, right?",
+    "he": "בסדר! ובערב נצא לאכול ביחד, כן?"
+   },
+   {
+    "who": "Julia",
+    "t": "Ja, gern! Danke für die Einladung, Tomer.",
+    "en": "Yes, I'd love to! Thanks for the invitation, Tomer.",
+    "he": "כן, בשמחה! תודה על ההזמנה, תומר."
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich freue mich so! Lass uns morgen telefonieren.",
+    "en": "I'm so happy! Let's talk on the phone tomorrow.",
+    "he": "אני כל כך שמח! בואי נדבר מחר בטלפון."
+   },
+   {
+    "who": "Julia",
+    "t": "Gut, bis morgen! Und die warme Jacke, ja?",
+    "en": "OK, see you tomorrow! And the warm jacket, right?",
+    "he": "טוב, נתראה מחר! והז׳קט החם, כן?"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why is Julia not sure about the trip?",
+     "he": "למה יוליה לא בטוחה לגבי הנסיעה?"
+    },
+    "options": [
+     {
+      "en": "It's November, and it's cold",
+      "he": "זה נובמבר, וקר"
+     },
+     {
+      "en": "She has to work",
+      "he": "היא צריכה לעבוד"
+     },
+     {
+      "en": "She doesn't like the sea",
+      "he": "היא לא אוהבת את הים"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "When will they take the train?",
+     "he": "מתי הם ייקחו את הרכבת?"
+    },
+    "options": [
+     {
+      "en": "At eight",
+      "he": "בשמונה"
+     },
+     {
+      "en": "At ten",
+      "he": "בעשר"
+     },
+     {
+      "en": "At twelve",
+      "he": "בשתים־עשרה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Who is going to the sea?",
+     "he": "מי נוסע לים?"
+    },
+    "options": [
+     {
+      "en": "Tomer, Julia, Lukas and Anna",
+      "he": "תומר, יוליה, לוקאס ואנה"
+     },
+     {
+      "en": "Tomer, Julia and Max",
+      "he": "תומר, יוליה ומקס"
+     },
+     {
+      "en": "Only Tomer and Julia",
+      "he": "רק תומר ויוליה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ "de40": {
+  "title": {
+   "en": "A day at the sea",
+   "he": "יום בים"
+  },
+  "lines": [
+   {
+    "who": "Anna",
+    "t": "Hallo, Tomer! Wie war's am Meer? Erzähl mal!",
+    "en": "Hi, Tomer! How was it at the sea? Tell me!",
+    "he": "היי, תומר! איך היה בים? נו, ספר!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Zuerst hatte Julia keine Lust — im November ans Meer!",
+    "en": "At first Julia didn't feel like it — the sea in November!",
+    "he": "בהתחלה ליוליה לא היה חשק — ים בנובמבר!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Aber dann war es toll. Am Morgen haben wir um zehn den Zug genommen.",
+    "en": "But then it was great. In the morning we took the train at ten.",
+    "he": "אבל אז היה מעולה. בבוקר לקחנו את הרכבת בעשר.",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Und? Hatte der Zug Verspätung?",
+    "en": "And? Was the train late?",
+    "he": "נו? הרכבת איחרה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Nein! Um eins waren wir am Meer.",
+    "en": "No! At one we were at the sea.",
+    "he": "לא! באחת היינו בים."
+   },
+   {
+    "who": "Tomer",
+    "t": "Zuerst sind wir spazieren gegangen. Es war kalt, aber sehr schön.",
+    "en": "First we went for a walk. It was cold, but very beautiful.",
+    "he": "קודם יצאנו להליכה. היה קר, אבל מאוד יפה.",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Und dann?",
+    "en": "And then?",
+    "he": "ואז?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Dann gab es Kaffee und Kuchen. Der Kuchen war super!",
+    "en": "Then there was coffee and cake. The cake was great!",
+    "he": "אחר כך היו קפה ועוגה. העוגה הייתה מעולה!",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Und am Abend? Was ist dann passiert?",
+    "en": "And in the evening? What happened then?",
+    "he": "ובערב? מה קרה אז?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Am Abend sind wir essen gegangen. Danach mussten wir lange auf den Zug warten.",
+    "en": "In the evening we went out to eat. After that we had to wait a long time for the train.",
+    "he": "בערב יצאנו לאכול. אחר כך היינו צריכים לחכות הרבה זמן לרכבת.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Am Ende sind wir spät nach Hause gekommen. Aber es war ein toller Tag!",
+    "en": "In the end we got home late. But it was a great day!",
+    "he": "בסוף הגענו הביתה מאוחר. אבל זה היה יום מעולה!",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Und Julia? Was sagt sie?",
+    "en": "And Julia? What does she say?",
+    "he": "ויוליה? מה היא אומרת?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Sie sagt, dass sie im Sommer noch einmal ans Meer fahren möchte.",
+    "en": "She says she wants to go to the sea again in summer.",
+    "he": "היא אומרת שהיא רוצה לנסוע לים שוב בקיץ."
+   },
+   {
+    "who": "Anna",
+    "t": "Schön! Weißt du was, Tomer? Ich glaube, Berlin ist jetzt dein Zuhause.",
+    "en": "Lovely! You know what, Tomer? I think Berlin is your home now.",
+    "he": "יופי! אתה יודע מה, תומר? אני חושבת שברלין היא עכשיו הבית שלך."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "How did Julia feel about the trip at first?",
+     "he": "מה יוליה הרגישה בהתחלה לגבי הנסיעה?"
+    },
+    "options": [
+     {
+      "en": "She didn't feel like it",
+      "he": "לא היה לה חשק"
+     },
+     {
+      "en": "She was very happy",
+      "he": "היא שמחה מאוד"
+     },
+     {
+      "en": "She was ill",
+      "he": "היא הייתה חולה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What did they do first at the sea?",
+     "he": "מה הם עשו קודם בים?"
+    },
+    "options": [
+     {
+      "en": "They went for a walk",
+      "he": "יצאו להליכה"
+     },
+     {
+      "en": "They ate cake",
+      "he": "אכלו עוגה"
+     },
+     {
+      "en": "They took a taxi",
+      "he": "לקחו מונית"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Why did they get home late?",
+     "he": "למה הם הגיעו הביתה מאוחר?"
+    },
+    "options": [
+     {
+      "en": "They had to wait a long time for the train",
+      "he": "הם היו צריכים לחכות הרבה זמן לרכבת"
+     },
+     {
+      "en": "They went to a bar",
+      "he": "הם הלכו לבר"
+     },
+     {
+      "en": "They missed the taxi",
+      "he": "הם פספסו את המונית"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     9,
+     10
+    ]
+   }
+  ]
  }
 };

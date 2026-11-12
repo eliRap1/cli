@@ -23,12 +23,14 @@ const GREET = new Set(['привет', 'здравствуй', 'здравств
 // Words people call each other by, which take commas like a name (Мама, я дома. Спасибо, бабушка!).
 const ADDRESS = new Set(['мама', 'папа', 'мамочка', 'папочка', 'мам', 'пап', 'бабушка', 'дедушка', 'бабуля', 'дедуля', 'ба', 'сынок', 'сын', 'дочка',
   'доченька', 'дочь', 'сестрёнка', 'сестренка', 'братик', 'ребята', 'друзья', 'дорогой', 'дорогая', 'дорогие', 'милый', 'милая', 'солнышко',
-  'тётя', 'тетя', 'дядя', 'малыш', 'коллеги', 'внучек', 'внучка', 'внучок', 'родной', 'родная']);
+  'тётя', 'тетя', 'дядя', 'малыш', 'коллеги', 'внучек', 'внучка', 'внучок', 'внуки', 'родной', 'родная', 'дети', 'девочки', 'мальчики']);
 
 const norm = (w) => w.toLowerCase().replace(/́/g, '').replace(/ё/g, 'е').replace(/[‐‑]/g, '-');
 const isUpper = (w) => { const ch = w.replace(/^[^\p{L}]+/u, '')[0] || ''; return ch !== ch.toLowerCase(); };
 
-// The words of a text, each with what stands before it: { raw, w, sep, start } — start: it opens a sentence.
+// The words of a text, each with what stands before it: { raw, w, sep, start, quote } — start: it opens a
+// sentence; quote: it opens quoted speech (Папа сказал: «Молодец!»; Он сказал: — Я дома), which starts with a
+// capital as a sentence does.
 export function tokens(text) {
   const s = String(text ?? '');
   const out = [];
@@ -36,9 +38,29 @@ export function tokens(text) {
   let last = 0, m;
   while ((m = re.exec(s))) {
     const sep = s.slice(last, m.index);
-    out.push({ raw: m[0], w: norm(m[0]), sep, start: !out.length || /[.!?…]/.test(sep) });
+    // (an opening quote mark right before the word, or a colon and a dash: a closing » or " stands after a word)
+    const quote = out.length > 0 && (/[«“„]\s*$/.test(sep) || /(^|[\s:])"\s*$/.test(sep) || /:\s*[—–-]\s*$/.test(sep));
+    out.push({ raw: m[0], w: norm(m[0]), sep, start: !out.length || /[.!?…]/.test(sep) || quote, quote });
     last = m.index + m[0].length;
   }
+  return out;
+}
+
+// The names of a course: its people (the speakers of its texts), and every word its texts write with a capital
+// in mid-sentence. At the start of a sentence every word has a capital, so only these tell a name there
+// ("Аня, ты спишь?") from a word ("Слушай, Даня, ты где?" is about Даня, not слушай).
+const namesCache = new WeakMap();
+export function courseNames(course) {
+  if (!course || typeof course !== 'object') return new Set();
+  if (namesCache.has(course)) return namesCache.get(course);
+  const out = new Set([...(course.people || [])].map(norm));
+  const texts = [
+    ...(course.items || []).flatMap((it) => [it.t, ...(it.alt || [])]),
+    ...(course.units || []).flatMap((u) => (u.story?.lines || []).map((l) => l.t)),
+    ...(course.library || []).flatMap((x) => (x.lines || []).map((l) => l.t)),
+  ];
+  for (const text of texts) for (const x of tokens(text)) if (!x.start && isUpper(x.raw)) out.add(x.w);
+  namesCache.set(course, out);
   return out;
 }
 
@@ -67,18 +89,17 @@ export function punctLevel(course, unitId) {
 }
 
 // What is missing from `input` compared with `target`: a list of { kind, word } in the order they occur,
-// kind 'comma' | 'greeting' | 'address' | 'little' | 'capital' | 'name'. Empty: nothing missing.
-// opts.names: the people of the course's texts (Аня, Даня), and opts.lexicon: its words — to tell a name that
-// opens a sentence ("Аня, ты спишь?") from a word.
-export function missingMarks(input, target, { little = false, questions = false, lexicon = null, names = null } = {}) {
+// kind 'comma' | 'greeting' | 'address' | 'little' | 'capital' | 'name' | 'quote'. Empty: nothing missing.
+// opts.names: the course's names (courseNames) — to tell a name that opens a sentence ("Аня, ты спишь?") from
+// a word.
+export function missingMarks(input, target, { little = false, questions = false, names = null } = {}) {
   const t = tokens(target), u = tokens(input);
   if (!t.length || !u.length) return [];
   const out = [];
   const pairs = align(t, u);
   const at = new Map(pairs);
   const name = (x) => !x.start && isUpper(x.raw);
-  const known = (w) => !!lexicon && w.split('-').every((p) => lexicon.has(p));
-  const nameLike = (x) => isUpper(x.raw) && (!x.start || !!names?.has(x.w) || (!!lexicon && !known(x.w)));
+  const nameLike = (x) => isUpper(x.raw) && (!x.start || !!names?.has?.(x.w));
   const callWord = (x) => ADDRESS.has(x.w) || nameLike(x);
   // The words of the target from k on, up to the next comma or the end of the sentence.
   const segment = (k) => {
@@ -94,28 +115,32 @@ export function missingMarks(input, target, { little = false, questions = false,
     let s = k - 1;
     while (s > 0 && !t[s].start && !/[,;:—–]/.test(t[s].sep)) s--;
     const left = t.slice(s, k), right = segment(k);
-    const endsSentence = k + right.length >= t.length || /[.!?…]/.test(t[k + right.length].sep);
+    // (the right side ends at a comma or at the end of its sentence: a name used in address may stand there)
+    const closed = !t[k + right.length] || /[,.!?…]/.test(t[k + right.length].sep);
     const say = (xs) => xs.map((x) => x.raw).join(' ');
     let issue = null;
-    // In this order: a joining word (что, но…), a little word (unit 29), a name or call word, a greeting, and a
-    // question inside a sentence (unit 30: "Я не знаю, где он", "Спроси, можно ли войти") — so "Кстати, где
-    // ключи?" is about кстати, and "Привет, как дела?" about the greeting.
+    // In this order: a joining word (что, но…), a little word (unit 29), a name or call word between this
+    // comma and the next one (or the end of the sentence) or between the comma before and this one — wherever
+    // it stands: "Мама, я дома", "Я дома, мама, не волнуйся", "Спасибо, Аня, всё хорошо" — then a greeting,
+    // and a question inside a sentence (unit 30: "Я не знаю, где он", "Спроси, можно ли войти"). So "Кстати,
+    // где ключи?" is about кстати, and "Привет, как дела?" about the greeting.
     const lw = little ? [...left.slice(-3), ...right.slice(0, 3)].find((x) => LITTLE.has(x.w)) : null;
     if (CONJ.has(t[k].w)) issue = { kind: 'comma', word: t[k].raw };
     else if (lw) issue = { kind: 'little', word: lw.raw };
-    else if (right.length <= 2 && endsSentence && right.every(callWord)) issue = { kind: 'address', word: say(right) };
+    else if (right.length <= 2 && closed && right.every(callWord)) issue = { kind: 'address', word: say(right) };
+    else if (left.length <= 2 && (left[0].start || /,/.test(left[0].sep)) && left.every(callWord)) issue = { kind: 'address', word: say(left) };
     else if (left[0].start && left.length <= 2 && GREET.has(left[0].w)) issue = { kind: 'greeting', word: say(left) };
-    else if (left[0].start && left.length <= 2 && left.every(callWord)) issue = { kind: 'address', word: say(left) };
     else if (questions && (QUESTION.has(t[k].w) || t[k + 1]?.w === 'ли')) issue = { kind: 'comma', word: t[k].raw };
     if (issue && !out.some((x) => x.kind === issue.kind && x.word === issue.word)) out.push(issue);
   }
   // Capitals: the answer starts with one when the target is a sentence (starts with one); every word the
-  // target writes with one keeps it — a sentence's first word, a name. (A word after "?" or "!" in quoted
-  // speech is not capitalised: «Кто там?» — спросил дедушка. Only the target's own capitals are asked for.)
+  // target writes with one keeps it — a sentence's first word, the first word of quoted speech, a name. (A
+  // word after "?" or "!" in quoted speech is not capitalised: «Кто там?» — спросил дедушка. Only the
+  // target's own capitals are asked for.)
   const capital = isUpper(t[0].raw) && !isUpper(u[0].raw) ? { kind: 'capital', word: u[0].raw } : null;
   for (const [ti, ui] of pairs) {
     if (!isUpper(t[ti].raw) || isUpper(u[ui].raw)) continue;
-    const issue = name(t[ti]) ? { kind: 'name', word: t[ti].raw } : { kind: 'capital', word: u[ui].raw };
+    const issue = t[ti].quote ? { kind: 'quote', word: t[ti].raw } : name(t[ti]) ? { kind: 'name', word: t[ti].raw } : { kind: 'capital', word: u[ui].raw };
     if (issue.kind === 'capital' && capital) continue;
     if (!out.some((x) => x.kind === issue.kind)) out.push(issue);
   }
@@ -131,6 +156,7 @@ const LINES = {
   little: (w) => ({ en: `A little word such as [[${w}]] is set off by commas.`, he: `מילה קטנה כמו [[${w}]] מופרדת בפסיקים.` }),
   capital: (w) => ({ en: `A sentence starts with a capital letter: [[${w[0].toUpperCase() + w.slice(1)}]].`, he: `משפט מתחיל באות גדולה: [[${w[0].toUpperCase() + w.slice(1)}]].` }),
   name: (w) => ({ en: `A name starts with a capital letter: [[${w}]].`, he: `שם מתחיל באות גדולה: [[${w}]].` }),
+  quote: (w) => ({ en: `Quoted speech starts with a capital letter: [[${w}]].`, he: `ציטוט של דברים שמישהו אמר מתחיל באות גדולה: [[${w}]].` }),
 };
 export function punctNote(issues) {
   const lines = issues.slice(0, 2).map((x) => LINES[x.kind](x.word));
@@ -140,12 +166,12 @@ export function punctNote(issues) {
 // For js/grade.js checkTyped: a right answer, checked for its commas and capitals. punct: { course, unit } (or
 // what punctLevel returns). Returns the result unchanged, or — with something missing — 'spelling' with a
 // note (before unit 16: it counts, rated below a clean answer) or 'wrong' with the reason (from unit 16 on).
-export function withPunct(r, input, punct, { lexicon = null } = {}) {
+export function withPunct(r, input, punct) {
   if (!r || r.result === 'wrong' || !punct) return r;
   const p = punct.course ? punctLevel(punct.course, punct.unit) : punct;
   if (!p || !p.level) return r;
-  const names = punct.course?.people || p.names || null;
-  const issues = missingMarks(input, r.best, { little: !!p.little, questions: !!p.questions, lexicon: lexicon || punct.course?.lexicon || null, names });
+  const names = punct.course ? courseNames(punct.course) : p.names || null;
+  const issues = missingMarks(input, r.best, { little: !!p.little, questions: !!p.questions, names });
   if (!issues.length) return r;
   const note = punctNote(issues);
   return p.level === 'strict' ? { ...r, result: 'wrong', why: note, punct: issues } : { ...r, result: r.result === 'ok' ? 'spelling' : r.result, note, punct: issues };

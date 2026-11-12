@@ -10,19 +10,20 @@
 // when you did not understand, finding the way, shopping, transport, and saying what hurts. Kept to roughly a
 // dozen units (150–200 items), so that it is reachable in weeks rather than months at 10–15 minutes a day.
 // A unit pulled forward still uses some words of the units it skips; the explanations and first meetings
-// carry them (judgement). Goals without a track here (family and friends, work, reading and writing) keep the
+// carry them (judgement). Within a track the units keep the course's order (only the Spanish list, the
+// roadmap's, moves one unit forward): a unit put before the one that teaches its words gains nothing. Goals without a track here (family and friends, work, reading and writing) keep the
 // course order, which already starts with talking about yourself and the people around you.
 export default {
-  // ROADMAP B25. (es59 belongs between es46 and the rest once it exists.)
-  es: { travel: ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46'] },
+  // ROADMAP B25, as listed there (es59: loss, theft and emergencies).
+  es: { travel: ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46', 'es59'] },
   // Hello, who I am, ordering and having, numbers and prices, being understood, asking the way, help with
   // understanding, the bakery and the market, "is there a…?", getting around, "can I pay by card?", and a doctor.
-  fr: { travel: ['fr01', 'fr02', 'fr04', 'fr05', 'fr06', 'fr07', 'fr08', 'fr09', 'fr21', 'fr20', 'fr23', 'fr22', 'fr24'] },
+  fr: { travel: ['fr01', 'fr02', 'fr04', 'fr05', 'fr06', 'fr07', 'fr08', 'fr09', 'fr20', 'fr21', 'fr22', 'fr23', 'fr24'] },
   // As French, plus the polite Lei used with strangers (it09) and a table for two (it14).
-  it: { travel: ['it01', 'it02', 'it04', 'it05', 'it06', 'it07', 'it08', 'it10', 'it09', 'it14', 'it21', 'it23', 'it24', 'it22', 'it25'] },
-  // Brazil: ordering politely (pt10) right after the first café words; "tem…?" (pt20) before the market.
-  pt: { travel: ['pt01', 'pt02', 'pt04', 'pt06', 'pt07', 'pt08', 'pt09', 'pt10', 'pt20', 'pt22', 'pt23', 'pt21', 'pt24'] },
-  // The hotel desk, the bakery and the market, trains (ab-, an-, umsteigen), directions, "can I pay?" (de12), and
-  // the doctor (de30).
-  de: { travel: ['de01', 'de02', 'de04', 'de05', 'de06', 'de07', 'de09', 'de12', 'de16', 'de21', 'de20', 'de22', 'de30'] },
+  it: { travel: ['it01', 'it02', 'it04', 'it05', 'it06', 'it07', 'it08', 'it09', 'it10', 'it14', 'it21', 'it22', 'it23', 'it24', 'it25'] },
+  // Brazil: ordering politely (pt10), "tem…?" (pt20), "can I…?" (pt21), the market, getting around, a doctor.
+  pt: { travel: ['pt01', 'pt02', 'pt04', 'pt06', 'pt07', 'pt08', 'pt09', 'pt10', 'pt20', 'pt21', 'pt22', 'pt23', 'pt24'] },
+  // "Can I pay?" (de12), the hotel desk, trains (ab-, an-, umsteigen), the bakery and the market, directions,
+  // and the doctor (de30).
+  de: { travel: ['de01', 'de02', 'de04', 'de05', 'de06', 'de07', 'de09', 'de12', 'de16', 'de20', 'de21', 'de22', 'de30'] },
 };

@@ -4,7 +4,7 @@
 
 import { h, icon, go, leave, toast, tl } from '../ui.js';
 import { t } from '../i18n.js';
-import { state, save, courseState, pace, recentAccuracy, todayMs, newToday } from '../store.js';
+import { state, save, courseState, pace, todayMs, newToday } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerRoute } from '../registry.js';
 import { learner, meaningWithName, promptOf } from '../engine.js';
@@ -12,7 +12,7 @@ import { segmented } from './parts.js';
 import { aiReady } from '../ai.js';
 import {
   GENDERS, ME_LEN, AGE_MIN, AGE_MAX, updateMe, nameExample, goalsFor, tracksOf, setGoal, goalUnits, trackProgress,
-  unitMet, tripPlan, planKey, packPlan, unpackPlan, planVerdict, dateTs, dateOf,
+  unitMet, tripPlanLater, planKey, packPlan, unpackPlan, planVerdict, planAccuracy, planPace, dateTs, dateOf,
 } from '../kit.js';
 
 const pick = (o) => (o ? o[state.ui] || o.en : '');
@@ -171,31 +171,44 @@ function verdictText(v, plan, minutes) {
   }
 }
 
-// The learner's estimate: from the cache when nothing it depends on has changed, else worked out (and kept).
-// A course state that is not saved yet (the onboarding's) is never written to.
-function estimate(course, cs, { minutes, now = Date.now(), keep = true } = {}) {
+// What the learner's estimate depends on: their details, the measured pace and a smoothed accuracy (kit.js
+// planPace, planAccuracy: so that one session does not move the trip date by weeks), the day, and today's
+// practice so far (not in the onboarding: that course state is not the learner's yet).
+function planArgs(course, cs, { minutes, now = Date.now(), keep = true }) {
   const me = learner();
-  const p = pace(course.id, now);
-  const acc = recentAccuracy(course.id) ?? 0.85;
-  const key = planKey(course, cs, { minutes, now, pace: p, accuracy: acc, me });
+  const p = planPace(pace(course.id, now));
+  const accuracy = planAccuracy(course.id);
+  const key = planKey(course, cs, { minutes, now, pace: p, accuracy, me });
+  return { course, cs, minutes, now, pace: p, accuracy, me, key, usedMs: keep ? todayMs(now, course.id) : 0, newToday: keep ? newToday(course.id, now) : 0 };
+}
+// The kept estimate: { plan, pace } when nothing it depends on has changed (or, `stale`, whatever was kept
+// last: yesterday's estimate is a fair thing to show while today's is worked out), else null.
+function cachedPlan(course, cs, args, { stale = false } = {}) {
   const est = cs.ext?.goal?.est;
-  if (est && est.key === key) return { plan: unpackPlan(course, cs, est, now), pace: p };
-  const plan = tripPlan({ course, cs, minutes, now, pace: p, accuracy: acc, me, usedMs: keep ? todayMs(now, course.id) : 0, newToday: keep ? newToday(course.id, now) : 0 });
-  if (plan && keep && cs.ext.goal && !plan.past) { cs.ext.goal.est = packPlan(key, plan, now); save(); }
-  return { plan, pace: p };
+  if (!est || (!stale && est.key !== args.key)) return null;
+  const plan = unpackPlan(course, cs, est, args.now);
+  return plan ? { plan, pace: args.pace } : null;
+}
+// Worked out a slice at a time (kit.js tripPlanLater: the screen stays responsive), and kept — unless the goal
+// changed meanwhile, or the course state is not saved yet (the onboarding's). → { plan, pace }, or null when the
+// screen was left first.
+async function workOut(course, cs, args, { keep = true, alive = () => true } = {}) {
+  const plan = await tripPlanLater(args, { alive });
+  if (!plan) return alive() ? { plan: null, pace: args.pace } : null;
+  const still = planKey(course, cs, { minutes: args.minutes, now: args.now, pace: args.pace, accuracy: args.accuracy, me: args.me }) === args.key;
+  if (keep && still && cs.ext.goal && !plan.past) { cs.ext.goal.est = packPlan(args.key, plan, args.now); save(); }
+  return { plan, pace: args.pace };
 }
 
 // The estimate block: the verdict, a row per daily time, the button to take the time that covers the trip,
-// and how it was worked out. Worked out a moment after the screen is drawn (it runs the engine for weeks).
+// and how it was worked out. From the cache at once when it is current; otherwise worked out after the screen
+// is drawn (it runs the engine for weeks ahead).
 export function planBlock(course, cs, { minutes = state.settings.minutes, keep = true, onUse = null } = {}) {
   const box = h('div.gl-est', { 'aria-live': 'polite' }, h('p.sub', t('glWorking')));
   const units = goalUnits(course, cs);
   if (!units.length) return null;
-  let timer = setTimeout(() => {
-    timer = null;
-    if (!box.isConnected) return; // (the screen is gone: nothing to work out)
-    let res;
-    try { res = estimate(course, cs, { minutes, keep }); } catch (e) { console.error('goal estimate failed:', e); box.replaceChildren(); return; }
+  let gone = false;
+  const draw = (res) => {
     const { plan, pace: p } = res;
     if (!plan) { box.replaceChildren(); return; }
     const v = planVerdict(plan, minutes);
@@ -218,8 +231,21 @@ export function planBlock(course, cs, { minutes = state.settings.minutes, keep =
         h('p.hint.gl-how', t('glHow', { pace: Math.round(p * 10) / 10 })));
     }
     box.replaceChildren(...kids);
-  }, 30);
-  box._cleanup = () => { if (timer) clearTimeout(timer); };
+  };
+  const args = planArgs(course, cs, { minutes, keep });
+  const kept = keep ? cachedPlan(course, cs, args) : null;
+  if (kept) draw(kept);
+  else {
+    // (a moment after the screen is drawn; nothing more once it is gone)
+    const alive = () => !gone && box.isConnected;
+    setTimeout(() => {
+      if (!alive()) return;
+      workOut(course, cs, args, { keep, alive })
+        .then((res) => { if (res && alive()) draw(res); })
+        .catch((e) => { console.error('goal estimate failed:', e); if (alive()) box.replaceChildren(); });
+    }, 30);
+  }
+  box._cleanup = () => { gone = true; };
   return box;
 }
 
@@ -298,16 +324,23 @@ export function goalLine(course, cs, now = Date.now()) {
   const box = h('section.card.callout.gl-home', icon(until ? 'calendar' : 'target'), h('div', text, link(t('glYourGoal'))));
   if (until) {
     const minutes = state.settings.minutes;
-    const fill = () => {
-      let res;
-      try { res = estimate(course, cs, { minutes, now }); } catch (e) { console.error('goal estimate failed:', e); return; }
-      if (!res.plan) return;
+    const fill = (res) => {
+      if (!res?.plan) return;
       text.textContent = `${t('glHomeTrip', { trip: fmtDate(until) })}: ${verdictText(planVerdict(res.plan, minutes), res.plan, minutes)}`;
     };
-    // (from the cache at once; otherwise a moment after Home is drawn)
-    const est = cs.ext.goal.est;
-    if (est && est.key === planKey(course, cs, { minutes, now, pace: pace(course.id, now), accuracy: recentAccuracy(course.id) ?? 0.85, me: learner() })) fill();
-    else setTimeout(() => { if (box.isConnected) fill(); }, 60);
+    // The kept estimate at once, even one kept yesterday or before the last session; a current one is worked
+    // out in the background, a slice at a time, and replaces it (Home must not freeze for it).
+    const args = planArgs(course, cs, { minutes, now });
+    const kept = cachedPlan(course, cs, args, { stale: true });
+    if (kept) fill(kept);
+    if (!kept || cs.ext.goal.est.key !== args.key) {
+      setTimeout(() => {
+        if (!box.isConnected) return;
+        workOut(course, cs, args, { alive: () => box.isConnected })
+          .then((res) => { if (box.isConnected) fill(res); })
+          .catch((e) => console.error('goal estimate failed:', e));
+      }, 60);
+    }
   }
   return box;
 }

@@ -235,6 +235,16 @@ async function answer(page, { miss = false } = {}) {
   check(keys.label === 'Capital letter (Shift)' && keys.lastRow, 'Shift key missing or misplaced: ' + JSON.stringify(keys));
   check(keys.on === 'true' && keys.shown === 'М' && keys.value === 'Ма' && keys.off === 'false', 'Shift is not one-shot: ' + JSON.stringify(keys));
 
+  // The Home tile and the course header's link, as their screens will add them (exports of views/reading.js).
+  const links = await page.evaluate(async () => {
+    const { readingDrill, readingLink } = await import('./js/views/reading.js');
+    const { COURSES } = await import('./js/courses.js');
+    const s = JSON.parse(localStorage.getItem('daber.v1'));
+    const tile = readingDrill(COURSES.ru, s.courses.ru), link = readingLink(COURSES.ru);
+    return { tile: tile?.textContent, link: link?.getAttribute('href'), es: readingDrill(COURSES.es, {}) === null && readingLink(COURSES.es) === null };
+  });
+  check(/Reading track/.test(links.tile) && /words a minute|to read again/.test(links.tile) && links.link === '#/reading' && links.es, 'reading tile or link: ' + JSON.stringify(links));
+
   // 7. Hebrew, dark mode, phone width: the screen and a read stay readable, Russian left to right.
   await seed(page, { ui: 'he', theme: 'dark' });
   await page.goto(base + '#/reading');

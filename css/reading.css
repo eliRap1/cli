@@ -2,7 +2,7 @@
    (#/reading-run), "Write on your own phone" (#/reading-phone), and the Shift key of the on-screen keyboard.
    Linked once from index.html, after css/app.css. Only the :root tokens of css/app.css, so light and dark
    both follow them; logical properties for right-to-left. Every selector starts with an rd- class (the
-   Shift key with .kbd .key.shift, the keyboard's own classes). */
+   Shift key with .kbd .key.shift, the keyboard's own classes; the course header's link with .course-reading). */
 
 /* ── the Shift key ─────────────────────────────────────────── */
 .kbd .key.shift { color: var(--muted); }
@@ -66,6 +66,16 @@
 .rd-phone-link > .ico:last-child { color: var(--faint); flex: none; }
 .rd-link-title { font-weight: 700; }
 
+/* The course header's link here (in place of the listen screen's, in the literacy course): the same pill, and
+   the same wrapping when the title, the pill and the link do not fit one row of a 360 px phone. */
+.top:has(> .course-reading) { flex-wrap: wrap; row-gap: 8px; }
+.top:has(> .course-reading) h1 { flex: 1 1 auto; min-width: min-content; }
+.top .course-reading {
+  flex: none; min-height: 40px; padding: 6px 12px; gap: 6px; border-radius: var(--r-pill);
+  font-size: var(--t-sm); font-weight: 700; color: var(--accent); text-decoration: none;
+}
+.top .course-reading .ico { color: var(--accent); }
+
 /* ── a timed read ──────────────────────────────────────────── */
 .rd-read-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .rd-timer {
@@ -92,6 +102,7 @@
 .rd-say:active, .rd-say:focus-visible { background: var(--accent-soft); }
 .rd-tr { flex-basis: 100%; font-family: var(--font-ui); font-size: var(--t-md); }
 .rd-tr[hidden] { display: none; }
+.rd-result-btns { gap: var(--s2) var(--s4); }
 .rd-change { margin: 0; color: var(--muted); font-size: var(--t-md); font-weight: 600; }
 .rd-change.up { color: var(--good); }
 .rd-note.warn { margin: 0; padding: 10px 14px; border-radius: var(--r-md); background: var(--warn-soft); color: var(--warn); font-weight: 600; line-height: 1.45; }

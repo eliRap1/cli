@@ -758,4 +758,7 @@ friert frieren fror gefroren telefonieren telefoniere telefonierst telefonierte 
 mitbringt aufräumen räumst räumt geräumt aufräume aufräumst aufräumt geholt flug einschlafen einschlafe spaziert
 heim vermisst vermissen vermisste vermissten deins seins wehtun kopfschmerz bauchschmerzen hals hälse tablette
 viermal hinterlasse hinterlässt hinterließ zurückgerufen abgesagt absage schmeckten gehörten passten fehlten
+schaden bescheide bescheiden kühlschranks kühlschränke kühlschränken beeilst beeilt beeilte beeilten ruhst ruht ruhen ausgeruht
+ausruhe ausruhst ausruht anprobiert anprobiere pullis pullovern einladungen zurückzurufen weile weilen weilt list nebel treffer
+treff läute rose rosen kleidung weste stall köche erzählung gabe bars teuere teuerer
 `;

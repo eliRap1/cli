@@ -26,10 +26,11 @@ let uid = 0;
 export const fmtWhen = (ts) => new Date(ts).toLocaleString(loc(), { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fmtDay = (ts) => new Date(ts).toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short' });
 
-function labelled(label, control, cls = '') {
+function labelled(label, control, cls = '', sub = null) {
   const id = `kt-f${++uid}`;
   control.id = id;
-  return h('div.kt-field' + cls, h('label.kt-k', { htmlFor: id }, label), control);
+  if (sub) control.setAttribute('aria-describedby', id + '-d');
+  return h('div.kt-field' + cls, h('label.kt-k', { htmlFor: id }, label), control, sub ? h('div.sub', { id: id + '-d' }, sub) : null);
 }
 function named(label, control) {
   const id = `kt-g${++uid}`;
@@ -49,8 +50,8 @@ function beforeCard(course, cs, me) {
   const card = talkCard(course, cs, { me });
   const audio = state.settings.audio !== false;
   const voice = { rate: state.settings.rate, voice: state.settings.voices[course.id] || '' };
-  const line = (item, { solid = false, fresh = false } = {}) => {
-    const l = lineOf(course, item, ui, me);
+  const line = (row, { solid = false, fresh = false } = {}) => {
+    const l = lineOf(course, row.item, ui, me, row.t);
     return h('li.kt-line',
       audio ? h('button.icon-btn.kt-play', { type: 'button', 'aria-label': t('ktPlay', { t: l.t }), onclick: () => speak(l.t, course.lang, voice) }, icon('play', 20)) : null,
       h('div.kt-say', h('bdi', tl(l.t, course, 'b')), h('span.sub', l.m)),
@@ -95,9 +96,9 @@ function beforeCard(course, cs, me) {
     empty ? h('p.sub', t('ktEmpty')) : null,
     card.about.length ? block(t('ktAbout'), card.about.map((g) => h('div.kt-group',
       h('div.label', pick(g.unit.title)),
-      h('ul.kt-lines', g.items.map((r) => line(r.item, r))))) ) : null,
-    card.questions.length ? block(t('ktAsk'), h('ul.kt-lines', card.questions.map((r) => line(r.item, r)))) : null,
-    card.repair.length ? block(t('ktRepair'), h('ul.kt-lines', card.repair.map((r) => line(r.item, { solid: r.solid, fresh: !r.met })))) : null,
+      h('ul.kt-lines', g.items.map((r) => line(r, r))))) ) : null,
+    card.questions.length ? block(t('ktAsk'), h('ul.kt-lines', card.questions.map((r) => line(r, r)))) : null,
+    card.repair.length ? block(t('ktRepair'), h('ul.kt-lines', card.repair.map((r) => line(r, { solid: r.solid, fresh: !r.met })))) : null,
     card.newest ? h('div.kt-newest', icon('spark', 20), h('div',
       h('div', h('b', t('ktNewest')), ': ', pick(card.newest.title)),
       card.newest.talk ? h('div.sub', pick(card.newest.talk)) : null,
@@ -198,7 +199,8 @@ function afterCard(course, cs, onSaved) {
     if (!res) { status.textContent = t('ktNothing'); return; }
     save();
     const n = res.items.length;
-    const msg = n === 0 ? t('ktSaved0') : n === 1 ? t('ktSaved1') : t('ktSavedN', { n });
+    // (the minutes are counted here, as time outside the app: said, so that "I talked" below is not tapped too)
+    const msg = [n === 0 ? t('ktSaved0') : n === 1 ? t('ktSaved1') : t('ktSavedN', { n }), res.entry.min ? t('ktLogged_talk', { n: res.entry.min }) : ''].filter(Boolean).join(' ');
     status.textContent = msg;
     toast(msg);
     reset();
@@ -207,7 +209,7 @@ function afterCard(course, cs, onSaved) {
   return h('section#kt-after.card.kt-after',
     h('h2', t('ktAfter')),
     h('p.kt-lead', t('ktAfterLead')),
-    labelled(t('ktMinutes'), minutes), quick,
+    labelled(t('ktMinutes'), minutes, '', t('ktMinutesSub')), quick,
     h('div.kt-block', h('h3', t('ktWords')), words, more(words, wordRow)),
     h('div.kt-block', h('h3', t('ktFixes')), fixes, more(fixes, fixRow)),
     h('p.hint.kt-start', t('ktOwnHint')),
@@ -245,12 +247,14 @@ function outsideCard(course) {
   const seg = segmented(QUICK_MINUTES.map((m) => [m, String(m)]), n, (v) => { n = v; label(); }, '.kt-seg');
   label();
   paintWeek();
-  return h('section#kt-outside.card.kt-outside',
+  const card = h('section#kt-outside.card.kt-outside',
     h('h2', t('ktOutside')),
     h('p.kt-lead', t('ktOutsideLead')),
     named(t('ktOutMinutes'), seg),
     h('div.kt-logs', listen, talk),
     status, week);
+  card._paint = paintWeek; // (a conversation saved above adds its minutes to the week)
+  return card;
 }
 
 // ── The log of real conversations: the newest few, with a word still to find filled in later ──
@@ -284,6 +288,7 @@ function kitView({ at = '' } = {}) {
   const cs = courseState(course.id, course.defaultProfile);
   const me = learner();
   const log = logCard(course, cs);
+  const outside = outsideCard(course);
   const root = h('div.page.kt-page',
     h('header.top',
       h('button.icon-btn', { type: 'button', 'aria-label': t('back'), onclick: () => { if (window.__daberNav) history.back(); else go('talk'); } }, icon('back')),
@@ -291,8 +296,8 @@ function kitView({ at = '' } = {}) {
     h('p.lead', t('ktLead')),
     beforeCard(course, cs, me),
     whenCard(course),
-    afterCard(course, cs, () => log._paint()),
-    outsideCard(course),
+    afterCard(course, cs, () => { log._paint(); outside._paint(); }),
+    outside,
     log);
   // (#/kit?at=when from Settings: straight to that card)
   if (/^(when|after|outside|before)$/.test(at)) setTimeout(() => root.querySelector('#kt-' + at)?.scrollIntoView({ block: 'start' }), 0);

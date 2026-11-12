@@ -176,9 +176,9 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   st = await stored(page);
   check(JSON.stringify(st.courses.es.track) === JSON.stringify(travel), '#/goal: travel does not set the track');
   await page.locator('.gl-units').waitFor({ state: 'attached' });
-  check(/Travel units met: 2 of 12/.test(await page.locator('.gl-track').innerText()), '#/goal: progress along the track: ' + await page.locator('.gl-track .me-k').innerText());
+  check(new RegExp(`Travel units met: 2 of ${travel.length}`).test(await page.locator('.gl-track').innerText()), '#/goal: progress along the track: ' + await page.locator('.gl-track .me-k').innerText());
   await page.locator('.gl-verdict').waitFor({ timeout: 8000 });
-  check(/At 10 minutes a day: all 12 travel units by about/.test(await page.locator('.gl-verdict').innerText()), '#/goal without a date says ' + await page.locator('.gl-verdict').innerText());
+  check(new RegExp(`At 10 minutes a day: all ${travel.length} travel units by about`).test(await page.locator('.gl-verdict').innerText()), '#/goal without a date says ' + await page.locator('.gl-verdict').innerText());
   // a trip in 25 days: 10 minutes is short of it — the honest line and the longer day that would do
   await page.locator('.gl-page input[type=date]').fill(dayKey(Date.now() + 25 * DAY));
   await page.locator('.gl-page input[type=date]').dispatchEvent('change');
@@ -189,7 +189,7 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   check(/An estimate, not a promise/.test(await page.locator('.gl-how').innerText()), '#/goal: the estimate is not called one');
   await shot(page, 'k03-goal');
   if (await page.locator('.gl-use').count()) {
-    check(/At 10 minutes a day: \d+ of 12 travel units by your trip/.test(verdict) && /minutes a day would cover all 12/.test(verdict), '#/goal: the verdict ' + verdict);
+    check(new RegExp(`At 10 minutes a day: \\d+ of ${travel.length} travel units by your trip`).test(verdict) && new RegExp(`minutes a day would cover all ${travel.length}`).test(verdict), '#/goal: the verdict ' + verdict);
     const want = Number(/(\d+)/.exec(await page.locator('.gl-use').innerText())[1]);
     await page.locator('.gl-use').click();
     await page.waitForTimeout(200);
@@ -217,7 +217,20 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   const about = await page.locator('.kt-before .kt-block').first().locator('.kt-line .tl').allInnerTexts();
   check(about.length >= 6 && about.length <= 8, '#/kit: sentences about me: ' + about.length);
   check(about.some((x) => /Noa/.test(x)) && !about.some((x) => /Dani/.test(x)), '#/kit: the learner\'s name: ' + about.join(' | '));
-  check(about.includes('Estoy cansada.') && !about.includes('Estoy cansado.'), '#/kit: not the learner\'s own form: ' + about.join(' | '));
+  // the card on screen is this week's card of kit.js talkCard; over the weeks her own form comes round, never his
+  const model = await page.evaluate(async () => {
+    const K = await import('./js/kit.js');
+    const { COURSES } = await import('./js/courses.js');
+    const { state } = await import('./js/store.js');
+    const { learner } = await import('./js/engine.js');
+    const c = COURSES.es, me = learner(), cs = state.courses.es;
+    const lines = (card) => card.about.flatMap((g) => g.items).map((r) => K.lineOf(c, r.item, 'en', me, r.t).t);
+    const weeks = [0, 1, 2, 3, 4, 5].map((w) => lines(K.talkCard(c, cs, { me, now: Date.now() + w * 7 * 86400000 })));
+    return { now: weeks[0], all: weeks.flat() };
+  });
+  check(JSON.stringify(about) === JSON.stringify(model.now), '#/kit: the card on screen is not this week\'s: ' + about.join(' | ') + ' ≠ ' + model.now.join(' | '));
+  check(model.all.includes('Estoy cansada.') && !model.all.includes('Estoy cansado.') && !about.includes('Estoy cansado.'), '#/kit: not the learner\'s own form: ' + model.all.join(' | '));
+  check(about.filter((x) => /Noa/.test(x)).length === 1, '#/kit: the name more than once: ' + about.join(' | '));
   check(await page.locator('.kt-before .kt-block', { hasText: 'Questions to ask' }).locator('.kt-line').count() === 5, '#/kit: five questions');
   check(await page.locator('.kt-before .kt-block', { hasText: 'When you get lost' }).locator('.kt-line').count() >= 2, '#/kit: repair phrases');
   check(/Newest topic/.test(await page.locator('.kt-newest').innerText()), '#/kit: the newest topic');
@@ -268,7 +281,9 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   await page.getByLabel('What you wanted to say').nth(1).fill('fridge');
   await page.getByLabel('The right sentence, in Spanish').fill('Estuve en Madrid el año pasado.');
   await page.getByRole('button', { name: 'Save' }).click();
-  check(/Saved: 2 new sentences to practise, from tomorrow\./.test(await page.locator('.kt-status').innerText()), '#/kit: saved says ' + await page.locator('.kt-status').innerText());
+  check(/Saved: 2 new sentences to practise, from tomorrow\. Counted: talked 30 min\./.test(await page.locator('.kt-status').innerText()), '#/kit: saved says ' + await page.locator('.kt-status').innerText());
+  check(/listened 0 min · talked 30 min/.test(await page.locator('.kt-week').innerText()), '#/kit: the week line is not repainted after saving: ' + await page.locator('.kt-week').innerText());
+  check(/no need to tap “I talked”/.test(await page.locator('.kt-after .kt-field').first().innerText()), '#/kit: the minutes field does not say they are counted');
   st = await stored(page);
   const own = st.courses.es.ext.own?.items || [];
   check(own.length === 2 && own[0].t === 'la sartén' && own[0].en === 'frying pan' && own[0].from === 'kit', '#/kit: own items ' + JSON.stringify(own));
@@ -276,6 +291,7 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   check(JSON.stringify((st.ext.outside || []).map((e) => [e.kind, e.min])) === '[["talk-real",30]]', '#/kit: minutes outside ' + JSON.stringify(st.ext.outside));
   const today = dayKey(Date.now());
   check(st.days[today]?.kinds?.es?.['talk-real'] === 30 * 60000, '#/kit: the conversation is not booked as talk-real time');
+  check(!st.days[today].ms && !st.days[today].by?.es, '#/kit: the conversation is booked as practice in the app: ' + JSON.stringify(st.days[today]));
   check(await page.getByRole('spinbutton', { name: 'Minutes talked' }).inputValue() === '' && await page.getByLabel('What you wanted to say').count() === 1, '#/kit: the form is not cleared after saving');
   // the log: the entry, its own sentences marked, and the word still to find
   const entry = page.locator('.kt-history .kt-entry').first();
@@ -294,6 +310,7 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   check(/listened 10 min · talked 30 min/.test(await page.locator('.kt-week').innerText()), '#/kit: week: ' + await page.locator('.kt-week').innerText());
   st = await stored(page);
   check(st.days[today].kinds.es['listen-extra'] === 10 * 60000, '#/kit: listening not booked as listen-extra');
+  check(!st.days[today].ms, '#/kit: the listening is booked as practice in the app');
   await page.getByRole('button', { name: 'Undo' }).click();
   st = await stored(page);
   check(st.ext.outside.length === 1 && !st.days[today].kinds.es['listen-extra'], '#/kit: undo did not take it back');
@@ -348,7 +365,27 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   check(await page.evaluate(() => document.documentElement.dir) === 'rtl', '#/kit he: not right-to-left');
   check(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', '#/kit he: not dark');
   const heLines = await page.locator('.kt-before .kt-line .sub').allInnerTexts();
-  check(heLines.some((x) => x === 'אני עייפה.'), '#/kit he: the Hebrew prompt is not in her form: ' + heLines.join(' | '));
+  const heModel = await page.evaluate(async () => {
+    const K = await import('./js/kit.js');
+    const { COURSES } = await import('./js/courses.js');
+    const { state } = await import('./js/store.js');
+    const { learner } = await import('./js/engine.js');
+    const c = COURSES.es, me = learner(), cs = state.courses.es;
+    const card = K.talkCard(c, cs, { me });
+    const now = [...card.about.flatMap((g) => g.items), ...card.questions, ...card.repair].map((r) => K.lineOf(c, r.item, 'he', me, r.t).m);
+    const all = [0, 1, 2, 3, 4, 5].flatMap((w) => K.talkCard(c, cs, { me, now: Date.now() + w * 7 * 86400000 }).about.flatMap((g) => g.items).map((r) => K.lineOf(c, r.item, 'he', me, r.t).m));
+    return { now, all };
+  });
+  check(JSON.stringify(heLines) === JSON.stringify(heModel.now) && heLines.every((x) => /[א-ת]/.test(x)), '#/kit he: the Hebrew lines: ' + heLines.join(' | '));
+  check(heModel.all.includes('אני עייפה.') && !heModel.all.includes('אני עייף.'), '#/kit he: the Hebrew prompt is not in her form: ' + heModel.all.join(' | '));
+  // printed from the dark theme: dark ink on white paper, not the screen's light grey
+  await page.evaluate(() => document.body.classList.add('kt-printing'));
+  await page.emulateMedia({ media: 'print' });
+  const ink = await page.evaluate(() => [document.querySelector('.kt-before .kt-say .tl'), document.querySelector('.kt-before h2'), document.querySelector('.kt-before .kt-say .sub')]
+    .map((el) => getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map(Number).reduce((a, b) => a + b, 0) / 3));
+  check(ink.every((v) => v < 60), '#/kit he: printed from dark mode, the text is light: ' + ink.join(', '));
+  await page.emulateMedia({ media: 'screen' });
+  await page.evaluate(() => document.body.classList.remove('kt-printing'));
   check(await page.locator('.kt-before .kt-line .tl').first().getAttribute('dir') === 'ltr', '#/kit he: Spanish is not left-to-right');
   check(/לפני השיחה/.test(await page.locator('.kt-before h2').innerText()) && /מתי מדברים/.test(await page.locator('.kt-when h2').innerText()), '#/kit he: headings');
   await page.getByLabel('מה רציתם להגיד').fill('מחבת');

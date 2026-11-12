@@ -15,14 +15,17 @@
 import { words as wordsOf } from './grade.js';
 import { registerSanitizer, sanitizer } from './registry.js';
 import * as L from './listen.js';
+import { completeStory } from './engine.js';
 
 export const PKG = 'reading';
 // Words-per-minute bands for silent reading (judgement, after adult silent-reading norms): below 60 a reader
 // is still sounding words out; about 120 is comfortable everyday reading; 180 and up, reading as adults do.
 export const BANDS = [60, 120, 180];
-// A run is kept when it is believable: at least 3 seconds, and no faster than 600 words a minute (a tap on
-// "Done" without reading). Runs kept per text, and words on a ladder.
-export const MIN_MS = 3000, MAX_WPM = 600, RUNS_KEPT = 12, LADDER_N = 8;
+// A run is kept when it is believable: at least 5 seconds, and no faster than 350 words a minute — a glance
+// and a tap on "Done", not a read. (Fluent adults read for meaning at about 200–300 words a minute; a learner
+// still building the skill is slower, so faster than 350 is skimming, and kept it would set the chart and the
+// speed now.) Runs kept per text, and words on a ladder.
+export const MIN_MS = 5000, MAX_WPM = 350, RUNS_KEPT = 12, LADDER_N = 8;
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const nat = (x) => (Number.isFinite(x) && x > 0 ? Math.round(x) : 0);
@@ -105,8 +108,17 @@ export function readingList(course, cs, now = Date.now()) {
 export const dueToReread = (course, cs, now = Date.now()) => (course?.script ? L.dueListens(course, cs, now) : []);
 
 // A read is done: a text's first round goes on the schedule (due in two days), a text read again is rated
-// from its questions. Returns what js/listen.js returns ({ rating, card, xp, first? }).
+// from its questions. A unit's own text read here for the first time is met as the course map and the session
+// meet it (js/engine.js completeStory): marked read, its lines released as practice, its card made (due in
+// two days) — so it says "Read again" here, comes back on the shared schedule, and the session does not offer
+// it as new. Returns what js/listen.js returns ({ rating, card, xp, first? }); xp is what is still to be added
+// (completeStory books the points of a first story itself).
 export function finishRead(course, cs, src, { correct = 0, total = 0 } = {}, now = Date.now(), rng = Math.random) {
+  if (src.kind === 'story' && !L.heard(cs, src)) {
+    completeStory(course, cs, src.unit, { correct, total }, now);
+    L.heardStory(course, cs, src.id, { correct, total }, { first: true }, now, rng);
+    return { rating: null, card: cs.ext?.[L.PKG]?.cards?.[src.id] || null, xp: 0, first: true };
+  }
   if (src.kind === 'text' && !L.heard(cs, src)) return L.finishText(course, cs, src.id, { correct, total }, now, rng);
   return L.finishListen(course, cs, src.id, { correct, total, asked: total }, now, rng);
 }

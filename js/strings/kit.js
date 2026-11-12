@@ -40,12 +40,13 @@ export default {
   ktAddCal: ['Add to my calendar', 'הוספה ליומן'],
   ktCalAdded: ['Open the file to add the weekly event to your calendar.', 'פתחו את הקובץ כדי להוסיף את האירוע השבועי ליומן.'],
   ktCalTitle: ['Conversation in {lang}', 'שיחה ב{lang}'],
-  ktCalNote: ['Before: the talk kit in Daber. After: note the words you needed.', 'לפני: ערכת השיחה בדבר. אחרי: לרשום את המילים שהיו חסרות.'],
+  ktCalNote: ['Before: the talk kit in Daber. After: note the words you needed.', 'לפני: ערכת השיחה ב-Daber. אחרי: לרשום את המילים שהיו חסרות.'],
 
   // ── after ──
   ktAfter: ['After you talked', 'אחרי השיחה'],
   ktAfterLead: ['Note it while it is fresh: each word and each correction becomes a sentence of yours to practise.', 'רשמו כל עוד זה טרי: כל מילה וכל תיקון הופכים למשפט שלכם לתרגול.'],
   ktMinutes: ['Minutes talked', 'כמה דקות דיברתם'],
+  ktMinutesSub: ['Counted in your time outside the app when you save: no need to tap “I talked” as well.', 'הדקות נספרות בזמן שלכם מחוץ לאפליקציה כששומרים: אין צורך ללחוץ גם על „דיברתי”.'],
   ktWords: ['Words I needed', 'מילים שהיו חסרות לי'],
   ktWordL1: ['What you wanted to say', 'מה רציתם להגיד'],
   ktWordT: ['What they said in {lang} (if they did)', 'מה אמרו לכם ב{lang} (אם אמרו)'],

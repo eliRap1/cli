@@ -266,16 +266,21 @@ function addsMark(a, b) {
   if (x.length !== y.length || x.some(([ch], i) => ch !== y[i][0])) return false;
   return x.some(([, m], i) => m && m !== y[i][1]);
 }
+// Marks that are an older or optional spelling of the same word, not another word: the Spanish demonstrative
+// pronouns and sólo, still written with the accent by many and allowed by the RAE. Typed for este / solo they
+// stay the accent warning.
+const SAME_WORD_MARKED = { es: new Set(['éste', 'ésta', 'éstos', 'éstas', 'ése', 'ésa', 'ésos', 'ésas', 'aquél', 'aquélla', 'aquéllos', 'aquéllas', 'sólo']) };
 // The typed and target words, word by word, where a typed word differs from the target's only by a mark
 // it added and is itself a word of the language: { typed, target } or null.
 function markedOther(typedForms, targetForms, lang, lexicon) {
   if (!lexicon) return null;
+  const same = SAME_WORD_MARKED[lang.slice(0, 2)];
   for (const typed of typedForms) {
     const uw = typed.split(' ');
     for (const form of targetForms) {
       const tw = form.split(' ');
       if (tw.length !== uw.length || fold(form, lang) !== fold(typed, lang)) continue;
-      const k = uw.findIndex((w, j) => w !== tw[j] && addsMark(w, tw[j]) && lexicon.has(w));
+      const k = uw.findIndex((w, j) => w !== tw[j] && addsMark(w, tw[j]) && lexicon.has(w) && !same?.has(w));
       if (k >= 0) return { typed: uw[k], target: tw[k] };
     }
   }
@@ -555,7 +560,7 @@ function politeCores(input, lang) {
 // punct: in the literacy course, { course, unit } of the item (typed answers only, never speech): its commas
 // and capitals are checked too (js/punct.js) — a warning before unit 16, a wrong answer from there on.
 export function checkTyped(input, targets, opts = {}) {
-  if (opts.punct) return withPunct(checkTyped(input, targets, { ...opts, punct: null }), input, opts.punct, { lexicon: opts.lexicon });
+  if (opts.punct) return withPunct(checkTyped(input, targets, { ...opts, punct: null }), input, opts.punct);
   const r = grade(input, targets, opts);
   if (r.result !== 'wrong') return r;
   const { lang = '', pronouns = true, typos = true, anyNumber = false } = opts;
@@ -1018,23 +1023,57 @@ function subjectBefore(w, k, id) {
 }
 // Is the k-th word of a listed answer a verb, so that an -o / -a ending on it is a person, not a gender?
 // After a subject ("Eu gosto", "Io abito"), or opening its clause with more to come ("Moro em Tel Aviv",
-// "Quiero un café", "Não gosto de futebol") — unless it is a participle or an adjective of the -ado / -ido
-// kind, said of the speaker ("Obrigado pela ajuda", "Encantado de conocerte"). After "to be" it describes
-// (Estou cansada), and alone it is a word about the speaker (Obrigada).
-function verbAt(w, k, id) {
+// "Quiero un café", "Não gosto de futebol") — unless it is a word that describes the speaker: a participle or
+// an adjective of the -ado / -ido kind ("Obrigado pela ajuda", "Encantado de conocerte"), or one of the
+// adjectives below ("Lista para salir", "Solteira, sem filhos", "Contenta di essere qui"). After "to be" it
+// describes (Estou cansada), and alone it is a word about the speaker (Obrigada). (No course lists its verbs
+// or adjectives; words such as claro, certo, sério, todo stay out of the list: "Claro que sí" does not agree.)
+const SPEAKER_ADJ = {
+  es: 'listo nuevo soltero viudo contento tranquilo seguro enfermo sano despierto lleno harto nervioso orgulloso muerto',
+  pt: 'pronto novo solteiro viuvo sozinho tranquilo seguro cheio nervoso orgulhoso morto',
+  it: 'pronto nuovo vedovo contento tranquillo sicuro libero pieno stanco nervoso orgoglioso morto',
+};
+const SPEAKER_ADJ_SET = Object.fromEntries(Object.entries(SPEAKER_ADJ).map(([id, list]) => [id, new Set(list.split(' '))]));
+function verbAt(w, k, id, f = (x) => x) {
   if (!['es', 'pt', 'it'].includes(id)) return false;
   if (subjectBefore(w, k, id)) return true;
   const opens = k === 0 || [...(YES_NO[id] || []), 'não', 'no', 'non'].includes(w[k - 1]);
-  return opens && k < w.length - 1 && !/([aiu]d|[aiu]t)[oa]s?$/.test(w[k]);
+  // (the adjective's masculine singular: lista → listo, solteiras → solteiro)
+  const base = f(w[k]).replace(/as?$|os$/, 'o');
+  return opens && k < w.length - 1 && !/([aiu]d|[aiu]t)[oa]s?$/.test(w[k]) && !SPEAKER_ADJ_SET[id].has(base);
 }
 // Small words that hold two words together and are never dropped from an answer (a preposition).
 // Not Portuguese a / o, which are articles too ("Ela é minha irmã" is as right as "a minha irmã"), and not
 // "with" ("tres euros cincuenta" for "tres euros con cincuenta", "caffè latte" are said).
 const DROPPED = { es: ['de', 'a', 'en'], pt: ['de', 'em'], it: ['di', 'a', 'in', 'da'], fr: ['de', 'd', 'à', 'en'] };
-// Portuguese gostar (folded) and what may follow it without "de": its contractions, adverbs, yes / no, a pause.
+// Portuguese gostar (folded). The word after it is its object with the "de" dropped only when it is plainly
+// one: an infinitive ("Gosto dançar"), an article ("Gosto o futebol"), or the noun that the question or a
+// listed answer puts after "de" ("Eu gosto cerveja" to "Você gosta de cerveja?"). Any other word may start
+// an answer of the learner's own: "Gosto às vezes", "Não gosto nem um pouco", "Gosto sempre".
 const GOSTAR = /^gost(o|a|as|amos|am|ei|ou|aram|ava|avam|aria|ariam|ando)$/;
-const NOT_AFTER_GOSTAR = new Set(('de do da dos das dele dela deles delas daqui dali disso disto daquilo daquele daquela dessa desse desta deste'
-  + ' muito muita mais menos demais bastante tanto pouco um mesmo sim nao tambem e mas ou nada so que quando se assim ne bem').split(' '));
+const ARTICLE_PT = new Set(['o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas']);
+// (an article that opens a phrase of amount or time, not a thing liked: "um pouco", "um monte", "as vezes"
+// typed without the accent of às, "a beça")
+const AMOUNT_PT = new Set(['pouco', 'pouquinho', 'monte', 'montao', 'bocado', 'tanto', 'vezes', 'beca']);
+// (words in -ar / -er / -ir that are no infinitive)
+const NOT_INFINITIVE_PT = new Set(['devagar', 'qualquer', 'quaisquer', 'lugar', 'mulher', 'talher', 'colher', 'familiar', 'particular', 'popular', 'regular']);
+// (an adverb that may stand between gostar and what is liked: "Gosto muito dançar")
+const ADVERB_PT = new Set(['muito', 'mais', 'menos', 'bastante', 'tanto', 'demais']);
+const isInfinitivePt = (x) => x.length >= 4 && /[aei]r$/.test(x) && !NOT_INFINITIVE_PT.has(x);
+// The nouns put after gostar's "de" (de, do, da, dos, das) in the given texts' words: [[…words]].
+function likedNouns(texts, f) {
+  const out = new Set();
+  for (const w of texts) {
+    w.forEach((x, k) => {
+      if (!GOSTAR.test(f(x))) return;
+      // (an adverb may come between: "Gosto muito da praia")
+      for (let j = k + 1; j <= k + 2 && j < w.length - 1; j++) {
+        if (/^d(e|o|a|os|as)$/.test(f(w[j]))) { out.add(f(w[j + 1])); break; }
+      }
+    });
+  }
+  return out;
+}
 // The listed answer closest to what was said, by letters.
 function closest(said, targets, norm) {
   let best = targets[0] || null, d = Infinity;
@@ -1107,7 +1146,7 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
     if (!diff.length || diff.length > 2) continue;
     // (an -o / -a ending is a gender only where the word describes someone — "Estou cansada" — not on a
     // verb, where it is another person: "Eu gosta", "Mora em Haifa" for "Moro em…")
-    if (diff.every((k) => stem(f(u[k]), f(w[k])) && !(genderSwap(f(u[k]), f(w[k])) && !verbAt(w, k, id)))) return t;
+    if (diff.every((k) => stem(f(u[k]), f(w[k])) && !(genderSwap(f(u[k]), f(w[k])) && !verbAt(w, k, id, f)))) return t;
   }
   // A small word of a listed answer left out: "Preciso ajuda" for "Preciso de ajuda", "Gosto dançar" for
   // "Gosto de dançar", "Moro Haifa" — never a shorter answer of the learner's own, which drops a verb or a
@@ -1122,8 +1161,26 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
   // Portuguese "gostar de" always keeps its de, before a noun and before a verb ("Gosto dançar", "Eu gosto
   // cerveja"), even when no listed answer has the words: compared with the listed answer closest to it.
   if (id === 'pt') {
-    const k = u.findIndex((x, j) => GOSTAR.test(f(x)) && u[j + 1] && !NOT_AFTER_GOSTAR.has(f(u[j + 1])));
-    if (k >= 0) return closest(u.join(' '), targets, norm);
+    // (the input's words, with a comma or a stop kept as §: "Gosto, claro" pauses after the verb)
+    const ws = norm(String(input).replace(/[,;:.!?…]/g, ' § ')).split(' ').filter(Boolean);
+    const liked = likedNouns([q, ...listedWords.map(({ w }) => w)], f);
+    // The word gostar's "de" was dropped before, if any (one adverb may come between: "Gosto muito dançar").
+    const objectAt = (j) => {
+      let k = j + 1;
+      if (ADVERB_PT.has(f(ws[k] || '')) && ws[k + 1] && ws[k + 1] !== '§') k++;
+      const x = ws[k], y = ws[k + 1];
+      if (!x || x === '§') return null;
+      // (an article as typed, accent and all: "às vezes" is no article)
+      if (ARTICLE_PT.has(x)) return y && AMOUNT_PT.has(f(y)) ? null : f(y || x);
+      return isInfinitivePt(f(x)) || liked.has(f(x)) ? f(x) : null;
+    };
+    const j = ws.findIndex((x, k) => GOSTAR.test(f(x)) && objectAt(k));
+    if (j >= 0) {
+      // (compared with a listed answer that says it with "de", when one does: "Não gosto de futebol")
+      const obj = objectAt(j);
+      const withDe = targets.filter((t) => norm(t).split(' ').some((x, k, w) => f(x) === obj && /^d(e|o|a|os|as)$/.test(f(w[k - 1] || ''))));
+      return closest(u.join(' '), withDe.length ? withDe : targets, norm);
+    }
     // …and "a gente" takes the verb of ele / ela, never of nós ("A gente somos de Israel").
     const g = u.findIndex((x, j) => f(x) === 'gente' && j > 0 && f(u[j - 1]) === 'a');
     if (g > 0) {
