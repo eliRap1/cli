@@ -394,6 +394,20 @@ function phoneView() {
     h('section.card.rd-card', h('h2', t('rdInApp')), h('p', t('rdInAppLead')), toggle));
 }
 
+// ── Links from other screens (one line each, added by their owners) ──────────
+// The Home tile, beside Sounds and Numbers: texts due again, else the speed now. Null outside the literacy course.
+//   js/views/home.js drillGrid: soundsDrill(course, cs), numbersDrill(course, cs), readingDrill(course, cs),
+export function readingDrill(course, cs) {
+  if (!course?.script) return null;
+  const due = R.dueToReread(course, cs, Date.now()).length, wpm = R.currentWpm(cs);
+  return h('button.drill.rd-drill', { type: 'button', onclick: () => go('reading') },
+    icon('eye', 22), h('div.drill-k', t('rdTitle')),
+    h('div.sub', due ? t('rdDrillDue', { n: due }) : wpm ? t('rdDrillWpm', { n: wpm }) : t('rdDrillSub')));
+}
+// The course header's link, beside "Reading" (the listen screen): js/views/course.js header.top, after .course-listen.
+export const readingLink = (course) => (course?.script
+  ? h('a.btn.ghost.small.course-listen.rd-link', { href: '#/reading' }, icon('trend', 18), h('span', t('rdTitle'))) : null);
+
 R.registerReading();
 // No tab of its own: the course header and Home link here (a line each, js/views/course.js and home.js).
 registerRoute('reading', readingView, { title: 'rdTitle' });

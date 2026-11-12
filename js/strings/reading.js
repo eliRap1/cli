@@ -8,6 +8,9 @@ export default {
 
   // #/reading
   rdTitle: ['Reading track', 'מסלול קריאה'],
+  rdDrillSub: ['Timed texts, word ladder', 'טקסטים עם שעון, סולם מילים'],
+  rdDrillDue: ['{n} to read again', '{n} לקריאה חוזרת'],
+  rdDrillWpm: ['{n} words a minute', '{n} מילים לדקה'],
   rdLead: ['Graded texts to read silently, against the clock, then three questions. Reading the same text again on a later day is how reading gets fast.', 'טקסטים מדורגים לקריאה שקטה, עם שעון, ואחריהם שלוש שאלות. קריאה חוזרת של אותו טקסט ביום אחר היא מה שהופך את הקריאה למהירה.'],
   rdOnlyScript: ['The reading track belongs to the Russian reading course. Switch to it to use it.', 'מסלול הקריאה שייך לקורס הקריאה ברוסית. עברו אליו כדי להשתמש בו.'],
   rdSpeedTitle: ['Your reading speed', 'מהירות הקריאה שלכם'],
