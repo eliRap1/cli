@@ -1,5 +1,160 @@
-/* Styles of the sounds package. Linked once from index.html, after css/app.css.
-   Use only the :root tokens of css/app.css (colours, type, space, radius, shadow, motion), so light and dark
-   both work without rules of their own. Put any RTL rule here too, preferably with logical properties
-   (margin-inline-start, inset-inline-end, text-align: start) instead of html[dir="rtl"] overrides.
-   Prefix every selector with the package's own class, so nothing here restyles another screen. */
+/* Styles of the sounds package (W1-S): minimal-pair rounds and the Sounds screen (snd-), record and compare
+   and shadowing (rec-). Linked once from index.html, after css/app.css.
+   Only the :root tokens of css/app.css (light and dark both follow them), logical properties for
+   right-to-left, and every selector starts with a snd- or rec- class (one exception below: the answer row
+   of a session's feedback, which the record button joins, may wrap so the button gets its own line). */
+
+/* ── the Sounds screen ─────────────────────────────────────── */
+.snd-page .lead { margin-top: calc(-1 * var(--s2)); }
+.snd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.snd-item {
+  display: flex; flex-direction: column; gap: var(--s2);
+  padding: var(--s4); border-radius: var(--r-lg);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--e1);
+}
+/* Due today: a quiet marker on the starting edge, as on the listen screen. */
+.snd-item.due { border-inline-start: 3px solid var(--accent); }
+.snd-head { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.snd-name { margin: 0; font-size: var(--t-lg); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; flex: 1; min-width: 0; }
+.snd-badge {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%; background: var(--good-soft); color: var(--good);
+}
+.snd-meta {
+  display: flex; flex-wrap: wrap; gap: 4px var(--s3);
+  color: var(--muted); font-size: var(--t-sm); font-variant-numeric: tabular-nums;
+}
+.snd-meta > span + span::before { content: "·"; margin-inline-end: var(--s3); color: var(--faint); }
+.snd-due { color: var(--accent); font-weight: 650; font-size: var(--t-sm); }
+.snd-item.mastered .snd-due { color: var(--good); }
+.snd-btns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.snd-btns .btn { flex: 1 1 8rem; min-height: 44px; padding: 6px 14px; font-size: var(--t-md); }
+.snd-more {
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--raised);
+  padding: 0 var(--s4);
+}
+.snd-more > summary {
+  min-height: 44px; display: flex; align-items: center;
+  color: var(--accent); font-weight: 650; font-size: var(--t-md); cursor: pointer;
+}
+.snd-more[open] { padding-bottom: var(--s3); }
+.snd-more > .snd-tip { margin: 0 0 var(--s3); }
+.snd-how { text-align: start; }
+.snd-empty p { color: var(--muted); line-height: 1.5; }
+
+/* Notes: one voice only, no voice, a regional contrast. */
+.snd-note {
+  display: flex; align-items: flex-start; gap: var(--s2); margin: 0;
+  color: var(--muted); font-size: var(--t-sm); line-height: 1.45; text-align: start;
+}
+.snd-note .ico { flex: none; margin-top: 1px; color: var(--accent); }
+.snd-note.warn { padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--warn-soft); color: var(--ink); }
+
+/* A tip: prose with words of the language in it. */
+.snd-tip { margin: 0; color: var(--ink); font-size: var(--t-md); line-height: 1.55; text-align: start; }
+
+/* A word of a pair, tap to hear it. */
+.snd-example { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.snd-k { color: var(--muted); font-size: var(--t-sm); font-weight: 600; }
+.snd-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; max-width: 100%;
+  padding: 4px 12px; border-radius: var(--r-pill); border: 1px solid var(--line);
+  background: var(--raised); color: var(--ink); font: inherit; font-size: var(--t-base); cursor: pointer;
+}
+.snd-chip .ico { color: var(--accent); flex: none; }
+.snd-chip .tl { font-family: var(--font-tl); overflow-wrap: anywhere; }
+.snd-chip-k { color: var(--muted); font-size: var(--t-xs); font-weight: 600; }
+.snd-chip:active { background: var(--accent-soft); }
+
+/* ── on Home and Progress ───────────────────────────────────── */
+/* (the Home tile is a .drill of app.css, like the other drills) */
+.snd-progress { display: flex; flex-direction: column; gap: var(--s3); }
+.snd-progress h3 { margin: 0; }
+.snd-plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.snd-plist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--s3); align-items: baseline; }
+.snd-pname { font-weight: 650; overflow-wrap: anywhere; }
+.snd-pval { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: var(--t-sm); font-variant-numeric: tabular-nums; text-align: end; }
+.snd-pval .ico { color: var(--good); }
+.snd-pbar { grid-column: 1 / -1; height: 6px; border-radius: var(--r-pill); background: var(--sunken); overflow: hidden; }
+.snd-pbar > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+
+/* ── a round ───────────────────────────────────────────────── */
+.snd-card { display: flex; flex-direction: column; gap: var(--s3); }
+.snd-card .hint { margin: 0; }
+.snd-card h2 { margin: 0; }
+.snd-trial { align-items: stretch; }
+.snd-trial .prompt { margin: 0; }
+/* The two written words: big, side by side, always left-to-right (they are words of the language). */
+.snd-words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.snd-word {
+  position: relative; min-height: 88px; padding: var(--s3);
+  border-radius: var(--r-lg); border: 1.5px solid var(--line); background: var(--surface); box-shadow: 0 3px 0 var(--line);
+  color: var(--ink); font-family: var(--font-tl); font-size: var(--t-xl); font-weight: 600; line-height: 1.25;
+  overflow-wrap: anywhere; cursor: pointer;
+  transition: transform var(--d1) var(--ease), background-color var(--d2) var(--ease), border-color var(--d2) var(--ease);
+}
+.snd-word:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); border-color: var(--accent); background: var(--accent-soft); }
+.snd-word:disabled { cursor: default; box-shadow: none; color: var(--muted); }
+.snd-word.right { border-color: var(--good); background: var(--good-soft); color: var(--ink); }
+.snd-word.wrong { border-color: var(--bad); background: var(--bad-soft); color: var(--ink); }
+.snd-word.playing { outline: 3px solid var(--accent); outline-offset: 2px; }
+.snd-after { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 44px; }
+.snd-status { display: flex; align-items: center; gap: 6px; font-weight: 650; font-size: var(--t-md); }
+.snd-status .ico { color: var(--good); }
+.snd-status .tl { font-family: var(--font-tl); }
+.snd-both { min-height: 40px; }
+
+/* The result: a count, the pairs mixed up, saying a pair yourself. */
+.snd-score { font-size: var(--t-2xl); font-weight: 750; font-variant-numeric: tabular-nums; }
+.snd-good { display: flex; align-items: flex-start; gap: var(--s2); margin: 0; color: var(--good); font-weight: 650; line-height: 1.45; }
+.snd-good .ico { flex: none; margin-top: 2px; }
+.snd-mixed { display: flex; flex-direction: column; gap: var(--s2); }
+/* One row per pair mixed up: the word played, and the answer given. */
+.snd-miss { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.snd-miss .snd-chip { justify-content: flex-start; }
+.snd-say { display: flex; flex-direction: column; gap: var(--s2); }
+.snd-pair .tl { font-family: var(--font-tl); font-size: var(--t-lg); font-weight: 600; }
+
+/* ── record and compare ────────────────────────────────────── */
+.rec { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; font-size: var(--t-base); font-weight: 400; line-height: 1.4; }
+.rec-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.rec-btn { min-height: 44px; padding: 6px 16px; gap: var(--s2); font-size: var(--t-md); white-space: normal; text-align: start; }
+.rec-btn.live { background: var(--bad-fill); border-color: transparent; color: var(--surface); animation: pulse 1.4s var(--ease) infinite; }
+.rec-steps { display: flex; align-items: center; gap: 6px; color: var(--faint); font-size: var(--t-sm); font-weight: 650; }
+.rec-part { padding: 2px 10px; border-radius: var(--r-pill); transition: background-color var(--d2) var(--ease), color var(--d2) var(--ease); }
+.rec-part.on { background: var(--accent); color: var(--accent-ink); }
+.rec-status { color: var(--muted); font-size: var(--t-sm); line-height: 1.45; text-align: start; }
+.rec-status:empty { display: none; }
+.rec-tip { margin: 0; color: var(--muted); font-size: var(--t-sm); line-height: 1.45; text-align: start; }
+/* In a session's feedback the button joins the answer's row: it goes on a line of its own there. */
+.fb-answer:has(> .rec) { flex-wrap: wrap; }
+.fb-answer > .rec { flex: 1 1 100%; }
+
+/* ── shadowing a whole conversation ────────────────────────── */
+.rec-shadow {
+  display: flex; flex-direction: column; gap: var(--s2);
+  padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--raised);
+}
+.rec-sh-go { align-self: flex-start; min-height: 44px; gap: var(--s2); white-space: normal; text-align: start; }
+.rec-sh-len { color: var(--muted); font-weight: 500; }
+.rec-sh-phase { font-weight: 650; color: var(--accent); min-height: 1.4em; }
+.rec-sh-phase:empty { display: none; }
+.rec-sh-meter { height: 6px; border-radius: var(--r-pill); background: var(--sunken); overflow: hidden; }
+.rec-sh-meter > span { display: block; height: 100%; width: 0; background: var(--bad-fill); border-radius: inherit; }
+.rec-sh-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rec-sh-line {
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%;
+  padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-sm); background: none;
+  color: var(--muted); font: inherit; text-align: start; cursor: pointer;
+}
+.rec-sh-line:disabled { cursor: default; }
+.rec-sh-line .tl { display: block; direction: ltr; text-align: left; font-family: var(--font-tl); font-size: var(--t-lg); }
+.rec-sh-who { font-size: var(--t-xs); font-weight: 700; color: var(--faint); }
+.rec-sh-row.on .rec-sh-line { background: var(--accent-soft); color: var(--ink); }
+.rec-sh-row.done .rec-sh-line { color: var(--ink); }
+.rec-sh-stop { align-self: flex-start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .snd-word, .rec-part { transition: none; }
+  .rec-btn.live { animation: none; }
+}
