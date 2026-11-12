@@ -3655,6 +3655,13 @@ export default {
   "lines": [
    {
     "who": "Аня",
+    "t": "Хайфа, 12 ноября",
+    "st": "Ха́йфа, 12 ноября́",
+    "en": "Haifa, 12 November",
+    "he": "חיפה, 12 בנובמבר"
+   },
+   {
+    "who": "Аня",
     "t": "Здравствуйте, дорогая Ирина Петровна!",
     "st": "Здра́вствуйте, дорога́я Ири́на Петро́вна!",
     "en": "Hello, dear Irina Petrovna!",
@@ -3726,10 +3733,32 @@ export default {
    },
    {
     "who": "Аня",
+    "t": "Мама и бабушка передают Вам большой привет.",
+    "st": "Ма́ма и ба́бушка передаю́т Вам большо́й приве́т.",
+    "en": "Mom and Grandma send you their warmest regards.",
+    "he": "אמא וסבתא מוסרות לך דרישת שלום חמה."
+   },
+   {
+    "who": "Аня",
+    "t": "А дедушке недавно исполнилось восемьдесят, и он всё ещё каждый день играет в шахматы.",
+    "st": "А де́душке неда́вно испо́лнилось во́семьдесят, и он всё ещё ка́ждый день игра́ет в ша́хматы.",
+    "en": "And Grandpa recently turned eighty, and he still plays chess every day.",
+    "he": "וסבא חגג לא מזמן שמונים, והוא עדיין משחק שחמט כל יום.",
+    "use": true
+   },
+   {
+    "who": "Аня",
     "t": "Жду Вашего ответа. С уважением и любовью, Ваша Аня.",
     "st": "Жду Ва́шего отве́та. С уваже́нием и любо́вью, Ва́ша А́ня.",
     "en": "I look forward to your reply. With respect and love, your Anya.",
     "he": "מחכה לתשובתך. בכבוד ובאהבה, אניה שלך."
+   },
+   {
+    "who": "Ирина Петровна",
+    "t": "Тель-Авив, 20 ноября",
+    "st": "Тель-Ави́в, 20 ноября́",
+    "en": "Tel Aviv, 20 November",
+    "he": "תל אביב, 20 בנובמבר"
    },
    {
     "who": "Ирина Петровна",
@@ -3769,10 +3798,31 @@ export default {
    },
    {
     "who": "Ирина Петровна",
+    "t": "Ты всегда сидела у окна и писала медленно, но очень красиво.",
+    "st": "Ты всегда́ сиде́ла у окна́ и писа́ла ме́дленно, но о́чень краси́во.",
+    "en": "You always sat by the window and wrote slowly, but very beautifully.",
+    "he": "תמיד ישבת ליד החלון וכתבת לאט, אבל מאוד יפה."
+   },
+   {
+    "who": "Ирина Петровна",
     "t": "Обязательно приходите с мамой: я испеку свой знаменитый пирог с яблоками.",
     "st": "Обяза́тельно приходи́те с ма́мой: я испеку́ свой знамени́тый пиро́г с я́блоками.",
     "en": "Be sure to come with your mom: I'll bake my famous apple pie.",
     "he": "תבואו בטוח עם אמא: אאפה את עוגת התפוחים המפורסמת שלי."
+   },
+   {
+    "who": "Ирина Петровна",
+    "t": "Только напиши, в какой день вы приедете, чтобы я была дома.",
+    "st": "То́лько напиши́, в како́й день вы прие́дете, что́бы я была́ до́ма.",
+    "en": "Just write and tell me which day you're coming, so that I'll be at home.",
+    "he": "רק תכתבי באיזה יום תגיעו, כדי שאהיה בבית."
+   },
+   {
+    "who": "Ирина Петровна",
+    "t": "И пиши мне чаще — конечно, по-русски!",
+    "st": "И пиши́ мне ча́ще — коне́чно, по-ру́сски!",
+    "en": "And write to me more often — in Russian, of course!",
+    "he": "ותכתבי לי יותר — ברוסית, כמובן!"
    },
    {
     "who": "Ирина Петровна",
@@ -3804,7 +3854,7 @@ export default {
     ],
     "answer": 0,
     "lines": [
-     3
+     4
     ]
    },
    {
@@ -3828,7 +3878,7 @@ export default {
     ],
     "answer": 1,
     "lines": [
-     9
+     10
     ]
    },
    {
@@ -3852,7 +3902,7 @@ export default {
     ],
     "answer": 2,
     "lines": [
-     13
+     17
     ]
    }
   ]
@@ -3876,6 +3926,14 @@ export default {
     "st": "Пишу́ латини́цей, извини́: ру́сской клавиату́ры у меня́ нет.",
     "en": "I'm writing in Latin letters, sorry: I don't have a Russian keyboard.",
     "he": "אני כותב באותיות לטיניות, סליחה: אין לי מקלדת רוסית."
+   },
+   {
+    "who": "Лёва",
+    "t": "Я теперь работаю программистом, а по-русски пишу, как в первом классе.",
+    "st": "Я тепе́рь рабо́таю программи́стом, а по-ру́сски пишу́, как в пе́рвом кла́ссе.",
+    "en": "I work as a programmer now, but in Russian I write like a first-grader.",
+    "he": "היום אני עובד כמתכנת, אבל ברוסית אני כותב כמו בכיתה א׳.",
+    "use": true
    },
    {
     "who": "Лёва",
@@ -3904,6 +3962,13 @@ export default {
     "st": "Объясни́, пожа́луйста, как дое́хать от аэропо́рта до тебя́: на по́езде и́ли на авто́бусе?",
     "en": "Please explain how to get from the airport to your place: by train or by bus?",
     "he": "תסבירי לי, בבקשה, איך מגיעים משדה התעופה אלייך: ברכבת או באוטובוס?"
+   },
+   {
+    "who": "Лёва",
+    "t": "Я везу бабушке её любимые конфеты, а дедушке — новые шахматы.",
+    "st": "Я везу́ ба́бушке её люби́мые конфе́ты, а де́душке — но́вые ша́хматы.",
+    "en": "I'm bringing Grandma her favourite sweets, and Grandpa a new chess set.",
+    "he": "אני מביא לסבתא את הממתקים שהיא הכי אוהבת, ולסבא — שחמט חדש."
    },
    {
     "who": "Лёва",
@@ -3936,6 +4001,14 @@ export default {
    },
    {
     "who": "Аня",
+    "t": "А бабушке я ничего не скажу, честное слово.",
+    "st": "А ба́бушке я ничего́ не скажу́, че́стное сло́во.",
+    "en": "And I won't say a word to Grandma, I promise.",
+    "he": "ולסבתא לא אגיד כלום, מבטיחה.",
+    "use": true
+   },
+   {
+    "who": "Аня",
     "t": "Только у меня строгая хозяйка: гостей приводить нельзя.",
     "st": "То́лько у меня́ стро́гая хозя́йка: госте́й приводи́ть нельзя́.",
     "en": "Only my landlady is strict: I'm not allowed to bring guests.",
@@ -3960,8 +4033,14 @@ export default {
     "t": "Напиши, когда сядешь в поезд.",
     "st": "Напиши́, когда́ ся́дешь в по́езд.",
     "en": "Text me when you get on the train.",
-    "he": "תכתוב לי כשתעלה על הרכבת.",
-    "use": true
+    "he": "תכתוב לי כשתעלה על הרכבת."
+   },
+   {
+    "who": "Аня",
+    "t": "Дедушка будет очень рад шахматам: он теперь играет только со мной, а я всё время проигрываю.",
+    "st": "Де́душка бу́дет о́чень рад ша́хматам: он тепе́рь игра́ет то́лько со мной, а я всё вре́мя прои́грываю.",
+    "en": "Grandpa will be so pleased with the chess set: these days he only plays with me, and I lose every time.",
+    "he": "סבא מאוד ישמח בשחמט: עכשיו הוא משחק רק איתי, ואני מפסידה כל פעם."
    },
    {
     "who": "Аня",
@@ -4045,7 +4124,7 @@ export default {
     ],
     "answer": 2,
     "lines": [
-     11
+     14
     ]
    },
    {
@@ -4069,7 +4148,7 @@ export default {
     ],
     "answer": 0,
     "lines": [
-     12
+     15
     ]
    }
   ]
@@ -4113,6 +4192,19 @@ export default {
    },
    {
     "who": "",
+    "t": "Последняя партия шла почти четыре часа: его соперник, бывший учитель математики, тоже не хотел сдаваться.",
+    "en": "The last game went on for almost four hours: his opponent, a former maths teacher, didn't want to give up either.",
+    "he": "המשחק האחרון נמשך כמעט ארבע שעות: גם היריב שלו, מורה למתמטיקה לשעבר, לא רצה להיכנע."
+   },
+   {
+    "who": "",
+    "t": "В награду чемпион получил кубок и новые шахматные часы.",
+    "en": "As a prize the champion received a cup and a new chess clock.",
+    "he": "כפרס קיבל האלוף גביע ושעון שחמט חדש.",
+    "use": true
+   },
+   {
+    "who": "",
     "t": "«Я играю шестьдесят лет, но еще никогда так не волновался», — признался чемпион.",
     "en": "\"I've been playing for sixty years, but I've never been so nervous,\" the champion admitted.",
     "he": "\"אני משחק שישים שנה, אבל עוד אף פעם לא התרגשתי כל כך,\" הודה האלוף."
@@ -4125,6 +4217,12 @@ export default {
    },
    {
     "who": "",
+    "t": "Теперь он сам учит играть внуков, но пока они проигрывают ему все партии.",
+    "en": "Now he teaches his grandchildren to play, but so far they lose every game to him.",
+    "he": "עכשיו הוא בעצמו מלמד את הנכדים לשחק, אבל בינתיים הם מפסידים לו בכל המשחקים."
+   },
+   {
+    "who": "",
     "t": "В Израиль он приехал тридцать лет назад вместе с женой, и все эти годы она ходит на все его турниры.",
     "en": "He came to Israel thirty years ago with his wife, and all these years she has gone to every one of his tournaments.",
     "he": "הוא עלה לישראל לפני שלושים שנה יחד עם אשתו, וכל השנים האלה היא באה לכל הטורנירים שלו."
@@ -4134,6 +4232,12 @@ export default {
     "t": "«Она говорит, что ее нервы этого не выдержат, но все равно сидит в первом ряду», — смеется чемпион.",
     "en": "\"She says her nerves can't take it, but she still sits in the front row,\" the champion laughs.",
     "he": "\"היא אומרת שהעצבים שלה לא יעמדו בזה, אבל בכל זאת יושבת בשורה הראשונה,\" צוחק האלוף."
+   },
+   {
+    "who": "",
+    "t": "Сама она играть не умеет, но всегда знает, кто ведет: «Я смотрю не на доску, а на его лицо».",
+    "en": "She can't play herself, but she always knows who is ahead: «I don't look at the board, I look at his face.»",
+    "he": "היא עצמה לא יודעת לשחק, אבל תמיד יודעת מי מוביל: «אני לא מסתכלת על הלוח, אלא על הפנים שלו»."
    },
    {
     "who": "",
@@ -4155,6 +4259,12 @@ export default {
    },
    {
     "who": "",
+    "t": "А лучшее лекарство, по его словам, — хорошая партия и чай с лимоном после нее.",
+    "en": "And the best medicine, in his words, is a good game and tea with lemon after it.",
+    "he": "והתרופה הכי טובה, לדבריו, היא משחק טוב ותה עם לימון אחריו."
+   },
+   {
+    "who": "",
     "t": "В следующем месяце чемпион поедет на турнир в Тель-Авив.",
     "en": "Next month the champion will go to a tournament in Tel Aviv.",
     "he": "בחודש הבא האלוף ייסע לטורניר בתל אביב."
@@ -4165,6 +4275,12 @@ export default {
     "en": "Who wins there, we'll find out in December.",
     "he": "מי ינצח שם — נדע בדצמבר.",
     "use": true
+   },
+   {
+    "who": "",
+    "t": "Организаторы говорят, что в следующем году игроков будет еще больше: в клуб уже записались двадцать новичков.",
+    "en": "The organisers say there will be even more players next year: twenty newcomers have already joined the club.",
+    "he": "המארגנים אומרים שבשנה הבאה יהיו עוד יותר שחקנים: עשרים מתחילים כבר נרשמו למועדון."
    },
    {
     "who": "",
@@ -4231,7 +4347,7 @@ export default {
     ],
     "answer": 0,
     "lines": [
-     8
+     11
     ]
    },
    {
@@ -4255,7 +4371,7 @@ export default {
     ],
     "answer": 1,
     "lines": [
-     13
+     18
     ]
    }
   ]
@@ -4280,6 +4396,12 @@ export default {
    },
    {
     "who": "Бабушка",
+    "t": "Как вы там? Все дома здоровы? Кто кормит кота, пока нас нет?",
+    "en": "How are you all? Is everyone at home well? Who's feeding the cat while we're away?",
+    "he": "מה שלומכם? כולם בבית בריאים? מי מאכיל את החתול כשאנחנו לא שם?"
+   },
+   {
+    "who": "Бабушка",
     "t": "Дорога была длинная, но интересная: сначала самолет, потом поезд.",
     "en": "The journey was long but interesting: first a plane, then a train.",
     "he": "הדרך הייתה ארוכה אבל מעניינת: קודם מטוס, אחר כך רכבת."
@@ -4295,6 +4417,13 @@ export default {
     "t": "В этом замке жили короли, а теперь там музей и маленькое кафе.",
     "en": "Kings lived in this castle, and now there's a museum and a little café.",
     "he": "בטירה הזאת גרו מלכים, ועכשיו יש שם מוזיאון ובית קפה קטן.",
+    "use": true
+   },
+   {
+    "who": "Бабушка",
+    "t": "А в городе все дома старые и красивые, с красными крышами.",
+    "en": "And in the town all the houses are old and beautiful, with red roofs.",
+    "he": "ובעיר כל הבתים ישנים ויפים, עם גגות אדומים.",
     "use": true
    },
    {
@@ -4320,6 +4449,13 @@ export default {
     "t": "Вчера мы гуляли вдоль реки. Река здесь широкая, берега зеленые, и по воде плывут лодки.",
     "en": "Yesterday we walked along the river. The river here is wide, the banks are green, and boats sail on the water.",
     "he": "אתמול טיילנו לאורך הנהר. הנהר כאן רחב, הגדות ירוקות, וסירות שטות על המים."
+   },
+   {
+    "who": "Бабушка",
+    "t": "Наша гостиница стоит прямо у реки, а кофе здесь стоит недорого.",
+    "en": "Our hotel stands right by the river, and coffee here doesn't cost much.",
+    "he": "המלון שלנו נמצא ממש ליד הנהר, והקפה כאן לא יקר.",
+    "use": true
    },
    {
     "who": "Бабушка",
@@ -4359,6 +4495,12 @@ export default {
    },
    {
     "who": "Бабушка",
+    "t": "Дедушка говорит, что дома лучше, но каждый вечер просит остаться еще на день.",
+    "en": "Grandpa says it's better at home, but every evening he asks to stay one more day.",
+    "he": "סבא אומר שבבית יותר טוב, אבל כל ערב מבקש להישאר עוד יום."
+   },
+   {
+    "who": "Бабушка",
     "t": "Аня, твоя открытка на день рождения дедушке очень дорога: он носит ее в кармане.",
     "en": "Anya, your birthday card is very dear to Grandpa: he carries it in his pocket.",
     "he": "אניה, הכרטיס ששלחת ליום ההולדת יקר מאוד לסבא: הוא נושא אותו בכיס."
@@ -4392,7 +4534,7 @@ export default {
     ],
     "answer": 0,
     "lines": [
-     6
+     8
     ]
    },
    {
@@ -4416,7 +4558,7 @@ export default {
     ],
     "answer": 1,
     "lines": [
-     11
+     14
     ]
    },
    {
@@ -4440,15 +4582,15 @@ export default {
     ],
     "answer": 1,
     "lines": [
-     15
+     19
     ]
    }
   ]
  },
  "ru35": {
   "title": {
-   "en": "A notice, an ad, an order and three messages",
-   "he": "מודעה, מודעת השכרה, הזמנה ושלוש הודעות"
+   "en": "A notice, small ads, an order and messages",
+   "he": "מודעה, מודעות קטנות, הזמנה והודעות"
   },
   "lines": [
    {
@@ -4467,19 +4609,39 @@ export default {
     "who": "",
     "t": "Лифт в этот день тоже работать не будет, т. е. на последний этаж придется подниматься пешком.",
     "en": "The lift won't work that day either — that is, you will have to walk up to the top floor.",
-    "he": "גם המעלית לא תעבוד ביום הזה, כלומר לקומה העליונה יהיה צריך לעלות ברגל."
+    "he": "גם המעלית לא תעבוד ביום הזה, כלומר לקומה העליונה יהיה צריך לעלות ברגל.",
+    "use": true
    },
    {
     "who": "",
-    "t": "Просим заранее набрать воду. Извините за неудобства! Тел. для справок: 04-855-12-34. Домовой комитет.",
-    "en": "Please fill up some water in advance. Sorry for the inconvenience! Phone for enquiries: 04-855-12-34. The house committee.",
-    "he": "נא למלא מים מראש. סליחה על אי הנוחות! טלפון לבירורים: 04-855-12-34. ועד הבית."
+    "t": "Просим заранее набрать воду. Извините за неудобства!",
+    "en": "Please fill up some water in advance. Sorry for the inconvenience!",
+    "he": "נא למלא מים מראש. סליחה על אי הנוחות!",
+    "use": true
    },
    {
     "who": "",
-    "t": "Сдается 2-комн. кв. у моря, 3-й этаж, без лифта. 4500 шек. в мес. Тел. 052-765-43-21, Марина.",
+    "t": "Тел. для справок: 04-855-12-34. Домовой комитет.",
+    "en": "Phone for enquiries: 04-855-12-34. The house committee.",
+    "he": "טלפון לבירורים: 04-855-12-34. ועד הבית."
+   },
+   {
+    "who": "",
+    "t": "Сдается 2-комн. кв. у моря, 3-й эт., без лифта. 4500 шек. в мес. Тел. 052-765-43-21, Марина.",
     "en": "For rent: a 2-room flat by the sea, 3rd floor, no lift. 4,500 shekels a month. Tel. 052-765-43-21, Marina.",
     "he": "להשכרה: דירת 2 חדרים ליד הים, קומה 3, בלי מעלית. 4,500 ש״ח לחודש. טל׳ 052-765-43-21, מרינה."
+   },
+   {
+    "who": "",
+    "t": "Отдам даром диван, б/у, в хорошем состоянии. Самовывоз: ул. Герцля, д. 7.",
+    "en": "Free: a sofa, used, in good condition. Collect it yourself: 7 Herzl St.",
+    "he": "למסירה בחינם: ספה משומשת במצב טוב. איסוף עצמי: רחוב הרצל 7."
+   },
+   {
+    "who": "",
+    "t": "В кафе на ул. Герцля требуется официант. Опыт не обязателен. З/п от 40 шек. в час. Тел. 050-111-22-33.",
+    "en": "Waiter wanted at a café on Herzl St. No experience needed. Pay from 40 shekels an hour. Tel. 050-111-22-33.",
+    "he": "דרוש/ה מלצר/ית לבית קפה ברחוב הרצל. אין צורך בניסיון. שכר מ-40 ש״ח לשעה. טל׳ 050-111-22-33."
    },
    {
     "who": "",
@@ -4524,17 +4686,40 @@ export default {
     "he": "אנה, החבילה שלך מס׳ 2718 מחכה לך בסניף הדואר ברחוב הרצל. היא תישמר 30 יום."
    },
    {
+    "who": "Поликлиника",
+    "t": "Анна Миронова, напоминаем: Вы записаны к д-ру Коэну на 18 ноября, 10:30. Если не можете прийти, сообщите заранее.",
+    "en": "Anna Mironova, a reminder: you have an appointment with Dr Cohen on 18 November at 10:30. If you can't come, please let us know in advance.",
+    "he": "אנה מירונובה, תזכורת: נקבע לך תור אצל ד״ר כהן ב-18 בנובמבר בשעה 10:30. אם לא תוכלי להגיע, נא להודיע מראש."
+   },
+   {
     "who": "Даня",
     "t": "Ань, ты на работе? Давай я заберу твою посылку, т. к. все равно иду мимо почты.",
     "en": "Anya, are you at work? Let me pick up your parcel, as I'm going past the post office anyway.",
     "he": "אניה, את בעבודה? בואי אני אאסוף את החבילה שלך, כי אני ממילא עובר ליד הדואר."
    },
    {
+    "who": "Аня",
+    "t": "Спасибо! Ключ у соседки из кв. 14, я ей уже написала.",
+    "en": "Thanks! The key is with the neighbour in flat 14, I've already texted her.",
+    "he": "תודה! המפתח אצל השכנה מדירה 14, כבר כתבתי לה."
+   },
+   {
     "who": "Даня",
-    "t": "Буду у тебя через 20 мин. Поставь чайник!",
-    "en": "I'll be at yours in 20 min. Put the kettle on!",
-    "he": "אהיה אצלך בעוד 20 דק׳. תשימי קומקום!",
-    "use": true
+    "t": "Забрал! Посылка тяжелая, килограммов пять. Ты что, кирпичи заказала?",
+    "en": "Got it! The parcel is heavy, about five kilos. What did you order, bricks?",
+    "he": "אספתי! החבילה כבדה, בערך חמישה קילו. מה הזמנת, לבנים?"
+   },
+   {
+    "who": "Аня",
+    "t": "Почти: книги. Спасибо, ты лучший брат!",
+    "en": "Almost: books. Thanks, you're the best brother!",
+    "he": "כמעט: ספרים. תודה, אתה האח הכי טוב!"
+   },
+   {
+    "who": "Даня",
+    "t": "Только лифт не работает, так что несу ее пешком на последний этаж. Если не дойду, ищи меня на лестнице!",
+    "en": "Only the lift isn't working, so I'm carrying it up to the top floor on foot. If I don't make it, look for me on the stairs!",
+    "he": "רק שהמעלית לא עובדת, אז אני סוחב אותה ברגל לקומה האחרונה. אם לא אגיע, תחפשי אותי במדרגות!"
    },
    {
     "who": "Бабушка",
@@ -4547,6 +4732,37 @@ export default {
     "t": "Почерк у тебя хороший, т. е. для врача хороший. Шучу!",
     "en": "Your handwriting is good — that is, good for a doctor. Just kidding!",
     "he": "כתב היד שלך טוב — כלומר, טוב בשביל רופא. סתם צוחקת!"
+   },
+   {
+    "who": "Бабушка",
+    "t": "А вот рецепт шарлотки, который ты просила.",
+    "en": "And here is the recipe for the apple pie you asked for.",
+    "he": "והנה המתכון לעוגת התפוחים שביקשת."
+   },
+   {
+    "who": "Бабушка",
+    "t": "Яйца — 3 шт., сахар — 1 стак., мука — 1 стак., яблоки — 3–4 шт., соль — на кончике ножа.",
+    "en": "Eggs — 3, sugar — 1 glass, flour — 1 glass, apples — 3 or 4, salt — a pinch.",
+    "he": "ביצים — 3, סוכר — כוס 1, קמח — כוס 1, תפוחים — 3–4, מלח — קורט."
+   },
+   {
+    "who": "Бабушка",
+    "t": "Яйца взбить с сахаром, добавить муку и перемешать.",
+    "en": "Beat the eggs with the sugar, add the flour and mix.",
+    "he": "להקציף את הביצים עם הסוכר, להוסיף את הקמח ולערבב.",
+    "use": true
+   },
+   {
+    "who": "Бабушка",
+    "t": "Яблоки нарезать, выложить в форму и залить тестом.",
+    "en": "Slice the apples, lay them in a tin and pour the batter over them.",
+    "he": "לחתוך את התפוחים, לסדר אותם בתבנית ולשפוך עליהם את הבלילה."
+   },
+   {
+    "who": "Бабушка",
+    "t": "Печь 40 мин. при 180 градусах. Подавать теплой, напр. с мороженым.",
+    "en": "Bake for 40 min. at 180 degrees. Serve warm, e.g. with ice cream.",
+    "he": "לאפות 40 דק׳ ב-180 מעלות. להגיש חמה, למשל עם גלידה."
    },
    {
     "who": "Бабушка",
@@ -4601,31 +4817,32 @@ export default {
     ],
     "answer": 1,
     "lines": [
-     8
+     11
     ]
    },
    {
     "q": {
-     "en": "Why will Danya pick up the parcel?",
-     "he": "למה דניה יאסוף את החבילה?"
+     "en": "Why does Danya carry the parcel up on foot?",
+     "he": "למה דניה סוחב את החבילה ברגל?"
     },
     "options": [
      {
-      "en": "He's going past the post office anyway",
-      "he": "הוא ממילא עובר ליד הדואר"
+      "en": "The lift isn't working that day",
+      "he": "המעלית לא עובדת ביום הזה"
      },
      {
-      "en": "Grandma asked him to",
-      "he": "סבתא ביקשה ממנו"
+      "en": "He wants to keep fit",
+      "he": "הוא רוצה לשמור על הכושר"
      },
      {
-      "en": "Anya is ill",
-      "he": "אניה חולה"
+      "en": "The neighbour asked him to",
+      "he": "השכנה ביקשה ממנו"
      }
     ],
     "answer": 0,
     "lines": [
-     12
+     2,
+     20
     ]
    }
   ]
@@ -4721,6 +4938,55 @@ export default {
     "t": "Бабушка ответила, что мама и пустую тарелку сосчитала бы.",
     "en": "Grandma answered that Mom would have counted the empty plate too.",
     "he": "סבתא ענתה שאמא הייתה סופרת גם צלחת ריקה."
+   },
+   {
+    "who": "Аня",
+    "t": "Даня засмеялся, а потом вдруг покраснел, совсем как Ваня.",
+    "en": "Danya laughed, and then suddenly went red, just like Vanya.",
+    "he": "דניה צחק, ואז פתאום הסמיק, בדיוק כמו וניה."
+   },
+   {
+    "who": "Аня",
+    "t": "Оказалось, что в детстве он однажды съел целую коробку конфет, которую бабушка купила для гостей.",
+    "en": "It turned out that as a child he had once eaten a whole box of chocolates that Grandma had bought for guests.",
+    "he": "התברר שכשהיה ילד, הוא פעם אכל קופסה שלמה של שוקולדים שסבתא קנתה בשביל אורחים."
+   },
+   {
+    "who": "Аня",
+    "t": "Пустую коробку он спрятал под диван и долго молчал.",
+    "en": "He hid the empty box under the sofa and kept quiet for a long time.",
+    "he": "את הקופסה הריקה הוא החביא מתחת לספה, ושתק הרבה זמן.",
+    "use": true
+   },
+   {
+    "who": "Аня",
+    "t": "Бабушка все знала, но ничего ему не говорила: она ждала, когда он сам признается.",
+    "en": "Grandma knew all along, but she never said a word to him: she was waiting for him to own up.",
+    "he": "סבתא ידעה הכול, אבל לא אמרה לו כלום: היא חיכתה שהוא יודה בעצמו."
+   },
+   {
+    "who": "Аня",
+    "t": "И вот сегодня за обедом, через двадцать лет, он наконец признался.",
+    "en": "And today at lunch, twenty years later, he finally owned up.",
+    "he": "והנה היום בארוחת הצהריים, אחרי עשרים שנה, הוא סוף סוף הודה."
+   },
+   {
+    "who": "Аня",
+    "t": "Все засмеялись, а бабушка обняла его и сказала, что правду говорить никогда не поздно.",
+    "en": "Everyone laughed, and Grandma hugged him and said it's never too late to tell the truth.",
+    "he": "כולם צחקו, וסבתא חיבקה אותו ואמרה שאף פעם לא מאוחר מדי להגיד את האמת."
+   },
+   {
+    "who": "Аня",
+    "t": "А я подумала, что Толстой написал этот рассказ не про сливы, а про правду.",
+    "en": "And I thought that Tolstoy wrote this story not about plums, but about the truth.",
+    "he": "ואני חשבתי שטולסטוי כתב את הסיפור הזה לא על שזיפים, אלא על האמת."
+   },
+   {
+    "who": "Аня",
+    "t": "Вечером Даня сам попросил у меня «Азбуку»: сказал, что хочет прочитать еще что-нибудь.",
+    "en": "In the evening Danya asked me for the «Azbuka» himself: he said he wanted to read something else.",
+    "he": "בערב דניה בעצמו ביקש ממני את ה«אזבוקה»: הוא אמר שהוא רוצה לקרוא עוד משהו."
    }
   ],
   "questions": [
@@ -4750,26 +5016,26 @@ export default {
    },
    {
     "q": {
-     "en": "What did Father say he was afraid of?",
-     "he": "ממה אבא אמר שהוא חושש?"
+     "en": "What did Danya once do as a child?",
+     "he": "מה דניה עשה פעם כשהיה ילד?"
     },
     "options": [
      {
-      "en": "That someone had swallowed a stone",
-      "he": "שמישהו בלע גלעין"
+      "en": "He ate a whole box of chocolates meant for guests",
+      "he": "אכל קופסת שוקולדים שלמה שנקנתה לאורחים"
      },
      {
-      "en": "That there would be no plums left for dinner",
-      "he": "שלא יישארו שזיפים לארוחה"
+      "en": "He threw a plum stone out of the window",
+      "he": "זרק גלעין של שזיף מהחלון"
      },
      {
-      "en": "That the children would be late",
-      "he": "שהילדים יאחרו"
+      "en": "He counted the sweets in the box",
+      "he": "ספר את הממתקים בקופסה"
      }
     ],
     "answer": 0,
     "lines": [
-     8
+     15
     ]
    },
    {
