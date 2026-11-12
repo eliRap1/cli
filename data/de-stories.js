@@ -4492,7 +4492,7 @@ export default {
    {
     "who": "Julia",
     "t": "Ich weiß nicht. Ich glaube, dass er noch im Zug ist.",
-    "en": "I don't know. I think he's still on the train.",
+    "en": "I don't know. I think that he's still on the train.",
     "he": "אני לא יודעת. אני חושבת שהוא עוד ברכבת.",
     "use": true
    },
@@ -4559,6 +4559,30 @@ export default {
     "t": "Ja! Und ich hoffe, dass die Pizza noch warm ist.",
     "en": "Yes! And I hope the pizza is still warm.",
     "he": "כן! ואני מקווה שהפיצה עוד חמה."
+   },
+   {
+    "who": "Anna",
+    "t": "Tut mir leid, Lukas. Die Pizza ist schon kalt.",
+    "en": "Sorry, Lukas. The pizza's already cold.",
+    "he": "סליחה, לוקאס. הפיצה כבר קרה."
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich weiß, ich weiß. Aber ich habe etwas für euch: einen Kuchen!",
+    "en": "I know, I know. But I've got something for you: a cake!",
+    "he": "אני יודע, אני יודע. אבל יש לי משהו בשבילכם: עוגה!"
+   },
+   {
+    "who": "Lukas",
+    "t": "Einen Kuchen? Dann ist es kein Problem, dass du zu spät kommst!",
+    "en": "A cake? Then it's no problem that you're late!",
+    "he": "עוגה? אז זאת לא בעיה שאתה מאחר!"
+   },
+   {
+    "who": "Julia",
+    "t": "Und ich finde, dass Pizza auch kalt gut schmeckt.",
+    "en": "And I think pizza tastes good cold, too.",
+    "he": "ואני חושבת שפיצה טעימה גם קרה."
    }
   ],
   "questions": [
@@ -4718,6 +4742,42 @@ export default {
     "t": "Alles klar. Bis dann!",
     "en": "All right. See you!",
     "he": "הכול ברור. נתראה!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Hallo, Julia! Ich bin jetzt zu Hause. Wo ist das Kino?",
+    "en": "Hi, Julia! I'm home now. Where's the cinema?",
+    "he": "היי, יוליה! אני עכשיו בבית. איפה הקולנוע?"
+   },
+   {
+    "who": "Julia",
+    "t": "In der Goethestraße. Weißt du, wo das ist?",
+    "en": "In Goethestraße. Do you know where that is?",
+    "he": "ברחוב גתה. אתה יודע איפה זה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Nein, ich weiß nicht, wo das ist. Kannst du mich abholen?",
+    "en": "No, I don't know where that is. Can you pick me up?",
+    "he": "לא, אני לא יודע איפה זה. את יכולה לאסוף אותי?"
+   },
+   {
+    "who": "Julia",
+    "t": "Klar! Wenn du willst, hole ich dich um halb acht ab.",
+    "en": "Sure! If you like, I'll pick you up at half past seven.",
+    "he": "בטח! אם אתה רוצה, אאסוף אותך בשבע וחצי."
+   },
+   {
+    "who": "Tomer",
+    "t": "Super, danke! Und kommen Lukas und Anna auch?",
+    "en": "Great, thanks! And are Lukas and Anna coming too?",
+    "he": "מעולה, תודה! ולוקאס ואנה גם באים?"
+   },
+   {
+    "who": "Julia",
+    "t": "Ja! Dann sind wir fünf — mit Max.",
+    "en": "Yes! So there are five of us — with Max.",
+    "he": "כן! אז אנחנו חמישה — עם מקס."
    }
   ],
   "questions": [
@@ -4842,16 +4902,16 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Ach so. Dann stell sie bitte in den Kühlschrank.",
-    "en": "Oh, I see. Then please put it in the fridge.",
-    "he": "אה, הבנתי. אז תכניסי אותו בבקשה למקרר.",
+    "t": "Ach so. Dann stell die Milch bitte in den Kühlschrank.",
+    "en": "Oh, I see. Then please put the milk in the fridge.",
+    "he": "אה, הבנתי. אז תכניסי בבקשה את החלב למקרר.",
     "use": true
    },
    {
     "who": "Julia",
-    "t": "Okay … Tomer! Im Kühlschrank liegt dein Handy!",
-    "en": "OK… Tomer! Your phone is in the fridge!",
-    "he": "בסדר… תומר! הטלפון שלך במקרר!",
+    "t": "Okay … Tomer! Dein Handy liegt im Kühlschrank!",
+    "en": "OK… Tomer! Your phone is lying in the fridge!",
+    "he": "בסדר… תומר! הטלפון שלך מונח במקרר!",
     "use": true
    },
    {
@@ -4862,7 +4922,7 @@ export default {
    },
    {
     "who": "Julia",
-    "t": "Die sind auch hier — neben dem Käse!",
+    "t": "Sie sind auch hier — neben dem Käse!",
     "en": "They're here too — next to the cheese!",
     "he": "גם הם כאן — ליד הגבינה!",
     "use": true
@@ -4878,6 +4938,42 @@ export default {
     "t": "Jetzt gehen wir ins Kino. Und das Handy kommt mit — nicht in den Kühlschrank!",
     "en": "Now we're going to the cinema. And the phone comes along — not into the fridge!",
     "he": "עכשיו הולכים לקולנוע. והטלפון בא איתנו — לא למקרר!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Gut, ich nehme meine Jacke. Ist das Kino weit von hier?",
+    "en": "Good, I'll take my jacket. Is the cinema far from here?",
+    "he": "טוב, אני לוקח את הז׳קט שלי. הקולנוע רחוק מכאן?"
+   },
+   {
+    "who": "Julia",
+    "t": "Nein, es ist neben dem Supermarkt, am Bahnhof.",
+    "en": "No, it's next to the supermarket, at the station.",
+    "he": "לא, הוא ליד הסופרמרקט, בתחנת הרכבת."
+   },
+   {
+    "who": "Tomer",
+    "t": "Okay. Das Handy lege ich in die Tasche — nicht in den Kühlschrank!",
+    "en": "OK. I'm putting the phone in my bag — not in the fridge!",
+    "he": "בסדר. את הטלפון אני שם בתיק — לא במקרר!"
+   },
+   {
+    "who": "Julia",
+    "t": "Und wohin kommen die Schlüssel?",
+    "en": "And where do the keys go?",
+    "he": "ולאן הולכים המפתחות?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Auch in die Tasche. Und die Milch steht jetzt im Kühlschrank. Alles in Ordnung!",
+    "en": "In the bag too. And the milk is in the fridge now. Everything's fine!",
+    "he": "גם לתיק. והחלב עכשיו במקרר. הכול בסדר!"
+   },
+   {
+    "who": "Julia",
+    "t": "Super! Dann los — der Film ist um acht!",
+    "en": "Great! Let's go, then — the film's at eight!",
+    "he": "מעולה! אז יוצאים — הסרט בשמונה!"
    }
   ],
   "questions": [
@@ -5002,8 +5098,8 @@ export default {
    {
     "who": "Max",
     "t": "Und ich trinke lieber Bier!",
-    "en": "And I'd rather have a beer!",
-    "he": "ואני מעדיף בירה!",
+    "en": "And I'd rather drink beer!",
+    "he": "ואני מעדיף לשתות בירה!",
     "use": true
    },
    {
@@ -5016,27 +5112,57 @@ export default {
     "who": "Tomer",
     "t": "Er schmeckt sehr gut! Viel besser als mein Kuchen.",
     "en": "It's delicious! Much better than my cake.",
-    "he": "היא טעימה מאוד! הרבה יותר טובה מהעוגה שלי.",
-    "use": true
+    "he": "היא טעימה מאוד! הרבה יותר טובה מהעוגה שלי."
    },
    {
     "who": "Julia",
     "t": "Stimmt! Dein Kuchen ist nicht so gut wie der hier.",
     "en": "True! Your cake isn't as good as this one.",
-    "he": "נכון! העוגה שלך לא טובה כמו זאת."
+    "he": "נכון! העוגה שלך לא טובה כמו זאת.",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Na ja … am liebsten esse ich Pizza!",
     "en": "Oh well… what I like best is pizza!",
-    "he": "נו, טוב… הכי אני אוהב פיצה!"
+    "he": "נו, טוב… אני הכי אוהב פיצה!"
    },
    {
     "who": "Max",
     "t": "Ich auch! Am besten bestellen wir heute Abend eine Pizza.",
-    "en": "Me too! Let's order a pizza tonight.",
+    "en": "Me too! We'd best order a pizza tonight.",
     "he": "גם אני! הכי טוב שנזמין הערב פיצה.",
     "use": true
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Möchtest du noch Kuchen, Tomer?",
+    "en": "Would you like some more cake, Tomer?",
+    "he": "אתה רוצה עוד עוגה, תומר?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, gern! Der Kuchen ist viel besser als Pizza.",
+    "en": "Yes, please! The cake is much better than pizza.",
+    "he": "כן, בשמחה! העוגה הרבה יותר טובה מפיצה."
+   },
+   {
+    "who": "Max",
+    "t": "Was? Nein! Pizza ist besser als Kuchen.",
+    "en": "What? No! Pizza is better than cake.",
+    "he": "מה? לא! פיצה יותר טובה מעוגה."
+   },
+   {
+    "who": "Julia",
+    "t": "Ihr zwei! Am besten essen wir heute Abend Kuchen und Pizza!",
+    "en": "You two! We'd best have cake and pizza tonight!",
+    "he": "שניכם! הכי טוב שנאכל הערב גם עוגה וגם פיצה!"
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Genau! Und ich trinke lieber Kaffee als Bier, Max.",
+    "en": "Exactly! And I'd rather drink coffee than beer, Max.",
+    "he": "בדיוק! ואני מעדיפה לשתות קפה ולא בירה, מקס."
    }
   ],
   "questions": [
@@ -5202,6 +5328,30 @@ export default {
     "t": "Ich war zu Hause, mit Pizza und einem Film. Kein Problem, kein Taxi!",
     "en": "I was at home, with pizza and a film. No problem, no taxi!",
     "he": "הייתי בבית, עם פיצה וסרט. בלי בעיות, בלי מונית!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Und Anna? War sie auch zu Hause?",
+    "en": "And Anna? Was she at home too?",
+    "he": "ואנה? גם היא הייתה בבית?"
+   },
+   {
+    "who": "Lukas",
+    "t": "Nein, sie musste am Samstag arbeiten. Sie ist spät nach Hause gekommen.",
+    "en": "No, she had to work on Saturday. She got home late.",
+    "he": "לא, היא הייתה צריכה לעבוד בשבת. היא חזרה הביתה מאוחר."
+   },
+   {
+    "who": "Tomer",
+    "t": "Julia möchte am Sonntag noch einmal nach Potsdam fahren. Kommst du mit?",
+    "en": "Julia wants to go to Potsdam again on Sunday. Are you coming along?",
+    "he": "יוליה רוצה לנסוע שוב לפוטסדאם ביום ראשון. אתה מצטרף?"
+   },
+   {
+    "who": "Lukas",
+    "t": "Nach Potsdam? Mit dem Zug? Nein, danke!",
+    "en": "To Potsdam? By train? No, thanks!",
+    "he": "לפוטסדאם? ברכבת? לא, תודה!"
    }
   ],
   "questions": [
@@ -5294,16 +5444,16 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Nein, mir geht es gut. Und ich freue mich auf Samstag!",
-    "en": "No, I'm fine. And I'm looking forward to Saturday!",
-    "he": "לא, אני בסדר. ואני כבר מחכה לשבת!",
+    "t": "Nein. Mir geht's gut. Und ich freue mich auf heute Abend!",
+    "en": "No. I'm fine. And I'm looking forward to this evening!",
+    "he": "לא. אני בסדר. ואני כבר מחכה לערב!",
     "use": true
    },
    {
     "who": "Anna",
-    "t": "Auf Samstag? Was ist am Samstag?",
-    "en": "Saturday? What's on Saturday?",
-    "he": "לשבת? מה יש בשבת?"
+    "t": "Auf heute Abend? Was ist heute Abend?",
+    "en": "This evening? What's on this evening?",
+    "he": "לערב? מה יש הערב?"
    },
    {
     "who": "Tomer",
@@ -5314,15 +5464,15 @@ export default {
    },
    {
     "who": "Anna",
-    "t": "Ach so! Lukas und ich kommen auch. Max hat uns angerufen.",
-    "en": "Oh, I see! Lukas and I are coming too. Max called us.",
-    "he": "אה, הבנתי! גם לוקאס ואני באים. מקס התקשר אלינו."
+    "t": "Ach ja! Lukas und ich kommen auch. Max hat uns gestern angerufen.",
+    "en": "Oh yes! Lukas and I are coming too. Max called us yesterday.",
+    "he": "אה, נכון! גם לוקאס ואני באים. מקס התקשר אלינו אתמול."
    },
    {
     "who": "Lukas",
-    "t": "Tomer, es ist zehn vor acht! Beeil dich!",
-    "en": "Tomer, it's ten to eight! Hurry up!",
-    "he": "תומר, השעה שמונה פחות עשרה! תזדרז!",
+    "t": "Tomer, es ist schon sieben! Beeil dich!",
+    "en": "Tomer, it's already seven! Hurry up!",
+    "he": "תומר, כבר שבע! תזדרז!",
     "use": true
    },
    {
@@ -5333,9 +5483,9 @@ export default {
    },
    {
     "who": "Anna",
-    "t": "Er liegt auf dem Tisch! Komm, wir müssen uns beeilen!",
-    "en": "It's on the table! Come on, we have to hurry!",
-    "he": "הוא על השולחן! בוא, אנחנו צריכים להזדרז!",
+    "t": "Dein Schlüssel liegt auf dem Tisch! Komm, wir müssen uns beeilen!",
+    "en": "Your key is on the table! Come on, we have to hurry!",
+    "he": "המפתח שלך על השולחן! בוא, אנחנו צריכים להזדרז!",
     "use": true
    },
    {
@@ -5362,13 +5512,43 @@ export default {
     "t": "Danke! Und heute kommst du nicht zu spät!",
     "en": "Thank you! And today you're not late!",
     "he": "תודה! והיום אתה לא מאחר!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich weiß! Und ich freue mich so, dass ich hier bin.",
+    "en": "I know! And I'm so happy to be here.",
+    "he": "אני יודע! ואני כל כך שמח שאני כאן."
+   },
+   {
+    "who": "Max",
+    "t": "Wir auch! Komm, jetzt gibt es Kaffee und Kuchen.",
+    "en": "So are we! Come on, now there's coffee and cake.",
+    "he": "גם אנחנו! בוא, עכשיו יש קפה ועוגה."
+   },
+   {
+    "who": "Julia",
+    "t": "Tomer, erinnerst du dich an den Kuchen in Potsdam?",
+    "en": "Tomer, do you remember the cake in Potsdam?",
+    "he": "תומר, אתה זוכר את העוגה בפוטסדאם?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, klar! Das war der beste Kuchen in Potsdam!",
+    "en": "Yes, of course! That was the best cake in Potsdam!",
+    "he": "כן, בטח! זאת הייתה העוגה הכי טובה בפוטסדאם!"
+   },
+   {
+    "who": "Julia",
+    "t": "Genau. Und meine Mutter hat ihn heute für uns gemacht!",
+    "en": "Exactly. And my mother made it for us today!",
+    "he": "בדיוק. ואמא שלי הכינה אותה היום בשבילנו!"
    }
   ],
   "questions": [
    {
     "q": {
-     "en": "Why is Tomer looking forward to Saturday?",
-     "he": "למה תומר מחכה לשבת?"
+     "en": "Why is Tomer looking forward to this evening?",
+     "he": "למה תומר מחכה לערב?"
     },
     "options": [
      {
@@ -5504,8 +5684,8 @@ export default {
    {
     "who": "Tomer",
     "t": "Ja, sie passt gut. Was kostet die blaue Jacke?",
-    "en": "Yes, it fits well. How much is the blue jacket?",
-    "he": "כן, הוא במידה. כמה עולה הז׳קט הכחול?",
+    "en": "Yes, it (the jacket) fits well. How much is the blue jacket?",
+    "he": "כן, הוא (הז׳קט) במידה. כמה עולה הז׳קט הכחול?",
     "use": true
    },
    {
@@ -5527,6 +5707,36 @@ export default {
     "en": "Oh well… black suits you too.",
     "he": "נו, טוב… גם שחור מתאים לך.",
     "use": true
+   },
+   {
+    "who": "Herr Becker",
+    "t": "Brauchen Sie auch neue Schuhe?",
+    "en": "Do you need new shoes too?",
+    "he": "אתה צריך גם נעליים חדשות?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Nein, danke. Aber ich suche auch einen warmen Pullover.",
+    "en": "No, thanks. But I'm also looking for a warm jumper.",
+    "he": "לא, תודה. אבל אני מחפש גם סוודר חם."
+   },
+   {
+    "who": "Herr Becker",
+    "t": "Hier, bitte. Der blaue Pullover kostet nur fünfzig Euro.",
+    "en": "Here you are. The blue jumper is only fifty euros.",
+    "he": "הנה, בבקשה. הסוודר הכחול עולה רק חמישים אירו."
+   },
+   {
+    "who": "Anna",
+    "t": "Nimm den blauen, Tomer! Er ist schön und nicht so teuer.",
+    "en": "Take the blue one, Tomer! It's nice and not so expensive.",
+    "he": "קח את הכחול, תומר! הוא יפה ולא כל כך יקר."
+   },
+   {
+    "who": "Tomer",
+    "t": "Gut, ich nehme ihn. Jetzt ist mir nicht mehr kalt!",
+    "en": "OK, I'll take it. Now I'm not cold any more!",
+    "he": "טוב, אני לוקח אותו. עכשיו כבר לא קר לי!"
    }
   ],
   "questions": [
@@ -5629,8 +5839,7 @@ export default {
     "who": "Tomer",
     "t": "Ich weiß. Aber das Meer fehlt mir so.",
     "en": "I know. But I miss the sea so much.",
-    "he": "אני יודע. אבל אני כל כך מתגעגע לים.",
-    "use": true
+    "he": "אני יודע. אבל אני כל כך מתגעגע לים."
    },
    {
     "who": "Julia",
@@ -5656,7 +5865,8 @@ export default {
     "who": "Tomer",
     "t": "Gut, um zehn. Wollen wir Lukas und Anna auch fragen?",
     "en": "Fine, at ten. Shall we ask Lukas and Anna too?",
-    "he": "טוב, בעשר. נשאל גם את לוקאס ואנה?"
+    "he": "טוב, בעשר. נשאל גם את לוקאס ואנה?",
+    "use": true
    },
    {
     "who": "Julia",
@@ -5688,6 +5898,42 @@ export default {
     "t": "Gut, bis morgen! Und die warme Jacke, ja?",
     "en": "OK, see you tomorrow! And the warm jacket, right?",
     "he": "טוב, נתראה מחר! והז׳קט החם, כן?"
+   },
+   {
+    "who": "Julia",
+    "t": "Hallo, Tomer! Hast du Zeit? Ich habe eine Idee für Samstag.",
+    "en": "Hi, Tomer! Have you got a minute? I've got an idea for Saturday.",
+    "he": "היי, תומר! יש לך רגע? יש לי רעיון לשבת."
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, klar! Was denn?",
+    "en": "Yes, sure! What is it?",
+    "he": "כן, בטח! מה?"
+   },
+   {
+    "who": "Julia",
+    "t": "Wollen wir am Abend am Meer Pizza essen?",
+    "en": "Shall we have pizza by the sea in the evening?",
+    "he": "שנאכל פיצה ליד הים בערב?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Super! Aber es ist schwer, im November am Meer eine gute Pizza zu finden.",
+    "en": "Great! But it's hard to find a good pizza by the sea in November.",
+    "he": "מעולה! אבל קשה למצוא פיצה טובה ליד הים בנובמבר."
+   },
+   {
+    "who": "Julia",
+    "t": "Okay, ich versuche es. Tschüss, Tomer, bis Samstag!",
+    "en": "OK, I'll try. Bye, Tomer, see you on Saturday!",
+    "he": "בסדר, אני אנסה. ביי, תומר, נתראה בשבת!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Danke, Julia! Tschüss!",
+    "en": "Thanks, Julia! Bye!",
+    "he": "תודה, יוליה! ביי!"
    }
   ],
   "questions": [
@@ -5856,6 +6102,18 @@ export default {
     "t": "Sie sagt, dass sie im Sommer noch einmal ans Meer fahren möchte.",
     "en": "She says she wants to go to the sea again in summer.",
     "he": "היא אומרת שהיא רוצה לנסוע לים שוב בקיץ."
+   },
+   {
+    "who": "Anna",
+    "t": "Und du? Möchtest du auch noch einmal ans Meer fahren?",
+    "en": "And you? Would you like to go to the sea again too?",
+    "he": "ואתה? גם אתה רוצה לנסוע שוב לים?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, aber im Sommer ist es wärmer. Dann kommst du auch mit, okay?",
+    "en": "Yes, but in summer it's warmer. Then you'll come too, OK?",
+    "he": "כן, אבל בקיץ יותר חם. ואז גם את באה, בסדר?"
    },
    {
     "who": "Anna",

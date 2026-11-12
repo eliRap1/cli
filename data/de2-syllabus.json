@@ -1,6 +1,6 @@
 {
  "note": "Syllabus for German units de16–de40 (ROADMAP §C.4, first, second and third blocks), the contract for data/de2.js. A unit uses only words taught in de01–de15 (item targets), the new_vocab of the units before it in this list (the teaching order, after de13 in data/de.js \"order\"), its own new_vocab, and the stories of the units before it. Stories use no international words beyond those already taught (Pizza, Taxi, Super, okay); the place and street names Potsdam, Köln, Tel Aviv, Goethestraße, the first names Petra and Max, the speaker Herr Becker (a shop assistant, de38) and the surnames Ben-David, Roth, Wolf and Neumann are names, and so is \"Praxis Doktor Wolf\", the name of a doctor's practice on the phone (de31). For story writers: js/courses.js swaps one-word pairs taken from item alternatives into story lines (Warte / Wart, gern / gerne, hab / habe, Stück); no story line uses a pair where only one form is right.",
- "rationale": "de01–de15 end with greetings, sein / haben, ordering, numbers to 12 and the tens, regular verbs, verb second, gehen / fahren with nach and zu, likes, the possessives, können / müssen, the accusative of der-words, conversation glue and the spoken past. de16 opens the formal register at a hotel desk, where an Israeli in Germany meets Sie first: Sie + the -en form, Ihr / Ihren / Ihnen. de17 fills in a form: age with sein, the numbers 13–99 said ones-first, years in hundreds, and spelling (Mit V oder mit W? — the letters Hebrew speakers mix up). de18 is party small talk about jobs: no article before a job, -in for women, arbeiten als. de19 finds a time: day names, am + day, um + time, von … bis, and aber. de20 (train, routine) teaches separable verbs, with the verb whole after a modal and immer. de21 (market and bakery) gives es gibt + accusative, quantities without \"of\", kein … mehr and the seller's lines as receptive items. de22 gives the Sie and du imperatives with doch / mal, and wenn as a chunk (wenn du Zeit hast). de23 gathers mit / bei / zu / von / aus / nach / seit + dative, with zum / zur / vom and seit + present. The function words mit, für, von, wenn, oder, aber, immer and hier all enter as items. Recurring characters: Tomer (the Israeli; Dani is only the learner), Anna and Lukas (his friends), Frau Weber (Lukas's mother) and Herr Klein (the stranger who gives directions); new: Frau Schulz (hotel receptionist, de16–de17), Julia (an engineer in Berlin whom Tomer meets at Lukas's party, de18 on; her parents live in Potsdam), Frau Berger (a baker in Potsdam) and Frau Roth (Julia's mother in Potsdam). The stories follow Tomer's stay in Berlin: the hotel, the form, the party, a date with Julia in Potsdam (phone, train, bakery), a walk to Lukas's flat, and Sunday lunch at Julia's parents', where Frau Roth offers Tomer du. Every question item has its replies in data/de.js, and situational statements their rejoinders; Wie bitte? and Können Sie das buchstabieren? are repair phrases. de24–de31 (second block) finish A1 and open A2. de24 (Tomer rents a flat from Frau Weber, with Lukas and Anna as neighbours) gives the plural: always die, the five ending types, wie viele, and hundreds for the rent. de25 adds weather with es, Mir ist kalt, months and seasons with im, and birthdays. de26 and de27 complete the spoken past: the Perfekt of separable, inseparable and -ieren verbs with haben (a dinner with two pizzas), then the Perfekt with sein (a weekend at the lake and asleep in the cinema). de28 and de29 give the object and dative pronouns: people and things already mentioned (Julia's brother Max, new), then helfen, gefallen, schmecken, passen and gehören at dinner at the Roths'. de30 is the doctor's (Dr. Wolf, new): Mir tut … weh, -schmerzen, seit + present; de31 the polite Konjunktiv II on the phone to her practice (Frau Neumann, the receptionist, new). New recurring characters: Max (Julia's brother, a teacher in Potsdam), Dr. Wolf (Tomer's doctor) and Frau Neumann (her receptionist). de32–de40 (third block) finish stage 1 with the A2 core for talking: subordinate clauses with the verb last — weil and dass for reasons and opinions (de32), wenn, ob and indirect questions for plans and polite questions (de33) — then the two-way prepositions at home (de34), comparing and preferring with -er, am …sten, lieber and am liebsten (de35), the Präteritum of the modals and es gab for what went wrong (de36), reflexive verbs with sich freuen auf / über (de37), adjective endings as shopping chunks (de38), Lust / Zeit haben + zu and Wollen wir / Lass uns for invitations (de39), and telling a day in order with the sequence word first and the verb second (de40). The stories follow Tomer's life in Berlin: late for dinner at Anna and Lukas's, a film at eight, the phone in the fridge, cake in Potsdam, a Saturday with no tickets and no train, Julia's birthday at Max's, a warm jacket for the winter (Herr Becker, a shop assistant, new), and a day at the sea in November, told in order in de40, where Anna tells Tomer that Berlin is his home now.",
+ "rationale": "de01–de15 end with greetings, sein / haben, ordering, numbers to 12 and the tens, regular verbs, verb second, gehen / fahren with nach and zu, likes, the possessives, können / müssen, the accusative of der-words, conversation glue and the spoken past. de16 opens the formal register at a hotel desk, where an Israeli in Germany meets Sie first: Sie + the -en form, Ihr / Ihren / Ihnen. de17 fills in a form: age with sein, the numbers 13–99 said ones-first, years in hundreds, and spelling (Mit V oder mit W? — the letters Hebrew speakers mix up). de18 is party small talk about jobs: no article before a job, -in for women, arbeiten als. de19 finds a time: day names, am + day, um + time, von … bis, and aber. de20 (train, routine) teaches separable verbs, with the verb whole after a modal and immer. de21 (market and bakery) gives es gibt + accusative, quantities without \"of\", kein … mehr and the seller's lines as receptive items. de22 gives the Sie and du imperatives with doch / mal, and wenn as a chunk (wenn du Zeit hast). de23 gathers mit / bei / zu / von / aus / nach / seit + dative, with zum / zur / vom and seit + present. The function words mit, für, von, wenn, oder, aber, immer and hier all enter as items. Recurring characters: Tomer (the Israeli; Dani is only the learner), Anna and Lukas (his friends), Frau Weber (Lukas's mother) and Herr Klein (the stranger who gives directions); new: Frau Schulz (hotel receptionist, de16–de17), Julia (an engineer in Berlin whom Tomer meets at Lukas's party, de18 on; her parents live in Potsdam), Frau Berger (a baker in Potsdam) and Frau Roth (Julia's mother in Potsdam). The stories follow Tomer's stay in Berlin: the hotel, the form, the party, a date with Julia in Potsdam (phone, train, bakery), a walk to Lukas's flat, and Sunday lunch at Julia's parents', where Frau Roth offers Tomer du. Every question item has its replies in data/de.js, and situational statements their rejoinders; Wie bitte? and Können Sie das buchstabieren? are repair phrases. de24–de31 (second block) finish A1 and open A2. de24 (Tomer rents a flat from Frau Weber, with Lukas and Anna as neighbours) gives the plural: always die, the five ending types, wie viele, and hundreds for the rent. de25 adds weather with es, Mir ist kalt, months and seasons with im, and birthdays. de26 and de27 complete the spoken past: the Perfekt of separable, inseparable and -ieren verbs with haben (a dinner with two pizzas), then the Perfekt with sein (a weekend at the lake and asleep in the cinema). de28 and de29 give the object and dative pronouns: people and things already mentioned (Julia's brother Max, new), then helfen, gefallen, schmecken, passen and gehören at dinner at the Roths'. de30 is the doctor's (Dr. Wolf, new): Mir tut … weh, -schmerzen, seit + present; de31 the polite Konjunktiv II on the phone to her practice (Frau Neumann, the receptionist, new). New recurring characters: Max (Julia's brother, a teacher in Potsdam), Dr. Wolf (Tomer's doctor) and Frau Neumann (her receptionist). de32–de40 (third block) finish stage 1 with the A2 core for talking: subordinate clauses with the verb last — weil and dass for reasons and opinions (de32), wenn, ob and indirect questions for plans and polite questions (de33) — then the two-way prepositions at home (de34), comparing and preferring with -er, am …sten, lieber and am liebsten (de35), the Präteritum of the modals and es gab for what went wrong (de36), reflexive verbs with sich freuen auf / über (de37), adjective endings as shopping chunks (de38), Lust / Zeit haben + zu and Wollen wir / Lass uns for invitations (de39), and telling a day in order with the sequence word first and the verb second (de40). The stories follow Tomer's life in Berlin: late for dinner at Anna and Lukas's, a film at eight, the phone in the fridge, cake in Potsdam, a Saturday with no tickets and no train, Julia's birthday at Max's, a warm jacket for the winter (Herr Becker, a shop assistant, new), and a day at the sea in November, told in order in de40, where Anna tells Tomer that Berlin is his home now. Each story of de32–de40 runs to at least 150 words (ROADMAP §C.0), so that the connected listening grows with the course.",
  "units": [
   {
    "id": "de16",
@@ -707,7 +707,7 @@
     "Er sagt, dass der Zug Verspätung hat. — He says the train is late.",
     "Ich hoffe, dass es morgen nicht regnet. — I hope it won't rain tomorrow."
    ],
-   "story": "Late again?: 12 lines (Anna, Julia, Lukas, Tomer). Dinner at Anna and Lukas's: Tomer arrives late because the train was late; Lukas thinks he is always late, Julia defends him; Max can't come because he works early; Lukas hopes the pizza is still warm.",
+   "story": "Late again?: 16 lines (Anna, Julia, Lukas, Tomer). Dinner at Anna and Lukas's: Tomer arrives late because the train was late; Lukas thinks he is always late, Julia defends him; Max can't come because he works early; Lukas hopes the pizza is still warm — it is cold, but Tomer has brought a cake, so his being late is no problem, and Julia thinks pizza tastes good cold too.",
    "drills": 10
   },
   {
@@ -743,7 +743,7 @@
     "Weißt du, wann der Film anfängt? — Do you know when the film starts? (informal)",
     "Sag Bescheid, wenn du da bist! — Let me know when you get there! (informal)"
    ],
-   "story": "A film at eight: 12 lines (Julia, Tomer). Julia invites Tomer to the cinema; he is still at work and doesn't know if he'll have time; the film is at eight, Max comes too; Tomer will call when he gets home, and if he is too tired he needs a coffee.",
+   "story": "A film at eight: 18 lines (Julia, Tomer). Julia invites Tomer to the cinema; he is still at work and doesn't know if he'll have time; the film is at eight, Max comes too; Tomer will call when he gets home, and if he is too tired he needs a coffee. At home he calls: the cinema is in Goethestraße, Julia will pick him up at half past seven, and Lukas and Anna come too — five with Max.",
    "drills": 10
   },
   {
@@ -785,7 +785,7 @@
     "Am Wochenende fahren wir ans Meer. — At the weekend we're going to the seaside.",
     "Wohin kommt das? — Where does this go? (putting things away)"
    ],
-   "story": "In the fridge: 12 lines (Tomer, Julia). Tomer can't find his phone or his keys; Julia finds the milk outside the fridge, and the phone and the keys in the fridge, next to the cheese.",
+   "story": "In the fridge: 18 lines (Tomer, Julia). Tomer can't find his phone or his keys; Julia finds the milk outside the fridge, and the phone and the keys in the fridge, next to the cheese. Then they set off for the cinema next to the supermarket at the station: the phone and the keys in the bag, the milk in the fridge.",
    "drills": 10
   },
   {
@@ -821,11 +821,11 @@
     "Das ist viel besser! — That's much better!",
     "Welche Jacke gefällt dir besser? — Which jacket do you like better? (informal)",
     "Wie komme ich am schnellsten zum Bahnhof? — What's the quickest way to the station?",
-    "Am besten nehmen wir ein Taxi. — The best thing is to take a taxi.",
+    "Am besten nehmen wir ein Taxi. — We'd best take a taxi.",
     "Das ist der beste Kaffee in Berlin! — That's the best coffee in Berlin!",
     "Ich arbeite lieber zu Hause. — I'd rather work from home."
    ],
-   "story": "The best cake in Potsdam: 12 lines (Julia, Tomer, Frau Roth, Max). Train or bus to Potsdam (the train is faster, but always late); coffee or tea at the Roths'; Max prefers beer; the best cake in Potsdam is much better than Tomer's; in the end, pizza.",
+   "story": "The best cake in Potsdam: 17 lines (Julia, Tomer, Frau Roth, Max). Train or bus to Potsdam (the train is faster, but always late); coffee or tea at the Roths'; Max prefers beer; the best cake in Potsdam is much better than Tomer's; pizza is what Tomer and Max like best, but Tomer tells Frau Roth her cake is better than pizza, Max disagrees, and Julia settles it: cake and pizza tonight.",
    "drills": 10
   },
   {
@@ -863,7 +863,7 @@
     "Wo warst du gestern? — Where were you yesterday? (informal)",
     "Es waren so viele Leute da! — There were so many people there!"
    ],
-   "story": "No tickets, no train: 13 lines (Lukas, Tomer). Tomer tells Lukas about Saturday in Potsdam with Julia: no tickets left for the cinema, a long wait at the restaurant, a problem with the train and an expensive taxi; Lukas stayed at home with pizza and a film.",
+   "story": "No tickets, no train: 17 lines (Lukas, Tomer). Tomer tells Lukas about Saturday in Potsdam with Julia: no tickets left for the cinema, a long wait at the restaurant, a problem with the train and an expensive taxi; Lukas stayed at home with pizza and a film, Anna had to work. Julia wants to go to Potsdam again on Sunday — by train? No, thanks!",
    "drills": 10
   },
   {
@@ -904,7 +904,7 @@
     "Ich kann mich nicht erinnern. — I can't remember.",
     "Erinnerst du dich an mich? — Do you remember me? (informal)"
    ],
-   "story": "Not late this time: 12 lines (Anna, Tomer, Lukas, Max, Julia). Tomer is looking forward to Saturday, Julia's birthday at Max's; at ten to eight Lukas tells him to hurry, the key is on the table; at Max's, Tomer wishes Julia a happy birthday — and for once he is not late.",
+   "story": "Not late this time: 17 lines (Anna, Tomer, Lukas, Max, Julia). Tomer is looking forward to the evening, Julia's birthday at Max's in Potsdam (Max invited Anna and Lukas the day before); at seven Lukas tells him to hurry, his key is on the table; at Max's, Tomer wishes Julia a happy birthday — and for once he is not late. Then coffee and cake: the best cake in Potsdam, made by Julia's mother.",
    "drills": 10
   },
   {
@@ -947,7 +947,7 @@
     "Ich nehme die schwarze Jacke. — I'll take the black jacket.",
     "Welche Größe haben Sie? — What size are you? (the shop assistant asks — formal) (receptive)"
    ],
-   "story": "A jacket from Tel Aviv: 13 lines (Anna, Tomer, Herr Becker — new: a shop assistant). Tomer's jacket from Tel Aviv is not warm; in the shop Anna prefers the blue jacket, which fits but costs two hundred euros, so Tomer takes the black one for ninety.",
+   "story": "A jacket from Tel Aviv: 18 lines (Anna, Tomer, Herr Becker — new: a shop assistant). Tomer's jacket from Tel Aviv is not warm; in the shop Anna prefers the blue jacket, which fits but costs two hundred euros, so Tomer takes the black one for ninety — and a blue jumper for fifty: now he isn't cold any more.",
    "drills": 10
   },
   {
@@ -973,7 +973,7 @@
    ],
    "items": [
     "Hast du Lust, ins Kino zu gehen? — Do you fancy going to the cinema? (informal)",
-    "Hast du Lust mitzukommen? — Do you feel like coming along? (informal)",
+    "Hast du Lust, mitzukommen? — Do you feel like coming along? (informal)",
     "Ich habe keine Lust. — I don't feel like it.",
     "Ich habe Lust auf Pizza. — I fancy a pizza.",
     "Wollen wir zusammen essen gehen? — Shall we go out to eat together?",
@@ -987,7 +987,7 @@
     "Es ist schwer, eine Wohnung zu finden. — It's hard to find a flat.",
     "Ich versuche, mehr Deutsch zu sprechen. — I'm trying to speak more German."
    ],
-   "story": "The sea in November: 12 lines (Tomer, Julia). Tomer invites Julia to the sea on Saturday (he misses the sea); she agrees if he wears the warm jacket; not the train at eight but at ten, just the two of them, dinner in the evening; they will talk tomorrow.",
+   "story": "The sea in November: 18 lines (Tomer, Julia). Tomer invites Julia to the sea on Saturday (he misses the sea); she agrees if he wears the warm jacket; not the train at eight but at ten, just the two of them, dinner in the evening; they will talk tomorrow. Next day Julia suggests pizza by the sea — hard to find in November, but she will try.",
    "drills": 10
   },
   {
@@ -1028,7 +1028,7 @@
     "Später sind wir nach Hause gefahren. — Later we went home. (by car or train)",
     "Am Abend waren wir bei Freunden. — In the evening we were at friends'."
    ],
-   "story": "A day at the sea: 14 lines (Anna, Tomer). Tomer tells Anna about the day at the sea with Julia in order: at first Julia didn't feel like it; the train at ten, at the sea at one, a cold, beautiful walk, coffee and cake, dinner, a long wait for the train, home late — a great day; Anna: Berlin is his home now.",
+   "story": "A day at the sea: 16 lines (Anna, Tomer). Tomer tells Anna about the day at the sea with Julia in order: at first Julia didn't feel like it; the train at ten, at the sea at one, a cold, beautiful walk, coffee and cake, dinner, a long wait for the train, home late — a great day; next summer again, when it is warmer, and Anna will come too; Anna: Berlin is his home now.",
    "drills": 10
   }
  ]

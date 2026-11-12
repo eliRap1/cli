@@ -76,7 +76,9 @@ render left-to-right and bold inside Hebrew text.
 - `repair: ['es07:puedes_repetir', …]` — repair phrases (asking for a repeat, slower, a spelling). They go on
   the "Before you talk" card and are the accepted answers of a scene's repair turn.
 - `tracks: { travel: ['es01', 'es02', 'es04', …], social: […] }` — teaching orders for a goal the learner
-  chose. Each list holds existing unit ids, each once; units left out follow in the usual order.
+  chose. Each list holds existing unit ids, each once; units left out follow in the usual order. Tracks live in
+  `data/tracks.js` (`{ es: { travel: […] }, … }`, kept by the goal feature so that a track can change without
+  editing a course file); a course file's own `tracks` wins for the same goal.
 - `look: [['брат', 'брать'], …]` — Russian look-alike pairs, offered as each other's wrong options in reading.
 - `verbs: { ser: { present: ['soy', 'eres', 'es', 'somos', 'sois', 'son'] }, … }` — reference tables (15–25
   verbs, taught tenses only), six forms per tense: I, you, he/she, we, you all, they.
@@ -106,7 +108,11 @@ A unit may also carry (all optional, all checked by the validator):
 }
 ```
 
-- `cando`: what the unit lets the learner do, 2–3 statements; ticked in Progress when the unit is solid.
+- `cando`: what the unit lets the learner do, 2–3 statements, each one situation ("I can order and pay in a
+  café", never a grammar label). Progress lists them under "What you can do" and ticks a unit's statements once
+  80% of its items are in long-term memory (not as soon as they are met); "Situations covered: n of N" counts the
+  statements of the whole course. The course-end screen lists them all, and checkpoints (every 10 units) borrow
+  the `talk` tasks of the units met for their timed minutes of speaking.
 - `talk.model`: the model answer of "Say it your way", behind its "Show a model answer" button, so that the
   learner tries first — one answer per question (a list as long as `q`), or one string for the whole task. It is
   in the course language, with "Dani" (the whole word) where the learner's own name goes (the app puts theirs in).
@@ -155,7 +161,7 @@ export default [
     title: { en: 'A message from Marta', he: 'הודעה ממרתה' },
     lines: [{ who: 'Marta', t: 'Hola, soy Marta…', en: '…', he: '…' }],   // `st`: stress-marked form (Russian)
     gloss: { 'mañana': { en: 'tomorrow', he: 'מחר' } },                     // tap-to-gloss for the few new words
-    questions: [ …as in stories… ],                                          // 2–3
+    questions: [ …as in stories… ],                                          // 2–3; a Russian reading text: 3
     source: 'adapted from …',     // optional: where a real text comes from
   },
 ];
@@ -166,6 +172,12 @@ reading text (Russian) — counting the words of every item up to that unit, the
 library texts placed before it; numbers and names count as known, glossed words do not. A Russian level-1
 text uses only letters taught by its unit. `node tools/known.mjs <id> <unit> --text "…"` shows the unknown words.
 Mark register in the Hebrew ("(לא רשמי)" / "(רשמי)") where the language makes the difference.
+
+**Checkpoints** (every 10 units met) play a library text the learner has not heard yet, at normal speed — the
+open one placed latest — and fall back on the conversation of the tenth unit when there is none. Its own
+questions are the gist questions (up to three, so give a text three); two "which of these did you hear?"
+questions and a dictation line are drawn from its lines of 3–9 words. A few texts placed at units 10, 20, 30…
+make the checkpoints check unseen language, as they are meant to.
 
 ## Scenes — `data/<id>-scenes.js`
 

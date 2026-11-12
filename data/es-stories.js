@@ -8218,10 +8218,10 @@ export default {
     "use": true
    },
    {
-    "who": "Luis",
-    "t": "Depende de lo que quieras, Ana. ¿Quieres ir o no?",
-    "en": "It depends on what you want, Ana. Do you want to go or not?",
-    "he": "תלוי מה את רוצה, אנה. את רוצה לנסוע או לא?",
+    "who": "Noam",
+    "t": "Depende de lo que quieras, Ana. ¿Quieres venir o no?",
+    "en": "It depends on what you want, Ana. Do you want to come or not?",
+    "he": "תלוי מה את רוצה, אנה. את רוצה לבוא או לא?",
     "use": true
    },
    {
@@ -8235,7 +8235,7 @@ export default {
     "who": "Tomer",
     "t": "Puede que tengas razón, pero podrías hablar con él.",
     "en": "You may be right, but you could talk to him.",
-    "he": "יכול להיות שאת צודקת, אבל את יכולה לדבר איתו.",
+    "he": "יכול להיות שאת צודקת, אבל היית יכולה לדבר איתו.",
     "use": true
    },
    {
@@ -8342,9 +8342,9 @@ export default {
   "lines": [
    {
     "who": "Luis",
-    "t": "Tomer, ¿sabes lo de Ana? Marta me dijo que se iba a Israel para siempre.",
-    "en": "Tomer, have you heard about Ana? Marta told me she was going to Israel for good.",
-    "he": "תומר, שמעת על אנה? מרתה אמרה לי שהיא נוסעת לישראל לתמיד."
+    "t": "Tomer, ¿sabes lo de Ana? Rosa, la de la tienda, me dijo que se iba a Israel para siempre.",
+    "en": "Tomer, have you heard about Ana? Rosa from the shop told me she was going to Israel for good.",
+    "he": "תומר, שמעת על אנה? רוזה מהחנות אמרה לי שהיא נוסעת לישראל לתמיד."
    },
    {
     "who": "Tomer",
@@ -8354,9 +8354,9 @@ export default {
    },
    {
     "who": "Luis",
-    "t": "Ayer, por teléfono. Me dijo que Ana estaba muy triste sin Noam.",
-    "en": "Yesterday, on the phone. She told me Ana was very sad without Noam.",
-    "he": "אתמול, בטלפון. היא אמרה לי שאנה מאוד עצובה בלי נועם.",
+    "t": "Ayer, en la tienda. Me dijo que Ana estaba muy triste sin Noam.",
+    "en": "Yesterday, in the shop. She told me Ana was very sad without Noam.",
+    "he": "אתמול, בחנות. היא אמרה לי שאנה מאוד עצובה בלי נועם.",
     "use": true
    },
    {
@@ -8386,9 +8386,9 @@ export default {
    },
    {
     "who": "Ana",
-    "t": "¡No, no! Le dije a Marta que iba a Israel en diciembre. Solo quince días.",
-    "en": "No, no! I told Marta I was going to Israel in December. Just fifteen days.",
-    "he": "לא, לא! אמרתי למרתה שאני נוסעת לישראל בדצמבר. רק חמישה־עשר יום.",
+    "t": "¡No, no! Le dije a Rosa que iba a Israel en diciembre. Solo quince días.",
+    "en": "No, no! I told Rosa I was going to Israel in December. Just fifteen days.",
+    "he": "לא, לא! אמרתי לרוזה שאני נוסעת לישראל בדצמבר. רק חמישה־עשר יום.",
     "use": true
    },
    {
@@ -8400,9 +8400,9 @@ export default {
    },
    {
     "who": "Ana",
-    "t": "¡Marta! Ahora mismo la llamo.",
-    "en": "Marta! I'm calling her right now.",
-    "he": "מרתה! אני מתקשרת אליה עכשיו."
+    "t": "¡Rosa! Ahora mismo voy a hablar con ella.",
+    "en": "Rosa! I'm going to talk to her right now.",
+    "he": "רוזה! אני הולכת לדבר איתה עכשיו."
    },
    {
     "who": "Ana",
@@ -8427,8 +8427,8 @@ export default {
   "questions": [
    {
     "q": {
-     "en": "What did Marta tell Luis?",
-     "he": "מה מרתה אמרה ללואיס?"
+     "en": "What did Rosa tell Luis?",
+     "he": "מה רוזה אמרה ללואיס?"
     },
     "options": [
      {
@@ -8533,9 +8533,9 @@ export default {
    },
    {
     "who": "Ana",
-    "t": "Cuando llegues por la mañana, tiene que comer. Después lo llevas a la calle.",
-    "en": "When you get there in the morning, he has to eat. Then you take him out.",
-    "he": "כשתגיע בבוקר, הוא צריך לאכול. אחר כך אתה מוציא אותו החוצה.",
+    "t": "Cuando llegues por la mañana, le das de comer. Después sales con él a la calle.",
+    "en": "When you get there in the morning, you feed him. Then you take him out.",
+    "he": "כשתגיע בבוקר, תאכיל אותו. אחר כך תצא איתו החוצה.",
     "use": true
    },
    {
@@ -8735,15 +8735,15 @@ export default {
    },
    {
     "who": "Rosa",
-    "t": "¡Tomer! ¿Qué te pasa? ¿Estás bien?",
-    "en": "Tomer! What's wrong? Are you OK?",
-    "he": "תומר! מה קרה? אתה בסדר?"
+    "t": "¡Tomer! ¿Qué haces aquí? ¿Estás bien?",
+    "en": "Tomer! What are you doing here? Are you OK?",
+    "he": "תומר! מה אתה עושה פה? אתה בסדר?"
    },
    {
     "who": "Tomer",
-    "t": "Fatal. Me han robado la cartera, se me ha roto el móvil y no puedo entrar en casa de Ana. ¡Y Pequeño no ha comido!",
-    "en": "Awful. My wallet's been stolen, my phone has broken and I can't get into Ana's place. And Pequeño hasn't eaten!",
-    "he": "נורא. גנבו לי את הארנק, נשבר לי הנייד ואני לא יכול להיכנס לבית של אנה. ופקניו לא אכל!"
+    "t": "Fatal, Rosa. Vengo de la comisaría: me han robado la cartera, se me ha roto el móvil y no puedo entrar en casa de Ana. ¡Y Pequeño no ha comido!",
+    "en": "Awful, Rosa. I've just come from the police station: my wallet's been stolen, my phone has broken and I can't get into Ana's place. And Pequeño hasn't eaten!",
+    "he": "נורא, רוזה. אני בא עכשיו מתחנת המשטרה: גנבו לי את הארנק, נשבר לי הנייד ואני לא יכול להיכנס לבית של אנה. ופקניו לא אכל!"
    },
    {
     "who": "Rosa",
@@ -8943,9 +8943,9 @@ export default {
    },
    {
     "who": "Sofía",
-    "t": "Ya lo sé. Me lo ha dicho tres veces.",
-    "en": "I know. You've told me three times.",
-    "he": "אני יודעת. אמרת לי את זה שלוש פעמים."
+    "t": "Ya lo sé. Ya me lo ha dicho dos veces.",
+    "en": "I know. You've already told me twice.",
+    "he": "אני יודעת. כבר אמרת לי את זה פעמיים."
    }
   ],
   "questions": [
@@ -9012,12 +9012,13 @@ export default {
       "he": "היא מכירה את החברים של תומר"
      },
      {
-      "en": "Tomer has already said it three times",
-      "he": "תומר כבר אמר את זה שלוש פעמים"
+      "en": "Tomer has already said it twice",
+      "he": "תומר כבר אמר את זה פעמיים"
      }
     ],
     "answer": 2,
     "lines": [
+     3,
      14,
      15
     ]
