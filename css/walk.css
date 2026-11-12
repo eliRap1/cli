@@ -1,5 +1,89 @@
-/* Styles of the walk package. Linked once from index.html, after css/app.css.
-   Use only the :root tokens of css/app.css (colours, type, space, radius, shadow, motion), so light and dark
-   both work without rules of their own. Put any RTL rule here too, preferably with logical properties
-   (margin-inline-start, inset-inline-end, text-align: start) instead of html[dir="rtl"] overrides.
-   Prefix every selector with the package's own class, so nothing here restyles another screen. */
+/* Styles of the walk package (W2-H, ROADMAP B14): the hands-free walk at #/walk and Home's tile for it.
+   Linked once from index.html, after css/app.css. Only the :root tokens of css/app.css (light and dark both
+   follow them), logical properties for right-to-left, and every selector starts with a wk- class.
+   The screen reuses the session frame of app.css (.session, .s-top, .s-body, .s-foot) and the story rows
+   (.story-row) for the conversation, so it looks like the rest of the practice. */
+
+/* ── frame ─────────────────────────────────────────────────── */
+.wk .s-body { gap: var(--s3); }
+.wk .s-body > h1 { margin-top: var(--s1); }
+.wk-speed {
+  flex: none; min-width: 44px; padding: 0 var(--s2); text-align: center;
+  color: var(--muted); font-size: var(--t-sm); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.wk-card { gap: var(--s2); }
+.wk-card > .hint, .wk-card > p { text-align: start; margin: 0; }
+.wk-lead { margin: 0; }
+.wk-note { flex-direction: row; align-items: center; text-align: start; }
+.wk-note > div { font-size: var(--t-md); }
+
+/* ── the plan ──────────────────────────────────────────────── */
+.wk-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.wk-rows li, .wk-len, .wk-tips p, .wk-live p, .wk-sum {
+  display: flex; align-items: flex-start; gap: var(--s2); margin: 0; line-height: 1.4;
+}
+.wk-rows li { font-weight: 600; }
+.wk-rows .ico, .wk-len .ico, .wk-tips .ico, .wk-live .ico, .wk-sum .ico { color: var(--accent); flex: none; margin-top: 1px; }
+.wk-rows bdi { font-weight: 700; }
+.wk-len { color: var(--muted); font-size: var(--t-md); font-variant-numeric: tabular-nums; }
+.wk-card .seg { margin-block: var(--s1); }
+.wk-card h2.ch + .seg { margin-top: 0; }
+.wk-card h2.ch:not(:first-child) { margin-top: var(--s3); }
+.wk-tips { background: var(--sunken); border-color: transparent; box-shadow: none; }
+.wk-tips p { color: var(--muted); font-size: var(--t-sm); }
+.wk-start { width: 100%; min-height: 56px; font-size: var(--t-lg); }
+
+/* ── playing ───────────────────────────────────────────────── */
+.wk-h1 { font-size: var(--t-xl); }
+.wk-now {
+  flex: 1 0 auto; align-items: center; justify-content: center; text-align: center;
+  min-height: 15rem; padding-block: var(--s6);
+}
+.wk-now .eyebrow { align-self: center; padding: 5px 12px; border-radius: var(--r-pill); background: var(--accent-soft); }
+.wk-kind { font-size: var(--t-lg); color: var(--muted); font-weight: 650; }
+.wk-meaning:empty, .wk-target:empty, .wk-status:empty { display: none; }
+.wk-meaning[hidden], .wk-target[hidden], .wk-lines[hidden] { display: none; }
+.wk-target { font-size: var(--t-2xl); }
+.wk-target .story-dots { font-family: var(--font-ui); font-size: var(--t-xl); }
+.wk-model { display: inline; font-size: var(--t-xl); font-weight: 500; }
+.wk-model-k { color: var(--muted); font-size: var(--t-md); font-weight: 600; }
+.wk-lines { width: 100%; text-align: start; }
+.wk-status {
+  min-height: 1.5em; color: var(--muted); font-weight: 600; font-size: var(--t-md); line-height: 1.4;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 6px;
+}
+.wk-status.ok { color: var(--good); }
+.wk-status.bad { color: var(--bad); }
+.wk-status.open { color: var(--warn); }
+.wk-heard { font-weight: 500; color: var(--ink); }
+.wk-counted { flex-basis: 100%; color: var(--muted); font-weight: 500; font-size: var(--t-sm); }
+/* "My answer was right", under a wrong verdict while its entry plays */
+.wk-status .wk-overrule { flex-basis: auto; margin-top: var(--s1); font-size: var(--t-md); }
+
+/* Three big buttons: big enough to find without looking. Media keys keep the direction of time, so the row
+   is not mirrored in a right-to-left interface (Again on the left, Skip on the right, as on any player). */
+.wk-controls {
+  direction: ltr; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: var(--s3);
+  padding-block: var(--s2);
+}
+.wk-ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.wk-ctl > span:last-child { color: var(--muted); font-size: var(--t-sm); font-weight: 600; text-align: center; }
+html[dir="rtl"] .wk-ctl > span:last-child { direction: rtl; }
+.wk-btn { width: 68px; height: 68px; margin-top: 12px; color: var(--ink); }
+.wk-btn:active { background: var(--sunken); }
+.wk-play { width: 96px; height: 96px; }
+/* (below the big button's halo, not on it) */
+.wk-play + span { margin-top: 10px; }
+.wk-live { display: flex; flex-direction: column; gap: var(--s2); }
+.wk-live p { color: var(--muted); font-size: var(--t-sm); }
+
+/* ── the end ───────────────────────────────────────────────── */
+.wk-done p { margin: 0; }
+.wk-sum { font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* ── Home's tile ───────────────────────────────────────────── */
+.wk-drill .ico svg { stroke-width: 1.9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-btn, .wk-play { transition: none; }
+}

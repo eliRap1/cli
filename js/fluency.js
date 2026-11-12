@@ -1,4 +1,370 @@
-// Fluency (W2-F, ROADMAP B15): quick-fire timing and the 3-round retell measures. Pure.
-// Stub created in Wave 0 so that other packages can import it before it is built; the owner fills it.
+// Fluency (W2-F, ROADMAP B15): quick-fire and the 3-round retell. Pure: no DOM, loads in Node.
+//
+// Nothing in a session is timed before a card is three weeks stable, and the fluency strand (Nation: about a
+// quarter of the time) had nothing of its own. Two short exercises, each about once a week:
+//   · Quick-fire, 60–90 s: sentences the learner has known for three weeks or more (s ≥ SOLID), cued by a
+//     heard question (answer-it, with the course's replies) or by the meaning said aloud in the learner's own
+//     language. The aim is to start within 3 s. Every answer is rated through the engine's own path
+//     (Session.answer: FSRS, points, the attempt log, cs.ext.lat); a right answer that took longer than 3 s to
+//     start is rated 2 (hard), never wrong — the session's slow-answer rule, with a tighter target.
+//   · Retell 60 / 45 / 30 s (4/3/2 shortened; de Jong & Perfetti 2011): a story heard at least twice is told
+//     three times in the learner's own words. Per round: words a minute, pauses over a second (approximate:
+//     gaps between the recogniser's interim results) and the story's phrases used. Self-rated; with a key, up
+//     to three corrections. Never an FSRS rating: the story's own listen card is rated by its questions.
+//
+// Stored per course: cs.ext.fluency = {
+//   quick:  [{ ts, n, ok, fast, lat: [ms of right answers] }]                       (the newest QUICK_LOG)
+//   retell: [{ ts, id, self, rounds: [{ ms, words, wpm, pauses, chunks }] }]      (the newest RETELL_LOG)
+//   skip?:  when a step was last passed over with "Not now" (not offered again that day)
+// }  words and wpm are null for a round with no recogniser (timed and self-rated only).
 
-export {};
+import { DAY, dayStart, addDays } from './srs.js';
+import { SOLID, cid, parseCid, activeCard, otherGender, quickQuestions } from './engine.js';
+import { words, answerForms } from './grade.js';
+import { chunkMarks } from './scenes.js';
+import { sources, timesHeard, lastHeard } from './listen.js';
+import { registerSlot, registerSanitizer, sanitizer } from './registry.js';
+
+export const PKG = 'fluency';
+
+// ── Quick-fire ───────────────────────────────────────────────────────────────
+// Start speaking within this long after the cue (ROADMAP B15).
+export const TARGET_MS = 3000;
+// A round runs for at least a minute (no new cue after it) and stops at a minute and a half.
+export const QUICK_MIN_MS = 60000, QUICK_MAX_MS = 90000;
+// Cues dealt per round at most (about 5 s each: a minute and a bit), and fewer than this many solid
+// sentences make no round (judgement: a "quick-fire" of three is a quiz).
+export const QUICK_CUES = 15, QUICK_MIN = 5;
+// No sound heard this long after the cue: the recogniser is stopped and the learner checks themselves.
+export const SILENT_MS = 8000;
+// A latency not measured yet counts as this, and a sentence of two words or more as this much slower (for the
+// order of the cues only).
+const LAT_UNKNOWN = 3000, WORDS_BONUS = 1500;
+
+// ── Retell ───────────────────────────────────────────────────────────────────
+export const ROUNDS = [60000, 45000, 30000];
+// A gap between interim results longer than this counts as a pause.
+export const PAUSE_MS = 1000;
+// A story is retold once it has been heard this many times (the first hearing and a re-listen).
+export const HEARD_MIN = 2;
+
+// ── How often, and how long in a session ─────────────────────────────────────
+// Each is offered by the daily plan at most once a week (on demand from #/fluency at any time).
+export const WEEK_DAYS = 7;
+// Estimates for the plan (ms): the round with its intro and summary; three rounds with theirs.
+export const QUICK_MS = 100000, RETELL_MS = 180000;
+// The most one step books as practice time: what is left idle on its screen beyond that is not practice.
+export const QUICK_CAP_MS = 180000, RETELL_CAP_MS = 360000;
+// Not in sessions shorter than this (a 90-second block in a 3-minute catch-up is too much).
+export const MIN_SESSION = 5;
+// Logs kept: about a year of weekly rounds, more for on-demand ones.
+export const QUICK_LOG = 80, RETELL_LOG = 60;
+
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const num = (x) => (Number.isFinite(x) ? x : 0);
+
+// Quick-fire and retelling train speaking: the literacy course (reading and writing a spoken language) has none.
+export const fits = (course) => !!course && !course.script;
+
+export function median(list) {
+  const xs = (list || []).filter(Number.isFinite).slice().sort((a, b) => a - b);
+  if (!xs.length) return null;
+  const m = xs.length >> 1;
+  return xs.length % 2 ? xs[m] : (xs[m - 1] + xs[m]) / 2;
+}
+
+// ── Stored state ─────────────────────────────────────────────────────────────
+export function fluencyBox(cs) {
+  const ext = (cs.ext ||= {});
+  const box = isObj(ext[PKG]) ? ext[PKG] : (ext[PKG] = {});
+  if (!Array.isArray(box.quick)) box.quick = [];
+  if (!Array.isArray(box.retell)) box.retell = [];
+  return box;
+}
+const quickLog = (cs) => (Array.isArray(cs?.ext?.[PKG]?.quick) ? cs.ext[PKG].quick : []);
+const retellLog = (cs) => (Array.isArray(cs?.ext?.[PKG]?.retell) ? cs.ext[PKG].retell : []);
+
+const ID = /^[A-Za-z0-9_-]{1,40}$/;
+const ms5 = (v) => Number.isFinite(v) && v >= 0 && v < 3600000;
+const count = (v, max = 100000) => (Number.isInteger(v) && v >= 0 && v <= max ? v : 0);
+const orNull = (v, max) => (Number.isFinite(v) && v >= 0 && v <= max ? Math.round(v) : null);
+// The package's sanitizer: entries it cannot read are dropped one by one, never the whole log.
+export function cleanFluency(raw) {
+  if (!isObj(raw)) return undefined;
+  const quick = (Array.isArray(raw.quick) ? raw.quick : [])
+    .filter((q) => isObj(q) && Number.isFinite(q.ts) && q.ts > 0)
+    .slice(-QUICK_LOG)
+    .map((q) => {
+      const n = count(q.n, 100), ok = Math.min(count(q.ok, 100), n);
+      return { ts: q.ts, n, ok, fast: Math.min(count(q.fast, 100), ok), lat: (Array.isArray(q.lat) ? q.lat : []).filter(ms5).map(Math.round).slice(0, 100) };
+    });
+  const retell = (Array.isArray(raw.retell) ? raw.retell : [])
+    .filter((r) => isObj(r) && Number.isFinite(r.ts) && r.ts > 0 && typeof r.id === 'string' && ID.test(r.id))
+    .slice(-RETELL_LOG)
+    .map((r) => ({
+      ts: r.ts,
+      id: r.id,
+      self: [1, 2, 3].includes(r.self) ? r.self : 0,
+      rounds: (Array.isArray(r.rounds) ? r.rounds : []).filter(isObj).slice(0, ROUNDS.length).map((x) => ({
+        ms: orNull(x.ms, 600000) ?? 0,
+        words: orNull(x.words, 5000),
+        wpm: orNull(x.wpm, 1000),
+        pauses: count(x.pauses, 1000),
+        chunks: count(x.chunks, 1000),
+      })),
+    }));
+  const out = { quick, retell };
+  if (Number.isFinite(raw.skip) && raw.skip > 0) out.skip = raw.skip;
+  return out;
+}
+
+// "Not now" on a step in a session: not offered again that day (somewhere the learner cannot talk today).
+export function noteSkip(cs, now = Date.now()) {
+  fluencyBox(cs).skip = now;
+}
+const skippedToday = (cs, now) => Number.isFinite(cs?.ext?.[PKG]?.skip) && cs.ext[PKG].skip >= dayStart(now);
+
+// ── At most once a week ──────────────────────────────────────────────────────
+const lastTs = (log) => log.reduce((a, x) => Math.max(a, num(x?.ts)), 0);
+export const lastQuick = (cs) => lastTs(quickLog(cs));
+export const lastRetell = (cs) => lastTs(retellLog(cs));
+// The first day the daily plan may offer it again (0: at once). Counted in days (the app's days, which
+// start at 4:00), so a round at 21:00 does not push the next one to 21:00 a week later.
+export const nextDay = (last) => (last > 0 ? dayStart(addDays(dayStart(last), WEEK_DAYS) + 3600e3) : 0);
+export const quickReady = (cs, now = Date.now()) => dayStart(now) >= nextDay(lastQuick(cs));
+export const retellReady = (cs, now = Date.now()) => dayStart(now) >= nextDay(lastRetell(cs));
+
+// ── Quick-fire: what is asked ────────────────────────────────────────────────
+// A card the learner has known for three weeks or more.
+export const solid = (card) => !!card && card.reps > 0 && card.s >= SOLID;
+
+// Every cue that could be dealt now, the slowest first (cs.ext.lat, the engine's rolling median of how long
+// the learner takes to start; not measured yet counts as 3 s), sentences before single words (fluency is in
+// the chunks: "Sí" for "Yes" is quick anyway), with some chance in the order, and one cue per item. A cue is { cid, item, type, kind: 'ask' | 'say', lat }:
+//   ask — a question heard and answered (the engine's quickQuestions: one of its replies met), its card solid;
+//   say — the meaning said aloud in the learner's language, the sentence said: its production card solid.
+// skip: card ids not to use (the rest of today's session); a card already reviewed today is not used either.
+// heard: false when the sound is off — a question cannot be asked then.
+export function quickPool(course, cs, { me, now = Date.now(), rng = Math.random, skip = new Set(), heard = true } = {}) {
+  if (!fits(course)) return [];
+  const today = dayStart(now);
+  const lat = isObj(cs.ext?.lat) ? cs.ext.lat : {};
+  const usable = (id) => !skip.has(id) && solid(cs.cards[id]) && !(cs.cards[id].last >= today);
+  const score = (id, item) => (Number.isFinite(lat[id]) ? lat[id] : LAT_UNKNOWN) + (/\s/.test(item.t.trim()) ? WORDS_BONUS : 0) + rng() * 2000;
+  const asks = heard ? quickQuestions(course, cs, me, now)
+    .filter((q) => usable(q.id))
+    .map((q) => ({ cid: q.id, item: q.item, type: parseCid(q.id).type, kind: 'ask', s: score(q.id, q.item) })) : [];
+  const says = [];
+  for (const item of course.items) {
+    if (!cs.intro[item.id] || ['l', 'r', 'd'].includes(item.k) || otherGender(item, me)) continue;
+    const id = cid(item.id, 'prod');
+    if (!usable(id) || !activeCard(course, cs, id, me)) continue;
+    says.push({ cid: id, item, type: 'prod', kind: 'say', s: score(id, item) });
+  }
+  const bySpeed = (a, b) => b.s - a.s;
+  asks.sort(bySpeed);
+  says.sort(bySpeed);
+  // Questions and meanings in turn (a question, then two meanings: there are fewer questions), each item once.
+  const out = [], seen = new Set();
+  const take = (c) => { if (c && !seen.has(c.item.id)) { seen.add(c.item.id); out.push(c); } };
+  let a = 0, s = 0;
+  while (a < asks.length || s < says.length) {
+    take(asks[a++]);
+    take(says[s++]);
+    take(says[s++]);
+  }
+  return out.map(({ s: _s, ...c }) => ({ ...c, lat: Number.isFinite(lat[c.cid]) ? lat[c.cid] : null }));
+}
+export const quickCues = (course, cs, opts = {}) => quickPool(course, cs, opts).slice(0, opts.n ?? QUICK_CUES);
+
+// What counts as a right answer to a cue, and what is shown after it: for a heard question every listed
+// answer (met or not, with a yes / no or "and you?" around it, as in the session), the met ones shown; for a
+// meaning, the sentence and its alternatives (and spellings that sound the same: it is said, not written).
+export function cueTargets(course, cs, cue) {
+  const { item } = cue;
+  if (cue.kind === 'ask') {
+    const all = course.replies?.[item.id] || [];
+    const shown = all.filter((r) => r.lit || cs.intro[r.id]);
+    return {
+      answers: answerForms(all.flatMap((r) => [r.t, ...(r.alt || []), ...(r.hom || [])]), course.lang),
+      shown: shown.length ? shown : all,
+      opts: { anyNumber: true, slots: true, prompt: '', ownName: !item.x },
+    };
+  }
+  return { answers: [item.t, ...(item.alt || []), ...(item.hom || [])], shown: [item], opts: { prompt: item.en, ownName: !item.x } };
+}
+
+// The rating of one answer: wrong 1; right and started within the target 3; right but slower — or with a
+// start that could not be measured — 2 (it comes back a little sooner, as a slow answer does in a session).
+export function quickRating({ correct, ms = null, target = TARGET_MS } = {}) {
+  if (!correct) return 1;
+  return Number.isFinite(ms) && ms >= 0 && ms <= target ? 3 : 2;
+}
+
+// A round's results [{ ok, ms }] → { n, ok, fast, slow, missed, med, lat }: med and lat are of the right
+// answers only (the start of a wrong answer is not fluency).
+export function quickSummary(results, { target = TARGET_MS } = {}) {
+  const list = (results || []).filter(isObj);
+  const right = list.filter((r) => r.ok);
+  const lat = right.map((r) => r.ms).filter((x) => Number.isFinite(x) && x >= 0).map(Math.round);
+  const fast = right.filter((r) => Number.isFinite(r.ms) && r.ms <= target).length;
+  return { n: list.length, ok: right.length, fast, slow: right.length - fast, missed: list.length - right.length, med: median(lat), lat };
+}
+
+export function logQuick(cs, summary, now = Date.now()) {
+  const box = fluencyBox(cs);
+  const s = summary || {};
+  box.quick.push({ ts: now, n: count(s.n, 100), ok: count(s.ok, 100), fast: count(s.fast, 100), lat: (s.lat || []).filter(ms5).map(Math.round) });
+  if (box.quick.length > QUICK_LOG) box.quick.splice(0, box.quick.length - QUICK_LOG);
+  return box.quick[box.quick.length - 1];
+}
+
+// ── Retell ───────────────────────────────────────────────────────────────────
+// Stories (and library texts) heard at least twice, the one heard last first: what can be retold.
+export function retellSources(course, cs) {
+  if (!fits(course)) return [];
+  return sources(course)
+    .filter((s) => timesHeard(cs, s) >= HEARD_MIN && s.lines.some((l) => words(l.t || '', course.lang)))
+    .sort((a, b) => lastHeard(cs, b.id) - lastHeard(cs, a.id));
+}
+
+// The phrases of a story to look for in a retelling, as items for scenes.js chunkMarks: the unit's items
+// (whole items; one word only when it is a word item of four letters or more) and the story's own lines cut
+// at punctuation into stretches of two words or more. A stretch that is an item already is not repeated.
+export function retellChunks(course, src) {
+  const out = [], seen = new Set();
+  const key = (s) => words(s, course.lang);
+  for (const it of src?.unit?.items || []) {
+    if (it.k === 'l' || it.k === 'd') continue;
+    out.push(it);
+    for (const s of [it.t, ...(it.alt || [])]) seen.add(key(s));
+  }
+  (src?.lines || []).forEach((l, i) => {
+    if (l.nx) return; // a line that is wrong on purpose is not a phrase to reuse
+    String(l.t || '').split(/[.,;:!?¿¡…—–"«»“”()]+/u).forEach((seg, j) => {
+      const k = key(seg);
+      if (k.split(' ').filter(Boolean).length < 2 || seen.has(k)) return;
+      seen.add(k);
+      out.push({ id: `${src.id}#${i}.${j}`, t: seg.trim(), alt: [], k: 's' });
+    });
+  });
+  return out;
+}
+
+// The phrases of a story found in what was said (each once, in the order of the chunks).
+export function chunksUsed(text, chunks, lang = '') {
+  const { used } = chunkMarks(text, chunks, lang);
+  const byId = new Map((chunks || []).map((c) => [c.id, c]));
+  return used.map((id) => byId.get(id)?.t).filter(Boolean);
+}
+
+export const wordCount = (text, lang = '') => words(String(text || ''), lang).split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+// Pauses from the recogniser's results: events [{ at: ms, words: how many words had been heard by then }].
+// Each time the count grows, the gap since it last grew is a pause when it is longer than `gap`. Before the
+// first word is the start, not a pause; after the last word, the learner has stopped. Approximate: a
+// recogniser sends its interim results in bursts, so a short pause can hide and a slow phone can add one.
+export function pausesOf(events, { gap = PAUSE_MS, from = null } = {}) {
+  const list = (events || []).filter((e) => isObj(e) && Number.isFinite(e.at) && Number.isFinite(e.words)).slice().sort((a, b) => a.at - b.at);
+  let max = 0, last = null, n = 0, ms = 0, first = null;
+  for (const e of list) {
+    if (e.words <= max) continue;
+    if (last == null) first = e.at;
+    else if (e.at - last > gap) { n++; ms += e.at - last; }
+    last = e.at;
+    max = e.words;
+  }
+  return { n, ms: Math.round(ms), startMs: first == null || from == null ? null : Math.max(0, Math.round(first - from)) };
+}
+
+// One round's measures. text: what was heard (final, with any interim that never became final); events: as
+// for pausesOf; ms: how long the round ran (to its end, or to "Done"); from: when it started (same clock as
+// the events). Without a recogniser (heard: false) only the time is known: words, wpm and the rest are null.
+export function roundMetrics({ text = '', events = [], ms = 0, from = null, heard = true } = {}, { lang = '', chunks = [] } = {}) {
+  const time = Math.max(0, Math.round(num(ms)));
+  if (!heard) return { ms: time, words: null, wpm: null, pauses: 0, pauseMs: 0, startMs: null, used: [] };
+  const n = wordCount(text, lang);
+  const p = pausesOf(events, { from });
+  return {
+    ms: time,
+    words: n,
+    // (over the time the round ran, pauses included: speech rate, the usual measure in 4/3/2 studies)
+    wpm: Math.round(n / (Math.max(1000, time) / 60000)),
+    pauses: p.n,
+    pauseMs: p.ms,
+    startMs: p.startMs,
+    used: n ? chunksUsed(text, chunks, lang) : [],
+  };
+}
+
+// Points for a retelling: two for each round spoken (or timed, without a recogniser), whatever the
+// self-rating says, so that an honest rating costs nothing.
+export const retellXp = (rounds) => 2 * (rounds || []).filter((r) => isObj(r) && (r.words == null ? r.ms >= 5000 : r.words > 0)).length;
+
+export function logRetell(cs, { id, rounds = [], self = 0 } = {}, now = Date.now()) {
+  const box = fluencyBox(cs);
+  box.retell.push({
+    ts: now,
+    id: String(id || '').slice(0, 40),
+    self: [1, 2, 3].includes(self) ? self : 0,
+    rounds: rounds.slice(0, ROUNDS.length).map((r) => ({ ms: Math.round(num(r.ms)), words: r.words ?? null, wpm: r.wpm ?? null, pauses: count(r.pauses, 1000), chunks: Array.isArray(r.used) ? r.used.length : count(r.chunks, 1000) })),
+  });
+  if (box.retell.length > RETELL_LOG) box.retell.splice(0, box.retell.length - RETELL_LOG);
+  return box.retell[box.retell.length - 1];
+}
+
+// ── The weekly trend (Progress) ──────────────────────────────────────────────
+// Week 0 is the last seven days (today included), week 1 the seven before, and so on. Per week: the median
+// start of the right quick-fire answers (over every answer, not a median of medians) and the median words a
+// minute of the retelling rounds in which something was heard. Only weeks that have something; newest first.
+export function weeklyTrend(cs, now = Date.now(), weeks = 6) {
+  const end = dayStart(now) + DAY;
+  const out = [];
+  for (let w = 0; w < weeks; w++) {
+    const to = end - w * WEEK_DAYS * DAY, from = to - WEEK_DAYS * DAY;
+    const inWeek = (x) => num(x?.ts) >= from && num(x?.ts) < to;
+    const q = quickLog(cs).filter(inWeek);
+    const r = retellLog(cs).filter(inWeek);
+    if (!q.length && !r.length) continue;
+    // (a round in which nothing was heard measures the microphone more than the learner: left out)
+    const wpm = r.flatMap((x) => (x.rounds || []).filter((y) => y.words > 0).map((y) => y.wpm)).filter(Number.isFinite);
+    out.push({ from, to, quick: q.length, lat: median(q.flatMap((x) => x.lat || [])), retell: r.length, wpm: median(wpm) });
+  }
+  return out;
+}
+
+// ── The daily slot ───────────────────────────────────────────────────────────
+// In a daily session of five minutes or more, for a learner whose speaking still needs work, not on a day it
+// was passed over ("Not now"), at most one of the two, each at most once a week: a retelling right after a story heard again in this session (its second
+// hearing at least: a re-listen step is only planned for what was heard before), else quick-fire, about
+// two-thirds of the way through the plan, when there are enough solid sentences that are not part of it.
+export function provideFluency(ctx) {
+  const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, minutes = 10, tog = null, budgetMs = Infinity } = ctx;
+  const steps = Array.isArray(ctx.steps) ? ctx.steps : [];
+  if (mode !== 'daily' || catchUp || !fits(course) || minutes < MIN_SESSION) return null;
+  if ((cs.profile?.speak ?? 0) >= 2 || skippedToday(cs, now)) return null;
+  const heard = !tog || tog.audio !== false;
+  if (heard && RETELL_MS <= budgetMs && retellReady(cs, now)) {
+    // (a 'listen' step is a hearing again — js/listen.js plans a first hearing as a story or a 'text' step)
+    const k = steps.findIndex((s) => isObj(s) && s.kind === 'listen' && sources(course).some((src) => src.id === s.id));
+    if (k >= 0) return { kind: 'retell', id: steps[k].id, at: k + 1, ms: RETELL_MS, maxMs: RETELL_CAP_MS, timeKind: 'speak-open' };
+  }
+  if (QUICK_MS <= budgetMs && quickReady(cs, now)) {
+    const skip = new Set(steps.map((s) => s?.cid).filter(Boolean));
+    const n = quickPool(course, cs, { me: ctx.session?.me, now, rng: ctx.rng || Math.random, skip, heard }).length;
+    if (n >= QUICK_MIN) return { kind: 'quick', at: Math.round(steps.length * 0.65), ms: QUICK_MS, maxMs: QUICK_CAP_MS };
+  }
+  return null;
+}
+
+// Priority 35: after the listening, numbers, scenes and quick questions of the filler order (registry.js).
+export const FLUENCY_SLOT = { priority: 35, maxShare: 0.35, provide: provideFluency };
+
+// Registers the slot and the sanitizer once (js/views/fluency.js at app start; tests and simulations).
+let registered = false;
+export function registerFluency() {
+  if (registered) return;
+  registered = true;
+  registerSlot(PKG, FLUENCY_SLOT);
+  if (!sanitizer(PKG)) registerSanitizer(PKG, cleanFluency);
+}
