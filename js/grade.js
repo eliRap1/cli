@@ -1159,7 +1159,8 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
     if (k > 0 && k < w.length - 1 && preps.has(f(w[k])) && w.slice(k + 1).every((x, j) => same(x, u[k + j]))) return t;
   }
   // Portuguese "gostar de" always keeps its de, before a noun and before a verb ("Gosto dançar", "Eu gosto
-  // cerveja"), even when no listed answer has the words: compared with the listed answer closest to it.
+  // cerveja"), even when no listed answer has the words: compared with the listed answer closest to it (one
+  // that has the word after "de", when there is one).
   if (id === 'pt') {
     // (the input's words, with a comma or a stop kept as §: "Gosto, claro" pauses after the verb)
     const ws = norm(String(input).replace(/[,;:.!?…]/g, ' § ')).split(' ').filter(Boolean);
@@ -1171,7 +1172,7 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
       const x = ws[k], y = ws[k + 1];
       if (!x || x === '§') return null;
       // (an article as typed, accent and all: "às vezes" is no article)
-      if (ARTICLE_PT.has(x)) return y && AMOUNT_PT.has(f(y)) ? null : f(y || x);
+      if (ARTICLE_PT.has(x)) return y && AMOUNT_PT.has(f(y)) ? null : y && y !== '§' ? f(y) : x;
       return isInfinitivePt(f(x)) || liked.has(f(x)) ? f(x) : null;
     };
     const j = ws.findIndex((x, k) => GOSTAR.test(f(x)) && objectAt(k));

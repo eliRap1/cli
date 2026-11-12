@@ -46,7 +46,7 @@ export default {
   rdFaster: ['{n} words a minute faster than last time.', 'מהר יותר ב-{n} מילים לדקה מהפעם הקודמת.'],
   rdSlower: ['{n} words a minute slower than last time — speed varies from day to day; understanding counts most.', 'לאט יותר ב-{n} מילים לדקה מהפעם הקודמת — המהירות משתנה מיום ליום; הכי חשובה ההבנה.'],
   rdTapLine: ['Tap a line to hear it.', 'הקישו על שורה כדי לשמוע אותה.'],
-  rdShowMissed: ['Where the answers are', 'איפה נמצאות התשובות'],
+  rdShowMissed: ['Where the answers are', 'איפה התשובות'],
   rdTapLineSilent: ['Sound is off: turn it on in a session to hear the lines.', 'הצליל כבוי: הדליקו אותו בתרגול כדי לשמוע את השורות.'],
 
   // the word ladder

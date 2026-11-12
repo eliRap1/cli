@@ -19,11 +19,12 @@ export default [
       { who: 'Мама', t: 'Кот? Мой кот?', st: 'Кот? Мой кот?', en: 'The cat? My cat?', he: 'החתול? החתול שלי?' },
       { who: 'Дима', t: 'Вот кот!', st: 'Вот кот!', en: "Here's the cat!", he: 'הנה החתול!' },
       { who: 'Мама', t: 'Так. Кот, вот дом.', st: 'Так. Кот, вот дом.', en: 'Right. Cat, here is home.', he: 'טוב. חתול, הנה הבית.' },
-      { who: 'Дима', t: 'Как утро, кот?', st: 'Как у́тро, кот?', en: "How's your morning, cat?", he: 'איך הבוקר, חתול?' },
+      { who: 'Дима', t: 'Мама, кот — мой!', st: 'Ма́ма, кот — мой!', en: "Mom, the cat's mine!", he: 'אמא, החתול הוא שלי!' },
     ],
     questions: [
       { q: { en: 'Who does Mom think is at the door?', he: 'מי אמא חושבת שעומד בדלת?' }, options: [{ en: 'Dad', he: 'אבא' }, { en: 'Dima', he: 'דימה' }, { en: 'Grandma', he: 'סבתא' }], answer: 0, lines: [1] },
       { q: { en: 'Who is really there?', he: 'מי באמת שם?' }, options: [{ en: 'Dad', he: 'אבא' }, { en: 'Mom', he: 'אמא' }, { en: 'the cat', he: 'החתול' }], answer: 2, lines: [2, 4] },
+      { q: { en: 'Whose cat does Dima say it is?', he: 'של מי החתול, לפי דימה?' }, options: [{ en: 'his', he: 'שלו' }, { en: "Dad's", he: 'של אבא' }, { en: "Grandma's", he: 'של סבתא' }], answer: 0, lines: [6] },
     ],
   },
   {
@@ -42,6 +43,7 @@ export default [
     questions: [
       { q: { en: 'What does Misha say he loves at first?', he: 'מה מישה אומר בהתחלה שהוא אוהב?' }, options: [{ en: 'tea', he: 'תה' }, { en: 'coffee', he: 'קפה' }, { en: 'fish', he: 'דג' }], answer: 1, lines: [1] },
       { q: { en: 'What does Grandma have for him?', he: 'מה יש לסבתא בשבילו?' }, options: [{ en: 'coffee and sugar', he: 'קפה וסוכר' }, { en: 'borscht and fish', he: 'בורשט ודג' }, { en: 'juice and an apple', he: 'מיץ ותפוח' }], answer: 1, lines: [2] },
+      { q: { en: 'What does Misha think of borscht?', he: 'מה מישה חושב על בורשט?' }, options: [{ en: 'He loves it.', he: 'הוא אוהב אותו.' }, { en: "He doesn't want it.", he: 'הוא לא רוצה אותו.' }, { en: "He's never had it.", he: 'הוא אף פעם לא אכל אותו.' }], answer: 0, lines: [3] },
     ],
   },
   {
@@ -94,7 +96,7 @@ export default [
     lines: [
       { who: 'Миша', t: 'Сколько стоит молоко?', st: 'Ско́лько сто́ит молоко́?', en: 'How much is the milk?', he: 'כמה עולה החלב?' },
       { who: 'Вера', t: 'Молоко? Сто.', st: 'Молоко́? Сто.', en: 'The milk? A hundred.', he: 'החלב? מאה.' },
-      { who: 'Миша', t: 'Вода сколько стоит?', st: 'Вода́ ско́лько сто́ит?', en: 'And how much is the water?', he: 'וכמה עולים המים?' },
+      { who: 'Миша', t: 'Сколько стоит вода?', st: 'Ско́лько сто́ит вода́?', en: 'How much is the water?', he: 'כמה עולים המים?' },
       { who: 'Вера', t: 'Вода — сорок.', st: 'Вода́ — со́рок.', en: 'The water is forty.', he: 'המים — ארבעים.' },
       { who: 'Миша', t: 'Хорошо. Молоко, вода. Вот деньги.', st: 'Хорошо́. Молоко́, вода́. Вот де́ньги.', en: "OK. Milk, water. Here's the money.", he: 'טוב. חלב, מים. הנה הכסף.' },
       { who: 'Вера', t: 'Спасибо! До свидания!', st: 'Спаси́бо! До свида́ния!', en: 'Thank you! Goodbye!', he: 'תודה! להתראות!' },
@@ -102,6 +104,7 @@ export default [
     ],
     questions: [
       { q: { en: 'How much is the milk?', he: 'כמה עולה החלב?' }, options: [{ en: 'forty', he: 'ארבעים' }, { en: 'a hundred', he: 'מאה' }, { en: 'five', he: 'חמש' }], answer: 1, lines: [1] },
+      { q: { en: 'How much is the water?', he: 'כמה עולים המים?' }, options: [{ en: 'forty', he: 'ארבעים' }, { en: 'a hundred', he: 'מאה' }, { en: 'ten', he: 'עשר' }], answer: 0, lines: [3] },
       { q: { en: 'What does Misha buy?', he: 'מה מישה קונה?' }, options: [{ en: 'milk and water', he: 'חלב ומים' }, { en: 'milk and juice', he: 'חלב ומיץ' }, { en: 'water only', he: 'רק מים' }], answer: 0, lines: [4] },
     ],
   },
@@ -113,16 +116,17 @@ export default [
     title: { en: 'Messages from Anya', he: 'הודעות מאניה' },
     lines: [
       { who: 'Аня', t: 'Миша, доброе утро! Я буду дома около восьми.', st: 'Ми́ша, до́брое у́тро! Я бу́ду до́ма о́коло восьми́.', en: "Misha, good morning! I'll be home around eight.", he: 'מישה, בוקר טוב! אהיה בבית בסביבות שמונה.' },
-      { who: 'Миша', t: 'Хорошо. Мама дома?', st: 'Хорошо́. Ма́ма до́ма?', en: 'OK. Is Mom home?', he: 'טוב. אמא בבית?' },
-      { who: 'Аня', t: 'Не знаю. Я тебе позвоню.', st: 'Не зна́ю. Я тебе́ позвоню́.', en: "I don't know. I'll call you.", he: 'לא יודעת. אני אתקשר אליך.' },
-      { who: 'Миша', t: 'Мне холодно. Окно?', st: 'Мне хо́лодно. Окно́?', en: "I'm cold. The window?", he: 'קר לי. החלון?' },
+      { who: 'Миша', t: 'Хорошо.', st: 'Хорошо́.', en: 'OK.', he: 'טוב.' },
+      { who: 'Аня', t: 'Мама дома?', st: 'Ма́ма до́ма?', en: 'Is Mom home?', he: 'אמא בבית?' },
+      { who: 'Миша', t: 'Нет. Я ей позвоню.', st: 'Нет. Я ей позвоню́.', en: "No. I'll call her.", he: 'לא. אני אתקשר אליה.' },
+      { who: 'Миша', t: 'Мне холодно.', st: 'Мне хо́лодно.', en: "I'm cold.", he: 'קר לי.' },
       { who: 'Аня', t: 'Закрой окно!', st: 'Закро́й окно́!', en: 'Close the window!', he: 'תסגור את החלון!' },
-      { who: 'Миша', t: 'Спасибо, сестра.', st: 'Спаси́бо, сестра́.', en: 'Thanks, sis.', he: 'תודה, אחותי.' },
+      { who: 'Миша', t: 'Спасибо, Аня!', st: 'Спаси́бо, А́ня!', en: 'Thanks, Anya!', he: 'תודה, אניה!' },
     ],
     questions: [
       { q: { en: 'When will Anya be home?', he: 'מתי אניה תהיה בבית?' }, options: [{ en: 'around eight', he: 'בסביבות שמונה' }, { en: 'at ten', he: 'בעשר' }, { en: 'around four', he: 'בסביבות ארבע' }], answer: 0, lines: [0] },
-      { q: { en: 'Who will call?', he: 'מי יתקשר?' }, options: [{ en: 'Mom', he: 'אמא' }, { en: 'Anya', he: 'אניה' }, { en: 'Misha', he: 'מישה' }], answer: 1, lines: [2] },
-      { q: { en: 'Why does Misha ask about the window?', he: 'למה מישה שואל על החלון?' }, options: [{ en: "He's cold.", he: 'קר לו.' }, { en: "He's hot.", he: 'חם לו.' }, { en: 'The cat is outside.', he: 'החתול בחוץ.' }], answer: 0, lines: [3] },
+      { q: { en: 'Who will call Mom?', he: 'מי יתקשר לאמא?' }, options: [{ en: 'Anya', he: 'אניה' }, { en: 'Misha', he: 'מישה' }, { en: 'Grandma', he: 'סבתא' }], answer: 1, lines: [3] },
+      { q: { en: 'Why should Misha close the window?', he: 'למה מישה צריך לסגור את החלון?' }, options: [{ en: "He's cold.", he: 'קר לו.' }, { en: "He's hot.", he: 'חם לו.' }, { en: 'The cat is outside.', he: 'החתול בחוץ.' }], answer: 0, lines: [4, 5] },
     ],
   },
 ];

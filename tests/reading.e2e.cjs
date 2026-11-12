@@ -119,13 +119,18 @@ async function answer(page, { miss = false } = {}) {
   await page.evaluate(() => { window.__skew += 15000; });
   await page.locator('.s-foot .btn.primary').click();
   await page.locator('.choices').waitFor();
-  check(/Question 1 of 2/.test(await page.locator('.prompt .label').innerText()), 'question count: ' + await page.locator('.prompt .label').innerText());
+  check(/Question 1 of 3/.test(await page.locator('.prompt .label').innerText()), 'question count: ' + await page.locator('.prompt .label').innerText());
   await answer(page, { miss: true });
   await page.locator('.rd-result').waitFor();
   const res = await page.locator('.rd-result').innerText();
   check(/\b8[0-9]\b/.test(await page.locator('.rd-result .rd-num').innerText()), 'speed after 15 s for 21 words (about 84): ' + await page.locator('.rd-result .rd-num').innerText());
-  check(/1 of 2 answers right/.test(res) && /first timed read/i.test(res), 'result text: ' + res.replace(/\n/g, ' | '));
+  check(/2 of 3 answers right/.test(res) && /first timed read/i.test(res), 'result text: ' + res.replace(/\n/g, ' | '));
   check(await page.locator('.rd-line.missed').count() >= 1, 'the answer line is not marked after a miss');
+  // the result opens on the speed, not scrolled down to the missed line; a button takes you there
+  await page.waitForTimeout(150);
+  const top = await page.evaluate(() => ({ scroll: document.querySelector('.s-body').scrollTop, num: document.querySelector('.rd-result .rd-num').getBoundingClientRect().top }));
+  check(top.scroll === 0 && top.num >= 0, 'the result does not open at the speed: ' + JSON.stringify(top));
+  check(await page.locator('.rd-result button', { hasText: 'Where the answers are' }).count() === 1, 'no button to the missed line');
   await page.evaluate(() => { window.__spoken = []; });
   await page.locator('.rd-say').nth(2).click();
   await page.waitForTimeout(80);
@@ -244,6 +249,48 @@ async function answer(page, { miss = false } = {}) {
     return { tile: tile?.textContent, link: link?.getAttribute('href'), es: readingDrill(COURSES.es, {}) === null && readingLink(COURSES.es) === null };
   });
   check(/Reading track/.test(links.tile) && /words a minute|to read again/.test(links.tile) && links.link === '#/reading' && links.es, 'reading tile or link: ' + JSON.stringify(links));
+  // the course header's link takes the listen link's place in the literacy course: its own class, the same name
+  const linkLook = await page.evaluate(async () => {
+    const { readingLink } = await import('./js/views/reading.js');
+    const { COURSES } = await import('./js/courses.js');
+    const a = readingLink(COURSES.ru);
+    return { cls: a.className, text: a.textContent };
+  });
+  check(/course-reading/.test(linkLook.cls) && !/course-listen/.test(linkLook.cls) && linkLook.text === 'Reading', 'course header link: ' + JSON.stringify(linkLook));
+
+  // A unit's own text not read yet (unit 8's), read here first: marked read, so it says "Read again" after.
+  await page.goto(base + '#/reading');
+  await page.locator('.rd-page h1').waitFor();
+  const unit8 = page.locator('.rd-section').nth(1).locator('.rd-item', { hasText: 'unit 8' });
+  check(/Read: /.test(await unit8.getByRole('button').getAttribute('aria-label')), 'unit 8 text is not offered to read');
+  await unit8.getByRole('button').click();
+  await page.locator('.rd-read h2').waitFor();
+  await page.locator('.s-foot .btn.primary').click();
+  await page.locator('.rd-text').waitFor();
+  await page.evaluate(() => { window.__skew += 20000; });
+  await page.locator('.s-foot .btn.primary').click();
+  await answer(page);
+  await page.locator('.rd-result').waitFor();
+  await page.locator('.s-foot .btn.primary').click();
+  await page.locator('.rd-page h1').waitFor();
+  st = await stored(page);
+  check(!!st.courses.ru.stories.ru08 && !!st.courses.ru.ext.listen.cards.ru08, 'the unit text read first here is not marked read: ' + JSON.stringify(st.courses.ru.stories));
+  check(/Read again/.test(await page.locator('.rd-section').nth(1).locator('.rd-item', { hasText: 'unit 8' }).getByRole('button').innerText()), 'the unit text does not say "Read again"');
+
+  // The ladder follows Settings: no microphone button with the microphone off, nothing to hear with sound off.
+  const canRec = await page.evaluate(async () => (await import('./js/tts.js')).canRecognize);
+  for (const [mic, audio] of [[true, true], [false, false]]) {
+    await page.evaluate(({ mic, audio }) => { const s = JSON.parse(localStorage.getItem('daber.v1')); s.settings.mic = mic; s.settings.audio = audio; localStorage.setItem('daber.v1', JSON.stringify(s)); }, { mic, audio });
+    await page.goto(base + '#/');
+    await page.reload();
+    await page.goto(base + '#/reading-run?ladder=1');
+    await page.locator('.rd-word.syl').waitFor();
+    const btns = await page.locator('.rd-ladder').innerText();
+    check(/Hear it/.test(btns) === audio, `ladder "Hear it" with sound ${audio ? 'on' : 'off'}: ${btns.replace(/\n/g, ' | ')}`);
+    check(/Read aloud/.test(btns) === (mic && !!canRec), `ladder "Read aloud" with the microphone ${mic ? 'on' : 'off'}: ${btns.replace(/\n/g, ' | ')}`);
+    await page.goto(base + '#/reading');
+    await page.locator('.rd-page h1').waitFor();
+  }
 
   // 7. Hebrew, dark mode, phone width: the screen and a read stay readable, Russian left to right.
   await seed(page, { ui: 'he', theme: 'dark' });

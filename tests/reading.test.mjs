@@ -34,10 +34,13 @@ test('words per minute: counted, kept when believable, compared with the last re
   assert.equal(R.wordCount('Кто-то звонил.'), 3, 'a hyphenated word is read as its parts');
   assert.equal(R.wordCount(ru.library[0].lines), 21);
   const cs = learner();
-  // too quick to be a read: not kept
+  // too quick to be a read: not kept — a tap at once, and a glance (21 words in 3.5 s is 360 a minute)
   const quick = R.recordRun(cs, 'ruL001', { words: 21, ms: 1500 }, NOW);
   assert.equal(quick.kept, false);
+  assert.equal(R.recordRun(cs, 'ruL001', { words: 21, ms: 3500 }, NOW).kept, false);
+  assert.equal(R.recordRun(cs, 'ruL001', { words: 60, ms: 9000 }, NOW).kept, false, '400 words a minute is skimming');
   assert.deepEqual(R.runsOf(cs, 'ruL001'), []);
+  assert.ok(R.MAX_WPM <= 400 && R.MIN_MS >= 5000);
   const a = R.recordRun(cs, 'ruL001', { words: 21, ms: 21000 }, NOW);
   assert.equal(a.wpm, 60);
   assert.equal(a.kept, true);
@@ -77,6 +80,27 @@ test('a read goes on the listening schedule: first due in two days, then rated f
   assert.ok(missed.card.due <= again.card.due);
   // not a literacy course: nothing here
   assert.deepEqual(R.readingList(COURSES.es, {}, NOW), []);
+});
+
+test("a unit's own text read here first is met as a story: marked read, its lines released, back on the schedule", () => {
+  const cs = learner('ru08');
+  L.syncCards(ru, cs);
+  const row = R.readingList(ru, cs, NOW).find((r) => r.id === 'ru08');
+  assert.ok(row && !row.read, 'listed once the unit is learned, not read yet');
+  const r = R.finishRead(ru, cs, row.src, { correct: 3, total: 3 }, NOW, () => 0.5);
+  assert.equal(r.first, true);
+  assert.equal(r.rating, null, 'a first read is not rated as a re-read');
+  assert.ok(cs.stories.ru08 && cs.stories.ru08.ts === NOW, 'marked read, as the course map and the session mark it');
+  assert.ok(cs.xp > 0 && r.xp === 0, 'its points booked once');
+  const transfer = ru.unitById.ru08.transfer || [];
+  if (transfer.length) assert.ok(transfer.every((it) => cs.intro[it.id]), 'its lines released as practice');
+  assert.equal(cs.ext.listen.cards.ru08.reps, 0);
+  assert.equal(cs.ext.listen.cards.ru08.due, dayStart(NOW) + 2 * DAY);
+  const later = R.readingList(ru, cs, NOW + 5 * DAY).find((x) => x.id === 'ru08');
+  assert.equal(later.read, true, '"Read again" from now on');
+  assert.ok(R.dueToReread(ru, cs, NOW + 3 * DAY).some((s) => s.id === 'ru08'), 'it comes back due');
+  // and read again, it is rated
+  assert.equal(R.finishRead(ru, cs, row.src, { correct: 3, total: 3 }, NOW + 3 * DAY, () => 0.5).rating, 3);
 });
 
 test('syllables for reading aloud, and a ladder of eight words of growing length', () => {
@@ -128,7 +152,7 @@ test('the seed texts: level 1, 20–60 words, taught letters only, readable wher
       assert.ok(l.st && l.st.replace(/́/g, '') === l.t, `${tx.id}: st matches t — ${l.t}`);
       assert.ok(l.en && /[֐-׿]/.test(l.he), `${tx.id}: en and he`);
     }
-    assert.ok(tx.questions.length >= 2 && tx.questions.length <= 3, tx.id);
+    assert.equal(tx.questions.length, 3, tx.id);
     for (const q of tx.questions) {
       assert.ok(q.answer >= 0 && q.answer < q.options.length && q.options.length === 3, tx.id);
       assert.ok(q.lines.every((i) => i >= 0 && i < tx.lines.length), tx.id);
