@@ -3,7 +3,7 @@
 //   · Write or Call: in a call the reply is heard first and its words stay hidden until tapped; the learner
 //     holds a button while speaking (push-to-talk); corrections of their turn appear once the reply has played.
 //   · a formal way of address; "Practise unit N"; situations for a trip;
-//   · a correction can be saved as one of the learner's own sentences (engine addOwnItem);
+//   · a correction can be saved as one of the learner's own sentences, with its meaning (engine addOwnItem);
 //   · "Make me a text": kept only when the learner knows at least 95% of its words (js/listen.js coverage);
 //   · the model in use and what a conversation costs (the cheapest model is the default, js/ai.js).
 
@@ -13,7 +13,7 @@ import { state, courseState, addTime, save } from '../store.js';
 import { COURSES } from '../courses.js';
 import {
   aiReady, ask, aiProblem, tutorSystem, parseTutor, aiModel, modelName, money, estimateCost, costOf,
-  addressOf, hasFormal, TRIPS, unitScenario, correctionOf, makeText,
+  addressOf, hasFormal, TRIPS, unitScenario, correctionParts, feedbackText, makeText,
 } from '../ai.js';
 import { speak, stopSpeaking, canRecognize, recognize } from '../tts.js';
 import { addOwnItem, unitOrder } from '../engine.js';
@@ -74,13 +74,15 @@ export function tutorView({ reply = '' } = {}) {
       if (m.role === 'user') {
         // In a call, the corrections of a turn come after the reply has been heard.
         const fb = m.feedback && !m.fbHold ? m.feedback : '';
-        const fix = fb && fb.trim() !== '✓' ? correctionOf(fb) : '';
+        const fix = fb && fb.trim() !== '✓' ? correctionParts(fb) : null;
         return h('div.bubble.me', h('bdi', m.text),
-          fb ? h('div.bubble-fb' + (fb.trim() === '✓' ? '.fine' : ''), mixed(fb, course)) : null,
+          fb ? h('div.bubble-fb' + (fb.trim() === '✓' ? '.fine' : ''), mixed(feedbackText(fb), course)) : null,
           fix ? h('button.btn.link.small.tu-save', {
             type: 'button', disabled: !!m.saved,
             onclick: () => {
-              const it = addOwnItem(course, { t: fix, from: 'tutor' });
+              // (with its meaning, so it is asked from its meaning like any sentence; without one it would
+              // only be heard and read back)
+              const it = addOwnItem(course, { t: fix.t, ...(fix.tr ? { [ui === 'he' ? 'he' : 'en']: fix.tr } : {}), from: 'tutor' });
               if (it) { m.saved = true; toast(t('saySaved')); paint(); }
             },
           }, t(m.saved ? 'saySaved' : 'tuSaveFix')) : null);

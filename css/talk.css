@@ -75,7 +75,19 @@
 .sc-sum > .hint { text-align: start; }
 .sc-said > summary { cursor: pointer; font-weight: 650; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
 .sc-said .story-row { align-items: center; }
+.sc-said .story-row > .story-text { flex: 1 1 0; }
 .sc-said .story-row .icon-btn { width: 36px; height: 36px; flex: none; margin-inline-start: auto; }
+/* A model the learner was shown: the recorder on a line of its own under the sentence, full width. */
+.sc-said .story-row.sc-has-rec { flex-wrap: wrap; row-gap: var(--s2); }
+.sc-said .story-row > .sc-rec { flex: 1 1 100%; min-width: 0; }
+.sc-fixed { font-style: normal; }
+/* Typed with a slip: the answer written right, under the learner's bubble. */
+.sc-fix { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; font-size: var(--t-sm); color: var(--muted); line-height: 1.45; }
+.sc-fix-k { font-weight: 650; }
+.sc-fix-t .tl { color: var(--ink); font-size: var(--t-md); }
+/* (as the session's "counted, mind the accent" sheet: the letters to fix in the warning colour) */
+.sc-fix mark { background: none; color: var(--warn); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.sc-fix mark.ch { text-decoration: none; background: var(--warn-soft); color: var(--warn); border-radius: 3px; box-shadow: inset 0 -2px 0 var(--warn); padding: 0 1px; }
 
 /* ── Say it your way ───────────────────────────────────────── */
 .say-card > h2 { font-size: var(--t-xl); line-height: 1.3; }
@@ -105,10 +117,20 @@
 .say-used:empty { display: none; }
 .say-out > .btn { align-self: flex-start; }
 .say-out > .btn[hidden] { display: none; }
-.say-model { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: var(--r-md); background: var(--sunken); }
+.say-model { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-radius: var(--r-md); background: var(--sunken); }
 .say-model[hidden] { display: none; }
-.say-model .row { justify-content: space-between; align-items: flex-start; gap: var(--s2); }
 .say-model .hint { text-align: start; }
+.say-help { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.say-help-q { color: var(--muted); }
+.say-help-row { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s2); }
+.say-help-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.say-help .tl { font-size: var(--t-lg); }
+.say-help .icon-btn { width: 40px; height: 40px; flex: none; }
+.say-in { display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
+.say-in > .say-type { align-self: stretch; }
+.say-in .mic-wrap { padding-bottom: 0; }
+.say-in .btn.link.small.say-swap { align-self: center; min-height: 44px; }
+.say-why { text-align: start; margin: 0; }
 .say-fixes { display: flex; flex-direction: column; gap: var(--s2); }
 .say-fixes:empty { display: none; }
 .say-fixes .hint { text-align: start; }

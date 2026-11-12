@@ -3496,7 +3496,7 @@ export default {
    },
    {
     "who": "Noa",
-    "t": "Encore ? Tu l'as oublié chez toi ?",
+    "t": "Encore ? Tu l'as oublié à la maison ?",
     "en": "Again? Did you leave it at home?",
     "he": "שוב? שכחת אותו בבית?",
     "use": true
@@ -3838,9 +3838,9 @@ export default {
    },
    {
     "who": "Léa",
-    "t": "Et toi, Dani ? Le dimanche, tu te lèves à quelle heure ?",
-    "en": "And you, Dani? On Sundays, what time do you get up?",
-    "he": "ואתה, דני? בימי ראשון באיזו שעה אתה קם?",
+    "t": "Et toi, Dani, le dimanche ? Tu te lèves à quelle heure ?",
+    "en": "And you, Dani, on Sundays? What time do you get up?",
+    "he": "ואתה, דני, בימי ראשון? באיזו שעה אתה קם?",
     "use": true
    },
    {

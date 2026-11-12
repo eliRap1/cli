@@ -13,8 +13,9 @@
 //     (W1-L): every line at 0.9×, then the learner's turn for 1.2× the line's length plus 1 s, then the line
 //     and the take. null where recording is not possible.
 //
-// Privacy: a take lives in memory only — the last one per text — and is never written to storage or
-// sent anywhere. The microphone is opened for a take and released right after it, so the speech
+// Privacy: a take lives in memory only — the last one per text, until the screen is left (a change of
+// route clears them all) — and is never written to storage or sent anywhere. The microphone is opened for
+// a take and released right after it, so the speech
 // recogniser of a session (which cannot share the microphone on some Android builds) can have it back,
 // and the voice is never played while the microphone is open (iOS lowers it then). Recording never
 // runs at the same time as recognition: this module only records.
@@ -76,10 +77,12 @@ export const tipKey = (lang) => {
 };
 
 // ── Takes, in memory only ────────────────────────────────────────────────────
-// The last take per text and language. A few are kept (going back to an earlier sentence still has its
-// take), never more: a take is a few dozen kilobytes.
+// The last take per text and language, while the learner is on the screen (a redraw of it keeps them). A
+// few are kept, never more: a take is a few dozen kilobytes. Leaving the screen clears them, so what the
+// button says ("until you leave this screen") is true.
 const TAKES_MAX = 12;
 const takes = new Map();
+globalThis.addEventListener?.('hashchange', () => takes.clear());
 const takeKey = (text, lang) => `${lang}\n${text}`;
 function keepTake(key, blob) {
   takes.delete(key);
@@ -162,6 +165,26 @@ const stopTake = () => playing?.();
 // The voice the learner hears everywhere else for this language (the course's chosen voice).
 const chosenVoice = (lang) => state.settings?.voices?.[String(lang).slice(0, 2).toLowerCase()] || '';
 
+// One pronunciation tip per language on a screen: a story's reveal or a scene's transcript has a button on
+// several lines, and the same tip under each would be a wall of repeats. Every button brings its tip; once
+// the screen is in the document (the buttons are made before it is), only the first of each language stays.
+let tipCheck = 0;
+function oneTipEach() {
+  tipCheck = 0;
+  const seen = new Set();
+  for (const el of document.querySelectorAll('.rec-tip[data-lang]')) {
+    el.hidden = seen.has(el.dataset.lang);
+    seen.add(el.dataset.lang);
+  }
+}
+// (after the current task, when the new screen has been put in place; again a moment later for a screen
+// that is put in after an await)
+function checkTips() {
+  if (tipCheck || typeof document === 'undefined') return;
+  tipCheck = setTimeout(oneTipEach, 0);
+  setTimeout(oneTipEach, 300);
+}
+
 // ── recordButton ─────────────────────────────────────────────────────────────
 // text: what to say (in the course's language); lang: its BCP-47 tag; rate: the learner's speech rate.
 // voice: the model's voice (default: the learner's chosen voice for the language); tip: false hides the
@@ -179,9 +202,11 @@ export function recordButton({ text, lang, rate = 1, voice = null, tip = true } 
   const steps = h('div.rec-steps', { hidden: true, 'aria-hidden': 'true' }, parts.flatMap((p, i) => (i ? [h('span.rec-sep', '·'), p] : [p])));
   const status = h('div.rec-status', { role: 'status', 'aria-live': 'polite' });
   const tipText = tip && tipKey(lang) ? t(tipKey(lang)) : '';
-  const root = h('div.rec', { role: 'group', 'aria-label': t('recRecord') },
+  // (rec-box, not rec: app.css already has .drill.rec, the recommended drill on Home)
+  const root = h('div.rec-box', { role: 'group', 'aria-label': t('recRecord') },
     h('div.rec-row', btn, again), steps, status,
-    tipText ? h('p.rec-tip', tipText) : null);
+    tipText ? h('p.rec-tip', { 'data-lang': tipKey(lang) }, tipText) : null);
+  if (tipText) checkTips();
 
   const paint = () => {
     btn.classList.toggle('live', mode === 'recording');

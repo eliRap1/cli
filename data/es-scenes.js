@@ -46,7 +46,7 @@ export default [
         app: ['¿Los dos con leche?', 'Vale. ¿Con leche?'],
         task: { en: 'Say you want milk in only one of them.', he: 'אמרו שאתם רוצים חלב רק באחד מהם.' },
         accept: [
-          { t: 'Uno con leche y otro sin leche.', alt: ['Uno con leche y uno sin leche.', 'Uno con leche y el otro sin leche.', 'Uno con leche y otro solo.', 'Uno con leche y uno solo.', 'Uno con leche, por favor.', 'Solo uno con leche.', 'Uno sí y uno no.', 'Uno sí y otro no.'] },
+          { t: 'Uno con leche y otro sin leche.', alt: ['Uno con leche y uno sin leche.', 'Uno con leche y el otro sin leche.', 'Uno con leche y otro sin.', 'Uno con leche y el otro sin.', 'Uno con leche y otro solo.', 'Uno con leche y uno solo.', 'Uno con leche, por favor.', 'Solo uno con leche.', 'Solo uno.', 'Uno sin leche.', 'Uno solo.', 'Uno sí y uno no.', 'Uno sí y otro no.'] },
         ],
         model: 'Uno con leche y otro sin leche.',
       },
@@ -67,6 +67,7 @@ export default [
         accept: [
           'es02:puedes_repetir',
           'es02:mas_despacio',
+          'es02:no_entiendo',
           'es07:como_dices',
           { t: '¿Perdón? ¿Cuánto es?', alt: ['¿Perdón?', '¿Cómo?', '¿Cuánto?', '¿Puede repetir?', 'Perdón, ¿puede repetir?', '¿Puede repetir, por favor?', 'Otra vez, por favor.', 'Perdón, no entiendo.', '¿Me lo puedes repetir?'] },
         ],
@@ -158,7 +159,7 @@ export default [
         task: { en: 'Greet them and say you have a booking — or, if you would rather, ask whether they have a room.', he: 'ברכו לשלום ואמרו שיש לכם הזמנה — או, אם תעדיפו, שאלו אם יש להם חדר.' },
         accept: [
           'es20:tengo_reserva',
-          { t: 'Buenas tardes. Tengo una reserva.', alt: ['Hola, buenas tardes. Tengo una reserva.', 'Hola, tengo una reserva.', 'Buenas tardes, tengo una reserva a nombre de Dani.', 'Tengo una reserva a nombre de Dani.', 'Hola, tengo una reservación.'] },
+          { t: 'Buenas tardes. Tengo una reserva.', alt: ['Hola, buenas tardes. Tengo una reserva.', 'Hola, tengo una reserva.', 'Buenas tardes, tengo una reserva a nombre de Dani.', 'Hola, buenas tardes. Tengo una reserva a nombre de Dani.', 'Hola, tengo una reserva a nombre de Dani.', 'Tengo una reserva a nombre de Dani.', 'Hola, tengo una reservación.'] },
           { t: 'Buenas tardes. ¿Tiene una habitación?', alt: ['Hola, ¿tiene una habitación?', '¿Tienen una habitación?', '¿Tiene una habitación libre?', '¿Tienen habitaciones?', 'No tengo reserva. ¿Tiene una habitación?', 'Quiero una habitación, por favor.', 'Una habitación, por favor.', 'Buenas tardes, quiero una habitación.'] },
         ],
         // no booking: straight to the nights
@@ -200,6 +201,7 @@ export default [
           { t: 'Perdón, ¿qué habitación?', alt: ['¿Qué habitación?', '¿Perdón? ¿Qué número?', '¿Qué número?', '¿Qué número, por favor?', '¿La habitación?', '¿Cuál es la habitación?', '¿Me lo puede repetir?', '¿Puede repetir?', 'Perdón, ¿puede repetir?', '¿Puede repetir, por favor?', '¿Perdón?'] },
           'es02:puedes_repetir',
           'es02:mas_despacio',
+          'es02:no_entiendo',
           'es07:como_dices',
         ],
         model: 'Perdón, ¿qué habitación?',

@@ -208,7 +208,7 @@ export default {
     'fr25:tu_m_entends': [{ t: "Oui, je t'entends.", en: 'Yes, I can hear you.', he: 'כן, אני שומע אותך.' }, { t: "Non, je ne t'entends pas.", en: "No, I can't hear you.", he: 'לא, אני לא שומע אותך.', alt: ["Non, je t'entends pas."] }, 'fr01:pardon'],
     'fr25:on_les_invite_samedi': ['fr16:d_accord', 'fr12:pourquoi_pas', 'fr26:bonne_idee', { t: 'Oui, on les invite !', en: "Yes, let's invite them!", he: 'כן, נזמין אותם!' }],
     'fr25:ta_voiture_je_peux_la_prendre': [{ t: 'Oui, tu peux la prendre.', en: 'Yes, you can take it.', he: 'כן, אתה יכול לקחת אותה.' }, 'fr05:pas_de_probleme', { t: 'Non, désolé. Ce soir, je la prends.', en: "No, sorry. I'm taking it tonight.", he: 'לא, סליחה. הערב אני לוקח אותה.', alt: ['Non, désolée. Ce soir, je la prends.'] }],
-    'fr25:je_le_prends': ['fr21:et_avec_ceci', 'fr21:ca_fait_combien'],
+    'fr25:je_le_prends': ['fr21:et_avec_ceci', { t: 'Très bien. Ça fait cinq euros.', en: "Very good. That's five euros.", he: 'מצוין. זה יוצא חמישה אירו.' }],
     'fr25:je_l_aime_bien': ['fr15:moi_aussi', 'fr16:ah_bon'],
     'fr25:je_ne_le_trouve_pas': ['fr09:un_moment', { t: "Un moment, je t'appelle !", en: "Hang on, I'll call you!", he: 'רגע, אני מתקשר אליך!' }],
     'fr25:je_l_ai_vu_hier_soir': ['fr16:ah_bon', 'fr16:c_est_vrai_q', { t: 'Il va bien ?', en: 'Is he well?', he: 'הוא בסדר?' }],

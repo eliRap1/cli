@@ -95,6 +95,26 @@ test('slot answers: any number, the learner\'s own name, place and time', () => 
   assert.ok(S.slotFrames(es, 'name').includes('Me llamo Dani.'));
 });
 
+// ── a slip in a typed answer ─────────────────────────────────────────────────
+test('typed with a slip: counted, with the answer written right, kept for the summary', () => {
+  const hotel = S.sceneById(es, 'es-hotel');
+  const st = { ...S.startScene(hotel, { rng: rng0 }), at: 5 };
+  const v = typed(es, hotel, st, 'puedo pagar con tarjetta');
+  assert.ok(v.ok && v.verdict === 'typo', JSON.stringify(v));
+  assert.match(v.best, /tarjeta/);
+  const next = S.answerScene(hotel, st, v);
+  assert.equal(next.log.at(-1).fix, v.best);
+  const cafe = S.sceneById(es, 'es-cafe');
+  const a = typed(es, cafe, { ...S.startScene(cafe), at: 3 }, 'Gracias, cuanto cuesta');
+  assert.ok(a.ok && a.verdict === 'accent' && /Cuánto/.test(a.best), JSON.stringify(a));
+  // right as typed: nothing to correct
+  const ok = typed(es, cafe, { ...S.startScene(cafe), at: 3 }, 'Gracias. ¿Cuánto es?');
+  assert.equal(ok.verdict, 'ok');
+  assert.ok(!('fix' in S.answerScene(cafe, { ...S.startScene(cafe), at: 3 }, ok).log.at(-1)));
+  // spoken answers carry no correction
+  assert.equal(S.gradeTurn(es, cafe, 3, ['gracias cuanto es']).best, '');
+});
+
 // ── repair ───────────────────────────────────────────────────────────────────
 test('a repair turn: the line comes fast, repair phrases answer it, the next line comes slowly', () => {
   const chemin = S.sceneById(fr, 'fr-chemin');
@@ -113,6 +133,20 @@ test('a repair turn: the line comes fast, repair phrases answer it, the next lin
   // answering a repair turn's line with something else is not a repair
   const st1 = S.answerScene(chemin, S.startScene(chemin, { rng: rng0 }), typed(fr, chemin, S.startScene(chemin), 'Pardon, où est la gare ?'));
   assert.ok(!typed(fr, chemin, st1, 'À gauche.').ok);
+  // of the course's repair list, a repair turn ("ask them to say it again") takes only the ask-again phrases:
+  // not "Do you speak English?", "How do you say…", "How do you spell it?", "I don't know this word"
+  for (const x of ['Vous parlez anglais ?', 'Comment on dit ça en français ?', 'Ça s\'écrit comment ?', 'Je ne connais pas ce mot.', 'Un moment, s\'il vous plaît.', 'Ça veut dire quoi ?']) {
+    assert.ok(!typed(fr, chemin, st1, x).ok, `${x}: not an answer to "ask them to say it again"`);
+  }
+  for (const x of ['Pardon ?', 'Je ne comprends pas.', 'Vous pouvez répéter, s\'il vous plaît ?', 'Encore une fois, s\'il vous plaît.']) assert.ok(typed(fr, chemin, st1, x).ok, x);
+  const kept = (c) => (c.repair || []).filter((id) => S.asksAgain(c.byId[id])).map((id) => c.byId[id].en);
+  for (const c of [fr, COURSES.de, COURSES.it, COURSES.pt]) {
+    for (const en of kept(c)) assert.ok(!/English|spell|write|mean|moment/i.test(en), `${c.id}: ${en}`);
+    assert.ok(kept(c).some((en) => /repeat|again|once more/i.test(en)) && kept(c).some((en) => /slow/i.test(en)), `${c.id}: repeat and slower kept`);
+  }
+  // on an ordinary turn any phrase of the list still has the line said again (asking is never wrong there)
+  const cafe = S.sceneById(fr, 'fr-cafe');
+  assert.ok(typed(fr, cafe, S.startScene(cafe), 'Vous parlez anglais ?').repeat);
 });
 
 test('asking for the line again on an ordinary turn costs nothing, twice', () => {
@@ -217,9 +251,16 @@ test('in a real session the scene comes right after the first new item, within i
   assert.equal(s.queue[i].id, 'es-cafe');
   assert.equal(s.queue[i - 1].kind, 'intro', 'right after the first new item');
   assert.equal(s.queue.findIndex((x) => x.kind === 'intro'), i - 1);
-  // a five-minute session has no room for it (a quarter-ish share of five minutes is less than a scene)
+  // a five-minute session has it too, planned at the short end (the slot's share of five minutes is 1.5)
   const short = new Session({ course: es, cs: learnerOf(es, unitsUpTo(es, 'es06')), minutes: 5, now: NOW, rng: () => 0.42, recentAccuracy: 0.95, me: {} });
-  assert.ok(!short.queue.some((x) => x.kind === 'scene'));
+  const sc = short.queue.find((x) => x.kind === 'scene');
+  assert.ok(sc, 'a scene in a 5-minute plan');
+  assert.equal(sc.ms, S.SCENE_MIN_MS);
+  assert.equal(short.queue[short.queue.indexOf(sc) - 1].kind, 'intro');
+  // less room than a short scene: none
+  const ctx = { course: es, cs: learnerOf(es, unitsUpTo(es, 'es06')), now: NOW, mode: 'daily', steps: [{ kind: 'intro' }] };
+  assert.equal(S.provideScene({ ...ctx, budgetMs: S.SCENE_MIN_MS - 1 }), null);
+  assert.equal(S.provideScene({ ...ctx, budgetMs: 180000 }).ms, S.SCENE_MS);
 });
 
 // ── stored data ──────────────────────────────────────────────────────────────
@@ -244,7 +285,7 @@ test('scenes and talk data survive the repair step, cleaned', () => {
 });
 
 // ── Say it your way ──────────────────────────────────────────────────────────
-test('say it your way: taught chunks in a transcript, starters, a model answer, the log', () => {
+test('say it your way: taught chunks in a transcript, starters, sentences to use, the log', () => {
   const unit = es.unitById.es61;
   const { segs, used } = S.chunkMarks('hola me pone un cafe con leche y una caña por favor', unit.items, es.lang);
   const hits = segs.filter((x) => x.id);
@@ -265,14 +306,35 @@ test('say it your way: taught chunks in a transcript, starters, a model answer, 
   assert.ok(st.some((it) => it.id === 'es61:nada_mas') && st.some((it) => it.id === 'es61:me_cobras'), 'solid ones first');
   assert.ok(st.every((it) => it.k !== 'r'), 'never what is only heard');
   assert.ok(S.talkUnits(es, cs).some((u) => u.id === 'es61'));
-  const m = S.modelAnswer(es, es.unitById.es02, { name: 'Noa' });
-  assert.ok(m.text && m.items.every((it) => /[.!?]$/.test(it.t)), 'whole sentences only');
-  const bar = S.modelAnswer(es, unit, {});
-  assert.ok(!/un café solo|una tapa de tortilla/.test(bar.text), 'never a bare phrase: ' + bar.text);
-  assert.ok(/¿Me pone un café con leche\?/.test(bar.text), bar.text);
-  assert.ok(m.items.length >= 3 && m.items.length <= 4);
-  const withDani = S.modelAnswer(es, { items: es.unitById.es02.items.filter((it) => /Dani/.test(it.t)) }, { name: 'Noa' });
-  assert.ok(withDani.items.length && /Noa/.test(withDani.text) && !/Dani/.test(withDani.text), 'the learner\'s own name, not Dani');
+  // what to say, without a model answer of the unit's own: sentences picked for the questions, never a
+  // paragraph put together from lines of different people (the receptionist's "Wie ist Ihr Name?")
+  const hotel = S.sayHelp(COURSES.de, COURSES.de.unitById.de16, {});
+  assert.equal(hotel.written, false);
+  const said = hotel.items.map((it) => it.t);
+  assert.ok(said.includes('Ich habe ein Zimmer reserviert.') && said.includes('Kann ich mit Karte zahlen?'), said.join(' | '));
+  assert.ok(!said.includes('Wie ist Ihr Name?') && !said.some((x) => /Ihr(en)? (Pass|Schlüssel)/.test(x)), 'not the receptionist\'s lines: ' + said.join(' | '));
+  assert.ok(hotel.items.length >= 3 && hotel.items.length <= 6 && hotel.items.every((it) => it.en));
+  const mk = (t, en, k = 's') => ({ id: 'x:' + t, t, en, he: 'ע', k });
+  const flat = { id: 'x', talk: { en: 'You are viewing a flat.', he: '', q: [{ en: 'Ask whether the bills are included.' }, { en: 'The owner asks what year you were born. Answer.' }] }, items: [
+    mk('¿Están incluidos los gastos?', 'Are the bills included?'),
+    mk('Está en el tercer piso.', 'It\'s on the third floor.'),
+    mk('¿En qué año naciste?', 'What year were you born? (informal)'),
+    mk('Nací en mil novecientos noventa.', 'I was born in 1990.'),
+    mk('Me llamo Dani.', 'My name is Dani.'),
+    mk('el gato', 'the cat', 'w'),
+    mk('Los gastos', 'the bills', 'r'),
+  ] };
+  const fh = S.sayHelp(es, flat, { name: 'Noa' }).items.map((it) => it.t);
+  assert.ok(fh.includes('¿Están incluidos los gastos?') && fh.includes('Nací en mil novecientos noventa.'), fh.join(' | '));
+  assert.ok(!fh.includes('¿En qué año naciste?'), 'the owner\'s question is not an answer to it');
+  assert.ok(!fh.includes('Los gastos'), 'never what is only heard');
+  assert.ok(!fh.includes('el gato'), 'nothing that fits nothing');
+  // a unit's own model answer (talk.model, one per question): that, with the learner's name for Dani
+  const own = S.sayHelp(es, { ...flat, talk: { ...flat.talk, model: ['¿Están incluidos los gastos?', 'Nací en mil novecientos noventa. Vivo con Dani.'] } }, { name: 'Noa' });
+  assert.equal(own.written, true);
+  assert.deepEqual(own.rows.map((r) => r.q?.en), flat.talk.q.map((q) => q.en));
+  assert.equal(own.rows[1].t, 'Nací en mil novecientos noventa. Vivo con Noa.');
+  assert.equal(S.sayHelp(es, { ...flat, talk: { ...flat.talk, model: 'Hola.' } }, {}).rows[0].q, null);
   for (let i = 0; i < S.TALK_LOG_MAX + 5; i++) S.logTalk(cs, 'es61', i % 3, NOW + i, 60000);
   assert.equal(cs.ext.talk.log.length, S.TALK_LOG_MAX);
   assert.deepEqual(cs.ext.talk.log.at(-1), { u: 'es61', r: (S.TALK_LOG_MAX + 4) % 3, ts: NOW + S.TALK_LOG_MAX + 4, ms: 60000 });
@@ -319,7 +381,10 @@ test('Talk labels exist in Hebrew and render in the Hebrew interface', async () 
     assert.equal(t('navTalk'), 'דיבור');
     assert.equal(t('tkQuickN', { n: 5 }), '5 שאלות שאתם יודעים לענות עליהן');
     assert.equal(t('tkIn2'), 'בעוד יומיים');
+    assert.equal(t('scShowMe'), 'להציג תשובה', 'a button: an infinitive');
   } finally { state.ui = ui; }
+  // a title at the end brings its own mark: the strings end without a full stop (talk.js adds one if needed)
+  for (const k of ['tkFirstScene', 'tkSayFirst']) for (const x of talkStrings[k]) assert.ok(/\{title\}$/.test(x), k);
 });
 
 // ── the tutor (B18) ──────────────────────────────────────────────────────────
@@ -338,10 +403,16 @@ test('the cheapest model is the default, with what a conversation costs', () => 
   const keyed = { settings: { aiKey: 'k', aiModel: AI.MODELS[0][0] }, ext: {} };
   assert.ok(!AI.defaultModel(keyed));
   assert.equal(keyed.settings.aiModel, AI.MODELS[0][0]);
-  // the cost of a request, from the token counts the API reports: cache reads at a tenth, writes at 1.25×
-  const [id, , inp, out] = AI.MODELS[0];
+  // the cost of a request, from the token counts the API reports: cache reads at each model's own price
+  // (Opus 5.5 and Sonnet 5.5: 0.05× the input price; Haiku 5.5: 0.1×), writes at 1.25×
+  const [id, , inp, out, read] = AI.MODELS[0];
   assert.equal(AI.costOf({ input_tokens: 1e6, output_tokens: 1e6 }, id), inp + out);
-  assert.equal(AI.costOf({ cache_read_input_tokens: 1e6, cache_creation_input_tokens: 1e6 }, id), inp * 0.1 + inp * 1.25);
+  assert.equal(AI.costOf({ cache_read_input_tokens: 1e6, cache_creation_input_tokens: 1e6 }, id), read + inp * 1.25);
+  const priceOf = (mid) => AI.MODELS.find((m) => m[0] === mid);
+  assert.equal(priceOf('claude-opus-5-5')[4], 0.2);
+  assert.equal(priceOf('claude-sonnet-5-5')[4], 0.1);
+  assert.ok(Math.abs(AI.costOf({ cache_read_input_tokens: 200000 }, 'claude-opus-5-5') - 0.04) < 1e-12);
+  assert.ok(Math.abs(AI.costOf({ cache_read_input_tokens: 1e6 }, 'claude-haiku-5-5') - priceOf('claude-haiku-5-5')[2] * 0.1) < 1e-12);
   assert.equal(AI.money(0.001), '< $0.01');
   assert.equal(AI.money(0.404), '$0.40');
 });
@@ -363,10 +434,16 @@ test('the tutor\'s instructions: formal address, About me only when allowed, a u
   assert.ok(!/\[\[/.test(sc), 'markup taken out');
   assert.equal(AI.TRIPS.length, 5);
   for (const tr of AI.TRIPS) assert.ok(talkStrings[tr.key], tr.key);
-  // a correction to save: the corrected sentence, never a line of Hebrew or a ✓
+  // a correction to save: the corrected sentence with its meaning, never a line of Hebrew or a ✓
   assert.equal(AI.correctionOf('Quiero un café.\n"quero" → quiero'), 'Quiero un café.');
+  assert.deepEqual(AI.correctionParts('Quiero un café. ||| אני רוצה קפה.\n"quero" → quiero'), { t: 'Quiero un café.', tr: 'אני רוצה קפה.' });
+  assert.deepEqual(AI.correctionParts('Quiero un café.'), { t: 'Quiero un café.', tr: '' });
+  assert.equal(AI.feedbackText('Quiero un café. ||| I want a coffee.\nquero → quiero'), 'Quiero un café. — I want a coffee.\nquero → quiero');
   assert.equal(AI.correctionOf('✓'), '');
+  assert.equal(AI.correctionParts('✓'), null);
   assert.equal(AI.correctionOf('תיקון: המשפט נכון'), '');
+  // the tutor is asked for the translation on the corrected sentence's line
+  assert.match(AI.tutorSystem(base), /corrected sentence, then " \|\|\| " and its English translation/);
 });
 
 test('"Make me a text" is kept only at 95% known words; corrections parse', async () => {

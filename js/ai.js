@@ -11,12 +11,14 @@ import { state } from './store.js';
 import { coverage } from './listen.js';
 
 const URL = 'https://api.anthropic.com/v1/messages';
-// [id, name, US$ per million input tokens, per million output tokens] — list prices (November 2026), for the
-// cost note: a cache write costs 1.25× the input price and a cache read 0.1× (see costOf).
+// [id, name, US$ per million input tokens, output tokens, cache reads] — list prices (November 2026), for the
+// cost note. Cache reads are priced per model (0.05× the input price on Opus 5.5 and Sonnet 5.5, 0.1× on
+// Haiku 5.5); a cache write (5-minute, as ask() asks for) is 1.25× the input price on all three. Haiku 5.5's
+// prices are those of a prompt of up to 100K tokens, which a tutor's request never comes near.
 export const MODELS = [
-  ['claude-opus-5-5', 'Claude Opus 5.5', 4, 20],
-  ['claude-sonnet-5-5', 'Claude Sonnet 5.5', 2, 10],
-  ['claude-haiku-5-5', 'Claude Haiku 5.5', 0.1, 0.5],
+  ['claude-opus-5-5', 'Claude Opus 5.5', 4, 20, 0.2],
+  ['claude-sonnet-5-5', 'Claude Sonnet 5.5', 2, 10, 0.1],
+  ['claude-haiku-5-5', 'Claude Haiku 5.5', 0.1, 0.5, 0.01],
 ];
 const HAS_FALLBACK = new Set(['claude-opus-5-5', 'claude-sonnet-5-5']);
 
@@ -53,9 +55,9 @@ export function costOf(usage, model = aiModel()) {
   const row = MODELS.find((m) => m[0] === model);
   if (!row || !usage) return 0;
   const n = (x) => (Number.isFinite(x) && x > 0 ? x : 0);
-  const [, , inp, out] = row;
+  const [, , inp, out, read = inp * 0.1] = row;
   return (n(usage.input_tokens) * inp + n(usage.cache_creation_input_tokens) * inp * 1.25
-    + n(usage.cache_read_input_tokens) * inp * 0.1 + n(usage.output_tokens) * out) / 1e6;
+    + n(usage.cache_read_input_tokens) * read + n(usage.output_tokens) * out) / 1e6;
 }
 // A rough ten-minute chat (judgement, from the shape of these requests): about 20 turns; the instructions and
 // the earlier turns are read from the cache after the first request; each answer with its thinking about
@@ -223,7 +225,7 @@ ${common(course, ui)}
 Format every reply as exactly three parts separated by lines containing only ===
 1. your reply in ${lang}
 2. a natural ${UI_NAME[ui]} translation of your reply
-3. feedback in ${UI_NAME[ui]} on the learner's last message: the corrected sentence alone on the first line, then one short line per listed error; or just ✓ (without repeating their message) if there is no error to list or nothing to correct yet
+3. feedback in ${UI_NAME[ui]} on the learner's last message: on the first line the corrected sentence, then " ||| " and its ${UI_NAME[ui]} translation; then one short line per listed error; or just ✓ (without repeating their message) if there is no error to list or nothing to correct yet
 
 Material the learner has studied so far:
 ${known.length ? known.join(' · ') : '(nothing yet — use only the most basic greetings)'}`;
@@ -248,7 +250,7 @@ ${common(course, ui)}
 Format every reply as exactly three parts separated by lines containing only ===
 1. your reply in ${course.name.en}
 2. a natural ${UI_NAME[ui]} translation of your reply
-3. feedback in ${UI_NAME[ui]} on the learner's last message: their message rewritten with every spelling mistake corrected, then one short line per misspelled word naming the rule for each mistake in it (for example: вада → вода, unstressed о written as а — check with воды, where it is stressed). For a letter that has no check word, say it has to be memorised; never invent a check word, and do not point to a related word with the same hard spot as if it explained the spelling. If there is nothing to correct, or this is the first message, part 3 is only ✓ (do not repeat their message)
+3. feedback in ${UI_NAME[ui]} on the learner's last message: their message rewritten with every spelling mistake corrected, then " ||| " and its ${UI_NAME[ui]} translation, on the first line; then one short line per misspelled word naming the rule for each mistake in it (for example: вада → вода, unstressed о written as а — check with воды, where it is stressed). For a letter that has no check word, say it has to be memorised; never invent a check word, and do not point to a related word with the same hard spot as if it explained the spelling. If there is nothing to correct, or this is the first message, part 3 is only ✓ (do not repeat their message)
 
 Words and sentences they have practised spelling so far (reuse them when they fit naturally):
 ${known.length ? known.join(' · ') : '(nothing yet — keep to very common short words)'}`;
@@ -259,14 +261,19 @@ export function parseTutor(text) {
   return { reply: parts[0] || text, gloss: parts[1] || '', feedback: parts[2] || '' };
 }
 
-// The corrected sentence of a feedback part (its first line), to save as an own sentence — '' when there is
-// nothing to save (✓, or a first line that is an explanation in Hebrew rather than the sentence).
-export function correctionOf(feedback) {
+// The corrected sentence of a feedback part (its first line: "sentence ||| translation"), to save as an own
+// sentence with its meaning — null when there is nothing to save (✓, or a first line that is an explanation
+// in Hebrew rather than the sentence). { t, tr }: tr is '' when the reply left the translation out.
+export function correctionParts(feedback) {
   const first = String(feedback || '').split('\n').map((s) => s.trim()).find(Boolean) || '';
-  const clean = first.replace(/^(corrected|correction|correct|תיקון|מתוקן|נכון)\s*[:：]\s*/iu, '').replace(/^["“„«']+|["”»']+$/g, '').trim();
-  if (!clean || /✓/.test(clean) || /[֐-׿]/.test(clean) || !/\p{L}/u.test(clean) || clean.length > 200) return '';
-  return clean;
+  const [head, tr = ''] = first.split('|||').map((x) => x.trim());
+  const clean = head.replace(/^(corrected|correction|correct|תיקון|מתוקן|נכון)\s*[:：]\s*/iu, '').replace(/^["“„«']+|["”»']+$/g, '').trim();
+  if (!clean || /✓/.test(clean) || /[֐-׿]/.test(clean) || !/\p{L}/u.test(clean) || clean.length > 200) return null;
+  return { t: clean, tr: tr.replace(/^["“„«']+|["”»']+$/g, '').trim().slice(0, 200) };
 }
+export const correctionOf = (feedback) => correctionParts(feedback)?.t || '';
+// The feedback as shown: the translation after the corrected sentence instead of the "|||" mark.
+export const feedbackText = (feedback) => String(feedback || '').replace(/\s*\|\|\|\s*/, ' — ');
 
 export function explainMistake({ course, item, answer, chosen = false, ex, ui }) {
   return ask({

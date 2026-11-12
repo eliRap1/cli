@@ -3476,7 +3476,7 @@ export default {
    {
     "who": "Marco",
     "t": "Signora, scusi… oggi sto male.",
-    "en": "Signora, I'm sorry… I'm not well today. (formal)",
+    "en": "Signora, I'm sorry… I'm ill today. (formal)",
     "he": "גברתי, סליחה… היום אני חולה. (רשמי)",
     "use": true
    },
@@ -3636,8 +3636,8 @@ export default {
    {
     "who": "Dani",
     "t": "Sì, mi piace molto. Scusi, posso provarla?",
-    "en": "Yes, I really like it. Excuse me, can I try it on? (formal)",
-    "he": "כן, הוא מאוד מוצא חן בעיניי. סליחה, אפשר למדוד אותו? (רשמי)",
+    "en": "Yes, I really like it. Excuse me, can I try it on? (the jacket; formal)",
+    "he": "כן, הוא מאוד מוצא חן בעיניי. סליחה, אפשר למדוד אותו? (את הז׳קט; רשמי)",
     "use": true
    },
    {
@@ -3667,8 +3667,8 @@ export default {
    {
     "who": "Dani",
     "t": "Cento euro? Beh… va bene, la prendo!",
-    "en": "A hundred euros? Well… OK, I'll take it!",
-    "he": "מאה אירו? טוב… בסדר, אני אקח אותו!",
+    "en": "A hundred euros? Well… OK, I'll take it! (the jacket)",
+    "he": "מאה אירו? טוב… בסדר, אני אקח אותו! (את הז׳קט)",
     "use": true
    },
    {
@@ -3699,9 +3699,9 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "Scusi, signora: la giacca la prendo domani!",
-    "en": "Excuse me, madam: I'll take the jacket tomorrow! (formal)",
-    "he": "סליחה, גברתי: את הז׳קט אני אקח מחר! (רשמי)",
+    "t": "Scusi, signora: la prendo domani!",
+    "en": "Excuse me, madam: I'll take it tomorrow! (the jacket; formal)",
+    "he": "סליחה, גברתי: אני אקח אותו מחר! (את הז׳קט; רשמי)",
     "use": true
    }
   ],
@@ -4330,9 +4330,9 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "Ho preso il treno, ma il treno era in ritardo. Sono arrivato alle dieci.",
-    "en": "I took the train, but the train was late. I got there at ten.",
-    "he": "לקחתי את הרכבת, אבל הרכבת איחרה. הגעתי בעשר.",
+    "t": "Ho preso il treno, ma era in ritardo. Sono arrivato alle dieci.",
+    "en": "I took the train, but it was late. I got there at ten.",
+    "he": "לקחתי את הרכבת, אבל היא איחרה. הגעתי בעשר.",
     "use": true
    },
    {
@@ -4352,6 +4352,30 @@ export default {
     "t": "Sì! E il mio telefono era a casa di Giulia.",
     "en": "Yes! And my phone was at Giulia's place.",
     "he": "כן! והטלפון שלי היה אצל ג׳וליה בבית."
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "E Giulia? Cos'ha detto?",
+    "en": "And Giulia? What did she say?",
+    "he": "וג׳וליה? מה היא אמרה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Ha detto: «Scusa, Dani! Al mio cane piace molto il tuo telefono!»",
+    "en": "She said: \"Sorry, Dani! My dog really likes your phone!\"",
+    "he": "היא אמרה: \"סליחה, דני! הכלב שלי מאוד אוהב את הטלפון שלך!\""
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Davvero? E poi cos'è successo?",
+    "en": "Really? And then what happened?",
+    "he": "באמת? ואז מה קרה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Prima abbiamo mangiato una pizza, poi siamo andati a ballare. Il cane? Ha dormito tutto il tempo!",
+    "en": "First we ate a pizza, then we went dancing. The dog? It slept the whole time!",
+    "he": "קודם אכלנו פיצה, ואחר כך הלכנו לרקוד. הכלב? הוא ישן כל הזמן!"
    },
    {
     "who": "Dani",

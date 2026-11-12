@@ -8,9 +8,14 @@
 //
 // Scheduling, outside FSRS (a contrast is a skill, not an item to remember):
 //   · while the learner is in the first units (units begun ≤ the contrast's `until`): about twice a week
-//     (every OFTEN_DAYS) until it is heard right ≥90% on two separate days;
+//     (every OFTEN_DAYS, ROADMAP B5) until it is heard right ≥90% on two separate days;
 //   · after that — or once the learner has gone past `until` — once a month, as a check;
 //   · a day at <80% after mastery takes the mastery back (the ear has not kept it).
+// Two contrasts are learnt at a time (OPEN_MAX), and the daily slot plans a round at most every other day
+// (GAP_DAYS): with every contrast of a course open at once, a learner at 85% met a 90 s round every single
+// day for weeks — far over the time the roadmap gives sounds (§2: a weekly 90 s block). Two at a time,
+// each comes every 3–4 days, as B5 asks, and a learner meets about three rounds a week. A contrast that
+// takes long gives way after a turn (TURN_DAYS days of practice) and comes back once the others had theirs.
 // "Units begun" counts units with any item met, so a learner on a goal track (B25) or placed further on is
 // measured by how far they have come, not by the number of the unit they started with.
 //
@@ -25,6 +30,8 @@ export const PKG = 'sounds';
 export const TRIALS = 20, MIN_TRIALS = 10, TRIAL_MS = 4500;
 // About twice a week while it is being learnt; once a month after.
 export const OFTEN_DAYS = 3, MONTHLY_DAYS = 30;
+// Learnt at a time; days of practice in a turn; days from one round of the daily session to the next.
+export const OPEN_MAX = 2, TURN_DAYS = 4, GAP_DAYS = 2;
 // Mastered: at least MASTER right on MASTER_DAYS separate days, each with MIN_N trials or more. A later day
 // below LAPSE (with MIN_N trials) takes it back.
 export const MASTER = 0.9, MASTER_DAYS = 2, MIN_N = 10, LAPSE = 0.8;
@@ -39,6 +46,17 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const ID = /^[a-z0-9_-]{1,40}$/i;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const nat = (x) => (Number.isFinite(x) && x > 0 ? Math.floor(x) : 0);
+
+// A day key that names a real day (not 2026-13-45) and is not after tomorrow. A day ahead of the clock (a
+// backup from a phone set wrong) would sort last, read as the latest round and hold its contrast back for
+// months; tomorrow is still allowed for a phone that crossed the date line.
+export function realDay(key, now = Date.now()) {
+  if (typeof key !== 'string' || !DAY_KEY.test(key)) return false;
+  const [y, m, d] = key.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return false;
+  return key <= dayKey(now + DAY);
+}
 
 // ── The contrasts of a course ────────────────────────────────────────────────
 // The literacy course has none (its problem is spelling, not hearing), and an entry that cannot be played
@@ -63,9 +81,9 @@ export const recordOf = (cs, id) => (isObj(cs?.ext?.[PKG]?.[id]) && Array.isArra
 // mastery takes it back. `kept`: the mastery stored earlier. It counts only when it is older than every day
 // still kept (days beyond KEEP are dropped, and with them the evidence: the stored day stands for it);
 // otherwise the days themselves decide.
-export function masteredOf(days, kept = null) {
+export function masteredOf(days, kept = null, now = Date.now()) {
   let good = 0, at = null;
-  if (kept && DAY_KEY.test(kept) && (!days.length || kept < days[0].d)) { good = MASTER_DAYS; at = kept; }
+  if (kept && realDay(kept, now) && (!days.length || kept < days[0].d)) { good = MASTER_DAYS; at = kept; }
   for (const x of days) {
     if (!(x.n >= MIN_N)) continue;
     const acc = x.ok / x.n;
@@ -81,15 +99,16 @@ export function masteredOf(days, kept = null) {
 }
 
 // The package's sanitizer: days merged per day key and sorted, counts made whole and consistent (ok ≤ n),
-// mastery recomputed from them; what cannot be read is dropped.
-export function cleanSounds(raw) {
+// mastery recomputed from them; what cannot be read is dropped, and so is a day that is not a real date
+// or lies in the future (realDay). ctx: what the store passes ({ scope, courseId }); now, for the tests.
+export function cleanSounds(raw, { now = Date.now() } = {}) {
   if (!isObj(raw)) return undefined;
   const out = {};
   for (const [id, r] of Object.entries(raw).slice(0, MAX_CONTRASTS)) {
     if (!ID.test(id) || !isObj(r)) continue;
     const byDay = new Map();
     for (const x of Array.isArray(r.days) ? r.days : []) {
-      if (!isObj(x) || typeof x.d !== 'string' || !DAY_KEY.test(x.d)) continue;
+      if (!isObj(x) || !realDay(x.d, now)) continue;
       const n = Math.min(MAX_DAY_N, nat(x.n));
       if (!n) continue;
       const ok = Math.min(n, nat(x.ok));
@@ -99,7 +118,7 @@ export function cleanSounds(raw) {
     const days = [...byDay.values()].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
     const kept = days.slice(-KEEP);
     const rec = { days: kept };
-    const m = masteredOf(kept, typeof r.mastered === 'string' ? r.mastered : null);
+    const m = masteredOf(kept, typeof r.mastered === 'string' ? r.mastered : null, now);
     if (m) rec.mastered = m;
     out[id] = rec;
   }
@@ -133,13 +152,30 @@ function keyStart(key) {
 export const daysSince = (key, now) => Math.round((dayStart(now) - keyStart(key)) / DAY);
 export const lastDay = (rec) => (rec.days.length ? rec.days[rec.days.length - 1].d : null);
 
+// The contrasts being learnt now (a Set of ids): of those in their 'often' phase that can be heard here, at
+// most OPEN_MAX — the ones with the fewest turns behind them (a turn: TURN_DAYS days of practice), in the
+// data's order, which is the order they matter in. So the first two are learnt first; one heard right
+// leaves and the next comes in; one that takes long gives way after its turn and comes back after the
+// others had theirs. voices: the device's list (null: not known yet), as in playable().
+export function openIds(course, cs, voices = null) {
+  const list = contrasts(course).map((c, k) => ({ c, k }))
+    .filter(({ c }) => phaseOf(course, cs, c) === 'often' && playable(voices, course.lang, c))
+    .map(({ c, k }) => ({ id: c.id, k, turn: Math.floor(recordOf(cs, c.id).days.length / TURN_DAYS) }))
+    .sort((a, b) => a.turn - b.turn || a.k - b.k);
+  return new Set(list.slice(0, OPEN_MAX).map((x) => x.id));
+}
+
 // When a contrast is next due: { phase, due, inDays (0 when due), last }. Never practised: due now.
-export function dueOf(course, cs, contrast, now) {
-  const phase = phaseOf(course, cs, contrast);
+// phase 'waiting': in its 'often' phase, but not among the contrasts learnt now (openIds); it is not due
+// until its turn comes. opts.voices: the device's list; opts.open: openIds, when already worked out.
+export function dueOf(course, cs, contrast, now, { voices = null, open = null } = {}) {
+  let phase = phaseOf(course, cs, contrast);
   const last = lastDay(recordOf(cs, contrast.id));
-  if (phase === 'closed') return { phase, due: false, inDays: Infinity, last };
+  if (phase === 'often' && !(open || openIds(course, cs, voices)).has(contrast.id)) phase = 'waiting';
+  if (phase === 'closed' || phase === 'waiting') return { phase, due: false, inDays: Infinity, last };
   if (!last) return { phase, due: true, inDays: 0, last };
-  const left = Math.max(0, intervalOf(phase) - daysSince(last, now));
+  // (a last day after today — the clock moved back — counts as today)
+  const left = Math.max(0, intervalOf(phase) - Math.max(0, daysSince(last, now)));
   return { phase, due: left === 0, inDays: left, last };
 }
 
@@ -163,15 +199,21 @@ export function playable(voices, lang, contrast) {
 // Due contrasts that can be played, the one waited for longest first (never practised first, in the data's
 // order, which is the order they matter in).
 export function dueContrasts(course, cs, now, { voices = null } = {}) {
-  const list = contrasts(course).map((c, k) => ({ c, k, due: dueOf(course, cs, c, now) }))
+  const open = openIds(course, cs, voices);
+  const list = contrasts(course).map((c, k) => ({ c, k, due: dueOf(course, cs, c, now, { voices, open }) }))
     .filter((x) => x.due.due && playable(voices, course.lang, x.c));
   return list.sort((a, b) => (a.due.last || '') < (b.due.last || '') ? -1 : (a.due.last || '') > (b.due.last || '') ? 1 : a.k - b.k).map((x) => x.c);
 }
 
-// Any round today, of any contrast: one round a day is enough (90 s of a 10-minute day).
+// Any round today, of any contrast.
 export function practisedToday(course, cs, now) {
   const today = dayKey(now);
   return contrasts(course).some((c) => lastDay(recordOf(cs, c.id)) === today);
+}
+// Any round in the last `days` days (today included), of any contrast: the daily slot plans one at most
+// every GAP_DAYS days.
+export function practisedWithin(course, cs, now, days = GAP_DAYS) {
+  return contrasts(course).some((c) => { const d = lastDay(recordOf(cs, c.id)); return !!d && daysSince(d, now) < days; });
 }
 
 // Trials that fit a budget: up to 20, at least 10 (fewer would not say much about the day).
@@ -186,13 +228,14 @@ export const stepFor = (contrast, n = TRIALS) => ({ kind: 'pairs', id: contrast.
 // ── The daily slot (js/registry.js) ──────────────────────────────────────────
 // A round in the middle of the day's plan (a change of pace, and early enough not to be cut off by the
 // time running out), only: in a daily session (not the catch-up), with sound on, after the learner's first
-// day (day one is for the first words), at most once a day, and when a contrast is due and can be heard.
+// day (day one is for the first words), at most every other day (GAP_DAYS, any contrast, a round from the
+// Sounds screen too), and when a contrast is due and can be heard.
 export function provideSounds(ctx) {
   const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, tog = null, budgetMs = Infinity, voices = null } = ctx;
   if (mode !== 'daily' || catchUp || (tog && tog.audio === false)) return null;
   if (!contrasts(course).length) return null;
   if (Number.isFinite(cs.started) && dayStart(cs.started) >= dayStart(now)) return null;
-  if (practisedToday(course, cs, now)) return null;
+  if (practisedWithin(course, cs, now, GAP_DAYS)) return null;
   const n = trialsFor(budgetMs);
   if (!n) return null;
   const next = dueContrasts(course, cs, now, { voices })[0];
@@ -264,7 +307,7 @@ export function finishPairs(cs, id, { n = 0, ok = 0 } = {}, now = Date.now()) {
   if (today) { today.n = Math.min(MAX_DAY_N, today.n + n); today.ok = Math.min(today.n, today.ok + ok); } else days.push({ d, n, ok });
   const kept = days.slice(-KEEP);
   const rec = { days: kept };
-  const m = masteredOf(kept, typeof before.mastered === 'string' ? before.mastered : null);
+  const m = masteredOf(kept, typeof before.mastered === 'string' ? before.mastered : null, now);
   if (m) rec.mastered = m;
   box[id] = rec;
   return { rec, mastered: !!m && !before.mastered, lost: !m && !!before.mastered, xp: 1 + Math.floor(ok / 5) };

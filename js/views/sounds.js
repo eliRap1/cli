@@ -6,12 +6,12 @@
 // slower each time; the two written words are shown; a tap says right or wrong at once, and both words can
 // be heard one after the other. A miss plays both by itself — hearing the two side by side is the point.
 
-import { h, icon, tl, leave, go } from '../ui.js';
+import { h, icon, tl, leave, go, refresh } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerStep, registerRoute } from '../registry.js';
-import { speak, stopSpeaking, voicesFor, hasVoice, regionName } from '../tts.js';
+import { speak, stopSpeaking, voicesFor, hasVoice, regionName, onVoices } from '../tts.js';
 import { recordButton } from '../record.js';
 import * as S from '../sounds.js';
 
@@ -24,6 +24,8 @@ const regionOfContrast = (c) => (c.region ? regionName(String(c.region).toUpperC
 // "today", "yesterday", "2 days ago" (Hebrew has a dual: לפני יומיים); and ahead: "tomorrow", "in 2 days".
 const agoText = (n) => (n <= 0 ? t('sndToday') : n === 1 ? t('sndAgo1') : n === 2 ? t('sndAgo2') : t('sndAgoN', { n }));
 const inText = (n) => (n <= 1 ? t('sndIn1') : n === 2 ? t('sndIn2') : t('sndInN', { n }));
+// When a contrast comes back, after a round: in N days, or after the two sounds learnt now (S.openIds).
+const dueText = (due) => (due.phase === 'waiting' ? t('sndWaiting') : due.due ? t('sndDueNow') : t('sndDueIn', { when: inText(due.inDays) }));
 // A tip or label mixes the interface language with words of the course. Plain text, on purpose: the Hebrew
 // strings carry a right-to-left mark where a word of the course follows punctuation ("(pero); ‏rr"), so the
 // browser's own bidi puts every word and mark in reading order (ui.js mixed() would join "(pero); rr"
@@ -34,13 +36,14 @@ const labelOf = (c) => pick(c.label);
 // A pair said in one go, to record yourself: "pero, perro"; two sentences one after the other.
 const pairText = (a, b) => (/[.?!…]$/.test(a) ? `${a} ${b}` : `${a}, ${b}`);
 
-// The word of a pair, tappable to hear it (in the learner's own voice).
-function wordChip(word, course, extra = null) {
+// The word of a pair, tappable to hear it (in the learner's own voice). role: what the word was ("played",
+// "your answer"), for a screen reader — on screen it heads the column.
+function wordChip(word, course, role = null) {
   return h('button.snd-chip', {
     type: 'button',
-    'aria-label': `${t('aPlay')}: ${word}`,
+    'aria-label': `${t('aPlay')}: ${word}${role ? ` (${role})` : ''}`,
     onclick: (e) => { e.stopPropagation(); speak(word, course.lang, { rate: state.settings.rate, voice: state.settings.voices[course.id] || '' }); },
-  }, icon('play', 16), tl(word, course), extra ? h('span.snd-chip-k', extra) : null);
+  }, icon('play', 16), tl(word, course));
 }
 
 // The note about voices: none installed, or only one (more voices help the ear: Thomson 2018).
@@ -61,7 +64,9 @@ export function runPairs({ contrast, course, cs, body, foot, setEnter, audio = (
   const lang = course.lang;
   const trials = S.makeTrials(contrast, n, rng);
   let voices = S.voicesForContrast(voicesFor(lang), lang, contrast) || [];
-  let i = 0, ok = 0, token = 0, auto = 0, prev = null, over = false;
+  // result: the round as recorded, once the result is on screen. A round is recorded once: from then on
+  // nothing may run a trial again or record it a second time (the sound switched off and on, a late tap).
+  let i = 0, ok = 0, token = 0, auto = 0, prev = null, over = false, result = null;
   const missed = [];
 
   const primary = (label, fn) => {
@@ -82,12 +87,14 @@ export function runPairs({ contrast, course, cs, body, foot, setEnter, audio = (
   // Skipped: what was answered counts only when it is enough to say something about the day (MIN_N).
   function skip() {
     stop();
+    if (result) return end(result);
     if (i >= S.MIN_N) return summary(i);
     end({ xp: 0, n: 0, ok: 0 });
   }
 
   // Sound off (or switched off during the round): nothing to hear, so say so; it can go on when it is back.
   function silent() {
+    if (result) return; // the result has nothing left to play
     stop();
     show(h('div.card.snd-card', head(t('sndEyebrow')), h('p.snd-note.warn', t('sndSoundOff'))),
       [skipBtn(), primary(t('sndTryAgain'), () => (audio() ? (i ? trial() : intro()) : silent()))]);
@@ -110,6 +117,7 @@ export function runPairs({ contrast, course, cs, body, foot, setEnter, audio = (
   const play = (tr, word = S.heardWord(tr)) => speak(word, tr.voice?.lang || lang, { voice: tr.voice?.name || state.settings.voices[course.id] || '', rate: tr.rate });
 
   function trial() {
+    if (result) return;
     if (i >= trials.length) return summary(trials.length);
     if (!audio()) return silent();
     const mine = ++token;
@@ -175,10 +183,12 @@ export function runPairs({ contrast, course, cs, body, foot, setEnter, audio = (
 
   // The round's result: the count (no other score), what was mixed up, and saying a pair yourself.
   function summary(count) {
+    if (result) return;
     stop();
     const res = S.finishPairs(cs, contrast.id, { n: count, ok }, Date.now());
+    result = { xp: res.xp, n: count, ok };
     save();
-    const due = S.dueOf(course, cs, contrast, Date.now());
+    const due = S.dueOf(course, cs, contrast, Date.now(), { voices: deviceVoices(lang) });
     const seen = new Set();
     const mixedUp = missed.filter(({ tr }) => { const k = tr.a + '|' + tr.b; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
     const sayPair = mixedUp[0]?.tr || trials[Math.floor(rng() * trials.length)] || { a: contrast.pairs[0][0], b: contrast.pairs[0][1] };
@@ -187,15 +197,17 @@ export function runPairs({ contrast, course, cs, body, foot, setEnter, audio = (
     show(h('div.card.snd-card.snd-sum', head(t('sndEyebrow')),
       h('div.snd-score', t('sndScore', { ok, n: count })),
       res.mastered ? h('p.snd-good', icon('award', 18), h('span', t('sndMasteredNow')))
-        : h('p.hint', t('sndDueIn', { when: inText(due.inDays) })),
+        : h('p.hint', dueText(due)),
+      // (two columns, headed once: a label inside each chip left the word too little room, and it broke)
       mixedUp.length ? h('div.snd-mixed', h('div.label', t('sndMixed')),
+        h('div.snd-miss-head', { 'aria-hidden': 'true' }, h('span', t('sndPlayed')), h('span', t('sndChosen'))),
         mixedUp.map(({ tr, chosen }) => h('div.snd-miss', wordChip(S.heardWord(tr), course, t('sndPlayed')), wordChip(chosen, course, t('sndChosen'))))) : null,
       rec ? h('div.snd-say', h('div.label', t('sndSayIt')), h('div.snd-pair', h('bdi', tl(`${sayPair.a} · ${sayPair.b}`, course))), rec) : null),
-    primary(t('continue'), () => end({ xp: res.xp, n: count, ok })));
+    primary(t('continue'), () => end(result)));
   }
 
   intro();
-  return { stop, mute: () => { if (!over) silent(); } };
+  return { stop, mute: () => { if (!over && !result) silent(); } };
 }
 
 // ── In a session ─────────────────────────────────────────────────────────────
@@ -268,17 +280,23 @@ function soundsView() {
   const now = Date.now();
   const list = S.contrasts(course);
   const voices = deviceVoices(course.lang);
+  const open = S.openIds(course, cs, voices);
+
+  // A regional contrast: played only in voices of its region; none of them here; or the device has not
+  // listed its voices yet (common for a moment after start) — then the screen is drawn again when it does.
+  const regionNote = (c, canPlay) => (!c.region ? null
+    : h('p.snd-note', icon('info', 18), h('span', t(voices === null ? 'sndRegionWait' : canPlay ? 'sndRegion' : 'sndNeedsRegion', { region: regionOfContrast(c) }))));
 
   const item = (c) => {
     const st = S.statsOf(cs, c.id, now);
-    const due = S.dueOf(course, cs, c, now);
+    const due = S.dueOf(course, cs, c, now, { voices, open });
     const canPlay = S.playable(voices, course.lang, c);
     const p = c.pairs[0];
+    // (one that cannot be heard here waits for a voice, not for its turn: its note says so)
     const when = st.mastered ? t('sndMastered')
-      : due.phase === 'closed' ? null
-        : due.due ? t('sndDueNow') : t('sndDueIn', { when: inText(due.inDays) });
+      : due.phase === 'closed' || (due.phase === 'waiting' && !canPlay) ? null : dueText(due);
     const rec = recordButton({ text: pairText(p[0], p[1]), lang: course.lang, rate: state.settings.rate, tip: false });
-    return h('li.snd-item' + (due.due && canPlay ? '.due' : '') + (st.mastered ? '.mastered' : ''),
+    return h('li.snd-item' + (due.due && canPlay ? '.due' : '') + (st.mastered ? '.mastered' : '') + (due.phase === 'waiting' ? '.waiting' : ''),
       h('div.snd-head',
         h('h2.snd-name', labelOf(c)),
         st.mastered ? h('span.snd-badge', icon('check', 16)) : null),
@@ -287,7 +305,7 @@ function soundsView() {
         st.last ? h('span', t('sndLast', { ok: st.last.ok, n: st.last.n, when: agoText(st.ago) })) : h('span', t('sndNever')),
         st.month.n && st.month.n !== st.last?.n ? h('span', t('sndMonth', { pct: S.pct(st.month.ok, st.month.n), n: st.month.n })) : null),
       when ? h('div.snd-due', when) : null,
-      c.region ? h('p.snd-note', icon('info', 18), h('span', t(canPlay ? 'sndRegion' : 'sndNeedsRegion', { region: regionOfContrast(c) }))) : null,
+      regionNote(c, canPlay),
       h('details.snd-more', h('summary', t('sndHearIt')),
         h('p.snd-tip', tipOf(c)),
         rec ? h('div.snd-say', h('div.label', t('sndSayIt')), rec) : null),
@@ -298,7 +316,7 @@ function soundsView() {
       }, icon('ear', 18), ' ', t('sndPractise'))));
   };
 
-  return h('div.page.snd-page',
+  const root = h('div.page.snd-page',
     h('header.top', h('h1', t('sndTitle')), h('div.sub', langName(course))),
     list.length ? [
       h('p.lead', t('sndLead', { lang: langName(course) })),
@@ -306,6 +324,10 @@ function soundsView() {
       h('ul.snd-list', list.map(item)),
       h('p.hint.snd-how', t('sndHow')),
     ] : h('div.card.snd-empty', h('p', t(course.script ? 'sndNoneRead' : 'sndNone'))));
+  // The voice list arrives a moment after start on many phones: draw the screen again once it has.
+  const unsub = voices === null && list.length ? onVoices(() => { if (deviceVoices(course.lang) !== null) { unsub(); refresh(); } }) : null;
+  root._cleanup = () => unsub?.();
+  return root;
 }
 
 // ── For Home and Progress (one line each, by their owners) ───────────────────
@@ -313,7 +335,8 @@ function soundsView() {
 function readiness(course, cs, now = Date.now()) {
   const voices = deviceVoices(course.lang);
   const list = S.contrasts(course).filter((c) => S.playable(voices, course.lang, c));
-  const due = list.map((c) => S.dueOf(course, cs, c, now)).filter((d) => d.phase !== 'closed');
+  const open = S.openIds(course, cs, voices);
+  const due = list.map((c) => S.dueOf(course, cs, c, now, { voices, open })).filter((d) => d.phase !== 'closed' && d.phase !== 'waiting');
   return { list, ready: due.filter((d) => d.due).length, soonest: Math.min(...due.map((d) => d.inDays)), mastered: list.filter((c) => S.recordOf(cs, c.id).mastered).length };
 }
 
@@ -322,12 +345,20 @@ function readiness(course, cs, now = Date.now()) {
 //   const drillGrid = h('div.drills', drills.map(…), soundsDrill(course, cs));
 export function soundsDrill(course, cs) {
   if (!S.contrasts(course).length) return null;
-  const r = readiness(course, cs);
-  const sub = r.ready ? t('sndDrillN', { n: r.ready })
-    : r.list.length && r.mastered === r.list.length ? t('sndDrillAll')
-      : Number.isFinite(r.soonest) ? t('sndDueIn', { when: inText(r.soonest) }) : t('sndDrillSub');
-  return h('button.drill.snd-drill', { type: 'button', onclick: () => go('sounds') },
-    icon('ear', 22), h('div.drill-k', t('sndTitle')), h('div.sub', sub));
+  const subText = () => {
+    const r = readiness(course, cs);
+    return r.ready ? t('sndDrillN', { n: r.ready })
+      : r.list.length && r.mastered === r.list.length ? t('sndDrillAll')
+        : Number.isFinite(r.soonest) ? t('sndDueIn', { when: inText(r.soonest) }) : t('sndDrillSub');
+  };
+  const sub = h('div.sub', subText());
+  const tile = h('button.drill.snd-drill', { type: 'button', onclick: () => go('sounds') },
+    icon('ear', 22), h('div.drill-k', t('sndTitle')), sub);
+  // (the voice list may still be loading: a contrast heard only in voices of a region counts once it is in)
+  if (deviceVoices(course.lang) === null) {
+    const unsub = onVoices(() => { if (deviceVoices(course.lang) === null) return; unsub(); if (tile.isConnected) sub.textContent = subText(); });
+  }
+  return tile;
 }
 
 // Per-contrast accuracy for Progress (ROADMAP B5, B19): one row per contrast that has been practised — the

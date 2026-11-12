@@ -27,13 +27,15 @@ const fakes = () => {
     addEventListener() {}, removeEventListener() {},
   };
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
-  // A recogniser that hears window.__say (null: nothing), interim first, then final, then ends.
+  // A recogniser that hears window.__say (null: nothing), interim first, then final, then ends; or fails with
+  // window.__recError ('not-allowed', 'network'…), then ends, as a phone's does.
   class Rec {
     start() {
       window.__recStarts = (window.__recStarts || 0) + 1;
       window.__recContinuous = !!this.continuous;
-      const say = window.__say;
+      const say = window.__say, err = window.__recError;
       setTimeout(() => {
+        if (err) { this.onerror && this.onerror({ error: err }); this.onend && this.onend(); return; }
         if (say == null) { this.onerror && this.onerror({ error: 'no-speech' }); this.onend && this.onend(); return; }
         const a = [{ transcript: say }]; a.isFinal = false;
         this.onresult && this.onresult({ results: [a] });
@@ -70,6 +72,16 @@ async function seed(page, { ui = 'en', theme = 'light', mic = true, key = '', co
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('daber.v1')));
 const shot = (page, n) => (OUT ? page.screenshot({ path: `${OUT}/${n}.png`, animations: 'disabled', fullPage: true }) : null);
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+// Text nodes that say "null" or "undefined" (a missing part written out by the DOM): where they are.
+const nullText = (page) => page.evaluate(() => {
+  const out = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (/^(null|undefined)$/.test(n.textContent.trim())) out.push(n.parentElement?.className || n.parentElement?.tagName || '?');
+  }
+  return out;
+});
+const noNull = async (page, where) => { const found = await nullText(page); check(!found.length, `${where}: "null" on screen in ${found.join(', ')}`); };
 
 // Says `text` into the scene's microphone and waits until the scene has reacted.
 async function sayInScene(page, text) {
@@ -104,8 +116,10 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   check(await page.evaluate(() => document.activeElement?.tagName) === 'H1', 'talk: the screen does not start at its heading');
   const sceneTitles = await page.locator('.tk-scenes .tk-title').allInnerTexts();
   check(sceneTitles.length === 3 && sceneTitles.includes('At the café'), 'talk: scenes listed: ' + sceneTitles.join(', '));
+  // "Be <name>": only once the story view takes the part to play (js/views/story.js STORY_ROLES)
+  const storyRoles = await page.evaluate(async () => (await import('./js/views/story.js')).STORY_ROLES === true);
   const roleHref = await page.locator('.tk-conv .tk-role').count();
-  check(roleHref >= 2, 'talk: no "Be <name>" buttons');
+  check(storyRoles ? roleHref >= 2 : roleHref === 0, `talk: ${roleHref} "Be <name>" buttons while the story view ${storyRoles ? 'takes' : 'ignores'} the part`);
   check(/\d+ questions you can answer/.test(await page.locator('.tk-quick').innerText()), 'talk: no quick-question count');
   check(await page.locator('.tk-say .btn.primary').count() === 1, 'talk: no "Say it your way" start');
   const aiText = await page.locator('.tk-ai').innerText();
@@ -113,8 +127,12 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   check(!(await overflow(page)), 'talk: horizontal scroll at phone width');
   await shot(page, 't01-talk');
   // a role in a conversation: the story view with the role in the address (one tap)
-  await page.locator('.tk-conv .tk-role').first().click();
-  check(/#\/story\?unit=es\d+&role=/.test(page.url()), 'talk: "Be <name>" does not open the story with the role: ' + page.url());
+  if (storyRoles) {
+    await page.locator('.tk-conv .tk-role').first().click();
+    check(/#\/story\?unit=es\d+&role=/.test(page.url()), 'talk: "Be <name>" does not open the story with the role: ' + page.url());
+  } else {
+    check(/Hear a conversation you have learned again/.test(await page.locator('.tk-conv').innerText()), 'talk: the conversations promise a part to play the story view does not give');
+  }
   // Quick questions: one tap into the engine's qa mode, answered by ear
   await page.goto(base + '#/talk');
   await page.locator('.tk-quick .btn.primary').click();
@@ -165,6 +183,18 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   await page.locator('.sc-sum').waitFor({ timeout: 5000 });
   const sum = await page.locator('.sc-sum').innerText();
   check(/One answer was shown to you/.test(sum) && /comes back/.test(sum), 'scene: the summary is not honest: ' + sum.slice(0, 200));
+  // the model shown, with its recorder on a line of its own: the sentence keeps its width
+  await page.locator('.sc-said > summary').click();
+  {
+    const geo = await page.evaluate(() => {
+      const row = document.querySelector('.sc-said .sc-has-rec');
+      if (!row) return null;
+      const r = row.getBoundingClientRect(), tx = row.querySelector('.story-text').getBoundingClientRect(), rec = row.querySelector('.sc-rec').getBoundingClientRect();
+      return { row: r.width, text: tx.width, below: rec.top >= tx.bottom - 1, inside: rec.left >= r.left - 1 && rec.right <= r.right + 1 };
+    });
+    check(geo && geo.text > geo.row * 0.5 && geo.below && geo.inside, 'scene: the recorder squeezes the model sentence on the summary: ' + JSON.stringify(geo));
+  }
+  await noNull(page, 'scene summary');
   await shot(page, 't03-scene-summary');
   await page.locator('.s-foot .btn.primary').click();
   await page.locator('.tk-page').waitFor();
@@ -186,17 +216,27 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   check(/type your answers/i.test(await page.locator('.sc-card').innerText()), 'typed: no word that answers are typed');
   await page.locator('.s-foot .btn.primary').click();
   let typedTurns = 0;
-  for (const answer of ['Bonjour, un café, s\'il vous plaît.', 'Non merci, c\'est tout.', 'Pardon, vous pouvez répéter ?', 'Merci, au revoir !']) {
+  // (the first typed without its accents: counted, with the words written right under it)
+  for (const answer of ['Bonjour, un cafe, s\'il vous plait.', 'Non merci, c\'est tout.', 'Pardon, vous pouvez répéter ?', 'Merci, au revoir !']) {
     await page.locator('.sc-ans input.answer').waitFor({ timeout: 5000 });
+    if (!typedTurns) await noNull(page, 'typed turn');
     await page.locator('.sc-ans input.answer').fill(answer);
     // (Enter in the box checks it, as the button does)
     if (typedTurns % 2) await page.locator('.sc-ans input.answer').press('Enter');
     else await page.locator('.s-foot .btn.primary').click();
     typedTurns++;
     await page.waitForFunction((n) => document.querySelectorAll('.sc-bubble.me').length >= n || !!document.querySelector('.sc-sum'), typedTurns, { timeout: 5000 });
+    if (typedTurns === 1) {
+      const fix = await page.locator('.sc-bubble.me').first().innerText();
+      check(/mind the accent/.test(fix) && /café/.test(fix) && /plaît/.test(fix), 'typed: an answer taken with a slip is not shown written right: ' + fix);
+      check(await page.locator('.sc-bubble.me').first().locator('.sc-fix mark').count() >= 1, 'typed: the letters to fix are not marked');
+      await shot(page, 't02b-scene-typed-slip');
+    }
   }
   await page.locator('.sc-sum').waitFor({ timeout: 5000 });
   check(/Every answer was your own/.test(await page.locator('.sc-sum').innerText()), 'typed: a scene answered right is not "every answer your own"');
+  check(await page.locator('.sc-said .sc-fixed').count() === 1, 'typed: the summary does not keep the answer written right');
+  await noNull(page, 'typed summary');
   check((await stored(page)).courses.fr.ext.scenes.meta['fr-cafe'].r === 3, 'typed: rating 3 expected');
   await page.locator('.s-foot .btn.primary').click();
 
@@ -222,6 +262,7 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
       if (n) await nextLine(page, n);
     }
     await page.locator('.sc-sum').waitFor({ timeout: 5000 });
+    await noNull(page, 'session: the scene summary');
     const xpBefore = (await stored(page)).courses.es.xp || 0;
     await page.locator('.s-foot .btn.primary').click();
     await page.waitForFunction(() => !document.querySelector('.sc-sum'), null, { timeout: 5000 });
@@ -245,8 +286,12 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   await page.waitForFunction(() => document.querySelectorAll('.say-tx mark').length >= 2, null, { timeout: 5000 }).catch(() => errors.push('say: taught chunks not marked'));
   check(await page.evaluate(() => window.__recContinuous), 'say: recognition is not continuous');
   check(/2 phrases from the course/.test(await page.locator('.say-used').innerText()), 'say: the phrases used are not counted');
-  await page.locator('.say-out .btn.link.small', { hasText: 'model' }).click();
-  check(await page.locator('.say-model:not([hidden]) .tl').count() === 1, 'say: no model answer');
+  check(await page.locator('.say-in .say-swap', { hasText: 'Type instead' }).count() === 1, 'say: no way to type instead');
+  // es61 has no model answer of its own: sentences of the unit for its questions, said to be that
+  await page.locator('.say-help-show').click();
+  check(await page.locator('.say-model:not([hidden]) .say-help li').count() >= 3, 'say: no sentences to use');
+  check(/Sentences you could use/.test(await page.locator('.say-model').innerText()) && !/model answer/i.test(await page.locator('.say-model').innerText()), 'say: sentences of the unit presented as a model answer');
+  await noNull(page, 'say');
   check(await page.locator('.say-fixes, .say-out button', { hasText: 'Corrections' }).count() === 0 || !(await page.locator('.say-out button', { hasText: 'Corrections' }).isVisible()), 'say: corrections offered without a key');
   await shot(page, 't04-say');
   await page.locator('.say-rate .btn.good').click();
@@ -255,6 +300,38 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
     const log = (await stored(page)).courses.es.ext.talk?.log || [];
     check(log.length === 1 && log[0].u === 'es61' && log[0].r === 2, 'say: the self-rating is not logged: ' + JSON.stringify(log));
   }
+
+  // ── 4b. Say it your way when the microphone fails ──
+  // refused: typing, with the reason said, and no microphone offered again on this screen
+  await page.goto(base + '#/say?unit=es61');
+  await page.locator('.say-card').waitFor();
+  await page.evaluate(() => { window.__recError = 'not-allowed'; });
+  await page.locator('.say-screen .mic').click();
+  await page.locator('.say-input').waitFor({ timeout: 5000 }).catch(() => errors.push('say: a refused microphone leaves no way to type'));
+  check(/not allowed/.test(await page.locator('.say-why').innerText().catch(() => '')), 'say: a refused microphone is not explained');
+  check(await page.locator('.say-screen .mic').count() === 0 && await page.locator('.say-swap').count() === 0, 'say: the refused microphone is still offered');
+  await page.locator('.say-input').fill('me pone un café con leche');
+  check(await page.locator('.say-tx mark').count() >= 1, 'say: typed after a refusal, the phrases are not marked');
+  await shot(page, 't04b-say-refused');
+  await page.goto(base + '#/talk');
+  // offline: what was heard is kept in the box, the reason said, and speaking can be tried again
+  await page.evaluate(() => { window.__recError = null; window.__say = 'hola me pone un café con leche'; });
+  await page.goto(base + '#/say?unit=es61');
+  await page.locator('.say-screen .mic').click();
+  await page.waitForFunction(() => document.querySelectorAll('.say-tx mark').length >= 1 && !document.querySelector('.say-screen .mic.live'), null, { timeout: 5000 });
+  await page.evaluate(() => { window.__recError = 'network'; });
+  await page.locator('.say-screen .mic').click();
+  await page.locator('.say-input').waitFor({ timeout: 5000 }).catch(() => errors.push('say: a network failure leaves no way to type'));
+  check(/internet/.test(await page.locator('.say-why').innerText().catch(() => '')), 'say: a network failure is not explained');
+  check(/me pone un café/.test(await page.locator('.say-input').inputValue().catch(() => '')), 'say: what was heard before the failure is lost');
+  await page.evaluate(() => { window.__recError = null; window.__say = 'y una caña'; });
+  await page.locator('.say-swap', { hasText: 'Speak instead' }).click();
+  await page.locator('.say-screen .mic').click();
+  await page.waitForFunction(() => /una caña/.test(document.querySelector('.say-tx')?.textContent || ''), null, { timeout: 5000 }).catch(() => errors.push('say: speaking again after a failure does not work'));
+  check(/me pone un café.*una caña/.test(await page.locator('.say-tx').innerText()), 'say: a new stretch of speech does not add to what was said');
+  await noNull(page, 'say after a failure');
+  await page.evaluate(() => { window.__say = null; });
+  await page.goto(base + '#/talk');
 
   // ── 5. Hebrew, dark, phone size ──
   await seed(page, { ui: 'he', theme: 'dark' });
@@ -276,6 +353,15 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   check(!(await overflow(page)), 'he: horizontal scroll in a scene');
   await shot(page, 't06-scene-he-dark');
   await page.locator('.s-top .icon-btn').first().click();
+  // a unit title that ends in a question mark: no full stop after it
+  await seed(page, { ui: 'he', course: 'fr', units: 3 });
+  await page.goto(base + '#/talk');
+  await page.locator('.tk-page').waitFor();
+  {
+    const txt = await page.locator('.tk-page').innerText();
+    check(!/[?!]\./.test(txt), 'he: a full stop after a question mark: ' + (txt.match(/.{0,30}[?!]\./) || [''])[0]);
+    check(/תיפתח אחרי יחידה/.test(txt), 'he: no word of when the first scene opens');
+  }
 
   // ── 6. The tutor, with a key (API stubbed) ──
   const calls = [];
@@ -290,7 +376,7 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
     } else if (/spoke freely/.test(body.system)) {
       text = 'Me pone un café, por favor. ||| Could I have a coffee, please? ||| "me pones" is informal';
     } else {
-      text = '¡Hola! ¿Qué te pongo?\n===\nHi! What can I get you?\n===\nQuiero un café.\n"quero" → quiero';
+      text = '¡Hola! ¿Qué te pongo?\n===\nHi! What can I get you?\n===\nQuiero un café. ||| I want a coffee.\n"quero" → quiero';
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text }], usage: { input_tokens: 900, output_tokens: 300, cache_read_input_tokens: 2000 } }) });
   });
@@ -323,7 +409,9 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   await page.locator('.bubble.me .tu-save').click();
   {
     const own = (await stored(page)).courses.es.ext.own?.items || [];
-    check(own.some((o) => o.t === 'Quiero un café.' && o.from === 'tutor'), 'tutor: the correction is not saved as an own sentence: ' + JSON.stringify(own));
+    check(own.some((o) => o.t === 'Quiero un café.' && o.en === 'I want a coffee.' && o.from === 'tutor'), 'tutor: the correction is not saved as an own sentence with its meaning: ' + JSON.stringify(own));
+    const fb = await page.locator('.bubble.me .bubble-fb').first().innerText();
+    check(/Quiero un café\. — I want a coffee\./.test(fb) && !/\|\|\|/.test(fb), 'tutor: the correction is not shown with its meaning: ' + fb);
   }
   // About me, allowed: sent
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('daber.v1')); s.ext.me.aiOk = true; localStorage.setItem('daber.v1', JSON.stringify(s)); });

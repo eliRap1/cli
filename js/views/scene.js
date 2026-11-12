@@ -5,13 +5,13 @@
 // than the learner's own where the phone has one), the task says what to do, and the learner answers aloud
 // or by typing. Asking for the line again is always allowed; two misses show a model to say once.
 
-import { h, icon, tl, toast, go, leave } from '../ui.js';
+import { h, icon, tl, rich, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerStep, registerRoute } from '../registry.js';
 import { speak, stopSpeaking, canRecognize, recognize, rotateVoice, castPool, voicesFor, regionOf, regionName } from '../tts.js';
-import { checkSpoken } from '../grade.js';
+import { checkSpoken, diffWords } from '../grade.js';
 import { withName, learner } from '../engine.js';
 import { recordButton } from '../record.js';
 import { keyRow } from './parts.js';
@@ -21,7 +21,18 @@ const pick = (o) => (o ? o[state.ui] || o.en : '');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // "tomorrow", "in 2 days" (Hebrew has a dual), "in 5 days".
 export const inDays = (n) => (n <= 1 ? t('tkIn1') : n === 2 ? t('tkIn2') : t('tkInN', { n }));
-const MIC_GONE = ['not-allowed', 'service-not-allowed', 'audio-capture'];
+export const MIC_GONE = ['not-allowed', 'service-not-allowed', 'audio-capture'];
+// replaceChildren() with what is there: a null or false part is left out (the DOM would write it as "null").
+export const put = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
+// An answer accepted with a slip, as the session's feedback shows it: the words written right, the letters
+// that were off marked (French: a narrow no-break space before ? ! : ;).
+export function marked(input, best, course) {
+  const d = diffWords(input, best, course.lang, { strict: true });
+  const space = (w) => (course.id === 'fr' && /^[?!:;»]/.test(w.w) ? '\u202F' : ' ');
+  const word = (w) => (w.ok ? w.w : w.letters ? h('span.near', w.letters.map((x) => (x.ok ? x.t : h('mark.ch', x.t)))) : h('mark', w.w));
+  return h('bdi.tl', { lang: course.lang, dir: 'ltr' }, d.target.flatMap((w, i) => [i && !w.glue ? space(w) : '', word(w)]));
+}
+const SLIP = { accent: 'almostAccent', typo: 'almostTypo', spelling: 'almostSpelling' };
 
 // course, cs, scene: what to run. body / foot: where. audio(), mic(): whether sound and the microphone may
 // be used now. setEnter(fn): Enter's action. onDone({ xp, rating }) when the learner leaves the summary.
@@ -82,22 +93,22 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
     // No voice on this phone (or sound off): the line is shown instead of being lost.
     if (!ok && mine === token) bubble?._show();
   }
-  function myBubble(text, cls = '', tag = '') {
-    const b = h('div.sc-bubble.me' + (cls ? '.' + cls : ''), h('div.sc-who', t('scYou'), tag ? h('span.sc-tag', ' · ', tag) : null), h('div.sc-line', h('bdi', tl(text, course))));
+  function myBubble(text, cls = '', tag = '', extra = null) {
+    const b = h('div.sc-bubble.me' + (cls ? '.' + cls : ''), h('div.sc-who', t('scYou'), tag ? h('span.sc-tag', ' · ', tag) : null), h('div.sc-line', h('bdi', tl(text, course))), extra);
     log.append(b);
     b.scrollIntoView?.({ block: 'nearest' });
   }
 
   // ── a turn ──
   function intro() {
-    body.replaceChildren(h('div.card.sc-card',
+    put(body, h('div.card.sc-card',
       h('div.eyebrow', t('scTitle')),
       h('h2', pick(scene.title)),
       h('p.sc-role', pick(scene.role)),
       h('p.hint', t('scHow')),
       !audioOn() ? h('p.hint', t('scHowNoSound')) : null,
       !(canRecognize && micOn()) ? h('p.hint', t('scHowType')) : null));
-    foot.replaceChildren(primary(t('scStart'), begin));
+    put(foot, primary(t('scStart'), begin));
   }
   function begin() {
     body.replaceChildren(h('div.card.sc-card.sc-run', h('div.sc-head', h('span.sc-title', pick(scene.title))), log, task, ans, status));
@@ -123,8 +134,8 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
     const show = h('button.btn.ghost', { type: 'button', onclick: () => { stopListen(); st = S.giveUp(st); modelShown(); } }, t('scShowMe'));
     if (useMic()) {
       const btn = micButton((guesses) => answer(S.gradeTurn(course, scene, st.at, guesses)));
-      ans.replaceChildren(h('div.mic-wrap', btn, h('div.hint', t('tapSpeak'))), swap);
-      foot.replaceChildren(show);
+      put(ans, h('div.mic-wrap', btn, h('div.hint', t('tapSpeak'))), swap);
+      put(foot, show);
       setEnter(null);
     } else {
       const input = h('input.answer', {
@@ -138,8 +149,8 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
         answer(v);
         if (!st.done && st.phase === 'turn') input.focus();
       };
-      ans.replaceChildren(h('div.answer-wrap', input, keyRow(input, course, (sys) => { state.settings.sysKb = sys; save(); controls(); })), swap);
-      foot.replaceChildren(show, primary(t('check'), check));
+      put(ans, h('div.answer-wrap', input, keyRow(input, course, (sys) => { state.settings.sysKb = sys; save(); controls(); })), swap);
+      put(foot, show, primary(t('check'), check));
       setTimeout(() => input.focus({ preventScroll: true }), 50);
     }
   }
@@ -183,7 +194,7 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
     const before = st;
     st = S.answerScene(scene, st, v);
     if (v.ok) {
-      myBubble(v.heard, 'good');
+      myBubble(v.heard, 'good', '', slipLine(v));
       status.textContent = '';
       return next();
     }
@@ -201,6 +212,18 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
     status.textContent = v.heard && !typingNow() ? t('scRetry', { heard: v.heard }) : t('scRetryTyped');
   }
   const typingNow = () => !useMic();
+  // Typed and taken with a slip (an accent, a typo, spelled as it sounds), or with a note from the grader
+  // ("a warmer word for…"): said under the answer, with the words written right — the correction is the point.
+  function slipLine(v) {
+    const ui = state.ui;
+    const key = SLIP[v.verdict];
+    const note = v.note && (v.note[ui] || v.note.en);
+    if (!key && !note) return null;
+    return h('div.sc-fix',
+      note ? h('div.sc-fix-note', rich(note, course)) : null,
+      key && v.best ? h('div.sc-fix-k', t(key)) : null,
+      key && v.best ? h('div.sc-fix-t', marked(v.heard, v.best, course)) : null);
+  }
 
   // Two misses (or "Show me"): the model, heard, to be said once.
   function modelShown() {
@@ -223,19 +246,19 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
         status.className = 'heard retry';
         status.textContent = t('heardRetry', { heard: guesses[0] });
       });
-      ans.replaceChildren(h('div.mic-wrap', btn, h('div.hint', t('tapSpeak'))));
+      put(ans, h('div.mic-wrap', btn, h('div.hint', t('tapSpeak'))));
     } else {
-      ans.replaceChildren();
+      put(ans);
     }
-    foot.replaceChildren(primary(t('scSaidIt'), () => done('')));
+    put(foot, primary(t('scSaidIt'), () => done('')));
     play(model, 1);
   }
 
   async function next() {
     if (st.done) return finish();
-    task.replaceChildren();
-    ans.replaceChildren();
-    foot.replaceChildren();
+    put(task);
+    put(ans);
+    put(foot);
     // (a breath between their turn and the next line; nothing more once the scene was left)
     await wait(450);
     if (alive && !ended) turn(true);
@@ -256,10 +279,13 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
       rows.push(h('div.story-row.text', h('span.story-who', t('scThey')), h('span.story-text', h('bdi', tl(line, course))),
         h('button.icon-btn', { type: 'button', 'aria-label': t('aPlay'), onclick: () => say(line, 1) }, icon('play', 18))));
       const mine = r.model ? named(scene.turns[r.at].model) : r.said;
-      rows.push(h('div.story-row.text.mine' + (r.model ? '.bad' : '.good'), h('span.story-who', t('scYou')),
-        h('span.story-text', h('bdi', tl(mine, course)), r.model ? h('span.sub', t('scModelTag')) : null),
-        // record-and-compare (W1-S) on a model the learner was shown: it is the line to own next time
-        r.model ? recordButton({ text: mine, lang: course.lang, rate: state.settings.rate }) : null));
+      // record-and-compare (W1-S) on a model the learner was shown: it is the line to own next time — on a
+      // line of its own under the sentence, so the sentence keeps its width
+      const rec = r.model ? recordButton({ text: mine, lang: course.lang, rate: state.settings.rate }) : null;
+      rows.push(h('div.story-row.text.mine' + (r.model ? '.bad' : '.good') + (rec ? '.sc-has-rec' : ''), h('span.story-who', t('scYou')),
+        h('span.story-text', h('bdi', tl(mine, course)), r.model ? h('span.sub', t('scModelTag')) : null,
+          r.fix ? h('span.sub.sc-fixed', t('scWritten'), ' ', h('bdi', tl(r.fix, course))) : null),
+        rec ? h('div.sc-rec', rec) : null));
     }
     body.replaceChildren(h('div.card.sc-card.sc-sum',
       h('div.eyebrow', pick(scene.title)),
@@ -268,7 +294,7 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
       h('p.hint', t('scNext', { when: inDays(days) })),
       h('details.sc-said', h('summary', t('scTranscript')), h('div.story-rows', rows))));
     const xp = S.sceneXp(st);
-    foot.replaceChildren(
+    put(foot,
       again ? h('button.btn.ghost', { type: 'button', onclick: () => again() }, t('scRunAgain')) : null,
       primary(t('continue'), () => onDone?.({ xp, rating: res.rating })));
   }

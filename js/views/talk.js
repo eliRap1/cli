@@ -12,12 +12,20 @@ import { speak, stopSpeaking, canRecognize } from '../tts.js';
 import { storyUnlocked, drillCount, learner, promptOf, withName, addOwnItem } from '../engine.js';
 import { aiReady, aiModel, modelName, money, estimateCost, cheapestModel, sayCorrections, aiProblem } from '../ai.js';
 import * as S from '../scenes.js';
-import { inDays } from './scene.js';
+import { inDays, MIC_GONE, put } from './scene.js';
+// (the story view, for whether it takes a part to play: #/story?unit=…&role=…)
+import * as storyView from './story.js';
 
 const pick = (o) => (o ? o[state.ui] || o.en : '');
 const DAYMS = 86400000;
 // Conversations shown before "Show all".
 const CONV_SHOWN = 4;
+// "Be <name>" opens the story view with the part to play. The buttons are shown once that view takes it
+// (js/views/story.js exports STORY_ROLES): until then they would only do what "Listen" does.
+const rolesOpen = () => storyView.STORY_ROLES === true;
+// A sentence that ends in a title ("…unit 9: Can you repeat that?") gets its full stop only when the title
+// has no mark of its own.
+const endStop = (s) => (/[.?!…]["»”]?\s*$/.test(s) ? s : s + '.');
 
 function card(cls, title, lead, ...kids) {
   return h('section.card.tk-card' + cls, h('h2', title), lead ? h('p.tk-lead', lead) : null, ...kids);
@@ -44,7 +52,7 @@ function scenesCard(course, cs, now) {
   };
   return card('.tk-scenes', t('tkScenes'), t('tkScenesLead'),
     open.length ? h('ul.tk-list', open.map(row)) : null,
-    !open.length && lock ? h('p.hint', t('tkFirstScene', { n: lock.unit.index + 1, title: pick(lock.unit.title) })) : null,
+    !open.length && lock ? h('p.hint', endStop(t('tkFirstScene', { n: lock.unit.index + 1, title: pick(lock.unit.title) }))) : null,
     open.length && locked ? h('p.hint', locked === 1 ? t('tkLocked1') : t('tkLockedN', { n: locked })) : null);
 }
 
@@ -52,7 +60,8 @@ function scenesCard(course, cs, now) {
 // role-play: #/story?unit=…&role=…) ──
 function convCard(course, cs) {
   const units = course.units.filter((u) => u.story && storyUnlocked(u, cs)).reverse();
-  const lead = t(course.script ? 'tkConvLeadRead' : 'tkConvLead');
+  const roles = !course.script && rolesOpen();
+  const lead = t(course.script ? 'tkConvLeadRead' : roles ? 'tkConvLead' : 'tkConvLeadListen');
   if (!units.length) return card('.tk-conv', t('tkConv'), lead, h('p.hint', t('tkConvNone')));
   const row = (u) => {
     const lines = u.story.lines || [];
@@ -66,7 +75,7 @@ function convCard(course, cs) {
       h('div.tk-btns',
         h('button.btn.ghost.small', { type: 'button', 'aria-label': `${t(course.script ? 'tkRead' : 'tkListen')}: ${title}`, onclick: () => go('story?unit=' + u.id) },
           icon(course.script ? 'eye' : 'play', 18), ' ', t(course.script ? 'tkRead' : 'tkListen')),
-        !course.script && cast.length >= 2 ? cast.map((who) => h('button.btn.ghost.small.tk-role', {
+        roles && cast.length >= 2 ? cast.map((who) => h('button.btn.ghost.small.tk-role', {
           type: 'button', onclick: () => go(`story?unit=${u.id}&role=${encodeURIComponent(who)}`),
         }, icon('mic', 18), ' ', t('storyBe', { who }))) : null));
   };
@@ -98,7 +107,7 @@ function sayCard(course, cs) {
   if (!units.length) {
     const first = S.firstTalkUnit(course);
     return card('.tk-say', t('tkSay'), t('tkSayLead'),
-      h('p.hint', first ? t('tkSayFirst', { n: first.index + 1, title: pick(first.title) }) : t('tkSayNone')));
+      h('p.hint', first ? endStop(t('tkSayFirst', { n: first.index + 1, title: pick(first.title) })) : t('tkSayNone')));
   }
   const [u, ...rest] = units;
   return card('.tk-say', t('tkSay'), t('tkSayLead'),
@@ -213,7 +222,7 @@ function sayView({ unit: unitId = '' } = {}) {
 
   // What was said, the taught chunks marked.
   const tx = h('div.say-tx', { 'aria-live': 'polite', lang: course.lang, dir: 'ltr' });
-  const txLabel = h('div.label', t(canRecognize && !!Rec && state.settings.mic !== false ? 'sayTranscript' : 'sayTyped'));
+  const txLabel = h('div.label');
   const used = h('div.say-used');
   const paint = () => {
     const all = join(text, interim);
@@ -221,13 +230,18 @@ function sayView({ unit: unitId = '' } = {}) {
     tx.replaceChildren(...segs.map((s) => (s.id ? h('mark.say-hit', s.t) : s.t)));
     tx.hidden = !all;
     txLabel.hidden = !all;
+    txLabel.textContent = t(mode === 'talk' ? 'sayTranscript' : 'sayTyped');
     used.textContent = !all ? '' : !ids.length ? t('sayUsed0') : ids.length === 1 ? t('sayUsed1') : t('sayUsedN', { n: ids.length });
     fixBtn.hidden = !aiReady() || !text.trim() || !!rec;
   };
 
-  // Speaking: one button, on and off. Without a recogniser (or with the microphone off), typing instead.
+  // Speaking: one button, on and off; or typing — without a recogniser, with the microphone off in Settings,
+  // by choice ("Type instead"), or once the microphone failed. A refused microphone (or none) stays refused on
+  // this screen; after another failure (offline: recognition needs the network on many phones) speaking can
+  // be tried again. What was said so far is kept either way, and a new stretch of speech adds to it.
   const status = h('div.heard', { 'aria-live': 'polite' });
   const canTalk = canRecognize && !!Rec && state.settings.mic !== false;
+  let mode = canTalk ? 'talk' : 'type', micGone = false;
   const mic = h('button.mic', { type: 'button', 'aria-label': t('sayTalk'), 'aria-pressed': 'false' }, icon('mic', 40));
   const micLabel = h('div.hint', t('sayTalk'));
   const setLive = (on) => {
@@ -237,15 +251,35 @@ function sayView({ unit: unitId = '' } = {}) {
     micLabel.textContent = t(on ? 'sayStop' : 'sayTalk');
     status.textContent = on ? t('sayGoing') : '';
   };
+  // The microphone failed: typing, with what went wrong said above the box (never wiped by the end of the
+  // recognition that follows the error).
+  const failed = (err) => {
+    const gone = MIC_GONE.includes(err);
+    if (gone) micGone = true;
+    drawInput('type', t(gone ? 'micRefused' : err === 'network' ? 'micNetwork' : 'micError'));
+  };
+  // (a stretch of speech left by switching to typing says nothing more: the box has what was heard so far)
+  let stretch = 0;
   mic.onclick = () => {
     if (rec) { rec.stop(); return; }
     stopSpeaking();
+    const before = text, mine = ++stretch;
+    const live = () => !ended && mine === stretch;
+    let err = '';
     rec = listenLong(course.lang, {
-      onText: (fin, mid) => { if (ended) return; text = fin; interim = mid; paint(); },
-      onError: (err) => { if (ended) return; status.textContent = t(err === 'network' ? 'micNetwork' : 'micError'); },
-      onEnd: (fin) => { if (ended) return; rec = null; text = fin || text; interim = ''; setLive(false); paint(); },
+      onText: (fin, mid) => { if (!live()) return; text = join(before, fin); interim = mid; paint(); },
+      onError: (e) => { err = e; },
+      onEnd: (fin) => {
+        if (!live()) return;
+        rec = null;
+        text = join(before, fin);
+        interim = '';
+        setLive(false);
+        if (err) failed(err);
+        paint();
+      },
     });
-    if (rec) setLive(true); else status.textContent = t('micError');
+    if (rec) setLive(true); else failed('speech');
     paint();
   };
   const typed = h('textarea.say-input', {
@@ -253,16 +287,42 @@ function sayView({ unit: unitId = '' } = {}) {
     'aria-label': t('sayTyped'), placeholder: t('sayTyped'),
     oninput: () => { text = typed.value; paint(); },
   });
+  const area = h('div.say-in');
+  const swap = (to, key) => h('button.btn.link.small.say-swap', { type: 'button', onclick: () => drawInput(to) }, t(key));
+  function drawInput(to, why = '') {
+    stretch++;
+    if (rec) { const r = rec; rec = null; r.stop(); setLive(false); }
+    mode = to === 'talk' && canTalk && !micGone ? 'talk' : 'type';
+    interim = '';
+    if (mode === 'talk') {
+      put(area, h('div.mic-wrap', mic, micLabel, status), swap('type', 'scTypeInstead'));
+    } else {
+      typed.value = text;
+      put(area, h('div.say-type',
+        why ? h('p.heard.say-why', { role: 'status' }, why) : null,
+        h('p.hint', t('sayNoMic')), typed,
+        canTalk && !micGone ? swap('talk', 'scSpeakInstead') : null));
+    }
+    paint();
+  }
 
-  // A model answer from the unit's sentences.
-  const model = S.modelAnswer(course, unit, me);
+  // What to say: the unit's own model answer, or sentences of the unit picked for its questions (scenes.js
+  // sayHelp), each heard on a tap — behind a button, so the learner tries first.
+  const help = S.sayHelp(course, unit, me);
+  const hear = (text) => h('button.icon-btn', { type: 'button', 'aria-label': t('aPlay'), onclick: () => speak(text, course.lang, voice()) }, icon('play', 18));
+  const helpRows = help.written
+    ? help.rows.map((r) => h('li', r.q ? h('div.sub.say-help-q', pick(r.q)) : null, h('div.say-help-row', h('bdi', tl(r.t, course, 'b')), hear(r.t))))
+    : help.items.map((it) => {
+      const said = withName(it.t, course, me, it);
+      return h('li', h('div.say-help-row', h('span.say-help-t', h('bdi', tl(said, course, 'b')), h('span.sub', promptOf(it, ui, me))), hear(said)));
+    });
   const modelBox = h('div.say-model', { hidden: true },
-    h('div.label', t('sayModel')),
-    h('div.row', h('bdi', tl(model.text, course)), h('button.icon-btn', { type: 'button', 'aria-label': t('aPlay'), onclick: () => speak(model.text, course.lang, voice()) }, icon('play', 18))),
-    h('p.hint', t('sayModelNote')));
-  const modelBtn = model.text ? h('button.btn.link.small', {
+    h('div.label', t(help.written ? 'sayModel' : 'sayHelp')),
+    h('ul.say-help', helpRows),
+    help.written ? null : h('p.hint', t('sayHelpNote')));
+  const modelBtn = helpRows.length ? h('button.btn.link.small.say-help-show', {
     type: 'button', onclick: () => { modelBox.hidden = false; modelBtn.remove(); },
-  }, t('sayModelShow')) : null;
+  }, t(help.written ? 'sayModelShow' : 'sayHelpShow')) : null;
 
   // With a key: up to three corrections, each savable as an own sentence (B8).
   const fixes = h('div.say-fixes', { 'aria-live': 'polite' });
@@ -297,9 +357,9 @@ function sayView({ unit: unitId = '' } = {}) {
     h('h2', { 'data-focus': '' }, pick(unit.talk)),
     qs.length ? h('div.say-qs', h('div.label', t('sayQs')), h('ol', qs.map((q) => h('li', q)))) : null,
     startBtn, startBox),
-  canTalk ? h('div.mic-wrap', mic, micLabel, status) : h('div.say-type', h('p.hint', t('sayNoMic')), typed),
+  area,
   h('div.card.say-out', txLabel, tx, used, fixBtn, fixes, modelBtn, modelBox));
-  paint();
+  drawInput(mode);
 
   // The self-rating: logged on the device (not an FSRS rating), then back to Talk.
   const rate = (r) => {

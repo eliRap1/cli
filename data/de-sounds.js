@@ -3,6 +3,9 @@
 // after ö is the soft one, as it always is after a front vowel — the vowel is the only real difference.)
 // "ich/ach" in the roadmap is one sound in two places, never two words: what Hebrew and English speakers
 // mix up is ch with sch, so that is the contrast here.
+// until: by the teaching order of data/de.js (its `order`), not by the unit's number: de12 is the 10th unit
+// taught, de10 the 12th. u/ü and o/ö are trained over the first ten units, long/short and ch/sch over two
+// more.
 // Still to do with real devices (ROADMAP §D): check that the installed voices keep each pair apart.
 export default [
   {
@@ -17,7 +20,7 @@ export default [
       ['Gute', 'Güte'], ['musste', 'müsste'], ['wurde', 'würde'], ['durfte', 'dürfte'], ['spulen', 'spülen'],
       ['Stuck', 'Stück'],
     ],
-    until: 'de10',
+    until: 'de12',
   },
   {
     id: 'o-oe',
@@ -31,7 +34,7 @@ export default [
       ['lose', 'löse'], ['hohle', 'Höhle'], ['Vogel', 'Vögel'], ['Boden', 'Böden'], ['Kloster', 'Klöster'],
       ['Große', 'Größe'],
     ],
-    until: 'de10',
+    until: 'de12',
   },
   {
     id: 'long-short',
@@ -45,7 +48,7 @@ export default [
       ['Ofen', 'offen'], ['Wahl', 'Wall'], ['Saat', 'satt'], ['bieten', 'bitten'], ['den', 'denn'],
       ['wen', 'wenn'], ['ihn', 'in'], ['Beet', 'Bett'], ['Rate', 'Ratte'], ['kam', 'Kamm'],
     ],
-    until: 'de12',
+    until: 'de10',
   },
   {
     id: 'ch-sch',
@@ -58,6 +61,6 @@ export default [
       ['Kirche', 'Kirsche'], ['mich', 'misch'], ['Fichte', 'fischte'], ['Löcher', 'Löscher'], ['Wicht', 'wischt'],
       ['wachen', 'waschen'], ['tauchen', 'tauschen'], ['rauchen', 'rauschen'], ['Lachen', 'Laschen'], ['Mache', 'Masche'],
     ],
-    until: 'de12',
+    until: 'de10',
   },
 ];

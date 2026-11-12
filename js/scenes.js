@@ -13,9 +13,11 @@
 //   · two misses and the turn's model answer is shown, to be said once; the scene goes on.
 //   · the outcome rates an FSRS pseudo-card in cs.ext.scenes.cards (js/pseudo.js): 3 when every answer was
 //     the learner's own, 2 when one model was shown, 1 otherwise.
-//   · the daily `scene` slot: at most one scene a day (about 1.75 minutes), after the first new item.
+//   · the daily `scene` slot: at most one scene a day (about 1.75 minutes, 1.5 in a short session), after
+//     the first new item.
 // It also holds the pure half of "Say it your way" (B2): which units have a speaking task, the starters,
-// taught chunks found in a transcript, a model answer from the unit's sentences, and the self-rating log.
+// taught chunks found in a transcript, what to say (the unit's own model answer, or sentences of the unit
+// picked for its questions), and the self-rating log.
 //
 // Stored per course: cs.ext.scenes = { cards: { sceneId: card }, last?, newAt?, meta: { sceneId: { n, r, ts } } }
 //   last: when a scene was last finished (one a day); newAt: when a scene was first finished (new ones are
@@ -38,8 +40,9 @@ export const MAX_TRIES = 2, MAX_REPEATS = 2;
 // A repair turn's line comes faster than the learner's own rate; a line asked for again, and the line after
 // a repair, slower.
 export const FAST = 1.25, SLOW = 0.75;
-// A scene in the daily plan: about 1.75 minutes (ROADMAP B2: 1.5–2), a step's time capped at 4.
-export const SCENE_MS = 105000, SCENE_MAX_MS = 240000;
+// A scene in the daily plan: about 1.75 minutes (ROADMAP B2: 1.5–2), planned at 1.5 where the slot's share of
+// a short session has no more room (5 minutes × 0.3); a step's time capped at 4.
+export const SCENE_MS = 105000, SCENE_MIN_MS = 90000, SCENE_MAX_MS = 240000;
 // New scenes come every other day until this many are known, then every third day (judgement).
 export const KNOWN_TARGET = 5, NEW_EVERY = 2, NEW_EVERY_LATER = 3;
 // A scene is done again after a day at the soonest and four months at the latest.
@@ -126,19 +129,30 @@ export function groupsOf(course, scene, turn) {
     return { index, kind: 'none', targets: [], anyNumber: false };
   });
   if (turn?.repair) {
-    const rep = repairTargets(course, scene, { own: false });
+    const rep = repairTargets(course, scene, { own: false, again: true });
     if (rep.length) out.push({ index: out.length, kind: 'repair', targets: rep, anyNumber: false });
   }
   return out;
 }
 
-// Phrases that ask for a line again: the course's repair list (data/FORMAT.md, course `repair`), and the
-// answers of this scene's own repair turns (a course without a repair list still has those).
-export function repairTargets(course, scene = null, { own = true } = {}) {
+// The course's repair list (data/FORMAT.md, course `repair`) holds every way of getting through a sentence one
+// has not caught: asking for it again or more slowly, but also "Do you speak English?", "How do you spell it?",
+// "What does it mean?", "One moment". A repair turn's task asks for the line again ("That went by fast. Ask
+// them to say it again."), so of the course's list it takes only the phrases that do that — told apart by the
+// item's English meaning, the one field every course has. (A scene whose repair turn hides an unknown word
+// lists "What does it mean?" among its own answers.)
+const ASK_AGAIN = /\b(repeat|again|once more|one more time|slow(ly|er)?|too fast|didn'?t (catch|get|understand)|don'?t understand|what did you say|sorry|pardon)\b/i;
+const NOT_AGAIN = /\b(english|spell|write|mean|how do you say|moment|word)\b/i;
+export const asksAgain = (it) => !!it && ASK_AGAIN.test(it.en || '') && !NOT_AGAIN.test(it.en || '');
+
+// Phrases that ask for a line again: the course's repair list (only the ask-again ones with `again`), and the
+// answers of this scene's own repair turns (a course without a repair list still has those). On an ordinary
+// turn any of them has the line said again; nothing is lost by being generous there.
+export function repairTargets(course, scene = null, { own = true, again = false } = {}) {
   const out = [];
   for (const id of course.repair || []) {
     const it = course.byId?.[id];
-    if (it) out.push(it.t, ...(it.alt || []));
+    if (it && (!again || asksAgain(it))) out.push(it.t, ...(it.alt || []));
   }
   if (own && scene) {
     for (const tu of scene.turns || []) {
@@ -153,7 +167,9 @@ export function repairTargets(course, scene = null, { own = true } = {}) {
 }
 
 // Grades an answer to turn `at`: said (the recogniser's guesses, best first) or typed (a string).
-// → { ok, group, heard, verdict?, note?, repair? }      right: the group that took it
+// → { ok, group, heard, verdict, note, best, repair }    right: the group that took it; typed with a slip
+//                                                         (verdict 'accent' | 'typo' | 'spelling'), best is
+//                                                         the answer it was taken for, to show it written right
 //   { ok: false, repeat: true, heard }                   asked for the line again (not on a repair turn)
 //   { ok: false, empty: true }                           nothing heard or typed
 //   { ok: false, heard }                                 not an answer to this turn
@@ -168,10 +184,10 @@ export function gradeTurn(course, scene, at, input, { typed = false } = {}) {
     const forms = answerForms(targets, lang);
     if (typed) {
       const r = checkTyped(said[0], forms, { lang, lexicon, typos: true, anyNumber, ownName: true, slots: true });
-      return r.result === 'wrong' ? null : { heard: said[0], verdict: r.result, note: r.note || null };
+      return r.result === 'wrong' ? null : { heard: said[0], verdict: r.result, note: r.note || null, best: r.best || '' };
     }
     const r = checkSpoken(said, forms, lang, lexicon, { anyNumber, ownName: true, slots: true });
-    return r.ok ? { heard: r.heard, verdict: 'ok', note: null } : null;
+    return r.ok ? { heard: r.heard, verdict: 'ok', note: null, best: '' } : null;
   };
   for (const g of groupsOf(course, scene, turn)) {
     if (!g.targets.length) continue;
@@ -228,7 +244,9 @@ export function answerScene(scene, st, verdict) {
   if (st.done || st.phase !== 'turn' || !verdict) return st;
   const turn = scene.turns[st.at];
   if (verdict.ok) {
-    const log = [...st.log, { at: st.at, ok: true, tries: st.tries + 1, said: verdict.heard || '', group: verdict.group ?? 0 }];
+    // (typed with a slip: the answer written right goes with it, for the summary)
+    const fix = verdict.verdict && verdict.verdict !== 'ok' && verdict.best && verdict.best !== verdict.heard ? { fix: verdict.best } : {};
+    const log = [...st.log, { at: st.at, ok: true, tries: st.tries + 1, said: verdict.heard || '', group: verdict.group ?? 0, ...fix }];
     return advance(scene, { ...st, log }, nextOf(turn, verdict.group ?? 0, st.at), !!turn.repair);
   }
   if (verdict.empty) return st; // nothing was heard: no try is spent
@@ -316,11 +334,14 @@ export function provideScene(ctx) {
   const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, tog = null } = ctx || {};
   if (mode !== 'daily' || catchUp || !course || !cs) return null;
   if (tog && tog.audio === false) return null;
+  // (the slot's share of the session: a 5-minute plan has room for a scene at the short end of 1.5–2 minutes)
+  const room = Number.isFinite(ctx.budgetMs) ? ctx.budgetMs : SCENE_MS;
+  if (room < SCENE_MIN_MS) return null;
   const pick = sceneForToday(course, cs, now);
   if (!pick) return null;
   const steps = Array.isArray(ctx.steps) ? ctx.steps : [];
   const at = steps.some((s) => s && s.kind === 'intro') ? 'afterNew' : Math.min(steps.length, 8);
-  return { kind: 'scene', id: pick.scene.id, fresh: pick.fresh, at, ms: SCENE_MS, timeKind: 'speak-open', maxMs: SCENE_MAX_MS };
+  return { kind: 'scene', id: pick.scene.id, fresh: pick.fresh, at, ms: Math.min(SCENE_MS, room), timeKind: 'speak-open', maxMs: SCENE_MAX_MS };
 }
 export const SCENE_SLOT = { priority: 25, maxShare: 0.3, provide: provideScene };
 
@@ -384,19 +405,93 @@ export function starters(course, cs, unit, me, n = 6) {
     .map((x) => x.it);
 }
 
-// A model answer built from the unit's sentences: up to n whole sentences (a capital or ¿ ¡ first, a full stop
-// or question mark last; never a bare phrase such as "un café solo"), spread over the unit, statements first
-// and questions only to fill up (a request is often a question: "¿Me pone un café?"), in the unit's order,
-// with the learner's own name where one says "Dani". { text, items }
+// A whole sentence: a capital (or ¿ ¡ first) and a full stop or question mark last; not a bare phrase.
 const SENTENCE = /^[¿¡"«]?\p{Lu}.*[.!?…]["»]?$/u;
-const spread = (list, k) => (list.length <= k ? list : Array.from({ length: k }, (_, i) => list[Math.round((i * (list.length - 1)) / Math.max(1, k - 1))]));
-export function modelAnswer(course, unit, me, n = 4) {
-  const pool = unit.items.filter((it) => sayable(it, me) && SENTENCE.test(it.t.trim()) && it.t.trim().split(/\s+/).length >= 2);
-  const asks = pool.filter((it) => /[?¿]/.test(it.t));
-  const says = spread(pool.filter((it) => !asks.includes(it)), n);
-  const picked = new Set([...says, ...spread(asks, n - says.length)]);
-  const items = unit.items.filter((it) => picked.has(it));
-  return { text: items.map((it) => withName(it.t, course, me, it)).join(' '), items };
+
+// ── What to say ──────────────────────────────────────────────────────────────
+// A unit may bring its own model answer (unit `talk.model`: one answer per question, in the course language,
+// "Dani" for the learner's name; or one answer for the whole task). Then that is the model answer.
+// Without one, nothing is put together into a paragraph: a unit's sentences belong to different people and
+// moments ("Wie ist Ihr Name?" is the receptionist's, "Vivo en el primer piso" and "Está en el tercer piso"
+// do not go together), so a paragraph of them answers nothing. Instead, up to n of the unit's sentences that
+// fit its questions are offered as sentences to use, each with its meaning — honestly labelled as that.
+// → { written: true, rows: [{ q: {en, he} | null, t }] }     the unit's own model answer
+//   { written: false, items: [item] }                         sentences of the unit, in its order
+export function sayHelp(course, unit, me, n = 6) {
+  const qs = Array.isArray(unit.talk?.q) ? unit.talk.q : [];
+  const model = unit.talk?.model;
+  const own = (Array.isArray(model) ? model : [model]).map((x) => (typeof x === 'string' ? x.trim() : ''));
+  if (own.some(Boolean)) {
+    const rows = own.map((x, i) => (x ? { q: Array.isArray(model) ? qs[i] || null : null, t: withName(x, course, me) } : null)).filter(Boolean);
+    return { written: true, rows };
+  }
+  return { written: false, items: usefulSentences(unit, me, n) };
+}
+
+// Words of an English meaning or question, for matching one against the other: lower case, notes in
+// brackets left out ("(formal)"), the commonest words dropped, a plain stem ("booked" = "book", "nights" =
+// "night"). Question words count a third ("Ask where they live" ↔ "Where do you live?").
+const STOP = new Set(('a an the and or but of to in on at for with by as is are am was were be been being do does did have has had will would '
+  + 'can could should shall may might must it its this that these those there here they them their he him his she her we us our i me my '
+  + 'you your not no yes so if then than too very also just about whether one ones some any all each other another more most much many '
+  + 'say says said tell told answer answers ask asks asked talk describe someone something thing things get got let like up out back '
+  + 'into over again now please').split(' '));
+const WH = new Set(['what', 'when', 'where', 'which', 'who', 'whom', 'why', 'how', 'from']);
+const stemOf = (w) => w.replace(/'(s|re|ve|ll|m|d)$/, '').replace(/ies$/, 'y').replace(/(ing|ed|es|s)$/, '').replace(/(.)\1$/, '$1');
+// ("without switching to English": what follows a "without" or "not" is what is not wanted)
+function meaningWords(text) {
+  const out = new Map();
+  const plain = String(text || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\b(without|not)\b[^,.;:!?—]*/g, ' ');
+  for (const w of plain.match(/[a-z]+(?:'[a-z]+)?/g) || []) {
+    if (w.length < 2 || STOP.has(w)) continue;
+    out.set(stemOf(w), WH.has(w) ? 1 / 3 : 1);
+  }
+  return out;
+}
+const asks = (q) => /\bask\b/i.test(q);
+const answers = (q) => /\b(answer|say|tell|describe|explain)\b/i.test(q) || (/\?\s*$/.test(q) && !asks(q));
+const isQuestion = (t) => /[?¿]/.test(t);
+// The learner's own voice, in the meaning: "I've booked a room", "My number is…", "We arrive at ten".
+const OWN_VOICE = /^[("'«]*(i|i'm|i've|i'll|i'd|my|we|we're|we've|we'll|our)\b/i;
+
+// Up to n sentences (or phrases of two words or more) of the unit that fit its questions, in the unit's order.
+// Each scores by the words its meaning shares with a question — words common to many of the unit's meanings
+// count less — a question less where the learner is to answer, a statement less where they are only to ask;
+// the learner's own voice counts a little on its own. Nothing that fits nothing; when fewer than three fit,
+// the unit's statements fill up.
+export function usefulSentences(unit, me, n = 6) {
+  const pool = unit.items.filter((it) => sayable(it, me) && it.en && it.t.trim().split(/\s+/).length >= 2);
+  const df = new Map();
+  const words = new Map(pool.map((it) => [it, meaningWords(it.en)]));
+  for (const w of words.values()) for (const k of w.keys()) df.set(k, (df.get(k) || 0) + 1);
+  // (the questions, and the task itself at half weight: it sets the scene more than it asks for a sentence)
+  const qs = [...(unit.talk?.q || []).map((q) => [q?.en || '', 1]), [unit.talk?.en || '', 0.5]].filter(([q]) => q);
+  const anyAsk = qs.some(([q]) => asks(q));
+  const scored = pool.map((it, i) => {
+    let fit = 0;
+    for (const [q, weight] of qs) {
+      const want = meaningWords(q);
+      let s = 0;
+      for (const [k, wt] of words.get(it)) if (want.has(k)) s += (weight * Math.min(wt, want.get(k))) / df.get(k);
+      // (a question where the learner is to answer — and much less where the question asked is someone
+      // else's: "The owner asks what year you were born" fits "What year were you born?", the owner's line)
+      if (isQuestion(it.t) && !asks(q)) s *= /\basks\b/i.test(q) ? 0.1 : answers(q) ? 0.3 : 1;
+      if (!isQuestion(it.t) && asks(q) && !answers(q)) s *= 0.6;
+      fit = Math.max(fit, s);
+    }
+    let s = fit + (OWN_VOICE.test(it.en) ? 0.4 : 0);
+    if (isQuestion(it.t) && !anyAsk) s *= 0.5;
+    if (!SENTENCE.test(it.t.trim())) s *= 0.8;
+    return { it, i, s };
+  });
+  const picked = scored.filter((x) => x.s >= 0.3).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, n);
+  if (picked.length < 3) {
+    for (const x of scored.filter((y) => !picked.includes(y) && !isQuestion(y.it.t) && SENTENCE.test(y.it.t.trim()))) {
+      if (picked.length >= 3) break;
+      picked.push(x);
+    }
+  }
+  return picked.sort((a, b) => a.i - b.i).map((x) => x.it);
 }
 
 // Taught chunks in what was said: the transcript cut into pieces, each { t, id } — id the item whose words

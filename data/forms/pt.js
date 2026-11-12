@@ -991,4 +991,8 @@ doerão doeria doeriam doa doam doesse doessem doerem faze dize traze
 adora adoramos adoram adorei adorou adorar adorava desculpo desculpas significam significou
 pena penas belezas fumar fumo fuma fumam fumei fumou fume fumando provar provo provam provei provou prove provando pãozinho pãezinhos viro vire virou virar virando atravessa atravesse atravesso atravessam atravessei atravessou atravessar atravessando errar erra erram errei errou erre errando resfriada resfriadas melhoras melhora melhorou melhorar drogaria
 combinado combinada combinados combinadas combinar combinei combinou combinamos
+topo topa topamos topam topei topou toparam topar tope topem topando bora vambora brinco brinca brincam brinquei brincou
+brincava brincar brinque brincando brincadeira brincadeiras tava tavam preocupo preocupa preocupam preocupei preocupou preocupar
+preocupe atraso atrasa atrasam atrasei atrasou atrasar atrase frio fria frios frias banho banhos
+preguntar pregunto pregunta preguntas preguntou
 `;

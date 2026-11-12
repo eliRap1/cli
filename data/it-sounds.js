@@ -9,8 +9,8 @@ export default [
     id: 'double',
     label: { en: 'Single or double consonant', he: 'עיצור יחיד או כפול' },
     tip: {
-      en: 'A double consonant is held longer — a short pause before it is released (palla, nonno) — and the vowel before it is shorter. It changes the word: nono is ninth, nonno is grandfather.',
-      he: 'עיצור כפול מוחזק זמן ארוך יותר — עצירה קצרה לפני שמשחררים אותו (palla, ‏nonno) — והתנועה שלפניו קצרה יותר. זה משנה את המילה: nono הוא תשיעי, ו-nonno הוא סבא.',
+      en: 'A double consonant is held longer: ll and nn are drawn out (palla, nonno), and before a double p, t or c the mouth stays closed a moment longer (fatto, ecco). The vowel before it is shorter. It changes the word: nono is ninth, nonno is grandfather.',
+      he: 'עיצור כפול מוחזק זמן ארוך יותר: ll ו-nn נמשכות (palla, ‏nonno), ולפני p, ‏t או c כפולות הפה נשאר סגור רגע ארוך יותר (fatto, ‏ecco). התנועה שלפניו קצרה יותר. זה משנה את המילה: nono הוא תשיעי, ו-nonno הוא סבא.',
     },
     pairs: [
       ['pala', 'palla'], ['nono', 'nonno'], ['caro', 'carro'], ['fato', 'fatto'], ['note', 'notte'],
@@ -25,7 +25,7 @@ export default [
     label: { en: 'ci or chi, gi or ghi', he: 'ci או chi, ‏gi או ghi' },
     tip: {
       en: 'Before i and e, c sounds like the English ch of "chip" and g like the j of "jet" (ricci, giro). An h after them keeps them hard, k and g (ricchi, ghiro).',
-      he: 'לפני i ו-e, ‏c נשמעת כמו צ׳ ו-g כמו ג׳ (ricci, ‏giro). ‏h אחריהן משאירה אותן קשות, כמו ק׳ וג׳ רגילה (ricchi, ‏ghiro).',
+      he: 'לפני i ו-e, ‏c נשמעת כמו צ׳ ו-g כמו ג׳ (ricci, ‏giro). ‏h אחריהן משאירה אותן קשות, כמו ק ו-ג רגילה (ricchi, ‏ghiro).',
     },
     pairs: [
       ['ci', 'chi'], ['baci', 'bachi'], ['mance', 'manche'], ['pance', 'panche'], ['marce', 'marche'],

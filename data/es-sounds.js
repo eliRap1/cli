@@ -8,8 +8,8 @@ export default [
     id: 'r-rr',
     label: { en: 'r or rr', he: 'r או rr' },
     tip: {
-      en: 'Between vowels a single r is one quick tap of the tongue tip (pero); rr is a roll of several taps (perro). Neither is made in the throat like the Hebrew r.',
-      he: 'בין תנועות, r אחת היא נקישה מהירה אחת של קצה הלשון (pero); ‏rr היא גלגול של כמה נקישות (perro). אף אחת מהן לא נוצרת בגרון כמו ר׳ בעברית.',
+      en: 'Between vowels a single r is one quick tap of the tongue tip (pero); rr is a roll of several taps (perro). Both are made with the tip of the tongue; the Hebrew r is made in the throat.',
+      he: 'בין תנועות, r אחת היא נקישה מהירה אחת של קצה הלשון (pero); ‏rr היא גלגול של כמה נקישות (perro). שתיהן נוצרות בקצה הלשון, ואילו ר׳ בעברית נוצרת בגרון.',
     },
     pairs: [
       ['pero', 'perro'], ['caro', 'carro'], ['para', 'parra'], ['pera', 'perra'], ['cero', 'cerro'],

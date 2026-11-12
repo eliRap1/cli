@@ -44,7 +44,7 @@ const CHECKED = {
   pt: 'pau:stick tato:touch manta:blanket cita:cites cinta:belt bomba:bomb boba:silly lombo:loin lobo:wolf '
     + 'tumba:tomb tuba catar:to-pick vó:grandma pê:letter-p sé:see fôrma:baking-tin baia:stall trai:betrays '
     + 'traí:betrayed atrai:attracts atraí:attracted distribui:distributes distribuí:distributed '
-    + 'secretaria:office careta:mask carreta:cart coro:choir fera:beast ferra:shoes-a-horse murro:punch '
+    + 'secretaria:office careta:mask carreta:cart coro:choir fera:beast ferra:shoes-a-horse murro:punch carinho:affection '
     + 'foro:forum forro:lining vara:stick varra:sweeps encerado:waxed encerrado:locked-in tora:log torra:toasts',
 };
 const checked = (id) => new Set(CHECKED[id].split(/\s+/).map((w) => w.split(':')[0].toLowerCase()));
@@ -84,6 +84,19 @@ test('data: every spoken course has its contrasts, well formed; the literacy cou
       }
     }
   }
+  // `until` by the teaching order (a course's `order` may teach de12 before de10): every contrast is trained
+  // over the first units — about the first ten (ROADMAP §2: units 1–10), a few more for a later one.
+  for (const id of LANGS) {
+    for (const c of COURSES[id].sounds) {
+      const at = COURSES[id].unitById[c.until].index;
+      assert.ok(at >= 8 && at <= 12, `${id} ${c.id}: until ${c.until} is taught ${at + 1}th — within the first units`);
+    }
+  }
+  const de = Object.fromEntries(COURSES.de.sounds.map((c) => [c.id, COURSES.de.unitById[c.until].index]));
+  assert.ok(de['long-short'] >= de['u-ue'] && de['ch-sch'] >= de['o-oe'], 'German: long/short and ch/sch run at least as long as u/ü and o/ö');
+  // Portuguese is played in every Portuguese voice, Lisbon's too: no pair may rest on Brazil's final l = u.
+  for (const c of COURSES.pt.sounds) for (const p of c.pairs) assert.ok(!p.some((w) => /l$/i.test(w)), `pt ${c.id}: ${p} ends in l`);
+  assert.ok(!COURSES.pt.sounds.find((c) => c.id === 'r-rr').pairs.some((p) => p.includes('morra')), 'pt: mora/morra differ in the vowel too');
   assert.deepEqual(COURSES.ru.sounds, [], 'Russian: no contrasts (heritage listeners)');
   assert.deepEqual(S.contrasts(COURSES.ru), []);
   assert.deepEqual(S.contrasts({ ...COURSES.es, script: true }), [], 'never in a literacy course');
@@ -146,6 +159,25 @@ test('sanitizer: days merged, sorted, consistent; bad entries dropped; mastery r
   assert.deepEqual(st.courses.es.ext.sounds, out);
   const st2 = sanitize({ ui: 'en', courses: { es: { cards: {}, ext: { sounds: 'junk' } } } });
   assert.equal(st2.courses.es.ext.sounds, undefined, 'junk is dropped');
+  // Days that are not real dates, or lie ahead of the clock (a backup from a phone set wrong), are dropped:
+  // sorted last, they would read as the latest round and hold the contrast back for months.
+  const odd = S.cleanSounds({
+    'r-rr': { days: [{ d: '2026-13-45', n: 20, ok: 20 }, { d: '2026-02-30', n: 20, ok: 20 }, { d: '2026-03-01', n: 20, ok: 15 }, { d: '2027-06-01', n: 20, ok: 20 }, { d: key(-1), n: 10, ok: 9 }] },
+    stress: { days: [], mastered: '2099-01-01' },
+    nasal: { days: [], mastered: '2026-02-31' },
+  }, { now: NOW });
+  assert.deepEqual(odd['r-rr'].days, [{ d: '2026-03-01', n: 20, ok: 15 }, { d: key(-1), n: 10, ok: 9 }], 'impossible and future days dropped (tomorrow allowed: a phone across the date line)');
+  assert.deepEqual(odd.stress, { days: [] }, 'a mastery dated in the future is not trusted');
+  assert.deepEqual(odd.nasal, { days: [] }, 'nor one on a day that does not exist');
+  assert.equal(S.realDay('2028-02-29', Date.UTC(2030, 0, 1)), true, 'a leap day is real');
+  assert.equal(S.realDay('2027-02-29', Date.UTC(2030, 0, 1)), false);
+  assert.equal(S.realDay('0026-01-01', NOW), false);
+  assert.equal(S.realDay(20260101, NOW), false);
+  // The store passes { scope, courseId } as the second argument: the clock is then today's.
+  assert.deepEqual(S.cleanSounds({ x: { days: [{ d: '2999-01-01', n: 20, ok: 20 }] } }, { scope: 'course', courseId: 'es' }), { x: { days: [] } });
+  // And a last day after today (the clock moved back since) counts as today, never as months away.
+  const ahead = learner(5, { sounds: { 'r-rr': { days: [{ d: key(-1), n: 20, ok: 14 }] } } });
+  assert.equal(S.dueOf(es, ahead, rr, NOW).inDays, S.OFTEN_DAYS);
 });
 
 // ── The schedule ─────────────────────────────────────────────────────────────
@@ -178,7 +210,7 @@ test('schedule: closed before the first unit, about twice a week while in the fi
   assert.equal(S.phaseOf(es, done, rr), 'monthly', 'mastered: monthly');
 
   const at = (daysAgo, extra = {}) => learner(5, { sounds: { 'r-rr': { days: [{ d: key(daysAgo), n: 20, ok: 14 }], ...extra } } });
-  assert.deepEqual(S.dueOf(es, learner(5), rr, NOW), { phase: 'often', due: true, inDays: 0, last: null }, 'never practised: due');
+  assert.deepEqual(S.dueOf(es, learner(5), rr, NOW, { voices: VOICES }), { phase: 'often', due: true, inDays: 0, last: null }, 'never practised: due');
   assert.equal(S.dueOf(es, at(0), rr, NOW).due, false);
   assert.equal(S.dueOf(es, at(2), rr, NOW).inDays, 1);
   assert.equal(S.dueOf(es, at(3), rr, NOW).due, true, 'every three days: about twice a week');
@@ -189,14 +221,40 @@ test('schedule: closed before the first unit, about twice a week while in the fi
   assert.equal(S.dueOf(es, learner(0), rr, NOW).due, false, 'closed is never due');
 });
 
+test('schedule: two contrasts learnt at a time; the next one comes in when one is heard right, or after a turn', () => {
+  const ids = (cs, voices = VOICES) => [...S.openIds(es, cs, voices)];
+  const days = (n, ok = 15, from = 30) => Array.from({ length: n }, (_, i) => ({ d: key(from - 3 * i), n: 20, ok }));
+  assert.deepEqual(ids(learner(5)), ['r-rr', 'stress'], 'the first two, in the data\'s order');
+  assert.deepEqual(ids(learner(0)), [], 'nothing before the first unit');
+  // the others wait their turn: not due, and said so
+  assert.deepEqual(S.dueOf(es, learner(5), zs, NOW, { voices: VOICES }), { phase: 'waiting', due: false, inDays: Infinity, last: null });
+  // one heard right leaves (monthly), and the next comes in
+  const one = learner(5, { sounds: { 'r-rr': { days: [{ d: key(9), n: 20, ok: 19 }, { d: key(6), n: 20, ok: 20 }], mastered: key(6) } } });
+  assert.deepEqual(ids(one), ['stress', 'z-s']);
+  assert.equal(S.dueOf(es, one, rr, NOW, { voices: VOICES }).phase, 'monthly');
+  // one that takes long gives way after a turn (TURN_DAYS days) and comes back once the others had theirs
+  const slow = learner(5, { sounds: { 'r-rr': { days: days(S.TURN_DAYS) }, stress: { days: days(2) } } });
+  assert.deepEqual(ids(slow), ['stress', 'z-s']);
+  const round2 = learner(5, { sounds: Object.fromEntries(es.sounds.map((c) => [c.id, { days: days(S.TURN_DAYS) }])) });
+  assert.deepEqual(ids(round2), ['r-rr', 'stress'], 'every one had a turn: the first two again');
+  // a regional one is open only where a voice of its region can play it (else it would block a place)
+  const mx = [{ name: 'Paulina', lang: 'es-MX' }];
+  assert.deepEqual(ids(one, mx), ['stress', 'question'], 'z or s needs a voice from Spain');
+  assert.deepEqual(ids(one, null), ['stress', 'question'], 'voices not known yet: only what any voice can play');
+  assert.deepEqual(ids(one, []), [], 'no voice at all: nothing');
+});
+
 test('schedule: the contrast waited for longest first; a regional one only with a voice of its region', () => {
   const cs = learner(5, { sounds: { 'r-rr': { days: [{ d: key(4), n: 20, ok: 15 }] }, stress: { days: [{ d: key(6), n: 20, ok: 15 }] } } });
-  // never practised first (in the data's order), then the oldest
-  assert.deepEqual(S.dueContrasts(es, cs, NOW, { voices: VOICES }).map((c) => c.id), ['z-s', 'question', 'stress', 'r-rr']);
+  assert.deepEqual(S.dueContrasts(es, cs, NOW, { voices: VOICES }).map((c) => c.id), ['stress', 'r-rr'], 'the open two, the oldest first');
+  // with the first two heard right, the monthly checks and the next two: never practised first, then the oldest
+  const m = (d) => ({ days: [{ d: key(d + 3), n: 20, ok: 19 }, { d: key(d), n: 20, ok: 19 }], mastered: key(d) });
+  const later = learner(5, { sounds: { 'r-rr': m(40), stress: m(35) } });
+  assert.deepEqual(S.dueContrasts(es, later, NOW, { voices: VOICES }).map((c) => c.id), ['z-s', 'question', 'r-rr', 'stress']);
   const mx = [{ name: 'Paulina', lang: 'es-MX' }];
-  assert.deepEqual(S.dueContrasts(es, cs, NOW, { voices: mx }).map((c) => c.id), ['question', 'stress', 'r-rr'], 'z or s needs a voice from Spain');
-  assert.deepEqual(S.dueContrasts(es, cs, NOW).map((c) => c.id), ['question', 'stress', 'r-rr'], 'voices not known yet: only what any voice can play');
-  assert.deepEqual(S.dueContrasts(es, cs, NOW, { voices: [] }), [], 'no voice at all: nothing');
+  assert.deepEqual(S.dueContrasts(es, later, NOW, { voices: mx }).map((c) => c.id), ['question', 'r-rr', 'stress'], 'z or s needs a voice from Spain');
+  assert.deepEqual(S.dueContrasts(es, later, NOW).map((c) => c.id), ['question', 'r-rr', 'stress'], 'voices not known yet: only what any voice can play');
+  assert.deepEqual(S.dueContrasts(es, later, NOW, { voices: [] }), [], 'no voice at all: nothing');
   assert.deepEqual(S.voicesForContrast(VOICES, 'es-ES', zs).map((v) => v.name), ['Lucia', 'Jorge']);
   assert.deepEqual(S.voicesForContrast(VOICES, 'es-ES', rr).map((v) => v.name).sort(), ['Jorge', 'Lucia', 'Paulina'], 'other contrasts: every Spanish voice');
   assert.equal(S.voicesForContrast(null, 'es-ES', rr), null);
@@ -217,7 +275,11 @@ test('slot: a round in a daily session — not in other modes, the catch-up, wit
   assert.equal(S.provideSounds(ctx({ cs: learner(0) })), null, 'nothing learnt yet');
   const today = learner(5, { sounds: { stress: { days: [{ d: dayKey(NOW), n: 20, ok: 20 }] } } });
   assert.equal(S.provideSounds(ctx({ cs: today })), null, 'one round a day');
-  const allDone = learner(5, { sounds: Object.fromEntries(es.sounds.map((c) => [c.id, { days: [{ d: key(1), n: 20, ok: 20 }] }])) });
+  const yesterday = learner(5, { sounds: { stress: { days: [{ d: key(1), n: 20, ok: 15 }] } } });
+  assert.equal(S.provideSounds(ctx({ cs: yesterday })), null, 'and not two days running: every other day at most');
+  const before = learner(5, { sounds: { stress: { days: [{ d: key(2), n: 20, ok: 15 }] } } });
+  assert.equal(S.provideSounds(ctx({ cs: before })).id, 'r-rr', 'the day after next: the other open one');
+  const allDone = learner(5, { sounds: Object.fromEntries(es.sounds.map((c) => [c.id, { days: [{ d: key(2), n: 20, ok: 20 }] }])) });
   assert.equal(S.provideSounds(ctx({ cs: allDone })), null, 'nothing due');
   // registered once, within its share of the session
   const slot = slots().find((s) => s.name === 'sounds');
@@ -239,6 +301,31 @@ test('slot: the engine plans the round in the middle of a daily session, within 
   assert.ok(!plan(learner(5), { mode: 'listen' }).queue.some((st) => st.kind === 'pairs'), 'not in a single-skill drill');
   assert.ok(!plan(learner(5), { minutes: 3, catchUp: true }).queue.some((st) => st.kind === 'pairs'), 'not in the catch-up');
   assert.ok(!plan(learner(5), { tog: { audio: false, mic: true } }).queue.some((st) => st.kind === 'pairs'), 'not with sound off');
+});
+
+test('slot: a learner meets about three rounds a week, whatever the accuracy — not one every day', () => {
+  // One unit every three days, eight weeks, a 10-minute session a day; right 85% of the time (between the
+  // lapse and the mastery thresholds: never mastered) or 95% (mastered in two rounds).
+  for (const id of LANGS) {
+    for (const acc of [0.85, 0.95]) {
+      const course = COURSES[id];
+      const start = new Date('2026-03-01T09:00:00').getTime();
+      const cs = { started: start, intro: {}, ext: {} };
+      const weeks = [0];
+      const per = {};
+      const voices = [{ name: 'A', lang: course.lang }, { name: 'B', lang: course.lang }];
+      for (let d = 0; d < 56; d++) {
+        const now = start + d * DAY;
+        cs.intro[course.units[Math.min(course.units.length - 1, Math.floor(d / 3))].items[0].id] = now;
+        const step = S.provideSounds({ course, cs, now, budgetMs: 120000, voices });
+        if (step) { weeks[weeks.length - 1]++; per[step.id] = (per[step.id] || 0) + 1; S.finishPairs(cs, step.id, { n: step.n, ok: Math.round(step.n * acc) }, now); }
+        if (d % 7 === 6) weeks.push(0);
+      }
+      assert.ok(Math.max(...weeks) <= 4, `${id} at ${acc}: at most 4 rounds a week (${weeks})`);
+      const trained = course.sounds.filter((c) => !c.region).map((c) => c.id);
+      assert.ok(trained.every((c) => per[c] >= 2), `${id} at ${acc}: every contrast gets its rounds (${JSON.stringify(per)})`);
+    }
+  }
 });
 
 // ── A round ──────────────────────────────────────────────────────────────────
@@ -338,6 +425,11 @@ test('record: shadowing timings (0.9×, the turn 1.2× the line plus 1 s) and a 
     assert.ok(STRINGS[k][0].length > 20 && HEB.test(STRINGS[k][1]), `${id}: a tip in English and Hebrew`);
   }
   assert.equal(R.tipKey('ru-RU'), null, 'no pronunciation tip for the literacy course');
+  // (content checked: no "pause" before an Italian double — ll and nn are held, not stopped; no ambiguous
+  // "not in the throat, like the Hebrew r"; a plain ג for the hard g in Hebrew, ג׳ is the j sound)
+  assert.ok(!/pause/.test(STRINGS.recTip_it[0]) && !/pause/.test(COURSES.it.sounds.find((c) => c.id === 'double').tip.en));
+  assert.ok(!/throat, like/.test(STRINGS.recTip_es[0]));
+  assert.ok(!/ג׳ רגילה/.test(COURSES.it.sounds.find((c) => c.id === 'c-ch').tip.he));
 });
 
 test('strings: every key the package uses exists in both languages', async () => {

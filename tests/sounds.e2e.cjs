@@ -10,6 +10,10 @@
 //   · one voice only: the note; no MediaRecorder: no record button, the round still works;
 //   · shadowing a whole conversation (shadowLines, for the story reveal): each line at 0.9×, a turn, both;
 //   · the record button in a session's feedback after a sentence said (W1-E's insertion), in both interfaces;
+//   · the record button in a story's "Shadow 2 lines" (W1-L) and a scene's transcript row (W1-T): on a line
+//     of its own under the text, the language's tip once per screen;
+//   · the voice list arriving late: the regional contrast waits for it, then can be practised;
+//   · sound switched off and on while a round's result is shown: the round is recorded once;
 //   · the Hebrew interface in dark mode at phone size: right-to-left, the words left-to-right, no overflow.
 //   BASE=http://localhost:8093/ node tests/sounds.e2e.cjs [screenshot-folder]
 const { chromium } = require('playwright');
@@ -20,17 +24,21 @@ const errors = [];
 const check = (ok, msg) => { if (!ok) errors.push(msg); };
 
 // voices: [name, lang]; recorder: false = no MediaRecorder at all.
-const fakes = ({ voices, recorder }) => {
+// voiceDelay: the voice list comes that many ms after the page (as on many phones), with 'voiceschanged'.
+const fakes = ({ voices, recorder, voiceDelay = 0 }) => {
   window.__spoken = [];
   class Utt { constructor(text) { this.text = text; } }
   window.SpeechSynthesisUtterance = Utt;
   const list = voices.map(([name, lang], i) => ({ name, lang, localService: true, default: false, voiceURI: 'v' + i }));
+  let ready = !voiceDelay;
+  const onChange = [];
+  if (voiceDelay) setTimeout(() => { ready = true; onChange.forEach((fn) => fn()); }, voiceDelay);
   const synth = {
     cur: null, tm: 0,
-    getVoices: () => list,
+    getVoices: () => (ready ? list : []),
     cancel() { const u = this.cur; this.cur = null; clearTimeout(this.tm); if (u) u.onend && u.onend(); },
     speak(u) { this.cur = u; window.__spoken.push({ text: u.text, voice: u.voice ? u.voice.name : '', rate: u.rate, at: Date.now() }); setTimeout(() => u.onstart && u.onstart(), 5); this.tm = setTimeout(() => { if (this.cur === u) { this.cur = null; u.onend && u.onend(); } }, 60); },
-    addEventListener() {}, removeEventListener() {},
+    addEventListener(name, fn) { if (name === 'voiceschanged') onChange.push(fn); }, removeEventListener() {},
   };
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
   window.__events = [];
@@ -157,7 +165,8 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
   check(await page.locator('.snd-item').count() === 4, 'four Spanish contrasts listed');
   check(/r or rr/.test(await page.locator('.snd-item').first().innerText()), 'r or rr is first');
   check(await page.locator('.snd-item', { hasText: 'z or s' }).locator('.snd-note', { hasText: 'Spain' }).count() === 1, 'the regional contrast says it is played in voices from Spain');
-  check(await page.locator('.snd-item.due').count() === 4, 'every contrast due (never practised)');
+  check(await page.locator('.snd-item.due').count() === 2, 'two contrasts learnt at a time, both due (never practised)');
+  check(await page.locator('.snd-item.waiting').count() === 2 && /Its turn comes after the two sounds/.test(await page.locator('.snd-item.waiting').first().innerText()), 'the other two wait their turn, and say so');
   check(/Not practised yet/.test(await page.locator('.snd-item').first().innerText()), 'not practised yet');
   check(await page.locator('.snd-note', { hasText: 'Only one' }).count() === 0, 'no one-voice note with three voices');
   // an example word is heard on a tap
@@ -168,7 +177,7 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
 
   // ── 2. Record and compare (the details of a contrast) ──────────────────────
   await page.locator('.snd-item').first().locator('summary').click();
-  const rec = page.locator('.snd-item').first().locator('.rec');
+  const rec = page.locator('.snd-item').first().locator('.rec-box');
   check(await rec.count() === 1, 'a record button in the contrast details');
   check(/single r is one quick tap/.test(await page.locator('.snd-item').first().locator('.snd-tip').innerText()), 'the contrast\'s tip in its details');
   check(await rec.locator('.rec-tip').count() === 0, 'the language tip is not repeated under the contrast\'s own');
@@ -202,6 +211,14 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
   await rec.locator('.rec-again').click();
   await page.waitForFunction(() => window.__spoken.length >= 2, null, { timeout: 5000 }).catch(() => {});
   check(await page.evaluate(() => window.__events.filter((e) => e === 'play-take').length) === 1, 'Play again plays the take once');
+  await rec.locator('.rec-status', { hasText: 'until you leave this screen' }).waitFor({ timeout: 5000 }).catch(() => errors.push('does not say how long the take is kept'));
+  // Leaving the screen lets go of the take ("until you leave this screen" is true).
+  await page.evaluate(() => { location.hash = '#/progress'; });
+  await page.locator('.page h1').waitFor();
+  await page.evaluate(() => { location.hash = '#/sounds'; });
+  await page.locator('.snd-page h1').waitFor();
+  await page.locator('.snd-item').first().locator('summary').click();
+  check(await rec.locator('.rec-again').isHidden() && /Record and compare/.test(await rec.locator('.rec-btn').innerText()), 'after leaving the screen, the take is gone');
 
   // ── 3. A round of 20, from the Sounds screen ───────────────────────────────
   await page.locator('.snd-item').first().getByRole('button', { name: /Practise/ }).click();
@@ -223,7 +240,13 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
   await page.locator('.snd-score').waitFor();
   check(/18 of 20 right/.test(await page.locator('.snd-score').innerText()), 'the count: ' + await page.locator('.snd-score').innerText());
   check(await page.locator('.snd-miss').count() === 2, 'the two pairs mixed up are listed');
-  check(await page.locator('.snd-sum .rec').count() === 1, 'say the pair yourself, with the record button');
+  check(await page.locator('.snd-sum .rec-box').count() === 1, 'say the pair yourself, with the record button');
+  check(await page.locator('.snd-miss-head').count() === 1 && /Played\s*You chose/.test(await page.locator('.snd-miss-head').innerText()), 'the mixed-up list is headed once');
+  const broken = await page.locator('.snd-miss .tl').evaluateAll((els) => els.map((e) => {
+    const r = document.createRange(); r.selectNodeContents(e);
+    return { t: e.textContent, lines: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, words: e.textContent.trim().split(/\s+/).length };
+  }).filter((x) => x.lines > x.words));
+  check(!broken.length, 'a word of the mixed-up list is broken inside: ' + JSON.stringify(broken));
   await shot(page, 'b3-summary');
   let st = await stored(page);
   const days = st.courses.es.ext.sounds?.['r-rr']?.days || [];
@@ -250,7 +273,7 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
     return { ru: soundsDrill(COURSES.ru, courseState('ru')) === null, none: soundsCard(COURSES.es, { ...cs, ext: {} }) === null, ui: state.ui };
   });
   check(helpers.ru && helpers.none, 'no tile for the literacy course; no card before any round');
-  check(/Sounds\s*3 ready to practise/.test(await page.locator('#helpers .drill').innerText()), 'Home tile: ' + await page.locator('#helpers .drill').innerText());
+  check(/Sounds\s*1 ready to practise/.test(await page.locator('#helpers .drill').innerText()), 'Home tile (the other open one): ' + await page.locator('#helpers .drill').innerText());
   check(/r or rr\s*Last 30 days: 90% right of 20/.test(await page.locator('#helpers .snd-progress').innerText()), 'Progress card: ' + await page.locator('#helpers .snd-progress').innerText());
   await shot(page, 'b4-home-progress-helpers');
   await page.evaluate(() => { location.hash = '#/'; });
@@ -279,10 +302,18 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
     const s = await playRound(page, { max: 13 });
     check(s.n === 13, 'played ' + s.n);
     await page.locator('.snd-score').waitFor();
+    // Sound switched off and on while the result is shown: the result stays, and the round is recorded once.
+    await page.locator('.s-top .icon-btn').last().click();
+    await page.locator('.s-opts button').first().click();
+    await page.waitForTimeout(150);
+    check(await page.locator('.snd-score').count() === 1, 'the result stays when the sound is switched off');
+    await page.locator('.s-opts button').first().click();
+    await page.keyboard.press('Escape').catch(() => {});
+    check((await stored(page)).courses.es.ext.sounds?.['r-rr']?.days?.[0]?.n === 13, 'recorded once');
     await page.locator('.s-foot .btn.primary').click();
     await page.locator('.s-body > *, .summary').first().waitFor();
     st = await stored(page);
-    check(st.courses.es.ext.sounds?.['r-rr']?.days?.[0]?.n === 13, 'the session round is stored');
+    check(st.courses.es.ext.sounds?.['r-rr']?.days?.[0]?.n === 13, 'the session round is stored, once: ' + JSON.stringify(st.courses.es.ext.sounds));
   }
   await page.close();
 
@@ -309,6 +340,18 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
   check(/Needs a voice from Spain/.test(await zs.innerText()), 'z or s needs a voice from Spain');
   check(await zs.getByRole('button', { name: /Practise/ }).isDisabled(), 'and cannot be started without one');
   await page.close();
+  // The voice list arrives late (as on many phones): no false "none is installed", and once it is in, the
+  // screen is drawn again and the contrast can be practised.
+  page = await open({ voices: ES, recorder: true, voiceDelay: 1500 });
+  await seed(page);
+  await page.evaluate(() => { location.hash = '#/sounds'; });
+  await page.locator('.snd-page h1').waitFor();
+  const zsLate = page.locator('.snd-item', { hasText: 'z or s' });
+  const early = await zsLate.innerText();
+  check(!/none is installed/.test(early) && /not listed its voices yet/.test(early), 'voices loading: said so, not "none": ' + early);
+  await page.locator('.snd-item', { hasText: 'z or s' }).locator('.snd-note', { hasText: 'elsewhere the two words sound the same' }).waitFor({ timeout: 4000 }).catch(() => errors.push('the screen is not drawn again when the voices arrive'));
+  check(!(await page.locator('.snd-item', { hasText: 'z or s' }).getByRole('button', { name: /Practise/ }).isDisabled()), 'once the voices are in, z or s can be practised');
+  await page.close();
 
   // ── 6. No MediaRecorder: no record button; the round works ─────────────────
   page = await open({ voices: ES, recorder: false });
@@ -316,7 +359,7 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
   await page.evaluate(() => { location.hash = '#/sounds'; });
   await page.locator('.snd-item').first().waitFor();
   check(await page.evaluate(async () => (await import('./js/record.js')).recordButton({ text: 'hola', lang: 'es-ES' })) === null, 'recordButton is null without MediaRecorder');
-  check(await page.locator('.rec').count() === 0, 'no record button without MediaRecorder');
+  check(await page.locator('.rec-box').count() === 0, 'no record button without MediaRecorder');
   await page.close();
 
   // ── 7. Shadowing a whole conversation (the story owner's one line) ──────────
@@ -347,6 +390,41 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
   check(await page.locator('#shadow-test .rec-sh-line:enabled').count() === 3, 'every line can be heard again with its take');
   await page.close();
 
+  // ── 7b. In other screens' rows: a story's "Shadow 2 lines" and a scene's transcript ────────────────
+  for (const [ui, theme] of [['en', 'light'], ['he', 'dark']]) {
+    page = await open({ voices: ES, recorder: true });
+    await seed(page, { ui, theme });
+    await page.evaluate(() => { location.hash = '#/sounds'; });
+    await page.locator('.snd-page h1').waitFor();
+    await page.evaluate(async () => {
+      const { h, tl } = await import('./js/ui.js');
+      const { recordButton } = await import('./js/record.js');
+      const { shadowBlock } = await import('./js/views/story.js');
+      const { COURSES } = await import('./js/courses.js');
+      const course = COURSES.es;
+      // the story reveal's block, as W1-L builds it, and a scene transcript row as js/views/scene.js does
+      const story = shadowBlock({ lines: course.units[1].story.lines, course });
+      const mine = 'Quería un café con leche, por favor.';
+      const row = h('div.story-row.text.mine.bad', h('span.story-who', 'You'),
+        h('span.story-text', h('bdi', tl(mine, course)), h('span.sub', 'model')),
+        recordButton({ text: mine, lang: course.lang, rate: 1 }));
+      const box = h('div#rows-test.session', h('div.s-body', h('div.card', story), h('div.card.sc-card.sc-sum', h('details.sc-said', { open: true }, h('summary', 'said'), h('div.story-rows', row)))));
+      document.querySelector('.snd-page').prepend(box);
+      story.open = true;
+    });
+    await page.waitForTimeout(400);
+    const rows = await page.locator('#rows-test .ls-shadow-row, #rows-test .story-row').evaluateAll((els) => els.map((e) => {
+      const text = (e.querySelector('.story-text') || e.querySelector('bdi')).getBoundingClientRect();
+      const rec = e.querySelector('.rec-box').getBoundingClientRect();
+      return { textW: Math.round(text.width), below: rec.top >= text.bottom - 1, recW: Math.round(rec.width) };
+    }));
+    check(rows.length >= 2 && rows.every((r) => r.textW > 120 && r.below), `${ui}: the record button sits under the text, which keeps its width: ${JSON.stringify(rows)}`);
+    check(await page.locator('#rows-test .rec-tip:visible').count() === 1, `${ui}: the language's tip once on the screen, not under every button`);
+    check(!(await overflow(page)), `${ui}: story and scene rows: horizontal overflow`);
+    await page.locator('#rows-test').screenshot({ path: OUT ? `${OUT}/c2-rows-${ui}-${theme}.png` : undefined }).catch(() => {});
+    await page.close();
+  }
+
   // ── 8. In a session's feedback after a sentence said (the engine owner's one line) ────────────────
   for (const [ui, theme] of [['en', 'light'], ['he', 'dark']]) {
     page = await open({ voices: ES, recorder: true });
@@ -360,7 +438,7 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
       fb = await page.locator('.fb').waitFor({ timeout: 3000 }).then(() => true, () => false);
     }
     if (!fb) { errors.push(`${ui}: no feedback after a sentence said`); await page.close(); continue; }
-    const inFb = page.locator('.fb .rec');
+    const inFb = page.locator('.fb .rec-box');
     check(await inFb.count() === 1, `${ui}: record and compare in the feedback after saying a sentence`);
     check(await inFb.locator('.rec-tip').count() === 1, `${ui}: with the language's tip`);
     check(!(await overflow(page)), `${ui}: feedback with the record button: horizontal overflow`);

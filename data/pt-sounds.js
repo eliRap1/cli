@@ -1,7 +1,10 @@
 // Sounds: minimal-pair contrasts for ear training. Schema in data/FORMAT.md ("Sounds").
 // Each pair differs in that one sound and nothing else, and both are real Portuguese (Brazil). No "final
 // l" contrast: in Brazil a final l is said like u (mal and mau sound the same), so there is nothing to
-// hear apart — sal and são below rely on it.
+// hear apart. For the same reason no pair here may end in l: the course's words are played in every
+// Portuguese voice of the device, Lisbon's too, where a final l is still an l (são/sal was dropped).
+// r or rr: both words of a pair keep the same vowel — not mora/morra (mora has an open o, morra, from
+// morrer, a closed one, like corra and coma).
 // Still to do with real devices (ROADMAP §D): check that the installed voices keep each pair apart.
 export default [
   {
@@ -12,7 +15,7 @@ export default [
       he: 'ב-ão, ב-ã ובתנועה שלפני m או n בסוף הברה (sim, ‏mundo), התנועה עוברת דרך האף ולא שומעים m או n. ב-pau, ‏mau, ‏mudo אין צליל אפי.',
     },
     pairs: [
-      ['pão', 'pau'], ['mão', 'mau'], ['são', 'sal'], ['lã', 'lá'], ['sim', 'si'],
+      ['pão', 'pau'], ['mão', 'mau'], ['lã', 'lá'], ['sim', 'si'],
       ['mundo', 'mudo'], ['lindo', 'lido'], ['tanto', 'tato'], ['manta', 'mata'], ['minto', 'mito'],
       ['cinta', 'cita'], ['bomba', 'boba'], ['lombo', 'lobo'], ['tumba', 'tuba'], ['cantar', 'catar'],
     ],
@@ -54,7 +57,7 @@ export default [
     },
     pairs: [
       ['caro', 'carro'], ['careta', 'carreta'], ['coro', 'corro'], ['era', 'erra'], ['fera', 'ferra'],
-      ['muro', 'murro'], ['mora', 'morra'], ['foro', 'forro'], ['vara', 'varra'], ['encerado', 'encerrado'],
+      ['muro', 'murro'], ['carinho', 'carrinho'], ['foro', 'forro'], ['vara', 'varra'], ['encerado', 'encerrado'],
       ['tora', 'torra'],
     ],
     until: 'pt10',

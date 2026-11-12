@@ -1,8 +1,9 @@
 /* Styles of the sounds package (W1-S): minimal-pair rounds and the Sounds screen (snd-), record and compare
    and shadowing (rec-). Linked once from index.html, after css/app.css.
    Only the :root tokens of css/app.css (light and dark both follow them), logical properties for
-   right-to-left, and every selector starts with a snd- or rec- class (one exception below: the answer row
-   of a session's feedback, which the record button joins, may wrap so the button gets its own line). */
+   right-to-left, and every selector starts with a snd- or rec- class (one exception below: the rows of
+   other screens that the record button joins — a session's feedback, a story's "Shadow 2 lines", a
+   scene's transcript — may wrap, so the button gets a line of its own). */
 
 /* ── the Sounds screen ─────────────────────────────────────── */
 .snd-page .lead { margin-top: calc(-1 * var(--s2)); }
@@ -12,8 +13,9 @@
   padding: var(--s4); border-radius: var(--r-lg);
   background: var(--surface); border: 1px solid var(--line); box-shadow: var(--e1);
 }
-/* Due today: a quiet marker on the starting edge, as on the listen screen. */
+/* Due today: a quiet marker on the starting edge, as on the listen screen. Waiting for its turn: quieter. */
 .snd-item.due { border-inline-start: 3px solid var(--accent); }
+.snd-item.waiting .snd-due { color: var(--muted); font-weight: 600; }
 .snd-head { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .snd-name { margin: 0; font-size: var(--t-lg); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; flex: 1; min-width: 0; }
 .snd-badge {
@@ -62,8 +64,7 @@
   background: var(--raised); color: var(--ink); font: inherit; font-size: var(--t-base); cursor: pointer;
 }
 .snd-chip .ico { color: var(--accent); flex: none; }
-.snd-chip .tl { font-family: var(--font-tl); overflow-wrap: anywhere; }
-.snd-chip-k { color: var(--muted); font-size: var(--t-xs); font-weight: 600; }
+.snd-chip .tl { font-family: var(--font-tl); overflow-wrap: break-word; min-width: 0; }
 .snd-chip:active { background: var(--accent-soft); }
 
 /* ── on Home and Progress ───────────────────────────────────── */
@@ -90,7 +91,7 @@
   position: relative; min-height: 88px; padding: var(--s3);
   border-radius: var(--r-lg); border: 1.5px solid var(--line); background: var(--surface); box-shadow: 0 3px 0 var(--line);
   color: var(--ink); font-family: var(--font-tl); font-size: var(--t-xl); font-weight: 600; line-height: 1.25;
-  overflow-wrap: anywhere; cursor: pointer;
+  overflow-wrap: break-word; cursor: pointer;
   transition: transform var(--d1) var(--ease), background-color var(--d2) var(--ease), border-color var(--d2) var(--ease);
 }
 .snd-word:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); border-color: var(--accent); background: var(--accent-soft); }
@@ -109,14 +110,16 @@
 .snd-good { display: flex; align-items: flex-start; gap: var(--s2); margin: 0; color: var(--good); font-weight: 650; line-height: 1.45; }
 .snd-good .ico { flex: none; margin-top: 2px; }
 .snd-mixed { display: flex; flex-direction: column; gap: var(--s2); }
-/* One row per pair mixed up: the word played, and the answer given. */
-.snd-miss { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
-.snd-miss .snd-chip { justify-content: flex-start; }
+/* One row per pair mixed up, in two columns headed once: the word played, and the answer given. A word wraps
+   only at a space, never inside (the sound trained may be just where it would break). */
+.snd-miss-head, .snd-miss { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); align-items: center; }
+.snd-miss-head { color: var(--muted); font-size: var(--t-xs); font-weight: 650; }
+.snd-miss .snd-chip { justify-self: start; text-align: start; }
 .snd-say { display: flex; flex-direction: column; gap: var(--s2); }
 .snd-pair .tl { font-family: var(--font-tl); font-size: var(--t-lg); font-weight: 600; }
 
 /* ── record and compare ────────────────────────────────────── */
-.rec { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; font-size: var(--t-base); font-weight: 400; line-height: 1.4; }
+.rec-box { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; font-size: var(--t-base); font-weight: 400; line-height: 1.4; }
 .rec-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .rec-btn { min-height: 44px; padding: 6px 16px; gap: var(--s2); font-size: var(--t-md); white-space: normal; text-align: start; }
 .rec-btn.live { background: var(--bad-fill); border-color: transparent; color: var(--surface); animation: pulse 1.4s var(--ease) infinite; }
@@ -126,9 +129,12 @@
 .rec-status { color: var(--muted); font-size: var(--t-sm); line-height: 1.45; text-align: start; }
 .rec-status:empty { display: none; }
 .rec-tip { margin: 0; color: var(--muted); font-size: var(--t-sm); line-height: 1.45; text-align: start; }
-/* In a session's feedback the button joins the answer's row: it goes on a line of its own there. */
-.fb-answer:has(> .rec) { flex-wrap: wrap; }
-.fb-answer > .rec { flex: 1 1 100%; }
+.rec-tip[hidden] { display: none; }
+/* In a row of another screen — a session's feedback (the answer and its play button), a story's "Shadow 2
+   lines" (the line), a scene's transcript (who, the line) — the button goes on a line of its own under the
+   text; beside it, the text would be squeezed to nothing. */
+.fb-answer:has(> .rec-box), .ls-shadow-row:has(> .rec-box), .story-row:has(> .rec-box) { flex-wrap: wrap; }
+.fb-answer > .rec-box, .ls-shadow-row > .rec-box, .story-row > .rec-box { flex: 1 1 100%; }
 
 /* ── shadowing a whole conversation ────────────────────────── */
 .rec-shadow {
