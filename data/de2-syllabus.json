@@ -81,7 +81,7 @@
     "Können Sie das buchstabieren? — Can you spell that? (formal; repair)",
     "Wie bitte? — Sorry? (repair)",
     "Mit V oder mit W? — With a V or with a W?",
-    "Mit W, wie Wasser. — With a W, as in Wasser.",
+    "Mit W wie Wasser. — With a W, as in Wasser.",
     "Wie ist Ihre Telefonnummer? — What's your phone number? (formal)",
     "Wie ist deine Nummer? — What's your number? (informal)",
     "Meine Nummer ist null eins sieben drei, achtundvierzig, zweiundsechzig, neunzig. — My number is 0173 48 62 90.",
@@ -126,7 +126,7 @@
     "Das ist interessant! — That's interesting!",
     "Macht dir die Arbeit Spaß? — Do you enjoy your work? (informal)"
    ],
-   "story": "Engineer or engineer?: 12 lines (Lukas, Julia, Tomer, Anna). Tomer says \"Ingenieurin\" (a slip, nx) and Julia, the engineer, corrects him; she works in Berlin and enjoys it; Lukas claims to love working, Anna knows better; Anna, a doctor, really does enjoy her work.",
+   "story": "Ingenieur or Ingenieurin?: 12 lines (Lukas, Julia, Tomer, Anna). Tomer says \"Ingenieurin\" (a slip, nx) and Julia, the engineer, corrects him; she works in Berlin and enjoys it; Lukas claims to love working, Anna knows better; Anna, a doctor, really does enjoy her work.",
    "drills": 8
   },
   {

@@ -33,7 +33,7 @@
    "title_en": "Prefixes: з or с",
    "title_he": "תחיליות: з או с",
    "situation": "Shopping and everyday requests: a sale, a timetable, free delivery, change at the till, a broken cup.",
-   "pattern": "раз-, без-, из-, вз-, воз-, низ-, через- keep з before a vowel or a voiced consonant (разговор, безопасно, извините, взрослый, возраст) and are written с before a voiceless one (расписание, бесплатно, исправить, вспомнить, чересчур); рас + сказать = рассказать. The prefix с- is always с (сделать, сдача); под-, от-, над-, об- and the word без never change (без сахара).",
+   "pattern": "раз-, без-, из-, вз-, воз-, низ-, через- keep з before a vowel or a voiced consonant (разговор, безопасно, извините, взгляд, возраст) and are written с before a voiceless one (расписание, бесплатно, исправить, вспомнить, чересчур); рас + сказать = рассказать. The prefix с- is always с (сделать, сдача); под-, от-, над-, об- and the word без never change (без сахара).",
    "new_vocab": ["рассказать — to tell", "разговор — conversation", "расписание — timetable", "бесплатно — free of charge", "без — without (always з)", "безопасно — safe", "извините — excuse me (formal)", "исправить — to correct", "взрослый — grown-up", "вспомнить — to recall", "возраст — age", "сделать — to do, make", "сдача — change (money)", "разбить — to break", "чересчур — too much"],
    "items": [
     "Расскажи мне всё. — Tell me everything. (informal)",
@@ -44,7 +44,7 @@
     "Здесь безопасно. — It's safe here.",
     "Извините! — Excuse me! / Sorry! (formal)",
     "Я исправлю ошибку. — I'll correct the mistake.",
-    "Он уже взрослый. — He's all grown up now.",
+    "Он уже взрослый. — He's an adult now.",
     "Не могу вспомнить. — I can't remember.",
     "возраст — age",
     "Надо это сделать. — This has to be done.",
@@ -137,7 +137,7 @@
    "title_en": "о or ё after ж, ш, ч, щ",
    "title_he": "о או ё אחרי ж, ш, ч, щ",
    "situation": "Home and table: yellow and black, a toothbrush, the bill, a knife, a key, the doctor, pirozhki, a club, 'careful, it's hot'.",
-   "pattern": "After ж ш ч щ under stress: ё in a root when a related word has е (жёлтый — желтеть, чёрный — чернеть, щётка — щетина, шёл — шедший, дешёвый — дешевле, счёт — счета) and in verb endings (печёт, печёшь); о in endings and suffixes of nouns, adjectives and adverbs (ножом, врачом, чужой, пирожок, кружок, горячо). Unstressed endings take е (с Машей).",
+   "pattern": "After ж ш ч щ under stress: ё in a root when a related word has е (жёлтый — желтеть, чёрный — чернеть, щётка — щетина, шёл — шедший, дешёвый — дешевле, счёт — счета) and in verbs and words made from verbs (печёт, печёшь, сгущёнка, ночёвка); о in endings and suffixes of nouns, adjectives and adverbs (ножом, врачом, чужой, пирожок, кружок, горячо), except ещё. Unstressed endings take е (с Машей).",
    "new_vocab": ["жёлтый — yellow", "чёрный — black", "шёл — was walking", "щётка — brush", "шёпотом — in a whisper", "дешёвый — cheap", "счёт — bill", "резать — to cut (режу)", "ножом — with a knife", "ключом — with a key", "врачом — with the doctor", "чужой — someone else's", "пирожок — small pie", "кружок — club, circle", "горячо — hot (it is hot)", "печь — to bake (печёт)"],
    "items": [
     "жёлтый — yellow (masc.)",

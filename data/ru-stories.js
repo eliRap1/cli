@@ -1560,8 +1560,8 @@ export default {
     "who": "Бабушка",
     "t": "Ночью надо спать, дочка! Оставлю тебе пончик.",
     "st": "Но́чью на́до спать, до́чка! Оста́влю тебе́ по́нчик.",
-    "en": "At night you should be asleep, my girl! I'll save you a doughnut.",
-    "he": "בלילה צריך לישון, ילדה שלי! אשאיר לך סופגנייה.",
+    "en": "At night you should be asleep, daughter! I'll save you a doughnut.",
+    "he": "בלילה צריך לישון, בת שלי! אשאיר לך סופגנייה.",
     "use": true
    },
    {
@@ -1678,7 +1678,7 @@ export default {
     "who": "",
     "t": "Можно купить в рассрочку: без процентов, на три месяца.",
     "st": "Мо́жно купи́ть в рассро́чку: без проце́нтов, на три ме́сяца.",
-    "en": "You can pay in instalments: interest-free, over three months.",
+    "en": "You can buy in instalments: interest-free, over three months.",
     "he": "אפשר לקנות בתשלומים: בלי ריבית, לשלושה חודשים.",
     "use": true
    },
@@ -1691,8 +1691,8 @@ export default {
    },
    {
     "who": "",
-    "t": "Новое расписание: с девяти до девяти, без выходных.",
-    "st": "Но́вое расписа́ние: с девяти́ до девяти́, без выходны́х.",
+    "t": "Новое расписание работы: с девяти до девяти, без выходных.",
+    "st": "Но́вое расписа́ние рабо́ты: с девяти́ до девяти́, без выходны́х.",
     "en": "New opening hours: nine to nine, seven days a week.",
     "he": "שעות פתיחה חדשות: מתשע עד תשע, כל ימות השבוע."
    },
@@ -1869,7 +1869,7 @@ export default {
     "who": "",
     "t": "В ней тепло даже вечером на песчаном пляже.",
     "st": "В ней тепло́ да́же ве́чером на песча́ном пля́же.",
-    "en": "It's warm even in the evening on a sandy beach.",
+    "en": "It's warm in it even in the evening on a sandy beach.",
     "he": "חם בו אפילו בערב על חוף חולי.",
     "use": true
    },

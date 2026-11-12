@@ -35,11 +35,16 @@ export default {
     ru21: { en: 'Two [[н]] where a root in [[н]] meets the suffix [[-н-]] ([[дли́нный]], [[осе́нний]]) and in [[-енн-]], [[-онн-]] ([[совреме́нный]]); one [[н]] in [[-ан-, -ян-, -ин-]] ([[ко́жаный]], [[кури́ный]]) — except [[стекля́нный]], [[оловя́нный]], [[деревя́нный]].', he: 'שתי [[н]] כששורש שנגמר ב-[[н]] פוגש את הסופית [[-н-]] ([[дли́нный]], [[осе́нний]]) וב-[[-енн-]], [[-онн-]] ([[совреме́нный]]); [[н]] אחת ב-[[-ан-, -ян-, -ин-]] ([[ко́жаный]], [[кури́ный]]) — חוץ מ-[[стекля́нный]], [[оловя́нный]], [[деревя́нный]].' },
     ru22: { en: '[[не]] with a verb is written apart: [[не зна́ю]], [[не хочу́]] (but [[ненави́деть]]: no verb without [[не]]). With other words it is joined when there is no word without [[не]] ([[нельзя́]]) or when a word without [[не]] means the same: [[непло́хо]] = [[хорошо́]].', he: '[[не]] עם פועל נכתבת בנפרד: [[не зна́ю]], [[не хочу́]] (אבל [[ненави́деть]]: אין פועל בלי [[не]]). עם מילים אחרות היא צמודה כשאין מילה בלי [[не]] ([[нельзя́]]) או כשמילה בלי [[не]] אומרת אותו דבר: [[непло́хо]] = [[хорошо́]].' },
     ru23: { en: 'One word or two? Decide by the meaning: [[то́же]] (also) / [[то же]] (the same), [[что́бы]] (so that) / [[что бы]], [[вообще́]] / [[в о́бщем]], [[во́время]] / [[во вре́мя]]. A hyphen in [[из-за]], [[кто́-то]], [[во-пе́рвых]]; [[потому́ что]] is two words.', he: 'מילה אחת או שתיים? מחליטים לפי המשמעות: [[то́же]] (גם) / [[то же]] (אותו דבר), [[что́бы]] (כדי) / [[что бы]], [[вообще́]] / [[в о́бщем]], [[во́время]] / [[во вре́мя]]. מקף ב-[[из-за]], [[кто́-то]], [[во-пе́рвых]]; [[потому́ что]] — שתי מילים.' },
-    ru24: { en: 'After [[ж ш ч щ]] under stress: [[ё]] in a root when a related word has [[е]] ([[жёлтый]] — [[желте́ть]]) and in verb endings ([[печёт]]); [[о]] in the endings and suffixes of nouns, adjectives and adverbs ([[ножо́м]], [[чужо́й]], [[пирожо́к]], [[горячо́]]).', he: 'אחרי [[ж ш ч щ]] במקום מוטעם: [[ё]] בשורש כשבמילה קרובה יש [[е]] ([[жёлтый]] — [[желте́ть]]) ובסיומות של פעלים ([[печёт]]); [[о]] בסיומות ובסופיות של שמות עצם, שמות תואר ותוארי פועל ([[ножо́м]], [[чужо́й]], [[пирожо́к]], [[горячо́]]).' },
+    ru24: { en: 'After [[ж ш ч щ]] under stress: [[ё]] in a root when a related word has [[е]] ([[жёлтый]] — [[желте́ть]]) and in verb endings ([[печёт]]); [[о]] in the endings and suffixes of nouns, adjectives and adverbs ([[ножо́м]], [[чужо́й]], [[пирожо́к]], [[горячо́]]; but [[ещё]]).', he: 'אחרי [[ж ш ч щ]] במקום מוטעם: [[ё]] בשורש כשבמילה קרובה יש [[е]] ([[жёлтый]] — [[желте́ть]]) ובסיומות של פעלים ([[печёт]]); [[о]] בסיומות ובסופיות של שמות עצם, שמות תואר ותוארי פועל ([[ножо́м]], [[чужо́й]], [[пирожо́к]], [[горячо́]]; אבל [[ещё]]).' },
   },
   // Teaching order: the endings units (ru17 nouns, ru18 verbs) come before the everyday messages (ru16), which use them.
   // ru19–ru24 (data/ru2.js) follow, in the order of that file.
   order: ['ru01', 'ru02', 'ru03', 'ru04', 'ru05', 'ru06', 'ru07', 'ru08', 'ru09', 'ru10', 'ru11', 'ru12', 'ru13', 'ru14', 'ru15', 'ru17', 'ru18', 'ru16', 'ru19', 'ru20', 'ru21', 'ru22', 'ru23', 'ru24'],
+  // Items so close in meaning that offering one as a wrong answer for another would be unfair.
+  similar: [
+    // "Я тоже." and "Мне то же самое." both answer a café order the same way.
+    ['ru23:ya_tozhe', 'ru23:mne_to_zhe_samoe'],
+  ],
   // Tutor situations for this course (instead of the general spoken ones): text messages with family and friends.
   scenarios: [
     { en: 'Grandma asks when you will call her', he: 'סבתא שואלת מתי תתקשרו אליה' },

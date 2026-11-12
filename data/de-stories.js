@@ -2127,7 +2127,8 @@ export default {
     "who": "Tomer",
     "t": "Mit V. V wie Vater.",
     "en": "With a V. V as in \"Vater\".",
-    "he": "עם V. V כמו Vater."
+    "he": "עם V. V כמו Vater.",
+    "use": true
    },
    {
     "who": "Frau Schulz",
@@ -2139,14 +2140,13 @@ export default {
     "who": "Tomer",
     "t": "Neunzehnhundertneunzig. Und Sie?",
     "en": "In 1990. And you?",
-    "he": "ב־1990. ואת?",
-    "use": true
+    "he": "ב־1990. ואת?"
    },
    {
     "who": "Frau Schulz",
     "t": "Ich auch! Gut, jetzt brauche ich Ihre Telefonnummer.",
-    "en": "Me too! Good, now I need your phone number.",
-    "he": "גם אני! טוב, עכשיו אני צריכה את מספר הטלפון שלך.",
+    "en": "Me too! Good, now I need your phone number. (formal)",
+    "he": "גם אני! טוב, עכשיו אני צריכה את מספר הטלפון שלך. (רשמי)",
     "use": true
    },
    {
@@ -2248,7 +2248,7 @@ export default {
  },
  "de18": {
   "title": {
-   "en": "Engineer or engineer?",
+   "en": "Ingenieur or Ingenieurin?",
    "he": "מהנדס או מהנדסת?"
   },
   "lines": [
@@ -2280,8 +2280,8 @@ export default {
    {
     "who": "Tomer",
     "t": "Echt? Du bist auch Ingenieurin? Wo arbeitest du?",
-    "en": "Really? You're an engineer too? Where do you work?",
-    "he": "באמת? גם את מהנדסת? איפה את עובדת?",
+    "en": "Really? You're an engineer too? Where do you work? (informal, to a woman)",
+    "he": "באמת? גם את מהנדסת? איפה את עובדת? (לא רשמי)",
     "use": true
    },
    {
@@ -2295,8 +2295,7 @@ export default {
     "who": "Lukas",
     "t": "Mir auch! Ich arbeite sehr gern.",
     "en": "Me too! I love working.",
-    "he": "גם אני! אני מאוד אוהב לעבוד.",
-    "use": true
+    "he": "גם אני! אני מאוד אוהב לעבוד."
    },
    {
     "who": "Anna",
@@ -2604,8 +2603,8 @@ export default {
    {
     "who": "Herr Klein",
     "t": "Nein, Sie müssen nicht umsteigen.",
-    "en": "No, you don't have to change.",
-    "he": "לא, לא צריך להחליף.",
+    "en": "No, you don't have to change. (formal)",
+    "he": "לא, אתה לא צריך להחליף. (רשמי)",
     "use": true
    },
    {
@@ -2629,7 +2628,7 @@ export default {
    },
    {
     "who": "Julia",
-    "t": "Na ja … in Potsdam, Tomer!",
+    "t": "Na, in Potsdam, Tomer!",
     "en": "Well… in Potsdam, Tomer!",
     "he": "נו, באמת… בפוטסדאם, תומר!"
    },
@@ -2642,8 +2641,8 @@ export default {
    {
     "who": "Julia",
     "t": "Ich habe einen Kaffee für dich. Bis halb eins!",
-    "en": "I've got a coffee for you. See you at half past twelve!",
-    "he": "יש לי קפה בשבילך. נתראה בשתים־עשרה וחצי!",
+    "en": "I've got a coffee for you. See you at half past twelve! (informal)",
+    "he": "יש לי קפה בשבילך. נתראה בשתים־עשרה וחצי! (לא רשמי)",
     "use": true
    }
   ],
@@ -2757,9 +2756,9 @@ export default {
    },
    {
     "who": "Frau Berger",
-    "t": "Ja, Kuchen gibt es noch.",
+    "t": "Ja, es gibt noch Kuchen.",
     "en": "Yes, there's still cake.",
-    "he": "כן, עוגה עוד יש.",
+    "he": "כן, עוד יש עוגה.",
     "use": true
    },
    {
@@ -2893,8 +2892,8 @@ export default {
    {
     "who": "Tomer",
     "t": "Am Bahnhof. Wie komme ich zu dir?",
-    "en": "At the station. How do I get to your place?",
-    "he": "בתחנה. איך אני מגיע אליך?",
+    "en": "At the station. How do I get to your place? (informal)",
+    "he": "בתחנה. איך אני מגיע אליך? (לא רשמי)",
     "use": true
    },
    {
@@ -2942,8 +2941,8 @@ export default {
    {
     "who": "Lukas",
     "t": "Echt? Na ja … dann nimm doch ein Taxi!",
-    "en": "Really? Oh well… just take a taxi, then!",
-    "he": "באמת? נו, טוב… אז פשוט קח מונית!",
+    "en": "Really? Oh well… just take a taxi, then! (informal)",
+    "he": "באמת? נו, טוב… אז פשוט קח מונית! (לא רשמי)",
     "use": true
    },
    {
@@ -2956,8 +2955,8 @@ export default {
    {
     "who": "Lukas",
     "t": "Gut. Ich warte hier. Und mach schnell!",
-    "en": "Fine. I'll wait here. And hurry up!",
-    "he": "טוב. אני מחכה כאן. ותזדרז!",
+    "en": "Fine. I'll wait here. And hurry up! (informal)",
+    "he": "טוב. אני מחכה כאן. ותזדרז! (לא רשמי)",
     "use": true
    }
   ],
@@ -2996,7 +2995,7 @@ export default {
     "options": [
      {
       "en": "Herr Klein, a man in the street",
-      "he": "הר קליין, אדם ברחוב"
+      "he": "מר קליין, אדם ברחוב"
      },
      {
       "en": "Julia, on the phone",
@@ -3059,8 +3058,8 @@ export default {
    },
    {
     "who": "Frau Roth",
-    "t": "Danke schön! Aber sag doch du zu mir!",
-    "en": "Thank you! But do call me \"du\"!",
+    "t": "Vielen Dank! Aber sag doch du zu mir!",
+    "en": "Thank you very much! But do call me \"du\"!",
     "he": "תודה רבה! אבל תפנה אליי ב־du!",
     "use": true
    },
@@ -3104,7 +3103,7 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Um acht. Morgen muss ich früh aufstehen.",
+    "t": "Um acht. Ich muss morgen früh aufstehen.",
     "en": "At eight. I have to get up early tomorrow.",
     "he": "בשמונה. מחר אני צריך לקום מוקדם.",
     "use": true
