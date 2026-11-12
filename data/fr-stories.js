@@ -3674,7 +3674,7 @@ export default {
    {
     "who": "Dani",
     "t": "Ça marche ! Je prends du vin ?",
-    "en": "Deal! Shall I bring some wine?",
+    "en": "Deal! Shall I get some wine?",
     "he": "סגור! להביא יין?"
    },
    {
@@ -4124,9 +4124,9 @@ export default {
    },
    {
     "who": "Madame Martin",
-    "t": "Depuis cinquante ans ! Avant, c'était le café de mes parents.",
-    "en": "For fifty years! Before, it was my parents' café.",
-    "he": "כבר חמישים שנה! פעם זה היה בית הקפה של ההורים שלי.",
+    "t": "Je suis née ici ! Avant, c'était le café de mes parents.",
+    "en": "I was born here! Before, it was my parents' café.",
+    "he": "נולדתי כאן! פעם זה היה בית הקפה של ההורים שלי.",
     "use": true
    },
    {

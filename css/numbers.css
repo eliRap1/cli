@@ -95,6 +95,8 @@
 .num-k { color: var(--muted); font-size: var(--t-sm); font-weight: 600; }
 .num-say { width: 40px; height: 40px; flex: none; }
 .num-pad[hidden] { display: none; }
+.num-links { justify-content: space-between; gap: var(--s2); }
+.num-links > .btn.link { flex: 0 1 auto; }
 .num-alt, .num-yours { color: var(--muted); }
 .num-yours .tl { color: var(--ink); }
 

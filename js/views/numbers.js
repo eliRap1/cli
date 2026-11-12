@@ -98,6 +98,8 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     return b;
   };
   const skipBtn = () => h('button.btn.link', { type: 'button', onclick: () => skip() }, t('numSkip'));
+  // Under a trial: "I don't know", and a way out of the round (in a session, on to the rest of it).
+  const links = (giveUp) => h('div.row.num-links', h('button.btn.link', { type: 'button', onclick: giveUp }, t('dontKnow')), skipBtn());
   const show = (bodyKids, footKids) => {
     body.replaceChildren(...[bodyKids].flat().filter(Boolean));
     foot.replaceChildren(...[footKids].flat().filter(Boolean));
@@ -160,7 +162,7 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
       eyebrow(),
       h('div.prompt.num-prompt', label, playBtns(tr), tr.v.other ? h('div.num-voice', t('numVoiceOther')) : null, shownWords, note),
       display, status, pad),
-    [h('button.btn.link', { type: 'button', onclick: () => giveUp() }, t('dontKnow')), okBtn]);
+    [links(() => giveUp()), okBtn]);
     setEnter(() => submit());
     keysOff();
     const onKey = (e) => {
@@ -239,7 +241,7 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
       micBtn ? h('div.num-microw', micBtn, heard) : null,
       h('div.answer-wrap', input, keys),
       status),
-    [h('button.btn.link', { type: 'button', onclick: () => giveUp() }, t('dontKnow')), primary(t('check'), () => submitTyped())]);
+    [links(() => giveUp()), primary(t('check'), () => submitTyped())]);
     // (a phone's own keyboard is wanted here, unless a microphone is the easier way in)
     if (!speakIt) setTimeout(() => { if (mine === token && !answered) input.focus(); }, 50);
 
