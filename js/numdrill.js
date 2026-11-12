@@ -73,8 +73,11 @@ export function unitFor(course, level) {
   return (id && course.unitById?.[id]) || null;
 }
 
+// A level once practised stays open: a unit that later gains an item (the courses grow) must not take away
+// a level the learner has been using.
 export function isOpen(course, cs, level, seen = new Set()) {
   if (!levelsFor(course).includes(level) || seen.has(level)) return false;
+  if (recordOf(cs, level)) return true;
   const unit = unitFor(course, level);
   if (!unit || !cs || !unitDone(course, cs, unit.id)) return false;
   const need = needOf(course, level);
@@ -120,13 +123,14 @@ export function plainKnown(course, cs) {
   return ['big', 'n100', 'n20'].find((lv) => isOpen(course, cs, lv)) || null;
 }
 
-// Directions on offer: the literacy course reads only; with the sound off there is nothing to hear.
-export function dirsFor(course, { audio = true } = {}) {
-  return course.script || !audio ? ['read'] : DIRS.slice();
+// Directions on offer: the literacy course reads only; with the sound off, or no voice on the device for the
+// language (voice: false — tts.js hasVoice; unknown counts as there), there is nothing to hear.
+export function dirsFor(course, { audio = true, voice = true } = {}) {
+  return course.script || !audio || voice === false ? ['read'] : DIRS.slice();
 }
 // The direction of the next round at a level: hearing first, then the two in turn.
-export function nextDir(course, cs, level, { audio = true } = {}) {
-  const dirs = dirsFor(course, { audio });
+export function nextDir(course, cs, level, { audio = true, voice = true } = {}) {
+  const dirs = dirsFor(course, { audio, voice });
   if (dirs.length === 1) return dirs[0];
   return recordOf(cs, level)?.d === 'hear' ? 'read' : 'hear';
 }
@@ -219,13 +223,29 @@ function deCardinals(n) {
   if (n >= 1100 && n < 2000 && Math.floor(n / 100) % 10) out.push(`${cardinal(Math.floor(n / 100), 'de')}hundert${n % 100 ? cardinal(n % 100, 'de') : ''}`);
   return out;
 }
+// Spanish, Portuguese and French: a final one or two agrees with what is counted (treinta y una personas,
+// trinta e duas pessoas, vingt et une personnes; veintiún / treinta y un euros) — digits alone do not say which,
+// so each form is right.
+const GENDER = {
+  // (una only with the feminine hundreds: doscientas una, never doscientos una)
+  es: (w) => [w.replace(/(^|\s)uno$/, '$1un'), /ientos\b/.test(w) ? w : w.replace(/(^|\s)uno$/, '$1una')],
+  pt: (w) => [w.replace(/(^|\s)um$/, '$1uma'), w.replace(/(^|\s)dois$/, '$1duas')],
+  fr: (w) => [w.replace(/(^|[\s-])un$/, '$1une')],
+};
 export function intReadings(n, lang) {
   const id = String(lang).slice(0, 2);
   const main = cardinal(n, lang);
   if (!main) return [];
-  if (id === 'ru') return [...new Set([main, ruFem(main)])];
+  if (id === 'ru') {
+    const out = [main, ruFem(main)];
+    // (1000–1999 is also written одна тысяча …, as on banknotes and cheques; 0 is also нуль)
+    if (n >= 1000 && n < 2000) out.push(...out.map((w) => 'одна ' + w));
+    if (n === 0) out.push('нуль');
+    return [...new Set(out)];
+  }
   if (id === 'de') return [...new Set([...deCardinals(n), ...numberWords(n, lang)])];
-  return [...new Set([main, ...numberWords(n, lang)])];
+  const all = [main, ...numberWords(n, lang)];
+  return [...new Set([...all, ...all.flatMap((w) => GENDER[id]?.(w) || [])])];
 }
 
 // Words people put before a time or a price ("son las dos", "à huit heures", "Das macht drei Euro"): an answer
@@ -262,6 +282,64 @@ export function phoneReadings(ds, lang) {
   return [...new Set(out)];
 }
 
+// Readings numbers.js does not list, all of them said every day: accepted in words, never spoken by the drill.
+//   · an afternoon time on the 12-hour clock with its minutes: las dos treinta, duas e trinta, deux heures trente,
+//     le due e trenta, zwei Uhr dreißig, два тридцать (14:30);
+//   · es: the minutes after "y" for a quarter and a half too (las dos y quince, las dos y treinta);
+//   · fr, it, pt: midnight and noon with the minutes in numbers (minuit trente, mezzogiorno e trenta), and the
+//     common "minuit et demie";
+//   · de: zehn vor / nach halb drei (14:20, 14:40), and viertel drei, dreiviertel drei (East and South);
+//   · ru: with the words for hours and minutes (два часа тридцать минут, четырнадцать часов тридцать минут).
+const ruPick = (n, [one, few, many]) => {
+  const d = n % 10, dd = n % 100;
+  if (d === 1 && dd !== 11) return one;
+  return d >= 2 && d <= 4 && (dd < 12 || dd > 14) ? few : many;
+};
+export function moreTimes(h, m, lang) {
+  const id = String(lang).slice(0, 2);
+  const say = (n) => cardinal(n, lang);
+  const h12 = h % 12 || 12, next = (h12 % 12) + 1;
+  const out = [];
+  if (m && h > 12) out.push(time(h12, m, lang).at(-1));
+  if (id === 'es' && m > 1) out.push(`${time(h12, 0, lang)[0]} y ${say(m)}`);
+  // (on the 24-hour clock too: a las catorce y treinta, à quatorze heures et demie)
+  if (id === 'es' && m > 1 && h > 12) out.push(`${time(h, 0, lang).at(-1).replace(/ horas$/, '')} y ${say(m)}`);
+  if (id === 'fr' && h > 12 && (m === 15 || m === 30)) out.push(`${time(h, 0, lang).at(-1)} et ${m === 15 ? 'quart' : 'demie'}`);
+  if (m && (h === 0 || h === 12)) {
+    if (id === 'fr') out.push(`${h ? 'midi' : 'minuit'} ${GENDER.fr(say(m))[0]}`, ...(m === 30 ? [`${h ? 'midi' : 'minuit'} et demie`] : []));
+    if (id === 'it') out.push(`${h ? 'mezzogiorno' : 'mezzanotte'} e ${say(m)}`);
+    if (id === 'pt') out.push(`${h ? 'meio-dia' : 'meia-noite'} e ${say(m)}`);
+  }
+  if (id === 'de') {
+    if (m === 20) out.push(`zehn vor halb ${say(next)}`);
+    if (m === 40) out.push(`zehn nach halb ${say(next)}`);
+    if (m === 15) out.push(`viertel ${say(next)}`);
+    if (m === 45) out.push(`dreiviertel ${say(next)}`);
+  }
+  if (id === 'ru' && m) {
+    const hours = (x) => (x === 1 ? 'час' : `${say(x)} ${ruPick(x, ['час', 'часа', 'часов'])}`);
+    const mins = `${ruFem(say(m))} ${ruPick(m, ['минута', 'минуты', 'минут'])}`;
+    out.push(`${hours(h12)} ${mins}`, `${hours(h)} ${mins}`);
+  }
+  return out.filter(Boolean);
+}
+// Brazil writes as it speaks: quatorze beside catorze, and para as / para a / para o run together (quinze pras
+// três, vinte pra uma, cinco pro meio-dia). Every reading in both spellings, deduplicated.
+function spelt(list, lang) {
+  if (!String(lang).startsWith('pt')) return [...new Set(list)];
+  const more = list.flatMap((r) => [r, r.replace(/\bcatorze\b/g, 'quatorze'), r.replace(/ para as /g, ' pras '), r.replace(/ para as /g, ' pra as '), r.replace(/ para a /g, ' pra '), r.replace(/ para o /g, ' pro ')]);
+  return [...new Set(more)];
+}
+// The same for prices: the amount and the cents as two numbers (trois cinquante, tre cinquanta), the unit and the
+// cents' number (три рубля пятьдесят, tre euro cinquanta), and in French the cents named after it.
+export function morePrices(e, c, lang) {
+  if (!e || !c) return [];
+  const id = String(lang).slice(0, 2);
+  const out = [`${cardinal(e, lang)} ${cardinal(c, lang)}`, `${price(e, 0, lang)[0]} ${cardinal(c, lang)}`];
+  if (id === 'fr') out.push(`${price(e, c, lang)[0]} ${c === 1 ? 'centime' : 'centimes'}`);
+  return out;
+}
+
 // Readings of a value: { all, core, say } — all are accepted in words; core are the readings themselves (what
 // the answer screen shows, without the lead words); say lists the ones a voice may speak, the everyday one
 // first. For a time, plainAt is the index of the 24-hour reading (las catorce treinta).
@@ -271,18 +349,20 @@ export function readingsOf(kind, value, lang) {
     case 'int': { const all = intReadings(value, lang); return { all, core: all, say: all.slice(0, 1) }; }
     case 'price': {
       const r = price(value.e, value.c, lang);
+      const more = [...r, ...morePrices(value.e, value.c, lang)];
       // (at the till: the full reading or the short one — tres cincuenta, drei fünfzig, три пятьдесят. French
       // "et … centimes" is the formal one, so not spoken.)
       const say = id === 'fr' ? r.slice(0, 1) : r.slice(0, 2);
-      return { all: [...new Set([...r, ...r.flatMap((x) => (PRICE_LEAD[id] || []).map((l) => l + x))])], core: r, say };
+      return { all: spelt([...more, ...more.flatMap((x) => (PRICE_LEAD[id] || []).map((l) => l + x))], lang), core: r, say };
     }
     case 'time': {
       const r = time(value.h, value.m, lang);
-      return { all: [...new Set([...r, ...r.flatMap((x) => (TIME_LEAD[id] || (() => []))(x))])], core: r, say: r, plainAt: r.length - 1 };
+      const more = [...r, ...moreTimes(value.h, value.m, lang)];
+      return { all: spelt([...more, ...more.flatMap((x) => (TIME_LEAD[id] || (() => []))(x))], lang), core: r, say: r, plainAt: r.length - 1 };
     }
     case 'date': {
       const r = date(value.d, value.m, lang);
-      return { all: [...new Set([...r, ...r.flatMap((x) => (DATE_MORE[id] || (() => []))(x))])].filter(Boolean), core: r, say: r.slice(0, 1) };
+      return { all: spelt([...r, ...r.flatMap((x) => (DATE_MORE[id] || (() => []))(x))].filter(Boolean), lang), core: r, say: r.slice(0, 1) };
     }
     case 'phone': {
       const r = phoneReadings(value, lang);
@@ -297,10 +377,84 @@ export function readingsOf(kind, value, lang) {
 // Noon and midnight said by name: the hour is exact (mediodía is 12:00, never 0:00).
 const NAMED_HOUR = /mediod|medianoche|\bmidi\b|minuit|mezzogiorno|mezzanotte|meio-dia|meia-noite|mitternacht|полдень|полночь/i;
 
+// ── What a course has taught: the clock phrases, and the numbers ───────────
+// Clock phrases are taught on their own, apart from the numbers: counting back from the next hour (las tres
+// menos diez, zehn vor drei, vinte para as três, neuf heures moins dix, le nove meno dieci), German quarters and
+// minutes after the hour (Viertel nach, zehn nach drei), halves and quarters, noon and midnight by name. A reading
+// that uses one is spoken (and shown first) only once an item the learner has met uses it — "Son las tres y
+// cuarto" teaches y cuarto. Until then the hour and the minutes in numbers are spoken (las dos y cincuenta,
+// vierzehn Uhr zehn), and a time no taught reading can say is not asked. Every reading is still right as an
+// answer. { say: in a reading, met: in an item }. The literacy course only writes: every reading is the learner's.
+const TURNS = {
+  es: [
+    { say: /\bmenos\b/, met: /\bmenos (cuarto|cinco|diez|veinte|veinticinco)\b/i },
+    { say: /\bcuarto\b/, met: /\b(y|menos) cuarto\b/i },
+    { say: /\bmedia\b/, met: /\by media\b/i },
+  ],
+  de: [
+    { say: /\bViertel\b/i, met: /\bViertel (nach|vor)\b/i },
+    { say: /\bnach\b/, met: /\b(fünf|zehn|zwanzig|Viertel) nach\b/i },
+    { say: /\bvor\b/, met: /\b(fünf|zehn|zwanzig|Viertel) vor\b/i },
+    { say: /\bhalb\b/, met: /\bhalb [a-zäöü]/i },
+  ],
+  fr: [
+    { say: /\bmoins\b/, met: /\bmoins (le quart|quart|cinq|dix|vingt)/i },
+    { say: /\bquart\b/, met: /\b(et|le) quart\b/i },
+    { say: /\bdemie?\b/, met: /\bet demie?\b/i },
+    { say: /\bmidi\b/, met: /\bmidi\b/i },
+    { say: /\bminuit\b/, met: /\bminuit\b/i },
+  ],
+  it: [
+    { say: /\bmeno\b/, met: /\bmeno (un quarto|quarto|cinque|dieci|venti)/i },
+    { say: /\bquart[oi]\b/, met: /\b(e|meno) (un )?quarto\b|\btre quarti\b/i },
+    { say: /\bmezz[ao]\b/, met: /\be mezz[ao]\b/i },
+    { say: /\bmezzogiorno\b/, met: /\bmezzogiorno\b/i },
+    { say: /\bmezzanotte\b/, met: /\bmezzanotte\b/i },
+  ],
+  pt: [
+    { say: /\bpara\b/, met: /\b(cinco|dez|quinze|vinte) (para|pra)\b/i },
+    { say: /\bquarto\b/, met: /\be um quarto\b/i },
+    { say: /\be meia\b/, met: /\be meia\b/i },
+    { say: /\bmeio-dia\b/, met: /\bmeio-dia\b/i },
+    { say: /\bmeia-noite\b/, met: /\bmeia-noite\b/i },
+  ],
+};
+// The clock phrases this learner has met: (reading) → may it be spoken? Everything, without a learner.
+export function taughtTurns(course, cs) {
+  const list = TURNS[course?.id];
+  if (!list || !cs) return () => true;
+  const texts = [];
+  for (const u of course.units || []) for (const it of u.items) if (cs.intro?.[it.id]) texts.push(it.t, ...(it.alt || []));
+  const met = list.filter((x) => texts.some((s) => x.met.test(s)));
+  return (reading) => list.every((x) => !x.say.test(reading) || met.includes(x));
+}
+
+// The numbers a reading says, the words read back (las dos y cuarenta y cinco → 2, 45; never 40 and 5).
+export function numbersIn(text, lang) {
+  const { map, longest } = wordDict(lang);
+  const toks = words(String(text ?? ''), lang).split(' ').filter(Boolean).map((x) => fold(x, lang));
+  const out = [];
+  for (let i = 0; i < toks.length;) {
+    let k = Math.min(longest, toks.length - i);
+    for (; k > 0; k--) {
+      const ds = map.get(toks.slice(i, i + k).join(' '));
+      if (ds != null) { out.push(Number(ds)); break; }
+    }
+    i += Math.max(1, k);
+  }
+  return out;
+}
+// Numbers a learner knows with a plain level open: before 21–99, the ones to 20 and the tens the price and time
+// units teach (es06, de06: veinte… cincuenta).
+const EARLY_TENS = [30, 40, 50];
+export const knownNumber = (n, known) => (known === 'big' ? true : known === 'n100' ? n <= 100 : n <= 20 || EARLY_TENS.includes(n));
+
 // One trial: { level, kind, dir, value, key, shown, say, twelve, answers, core }. say: the words spoken (hear
-// direction); twelve: the spoken reading names the hour on the 12-hour clock, so 2:30 and 14:30 both answer
-// it; answers: every reading accepted in words; core: the readings to show, the spoken one first.
-export function makeTrial(level, course, { rng = Math.random, known = 'big', dir = 'hear' } = {}) {
+// direction), '' when no reading of the value uses only what has been taught (the round asks another); twelve:
+// the spoken reading names the hour on the 12-hour clock, so 2:30 and 14:30 both answer it; answers: every
+// reading accepted in words; core: the readings to show, the spoken one first. taught: taughtTurns(); without
+// it every clock phrase may be spoken.
+export function makeTrial(level, course, { rng = Math.random, known = 'big', dir = 'hear', taught = null } = {}) {
   const kind = KIND[level];
   const lang = course.lang;
   const value = valueFor(level, course, rng, known);
@@ -308,10 +462,15 @@ export function makeTrial(level, course, { rng = Math.random, known = 'big', dir
   let spoken = say[0] || '';
   let twelve = false;
   if (kind === 'time') {
-    // The everyday reading mostly; the timetable one (las catorce treinta) once 21–59 are known.
-    const usePlain = known !== 'n20' && rng() < 0.3;
-    spoken = usePlain ? say[plainAt] : say[0];
-    twelve = !(usePlain && value.h > 12) && !NAMED_HOUR.test(spoken);
+    const fits = (r) => !!r && (!taught || taught(r)) && numbersIn(r, lang).every((n) => knownNumber(n, known));
+    const everyday = say.slice(0, plainAt).find(fits) || '';
+    // The everyday reading mostly; the timetable one (las catorce treinta) once 21–59 are known, or when no
+    // everyday phrase is taught yet — but never in the hour after midnight, where it is a reading of the display
+    // more than speech (las cero cero cinco).
+    const plain = value.h !== 0 && fits(say[plainAt]) ? say[plainAt] : '';
+    const usePlain = !!plain && (!everyday || (known !== 'n20' && rng() < 0.3));
+    spoken = usePlain ? plain : everyday;
+    twelve = !!spoken && !(usePlain && value.h > 12) && !NAMED_HOUR.test(spoken);
   } else if (say.length > 1) {
     // German phone pairs only once 21–99 are known
     const usable = kind === 'phone' && course.id === 'de' && known === 'n20' ? say.slice(0, 1) : say;
@@ -323,13 +482,15 @@ export function makeTrial(level, course, { rng = Math.random, known = 'big', dir
 
 export const keyOf = (kind, v) => (kind === 'price' ? `${v.e},${v.c}` : kind === 'time' ? `${v.h}:${v.m}` : kind === 'date' ? `${v.d}/${v.m}` : String(v));
 
-// A round: n trials of a level, never the same value twice (as far as the level has values).
+// A round: n trials of a level, never the same value twice (as far as the level has values), each said with
+// what the learner has been taught.
 export function makeRound(level, course, cs, { n = TRIALS, rng = Math.random, dir = 'hear' } = {}) {
   const known = plainKnown(course, cs) || 'n20';
+  const taught = taughtTurns(course, cs);
   const out = [], seen = new Set();
   for (let tries = 0; out.length < n && tries < n * 30; tries++) {
-    const tr = makeTrial(level, course, { rng, known, dir });
-    if (!tr.say && dir === 'hear') continue;
+    const tr = makeTrial(level, course, { rng, known, dir, taught });
+    if (!tr.say) continue;
     if (seen.has(tr.key) && tries < n * 20) continue;
     seen.add(tr.key);
     out.push(tr);
@@ -419,7 +580,8 @@ function wordDict(lang) {
     map.set(k, String(n));
     longest = Math.max(longest, k.split(' ').length);
   };
-  for (let n = 0; n < 1000; n++) for (const w of [cardinal(n, lang), ...numberWords(n, lang)]) if (w) add(w, n);
+  // (every spelling, both genders: vinte e duas, vingt et une, двадцать одна)
+  for (let n = 0; n < 1000; n++) for (const w of [...intReadings(n, lang), ...numberWords(n, lang)]) if (w) add(w, n);
   // (Brazil says meia for six; German phones zwo for two)
   if (id === 'pt') add('meia', 6);
   if (id === 'de') add('zwo', 2);
@@ -473,6 +635,41 @@ export function checkWords(trial, input, course) {
   return { ok: false, result: r.result === 'spelling' || r.result === 'typo' ? 'wrong' : r.result, best: r.best || trial.answers[0] };
 }
 
+// The misspelled words of a wrong answer in words, each with the word it should have been ({ typed, target }),
+// for js/slips.js to name the rule each one breaks (the literacy course: spelling is the point). Compared with
+// the reading of the same length closest to the answer; [] when no reading lines up word for word, or when a
+// word is too far off to be a slip of that word.
+export function slipPairs(trial, input, course) {
+  const lang = course.lang;
+  const said = words(String(input ?? ''), lang).split(' ').filter(Boolean);
+  if (!said.length) return [];
+  let best = null;
+  for (const a of trial.answers) {
+    const want = words(a, lang).split(' ').filter(Boolean);
+    if (want.length !== said.length) continue;
+    const pairs = want.map((w, k) => ({ typed: said[k], target: w })).filter((p) => fold(p.typed, lang) !== fold(p.target, lang));
+    if (!pairs.length) return [];
+    const far = pairs.reduce((sum, p) => sum + dist(fold(p.typed, lang), fold(p.target, lang)), 0);
+    if (!best || far < best.far) best = { pairs, far };
+  }
+  // (a whole other number — сорок for тридцать — is not a slip)
+  return best && best.pairs.every((p) => dist(fold(p.typed, lang), fold(p.target, lang)) <= Math.max(2, Math.ceil(p.target.length / 3))) ? best.pairs : [];
+}
+// Levenshtein distance (short words only).
+function dist(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, k) => k);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cur = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+  }
+  return row[b.length];
+}
+
 // A spoken answer: the recogniser's guesses. Recognisers write numbers as digits ("14:30", "3,50 €",
 // "06 12 34 56 78"): those are read back and compared as numbers. Words are checked with checkSpoken against
 // every reading. (Not with anyNumber: that option makes every number the same, which is right for "Tengo 34
@@ -480,11 +677,11 @@ export function checkWords(trial, input, course) {
 export function checkSaid(trial, transcripts, course) {
   const lang = course.lang;
   const list = (transcripts || []).filter((x) => typeof x === 'string' && x.trim());
-  // (said from the digits, any reading is right: a recogniser's "2:30" for "las dos y media" answers 14:30)
-  const anyClock = { ...trial, twelve: true };
+  const shown = { ...trial, twelve: false };
   for (const said of list) {
     if (!/\d/.test(said)) continue;
-    if (matches(anyClock, digitsInSpeech(trial.kind, said))) return { ok: true, heard: said };
+    const got = digitsInSpeech(trial.kind, said, lang);
+    if (matches(shown, got) || (trial.kind === 'time' && saidTwelve(trial.value, got))) return { ok: true, heard: said };
     if (trial.kind === 'phone' && wordsToDigits(said, trial.value, lang)) return { ok: true, heard: said };
   }
   const r = checkSpoken(list, trial.answers, lang, null, { pronouns: false });
@@ -492,10 +689,32 @@ export function checkSaid(trial, transcripts, course) {
   if (trial.kind === 'phone' && list.some((x) => wordsToDigits(x, trial.value, lang))) return { ok: true, heard: list.find((x) => wordsToDigits(x, trial.value, lang)) };
   return { ok: false, heard: list[0] || '' };
 }
+// A shown afternoon time said on the 12-hour clock: "las dos y media" for 14:30, which a recogniser writes 2:30
+// (and 12:30 for 0:30). Only that way round: 14:30 said for a shown 2:30 is another time, as it is in words.
+export const saidTwelve = (v, got) => !!got && got.m === v.m && got.h >= 1 && got.h <= 12 && got.h === (v.h % 12 || 12);
+
+// The month names of a language, as dates say them (mayo, Mai, мая), for "15. Mai" written by a recogniser.
+const monthCache = new Map();
+function monthNames(lang) {
+  const id = String(lang).slice(0, 2);
+  if (!monthCache.has(id)) monthCache.set(id, Array.from({ length: 12 }, (_, k) => fold((date(2, k + 1, lang)[0] || '').split(' ').at(-1).toLowerCase(), lang)));
+  return monthCache.get(id);
+}
+// A day before a month's name: 15 de mayo, am 15. Mai, 1er mai, il 15 maggio, 15 мая (a year may follow).
+function dayAndMonth(s, lang) {
+  const names = monthNames(lang).filter(Boolean);
+  if (!names.length) return null;
+  const t = fold(s.toLowerCase(), lang);
+  const re = new RegExp(`(\\d{1,2})\\s*(?:\\.|er|º|°|ª)?\\s*(?:de\\s+)?(${names.join('|')})(?![\\p{L}])(?:\\s+(?:de\\s+)?\\d{4})?`, 'gu');
+  const hits = [...t.matchAll(re)];
+  if (hits.length !== 1 || (t.match(/\d+/g) || []).length !== (hits[0][0].match(/\d+/g) || []).length) return null;
+  return parseDate(`${hits[0][1]}/${names.indexOf(hits[0][2]) + 1}`);
+}
+
 // The number a recogniser wrote in digits, inside whatever words came with it ("son las 14:30", "3,50 €").
 // Only a transcript that holds that one number in digits: "las 2 y media" or "25 30" is left to the words
 // check, where every word counts (a lone "2" must not pass for 2:30, nor "25 30" for 25).
-export function digitsInSpeech(kind, said) {
+export function digitsInSpeech(kind, said, lang = '') {
   const s = String(said);
   const runs = s.match(/\d+(?:[.,:h]\d+)*/g) || [];
   let m;
@@ -511,7 +730,8 @@ export function digitsInSpeech(kind, said) {
     case 'time': return runs.length === 1 && (m = /(\d{1,2})[:.h](\d{2})/.exec(s)) ? parseTime(`${m[1]}:${m[2]}`) : null;
     case 'date': {
       const d = s.match(/\d+(?:[./-]\d+)*/g) || [];
-      return d.length === 1 && (m = /(\d{1,2})[./-](\d{1,2})/.exec(d[0])) ? parseDate(m[0]) : null;
+      if (d.length === 1 && (m = /(\d{1,2})[./-](\d{1,2})/.exec(d[0]))) return parseDate(m[0]);
+      return dayAndMonth(s, lang);
     }
     case 'phone': return /[\p{L}]/u.test(s.replace(/\d/g, '').replace(/[\s()+\-./,]/g, '')) ? null : s.replace(/\D/g, '') || null;
     default: return null;
@@ -548,8 +768,10 @@ export function finishRound(cs, level, { n = 0, ok = 0, ms = 0, dir = 'hear' } =
   return { rec, prev, up: passedRound && !prev?.up, passedRound, xp: 1 + Math.floor(ok / 5) };
 }
 
-// Repairs cs.ext.num on every load and backup import (js/registry.js): known levels only, numbers in range.
-export function cleanNum(raw) {
+// Repairs cs.ext.num on every load and backup import (js/registry.js): known levels only, numbers in range, and
+// no round in the future — a clock set wrong (or a backup from such a device) would otherwise make every day
+// "done today" until that date, and hold the filler back. (The store passes { scope, courseId } second.)
+export function cleanNum(raw, { now = Date.now() } = {}) {
   if (!isObj(raw)) return undefined;
   const out = {};
   for (const lv of LEVELS) {
@@ -557,7 +779,7 @@ export function cleanNum(raw) {
     if (!isObj(r)) continue;
     const n = nat(r.n, 200);
     if (!n) continue;
-    const rec = { n, ok: Math.min(n, nat(r.ok)), ms: nat(r.ms, 600000), ts: Number.isFinite(r.ts) && r.ts > 0 ? r.ts : 0, d: DIRS.includes(r.d) ? r.d : 'hear', k: Math.max(1, nat(r.k, 1e6)) };
+    const rec = { n, ok: Math.min(n, nat(r.ok)), ms: nat(r.ms, 600000), ts: Number.isFinite(r.ts) && r.ts > 0 ? Math.min(r.ts, now) : 0, d: DIRS.includes(r.d) ? r.d : 'hear', k: Math.max(1, nat(r.k, 1e6)) };
     if (r.up === true) rec.up = true;
     out[lv] = rec;
   }
@@ -574,16 +796,35 @@ export function estimateMs(level, dir = 'hear', n = TRIALS) {
 }
 export const stepFor = (level, dir, n = TRIALS) => ({ kind: 'numbers', level, dir, n, ms: estimateMs(level, dir, n), maxMs: 2 * estimateMs(level, dir, n) });
 
+// The session's time left when the plan runs out (ms), or null outside a session. Past the session's time only
+// the learner's "Keep going" asks for more, and that is five minutes.
+export const KEEP_GOING_MS = 5 * 60000;
+export function timeLeft(ctx) {
+  const total = Number(ctx?.minutes) * 60000, spent = ctx?.session?.stats?.elapsed;
+  if (!(total > 0) || !Number.isFinite(spent)) return null;
+  return total - spent > 0 ? total - spent : KEEP_GOING_MS;
+}
+// A round may run this far past the session's time: the session ends after the step it is in, as with any step.
+export const OVERRUN_MS = 30000;
+
 // When the day's plan has run out (after connected listening): one round a day, at the level to move up from,
 // or — every open level passed — the one practised longest ago (three days or more). Hearing first, then the
-// two directions in turn; with the sound off, only reading.
+// two directions in turn; with the sound off, only reading. With little time left, the quicker direction
+// (hearing), or nothing: a ten-minute session does not become a quarter of an hour for a round of phone numbers.
 export function fillNumbers(ctx) {
   const { course, cs, now = Date.now(), tog = null } = ctx || {};
   if (!course || !cs || doneToday(cs, now)) return null;
   if ((ctx.steps || []).some((s) => s?.kind === 'numbers')) return null;
   const level = nextLevel(course, cs) || reviewLevel(course, cs, now);
   if (!level) return null;
-  return stepFor(level, nextDir(course, cs, level, { audio: !(tog && tog.audio === false) }));
+  const audio = !(tog && tog.audio === false);
+  let dir = nextDir(course, cs, level, { audio });
+  const left = timeLeft(ctx);
+  if (left != null && estimateMs(level, dir) > left + OVERRUN_MS) {
+    if (dir === 'hear' || !dirsFor(course, { audio }).includes('hear') || estimateMs(level, 'hear') > left + OVERRUN_MS) return null;
+    dir = 'hear';
+  }
+  return stepFor(level, dir);
 }
 
 export const NUM_SLOT = { priority: 20, maxShare: 0.2, fill: fillNumbers };

@@ -10,14 +10,15 @@
 // heard again. The round ends with the count, the typical answer time beside the last round's, and whether it
 // moves the learner up (90%, full rounds only).
 
-import { h, icon, tl, leave, go, refresh } from '../ui.js';
+import { h, icon, tl, rich, leave, go, refresh } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerStep, registerRoute } from '../registry.js';
-import { speak, stopSpeaking, rotateVoice, canRecognize, recognize } from '../tts.js';
+import { speak, stopSpeaking, rotateVoice, canRecognize, recognize, hasVoice } from '../tts.js';
 import { dayStart, DAY } from '../srs.js';
 import { words as wordsOf } from '../grade.js';
+import { explainSlips } from '../slips.js';
 import { keyRow } from './parts.js';
 import * as N from '../numdrill.js';
 
@@ -41,6 +42,12 @@ const HINT = { time: '–:––', price: '0,00', date: '––/––', int: ''
 const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
 // After this many answers a stopped round is still recorded (and shown); fewer say nothing about the level.
 const MIN_KEEP = 5;
+// Can the device say the course's language? Unknown (voices still loading) counts as yes: a round that finds no
+// voice shows the words instead. And can the learner answer by speaking (a recogniser, the microphone on)?
+const voiceOn = (course) => hasVoice(course.lang) !== false;
+const speechIn = (course, mic = state.settings.mic !== false) => !course.script && !!canRecognize && mic;
+// What a direction is called, on the list and above a trial: reading is "say them" only where it can be said.
+const dirName = (course, d, canSay) => (d === 'hear' && !course.script ? 'numDirHear' : canSay ? 'numDirRead' : 'numDirWrite');
 // The unit after which the first level opens (for the screen and the tile before any is open).
 const firstOpening = (course, cs) => N.levelsFor(course).map((lv) => N.opensAfter(course, cs, lv)).filter(Boolean).sort((a, b) => a.index - b.index)[0] || null;
 
@@ -68,9 +75,11 @@ function keypad(kind, put, back) {
 
 // ── A round ──────────────────────────────────────────────────────────────────
 // n trials of a level in one direction. audio(), mic(): may sound / the microphone be used now (the session's
-// switches). actions({ res, next, end }) gives the buttons under the result (default: Continue). onDone({ xp,
-// n, ok }) when it is over; n = 0 when it was stopped too early to say anything. Returns { stop, mute }.
-export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter, audio = () => true, mic = () => true, n = N.TRIALS, rng = Math.random, actions = null, onDone }) {
+// switches). actions({ res, next, end }) gives the buttons under the result (default: Continue). onResult(res)
+// as soon as the result is recorded (the #/numbers screen credits points and time then, so that closing the app on
+// the result screen loses nothing). onDone({ xp, n, ok }) when it is over; n = 0 when it was stopped too early to
+// say anything. Returns { stop, mute }.
+export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter, audio = () => true, mic = () => true, n = N.TRIALS, rng = Math.random, actions = null, onResult = null, onDone }) {
   const lang = course.lang;
   const kind = N.KIND[level];
   const trials = N.makeRound(level, course, cs, { n, rng, dir });
@@ -80,6 +89,9 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
   let mode = course.script ? 'read' : dir;
   let i = 0, ok = 0, token = 0, auto = 0, over = false, listening = null, unkey = null, draft = '';
   const times = [], missed = [];
+  // Trials answered by ear, and by reading (digits shown, or the words shown for want of a voice): the round is
+  // recorded under the direction most of it really was.
+  let byEar = 0, byEye = 0;
 
   const own = () => state.settings.voices[course.id] || '';
   const base = () => state.settings.rate || 1;
@@ -109,11 +121,11 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
   const stopListening = () => { listening?.stop(); listening = null; };
   const stop = () => { token++; clearTimeout(auto); stopSpeaking(); stopListening(); keysOff(); };
   const end = (res) => { if (over) return; over = true; stop(); onDone?.(res); };
-  const dirKey = () => (course.script ? 'numDirWriteK' : mode === 'hear' ? 'numDirHearK' : 'numDirReadK');
+  const dirKey = () => dirName(course, mode, speechIn(course, mic())) + 'K';
   const eyebrow = () => h('div.eyebrow.num-eyebrow', levelLabel(level), ' · ', t(dirKey()), ' · ', t('numTrialOf', { i: i + 1, n: trials.length }));
-  const playBtns = (tr) => h('div.row.center.num-play',
-    h('button.icon-btn.big', { type: 'button', 'aria-label': t('numReplay'), onclick: () => { clearTimeout(auto); play(tr); } }, icon('play', 34)),
-    h('button.icon-btn', { type: 'button', 'aria-label': t('aSlow'), onclick: () => { clearTimeout(auto); play(tr, true); } }, h('bdi.slow', { dir: 'ltr' }, '0.7×')));
+  const playBtns = (again) => h('div.row.center.num-play',
+    h('button.icon-btn.big', { type: 'button', 'aria-label': t('numReplay'), onclick: () => { clearTimeout(auto); again(false); } }, icon('play', 34)),
+    h('button.icon-btn', { type: 'button', 'aria-label': t('aSlow'), onclick: () => { clearTimeout(auto); again(true); } }, h('bdi.slow', { dir: 'ltr' }, '0.7×')));
   const wordsRow = (text) => h('div.num-wordline',
     h('span.num-k', t('numInWords')), ' ', h('bdi', tl(text, course, 'b')),
     h('button.icon-btn.num-say', { type: 'button', 'aria-label': `${t('aPlay')}: ${text}`, onclick: () => sayWords(text) }, icon('play', 20)));
@@ -137,7 +149,7 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     const mine = ++token;
     clearTimeout(auto);
     tr.v ||= voiceFor(i);
-    let typed = '', answered = false, readyAt = 0;
+    let typed = '', answered = false, readyAt = 0, plays = 0, noVoice = false;
     const shownAt = Date.now();
     const display = h('div.num-display.empty', { dir: 'ltr', 'aria-label': t('numTyped'), role: 'status', 'aria-live': 'polite' }, HINT[kind] || '');
     const shownWords = h('div.num-shown', { hidden: true }, tl(tr.say, course, 'b'));
@@ -158,9 +170,24 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     const back = () => { if (!answered) { typed = typed.slice(0, -1); paint(); } };
     const pad = keypad(kind, put, back);
     const label = h('div.label', { tabIndex: -1, 'data-focus': '' }, t('numHearQ'));
+    // Every play of the number goes through here. A play cut short by the next one (Hear it again, 0.7×, the
+    // replay after a miss) ends as "not heard" on Chrome ('interrupted'), and a voice can take a while to start:
+    // neither means there is no voice. So only the latest play, before the answer, on a device with no voice it
+    // knows of for the language, shows the words instead — never after the verdict, which shows them anyway.
+    const hear = async (slow = false) => {
+      const k = ++plays;
+      const heard = await play(tr, slow);
+      if (mine !== token || answered) return;
+      readyAt ||= Date.now();
+      if (heard || k !== plays || hasVoice(tr.v?.lang || lang) === true) return;
+      noVoice = true;
+      shownWords.hidden = false;
+      note.hidden = false;
+      note.textContent = t('numNoVoice');
+    };
     show(h('div.card.num-card.num-trial',
       eyebrow(),
-      h('div.prompt.num-prompt', label, playBtns(tr), tr.v.other ? h('div.num-voice', t('numVoiceOther')) : null, shownWords, note),
+      h('div.prompt.num-prompt', label, playBtns(hear), tr.v.other ? h('div.num-voice', t('numVoiceOther')) : null, shownWords, note),
       display, status, pad),
     [links(() => giveUp()), okBtn]);
     setEnter(() => submit());
@@ -175,14 +202,7 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     unkey = () => document.removeEventListener('keydown', onKey);
     requestAnimationFrame(() => { if (mine === token && !body.contains(document.activeElement)) label.focus({ preventScroll: true }); });
     // (a moment after the screen, so the first word is not lost to the change of screen)
-    setTimeout(async () => {
-      if (mine !== token) return;
-      const heard = await play(tr);
-      if (mine !== token) return;
-      // No voice to say it: the words are shown, and it is reading number words instead of hearing them.
-      if (!heard && !readyAt) { shownWords.hidden = false; note.hidden = false; note.textContent = t('numNoVoice'); }
-      readyAt ||= Date.now();
-    }, 200);
+    setTimeout(() => { if (mine === token) hear(); }, 200);
 
     function submit() {
       if (answered || !typed) return;
@@ -198,6 +218,7 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     }
     function verdict(right, ms) {
       i++;
+      if (noVoice) byEye++; else byEar++;
       pad.querySelectorAll('button').forEach((b) => { b.disabled = true; });
       shownWords.hidden = true;
       if (right) {
@@ -213,7 +234,7 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
       foot.replaceChildren(skipBtn(), nextBtn());
       // Right: on to the next by itself. Missed: heard again, with the digits on screen.
       if (right) auto = setTimeout(() => { if (mine === token) trial(); }, 1100);
-      else setTimeout(() => { if (mine === token && audio()) play(tr); }, 300);
+      else setTimeout(() => { if (mine === token && audio()) hear(); }, 300);
     }
   }
 
@@ -225,10 +246,12 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     keysOff();
     tr.shownAt ||= Date.now(); // (kept when the keyboard is switched: the clock is not reset)
     let answered = false;
-    const speakIt = !course.script && canRecognize && mic();
+    // (with no recogniser, or the microphone off, it is written: the wording says so)
+    const speakIt = speechIn(course, mic());
+    const ask = t(speakIt ? 'numReadQ' : 'numReadQType');
     const input = h('input.answer.num-input', {
       type: 'text', lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false,
-      enterKeyHint: 'done', 'aria-label': t(course.script ? 'numReadQType' : 'numReadQ'),
+      enterKeyHint: 'done', 'aria-label': ask,
     });
     if (draft) { input.value = draft; draft = ''; }
     const status = h('div.num-status', { role: 'status', 'aria-live': 'polite' });
@@ -237,7 +260,7 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     const keys = keyRow(input, course, (sys) => { draft = input.value; state.settings.sysKb = sys; save(); readTrial(); });
     show(h('div.card.num-card.num-trial',
       eyebrow(),
-      h('div.prompt.num-prompt', h('div.label', t(course.script ? 'numReadQType' : 'numReadQ')), h('div.num-big', digits(tr.shown))),
+      h('div.prompt.num-prompt', h('div.label', ask), h('div.num-big', digits(tr.shown))),
       micBtn ? h('div.num-microw', micBtn, heard) : null,
       h('div.answer-wrap', input, keys),
       status),
@@ -286,6 +309,7 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     }
     function verdict(right, ms, { said = '', result = 'ok', best = '', spoken = false }) {
       i++;
+      byEye++;
       micBtn?.classList.remove('live');
       if (micBtn) micBtn.disabled = true;
       const main = tr.core[0] || '';
@@ -302,9 +326,13 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
         missed.push(tr);
         if (said) input.classList.add('wrong');
         const others = tr.kind === 'int' ? [] : tr.core.slice(1, 2);
+        // In the literacy course a misspelt number word is explained by the rule it breaks (js/slips.js), as
+        // in a session: пят → the soft sign, одинадцать → double letters.
+        const why = course.script && said && !spoken ? explainSlips(course, N.slipPairs(tr, said, course)) : [];
         // (the digits are on screen already: the words are what was missing)
         fill(status, wordsRow(main),
           ...others.map((x) => h('div.num-alt', h('bdi', tl(x, course)))),
+          ...why.map((w) => h('div.fb-why.num-why', ...rich(w.text[state.ui] || w.text.en, course))),
           said && spoken ? h('div.num-yours', t('numHeard', { t: '' }), h('bdi', tl(said, course))) : null);
         if (audio()) setTimeout(() => { if (mine === token) sayWords(main); }, 250);
       }
@@ -319,8 +347,10 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     stop();
     const count = i;
     const typical = N.median(times);
-    const res = N.finishRound(cs, level, { n: count, ok, ms: typical, dir: mode }, Date.now());
+    const used = byEar > byEye ? 'hear' : byEye > byEar ? 'read' : dir;
+    const res = N.finishRound(cs, level, { n: count, ok, ms: typical, dir: used }, Date.now());
     save();
+    onResult?.(res);
     const next = N.nextLevel(course, cs);
     const line = count < N.TRIALS ? t('numShort', { n: N.TRIALS })
       : res.up ? (next ? t('numUpNext') : t('numUpAll'))
@@ -362,7 +392,7 @@ function sessionStep(ctx) {
   const { step, course, cs, body, foot, setEnter, done, audio, mic } = ctx;
   // A level the course does not have (renamed, or a step from another course) is passed over.
   if (!N.levelsFor(course).includes(step.level)) { queueMicrotask(() => done({})); return null; }
-  const dir = step.dir === 'hear' && audio() && !course.script ? 'hear' : 'read';
+  const dir = step.dir === 'hear' && audio() && !course.script && voiceOn(course) ? 'hear' : 'read';
   return runRound({ level: step.level, dir, course, cs, body, foot, setEnter, audio, mic, n: step.n || N.TRIALS, onDone: (res) => done({ xp: res.xp }) });
 }
 
@@ -404,10 +434,15 @@ function playView(course, cs, level, dir) {
     body, foot);
   const keys = enterKey();
   const time = clock(course.id, 2 * N.estimateMs(level, dir));
-  // (the result's buttons go on from there; a round stopped before anything was recorded goes back at once)
-  const finish = ({ xp = 0, n = 0 } = {}) => {
+  // Points and time are booked when the result is recorded; the result's buttons go on from there, and a round
+  // stopped before anything was recorded goes back at once.
+  const credit = (res) => {
     time.book();
-    if (xp) cs.xp = (cs.xp || 0) + xp;
+    if (res.xp) cs.xp = (cs.xp || 0) + res.xp;
+    save();
+  };
+  const finish = ({ n = 0 } = {}) => {
+    time.book();
     save();
     if (!n) leave('numbers');
   };
@@ -420,7 +455,7 @@ function playView(course, cs, level, dir) {
       const again = () => { end(); refresh(); };
       const againBtn = h('button.btn.ghost', { type: 'button', onclick: again }, t('numAgain'));
       if (res.up && next) {
-        out.push(againBtn, h('button.btn.primary', { type: 'button', onclick: () => { end(); location.replace(`#/numbers?level=${next}&dir=${N.nextDir(course, cs, next, { audio: state.settings.audio !== false })}`); } }, t('numNextLevel')));
+        out.push(againBtn, h('button.btn.primary', { type: 'button', onclick: () => { end(); location.replace(`#/numbers?level=${next}&dir=${N.nextDir(course, cs, next, { audio: state.settings.audio !== false, voice: voiceOn(course) })}`); } }, t('numNextLevel')));
         keys.set(() => foot.querySelector('.btn.primary')?.click());
       } else {
         const b = h('button.btn.primary', { type: 'button', onclick: again }, t('numAgain'));
@@ -429,6 +464,7 @@ function playView(course, cs, level, dir) {
       }
       return out;
     },
+    onResult: credit,
     onDone: finish,
   });
   root._cleanup = () => { keys.off(); ctl.stop(); time.stop(); };
@@ -441,7 +477,8 @@ function listView(course, cs) {
   const audio = state.settings.audio !== false;
   const list = N.levels(course, cs);
   const next = N.nextLevel(course, cs);
-  const dirs = N.dirsFor(course, { audio });
+  const dirs = N.dirsFor(course, { audio, voice: voiceOn(course) });
+  const canSay = speechIn(course);
   const item = (lv) => {
     const rec = lv.rec;
     const meta = rec
@@ -450,9 +487,9 @@ function listView(course, cs) {
     const after = lv.open ? null : N.opensAfter(course, cs, lv.id);
     const closed = lv.open ? null : after ? t('numOpensWith', { n: unitNo(after), title: unitTitle(after) }) : t('numNotYet');
     const start = (d) => h('button.btn.ghost.small.num-start', {
-      type: 'button', 'aria-label': `${levelText(lv.id)}: ${t(course.script ? 'numDirWrite' : d === 'hear' ? 'numDirHear' : 'numDirRead')}`,
+      type: 'button', 'aria-label': `${levelText(lv.id)}: ${t(dirName(course, d, canSay))}`,
       onclick: () => go(`numbers?level=${lv.id}&dir=${d}`),
-    }, icon(d === 'hear' ? 'ear' : course.script ? 'pen' : 'eye', 18), h('span', t(course.script ? 'numDirWrite' : d === 'hear' ? 'numDirHear' : 'numDirRead')));
+    }, icon(d === 'hear' && !course.script ? 'ear' : canSay ? 'eye' : 'pen', 18), h('span', t(dirName(course, d, canSay))));
     return h('li.num-level' + (lv.open ? '.open' : '.closed') + (lv.passed ? '.passed' : '') + (lv.id === next ? '.next' : ''),
       h('div.num-lv-head',
         h('h2.num-lv-name', levelLabel(lv.id)),
@@ -482,7 +519,7 @@ function numbersView({ level = '', dir = '' } = {}) {
   const audio = state.settings.audio !== false;
   if (level) {
     // An address for a level that is closed, or a direction not on offer, falls back to the list.
-    if (!N.isOpen(course, cs, level) || !N.dirsFor(course, { audio }).includes(dir)) { queueMicrotask(() => location.replace('#/numbers')); return h('div.session'); }
+    if (!N.isOpen(course, cs, level) || !N.dirsFor(course, { audio, voice: voiceOn(course) }).includes(dir)) { queueMicrotask(() => location.replace('#/numbers')); return h('div.session'); }
     return playView(course, cs, level, dir);
   }
   return listView(course, cs);

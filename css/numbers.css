@@ -97,6 +97,8 @@
 .num-pad[hidden] { display: none; }
 .num-links { justify-content: space-between; gap: var(--s2); }
 .num-links > .btn.link { flex: 0 1 auto; }
+/* The literacy course: the spelling rule a misspelt number word breaks (the session's .fb-why line). */
+.num-why { --fb-c: var(--bad); background: var(--sunken); margin-top: 2px; }
 .num-alt, .num-yours { color: var(--muted); }
 .num-yours .tl { color: var(--ink); }
 

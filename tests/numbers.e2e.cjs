@@ -17,7 +17,10 @@ const DAY = 86400000;
 const errors = [];
 const check = (ok, msg) => { if (!ok) errors.push(msg); };
 
-const fakes = () => {
+// opts: chrome — cancel() ends the utterance being spoken with an 'interrupted' error, as Chrome and Android do
+// (Safari ends it normally); ms — how long an utterance lasts; synth: false — a device with no speech at all.
+const fakes = (opts) => {
+  const { chrome = false, ms = 40, synth: hasSynth = true } = opts || {};
   window.__spoken = [];
   class Utt { constructor(text) { this.text = text; } }
   window.SpeechSynthesisUtterance = Utt;
@@ -25,11 +28,11 @@ const fakes = () => {
   const synth = {
     cur: null, tm: 0,
     getVoices: () => list,
-    cancel() { const u = this.cur; this.cur = null; clearTimeout(this.tm); if (u) u.onend && u.onend(); },
-    speak(u) { this.cur = u; window.__spoken.push({ text: u.text, voice: u.voice ? u.voice.name : '', rate: u.rate }); setTimeout(() => u.onstart && u.onstart(), 5); this.tm = setTimeout(() => { if (this.cur === u) { this.cur = null; u.onend && u.onend(); } }, 40); },
+    cancel() { const u = this.cur; this.cur = null; clearTimeout(this.tm); if (u) { if (chrome) u.onerror && u.onerror({ error: 'interrupted' }); else u.onend && u.onend(); } },
+    speak(u) { this.cur = u; window.__spoken.push({ text: u.text, voice: u.voice ? u.voice.name : '', rate: u.rate }); setTimeout(() => u.onstart && u.onstart(), 5); this.tm = setTimeout(() => { if (this.cur === u) { this.cur = null; u.onend && u.onend(); } }, ms); },
     addEventListener() {}, removeEventListener() {},
   };
-  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  Object.defineProperty(window, 'speechSynthesis', { value: hasSynth ? synth : undefined, configurable: true });
   // A recogniser that "hears" window.__say.
   class Rec {
     start() {
@@ -107,6 +110,8 @@ const shot = (page, n) => (OUT ? page.screenshot({ path: `${OUT}/${n}.png`, anim
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
 const spokenCount = (page) => page.evaluate(() => window.__spoken.length);
 const lastSpoken = (page) => page.evaluate(() => window.__spoken[window.__spoken.length - 1]);
+// The eyebrow as written (its parts are flex items in capitals: innerText would give "0–20\n· LISTENING").
+const eyebrow = (page) => page.locator('.num-eyebrow').first().evaluate((el) => el.textContent.replace(/\s+/g, ' ').trim());
 
 // Plays a hearing round on screen. answer(i, said, key) → the digits to key (null: "I don't know");
 // via(i) → 'pad' | 'keys'. Returns { n, rights, misses, spoken: [texts] }.
@@ -158,12 +163,12 @@ async function hearRound(page, { kind = 'int', lang = 'es-ES', answer = (i, said
 
 (async () => {
   const browser = await chromium.launch();
-  const open = async ({ theme = 'light' } = {}) => {
+  const open = async ({ theme = 'light', speech = {} } = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: theme === 'dark' ? 'dark' : 'light' });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-    await page.addInitScript(fakes);
+    await page.addInitScript(fakes, speech);
     await page.goto(base);
     return page;
   };
@@ -187,7 +192,7 @@ async function hearRound(page, { kind = 'int', lang = 'es-ES', answer = (i, said
   const xp0 = (await stored(page)).courses.es.xp || 0;
   await page.locator('.num-level.next .num-start').first().click();
   await page.locator('.num-trial').waitFor();
-  check(/0–20 · Listening · 1 of 20/i.test(await page.locator('.num-eyebrow').innerText()), 'eyebrow: ' + await page.locator('.num-eyebrow').innerText());
+  check(/0–20 · Listening · 1 of 20/.test(await eyebrow(page)), 'eyebrow: ' + await eyebrow(page));
   check(await page.locator('.num-display').getAttribute('dir') === 'ltr' && await page.locator('.num-pad').getAttribute('dir') === 'ltr', 'digits left-to-right');
   await shot(page, 'a2-hear-trial');
   // (a miss on trials 4 and 9: keyed wrong once, "I don't know" once)
@@ -241,7 +246,7 @@ async function hearRound(page, { kind = 'int', lang = 'es-ES', answer = (i, said
   // ── 4. Reading: typed and said ────────────────────────────────────────────
   await page.evaluate(() => { location.hash = '#/numbers?level=price&dir=read'; });
   await page.locator('.num-trial').waitFor();
-  check(/Reading aloud/.test(await page.locator('.num-eyebrow').innerText()), 'reading eyebrow');
+  check(/Reading aloud/.test(await eyebrow(page)), 'reading eyebrow: ' + await eyebrow(page));
   const shown1 = await page.locator('.num-big').innerText();
   check(/^\d+(,\d{2})? €$/.test(shown1.replace(/ /g, ' ')), 'a price as written in Spain: ' + shown1);
   check(await page.locator('.num-mic').count() === 1, 'a microphone to say it');
@@ -293,7 +298,7 @@ async function hearRound(page, { kind = 'int', lang = 'es-ES', answer = (i, said
   await shot(page, 'b1-list-he-dark');
   await page.locator('.num-level.next .num-start').first().click();
   await page.locator('.num-trial').waitFor();
-  check(/מתוך 20/.test(await page.locator('.num-eyebrow').innerText()), 'Hebrew eyebrow: ' + await page.locator('.num-eyebrow').innerText());
+  check(/0–20 · הקשבה · 1 מתוך 20/.test(await eyebrow(page)), 'Hebrew eyebrow: ' + await eyebrow(page));
   await shot(page, 'b2-trial-he-dark');
   const r2 = await hearRound(page, { via: (i) => (i % 3 ? 'pad' : 'keys') });
   check(r2.n === 20 && r2.rights === 20, 'Hebrew round: ' + JSON.stringify({ n: r2.n, rights: r2.rights }));
@@ -317,7 +322,7 @@ async function hearRound(page, { kind = 'int', lang = 'es-ES', answer = (i, said
   await page.evaluate(() => { location.hash = '#/session'; });
   await page.locator('.num-trial').waitFor({ timeout: 8000 }).catch(() => errors.push('session: no numbers round when the plan runs out'));
   if (await page.locator('.num-trial').count()) {
-    check(/0–20 · Listening/.test(await page.locator('.num-eyebrow').innerText()), 'session round: the level to move up from, hearing first');
+    check(/0–20 · Listening/.test(await eyebrow(page)), 'session round: the level to move up from, hearing first: ' + await eyebrow(page));
     await shot(page, 'c1-session-round');
     const r3 = await hearRound(page, {});
     check(r3.n === 20 && r3.rights === 20, 'session round: ' + JSON.stringify({ n: r3.n, rights: r3.rights }));
@@ -351,15 +356,87 @@ async function hearRound(page, { kind = 'int', lang = 'es-ES', answer = (i, said
   for (let i = 0; i < 3; i++) {
     const n = Number(await page.locator('.num-big').innerText());
     const right = await page.evaluate(async (x) => (await import('./js/numbers.js')).cardinal(x, 'ru-RU'), n);
-    // the second answer drops a letter (a spelling slip is wrong here)
-    await page.locator('.num-input').fill(i === 1 ? right.slice(0, -1) : right);
+    // the second answer leaves out the soft sign, or drops a letter (a spelling slip is wrong here)
+    const soft = right.includes('ь');
+    await page.locator('.num-input').fill(i === 1 ? (soft ? right.replace('ь', '') : right.slice(0, -1)) : right);
     await page.locator('.s-foot .btn.primary').click();
     await page.locator('.num-status .num-wordline, .num-status .num-verdict').first().waitFor();
     const text = await page.locator('.num-status').innerText();
     check(i === 1 ? !/Right/.test(text) : /Right/.test(text), `ru answer ${i + 1}: ${text}`);
+    // a left-out soft sign is explained by its rule (unit 11), as in a session
+    if (i === 1 && soft) check(/soft sign/.test(await page.locator('.num-why').first().innerText().catch(() => '')), 'the rule a misspelling breaks: ' + text);
     if (i === 1) await shot(page, 'd1-ru-miss');
     await page.locator('.s-foot .btn.primary').click();
   }
+  await page.context().close();
+
+  // ── 8. Chrome's speech: a play cut short is not a missing voice ───────────
+  // On Chrome and Android, cancel() ends the utterance being spoken with an 'interrupted' error. Hear it again
+  // (or 0.7×) while the number is still being said, or a quick answer, must not show the words or say "no voice".
+  page = await open({ speech: { chrome: true, ms: 1500 } });
+  await seed(page, { upTo: 'es27' });
+  await page.evaluate(() => { location.hash = '#/numbers?level=n20&dir=hear'; });
+  await page.locator('.num-trial').waitFor();
+  await page.waitForTimeout(500); // the number is being said (1.5 s)
+  await page.locator('button[aria-label="Hear it again"]').click();
+  await page.waitForTimeout(300);
+  check(!(await page.locator('.num-shown').isVisible()) && !(await page.locator('.num-note').isVisible()), 'replay mid-number: the words stay hidden, no "no voice" note');
+  await page.locator('button[aria-label="Play slowly"]').first().click();
+  await page.waitForTimeout(300);
+  check(!(await page.locator('.num-shown').isVisible()) && !(await page.locator('.num-note').isVisible()), 'slower mid-number: the words stay hidden');
+  await page.waitForTimeout(2200); // the slow play ends normally
+  check(!(await page.locator('.num-note').isVisible()), 'no note once heard');
+  // a quick wrong answer: the replay after the miss cuts the first play short
+  await page.locator('.s-foot .btn.link', { hasText: 'Stop the round' }).click();
+  await page.locator('.num-trial').waitFor({ state: 'detached' });
+  await page.evaluate(() => { location.hash = '#/numbers?level=n100&dir=hear'; });
+  await page.locator('.num-trial').waitFor();
+  await page.waitForTimeout(400);
+  await page.keyboard.type('1');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(800);
+  check(!(await page.locator('.num-note').isVisible()) && !(await page.locator('.num-shown').isVisible()), 'a quick wrong answer: no "no voice" note, the words once (in the verdict)');
+  check(await page.locator('.num-status .tl').count() === 1, 'the words once, in the verdict');
+  await shot(page, 'e1-chrome-quick-miss');
+  await page.context().close();
+
+  // ── 9. No voice, no microphone: what is offered says so ──────────────────
+  page = await open({ speech: { synth: false } });
+  await seed(page, { upTo: 'es27', mic: false });
+  await page.evaluate(() => { location.hash = '#/numbers'; });
+  await page.locator('.num-levels').waitFor();
+  const btns = await page.locator('.num-level.open').first().locator('.num-start').allInnerTexts();
+  check(btns.length === 1 && /Write the digits in words/.test(btns[0]), 'no voice: no hearing; mic off: written, not said — ' + btns.join(' | '));
+  await page.evaluate(() => { location.hash = '#/numbers?level=n20&dir=hear'; });
+  await page.waitForFunction(() => location.hash === '#/numbers').catch(() => errors.push('no voice: a hearing address does not fall back to the list'));
+  await page.locator('.num-level.open .num-start').first().click();
+  await page.locator('.num-trial').waitFor();
+  check(/0–20 · Writing · 1 of 20/.test(await eyebrow(page)), 'eyebrow: writing — ' + await eyebrow(page));
+  check(/Write it in words/.test(await page.locator('.num-prompt .label').innerText()) && await page.locator('.num-mic').count() === 0, 'asked to write it, no microphone');
+  await page.context().close();
+
+  // ── 10. Sound switched off mid-round: recorded as what most of it was ─────
+  page = await open();
+  await seed(page, { upTo: 'es06' });
+  await page.evaluate(() => { location.hash = '#/session'; });
+  await page.locator('.num-trial').waitFor({ timeout: 8000 });
+  await hearRound(page, { max: 12 });
+  await page.locator('.num-pad').waitFor();
+  await page.locator('button[aria-label="Sound and speaking"]').click();
+  await page.locator('.s-opts .s-opt').first().locator('button').click();
+  await page.locator('.num-big').waitFor();
+  check(/Sound is off/.test(await page.locator('.num-status').innerText()), 'the rest of the round is reading');
+  for (let k = 0; k < 8; k++) {
+    const shown = (await page.locator('.num-big').innerText()).trim();
+    await page.locator('.num-input').fill(await page.evaluate((x) => window.__words('int', x, 'es-ES'), shown));
+    await page.keyboard.press('Enter');
+    await page.locator('.num-status .num-verdict').waitFor();
+    await page.locator('.s-foot .btn.primary', { hasText: /^Next$/ }).click({ timeout: 1000 }).catch(() => {});
+    if (k < 7) await page.locator('.num-input:enabled').waitFor();
+  }
+  await page.locator('.num-sum').waitFor();
+  st = await stored(page);
+  check(st.courses.es.ext.num?.n20?.n === 20 && st.courses.es.ext.num.n20.d === 'hear', '12 heard, 8 read: recorded as hearing — ' + JSON.stringify(st.courses.es.ext.num?.n20));
   await page.context().close();
 
   await browser.close();

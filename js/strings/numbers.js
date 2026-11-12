@@ -8,7 +8,7 @@ export default {
   numTitle: ['Numbers', 'מספרים'],
   numLead: ['Prices, clock times, dates and phone numbers, made up fresh every round and said the way people say them.', 'מחירים, שעות, תאריכים ומספרי טלפון — חדשים בכל סבב, ונאמרים כמו שאנשים באמת אומרים אותם.'],
   numLeadWrite: ['Number words, made up fresh every round: you see the digits and write them in words. The spelling is the point.', 'מילות מספר, חדשות בכל סבב: רואים ספרות וכותבים אותן במילים. הכתיב הוא העיקר.'],
-  numHow: ['A round is 20 numbers. 18 or more right moves you on to the next level. Your answer times are there to watch them drop, not as a score.', 'סבב הוא 20 מספרים. 18 נכונות או יותר מעבירות לשלב הבא. זמני התשובה מוצגים כדי לראות אותם יורדים, לא כציון.'],
+  numHow: ['A round is 20 numbers. 18 or more right moves you on to the next level. Your answer times are there to watch them drop, not as a score.', 'סבב הוא 20 מספרים. 18 תשובות נכונות או יותר מעבירות לשלב הבא. זמני התשובה מוצגים כדי שתראו אותם יורדים, לא כציון.'],
   numNoneOpen: ['Numbers open after unit {n}: {title}.', 'המספרים ייפתחו אחרי יחידה {n}: {title}.'],
   numNoneHere: ['This course has no number levels yet.', 'בקורס הזה עוד אין שלבי מספרים.'],
 
@@ -49,7 +49,6 @@ export default {
   numRight: ['Right', 'נכון'],
   numWas: ['It was', 'זה היה'],
   numInWords: ['In words', 'במילים'],
-  numYours: ['You', 'אתם'],
   numSlip: ['Right, but mind the spelling:', 'נכון, אבל שימו לב לכתיב:'],
   numDigitsNo: ['In words, please, not digits.', 'במילים, לא בספרות.'],
   numHeard: ['Heard: {t}', 'נשמע: {t}'],
