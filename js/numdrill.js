@@ -7,10 +7,13 @@
 //   · hear → digits ('hear'): the words are spoken — never the digits — and the learner keys the digits on a
 //     keypad. 14:30, 14.30 and 1430 are the same answer.
 //   · digits → words ('read'): the digits are shown and the learner says or types them in words. Any reading a
-//     native uses is right (las dos y media, las catorce treinta). The literacy course (Russian) has only this
+//     native uses is right (las dos y media, las catorce treinta, las dos treinta): numbers.js's readings and the
+//     everyday ones it does not list (moreTimes, morePrices). The literacy course (Russian) has only this
 //     direction, typed and with no typo allowance: spelling number words is its point.
-// Levels open with the course units that teach them (OPENS). A round is 20 trials; 90% or more in a full round
-// moves the learner up to the next open level. Response times are shown, never turned into a score.
+// Levels open with the course units that teach them (OPENS). What is spoken uses only what has been taught: the
+// numbers of the open plain levels, and clock phrases (menos, Viertel nach, para as…) once an item the learner
+// has met uses them (TURNS). A round is 20 trials; 90% or more in a full round moves the learner up to the next
+// open level. Response times are shown, never turned into a score.
 //
 // Stored per course, outside FSRS (ROADMAP B7):
 //   cs.ext.num[level] = { n, ok, ms, ts, d, up?, k }
