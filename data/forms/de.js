@@ -743,4 +743,13 @@ reh rehe rehen garne gene gluten hauen haute hauben haien haie hai hasse hassen 
 deuten deutet heulte letzt inder lehne lehnen macken mast munter muntere pacht nascht naschen vage vager vagen
 schwert schwerter dieb diebe dieben rieben silbe silben verleihung villa villen wendig roh rohe roher rohes
 rohen rohem wohler wc wcs
+reservieren reserviere reservierst reservierte reservierten reservierung reservierungen buchen buchst bucht
+buchte gebuchte reisepässe frühstückt geborene geborenen buchstabiere buchstabierst buchstabiert buchstabierte
+telefonnummern nullen vornamen vornamens nachnamen nachnamens familiennamen dreihundert vierhundert
+fünfhundert berufliche beruflichen ingenieure ingenieuren ingenieurs ingenieurinnen kellnern kellners
+kellnerinnen studentinnen abfahrten ankunft umsteige umsteigst umsteigt umgestiegen steige steigst steigt
+stieg stiegen gestiegen einsteigen ausgestiegen eingestiegen abgeholt mitkommen mitgekommen verspätungen
+supermärkte supermärkten supermarkts tüten bäckerei bäckereien bäcker bäckerin ampeln gucke guckst guckt
+gucken räder rädern abholt abholst abhole mitkommt mitkommst mitkomme aussteigt aussteigst aussteige einsteigt
+einsteigst einsteige
 `;

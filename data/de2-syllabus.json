@@ -1,6 +1,6 @@
 {
- "note": "Syllabus for German units de16–de23 (ROADMAP §C.4, first block), the contract for data/de2.js. A unit uses only words taught in de01–de15 (item targets), the new_vocab of the units before it in this list (the teaching order, after de13 in data/de.js \"order\"), its own new_vocab, and the stories of the units before it. Stories use no international words beyond those already taught (Pizza, Taxi, Super, okay); the place and street names Potsdam, Köln, Tel Aviv, Goethestraße and the surname Ben-David are names. For story writers: js/courses.js swaps one-word pairs taken from item alternatives into story lines (Warte / Wart, gern / gerne, Stück); no story line uses a pair where only one form is right.",
- "rationale": "de01–de15 end with greetings, sein / haben, ordering, numbers to 12 and the tens, regular verbs, verb second, gehen / fahren with nach and zu, likes, the possessives, können / müssen, the accusative of der-words, conversation glue and the spoken past. de16 opens the formal register at a hotel desk, where an Israeli in Germany meets Sie first: Sie + the -en form, Ihr / Ihren / Ihnen. de17 fills in a form: age with sein, the numbers 13–99 said ones-first, years in hundreds, and spelling (Mit V oder mit W? — the letters Hebrew speakers mix up). de18 is party small talk about jobs: no article before a job, -in for women, arbeiten als. de19 finds a time: day names, am + day, um + time, von … bis, and aber. de20 (train, routine) teaches separable verbs, with the verb whole after a modal and immer. de21 (market and bakery) gives es gibt + accusative, quantities without \"of\", kein … mehr and the seller's lines as receptive items. de22 gives the Sie and du imperatives with doch / mal, and wenn as a chunk (wenn du Zeit hast). de23 gathers mit / bei / zu / von / aus / nach / seit + dative, with zum / zur / vom and seit + present. The function words mit, für, von, wenn, oder, aber, immer and hier all enter as items. Recurring characters: Tomer (the Israeli; Dani is only the learner), Anna and Lukas (his friends), Frau Weber (Lukas's mother) and Herr Klein (the stranger who gives directions); new: Frau Schulz (hotel receptionist, de16–de17), Julia (an engineer Tomer meets at Lukas's party, de18 on), Frau Berger (a baker in Potsdam) and Frau Roth (Julia's mother in Potsdam). The stories follow Tomer's stay in Berlin: the hotel, the form, the party, a date with Julia in Potsdam (phone, train, bakery), a walk to Lukas's flat, and Sunday lunch at Julia's parents'.",
+ "note": "Syllabus for German units de16–de23 (ROADMAP §C.4, first block), the contract for data/de2.js. A unit uses only words taught in de01–de15 (item targets), the new_vocab of the units before it in this list (the teaching order, after de13 in data/de.js \"order\"), its own new_vocab, and the stories of the units before it. Stories use no international words beyond those already taught (Pizza, Taxi, Super, okay); the place and street names Potsdam, Köln, Tel Aviv, Goethestraße, the first name Petra and the surnames Ben-David and Roth are names. For story writers: js/courses.js swaps one-word pairs taken from item alternatives into story lines (Warte / Wart, gern / gerne, Stück); no story line uses a pair where only one form is right.",
+ "rationale": "de01–de15 end with greetings, sein / haben, ordering, numbers to 12 and the tens, regular verbs, verb second, gehen / fahren with nach and zu, likes, the possessives, können / müssen, the accusative of der-words, conversation glue and the spoken past. de16 opens the formal register at a hotel desk, where an Israeli in Germany meets Sie first: Sie + the -en form, Ihr / Ihren / Ihnen. de17 fills in a form: age with sein, the numbers 13–99 said ones-first, years in hundreds, and spelling (Mit V oder mit W? — the letters Hebrew speakers mix up). de18 is party small talk about jobs: no article before a job, -in for women, arbeiten als. de19 finds a time: day names, am + day, um + time, von … bis, and aber. de20 (train, routine) teaches separable verbs, with the verb whole after a modal and immer. de21 (market and bakery) gives es gibt + accusative, quantities without \"of\", kein … mehr and the seller's lines as receptive items. de22 gives the Sie and du imperatives with doch / mal, and wenn as a chunk (wenn du Zeit hast). de23 gathers mit / bei / zu / von / aus / nach / seit + dative, with zum / zur / vom and seit + present. The function words mit, für, von, wenn, oder, aber, immer and hier all enter as items. Recurring characters: Tomer (the Israeli; Dani is only the learner), Anna and Lukas (his friends), Frau Weber (Lukas's mother) and Herr Klein (the stranger who gives directions); new: Frau Schulz (hotel receptionist, de16–de17), Julia (an engineer in Berlin whom Tomer meets at Lukas's party, de18 on; her parents live in Potsdam), Frau Berger (a baker in Potsdam) and Frau Roth (Julia's mother in Potsdam). The stories follow Tomer's stay in Berlin: the hotel, the form, the party, a date with Julia in Potsdam (phone, train, bakery), a walk to Lukas's flat, and Sunday lunch at Julia's parents', where Frau Roth offers Tomer du. Every question item has its replies in data/de.js, and situational statements their rejoinders; Wie bitte? and Können Sie das buchstabieren? are repair phrases.",
  "units": [
   {
    "id": "de16",
@@ -41,7 +41,7 @@
     "Woher kommen Sie? — Where are you from? (formal)",
     "Gefällt Ihnen Berlin? — Do you like Berlin? (formal)"
    ],
-   "story": "A room for tomorrow: 12 lines (Frau Schulz, Tomer). The booking is for tomorrow; at the last moment a room is free.",
+   "story": "A room for tomorrow: 12 lines (Frau Schulz, Tomer). The booking is for tomorrow, not today; no room — doch, one is free for one night; card, key.",
    "drills": 10
   },
   {
@@ -85,9 +85,9 @@
     "Wie ist Ihre Telefonnummer? — What's your phone number? (formal)",
     "Wie ist deine Nummer? — What's your number? (informal)",
     "Meine Nummer ist null eins sieben drei, achtundvierzig, zweiundsechzig, neunzig. — My number is 0173 48 62 90.",
-    "Ist das Ihr Vorname oder Ihr Nachname? — Is that your first name or your surname? (formal)"
+    "Ist das Ihr Vorname oder Ihr Nachname? — Is that your first name or your surname? (receptive: the clerk asks — formal)"
    ],
-   "story": "With V or with W?: 12 lines (Frau Schulz, Tomer). Spelling Ben-David; both were born in 1990; Tomer doesn't know his German number, only his Israeli one.",
+   "story": "With V or with W?: 12 lines (Frau Schulz, Tomer). Spelling Ben-David (V wie Vater); both were born in 1990; Tomer doesn't know his German number, only his Israeli one.",
    "drills": 10
   },
   {
@@ -126,7 +126,7 @@
     "Das ist interessant! — That's interesting!",
     "Macht dir die Arbeit Spaß? — Do you enjoy your work? (informal)"
    ],
-   "story": "Engineer or engineer?: 12 lines (Lukas, Julia, Tomer, Anna). Tomer says \"Ingenieurin\" (a slip, nx) and Julia, the engineer, corrects him; Lukas claims to love working; Anna, a doctor, really does.",
+   "story": "Engineer or engineer?: 12 lines (Lukas, Julia, Tomer, Anna). Tomer says \"Ingenieurin\" (a slip, nx) and Julia, the engineer, corrects him; she works in Berlin and enjoys it; Lukas claims to love working, Anna knows better; Anna, a doctor, really does enjoy her work.",
    "drills": 8
   },
   {
@@ -162,7 +162,7 @@
     "Haben Sie am Montag um zehn Zeit? — Are you free on Monday at ten? (formal)",
     "Bis Sonntag! — See you on Sunday!"
    ],
-   "story": "Saturday or Sunday?: 11 lines (Tomer, Julia). Julia works on Saturday and is tired in the evening; on Sunday she is in Potsdam and invites Tomer; noon, because Tomer is tired on Sunday mornings.",
+   "story": "Saturday or Sunday?: 12 lines (Tomer, Julia). Julia works on Saturday from nine to five and is tired in the evening; on Sunday she is in Potsdam and invites Tomer; not at ten (Tomer is still tired on Sunday mornings) but at twelve — \"not at one!\".",
    "drills": 9
   },
   {
@@ -203,7 +203,7 @@
     "Wo steigen wir aus? — Where do we get off?",
     "Der Zug hat Verspätung. — The train is late."
    ],
-   "story": "The train is late: 12 lines (Tomer, Herr Klein, Julia). The train to Potsdam is late; no change; Julia will pick Tomer up at the station.",
+   "story": "The train is late: 12 lines (Tomer, Herr Klein, Julia). The 11 o'clock train to Potsdam is late; no change; Tomer calls Julia, who will pick him up with a coffee; \"Where do I get off?\" — \"In Potsdam, Tomer!\".",
    "drills": 9
   },
   {
@@ -226,7 +226,8 @@
     "sonst — else (Sonst noch etwas?)",
     "mehr — more (kein … mehr)",
     "die Tüte — bag (receptive)",
-    "brauchen (Sie) — need"
+    "brauchen (Sie) — need",
+    "noch — any left (Gibt es noch …?)"
    ],
    "items": [
     "Gibt es hier einen Supermarkt? — Is there a supermarket around here?",
@@ -239,11 +240,12 @@
     "Ich hätte gern zweihundert Gramm Käse. — I'd like 200 grams of cheese.",
     "Sonst noch etwas? — Anything else? (receptive)",
     "Nein, danke. Das ist alles. — No, thanks. That's all.",
+    "Gibt es noch Brötchen? — Are there any rolls left?",
     "Es gibt keine Brötchen mehr. — There are no rolls left.",
     "Was kostet ein Kilo? — How much is a kilo?",
     "Brauchen Sie eine Tüte? — Do you need a bag? (receptive)"
    ],
-   "story": "No rolls left: 12 lines (Frau Berger, Tomer, Julia). At half past twelve the rolls are gone; cake and water instead; no cards, so Julia pays.",
+   "story": "No rolls left: 11 lines (Frau Berger, Tomer, Julia). At half past twelve the rolls are gone; cake and water instead; no cards, so Julia pays — rolls are for the morning.",
    "drills": 9
   },
   {
@@ -259,6 +261,7 @@
     "zweite — second",
     "weit — far",
     "die U-Bahn — underground",
+    "Geh! — go! (du)",
     "doch — go on (softening)",
     "Ruf … an! — call!",
     "wenn — when, if",
@@ -277,6 +280,7 @@
     "Nehmen Sie die zweite Straße links. — Take the second street on the left. (formal)",
     "Es ist nicht weit. — It isn't far.",
     "Nehmen Sie die U-Bahn. — Take the underground. (formal)",
+    "Geh bis zur Ampel und dann links! — Go as far as the lights and then left! (informal)",
     "Komm doch mit! — Come along! (informal)",
     "Ruf mich an, wenn du Zeit hast! — Call me when you have time! (informal)",
     "Warte mal! — Wait a moment! (informal)",
@@ -287,7 +291,7 @@
     "Schau mal! — Look! (informal)",
     "Komm rein! — Come in! (informal)"
    ],
-   "story": "Left, not right: 12 lines (Tomer, Lukas, Herr Klein). Lukas gives the way on the phone with du-imperatives; Tomer gets lost, Herr Klein sets him right with Sie-imperatives; Lukas: take a taxi.",
+   "story": "Left, not right: 12 lines (Lukas, Tomer, Herr Klein). Lukas gives the way on the phone with du-imperatives and says right for left; Herr Klein sets Tomer right with Sie-imperatives; Lukas: take a taxi — Tomer: it isn't far!",
    "drills": 10
   },
   {
@@ -329,7 +333,7 @@
     "Was machst du nach der Arbeit? — What do you do after work? (informal)",
     "Komm doch zu mir! — Come over to my place! (informal)"
    ],
-   "story": "Sunday at the Roths': 12 lines (Frau Roth, Tomer, Julia). Tomer brings cake; by train and bus; learning German for a year; his train leaves at eight, so they eat together first.",
+   "story": "Sunday at the Roths': 12 lines (Frau Roth, Tomer, Julia). Tomer brings a cake; Frau Roth offers du (Sag doch du zu mir!); by train and then by bus; learning German for a year; his train leaves at eight, so they eat together now — and cake after the meal.",
    "drills": 10
   }
  ]

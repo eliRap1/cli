@@ -1927,5 +1927,1276 @@ export default {
     ]
    }
   ]
+ },
+ "de16": {
+  "title": {
+   "en": "A room for tomorrow",
+   "he": "חדר למחר"
+  },
+  "lines": [
+   {
+    "who": "Frau Schulz",
+    "t": "Guten Tag! Kann ich Ihnen helfen?",
+    "en": "Hello! Can I help you?",
+    "he": "שלום! אפשר לעזור לך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Guten Tag! Ich habe ein Zimmer reserviert, für zwei Nächte.",
+    "en": "Hello! I've booked a room, for two nights.",
+    "he": "שלום! הזמנתי חדר, לשני לילות."
+   },
+   {
+    "who": "Frau Schulz",
+    "t": "Gut. Wie ist Ihr Name, bitte?",
+    "en": "Good. What's your name, please?",
+    "he": "טוב. מה שמך, בבקשה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Tomer. Ich komme aus Israel.",
+    "en": "Tomer. I'm from Israel.",
+    "he": "תומר. אני מישראל."
+   },
+   {
+    "who": "Frau Schulz",
+    "t": "Ja, hier: Tomer, zwei Nächte. Das ist morgen, nicht heute!",
+    "en": "Yes, here: Tomer, two nights. That's tomorrow, not today!",
+    "he": "כן, הנה: תומר, שני לילות. זה מחר, לא היום!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Morgen? Nein, ich habe für heute reserviert!",
+    "en": "Tomorrow? No, I booked for today!",
+    "he": "מחר? לא, הזמנתי להיום!",
+    "use": true
+   },
+   {
+    "who": "Frau Schulz",
+    "t": "Nein, für morgen. Heute haben wir kein Zimmer frei.",
+    "en": "No, for tomorrow. Today we don't have a room available.",
+    "he": "לא, למחר. היום אין לנו חדר פנוי.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Kein Zimmer? Ich bin so müde …",
+    "en": "No room? I'm so tired…",
+    "he": "אין חדר? אני כל כך עייף…"
+   },
+   {
+    "who": "Frau Schulz",
+    "t": "Einen Moment … Doch! Ein Zimmer ist frei, für eine Nacht.",
+    "en": "Just a moment… Yes, there is! One room is free, for one night.",
+    "he": "רגע אחד… דווקא יש! חדר אחד פנוי, ללילה אחד.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Super! Vielen Dank! Kann ich mit Karte zahlen?",
+    "en": "Great! Thank you very much! Can I pay by card?",
+    "he": "מעולה! תודה רבה! אפשר לשלם בכרטיס?"
+   },
+   {
+    "who": "Frau Schulz",
+    "t": "Ja, kein Problem. Und hier ist Ihr Schlüssel.",
+    "en": "Yes, no problem. And here's your key.",
+    "he": "כן, אין בעיה. והנה המפתח שלך."
+   },
+   {
+    "who": "Tomer",
+    "t": "Danke! Und morgen habe ich ein Zimmer, ja?",
+    "en": "Thanks! And tomorrow I have a room, right?",
+    "he": "תודה! ומחר יש לי חדר, נכון?",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What is wrong with Tomer's booking?",
+     "he": "מה הבעיה בהזמנה של תומר?"
+    },
+    "options": [
+     {
+      "en": "It starts tomorrow, not today",
+      "he": "היא מתחילה מחר, לא היום"
+     },
+     {
+      "en": "It is for one night, not two",
+      "he": "היא ללילה אחד, לא לשניים"
+     },
+     {
+      "en": "It is in another name",
+      "he": "היא על שם אחר"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     4,
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Frau Schulz find in the end?",
+     "he": "מה גברת שולץ מוצאת בסוף?"
+    },
+    "options": [
+     {
+      "en": "A room in another hotel",
+      "he": "חדר במלון אחר"
+     },
+     {
+      "en": "A free room for two nights",
+      "he": "חדר פנוי לשני לילות"
+     },
+     {
+      "en": "A free room for one night",
+      "he": "חדר פנוי ללילה אחד"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "How does Tomer want to pay?",
+     "he": "איך תומר רוצה לשלם?"
+    },
+    "options": [
+     {
+      "en": "In cash",
+      "he": "במזומן"
+     },
+     {
+      "en": "By card",
+      "he": "בכרטיס"
+     },
+     {
+      "en": "Tomorrow",
+      "he": "מחר"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     9
+    ]
+   }
+  ]
+ },
+ "de17": {
+  "title": {
+   "en": "With V or with W?",
+   "he": "עם V או עם W?"
+  },
+  "lines": [
+   {
+    "who": "Frau Schulz",
+    "t": "Guten Morgen! Wie ist Ihr Nachname, bitte?",
+    "en": "Good morning! What's your surname, please?",
+    "he": "בוקר טוב! מה שם המשפחה שלך, בבקשה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Mein Nachname ist Ben-David.",
+    "en": "My surname is Ben-David.",
+    "he": "שם המשפחה שלי בן־דוד."
+   },
+   {
+    "who": "Frau Schulz",
+    "t": "Wie bitte? Können Sie das buchstabieren?",
+    "en": "Sorry? Can you spell that?",
+    "he": "סליחה? אתה יכול לאיית את זה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Das ist B, E, N, und dann D, A, V, I, D.",
+    "en": "That's B, E, N, and then D, A, V, I, D.",
+    "he": "זה B, E, N, ואז D, A, V, I, D."
+   },
+   {
+    "who": "Frau Schulz",
+    "t": "Und David: mit V oder mit W?",
+    "en": "And David: with a V or with a W?",
+    "he": "ו־David: עם V או עם W?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Mit V. V wie Vater.",
+    "en": "With a V. V as in \"Vater\".",
+    "he": "עם V. V כמו Vater."
+   },
+   {
+    "who": "Frau Schulz",
+    "t": "Gut. Und wann sind Sie geboren?",
+    "en": "Good. And when were you born?",
+    "he": "טוב. ומתי נולדת?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Neunzehnhundertneunzig. Und Sie?",
+    "en": "In 1990. And you?",
+    "he": "ב־1990. ואת?",
+    "use": true
+   },
+   {
+    "who": "Frau Schulz",
+    "t": "Ich auch! Gut, jetzt brauche ich Ihre Telefonnummer.",
+    "en": "Me too! Good, now I need your phone number.",
+    "he": "גם אני! טוב, עכשיו אני צריכה את מספר הטלפון שלך.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Meine Nummer in Deutschland? Keine Ahnung …",
+    "en": "My number in Germany? No idea…",
+    "he": "המספר שלי בגרמניה? אין לי מושג…",
+    "use": true
+   },
+   {
+    "who": "Frau Schulz",
+    "t": "Wie bitte? Sie haben keine Nummer?",
+    "en": "Sorry? You don't have a number?",
+    "he": "סליחה? אין לך מספר?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Doch! In Israel: null fünf vier, sieben, dreiundvierzig, einundzwanzig, achtzig.",
+    "en": "Yes, I do! In Israel: 054 7 43 21 80.",
+    "he": "דווקא יש! בישראל: 054-7432180."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "How does Tomer make the letter V clear?",
+     "he": "איך תומר מבהיר את האות V?"
+    },
+    "options": [
+     {
+      "en": "V as in \"Vater\"",
+      "he": "V כמו Vater"
+     },
+     {
+      "en": "W as in \"Wasser\"",
+      "he": "W כמו Wasser"
+     },
+     {
+      "en": "He writes it down",
+      "he": "הוא כותב אותה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "What do Tomer and Frau Schulz have in common?",
+     "he": "מה משותף לתומר ולגברת שולץ?"
+    },
+    "options": [
+     {
+      "en": "Both are from Israel",
+      "he": "שניהם מישראל"
+     },
+     {
+      "en": "Both were born in 1990",
+      "he": "שניהם נולדו ב־1990"
+     },
+     {
+      "en": "Neither of them has a phone",
+      "he": "לשניהם אין טלפון"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7,
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "Which phone number can Tomer give?",
+     "he": "איזה מספר טלפון תומר יכול למסור?"
+    },
+    "options": [
+     {
+      "en": "His German number",
+      "he": "המספר הגרמני שלו"
+     },
+     {
+      "en": "Frau Schulz's number",
+      "he": "המספר של גברת שולץ"
+     },
+     {
+      "en": "His Israeli number",
+      "he": "המספר הישראלי שלו"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9,
+     11
+    ]
+   }
+  ]
+ },
+ "de18": {
+  "title": {
+   "en": "Engineer or engineer?",
+   "he": "מהנדס או מהנדסת?"
+  },
+  "lines": [
+   {
+    "who": "Lukas",
+    "t": "Tomer, das ist Julia. Julia, das ist Tomer, aus Israel.",
+    "en": "Tomer, this is Julia. Julia, this is Tomer, from Israel.",
+    "he": "תומר, זאת יוליה. יוליה, זה תומר, מישראל."
+   },
+   {
+    "who": "Julia",
+    "t": "Hallo, Tomer! Was machst du beruflich?",
+    "en": "Hi, Tomer! What do you do for a living?",
+    "he": "היי, תומר! במה אתה עובד?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich bin Ingenieurin.",
+    "en": "I'm an engineer. (in the woman's form!)",
+    "he": "אני מהנדסת.",
+    "nx": true
+   },
+   {
+    "who": "Julia",
+    "t": "Ingenieurin? Nein, du bist Ingenieur. Ich bin Ingenieurin!",
+    "en": "Ingenieurin? No, you're an Ingenieur. I'm the Ingenieurin!",
+    "he": "מהנדסת? לא, אתה מהנדס. אני מהנדסת!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Echt? Du bist auch Ingenieurin? Wo arbeitest du?",
+    "en": "Really? You're an engineer too? Where do you work?",
+    "he": "באמת? גם את מהנדסת? איפה את עובדת?",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "In Berlin. Die Arbeit macht mir viel Spaß.",
+    "en": "In Berlin. I really enjoy the work.",
+    "he": "בברלין. אני מאוד נהנית בעבודה.",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Mir auch! Ich arbeite sehr gern.",
+    "en": "Me too! I love working.",
+    "he": "גם אני! אני מאוד אוהב לעבוד.",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Du, Lukas? Du arbeitest nicht gern!",
+    "en": "You, Lukas? You don't like working!",
+    "he": "אתה, לוקאס? אתה לא אוהב לעבוד!"
+   },
+   {
+    "who": "Lukas",
+    "t": "Na ja … eigentlich arbeite ich nicht so gern.",
+    "en": "Well… actually I don't like working that much.",
+    "he": "נו, טוב… בעצם אני לא כל כך אוהב לעבוד.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Und du, Anna? Was machst du beruflich?",
+    "en": "And you, Anna? What do you do for a living?",
+    "he": "ואת, אנה? במה את עובדת?"
+   },
+   {
+    "who": "Anna",
+    "t": "Ich bin Ärztin. Meine Arbeit macht mir wirklich Spaß.",
+    "en": "I'm a doctor. I really do enjoy my work.",
+    "he": "אני רופאה. אני באמת נהנית בעבודה."
+   },
+   {
+    "who": "Lukas",
+    "t": "Und ich bin Lukas. Das ist auch ein Beruf!",
+    "en": "And I'm Lukas. That's a job too!",
+    "he": "ואני לוקאס. גם זה מקצוע!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Julia correct?",
+     "he": "מה יוליה מתקנת?"
+    },
+    "options": [
+     {
+      "en": "Tomer uses the woman's word for his job",
+      "he": "תומר אומר את שם המקצוע שלו בלשון נקבה"
+     },
+     {
+      "en": "Tomer says the wrong city",
+      "he": "תומר אומר עיר לא נכונה"
+     },
+     {
+      "en": "Tomer gets her name wrong",
+      "he": "תומר טועה בשם שלה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Where does Julia work?",
+     "he": "איפה יוליה עובדת?"
+    },
+    "options": [
+     {
+      "en": "In Potsdam",
+      "he": "בפוטסדאם"
+     },
+     {
+      "en": "In Berlin",
+      "he": "בברלין"
+     },
+     {
+      "en": "In Israel",
+      "he": "בישראל"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Anna say about Lukas?",
+     "he": "מה אנה אומרת על לוקאס?"
+    },
+    "options": [
+     {
+      "en": "He doesn't like working",
+      "he": "הוא לא אוהב לעבוד"
+     },
+     {
+      "en": "He is a doctor",
+      "he": "הוא רופא"
+     },
+     {
+      "en": "He works in Berlin",
+      "he": "הוא עובד בברלין"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7
+    ]
+   }
+  ]
+ },
+ "de19": {
+  "title": {
+   "en": "Saturday or Sunday?",
+   "he": "שבת או ראשון?"
+  },
+  "lines": [
+   {
+    "who": "Tomer",
+    "t": "Hallo, Julia! Hast du am Samstag Zeit?",
+    "en": "Hi, Julia! Are you free on Saturday?",
+    "he": "היי, יוליה! יש לך זמן בשבת?"
+   },
+   {
+    "who": "Julia",
+    "t": "Am Samstag? Nein, am Samstag arbeite ich von neun bis fünf.",
+    "en": "On Saturday? No, on Saturday I work from nine to five.",
+    "he": "בשבת? לא, בשבת אני עובדת מתשע עד חמש."
+   },
+   {
+    "who": "Tomer",
+    "t": "Und am Abend?",
+    "en": "And in the evening?",
+    "he": "ובערב?"
+   },
+   {
+    "who": "Julia",
+    "t": "Am Abend bin ich müde. Aber am Sonntag habe ich Zeit.",
+    "en": "In the evening I'm tired. But on Sunday I'm free.",
+    "he": "בערב אני עייפה. אבל ביום ראשון יש לי זמן.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Super! Was machen wir am Sonntag?",
+    "en": "Great! What shall we do on Sunday?",
+    "he": "מעולה! מה נעשה ביום ראשון?",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Am Sonntag bin ich in Potsdam. Kannst du nach Potsdam kommen?",
+    "en": "On Sunday I'm in Potsdam. Can you come to Potsdam?",
+    "he": "ביום ראשון אני בפוטסדאם. אתה יכול לבוא לפוטסדאם?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, das geht. Um zehn?",
+    "en": "Yes, that works. At ten?",
+    "he": "כן, זה מסתדר. בעשר?"
+   },
+   {
+    "who": "Julia",
+    "t": "Um zehn? Tomer, am Sonntag um zehn bist du noch müde!",
+    "en": "At ten? Tomer, on a Sunday at ten you're still tired!",
+    "he": "בעשר? תומר, ביום ראשון בעשר אתה עוד עייף!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Stimmt … Dann um zwölf?",
+    "en": "That's true… Twelve, then?",
+    "he": "נכון… אז בשתים־עשרה?",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Ja, um zwölf. Bis Sonntag!",
+    "en": "Yes, at twelve. See you on Sunday!",
+    "he": "כן, בשתים־עשרה. נתראה ביום ראשון!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Super. Bis Sonntag, Julia!",
+    "en": "Great. See you on Sunday, Julia!",
+    "he": "מעולה. נתראה ביום ראשון, יוליה!"
+   },
+   {
+    "who": "Julia",
+    "t": "Und, Tomer: um zwölf, nicht um eins!",
+    "en": "And, Tomer: at twelve, not at one!",
+    "he": "ותומר: בשתים־עשרה, לא באחת!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why can't Julia meet on Saturday?",
+     "he": "למה יוליה לא יכולה להיפגש בשבת?"
+    },
+    "options": [
+     {
+      "en": "She works from nine to five",
+      "he": "היא עובדת מתשע עד חמש"
+     },
+     {
+      "en": "She is in Potsdam",
+      "he": "היא בפוטסדאם"
+     },
+     {
+      "en": "She is with her family",
+      "he": "היא עם המשפחה שלה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "Where is Julia on Sunday?",
+     "he": "איפה יוליה ביום ראשון?"
+    },
+    "options": [
+     {
+      "en": "At work",
+      "he": "בעבודה"
+     },
+     {
+      "en": "In Potsdam",
+      "he": "בפוטסדאם"
+     },
+     {
+      "en": "In Berlin",
+      "he": "בברלין"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Why don't they meet at ten?",
+     "he": "למה הם לא נפגשים בעשר?"
+    },
+    "options": [
+     {
+      "en": "Julia has to work",
+      "he": "יוליה צריכה לעבוד"
+     },
+     {
+      "en": "At ten on a Sunday Tomer is still tired",
+      "he": "בעשר ביום ראשון תומר עוד עייף"
+     },
+     {
+      "en": "There is no train at ten",
+      "he": "אין רכבת בעשר"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7,
+     8
+    ]
+   }
+  ]
+ },
+ "de20": {
+  "title": {
+   "en": "The train is late",
+   "he": "הרכבת מאחרת"
+  },
+  "lines": [
+   {
+    "who": "Tomer",
+    "t": "Entschuldigung, wann fährt der Zug nach Potsdam ab?",
+    "en": "Excuse me, when does the train to Potsdam leave?",
+    "he": "סליחה, מתי יוצאת הרכבת לפוטסדאם?"
+   },
+   {
+    "who": "Herr Klein",
+    "t": "Um elf. Aber heute hat der Zug Verspätung.",
+    "en": "At eleven. But today the train is late.",
+    "he": "באחת־עשרה. אבל היום הרכבת מאחרת."
+   },
+   {
+    "who": "Tomer",
+    "t": "Verspätung? Und wann kommt der Zug in Potsdam an?",
+    "en": "Late? And when does the train get to Potsdam?",
+    "he": "מאחרת? ומתי הרכבת מגיעה לפוטסדאם?",
+    "use": true
+   },
+   {
+    "who": "Herr Klein",
+    "t": "Um zwölf, vielleicht um halb eins.",
+    "en": "At twelve, maybe at half past twelve.",
+    "he": "בשתים־עשרה, אולי בשתים־עשרה וחצי."
+   },
+   {
+    "who": "Tomer",
+    "t": "Und muss ich umsteigen?",
+    "en": "And do I have to change?",
+    "he": "ואני צריך להחליף רכבת?"
+   },
+   {
+    "who": "Herr Klein",
+    "t": "Nein, Sie müssen nicht umsteigen.",
+    "en": "No, you don't have to change.",
+    "he": "לא, לא צריך להחליף.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Julia? Der Zug hat Verspätung. Ich komme um halb eins an.",
+    "en": "Julia? The train is late. I'll get there at half past twelve.",
+    "he": "יוליה? הרכבת מאחרת. אני מגיע בשתים־עשרה וחצי."
+   },
+   {
+    "who": "Julia",
+    "t": "Kein Problem. Ich hole dich ab!",
+    "en": "No problem. I'll pick you up!",
+    "he": "אין בעיה. אני אאסוף אותך!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Super, danke! Wo muss ich aussteigen?",
+    "en": "Great, thanks! Where do I have to get off?",
+    "he": "מעולה, תודה! איפה אני צריך לרדת?",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Na ja … in Potsdam, Tomer!",
+    "en": "Well… in Potsdam, Tomer!",
+    "he": "נו, באמת… בפוטסדאם, תומר!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ach so … Entschuldigung. Heute bin ich sehr müde.",
+    "en": "Oh, right… Sorry. I'm very tired today.",
+    "he": "אה, נכון… סליחה. היום אני עייף מאוד."
+   },
+   {
+    "who": "Julia",
+    "t": "Ich habe einen Kaffee für dich. Bis halb eins!",
+    "en": "I've got a coffee for you. See you at half past twelve!",
+    "he": "יש לי קפה בשבילך. נתראה בשתים־עשרה וחצי!",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What is the problem with Tomer's train?",
+     "he": "מה הבעיה עם הרכבת של תומר?"
+    },
+    "options": [
+     {
+      "en": "It is late",
+      "he": "היא מאחרת"
+     },
+     {
+      "en": "He has to change trains",
+      "he": "הוא צריך להחליף רכבת"
+     },
+     {
+      "en": "There is no train today",
+      "he": "אין היום רכבת"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "When does Tomer arrive in Potsdam?",
+     "he": "מתי תומר מגיע לפוטסדאם?"
+    },
+    "options": [
+     {
+      "en": "At eleven",
+      "he": "באחת־עשרה"
+     },
+     {
+      "en": "At half past twelve",
+      "he": "בשתים־עשרה וחצי"
+     },
+     {
+      "en": "At half past one",
+      "he": "באחת וחצי"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     3,
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "What will Julia do?",
+     "he": "מה יוליה תעשה?"
+    },
+    "options": [
+     {
+      "en": "Wait for him at home",
+      "he": "תחכה לו בבית"
+     },
+     {
+      "en": "Take the train to Berlin",
+      "he": "תיסע ברכבת לברלין"
+     },
+     {
+      "en": "Pick him up, with a coffee for him",
+      "he": "תאסוף אותו, עם קפה בשבילו"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     7,
+     11
+    ]
+   }
+  ]
+ },
+ "de21": {
+  "title": {
+   "en": "No rolls left",
+   "he": "לא נשארו לחמניות"
+  },
+  "lines": [
+   {
+    "who": "Frau Berger",
+    "t": "Guten Tag! Was darf es sein?",
+    "en": "Hello! What would you like?",
+    "he": "שלום! מה תרצו?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Guten Tag! Sechs Brötchen, bitte.",
+    "en": "Hello! Six rolls, please.",
+    "he": "שלום! שש לחמניות, בבקשה."
+   },
+   {
+    "who": "Frau Berger",
+    "t": "Brötchen? Um halb eins? Es gibt keine Brötchen mehr.",
+    "en": "Rolls? At half past twelve? There are no rolls left.",
+    "he": "לחמניות? בשתים־עשרה וחצי? לא נשארו לחמניות.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Und Kuchen? Gibt es noch Kuchen?",
+    "en": "And cake? Is there any cake left?",
+    "he": "ועוגה? נשארה עוד עוגה?"
+   },
+   {
+    "who": "Frau Berger",
+    "t": "Ja, Kuchen gibt es noch.",
+    "en": "Yes, there's still cake.",
+    "he": "כן, עוגה עוד יש.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Dann zwei Stück Kuchen, bitte. Und eine Flasche Wasser.",
+    "en": "Then two pieces of cake, please. And a bottle of water.",
+    "he": "אז שתי פרוסות עוגה, בבקשה. ובקבוק מים.",
+    "use": true
+   },
+   {
+    "who": "Frau Berger",
+    "t": "Gern. Sonst noch etwas?",
+    "en": "Sure. Anything else?",
+    "he": "בשמחה. עוד משהו?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Nein, danke. Kann ich mit Karte zahlen?",
+    "en": "No, thanks. Can I pay by card?",
+    "he": "לא, תודה. אפשר לשלם בכרטיס?"
+   },
+   {
+    "who": "Frau Berger",
+    "t": "Mit Karte? Nein, das geht hier nicht. Das macht sieben Euro achtzig.",
+    "en": "By card? No, you can't here. That's €7.80.",
+    "he": "בכרטיס? לא, כאן אי אפשר. זה שבעה אירו ושמונים."
+   },
+   {
+    "who": "Tomer",
+    "t": "Aber ich habe kein Geld!",
+    "en": "But I don't have any cash!",
+    "he": "אבל אין לי מזומן!",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Kein Problem, ich habe Geld. Und Tomer: Brötchen gibt es am Morgen!",
+    "en": "No problem, I have money. And Tomer: rolls are for the morning!",
+    "he": "אין בעיה, יש לי כסף. ותומר: לחמניות קונים בבוקר!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why can't Tomer get rolls?",
+     "he": "למה תומר לא מקבל לחמניות?"
+    },
+    "options": [
+     {
+      "en": "The bakery is closed",
+      "he": "המאפייה סגורה"
+     },
+     {
+      "en": "There are none left",
+      "he": "לא נשארו"
+     },
+     {
+      "en": "They cost too much",
+      "he": "הן יקרות מדי"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "What do they buy instead?",
+     "he": "מה הם קונים במקום?"
+    },
+    "options": [
+     {
+      "en": "Two pieces of cake and a bottle of water",
+      "he": "שתי פרוסות עוגה ובקבוק מים"
+     },
+     {
+      "en": "Cheese and tomatoes",
+      "he": "גבינה ועגבניות"
+     },
+     {
+      "en": "Six rolls and a coffee",
+      "he": "שש לחמניות וקפה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Julia pay?",
+     "he": "למה יוליה משלמת?"
+    },
+    "options": [
+     {
+      "en": "It's Julia's turn",
+      "he": "זה התור של יוליה"
+     },
+     {
+      "en": "Tomer forgot his card",
+      "he": "תומר שכח את הכרטיס שלו"
+     },
+     {
+      "en": "The bakery doesn't take cards, and Tomer has no cash",
+      "he": "במאפייה לא מקבלים כרטיס, ולתומר אין מזומן"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     8,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "de22": {
+  "title": {
+   "en": "Left, not right",
+   "he": "שמאלה, לא ימינה"
+  },
+  "lines": [
+   {
+    "who": "Lukas",
+    "t": "Tomer, wo bist du?",
+    "en": "Tomer, where are you?",
+    "he": "תומר, איפה אתה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Am Bahnhof. Wie komme ich zu dir?",
+    "en": "At the station. How do I get to your place?",
+    "he": "בתחנה. איך אני מגיע אליך?",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Es ist nicht weit. Geh bis zur Ampel und dann rechts.",
+    "en": "It isn't far. Go as far as the lights and then right.",
+    "he": "זה לא רחוק. לך עד הרמזור ואז ימינה."
+   },
+   {
+    "who": "Tomer",
+    "t": "Bis zur Ampel und dann rechts. Okay!",
+    "en": "As far as the lights and then right. OK!",
+    "he": "עד הרמזור ואז ימינה. בסדר!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Entschuldigung, wo ist die Goethestraße?",
+    "en": "Excuse me, where is Goethestraße?",
+    "he": "סליחה, איפה רחוב גתה?"
+   },
+   {
+    "who": "Herr Klein",
+    "t": "Die Goethestraße? Gehen Sie bis zur Ampel und dann links.",
+    "en": "Goethestraße? Go as far as the lights and then left.",
+    "he": "רחוב גתה? לך עד הרמזור ואז שמאלה."
+   },
+   {
+    "who": "Tomer",
+    "t": "Links? Lukas sagt rechts!",
+    "en": "Left? Lukas says right!",
+    "he": "שמאלה? לוקאס אומר ימינה!"
+   },
+   {
+    "who": "Herr Klein",
+    "t": "Nein, links. Und dann nehmen Sie die zweite Straße links.",
+    "en": "No, left. And then take the second street on the left.",
+    "he": "לא, שמאלה. ואז קח את הרחוב השני שמאלה."
+   },
+   {
+    "who": "Tomer",
+    "t": "Lukas! Es ist links, nicht rechts!",
+    "en": "Lukas! It's left, not right!",
+    "he": "לוקאס! זה שמאלה, לא ימינה!"
+   },
+   {
+    "who": "Lukas",
+    "t": "Echt? Na ja … dann nimm doch ein Taxi!",
+    "en": "Really? Oh well… just take a taxi, then!",
+    "he": "באמת? נו, טוב… אז פשוט קח מונית!",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Ein Taxi? Nein, danke. Es ist nicht weit!",
+    "en": "A taxi? No, thanks. It isn't far!",
+    "he": "מונית? לא, תודה. זה לא רחוק!",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Gut. Ich warte hier. Und mach schnell!",
+    "en": "Fine. I'll wait here. And hurry up!",
+    "he": "טוב. אני מחכה כאן. ותזדרז!",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What mistake does Lukas make?",
+     "he": "באיזו טעות לוקאס טועה?"
+    },
+    "options": [
+     {
+      "en": "He says it is far",
+      "he": "הוא אומר שזה רחוק"
+     },
+     {
+      "en": "He says right instead of left",
+      "he": "הוא אומר ימינה במקום שמאלה"
+     },
+     {
+      "en": "He gives the wrong street",
+      "he": "הוא נותן רחוב לא נכון"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2,
+     5,
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "Who helps Tomer?",
+     "he": "מי עוזר לתומר?"
+    },
+    "options": [
+     {
+      "en": "Herr Klein, a man in the street",
+      "he": "הר קליין, אדם ברחוב"
+     },
+     {
+      "en": "Julia, on the phone",
+      "he": "יוליה, בטלפון"
+     },
+     {
+      "en": "A taxi driver",
+      "he": "נהג מונית"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     4,
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Lukas suggest in the end?",
+     "he": "מה לוקאס מציע בסוף?"
+    },
+    "options": [
+     {
+      "en": "Taking the bus",
+      "he": "לקחת אוטובוס"
+     },
+     {
+      "en": "Waiting at the station",
+      "he": "לחכות בתחנה"
+     },
+     {
+      "en": "Taking a taxi",
+      "he": "לקחת מונית"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9
+    ]
+   }
+  ]
+ },
+ "de23": {
+  "title": {
+   "en": "Sunday at the Roths'",
+   "he": "יום ראשון אצל משפחת רוט"
+  },
+  "lines": [
+   {
+    "who": "Frau Roth",
+    "t": "Guten Tag, Tomer! Kommen Sie herein!",
+    "en": "Hello, Tomer! Come in!",
+    "he": "שלום, תומר! היכנס!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Guten Tag, Frau Roth! Hier, ein Kuchen für Sie.",
+    "en": "Hello, Mrs. Roth! Here, a cake for you.",
+    "he": "שלום, גברת רוט! הנה, עוגה בשבילך."
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Danke schön! Aber sag doch du zu mir!",
+    "en": "Thank you! But do call me \"du\"!",
+    "he": "תודה רבה! אבל תפנה אליי ב־du!",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Gern! Und … wie heißt du?",
+    "en": "Gladly! And… what's your name?",
+    "he": "בשמחה! ו… איך קוראים לך?"
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Ich heiße Petra. Bist du mit dem Zug hier?",
+    "en": "My name is Petra. Did you come by train?",
+    "he": "קוראים לי פטרה. באת ברכבת?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, mit dem Zug, und dann mit dem Bus.",
+    "en": "Yes, by train, and then by bus.",
+    "he": "כן, ברכבת, ואז באוטובוס.",
+    "use": true
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Und dein Deutsch ist so gut! Seit wann lernst du Deutsch?",
+    "en": "And your German is so good! How long have you been learning German?",
+    "he": "והגרמנית שלך כל כך טובה! כמה זמן אתה לומד גרמנית?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Seit einem Jahr. Aber ich verstehe noch nicht alles.",
+    "en": "For a year. But I don't understand everything yet.",
+    "he": "כבר שנה. אבל אני עוד לא מבין הכול.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Tomer, wann fährt dein Zug ab?",
+    "en": "Tomer, when does your train leave?",
+    "he": "תומר, מתי הרכבת שלך יוצאת?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Um acht. Morgen muss ich früh aufstehen.",
+    "en": "At eight. I have to get up early tomorrow.",
+    "he": "בשמונה. מחר אני צריך לקום מוקדם.",
+    "use": true
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Um acht? Dann essen wir jetzt zusammen. Komm!",
+    "en": "At eight? Then let's eat together now. Come!",
+    "he": "בשמונה? אז נאכל עכשיו ביחד. בוא!"
+   },
+   {
+    "who": "Julia",
+    "t": "Und nach dem Essen gibt es Kuchen!",
+    "en": "And after the meal there's cake!",
+    "he": "ואחרי הארוחה יש עוגה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "How did Tomer get to Potsdam?",
+     "he": "איך תומר הגיע לפוטסדאם?"
+    },
+    "options": [
+     {
+      "en": "By train, then by bus",
+      "he": "ברכבת, ואז באוטובוס"
+     },
+     {
+      "en": "By car",
+      "he": "במכונית"
+     },
+     {
+      "en": "By bike",
+      "he": "באופניים"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Frau Roth ask Tomer to do?",
+     "he": "מה גברת רוט מבקשת מתומר?"
+    },
+    "options": [
+     {
+      "en": "To speak more slowly",
+      "he": "לדבר לאט יותר"
+     },
+     {
+      "en": "To say \"du\" to her",
+      "he": "לפנות אליה ב־du"
+     },
+     {
+      "en": "To come back next Sunday",
+      "he": "לבוא שוב ביום ראשון הבא"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "Why do they eat right away?",
+     "he": "למה הם אוכלים מיד?"
+    },
+    "options": [
+     {
+      "en": "Tomer's train leaves at eight",
+      "he": "הרכבת של תומר יוצאת בשמונה"
+     },
+     {
+      "en": "Julia is very hungry",
+      "he": "יוליה רעבה מאוד"
+     },
+     {
+      "en": "The cake is for later",
+      "he": "העוגה לאחר כך"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     8,
+     9,
+     10
+    ]
+   }
+  ]
  }
 };

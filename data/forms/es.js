@@ -1050,4 +1050,14 @@ volviste volvisteis vos vosotras vosotros voy voz vuela vuelan vuelas vuele vuel
 vueltas vuelto vueltos vuelva vuelvan vuelvas vuelve vuelven vuelves vuelvo vuestra vuestras vuestro vuestros
 wifi y ya yace yacen yacer yaces yacía yaciendo yendo yerno yernos yo yunque yunques yunta yuntas zanco zancos
 zapato zapatos zinc zona zonas zumo zumos zurda zurdas zurdo zurdos
+alquila alquilado alquilar alquilas alquiler alquileres alquilo atendemos atendí avisa avísame avisamos avisan
+avísanos avisar avisas avisé aviso avisó barba barbas bocadillo bocadillos cancela cancelado cancelamos
+cancelan cancelar cancelas cancelé cancelo canceló caña cañas cientos cobra cobrado cóbrame cobramos cobran
+cobrar cobraron cobras cobraste cobre cobré cobren cobres cobro cobró cortada cortadas cortado cortados
+cortamos cortan cortar cortarme cortarse cortarte corté cortó dámelo dármelo dárselo dártelo decírmelo
+decírselo decírtelo depende dependen depender dependo dímelo efectiva efectivo efectivos escríbeme fatal
+fatales fianza fianzas gafa incluida incluidas incluido incluidos incluir jamón jamones llámala llámalo
+llámanos llévalo llévate llévatelo mandármelo mandárselo mandártelo parecerse peluquería peluquerías ponnos
+ración raciones reconoce reconocemos reconocen reconocer reconoces reconocí reconozco tapa tapar tapas
+tortilla tortillas
 `;
