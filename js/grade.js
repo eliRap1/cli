@@ -1059,7 +1059,9 @@ const AMOUNT_PT = new Set(['pouco', 'pouquinho', 'monte', 'montao', 'bocado', 't
 const NOT_INFINITIVE_PT = new Set(['devagar', 'qualquer', 'quaisquer', 'lugar', 'mulher', 'talher', 'colher', 'familiar', 'particular', 'popular', 'regular']);
 // (an adverb that may stand between gostar and what is liked: "Gosto muito dançar")
 const ADVERB_PT = new Set(['muito', 'mais', 'menos', 'bastante', 'tanto', 'demais']);
-const isInfinitivePt = (x) => x.length >= 4 && /[aei]r$/.test(x) && !NOT_INFINITIVE_PT.has(x);
+// (and the short infinitives: "Gosto ver filmes", "Gosto ir à praia" — not pôr, which folds to the preposition por)
+const SHORT_INFINITIVE_PT = new Set(['ver', 'ler', 'ter', 'dar', 'ir', 'rir', 'vir']);
+const isInfinitivePt = (x) => SHORT_INFINITIVE_PT.has(x) || (x.length >= 4 && /[aei]r$/.test(x) && !NOT_INFINITIVE_PT.has(x));
 // The nouns put after gostar's "de" (de, do, da, dos, das) in the given texts' words: [[…words]].
 function likedNouns(texts, f) {
   const out = new Set();

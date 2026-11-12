@@ -7,7 +7,8 @@
 //   · a greeting, and a name or a word used to call someone, set off by commas (Привет, как дела? Мама, я дома.);
 //   · a capital letter at the start of a sentence, and at the start of a name.
 // Units 29 and 30, once the course has them, add the commas around little words (конечно, кстати, во-первых)
-// and before a question inside a sentence (Я не знаю, где он).
+// and before a question inside a sentence (Я не знаю, где он); a capital that opens quoted speech, and the
+// capital of a polite Вы to one person (unit 31: Как у Вас дела?), are named as what they are, not as a name.
 // The check follows the answer it is compared with: only a comma that answer has is asked for, and only
 // these kinds — a comma the learner adds, or one of another kind left out, is never held against them.
 // Before unit 16 a slip here is a warning (the answer counts, rated "hard"); from unit 16 on it costs the
@@ -25,12 +26,22 @@ const ADDRESS = new Set(['мама', 'папа', 'мамочка', 'папочк
   'доченька', 'дочь', 'сестрёнка', 'сестренка', 'братик', 'ребята', 'друзья', 'дорогой', 'дорогая', 'дорогие', 'милый', 'милая', 'солнышко',
   'тётя', 'тетя', 'дядя', 'малыш', 'коллеги', 'внучек', 'внучка', 'внучок', 'внуки', 'родной', 'родная', 'дети', 'девочки', 'мальчики']);
 
+// The polite Вы and Ваш, written with a capital in a letter to one person (unit 31): not a name.
+const POLITE = new Set(['вы', 'вас', 'вам', 'вами', 'ваш', 'ваша', 'ваше', 'ваши', 'вашего', 'вашей', 'вашему', 'вашим', 'вашими', 'вашу', 'ваших', 'вашем']);
+// Abbreviations whose dot ends no sentence (unit 35: ул. Герцля, д. 5; т. е.; 2026 г.). Not им, под: words that can
+// end a sentence.
+const ABBR = new Set(['ул', 'д', 'кв', 'г', 'гг', 'т', 'е', 'к', 'п', 'стр', 'пр', 'просп', 'пер', 'пл', 'наб', 'корп', 'эт', 'тел', 'руб', 'коп',
+  'см', 'др', 'обл', 'р', 'тыс', 'млн', 'шт', 'кг', 'км', 'мм', 'л', 'ч', 'мин', 'сек', 'с', 'ср']);
+// …of which these name a place (street, town, square…): the capital after them is a name (ул. Герцля, г. Хайфа).
+const PLACE_ABBR = new Set(['ул', 'г', 'пр', 'просп', 'пер', 'пл', 'наб', 'обл', 'р', 'с']);
+
 const norm = (w) => w.toLowerCase().replace(/́/g, '').replace(/ё/g, 'е').replace(/[‐‑]/g, '-');
 const isUpper = (w) => { const ch = w.replace(/^[^\p{L}]+/u, '')[0] || ''; return ch !== ch.toLowerCase(); };
 
-// The words of a text, each with what stands before it: { raw, w, sep, start, quote } — start: it opens a
+// The words of a text, each with what stands before it: { raw, w, sep, start, quote, abbr } — start: it opens a
 // sentence; quote: it opens quoted speech (Папа сказал: «Молодец!»; Он сказал: — Я дома), which starts with a
-// capital as a sentence does.
+// capital as a sentence does; abbr: the abbreviation whose dot it follows (ул. Герцля → 'ул'), a dot that may or
+// may not end a sentence — so it is no start.
 export function tokens(text) {
   const s = String(text ?? '');
   const out = [];
@@ -40,7 +51,10 @@ export function tokens(text) {
     const sep = s.slice(last, m.index);
     // (an opening quote mark right before the word, or a colon and a dash: a closing » or " stands after a word)
     const quote = out.length > 0 && (/[«“„]\s*$/.test(sep) || /(^|[\s:])"\s*$/.test(sep) || /:\s*[—–-]\s*$/.test(sep));
-    out.push({ raw: m[0], w: norm(m[0]), sep, start: !out.length || /[.!?…]/.test(sep) || quote, quote });
+    // (a dot alone after a lower-case abbreviation: ул. Герцля, т. е. послезавтра)
+    const prev = out[out.length - 1];
+    const abbr = prev && /^\.\s*$/.test(sep) && ABBR.has(prev.w) && !isUpper(prev.raw) ? prev.w : '';
+    out.push({ raw: m[0], w: norm(m[0]), sep, start: !out.length || (/[.!?…]/.test(sep) && !abbr) || quote, quote, abbr });
     last = m.index + m[0].length;
   }
   return out;
@@ -59,7 +73,7 @@ export function courseNames(course) {
     ...(course.units || []).flatMap((u) => (u.story?.lines || []).map((l) => l.t)),
     ...(course.library || []).flatMap((x) => (x.lines || []).map((l) => l.t)),
   ];
-  for (const text of texts) for (const x of tokens(text)) if (!x.start && isUpper(x.raw)) out.add(x.w);
+  for (const text of texts) for (const x of tokens(text)) if (!x.start && !x.abbr && isUpper(x.raw) && !POLITE.has(x.w)) out.add(x.w);
   namesCache.set(course, out);
   return out;
 }
@@ -89,7 +103,8 @@ export function punctLevel(course, unitId) {
 }
 
 // What is missing from `input` compared with `target`: a list of { kind, word } in the order they occur,
-// kind 'comma' | 'greeting' | 'address' | 'little' | 'capital' | 'name' | 'quote'. Empty: nothing missing.
+// kind 'comma' | 'greeting' | 'address' | 'little' | 'capital' | 'name' | 'quote' | 'polite'. Empty: nothing
+// missing.
 // opts.names: the course's names (courseNames) — to tell a name that opens a sentence ("Аня, ты спишь?") from
 // a word.
 export function missingMarks(input, target, { little = false, questions = false, names = null } = {}) {
@@ -98,8 +113,8 @@ export function missingMarks(input, target, { little = false, questions = false,
   const out = [];
   const pairs = align(t, u);
   const at = new Map(pairs);
-  const name = (x) => !x.start && isUpper(x.raw);
-  const nameLike = (x) => isUpper(x.raw) && (!x.start || !!names?.has?.(x.w));
+  const placeName = (x) => PLACE_ABBR.has(x.abbr) || !!names?.has?.(x.w);
+  const nameLike = (x) => isUpper(x.raw) && !POLITE.has(x.w) && ((!x.start && !x.abbr) || placeName(x));
   const callWord = (x) => ADDRESS.has(x.w) || nameLike(x);
   // The words of the target from k on, up to the next comma or the end of the sentence.
   const segment = (k) => {
@@ -118,6 +133,8 @@ export function missingMarks(input, target, { little = false, questions = false,
     // (the right side ends at a comma or at the end of its sentence: a name used in address may stand there)
     const closed = !t[k + right.length] || /[,.!?…]/.test(t[k + right.length].sep);
     const say = (xs) => xs.map((x) => x.raw).join(' ');
+    // (a number right after the comma: the parts of a date or an address — Хайфа, 12 ноября — call no one)
+    const parts = /,[^\p{L}]*\d/u.test(t[k].sep);
     let issue = null;
     // In this order: a joining word (что, но…), a little word (unit 29), a name or call word between this
     // comma and the next one (or the end of the sentence) or between the comma before and this one — wherever
@@ -127,6 +144,7 @@ export function missingMarks(input, target, { little = false, questions = false,
     const lw = little ? [...left.slice(-3), ...right.slice(0, 3)].find((x) => LITTLE.has(x.w)) : null;
     if (CONJ.has(t[k].w)) issue = { kind: 'comma', word: t[k].raw };
     else if (lw) issue = { kind: 'little', word: lw.raw };
+    else if (parts) issue = null;
     else if (right.length <= 2 && closed && right.every(callWord)) issue = { kind: 'address', word: say(right) };
     else if (left.length <= 2 && (left[0].start || /,/.test(left[0].sep)) && left.every(callWord)) issue = { kind: 'address', word: say(left) };
     else if (left[0].start && left.length <= 2 && GREET.has(left[0].w)) issue = { kind: 'greeting', word: say(left) };
@@ -134,13 +152,17 @@ export function missingMarks(input, target, { little = false, questions = false,
     if (issue && !out.some((x) => x.kind === issue.kind && x.word === issue.word)) out.push(issue);
   }
   // Capitals: the answer starts with one when the target is a sentence (starts with one); every word the
-  // target writes with one keeps it — a sentence's first word, the first word of quoted speech, a name. (A
-  // word after "?" or "!" in quoted speech is not capitalised: «Кто там?» — спросил дедушка. Only the
-  // target's own capitals are asked for.)
+  // target writes with one keeps it — a sentence's first word, the first word of quoted speech, the polite Вы,
+  // a name. (A word after "?" or "!" in quoted speech is not capitalised: «Кто там?» — спросил дедушка. Only
+  // the target's own capitals are asked for.) After an abbreviation's dot a capital is a name when the
+  // abbreviation names a place or the course knows the word as a name (ул. Герцля), else a new sentence
+  // (…и т. д. Потом…).
+  const kindOf = (x) => (x.quote ? 'quote' : x.start ? 'capital' : POLITE.has(x.w) ? 'polite' : x.abbr && !placeName(x) ? 'capital' : 'name');
   const capital = isUpper(t[0].raw) && !isUpper(u[0].raw) ? { kind: 'capital', word: u[0].raw } : null;
   for (const [ti, ui] of pairs) {
     if (!isUpper(t[ti].raw) || isUpper(u[ui].raw)) continue;
-    const issue = t[ti].quote ? { kind: 'quote', word: t[ti].raw } : name(t[ti]) ? { kind: 'name', word: t[ti].raw } : { kind: 'capital', word: u[ui].raw };
+    const kind = kindOf(t[ti]);
+    const issue = { kind, word: kind === 'capital' ? u[ui].raw : t[ti].raw };
     if (issue.kind === 'capital' && capital) continue;
     if (!out.some((x) => x.kind === issue.kind)) out.push(issue);
   }
@@ -157,6 +179,7 @@ const LINES = {
   capital: (w) => ({ en: `A sentence starts with a capital letter: [[${w[0].toUpperCase() + w.slice(1)}]].`, he: `משפט מתחיל באות גדולה: [[${w[0].toUpperCase() + w.slice(1)}]].` }),
   name: (w) => ({ en: `A name starts with a capital letter: [[${w}]].`, he: `שם מתחיל באות גדולה: [[${w}]].` }),
   quote: (w) => ({ en: `Quoted speech starts with a capital letter: [[${w}]].`, he: `ציטוט של דברים שמישהו אמר מתחיל באות גדולה: [[${w}]].` }),
+  polite: (w) => ({ en: `The polite [[Вы]] to one person, as in a letter, is written with a capital: [[${w}]].`, he: `פנייה מנומסת לאדם אחד ב-[[Вы]], כמו במכתב, נכתבת באות גדולה: [[${w}]].` }),
 };
 export function punctNote(issues) {
   const lines = issues.slice(0, 2).map((x) => LINES[x.kind](x.word));

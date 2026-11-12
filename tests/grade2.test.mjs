@@ -63,7 +63,8 @@ test('Portuguese answer-it: a verb in the wrong person and a dropped "de" are ne
     assert.equal(answerIt('pt', 'pt16:voce_gosta_de_futebol', s), 'free', s);
   }
   for (const [q, s] of [['pt16:voce_gosta_de_futebol', 'Gosto futebol'], ['pt16:voce_gosta_de_futebol', 'Gosto o futebol'], ['pt16:voce_gosta_de_cerveja', 'Eu gosto cerveja'],
-    ['pt16:o_que_gosta_de_fazer', 'Gosto praia'], ['pt16:o_que_gosta_de_fazer', 'Gosto muito dançar'], ['pt16:o_que_gosta_de_fazer', 'Eu gosto falar português']]) {
+    ['pt16:o_que_gosta_de_fazer', 'Gosto praia'], ['pt16:o_que_gosta_de_fazer', 'Gosto muito dançar'], ['pt16:o_que_gosta_de_fazer', 'Eu gosto falar português'],
+    ['pt16:o_que_gosta_de_fazer', 'Gosto ler'], ['pt16:o_que_gosta_de_fazer', 'Gosto ir à praia']]) {
     assert.equal(answerIt('pt', q, s), 'wrong', `${q}: ${s}`);
   }
   assert.equal(nearMiss('Gosto futebol', pt('pt16:voce_gosta_de_futebol'), 'pt-BR', { question: 'Você gosta de futebol?' }), 'Não gosto de futebol.', 'compared with the answer that says it with "de"');
@@ -250,6 +251,20 @@ test('Russian quoted speech starts with a capital, and a name used in address is
   assert.deepEqual(marks('Аня ты спишь?', 'Аня, ты спишь?'), ['address:Аня'], 'a name of the course at the start');
   assert.deepEqual(marks('Привет как дела?', 'Привет, как дела?'), ['greeting:Привет']);
   assert.equal(typed('Дети идите ужинать!', 'Дети, идите ужинать!', 'ru29').why?.kinds?.[0], 'address');
+  // the polite Вы of a letter (unit 31) is no name; a date or an address after a comma calls no one; an
+  // abbreviation's dot ends no sentence (ул. Герцля), and after it a capital is a name or a new sentence
+  for (const [input, target] of [['Как у вас дела?', 'Как у Вас дела?'], ['Спасибо вам за письмо.', 'Спасибо Вам за письмо.'], ['Жду вашего ответа.', 'Жду Вашего ответа.']]) {
+    const r = typed(input, target, 'ru31');
+    assert.deepEqual(r.why?.kinds, ['polite'], input);
+    assert.ok(/polite \[\[Вы\]\]/.test(r.why.en) && /[֐-׿]/.test(r.why.he), r.why.en);
+  }
+  assert.ok(!courseNames(ru).has('вас') && !courseNames(ru).has('вы'));
+  assert.deepEqual(marks('Хайфа 12 ноября 2026 г.', 'Хайфа, 12 ноября 2026 г.'), []);
+  assert.deepEqual(marks('ул. Герцля д. 5 кв. 12', 'ул. Герцля, д. 5, кв. 12'), []);
+  assert.deepEqual(marks('ул. герцля, д. 5, кв. 12', 'ул. Герцля, д. 5, кв. 12'), ['name:Герцля']);
+  assert.deepEqual(marks('Купи хлеб и т. д. потом позвони.', 'Купи хлеб и т. д. Потом позвони.'), ['capital:потом']);
+  assert.deepEqual(marks('Не приду, т. е. завтра.', 'Не приду, т. е. завтра.'), []);
+  assert.deepEqual(marks('Я позвоню им. они ждут.', 'Я позвоню им. Они ждут.'), ['capital:они'], 'им is a word, not an abbreviation');
   // every target of the course, typed as it is written, is never flagged
   const names = courseNames(ru);
   for (const it of ru.items) for (const t of [it.t, ...(it.alt || [])]) {
