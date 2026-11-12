@@ -84,34 +84,54 @@ language is silent, install its voice in the system text-to-speech settings (And
 Languages → Text-to-speech*; iOS: *Settings → Accessibility → Spoken Content → Voices*). Speaking exercises
 use the browser's speech recognition where available and fall back to checking yourself against the answer.
 
-### Optional AI tutor
+### Talking, with or without a key
 
-Paste an Anthropic API key in *Settings* to unlock the Tutor tab (a conversation partner that builds mainly on
-what you have studied, with corrections) and "Explain my mistake". The key stays on the device and requests go straight
-from the browser to the Anthropic API. Everything else works without it.
+The *Talk* tab holds everything for speaking: short spoken scenes answered in your own words, the conversations
+you have learned (heard again, or one part played yourself), quick questions you hear and answer aloud, and a
+free minute on a unit's topic. None of it needs a key.
+
+The optional AI tutor is opened from the Talk tab: paste an Anthropic API key in *Settings* to use it (a
+conversation partner that builds mainly on what you have studied, with corrections, in writing or by voice) and
+"Explain my mistake". The cheapest model is the default, and Settings shows what ten minutes of chat costs with
+each model, at list prices. The key stays on the device and requests go straight from the browser to the
+Anthropic API. Everything else works without it.
 
 ## Project layout
 
 ```
 index.html, manifest.webmanifest, sw.js   app shell, install metadata, offline cache
-css/app.css                               design system and all styling (light/dark, RTL-aware)
+css/app.css                               design system and shared styling (light/dark, RTL-aware)
+css/<feature>.css                         one file per feature (listen, talk, sounds, numbers, engine …), same tokens
+js/app.js          routing and the tab bar
+js/registry.js     plug-in points for features: screens, session steps, exercise forms, daily-plan slots, saved data
 js/srs.js          FSRS-5 scheduler
+js/pseudo.js       FSRS schedules for practice that is not an item (a conversation heard again, a scene)
 js/engine.js       session builder: what to practise next and in which form
 js/grade.js        typed and spoken answer checking, word diff
 js/slips.js        Russian spelling slips explained by the rule they break
 js/numbers.js      number words 0–9,999; times, prices, dates and phone numbers said as locals say them
+js/numdrill.js     the generated numbers drill: levels, rounds, answer checks
+js/listen.js       connected listening: the re-listen schedule, the graded library, the share of known words
+js/scenes.js       spoken scenes with branches, and "Say it your way"
+js/sounds.js       hearing the sounds: minimal pairs and their record per contrast
+js/record.js       record and compare, and shadowing (a take stays in memory, never stored or sent)
+js/kit.js          talk kit: "before you talk" and "after you talked" (being built)
+js/reading.js, js/punct.js   Russian reading track and punctuation checks (being built)
+js/checkpoint.js, js/walk.js, js/fluency.js, js/search.js   checkpoints, hands-free walk, fluency, search (planned)
 js/motivation.js   points, levels, streak, milestones, reminder file
-js/store.js        state (self-repairing), statistics, backup
-js/tts.js          speech synthesis and recognition
-js/ai.js           optional tutor (Claude Messages API)
-js/i18n.js         interface strings, English and Hebrew
-js/views/          screens: home, session, story, course, progress, tutor, settings, onboarding
+js/store.js        state (self-repairing), statistics, time by kind, backup
+js/tts.js          speech synthesis (a voice per speaker where the phone has several) and recognition
+js/ai.js           optional tutor (Claude Messages API), cost estimates
+js/i18n.js         interface strings, English and Hebrew; each feature adds its own in js/strings/
+js/views/          screens: home, session, story, course, progress, talk, scene, listen, sounds, numbers,
+                   tutor, settings, onboarding, placement
 data/              course content and stories — see data/FORMAT.md
 data/<id>-library.js, -scenes.js, -sounds.js, -words.js
                    graded texts, spoken scenes, sound contrasts and the words lane (filled as content grows)
 data/forms/        real word forms per language, so a wrong form is never taken for a typo
 tests/run.mjs      logic tests, including simulated learners; tests/*.test.mjs, one file per feature
-tests/e2e.cjs      browser walkthrough (needs Playwright and a local server)
+tests/*.e2e.cjs    browser walkthroughs (need Playwright and a local server): e2e.cjs and speech.cjs for the core,
+                   one per feature, integration.e2e.cjs for how the screens link up
 tools/             course validator and coverage report, known-words checker, proofreading-fix applier, icon generator
 tools/freq/        subtitle word-frequency lists for the coverage report (CC BY-SA 4.0; see its README)
 ```
@@ -122,7 +142,7 @@ tools/freq/        subtitle word-frequency lists for the coverage report (CC BY-
 npm test              # logic tests
 npm run validate      # checks the course data files
 node tools/validate.mjs es --coverage   # …and measures a course: words, coverage of everyday speech, gaps
-BASE=http://localhost:8080/ node tests/e2e.cjs    # browser walkthrough
+BASE=http://localhost:8080/ node tests/e2e.cjs    # browser walkthrough (likewise tests/speech.cjs, tests/*.e2e.cjs)
 ```
 
 When any file changes, bump `VERSION` in `sw.js` so installed copies pick up the update.

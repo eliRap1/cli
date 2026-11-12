@@ -1,4 +1,6 @@
-// First run (and "add a language"): interface language → target language → what you can already do → daily time.
+// First run (and "add a language"): interface language → target language → what you can already do → daily time,
+// with what the learner is learning for (B25: a trip puts the travel units first) and, behind a button, their
+// name and how sentences talk to them (B9). Both optional: "Start learning" is the same one tap either way.
 
 import { h, mark, go, refresh, leave } from '../ui.js';
 import { t } from '../i18n.js';
@@ -7,6 +9,8 @@ import { profileEditor, coursePicker, segmented } from './parts.js';
 import { COURSES } from '../courses.js';
 import { placementList } from './placement.js';
 import { applyPlacement } from '../engine.js';
+import { setGoal, tracksOf, goalsFor } from '../kit.js';
+import { goalPicker, planBlock, meQuick } from './me.js';
 
 export function onboardingView({ add = false } = {}) {
   const root = h('div.onboard');
@@ -17,6 +21,9 @@ export function onboardingView({ add = false } = {}) {
   let answers = new Map(); // every answer in the placement check, "not yet" included
   let knownFor = null;
   let checker = null;
+  let goal = { kind: null, date: '' }; // the answer to "What for?", saved with the course at the end
+  let goalFor = null;
+  let aboutOpen = false;
   // Each step is its own history entry, so the phone's Back gesture goes one step back instead of
   // leaving the app half set up.
   const STEPS = {};
@@ -119,15 +126,40 @@ export function onboardingView({ add = false } = {}) {
   }
 
   function stepMinutes() {
+    if (goalFor !== course.id) { goal = { kind: null, date: '' }; goalFor = course.id; }
     // The four buttons are named by the question above them.
-    const minutes = segmented([5, 10, 15, 20].map((m) => [m, t('nMin', { n: m })]), state.settings.minutes, (v) => { state.settings.minutes = v; }, '.wide');
+    const minutes = segmented([5, 10, 15, 20].map((m) => [m, t('nMin', { n: m })]), state.settings.minutes, (v) => { state.settings.minutes = v; paintEst(); }, '.wide');
     minutes.setAttribute('aria-labelledby', 'ob-minutes');
+    // With a trip date, how the daily time compares with it (the engine run forward on a course state like
+    // the one about to be made: placement included).
+    const est = h('div.ob-est');
+    function paintEst() {
+      est.querySelectorAll('.gl-est').forEach((b) => b._cleanup?.());
+      est.replaceChildren();
+      const full = COURSES[course.id];
+      if (goal.kind !== 'travel' || !goal.date || !tracksOf(full).travel) return;
+      const cs = { started: Date.now(), profile: { ...profile }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: {} };
+      if (hasPlacement() && known.length) applyPlacement(full, cs, known);
+      setGoal(full, cs, 'travel', { date: goal.date });
+      const block = planBlock(full, cs, { minutes: state.settings.minutes, keep: false, onUse: () => STEPS.stepMinutes() });
+      if (block) est.append(block);
+    }
+    const picker = goalPicker(course, { kind: goal.kind, date: goal.date, compact: true, offer: goalsFor(course), onChange: (g) => { goal = g; paintEst(); } });
+    paintEst();
+    // About you: behind a button, so that the step stays short for whoever skips it.
+    const about = h('div.ob-about', { hidden: !aboutOpen }, meQuick(course), h('p.hint', t('meOnbMore')));
+    const aboutBtn = h('button.btn.link.small.ob-about-btn', {
+      type: 'button', 'aria-expanded': String(aboutOpen),
+      onclick: () => { aboutOpen = !aboutOpen; about.hidden = !aboutOpen; aboutBtn.setAttribute('aria-expanded', String(aboutOpen)); },
+    }, t('meOnb'));
     page(
       h('div.ob-bar', steps(2), backBtn(() => (hasPlacement() ? stepPlacement : stepProfile)())),
       h('h1#ob-minutes', t('obMinutes')),
       h('p.lead', t('obMinutesSub')),
       minutes,
       h('p.hint', t('obMinutesHint')),
+      h('section.ob-goal', h('h2', t('glOnb')), picker, est),
+      h('section.ob-me', aboutBtn, about),
       next(t('obStart'), finish));
   }
 
@@ -135,6 +167,7 @@ export function onboardingView({ add = false } = {}) {
     const cs = courseState(course.id, course.defaultProfile);
     cs.profile = { ...profile };
     if (hasPlacement() && known.length) applyPlacement(COURSES[course.id], cs, known);
+    if (!add && goal.kind && goalFor === course.id) setGoal(COURSES[course.id], cs, goal.kind, { date: goal.date });
     state.course = course.id;
     state.onboarded = true;
     save();

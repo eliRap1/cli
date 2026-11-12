@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever any file changes so phones pick up the new build.
-const VERSION = 'daber-30';
+const VERSION = 'daber-31';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'css/listen.css', 'css/talk.css', 'css/sounds.css', 'css/numbers.css', 'css/kit.css', 'css/me.css',
@@ -25,6 +25,7 @@ const FILES = [
   'data/es-sounds.js', 'data/de-sounds.js', 'data/ru-sounds.js', 'data/fr-sounds.js', 'data/it-sounds.js', 'data/pt-sounds.js',
   'data/es-words.js', 'data/de-words.js', 'data/ru-words.js', 'data/fr-words.js', 'data/it-words.js', 'data/pt-words.js',
   'data/forms/es.js', 'data/forms/de.js', 'data/forms/fr.js', 'data/forms/it.js', 'data/forms/pt.js',
+  'data/tracks.js',
 ];
 
 self.addEventListener('install', (e) => {

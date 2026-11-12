@@ -26,7 +26,11 @@ export function courseView({ unit: focus } = {}) {
   }
 
   const page = h('div.page',
-    h('header.top', h('h1', course.name[ui]), h('div.sub', { lang: course.lang, dir: 'ltr' }, course.native)),
+    h('header.top', h('h1', course.name[ui]), h('div.sub', { lang: course.lang, dir: 'ltr' }, course.native),
+      // Connected listening (reading texts, in the literacy course) has no tab: its screen is one tap from
+      // here, where the conversations come from, and from the Talk tab.
+      h('a.btn.ghost.small.course-listen', { href: '#/listen' },
+        icon(course.script ? 'eye' : 'ear', 18), h('span', t(course.script ? 'navListenRead' : 'navListen')))),
     h('p.lead', t('courseLead')),
     placementRows(course, cs).length
       ? h('button.btn.ghost', { type: 'button', onclick: () => go('placement') }, t('courseCheck')) : null,

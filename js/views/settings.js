@@ -6,7 +6,7 @@ import { state, save, courseState, exportData, importData, resetAll } from '../s
 import { COURSES } from '../courses.js';
 import { profileEditor, segmented } from './parts.js';
 import { voicesFor, hasVoice, onVoices } from '../tts.js';
-import { MODELS } from '../ai.js';
+import { MODELS, aiModel, modelName, estimateCost, money } from '../ai.js';
 import { reminderIcs } from '../motivation.js';
 
 // Saves a backup file and remembers when, so Home can remind the learner now and then.
@@ -46,8 +46,19 @@ export function settingsView() {
     type: 'password', dir: 'ltr', autocomplete: 'off', placeholder: 'sk-ant-…', value: state.settings.aiKey, 'aria-label': t('setAi'),
     onchange: (e) => { set('aiKey', e.target.value.trim()); toast(t('saved')); },
   });
-  const model = h('select', { onchange: (e) => set('aiModel', e.target.value) },
-    MODELS.map(([id, name]) => h('option', { value: id, selected: state.settings.aiModel === id }, name)));
+  // Each model with what ten minutes of chat cost at list prices (js/ai.js); the one requests use is selected,
+  // the cheapest when nothing was chosen. The line under it spells the estimate out.
+  const inUse = aiModel();
+  const costLine = (id) => t('tkCost', { model: modelName(id), cost: money(estimateCost(id)) });
+  const model = h('select', {
+    onchange: (e) => {
+      set('aiModel', e.target.value);
+      const line = document.getElementById(e.target.getAttribute('aria-describedby'));
+      if (line) line.textContent = costLine(e.target.value);
+    },
+  }, MODELS.map(([id, name]) => h('option', { value: id, selected: inUse === id },
+    // (the name and price isolated left to right, so that in Hebrew the "10" stays with its minutes)
+    `\u2066${name} · ${money(estimateCost(id))}\u2069 / ${t('nMin', { n: 10 })}`)));
 
   const file = h('input', {
     type: 'file', accept: 'application/json,.json', hidden: true,
@@ -122,7 +133,7 @@ export function settingsView() {
     h('section.card',
       h('h3', t('setAi')),
       h('p.hint', t('setAiSub')),
-      key, row(t('setModel'), model)),
+      key, row(t('setModel'), model, costLine(inUse))),
     h('section.card',
       h('h3', t('setData')),
       h('p.hint', t('setDataSub')),

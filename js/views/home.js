@@ -10,6 +10,8 @@ import { hasVoice } from '../tts.js';
 import { dayKey, addDays } from '../srs.js';
 import { streakInfo, practised, itemStrength } from '../motivation.js';
 import { weekStrip, weakestSkill } from './motiv.js';
+import { soundsDrill } from './sounds.js';
+import { numbersDrill } from './numbers.js';
 
 export function homeView() {
   const ui = state.ui;
@@ -72,7 +74,7 @@ export function homeView() {
   const weakest = weak && weak.sk;
   // Listening with the sound off would quietly turn into reading: say so, and let one tap fix it.
   const mute = state.settings.audio === false;
-  const drillGrid = h('div.drills', drills.map(([mode, ico, n]) =>
+  const tile = ([mode, ico, n]) =>
     h('button.drill' + (n && mode === weakest ? '.rec' : ''), {
       type: 'button', disabled: !n,
       onclick: () => {
@@ -82,7 +84,13 @@ export function homeView() {
     },
     icon(ico, 22), h('div.drill-k', t(course.script && mode === 'speak' ? 'drill_readAloud' : 'drill_' + mode)),
     h('div.sub', mode === 'listen' && mute && n ? t('soundIsOff')
-      : n && mode === weakest ? t(weak.why === 'unused' ? 'recUnused' : 'recDrill') : n ? t('nItems', { n }) : t('drillEmpty')))));
+      : n && mode === weakest ? t(weak.why === 'unused' ? 'recUnused' : 'recDrill') : n ? t('nItems', { n }) : t('drillEmpty')));
+  // The skills, then the Sounds and Numbers screens (none where a course has no contrasts or number levels),
+  // and Weak spots last: an odd tile at the end takes the whole row.
+  const drillGrid = h('div.drills',
+    drills.filter(([m]) => m !== 'weak').map(tile),
+    soundsDrill(course, cs), numbersDrill(course, cs),
+    drills.filter(([m]) => m === 'weak').map(tile));
   // Everything lives on this phone: say so when saving fails, and suggest a backup once a month.
   const unsaved = !storage.ok || storage.failed ? h('section.card.warn', h('p', t('unsaved')),
     h('button.btn.ghost', { type: 'button', onclick: downloadBackup }, t('backupNow'))) : null;

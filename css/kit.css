@@ -1,5 +1,100 @@
-/* Styles of the kit package. Linked once from index.html, after css/app.css.
-   Use only the :root tokens of css/app.css (colours, type, space, radius, shadow, motion), so light and dark
-   both work without rules of their own. Put any RTL rule here too, preferably with logical properties
-   (margin-inline-start, inset-inline-end, text-align: start) instead of html[dir="rtl"] overrides.
-   Prefix every selector with the package's own class, so nothing here restyles another screen. */
+/* Styles of the kit package (W1-K): the talk kit (kt-) and its card on the Talk tab. Linked once from
+   index.html, after css/app.css. Only the :root tokens of css/app.css, so light and dark both follow them;
+   logical properties for right-to-left. The card prints on its own (body.kt-printing, set while printing). */
+
+.kt-page .lead { margin-top: calc(-1 * var(--s2)); }
+.kt-page h2 { font-size: var(--t-xl); line-height: 1.25; }
+.kt-lead { margin: calc(-1 * var(--s2)) 0 0; color: var(--muted); font-size: var(--t-md); line-height: 1.45; }
+.kt-page .card > .hint.kt-start, .kt-start { text-align: start; }
+.kt-block { display: flex; flex-direction: column; gap: var(--s2); }
+.kt-block > h3 { font-size: var(--t-base); }
+.kt-group { display: flex; flex-direction: column; gap: 6px; }
+.kt-group + .kt-group { margin-top: var(--s2); }
+.kt-group > .label { font-size: var(--t-sm); }
+
+/* ── the card ──────────────────────────────────────────────── */
+.kt-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.kt-line {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s3);
+  padding: 8px var(--s3); border-radius: var(--r-md); background: var(--raised); border: 1px solid var(--line);
+}
+.kt-line:not(:has(.kt-play)) { grid-template-columns: minmax(0, 1fr) auto; }
+.kt-play { width: 44px; height: 44px; }
+.kt-say { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kt-say .tl { font-size: var(--t-lg); line-height: 1.35; overflow-wrap: anywhere; }
+.kt-say .sub { overflow-wrap: anywhere; }
+.kt-solid { color: var(--good); display: inline-flex; }
+.kt-tag {
+  justify-self: end; padding: 2px 8px; border-radius: var(--r-pill); background: var(--sunken); color: var(--muted);
+  font-size: var(--t-xs); font-weight: 650; white-space: nowrap;
+}
+.kt-newest { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--gold-soft); color: var(--ink); line-height: 1.4; }
+.kt-newest > .ico { color: var(--gold-ink); margin-top: 1px; }
+.kt-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.kt-actions .btn { flex: 1 1 8rem; min-height: 44px; padding: 6px 14px; font-size: var(--t-md); }
+.kt-copy {
+  width: 100%; padding: var(--s3); border-radius: var(--r-sm); border: 1px solid var(--edge); background: var(--raised); color: var(--ink);
+  font: inherit; font-size: var(--t-sm); line-height: 1.45; resize: vertical;
+}
+.kt-copy[hidden] { display: none; }
+
+/* ── forms ─────────────────────────────────────────────────── */
+.kt-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.kt-k { font-weight: 650; font-size: var(--t-md); }
+.kt-row { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); align-items: flex-end; }
+.kt-row > .kt-field { flex: 0 1 auto; }
+.kt-days .chip { min-height: 44px; padding: 0 12px; }
+.kt-time { min-width: 7.5rem; }
+.kt-seg button { min-width: 48px; }
+.kt-next { margin: 0; font-weight: 650; color: var(--accent); }
+.kt-next:empty { display: none; }
+.kt-cal, .kt-open { align-self: flex-start; min-height: 44px; padding: 6px 18px; }
+.kt-input {
+  width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 12px;
+  border: 1.5px solid var(--edge); background: var(--raised); color: var(--ink); font-size: var(--t-base);
+  transition: border-color var(--d2) var(--ease), box-shadow var(--d2) var(--ease);
+}
+.kt-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.kt-input::placeholder { color: var(--muted); opacity: 1; }
+.kt-input.kt-tl { font-family: var(--font-tl); font-size: 1.1rem; }
+.kt-input.kt-tl::placeholder { font-family: var(--font-ui); font-size: var(--t-md); }
+.kt-input.kt-min { max-width: 8rem; }
+.kt-rows { display: flex; flex-direction: column; gap: var(--s3); }
+.kt-pair { display: flex; flex-direction: column; gap: 6px; padding-inline-start: var(--s3); border-inline-start: 3px solid var(--line); }
+.kt-pair.one { padding-inline-start: 0; border: 0; }
+.kt-more { margin-top: calc(-1 * var(--s1)); }
+.kt-save { align-self: stretch; }
+.kt-status { margin: 0; font-weight: 600; color: var(--good); }
+.kt-status:empty { display: none; }
+
+/* ── time outside ──────────────────────────────────────────── */
+.kt-logs { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.kt-log { flex: 1 1 10rem; min-height: 52px; font-size: var(--t-md); }
+.kt-logged { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); font-weight: 600; min-height: 0; }
+.kt-logged:empty { display: none; }
+.kt-week { margin: 0; }
+
+/* ── the log ───────────────────────────────────────────────── */
+.kt-history[hidden] { display: none; }
+.kt-entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.kt-entry { display: flex; flex-direction: column; gap: 6px; padding-top: var(--s3); border-top: 1px solid var(--line); }
+.kt-entry:first-child { padding-top: 0; border-top: 0; }
+.kt-sub { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.kt-sub > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--t-md); }
+.kt-fill { display: flex; gap: var(--s2); flex: 1 1 100%; }
+.kt-fill .btn { min-height: 48px; padding: 6px 16px; }
+
+/* ── the Talk tab's card and the Settings row ──────────────── */
+.kt-tab > h2 { font-size: var(--t-xl); line-height: 1.25; }
+.kt-tab > .sub { margin: 0; }
+.kt-set .btn { min-height: 44px; padding: 6px 18px; }
+
+/* ── printing the card on its own ──────────────────────────── */
+@media print {
+  body.kt-printing #nav, body.kt-printing #toast,
+  body.kt-printing .kt-page > :not(.kt-before),
+  body.kt-printing .kt-page .kt-actions, body.kt-printing .kt-page .kt-play, body.kt-printing .kt-page .kt-copy { display: none !important; }
+  body.kt-printing .kt-page { padding: 0; animation: none; }
+  body.kt-printing .kt-before { box-shadow: none; border: 0; padding: 0; background: none; }
+  body.kt-printing .kt-line { break-inside: avoid; border-color: var(--line); background: none; }
+}

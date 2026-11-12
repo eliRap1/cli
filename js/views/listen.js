@@ -21,13 +21,19 @@ const pick = (o) => (o ? o[state.ui] || o.en : '');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const KINDS = ['dialogue', 'message', 'voicemail', 'notice', 'menu', 'monologue', 'story', 'news'];
 
-// The literacy course reads its texts, so its tab, its screen and the browser tab say "Reading" (and show an
-// eye). The registry takes a string key, read by t() and the icon set at every render: these keys are
-// objects whose string value follows the course in use, so switching course switches them too.
+// The literacy course reads its texts, so its screen and the browser tab say "Reading" (and its links show an
+// eye). The registry takes a string key, read by t() at every render: this key is an object whose string
+// value follows the course in use, so switching course switches it too.
 const byCourse = (listen, read) => ({ toString: () => (COURSES[state.course]?.script ? read : listen) });
 const TITLE = byCourse('lsTitle', 'lsTitleRead');
-const NAV_LABEL = byCourse('navListen', 'navListenRead');
-const ICON = byCourse('ear', 'eye');
+
+// Minutes of connected listening in the last `days` days (today included): stories and texts heard in a
+// session or from here, and "Play all in a row" — in the literacy course, texts read. Shown here, on the
+// Talk tab and in Progress, beside the bar for single taught sentences.
+export function connectedMinutes(course, { days = 7, now = Date.now() } = {}) {
+  const kinds = course.script ? ['reading'] : ['listen', 'listen-extra'];
+  return Math.round(kinds.reduce((ms, kind) => ms + timeOf(course.id, { kind, days, now }), 0) / 60000);
+}
 
 // What a source is called: "Conversation · unit 3", "Voicemail · after unit 8".
 function kindLabel(course, src) {
@@ -466,7 +472,7 @@ function listenView() {
   const now = Date.now();
   const open = L.openSources(course, cs);
   const locked = L.sources(course).length - open.length;
-  const week = Math.round(timeOf(course.id, { kind: course.script ? 'reading' : 'listen', days: 7, now }) / 60000);
+  const week = connectedMinutes(course, { days: 7, now });
   const anyHeard = open.some((s) => L.heard(cs, s));
 
   const item = (src) => {
@@ -491,7 +497,8 @@ function listenView() {
         h('button.btn.ghost.small', {
           type: 'button',
           'aria-label': `${playWord}: ${pick(src.title)}`,
-          onclick: () => go((src.kind === 'story' && !isHeard ? 'story?unit=' : 'listen-play?id=') + src.id),
+          // (a conversation not heard yet opens as a story does, and comes back here when it ends)
+          onclick: () => go(src.kind === 'story' && !isHeard ? `story?unit=${src.id}&from=listen` : 'listen-play?id=' + src.id),
         }, icon(course.script ? 'eye' : 'play', 18), ' ', playWord),
         isHeard ? h('button.btn.ghost.small', {
           type: 'button',
@@ -512,6 +519,7 @@ function listenView() {
 L.registerListening();
 registerStep('listen', sessionStep);
 registerStep('text', sessionStep);
-// A tab of its own (the registry's nav entry), so the screen is one tap from the Course screen and every other.
-registerRoute('listen', listenView, { title: TITLE, nav: { icon: ICON, label: NAV_LABEL } });
+// No tab of its own (five tabs fit a phone; six do not): the Course screen's header and a card on the Talk
+// tab link here, and Progress from its listening line.
+registerRoute('listen', listenView, { title: TITLE });
 registerRoute('listen-play', playView, { bare: true, title: TITLE });

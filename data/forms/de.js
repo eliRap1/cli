@@ -752,4 +752,10 @@ stieg stiegen gestiegen einsteigen ausgestiegen eingestiegen abgeholt mitkommen 
 supermärkte supermärkten supermarkts tüten bäckerei bäckereien bäcker bäckerin ampeln gucke guckst guckt
 gucken räder rädern abholt abholst abhole mitkommt mitkommst mitkomme aussteigt aussteigst aussteige einsteigt
 einsteigst einsteige
+balkone balkons balkonen mieten mietet mieter mieterin vermieter vermieterin nachbarin nachbarinnen café cafe cafes
+wgs sechshundert siebenhundert achthundert schneien schneite geschneit sonnig kälte wärme grade graden frierst
+friert frieren fror gefroren telefonieren telefoniere telefonierst telefonierte mitbringen mitbringe mitbringst
+mitbringt aufräumen räumst räumt geräumt aufräume aufräumst aufräumt geholt flug einschlafen einschlafe spaziert
+heim vermisst vermissen vermisste vermissten deins seins wehtun kopfschmerz bauchschmerzen hals hälse tablette
+viermal hinterlasse hinterlässt hinterließ zurückgerufen abgesagt absage schmeckten gehörten passten fehlten
 `;

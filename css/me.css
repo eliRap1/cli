@@ -1,5 +1,96 @@
-/* Styles of the me package. Linked once from index.html, after css/app.css.
-   Use only the :root tokens of css/app.css (colours, type, space, radius, shadow, motion), so light and dark
-   both work without rules of their own. Put any RTL rule here too, preferably with logical properties
-   (margin-inline-start, inset-inline-end, text-align: start) instead of html[dir="rtl"] overrides.
-   Prefix every selector with the package's own class, so nothing here restyles another screen. */
+/* Styles of the me package (W1-K): About me (me-), the goal and its estimate (gl-), and the goal and "about you"
+   parts of the onboarding's last step (ob-goal, ob-est, ob-me). Linked once from index.html, after css/app.css.
+   Only the :root tokens of css/app.css, so light and dark both follow them; logical properties for
+   right-to-left. */
+
+/* ── fields ────────────────────────────────────────────────── */
+.me-card { gap: var(--s4); }
+.me-quick { display: flex; flex-direction: column; gap: var(--s4); }
+.me-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.me-k { font-weight: 650; font-size: var(--t-md); line-height: 1.3; }
+.me-field > .sub { line-height: 1.45; }
+.me-input {
+  width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px;
+  border: 1.5px solid var(--edge); background: var(--raised); color: var(--ink); font-size: var(--t-base);
+  transition: border-color var(--d2) var(--ease), box-shadow var(--d2) var(--ease);
+}
+.me-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.me-input.me-age { max-width: 8rem; }
+.me-input[type="date"] { max-width: 15rem; font-weight: 600; }
+.me-field .seg.me-seg { display: flex; width: 100%; }
+.me-seg button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.2; padding-block: 6px; }
+.me-preview:empty { display: none; }
+.me-preview {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: calc(-1 * var(--s2));
+  padding: 10px 14px; border-radius: var(--r-sm); background: var(--sunken); font-size: var(--t-md);
+}
+.me-preview .tl { font-size: var(--t-lg); }
+.me-preview .sub { flex-basis: 100%; }
+.me-preview .hint { text-align: start; }
+.me-preview-k { color: var(--muted); font-weight: 600; }
+.me-start, .me-page > .hint { text-align: start; }
+.me-goal { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
+.me-goal > div { min-width: 0; flex: 1 1 12rem; }
+.me-goal .btn { min-height: 44px; padding: 6px 18px; }
+.me-clear { align-self: flex-start; }
+
+/* ── the goal ──────────────────────────────────────────────── */
+.gl-card { gap: var(--s4); }
+.gl-pick { display: flex; flex-direction: column; gap: var(--s3); }
+.gl-opts { display: flex; flex-direction: column; gap: var(--s2); }
+.gl-opt {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s3); align-items: center;
+  width: 100%; padding: 12px var(--s4); border-radius: var(--r-md); text-align: start;
+  border: 1.5px solid var(--line); background: var(--raised); color: var(--ink);
+  transition: border-color var(--d2) var(--ease), background-color var(--d2) var(--ease), transform var(--d1);
+}
+.gl-opt:active { transform: scale(.985); }
+.gl-opt-t { grid-column: 1; font-weight: 700; font-size: var(--t-lg); line-height: 1.3; }
+.gl-opt > .sub { grid-column: 1; line-height: 1.4; }
+.gl-opt > .ico { grid-column: 2; grid-row: 1 / span 2; color: var(--accent); visibility: hidden; }
+.gl-opt.on { border-color: var(--accent); background: var(--accent-soft); }
+.gl-opt.on > .ico { visibility: visible; }
+.gl-line { margin: 0; line-height: 1.45; }
+.gl-line:empty { display: none; }
+.gl-date-row { display: flex; align-items: flex-end; gap: var(--s2) var(--s3); flex-wrap: wrap; }
+.gl-date-row[hidden] { display: none; }
+.gl-date-row > .me-field { flex: 1 1 12rem; }
+
+.gl-track { display: flex; flex-direction: column; gap: var(--s1); }
+.gl-units { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.gl-units[hidden] { display: none; }
+.gl-units li { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-md); color: var(--muted); }
+.gl-units li.met { color: var(--ink); }
+.gl-units li.met > .ico { color: var(--good); }
+.gl-dot { width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.gl-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--faint); }
+
+.gl-est { display: flex; flex-direction: column; gap: var(--s2); }
+.gl-est > .sub { margin: 0; }
+.gl-verdict { margin: 0; font-size: var(--t-lg); line-height: 1.45; font-weight: 600; }
+.gl-use { align-self: flex-start; min-height: 44px; padding: 6px 20px; }
+.gl-rows-k { margin-top: var(--s2); font-size: var(--t-sm); }
+.gl-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.gl-rows li {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px var(--s3);
+  padding: 8px 0; border-top: 1px solid var(--line); font-size: var(--t-md);
+}
+.gl-rows li.mine { font-weight: 700; }
+.gl-rows li.mine .sub { font-weight: 400; }
+.gl-row-v { font-variant-numeric: tabular-nums; }
+.gl-how { text-align: start; margin: 0; }
+.gl-home > div { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.gl-home .btn.link.small { margin-inline-start: -2px; }
+.gl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── the onboarding's last step ────────────────────────────── */
+.ob-goal, .ob-me { display: flex; flex-direction: column; gap: var(--s3); margin-top: var(--s2); }
+.ob-goal > h2 { font-size: var(--t-lg); }
+.ob-goal .chips .chip { min-height: 44px; }
+.ob-est:empty { display: none; }
+.ob-est .gl-est { padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--sunken); }
+.ob-est .gl-rows li { border-top-color: var(--line); }
+.ob-me > .ob-about-btn { align-self: flex-start; }
+.ob-about { display: flex; flex-direction: column; gap: var(--s3); }
+.ob-about[hidden] { display: none; }
+.ob-about > .hint { text-align: start; }

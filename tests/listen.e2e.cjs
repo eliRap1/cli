@@ -1,10 +1,10 @@
 // Browser check of connected listening (W1-L, ROADMAP B1), with a fake device voice set (three Spanish
-// voices): the listen screen and its tab, a story heard again (one voice per speaker, gist questions, the
-// answer lines marked after a miss, the card rescheduled), the re-listen step inside a session (time booked
-// as listening), a library text from a fixture (heard, questions, read along with tap-to-gloss, then
-// scheduled), playing everything in a row, the Hebrew interface and dark mode; the voices stay in the
-// course's variety, a faster replay started mid-play stays faster, idle time is capped, reading instead of
-// listening is booked as reading, and the literacy course (Russian) says "read" throughout.
+// voices): the listen screen (reached from the Course screen's header), a story heard again (one voice per
+// speaker, gist questions, the answer lines marked after a miss, the card rescheduled), the re-listen step
+// inside a session (time booked as listening), a library text from a fixture (heard, questions, read along
+// with tap-to-gloss, then scheduled), playing everything in a row, the Hebrew interface and dark mode; the
+// voices stay in the course's variety, a faster replay started mid-play stays faster, idle time is capped,
+// reading instead of listening is booked as reading, and the literacy course (Russian) says "read" throughout.
 //   BASE=http://localhost:8093/ node tests/listen.e2e.cjs [screenshot-folder]
 const { chromium } = require('playwright');
 const OUT = process.argv[2] || null;
@@ -102,9 +102,11 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
   await page.goto(base);
   await seed(page);
 
-  // 1. The listen screen: a tab of its own, its title, every open story with coverage and when it was heard.
-  check(await page.locator('#nav a[href="#/listen"]').count() === 1, 'no Listen tab');
-  await page.locator('#nav a[href="#/listen"]').click();
+  // 1. The listen screen: no tab of its own (five fit a phone), one tap from the Course screen's header; its
+  // title, every open story with coverage and when it was heard.
+  check(await page.locator('#nav a[href="#/listen"]').count() === 0, 'a Listen tab in the bar');
+  await page.locator('#nav a[href="#/course"]').click();
+  await page.locator('header.top a[href="#/listen"]').click();
   await page.locator('.ls-page h1').waitFor();
   check(await page.title() === 'Listen · Daber', 'listen screen title: ' + await page.title());
   check(await page.evaluate(() => document.activeElement?.tagName) === 'H1', 'the listen screen does not start at its heading');
@@ -319,7 +321,7 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
   await page.reload();
   await page.evaluate(() => { location.hash = '#/listen'; });
   await page.locator('.ls-page h1').waitFor();
-  check(await page.locator('#nav a[href="#/listen"]').innerText() === 'קריאה', 'Russian tab: ' + await page.locator('#nav a[href="#/listen"]').innerText());
+  check(await page.locator('#nav a[href="#/listen"]').count() === 0, 'Russian: a Listen tab in the bar');
   check(await page.title() === 'קריאה · Daber', 'Russian title: ' + await page.title());
   check(await page.locator('.ls-page h1').innerText() === 'קריאה', 'Russian heading');
   const ruItem = await page.locator('.ls-item').first().innerText();
@@ -337,11 +339,14 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
   await page.locator('.ls-page h1').waitFor();
   st = await stored(page);
   check(Object.values(st.days).some((d) => d.kinds?.ru?.reading > 0), 'Russian: time not booked as reading');
-  // Switching back to Spanish switches the tab back.
+  // The Course screen's link says "reading" in Russian, and "listen" again after switching back to Spanish.
+  await page.evaluate(() => { location.hash = '#/course'; });
+  await page.locator('header.top a[href="#/listen"]').waitFor();
+  check((await page.locator('header.top a[href="#/listen"]').innerText()).trim() === 'קריאה', 'Russian link: ' + await page.locator('header.top a[href="#/listen"]').innerText());
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('daber.v1')); s.course = 'es'; s.ui = 'en'; localStorage.setItem('daber.v1', JSON.stringify(s)); });
   await page.reload();
-  await page.locator('#nav a[href="#/listen"]').waitFor();
-  check(await page.locator('#nav a[href="#/listen"]').innerText() === 'Listen', 'Spanish tab after Russian');
+  await page.locator('header.top a[href="#/listen"]').waitFor();
+  check((await page.locator('header.top a[href="#/listen"]').innerText()).trim() === 'Listen', 'Spanish link after Russian');
 
   // 6. Hebrew interface (right to left) and dark mode: no sideways scrolling, target language left to right.
   await seed(page, { ui: 'he' });

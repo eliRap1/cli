@@ -3197,5 +3197,1284 @@ export default {
     ]
    }
   ]
+ },
+ "de24": {
+  "title": {
+   "en": "The neighbours",
+   "he": "השכנים"
+  },
+  "lines": [
+   {
+    "who": "Frau Weber",
+    "t": "Guten Tag, Tomer! Hier ist die Wohnung. Kommen Sie doch herein!",
+    "en": "Hello, Tomer! Here's the flat. Do come in!",
+    "he": "שלום, תומר! הנה הדירה. היכנס, בבקשה!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Danke! Das ist Julia. Wie viele Zimmer hat die Wohnung?",
+    "en": "Thanks! This is Julia. How many rooms does the flat have?",
+    "he": "תודה! זאת יוליה. כמה חדרים יש בדירה?"
+   },
+   {
+    "who": "Frau Weber",
+    "t": "Zwei Zimmer und eine Küche. Die Zimmer sind nicht groß, aber sehr hell.",
+    "en": "Two rooms and a kitchen. The rooms aren't big, but they're very bright.",
+    "he": "שני חדרים ומטבח. החדרים לא גדולים, אבל מוארים מאוד."
+   },
+   {
+    "who": "Julia",
+    "t": "Schau mal, Tomer! Die Küche hat einen Balkon!",
+    "en": "Look, Tomer! The kitchen has a balcony!",
+    "he": "תסתכל, תומר! למטבח יש מרפסת!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Super! Und wie hoch ist die Miete?",
+    "en": "Great! And how much is the rent?",
+    "he": "מעולה! וכמה שכר הדירה?"
+   },
+   {
+    "who": "Frau Weber",
+    "t": "Neunhundert Euro.",
+    "en": "Nine hundred euros.",
+    "he": "תשע מאות אירו."
+   },
+   {
+    "who": "Tomer",
+    "t": "Neunhundert? Das ist zu viel für mich.",
+    "en": "Nine hundred? That's too much for me.",
+    "he": "תשע מאות? זה יותר מדי בשבילי.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Tomer, das ist Berlin. Hier ist die Miete immer hoch.",
+    "en": "Tomer, this is Berlin. The rent here is always high.",
+    "he": "תומר, זו ברלין. פה שכר הדירה תמיד גבוה.",
+    "use": true
+   },
+   {
+    "who": "Frau Weber",
+    "t": "Aber die Nachbarn sind sehr nett: Lukas und Anna!",
+    "en": "But the neighbours are very nice: Lukas and Anna!",
+    "he": "אבל השכנים נחמדים מאוד: לוקאס ואנה!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Lukas und Anna? Dann nehme ich die Wohnung! Ab wann ist sie frei?",
+    "en": "Lukas and Anna? Then I'll take the flat! From when is it free?",
+    "he": "לוקאס ואנה? אז אני לוקח את הדירה! ממתי היא פנויה?",
+    "use": true
+   },
+   {
+    "who": "Frau Weber",
+    "t": "Ab Montag. Hier sind die Schlüssel.",
+    "en": "From Monday. Here are the keys.",
+    "he": "מיום שני. הנה המפתחות."
+   },
+   {
+    "who": "Julia",
+    "t": "Super! Dann gibt es am Montag Kuchen bei Tomer!",
+    "en": "Great! Then on Monday there's cake at Tomer's!",
+    "he": "מעולה! אז ביום שני יש עוגה אצל תומר!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "How many rooms does the flat have?",
+     "he": "כמה חדרים יש בדירה?"
+    },
+    "options": [
+     {
+      "en": "Three rooms and a balcony",
+      "he": "שלושה חדרים ומרפסת"
+     },
+     {
+      "en": "Two rooms and a kitchen",
+      "he": "שני חדרים ומטבח"
+     },
+     {
+      "en": "One big room",
+      "he": "חדר אחד גדול"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Tomer think of the rent at first?",
+     "he": "מה תומר חושב בהתחלה על שכר הדירה?"
+    },
+    "options": [
+     {
+      "en": "It is too much for him",
+      "he": "שזה יותר מדי בשבילו"
+     },
+     {
+      "en": "It is very cheap",
+      "he": "שזה זול מאוד"
+     },
+     {
+      "en": "It is the same as in Tel Aviv",
+      "he": "שזה כמו בתל אביב"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Tomer take the flat after all?",
+     "he": "למה תומר בכל זאת לוקח את הדירה?"
+    },
+    "options": [
+     {
+      "en": "The rent is lower than he thought",
+      "he": "שכר הדירה נמוך ממה שחשב"
+     },
+     {
+      "en": "Julia wants to live there",
+      "he": "יוליה רוצה לגור שם"
+     },
+     {
+      "en": "His friends Lukas and Anna are the neighbours",
+      "he": "החברים שלו, לוקאס ואנה, הם השכנים"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     8,
+     9
+    ]
+   }
+  ]
+ },
+ "de25": {
+  "title": {
+   "en": "Snow for your birthday",
+   "he": "שלג ליום ההולדת"
+  },
+  "lines": [
+   {
+    "who": "Tomer",
+    "t": "Anna, wie ist das Wetter heute?",
+    "en": "Anna, what's the weather like today?",
+    "he": "אנה, מה מזג האוויר היום?"
+   },
+   {
+    "who": "Anna",
+    "t": "Schau mal! Es regnet, und es ist kalt: acht Grad.",
+    "en": "Look! It's raining, and it's cold: eight degrees.",
+    "he": "תסתכל! יורד גשם, וקר: שמונה מעלות."
+   },
+   {
+    "who": "Tomer",
+    "t": "Acht Grad? In Tel Aviv sind es heute dreißig Grad!",
+    "en": "Eight degrees? In Tel Aviv it's thirty degrees today!",
+    "he": "שמונה מעלות? בתל אביב יש היום שלושים מעלות!",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Ist dir kalt?",
+    "en": "Are you cold?",
+    "he": "קר לך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, mir ist sehr kalt. Ist das Wetter in Berlin immer so?",
+    "en": "Yes, I'm very cold. Is the weather in Berlin always like this?",
+    "he": "כן, קר לי מאוד. מזג האוויר בברלין תמיד ככה?",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Nein! Im Sommer ist es hier auch heiß, und im Frühling ist Berlin sehr schön.",
+    "en": "No! In summer it's hot here too, and in spring Berlin is very beautiful.",
+    "he": "לא! בקיץ גם פה חם, ובאביב ברלין יפה מאוד."
+   },
+   {
+    "who": "Tomer",
+    "t": "Und im Winter?",
+    "en": "And in winter?",
+    "he": "ובחורף?"
+   },
+   {
+    "who": "Anna",
+    "t": "Im Winter ist es sehr kalt, und es schneit.",
+    "en": "In winter it's very cold, and it snows.",
+    "he": "בחורף קר מאוד, ויורד שלג.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Es schneit? Super! In Tel Aviv schneit es nicht.",
+    "en": "It snows? Great! It doesn't snow in Tel Aviv.",
+    "he": "יורד שלג? מעולה! בתל אביב לא יורד שלג.",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Sag mal, wann hast du Geburtstag?",
+    "en": "Tell me, when's your birthday?",
+    "he": "תגיד, מתי יום ההולדת שלך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Im Januar. Und du?",
+    "en": "In January. And you?",
+    "he": "בינואר. ואת?"
+   },
+   {
+    "who": "Anna",
+    "t": "Im Juli. Und im Januar schneit es vielleicht — für dich!",
+    "en": "In July. And in January maybe it will snow — for you!",
+    "he": "ביולי. ובינואר אולי ירד שלג — בשבילך!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What is the weather like in Berlin today?",
+     "he": "מה מזג האוויר היום בברלין?"
+    },
+    "options": [
+     {
+      "en": "Sunny and warm",
+      "he": "שמשי וחמים"
+     },
+     {
+      "en": "It's raining and cold",
+      "he": "יורד גשם וקר"
+     },
+     {
+      "en": "It's snowing",
+      "he": "יורד שלג"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "How warm is it in Tel Aviv today?",
+     "he": "כמה חם היום בתל אביב?"
+    },
+    "options": [
+     {
+      "en": "Eight degrees",
+      "he": "שמונה מעלות"
+     },
+     {
+      "en": "Twenty degrees",
+      "he": "עשרים מעלות"
+     },
+     {
+      "en": "Thirty degrees",
+      "he": "שלושים מעלות"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "Why may Tomer get snow for his birthday?",
+     "he": "למה אולי יהיה לתומר שלג ביום ההולדת?"
+    },
+    "options": [
+     {
+      "en": "His birthday is in January, and it snows in winter",
+      "he": "יום ההולדת שלו בינואר, ובחורף יורד שלג"
+     },
+     {
+      "en": "His birthday is in July",
+      "he": "יום ההולדת שלו ביולי"
+     },
+     {
+      "en": "It snows in Tel Aviv",
+      "he": "בתל אביב יורד שלג"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7,
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "de26": {
+  "title": {
+   "en": "Lots of pizza",
+   "he": "הרבה פיצה"
+  },
+  "lines": [
+   {
+    "who": "Julia",
+    "t": "Hallo, Tomer! Was hast du heute gemacht?",
+    "en": "Hi, Tomer! What did you do today?",
+    "he": "היי, תומר! מה עשית היום?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Viel! Ich habe die Wohnung aufgeräumt und mit meiner Mutter telefoniert.",
+    "en": "Lots! I tidied the flat and talked to my mother on the phone.",
+    "he": "הרבה! סידרתי את הדירה ודיברתי עם אמא שלי בטלפון.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Und hast du eingekauft? Heute Abend kommen Anna und Lukas.",
+    "en": "And did you do the shopping? Anna and Lukas are coming this evening.",
+    "he": "ועשית קניות? הערב אנה ולוקאס באים.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Eingekauft? Nein … das habe ich vergessen.",
+    "en": "The shopping? No… I forgot.",
+    "he": "קניות? לא… שכחתי."
+   },
+   {
+    "who": "Julia",
+    "t": "Kein Problem. Ich habe schon eine Pizza bestellt.",
+    "en": "No problem. I've already ordered a pizza.",
+    "he": "אין בעיה. כבר הזמנתי פיצה.",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Hallo! Hier, ich habe Kuchen mitgebracht.",
+    "en": "Hi! Here, I've brought some cake.",
+    "he": "היי! הנה, הבאתי עוגה."
+   },
+   {
+    "who": "Tomer",
+    "t": "Danke, Anna! Und wo ist Lukas?",
+    "en": "Thanks, Anna! And where's Lukas?",
+    "he": "תודה, אנה! ואיפה לוקאס?"
+   },
+   {
+    "who": "Anna",
+    "t": "Er kommt um acht. Er hat auch eine Pizza bestellt.",
+    "en": "He's coming at eight. He's ordered a pizza too.",
+    "he": "הוא בא בשמונה. גם הוא הזמין פיצה."
+   },
+   {
+    "who": "Julia",
+    "t": "Auch eine Pizza? Hat er meine Nachricht nicht bekommen?",
+    "en": "A pizza too? Didn't he get my message?",
+    "he": "גם פיצה? הוא לא קיבל את ההודעה שלי?",
+    "use": true
+   },
+   {
+    "who": "Anna",
+    "t": "Doch, aber er hat sie nicht verstanden.",
+    "en": "He did, but he didn't understand it.",
+    "he": "קיבל, אבל הוא לא הבין אותה."
+   },
+   {
+    "who": "Tomer",
+    "t": "Na ja … dann gibt es heute viel Pizza!",
+    "en": "Oh well… then there's lots of pizza tonight!",
+    "he": "נו, טוב… אז הערב יש הרבה פיצה!"
+   },
+   {
+    "who": "Anna",
+    "t": "Und Kuchen!",
+    "en": "And cake!",
+    "he": "ועוגה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What did Tomer forget to do?",
+     "he": "מה תומר שכח לעשות?"
+    },
+    "options": [
+     {
+      "en": "Call his mother",
+      "he": "להתקשר לאמא שלו"
+     },
+     {
+      "en": "Do the shopping",
+      "he": "לעשות קניות"
+     },
+     {
+      "en": "Tidy the flat",
+      "he": "לסדר את הדירה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "What did Anna bring?",
+     "he": "מה אנה הביאה?"
+    },
+    "options": [
+     {
+      "en": "Cake",
+      "he": "עוגה"
+     },
+     {
+      "en": "Pizza",
+      "he": "פיצה"
+     },
+     {
+      "en": "Beer",
+      "he": "בירה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Why is there so much pizza?",
+     "he": "למה יש כל כך הרבה פיצה?"
+    },
+    "options": [
+     {
+      "en": "Tomer ordered two pizzas",
+      "he": "תומר הזמין שתי פיצות"
+     },
+     {
+      "en": "Anna brought pizza",
+      "he": "אנה הביאה פיצה"
+     },
+     {
+      "en": "Julia and Lukas both ordered one",
+      "he": "גם יוליה וגם לוקאס הזמינו"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     4,
+     7,
+     8
+    ]
+   }
+  ]
+ },
+ "de27": {
+  "title": {
+   "en": "Asleep in the cinema",
+   "he": "נרדם בקולנוע"
+  },
+  "lines": [
+   {
+    "who": "Lukas",
+    "t": "Hallo, Tomer! Was hast du am Wochenende gemacht?",
+    "en": "Hi, Tomer! What did you do at the weekend?",
+    "he": "היי, תומר! מה עשית בסוף השבוע?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Am Samstag sind Julia und ich an den See gefahren.",
+    "en": "On Saturday Julia and I went to the lake.",
+    "he": "בשבת יוליה ואני נסענו לאגם.",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "An den See? Bei acht Grad?",
+    "en": "To the lake? At eight degrees?",
+    "he": "לאגם? בשמונה מעלות?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja! Es war kalt, aber sehr schön. Wir sind spazieren gegangen.",
+    "en": "Yes! It was cold, but very beautiful. We went for a walk.",
+    "he": "כן! היה קר, אבל מאוד יפה. יצאנו להליכה.",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Und am Sonntag?",
+    "en": "And on Sunday?",
+    "he": "וביום ראשון?"
+   },
+   {
+    "who": "Julia",
+    "t": "Am Abend sind wir ins Kino gegangen. Der Film war super!",
+    "en": "In the evening we went to the cinema. The film was great!",
+    "he": "בערב הלכנו לקולנוע. הסרט היה מעולה!",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Und du, Tomer? Wie war der Film?",
+    "en": "And you, Tomer? How was the film?",
+    "he": "ואתה, תומר? איך היה הסרט?"
+   },
+   {
+    "who": "Julia",
+    "t": "Tomer hat nicht viel gesehen. Er ist im Kino eingeschlafen!",
+    "en": "Tomer didn't see much. He fell asleep in the cinema!",
+    "he": "תומר לא ראה הרבה. הוא נרדם בקולנוע!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich war so müde! Am Samstag bin ich spät nach Hause gekommen.",
+    "en": "I was so tired! On Saturday I got home late.",
+    "he": "הייתי כל כך עייף! בשבת חזרתי הביתה מאוחר.",
+    "use": true
+   },
+   {
+    "who": "Lukas",
+    "t": "Ach so. Ich bin am Wochenende zu Hause geblieben und habe einen Film gesehen.",
+    "en": "I see. I stayed at home at the weekend and watched a film.",
+    "he": "אה, הבנתי. אני נשארתי בבית בסוף השבוע וראיתי סרט."
+   },
+   {
+    "who": "Julia",
+    "t": "Und? Bist du eingeschlafen?",
+    "en": "And? Did you fall asleep?",
+    "he": "נו? נרדמת?"
+   },
+   {
+    "who": "Lukas",
+    "t": "Nein! Ich habe den ganzen Film gesehen.",
+    "en": "No! I watched the whole film.",
+    "he": "לא! ראיתי את כל הסרט."
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where did Tomer and Julia go on Saturday?",
+     "he": "לאן נסעו תומר ויוליה בשבת?"
+    },
+    "options": [
+     {
+      "en": "To the cinema",
+      "he": "לקולנוע"
+     },
+     {
+      "en": "To the lake",
+      "he": "לאגם"
+     },
+     {
+      "en": "To Potsdam",
+      "he": "לפוטסדאם"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What happened at the cinema?",
+     "he": "מה קרה בקולנוע?"
+    },
+    "options": [
+     {
+      "en": "Tomer fell asleep",
+      "he": "תומר נרדם"
+     },
+     {
+      "en": "Julia didn't like the film",
+      "he": "הסרט לא מצא חן בעיני יוליה"
+     },
+     {
+      "en": "Lukas came along too",
+      "he": "גם לוקאס הצטרף"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "What did Lukas do at the weekend?",
+     "he": "מה לוקאס עשה בסוף השבוע?"
+    },
+    "options": [
+     {
+      "en": "He went to the lake",
+      "he": "הוא נסע לאגם"
+     },
+     {
+      "en": "He worked",
+      "he": "הוא עבד"
+     },
+     {
+      "en": "He stayed at home and watched a film",
+      "he": "הוא נשאר בבית וראה סרט"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9,
+     11
+    ]
+   }
+  ]
+ },
+ "de28": {
+  "title": {
+   "en": "Julia's brother",
+   "he": "האח של יוליה"
+  },
+  "lines": [
+   {
+    "who": "Tomer",
+    "t": "Anna, wer ist das? Kennst du ihn?",
+    "en": "Anna, who's that? Do you know him?",
+    "he": "אנה, מי זה? את מכירה אותו?"
+   },
+   {
+    "who": "Anna",
+    "t": "Ja, ich kenne ihn gut. Das ist Max, der Bruder von Julia.",
+    "en": "Yes, I know him well. That's Max, Julia's brother.",
+    "he": "כן, אני מכירה אותו טוב. זה מקס, האח של יוליה."
+   },
+   {
+    "who": "Tomer",
+    "t": "Ihr Bruder? Und wie findest du ihn?",
+    "en": "Her brother? And what do you think of him?",
+    "he": "האח שלה? ומה דעתך עליו?"
+   },
+   {
+    "who": "Anna",
+    "t": "Ich finde ihn sehr nett. Er ist Lehrer in Potsdam.",
+    "en": "I think he's very nice. He's a teacher in Potsdam.",
+    "he": "הוא נראה לי נחמד מאוד. הוא מורה בפוטסדאם.",
+    "use": true
+   },
+   {
+    "who": "Max",
+    "t": "Hallo! Ich bin Max. Ich kenne dich, oder?",
+    "en": "Hi! I'm Max. I know you, don't I?",
+    "he": "היי! אני מקס. אני מכיר אותך, נכון?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich glaube nicht. Ich heiße Tomer.",
+    "en": "I don't think so. My name is Tomer.",
+    "he": "אני לא חושב. קוראים לי תומר."
+   },
+   {
+    "who": "Max",
+    "t": "Doch! Ich habe dich gestern im Supermarkt gesehen.",
+    "en": "Yes, I do! I saw you in the supermarket yesterday.",
+    "he": "כן, כן! ראיתי אותך אתמול בסופרמרקט.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Ach so, stimmt! Ich habe dich auch gesehen.",
+    "en": "Oh, right! I saw you too.",
+    "he": "אה, נכון! גם אני ראיתי אותך.",
+    "use": true
+   },
+   {
+    "who": "Max",
+    "t": "Und meine Schwester? Wie findest du sie?",
+    "en": "And my sister? What do you think of her?",
+    "he": "ואחותי? מה דעתך עליה?",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Julia? Ich … ich finde sie sehr nett.",
+    "en": "Julia? I… I think she's very nice.",
+    "he": "יוליה? היא… היא נראית לי נחמדה מאוד."
+   },
+   {
+    "who": "Max",
+    "t": "Sehr nett? Gut! Ich glaube, sie mag dich auch.",
+    "en": "Very nice? Good! I think she likes you too.",
+    "he": "נחמדה מאוד? יופי! נראה לי שגם היא מחבבת אותך."
+   },
+   {
+    "who": "Anna",
+    "t": "Na ja … und jetzt hat Tomer keine Zeit mehr für uns!",
+    "en": "Well… and now Tomer has no time for us any more!",
+    "he": "נו… ועכשיו לתומר כבר אין זמן בשבילנו!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Who is Max?",
+     "he": "מי זה מקס?"
+    },
+    "options": [
+     {
+      "en": "Julia's brother",
+      "he": "האח של יוליה"
+     },
+     {
+      "en": "Anna's boyfriend",
+      "he": "החבר של אנה"
+     },
+     {
+      "en": "A teacher from Tel Aviv",
+      "he": "מורה מתל אביב"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "Where did Max see Tomer?",
+     "he": "איפה מקס ראה את תומר?"
+    },
+    "options": [
+     {
+      "en": "At the station",
+      "he": "בתחנה"
+     },
+     {
+      "en": "In the supermarket",
+      "he": "בסופרמרקט"
+     },
+     {
+      "en": "At the cinema",
+      "he": "בקולנוע"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Max tell Tomer at the end?",
+     "he": "מה מקס אומר לתומר בסוף?"
+    },
+    "options": [
+     {
+      "en": "Julia has a boyfriend",
+      "he": "שליוליה יש חבר"
+     },
+     {
+      "en": "Julia lives in Potsdam",
+      "he": "שיוליה גרה בפוטסדאם"
+     },
+     {
+      "en": "Julia likes Tomer too",
+      "he": "שגם יוליה מחבבת את תומר"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     10
+    ]
+   }
+  ]
+ },
+ "de29": {
+  "title": {
+   "en": "Whose jacket?",
+   "he": "של מי הז׳קט?"
+  },
+  "lines": [
+   {
+    "who": "Frau Roth",
+    "t": "Tomer, schmeckt es dir?",
+    "en": "Tomer, do you like the food?",
+    "he": "תומר, טעים לך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, sehr! Das schmeckt mir wirklich gut.",
+    "en": "Yes, very much! I really like it.",
+    "he": "כן, מאוד! זה ממש טעים לי.",
+    "use": true
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Das ist schön. Möchtest du noch etwas?",
+    "en": "That's nice. Would you like some more?",
+    "he": "יופי. רוצה עוד?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, gern! Und wo ist Max heute?",
+    "en": "Yes, please! And where's Max today?",
+    "he": "כן, בשמחה! ואיפה מקס היום?"
+   },
+   {
+    "who": "Julia",
+    "t": "Ihm geht es nicht so gut. Er ist zu Hause geblieben.",
+    "en": "He's not so well. He stayed at home.",
+    "he": "הוא לא מרגיש כל כך טוב. הוא נשאר בבית.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Echt? Kann ich ihm helfen?",
+    "en": "Really? Can I help him?",
+    "he": "באמת? אני יכול לעזור לו?",
+    "use": true
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Danke, Tomer. Ich rufe ihn heute Abend an.",
+    "en": "Thanks, Tomer. I'll call him this evening.",
+    "he": "תודה, תומר. אני אתקשר אליו הערב.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Tomer, wem gehört die Jacke hier? Ist das deine?",
+    "en": "Tomer, whose is this jacket? Is it yours?",
+    "he": "תומר, של מי הז׳קט הזה? הוא שלך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Nein, die gehört mir nicht. Sie ist zu klein für mich!",
+    "en": "No, it isn't mine. It's too small for me!",
+    "he": "לא, הוא לא שלי. הוא קטן עליי!"
+   },
+   {
+    "who": "Frau Roth",
+    "t": "Die gehört Max. Und Tomer, passt dir Freitag? Dann kommt Max auch.",
+    "en": "It's Max's. And Tomer, does Friday work for you? Max is coming then too.",
+    "he": "הוא של מקס. ותומר, יום שישי מתאים לך? אז גם מקס בא."
+   },
+   {
+    "who": "Tomer",
+    "t": "Freitag passt mir gut. Vielen Dank!",
+    "en": "Friday works for me. Thank you very much!",
+    "he": "יום שישי מתאים לי. תודה רבה!"
+   },
+   {
+    "who": "Julia",
+    "t": "Und am Freitag macht Tomer den Kuchen!",
+    "en": "And on Friday Tomer makes the cake!",
+    "he": "וביום שישי תומר מכין את העוגה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why isn't Max at dinner?",
+     "he": "למה מקס לא בארוחה?"
+    },
+    "options": [
+     {
+      "en": "He has to work",
+      "he": "הוא צריך לעבוד"
+     },
+     {
+      "en": "He isn't well",
+      "he": "הוא לא מרגיש טוב"
+     },
+     {
+      "en": "He is in Potsdam",
+      "he": "הוא בפוטסדאם"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Whose jacket is it?",
+     "he": "של מי הז׳קט?"
+    },
+    "options": [
+     {
+      "en": "Max's",
+      "he": "של מקס"
+     },
+     {
+      "en": "Tomer's",
+      "he": "של תומר"
+     },
+     {
+      "en": "Julia's",
+      "he": "של יוליה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "q": {
+     "en": "What will Tomer do on Friday?",
+     "he": "מה תומר יעשה ביום שישי?"
+    },
+    "options": [
+     {
+      "en": "Call Max",
+      "he": "יתקשר למקס"
+     },
+     {
+      "en": "Buy a jacket",
+      "he": "יקנה ז׳קט"
+     },
+     {
+      "en": "Come to dinner and make the cake",
+      "he": "יבוא לארוחה ויכין את העוגה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9,
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "de30": {
+  "title": {
+   "en": "Eight degrees and a lake",
+   "he": "שמונה מעלות ואגם"
+  },
+  "lines": [
+   {
+    "who": "Dr. Wolf",
+    "t": "Guten Tag! Was fehlt Ihnen?",
+    "en": "Hello! What's the matter?",
+    "he": "שלום! מה הבעיה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich fühle mich nicht gut. Ich habe Kopfschmerzen und Fieber.",
+    "en": "I don't feel well. I have a headache and a temperature.",
+    "he": "אני לא מרגיש טוב. יש לי כאב ראש וחום.",
+    "use": true
+   },
+   {
+    "who": "Dr. Wolf",
+    "t": "Seit wann haben Sie das?",
+    "en": "How long have you had it?",
+    "he": "ממתי יש לך את זה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Seit drei Tagen. Und ich habe auch Halsschmerzen.",
+    "en": "For three days. And I have a sore throat too.",
+    "he": "כבר שלושה ימים. ויש לי גם כאב גרון.",
+    "use": true
+   },
+   {
+    "who": "Dr. Wolf",
+    "t": "Was haben Sie am Wochenende gemacht?",
+    "en": "What did you do at the weekend?",
+    "he": "מה עשית בסוף השבוע?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Am Samstag bin ich an den See gefahren. Es war kalt, aber sehr schön.",
+    "en": "On Saturday I went to the lake. It was cold, but very beautiful.",
+    "he": "בשבת נסעתי לאגם. היה קר, אבל מאוד יפה."
+   },
+   {
+    "who": "Dr. Wolf",
+    "t": "Bei acht Grad? Und dann sind Sie spät nach Hause gekommen?",
+    "en": "At eight degrees? And then you got home late?",
+    "he": "בשמונה מעלות? ואז חזרת הביתה מאוחר?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja … und am Sonntag bin ich im Kino eingeschlafen.",
+    "en": "Yes… and on Sunday I fell asleep in the cinema.",
+    "he": "כן… וביום ראשון נרדמתי בקולנוע.",
+    "use": true
+   },
+   {
+    "who": "Dr. Wolf",
+    "t": "Sie sind krank. Bleiben Sie bis Montag im Bett, und nehmen Sie die Tabletten dreimal am Tag.",
+    "en": "You're ill. Stay in bed until Monday, and take the tablets three times a day.",
+    "he": "אתה חולה. תישאר במיטה עד יום שני, וקח את הכדורים שלוש פעמים ביום."
+   },
+   {
+    "who": "Tomer",
+    "t": "Bis Montag? Aber ich muss arbeiten!",
+    "en": "Until Monday? But I have to work!",
+    "he": "עד יום שני? אבל אני צריך לעבוד!",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Arbeiten? Nein, Tomer. Du bist krank! Ich komme heute Abend mit Tee.",
+    "en": "Work? No, Tomer. You're ill! I'll come over this evening with tea.",
+    "he": "לעבוד? לא, תומר. אתה חולה! אני אבוא הערב עם תה."
+   },
+   {
+    "who": "Dr. Wolf",
+    "t": "Gute Besserung, Tomer!",
+    "en": "Get well soon, Tomer!",
+    "he": "רפואה שלמה, תומר!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What's wrong with Tomer?",
+     "he": "מה הבעיה של תומר?"
+    },
+    "options": [
+     {
+      "en": "His back and his feet hurt",
+      "he": "כואבים לו הגב והרגליים"
+     },
+     {
+      "en": "A headache, a temperature and a sore throat",
+      "he": "כאב ראש, חום וכאב גרון"
+     },
+     {
+      "en": "He is only tired",
+      "he": "הוא רק עייף"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1,
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "What did Tomer do at the weekend?",
+     "he": "מה תומר עשה בסוף השבוע?"
+    },
+    "options": [
+     {
+      "en": "He went to the lake when it was eight degrees",
+      "he": "הוא נסע לאגם כשהיו שמונה מעלות"
+     },
+     {
+      "en": "He stayed at home",
+      "he": "הוא נשאר בבית"
+     },
+     {
+      "en": "He worked",
+      "he": "הוא עבד"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "What does the doctor tell him to do?",
+     "he": "מה הרופאה אומרת לו לעשות?"
+    },
+    "options": [
+     {
+      "en": "Go back to work",
+      "he": "לחזור לעבודה"
+     },
+     {
+      "en": "Stay in bed until Monday and take tablets",
+      "he": "להישאר במיטה עד יום שני ולקחת כדורים"
+     },
+     {
+      "en": "Come back tomorrow",
+      "he": "לחזור מחר"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     8
+    ]
+   }
+  ]
+ },
+ "de31": {
+  "title": {
+   "en": "Thursday at ten",
+   "he": "יום חמישי בעשר"
+  },
+  "lines": [
+   {
+    "who": "Frau Neumann",
+    "t": "Guten Tag, Praxis Doktor Wolf!",
+    "en": "Hello, Dr Wolf's practice!",
+    "he": "שלום, המרפאה של ד״ר וולף!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Guten Tag, hier ist Tomer Ben-David. Ich hätte gern noch einen Termin.",
+    "en": "Hello, this is Tomer Ben-David. I'd like another appointment.",
+    "he": "שלום, מדבר תומר בן־דוד. הייתי רוצה לקבוע עוד תור."
+   },
+   {
+    "who": "Frau Neumann",
+    "t": "Einen Moment, bitte … Hätten Sie am Mittwoch um acht Zeit?",
+    "en": "One moment, please… Would you have time on Wednesday at eight?",
+    "he": "רגע אחד, בבקשה… יהיה לך זמן ביום רביעי בשמונה?",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Um acht? Das ist sehr früh. Wäre Donnerstag möglich?",
+    "en": "At eight? That's very early. Would Thursday be possible?",
+    "he": "בשמונה? זה מוקדם מאוד. יום חמישי יהיה אפשרי?",
+    "use": true
+   },
+   {
+    "who": "Frau Neumann",
+    "t": "Am Donnerstag … ja, um zehn. Würde Ihnen das passen?",
+    "en": "On Thursday… yes, at ten. Would that suit you?",
+    "he": "ביום חמישי… כן, בעשר. זה יתאים לך?",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, das wäre super. Und könnte ich mit Frau Doktor Wolf sprechen?",
+    "en": "Yes, that would be great. And could I speak to Dr Wolf?",
+    "he": "כן, זה יהיה מעולה. ואפשר לדבר עם ד״ר וולף?"
+   },
+   {
+    "who": "Frau Neumann",
+    "t": "Sie ist gerade nicht da. Kann sie Sie zurückrufen?",
+    "en": "She isn't here at the moment. Can she call you back?",
+    "he": "היא לא נמצאת כרגע. היא יכולה לחזור אליך?",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, gern. Sie hat meine Nummer.",
+    "en": "Yes, please. She has my number.",
+    "he": "כן, בבקשה. יש לה את המספר שלי."
+   },
+   {
+    "who": "Frau Neumann",
+    "t": "Gut. Und wie ist Ihr Nachname? Würden Sie das bitte buchstabieren?",
+    "en": "Good. And what's your surname? Would you spell it, please?",
+    "he": "טוב. ומה שם המשפחה שלך? תוכל לאיית אותו, בבקשה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ben-David: B, E, N, und dann David, mit V wie Vater.",
+    "en": "Ben-David: B, E, N, and then David, with a V as in \"Vater\".",
+    "he": "בן־דוד: B,‏ E,‏ N, ואז David, עם V כמו Vater."
+   },
+   {
+    "who": "Frau Neumann",
+    "t": "Danke. Also, bis Donnerstag um zehn!",
+    "en": "Thank you. So, see you on Thursday at ten!",
+    "he": "תודה. אז נתראה ביום חמישי בעשר!"
+   },
+   {
+    "who": "Tomer",
+    "t": "Vielen Dank! Bis Donnerstag!",
+    "en": "Thank you very much! See you on Thursday!",
+    "he": "תודה רבה! נתראה ביום חמישי!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why doesn't Tomer take Wednesday?",
+     "he": "למה תומר לא לוקח את יום רביעי?"
+    },
+    "options": [
+     {
+      "en": "Eight o'clock is too early for him",
+      "he": "שמונה מוקדם מדי בשבילו"
+     },
+     {
+      "en": "He works on Wednesday",
+      "he": "הוא עובד ביום רביעי"
+     },
+     {
+      "en": "The doctor isn't there on Wednesday",
+      "he": "הרופאה לא נמצאת ביום רביעי"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "When is the new appointment?",
+     "he": "מתי התור החדש?"
+    },
+    "options": [
+     {
+      "en": "Wednesday at eight",
+      "he": "יום רביעי בשמונה"
+     },
+     {
+      "en": "Thursday at ten",
+      "he": "יום חמישי בעשר"
+     },
+     {
+      "en": "Friday at ten",
+      "he": "יום שישי בעשר"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4,
+     10
+    ]
+   },
+   {
+    "q": {
+     "en": "Why can't Tomer speak to Dr Wolf?",
+     "he": "למה תומר לא יכול לדבר עם ד״ר וולף?"
+    },
+    "options": [
+     {
+      "en": "She is ill",
+      "he": "היא חולה"
+     },
+     {
+      "en": "She isn't there at the moment",
+      "he": "היא לא נמצאת כרגע"
+     },
+     {
+      "en": "She doesn't speak English",
+      "he": "היא לא מדברת אנגלית"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     6
+    ]
+   }
+  ]
  }
 };

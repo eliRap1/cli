@@ -155,19 +155,24 @@ export function headline(list) {
 // A concrete plan of the form "after X, I practise" makes people more likely to act on an intention
 // (implementation intentions; Gollwitzer & Sheeran 2006). This turns the plan into a repeating
 // calendar reminder the phone itself will fire — no server or notification permission needed.
-export function reminderIcs({ time = '08:00', minutes = 10, title, note = '', now = new Date() }) {
+// weekday (0 Sunday … 6 Saturday, as Date.getDay): a weekly event on that day instead of a daily one — the
+// "When do you talk?" slot of the talk kit (ROADMAP B8). The first event is the next one still ahead.
+export const ICS_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+export function reminderIcs({ time = '08:00', minutes = 10, title, note = '', now = new Date(), weekday = null }) {
   const [hh, mm] = time.split(':').map(Number);
   const p = (n) => String(n).padStart(2, '0');
   const local = (d) => `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+  const weekly = Number.isInteger(weekday) && weekday >= 0 && weekday <= 6;
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm);
-  if (start <= now) start.setDate(start.getDate() + 1);
+  if (weekly) start.setDate(start.getDate() + ((weekday - start.getDay() + 7) % 7));
+  if (start <= now) start.setDate(start.getDate() + (weekly ? 7 : 1));
   const end = new Date(start.getTime() + minutes * 60000);
   const esc = (s) => String(s).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
   return [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Daber//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-    `UID:daber-daily-${start.getTime()}@daber`,
+    `UID:daber-${weekly ? 'weekly' : 'daily'}-${start.getTime()}@daber`,
     `DTSTAMP:${now.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
-    `DTSTART:${local(start)}`, `DTEND:${local(end)}`, 'RRULE:FREQ=DAILY',
+    `DTSTART:${local(start)}`, `DTEND:${local(end)}`, weekly ? `RRULE:FREQ=WEEKLY;BYDAY=${ICS_DAYS[weekday]}` : 'RRULE:FREQ=DAILY',
     `SUMMARY:${esc(title)}`, `DESCRIPTION:${esc(note)}`,
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(title)}`, 'TRIGGER:PT0M', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR',

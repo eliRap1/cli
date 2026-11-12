@@ -104,7 +104,12 @@ for (const id of ids) {
   for (const u of c.units || []) {
     if (u.cando !== undefined) need(Array.isArray(u.cando) && u.cando.length >= 2 && u.cando.length <= 3 && u.cando.every(pair), `${u.id}: cando must be 2–3 statements, each en+he`);
     if (u.culture !== undefined) need(pair(u.culture) && u.culture.en.split('\n').length <= 3 && u.culture.he.split('\n').length <= 3, `${u.id}: culture must be en+he, at most 3 lines`);
-    if (u.talk !== undefined) need(pair(u.talk) && Array.isArray(u.talk.q) && u.talk.q.length === 3 && u.talk.q.every(pair), `${u.id}: talk needs en+he and q: 3 questions, each en+he`);
+    if (u.talk !== undefined) {
+      need(pair(u.talk) && Array.isArray(u.talk.q) && u.talk.q.length === 3 && u.talk.q.every(pair), `${u.id}: talk needs en+he and q: 3 questions, each en+he`);
+      // (the model answer of "Say it your way": one per question, or one for the whole task; its words: below)
+      const m = u.talk?.model;
+      if (m !== undefined) need(text(m) || (Array.isArray(m) && m.length === (u.talk.q || []).length && m.every(text)), `${u.id}: talk.model must be one answer per question, or one string`);
+    }
     if (u.topic !== undefined) need(typeof u.topic === 'string' && TOPIC.test(u.topic), `${u.id}: topic must be a short lower-case English tag ("food", "meeting people")`);
     if (u.reply !== undefined) {
       const r = u.reply || {};
@@ -236,6 +241,8 @@ for (const id of ids) {
     need(Array.isArray(so?.pairs) && so.pairs.length >= 10 && so.pairs.length <= 20 && so.pairs.every((p) => strings(p) && p.length === 2 && p[0] !== p[1]),
       `${at}: pairs must be 10–20 pairs of two different words`);
     need(unitIds.has(so?.until), `${at}: until must be a unit id`);
+    // (a contrast only one country's voices make: z / s in voices from Spain)
+    if (so?.region !== undefined) need(typeof so.region === 'string' && /^[A-Z]{2}$/.test(so.region), `${at}: region must be a country code of two capital letters ('ES')`);
   }
 
   // ── Words lane ──
@@ -261,6 +268,17 @@ for (const id of ids) {
         const d = cov.checkDrills(built);
         errs.push(...d.errs);
         warns.push(...d.warns);
+        // A unit's model answer is said by the learner: every word of it taught by the end of the unit. The
+        // Russian course teaches spelling to people who speak Russian, so there it is only a note.
+        const { STAND_IN } = await import('../js/grade.js');
+        for (const u of built.units) {
+          const m = u.talk?.model;
+          if (!m) continue;
+          const known = cov.knownAfter(built, u.index, { stories: 'through' });
+          const said = (Array.isArray(m) ? m : [m]).map((x) => String(x).replaceAll(STAND_IN, ' '));
+          const unknown = [...new Set(said.flatMap((x) => cov.unknownIn(x, known, built).unknown))];
+          if (unknown.length) (id === 'ru' ? warns : errs).push(`${u.id}: talk.model words not taught by the end of the unit: ${unknown.join(', ')}`);
+        }
       }
     } catch (e) {
       errs.push(`cannot build the course: ${e.message}`);

@@ -20,7 +20,9 @@ function blank() {
     course: null,
     settings: {
       minutes: 10, strictAccents: false, rate: 1, voices: {}, theme: 'auto',
-      audio: true, mic: true, aiKey: '', aiModel: 'claude-opus-5-5',
+      // aiModel '' = the cheapest row of js/ai.js MODELS, which aiModel() there puts in its place. (This file
+      // cannot import ai.js for it: ai.js reads the state as it loads, so each would wait for the other.)
+      audio: true, mic: true, aiKey: '', aiModel: '',
       retention: RETENTION, // pace (ROADMAP B20): 0.9 steady, 0.85 faster
     },
     courses: {},

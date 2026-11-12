@@ -1,7 +1,8 @@
 // The Talk tab (W1-T, ROADMAP B2), in place of the Tutor tab: everything for speaking, with or without a key,
-// each one tap away — scenes, the conversations learned so far (heard again, or one part played), quick
-// questions (the engine's `qa` mode), "Say it your way" (#/say?unit=…: a minute of free speaking on a unit's
-// topic), and the AI tutor's card. Without a key the tutor is one honest line and a way to Settings.
+// each one tap away — scenes, the conversations learned so far (heard again, or one part played), the Listen
+// screen (connected listening has no tab of its own), quick questions (the engine's `qa` mode), "Say it your
+// way" (#/say?unit=…: a minute of free speaking on a unit's topic), and the AI tutor's card. Without a key the
+// tutor is one honest line and a way to Settings.
 
 import { h, icon, tl, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
@@ -12,7 +13,9 @@ import { speak, stopSpeaking, canRecognize } from '../tts.js';
 import { storyUnlocked, drillCount, learner, promptOf, withName, addOwnItem } from '../engine.js';
 import { aiReady, aiModel, modelName, money, estimateCost, cheapestModel, sayCorrections, aiProblem } from '../ai.js';
 import * as S from '../scenes.js';
+import * as L from '../listen.js';
 import { inDays, MIC_GONE, put } from './scene.js';
+import { connectedMinutes } from './listen.js';
 // (the story view, for whether it takes a part to play: #/story?unit=…&role=…)
 import * as storyView from './story.js';
 
@@ -64,19 +67,17 @@ function convCard(course, cs) {
   const lead = t(course.script ? 'tkConvLeadRead' : roles ? 'tkConvLead' : 'tkConvLeadListen');
   if (!units.length) return card('.tk-conv', t('tkConv'), lead, h('p.hint', t('tkConvNone')));
   const row = (u) => {
-    const lines = u.story.lines || [];
-    const counts = new Map();
-    for (const l of lines) if (l.who) counts.set(l.who, (counts.get(l.who) || 0) + 1);
-    // (as in the story view: a part worth playing has two lines or more, and someone to talk to)
-    const cast = [...counts].filter(([, n]) => n >= 2).map(([who]) => who);
+    // (the parts the story view offers: two lines or more, and someone to talk to)
+    const cast = storyView.partsOf(u.story.lines || []);
     const title = pick(u.story.title) || pick(u.title);
+    // (opened from here, the story comes back here when it ends)
     return h('li.tk-item',
       h('div.tk-head', h('div.tk-title', h('bdi', title)), h('div.tk-sub', t('tkUnitN', { n: u.index + 1 }), ' · ', pick(u.title))),
       h('div.tk-btns',
-        h('button.btn.ghost.small', { type: 'button', 'aria-label': `${t(course.script ? 'tkRead' : 'tkListen')}: ${title}`, onclick: () => go('story?unit=' + u.id) },
+        h('button.btn.ghost.small', { type: 'button', 'aria-label': `${t(course.script ? 'tkRead' : 'tkListen')}: ${title}`, onclick: () => go(`story?unit=${u.id}&from=talk`) },
           icon(course.script ? 'eye' : 'play', 18), ' ', t(course.script ? 'tkRead' : 'tkListen')),
-        roles && cast.length >= 2 ? cast.map((who) => h('button.btn.ghost.small.tk-role', {
-          type: 'button', onclick: () => go(`story?unit=${u.id}&role=${encodeURIComponent(who)}`),
+        roles && cast.length ? cast.map((who) => h('button.btn.ghost.small.tk-role', {
+          type: 'button', onclick: () => go(`story?unit=${u.id}&role=${encodeURIComponent(who)}&from=talk`),
         }, icon('mic', 18), ' ', t('storyBe', { who }))) : null));
   };
   const list = h('ul.tk-list', units.map((u, i) => {
@@ -89,6 +90,19 @@ function convCard(course, cs) {
     onclick: () => { [...list.children].forEach((li) => { li.hidden = false; }); more.remove(); },
   }, t('tkShowAll', { n: units.length })) : null;
   return card('.tk-conv', t('tkConv'), lead, list, more);
+}
+
+// ── Listen: the Listen screen (#/listen) has no tab; it is one tap from here and from the Course screen ──
+// This week's connected listening (reading, in the literacy course), and whether something is ready again.
+function listenCard(course, cs, now) {
+  const reads = !!course.script;
+  const week = connectedMinutes(course, { days: 7, now });
+  const due = L.dueListens(course, cs, now).length;
+  return card('.tk-listen', t(reads ? 'lsTitleRead' : 'lsTitle'), t(reads ? 'lsLeadRead' : 'lsLead'),
+    h('div.tk-row', h('span.tk-count', t(reads ? 'lsWeekRead' : 'lsWeek', { n: week })),
+      h('button.btn.primary.small', { type: 'button', onclick: () => go('listen') },
+        icon(reads ? 'eye' : 'ear', 18), ' ', t(reads ? 'tkRead' : 'tkListen'))),
+    due ? h('p.hint', t(reads ? 'lsDueNowRead' : 'lsDueNow')) : null);
 }
 
 // ── Quick questions (engine mode qa) ──
@@ -141,6 +155,7 @@ function talkView() {
     h('p.lead', t('tkLead')),
     scenesCard(course, cs, now),
     convCard(course, cs),
+    listenCard(course, cs, now),
     quickCard(course, cs, me),
     sayCard(course, cs),
     aiCard());

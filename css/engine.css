@@ -43,7 +43,10 @@
 .fb .word-frame { text-align: start; background: var(--scrim); }
 
 /* ── transformation drill: the sentence to start from, what to change ───────── */
-.drill { display: flex; flex-direction: column; align-items: center; gap: var(--s2); width: 100%; }
+/* (div.drill only: Home's tiles are button.drill of css/app.css, and keep their grid. The prompt keeps the
+   tile's frame from there, but it is not a button: no press effect) */
+div.drill { display: flex; flex-direction: column; align-items: center; gap: var(--s2); width: 100%; }
+div.drill:active { transform: none; border-color: var(--line); }
 .drill-from { display: flex; align-items: center; justify-content: center; gap: var(--s3); flex-wrap: wrap; }
 .drill-from .big-tl { font-size: var(--t-2xl); }
 .drill-arrow::before { content: "↓"; display: block; font-size: var(--t-xl); line-height: 1; color: var(--faint); }

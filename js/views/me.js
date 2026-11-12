@@ -1,4 +1,316 @@
-// View module for the About me screen (W1-K, ROADMAP B9).
-// Stub created in Wave 0: js/app.js already imports it once, so the owning package only fills this file and
-// registers itself through js/registry.js — registerRoute('me', …).
-export {};
+// About me (#/me, ROADMAP B9) and the goal with its teaching order (#/goal, B25), plus the pieces other screens
+// show: the goal question and "about you" of the onboarding, the Settings card and the Home line.
+// The logic is in js/kit.js; this file only draws it.
+
+import { h, icon, go, leave, toast, tl } from '../ui.js';
+import { t } from '../i18n.js';
+import { state, save, courseState, pace, recentAccuracy, todayMs, newToday } from '../store.js';
+import { COURSES } from '../courses.js';
+import { registerRoute } from '../registry.js';
+import { learner, meaningWithName, promptOf } from '../engine.js';
+import { segmented } from './parts.js';
+import { aiReady } from '../ai.js';
+import {
+  GENDERS, ME_LEN, AGE_MIN, AGE_MAX, updateMe, nameExample, goalsFor, tracksOf, setGoal, goalUnits, trackProgress,
+  unitMet, tripPlan, planKey, packPlan, unpackPlan, planVerdict, dateTs, dateOf,
+} from '../kit.js';
+
+const pick = (o) => (o ? o[state.ui] || o.en : '');
+let fieldId = 0;
+
+// A date as people say it: "26 Dec" (with the year when it is not this one).
+export function fmtDate(ts, ui = state.ui, now = Date.now()) {
+  const d = new Date(ts);
+  const year = d.getFullYear() !== new Date(now).getFullYear();
+  return d.toLocaleDateString(ui === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
+}
+
+// A labelled field: the label names the control, the line under it describes it.
+function field(label, control, sub = null) {
+  const id = `me-f${++fieldId}`;
+  control.id = id;
+  if (sub) control.setAttribute('aria-describedby', id + '-d');
+  return h('div.me-field', h('label.me-k', { htmlFor: id }, label), control, sub ? h('div.sub', { id: id + '-d' }, sub) : null);
+}
+// The same for a group of buttons, named by its label.
+function group(label, control, sub = null) {
+  const id = `me-g${++fieldId}`;
+  control.setAttribute('aria-labelledby', id);
+  if (sub) control.setAttribute('aria-describedby', id + '-d');
+  return h('div.me-field', h('span.me-k', { id }, label), control, sub ? h('div.sub', { id: id + '-d' }, sub) : null);
+}
+
+// The name's effect, shown as the learner types: a sentence of the course with their name in it — or why it
+// is not there (a name in Hebrew letters goes into the Hebrew meanings, not into a Spanish sentence).
+function namePreview(course) {
+  const box = h('div.me-preview', { 'aria-live': 'polite' });
+  const paint = () => {
+    const me = learner();
+    const ex = nameExample(course, me);
+    const name = String(me.name || '').trim();
+    box.replaceChildren();
+    if (!ex || !name) return;
+    if (ex.t === ex.item.t) {
+      const cyr = /^ru/.test(course.lang || '');
+      box.append(h('p.hint', t(cyr ? 'meNameCyr' : 'meNameLatin', { lang: course.name[state.ui] })));
+      return;
+    }
+    box.append(h('span.me-preview-k', t('meNameEx', { lang: course.name[state.ui] })), ' ',
+      h('bdi', tl(ex.t, course, 'b')), h('span.sub', meaningWithName(promptOf(ex.item, state.ui, me), state.ui, me, ex.item)));
+  };
+  paint();
+  return { node: box, paint };
+}
+
+// Name and "talk to me as": the two details that change the course itself (the onboarding asks only these).
+export function meQuick(course, { onChange = null } = {}) {
+  const me = learner();
+  const preview = namePreview(course);
+  const name = h('input.me-input', {
+    type: 'text', value: me.name || '', maxLength: ME_LEN.name, autocomplete: 'given-name', autocapitalize: 'words', spellcheck: false,
+    oninput: (e) => { updateMe({ name: e.target.value }); save(); preview.paint(); onChange?.(); },
+  });
+  const gender = segmented(GENDERS.map((g) => [g, t('meGender_' + g)]), me.gender || null, (v) => { updateMe({ gender: v }); save(); preview.paint(); onChange?.(); }, '.me-seg');
+  return h('div.me-quick',
+    field(t('meName'), name, t('meNameSub')),
+    preview.node,
+    group(t('meGender'), gender, t('meGenderSub')));
+}
+
+function meView() {
+  const course = COURSES[state.course];
+  const me = learner();
+  const text = (key, len, extra = {}) => h('input.me-input', {
+    type: 'text', value: me[key] || '', maxLength: len, spellcheck: false, ...extra,
+    oninput: (e) => { updateMe({ [key]: e.target.value }); save(); },
+  });
+  const age = h('input.me-input.me-age', {
+    type: 'number', inputMode: 'numeric', min: AGE_MIN, max: AGE_MAX, step: 1, value: me.age || '',
+    oninput: (e) => { updateMe({ age: e.target.value === '' ? null : e.target.value }); save(); },
+  });
+  const ai = segmented([[false, t('off')], [true, t('on')]], me.aiOk === true, (v) => { updateMe({ aiOk: v }); save(); });
+  const cs = courseState(course.id, course.defaultProfile);
+  const goal = cs.ext.goal;
+  return h('div.page.me-page',
+    h('header.top',
+      h('button.icon-btn', { type: 'button', 'aria-label': t('back'), onclick: () => leave('settings') }, icon('back')),
+      h('h1', t('meTitle'))),
+    h('p.lead', t('meLead')),
+    h('section.card.me-card',
+      meQuick(course),
+      field(t('meCity'), text('city', ME_LEN.city, { autocomplete: 'address-level2' }), t('meCitySub')),
+      field(t('meJob'), text('job', ME_LEN.job, { autocomplete: 'organization-title' }), t('meJobSub')),
+      field(t('meAge'), age, t('meAgeSub')),
+      field(t('meFamily'), text('family', ME_LEN.family), t('meFamilySub'))),
+    h('section.card.me-card',
+      group(t('meAi'), ai, t('meAiSub')),
+      aiReady() ? null : h('p.hint.me-start', t('meAiNoKey'))),
+    h('section.card.me-card',
+      h('div.me-goal',
+        h('div', h('div.me-k', t('glYourGoal')), h('div.sub', goal && goal.kind !== 'none' ? t('gl_' + goal.kind) + (goal.date ? ` · ${fmtDate(dateTs(goal.date))}` : '') : t('gl_none'))),
+        h('button.btn.ghost.small', { type: 'button', onclick: () => go('goal') }, t('meEdit')))),
+    h('p.hint', t('meDevice')),
+    h('button.btn.link.danger.me-clear', {
+      type: 'button',
+      onclick: () => {
+        if (!confirm(t('meClearConfirm'))) return;
+        delete state.ext.me;
+        save();
+        toast(t('meCleared'));
+        window.dispatchEvent(new Event('app:render'));
+      },
+    }, t('meClear')));
+}
+
+// ── goal ────────────────────────────────────────────────────────────────────────────────────────────────
+
+// The goal question. compact: chips with the chosen one's line under them (the onboarding); otherwise one
+// button per goal, with its line. A trip takes an optional date. onChange({ kind, date }).
+export function goalPicker(course, { kind = null, date = '', onChange, compact = false, offer = goalsFor(course) } = {}) {
+  let cur = kind, day = date || '';
+  const wrap = h('div.gl-pick' + (compact ? '.compact' : ''));
+  const tomorrow = dateOf(Date.now() + 86400000);
+  const dateInput = h('input.me-input.gl-date', {
+    type: 'date', min: tomorrow, value: day,
+    onchange: (e) => { day = e.target.value || ''; onChange?.({ kind: cur, date: day }); },
+  });
+  const dateRow = h('div.gl-date-row', field(t('glDate'), dateInput),
+    h('button.btn.link.small', { type: 'button', onclick: () => { day = ''; dateInput.value = ''; onChange?.({ kind: cur, date: '' }); } }, t('glDateClear')));
+  const line = h('p.sub.gl-line', { 'aria-live': 'polite' });
+  const paint = () => {
+    for (const b of wrap.querySelectorAll('[data-goal]')) {
+      const on = b.dataset.goal === cur;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    dateRow.hidden = cur !== 'travel';
+    line.textContent = compact && cur ? t(`gl_${cur}Sub`) : '';
+  };
+  const choose = (g) => { cur = g; if (g !== 'travel') day = ''; paint(); onChange?.({ kind: cur, date: day }); };
+  const buttons = offer.map((g) => (compact
+    ? h('button.chip', { type: 'button', 'data-goal': g, onclick: () => choose(g) }, t('gl_' + g))
+    : h('button.gl-opt', { type: 'button', 'data-goal': g, onclick: () => choose(g) },
+      h('span.gl-opt-t', t('gl_' + g)), h('span.sub', t(`gl_${g}Sub`)), icon('check', 20))));
+  wrap.append(h(compact ? 'div.chips' : 'div.gl-opts', { role: 'group', 'aria-label': t('glTitle') }, buttons), ...(compact ? [line] : []), dateRow);
+  paint();
+  return wrap;
+}
+
+// What the estimate says, in words, for the verdict of kit.js planVerdict.
+function verdictText(v, plan, minutes) {
+  const trip = plan.until ? fmtDate(plan.until) : '';
+  const all = (r) => fmtDate(r.doneAt);
+  switch (v.kind) {
+    case 'met': return t('glAllMet');
+    case 'past': return t('glPast', { date: trip });
+    case 'mineDone': return t('glMineDone', { min: minutes, of: plan.of, date: all(v.mine), trip });
+    case 'need': return `${t('glMineShort', { min: minutes, n: v.mine?.by ?? plan.doneNow, of: plan.of, trip })} ${t('glNeed', { min: v.need.min, of: plan.of, date: all(v.need) })}`;
+    case 'none': return t('glNone', { min: v.best.min, n: v.best.by, of: plan.of, trip });
+    case 'noDate': return t('glNoDate', { min: minutes, of: plan.of, date: all(v.mine) });
+    default: return t('glNoDateYear', { min: minutes, n: v.mine?.by ?? plan.doneNow, of: plan.of });
+  }
+}
+
+// The learner's estimate: from the cache when nothing it depends on has changed, else worked out (and kept).
+// A course state that is not saved yet (the onboarding's) is never written to.
+function estimate(course, cs, { minutes, now = Date.now(), keep = true } = {}) {
+  const me = learner();
+  const p = pace(course.id, now);
+  const acc = recentAccuracy(course.id) ?? 0.85;
+  const key = planKey(course, cs, { minutes, now, pace: p, accuracy: acc, me });
+  const est = cs.ext?.goal?.est;
+  if (est && est.key === key) return { plan: unpackPlan(course, cs, est, now), pace: p };
+  const plan = tripPlan({ course, cs, minutes, now, pace: p, accuracy: acc, me, usedMs: keep ? todayMs(now, course.id) : 0, newToday: keep ? newToday(course.id, now) : 0 });
+  if (plan && keep && cs.ext.goal && !plan.past) { cs.ext.goal.est = packPlan(key, plan, now); save(); }
+  return { plan, pace: p };
+}
+
+// The estimate block: the verdict, a row per daily time, the button to take the time that covers the trip,
+// and how it was worked out. Worked out a moment after the screen is drawn (it runs the engine for weeks).
+export function planBlock(course, cs, { minutes = state.settings.minutes, keep = true, onUse = null } = {}) {
+  const box = h('div.gl-est', { 'aria-live': 'polite' }, h('p.sub', t('glWorking')));
+  const units = goalUnits(course, cs);
+  if (!units.length) return null;
+  let timer = setTimeout(() => {
+    timer = null;
+    if (!box.isConnected) return; // (the screen is gone: nothing to work out)
+    let res;
+    try { res = estimate(course, cs, { minutes, keep }); } catch (e) { console.error('goal estimate failed:', e); box.replaceChildren(); return; }
+    const { plan, pace: p } = res;
+    if (!plan) { box.replaceChildren(); return; }
+    const v = planVerdict(plan, minutes);
+    const kids = [h('p.gl-verdict', verdictText(v, plan, minutes))];
+    if (v.kind === 'need' && onUse !== false) {
+      // (in the onboarding a quiet button: "Start learning" stays the one main action there)
+      kids.push(h(keep ? 'button.btn.primary.small.gl-use' : 'button.btn.ghost.small.gl-use', {
+        type: 'button',
+        onclick: () => { state.settings.minutes = v.need.min; save(); toast(t('glUsed', { min: v.need.min })); (onUse || (() => window.dispatchEvent(new Event('app:render'))))(v.need.min); },
+      }, t('glUse', { min: v.need.min })));
+    }
+    if (plan.rows.length && !['met', 'past'].includes(v.kind)) {
+      const reach = (r) => (r.doneAt ? t('glRowAll', { date: fmtDate(r.doneAt) }) : plan.until ? t('glRowSome', { n: r.by, of: plan.of }) : t('glRowYear', { n: r.by, of: plan.of }));
+      const row = (r) => h('li' + (r.min === minutes ? '.mine' : ''),
+        h('span.gl-row-min', t('glRow', { min: r.min }), r.min === minutes ? h('span.sub', ` (${t('glYours')})`) : null),
+        h('span.gl-row-v', reach(r)));
+      kids.push(
+        h('div.label.gl-rows-k', t('glRows')),
+        h('ul.gl-rows', plan.rows.map(row)),
+        h('p.hint.gl-how', t('glHow', { pace: Math.round(p * 10) / 10 })));
+    }
+    box.replaceChildren(...kids);
+  }, 30);
+  box._cleanup = () => { if (timer) clearTimeout(timer); };
+  return box;
+}
+
+// The goal's units, with the ones met ticked (behind a button: twelve titles are a lot to scroll past).
+function unitsList(course, cs) {
+  const units = goalUnits(course, cs);
+  if (!units.length) return null;
+  const prog = trackProgress(course, cs, units);
+  const list = h('ol.gl-units', { hidden: true }, units.map((id) => {
+    const u = course.unitById[id];
+    const met = unitMet(course, cs, id);
+    return h('li' + (met ? '.met' : ''), met ? icon('check', 18) : h('span.gl-dot', { 'aria-hidden': 'true' }), h('span', pick(u.title)), met ? h('span.gl-sr', ` (${t('glUnitMet')})`) : null);
+  }));
+  const btn = h('button.btn.link.small', { type: 'button', 'aria-expanded': 'false', onclick: () => { list.hidden = !list.hidden; btn.setAttribute('aria-expanded', String(!list.hidden)); } }, t('glShowUnits'));
+  return h('div.gl-track', h('div.me-k', t('glUnits', { n: prog.done, of: prog.of })), btn, list);
+}
+
+function goalView() {
+  const course = COURSES[state.course];
+  const cs = courseState(course.id, course.defaultProfile);
+  const goal = cs.ext.goal || null;
+  const body = h('div.gl-body');
+  const paint = () => {
+    const g = cs.ext.goal;
+    body.querySelectorAll('.gl-est').forEach((b) => b._cleanup?.());
+    const hasTrack = !!(g && tracksOf(course)[g.kind]);
+    body.replaceChildren(...(g && g.kind !== 'none' ? [h('section.card.gl-card',
+      hasTrack ? unitsList(course, cs) : h('p.sub', t('glUsual')),
+      hasTrack ? planBlock(course, cs) : null)] : []));
+  };
+  const picker = goalPicker(course, {
+    kind: goal?.kind || null, date: goal?.date || '', offer: [...goalsFor(course), 'none'],
+    onChange: ({ kind, date }) => { setGoal(course, cs, kind, { date }); save(); paint(); },
+  });
+  paint();
+  const root = h('div.page.gl-page',
+    h('header.top',
+      h('button.icon-btn', { type: 'button', 'aria-label': t('back'), onclick: () => leave('') }, icon('back')),
+      h('h1', t('glTitle'))),
+    h('p.lead', t('glLead')),
+    h('section.card.gl-card', picker),
+    body);
+  root._cleanup = () => body.querySelectorAll('.gl-est').forEach((b) => b._cleanup?.());
+  return root;
+}
+
+// ── for other screens ───────────────────────────────────────────────────────────────────────────────────
+
+// Settings: one card that opens About me (js/views/settings.js).
+export function meSettingsCard() {
+  const me = learner();
+  const bits = [me.name, me.gender && me.gender !== 'x' ? t('meGender_' + me.gender) : null, me.city].filter(Boolean);
+  return h('section.card.me-entry',
+    h('div.me-goal',
+      h('div', h('h3', t('meTitle')), h('div.sub', bits.length ? bits.join(' · ') : t('meSettingsSub'))),
+      h('button.btn.ghost.small', { type: 'button', onclick: () => go('me') }, t('meEdit'))));
+}
+
+// Home: one line about the goal (js/views/home.js), or null. A trip with a date: how the daily time compares
+// with the trip (worked out after the screen is drawn, kept until something changes); a track without a
+// date: how far along it is; no goal yet in a course with a travel track: the question, once a link.
+export function goalLine(course, cs, now = Date.now()) {
+  const goal = cs.ext?.goal;
+  const units = goalUnits(course, cs);
+  const link = (label) => h('button.btn.link.small', { type: 'button', onclick: () => go('goal') }, label);
+  if (!goal) {
+    if (course.script || !tracksOf(course).travel) return null;
+    return h('section.card.callout.gl-home', icon('target'), h('div', h('div', t('glHomeAsk')), link(t('glHomeSet'))));
+  }
+  if (!units.length) return null;
+  const prog = trackProgress(course, cs, units);
+  if (prog.done === prog.of) return null;
+  const until = goal.kind === 'travel' ? dateTs(goal.date) : null;
+  if (until && until < now - 14 * 86400000) return null; // a trip long past: nothing to say on Home
+  const text = h('div.gl-home-t', until ? t('glHomeTrip', { trip: fmtDate(until) }) : t('glUnits', { n: prog.done, of: prog.of }));
+  const box = h('section.card.callout.gl-home', icon(until ? 'calendar' : 'target'), h('div', text, link(t('glYourGoal'))));
+  if (until) {
+    const minutes = state.settings.minutes;
+    const fill = () => {
+      let res;
+      try { res = estimate(course, cs, { minutes, now }); } catch (e) { console.error('goal estimate failed:', e); return; }
+      if (!res.plan) return;
+      text.textContent = `${t('glHomeTrip', { trip: fmtDate(until) })}: ${verdictText(planVerdict(res.plan, minutes), res.plan, minutes)}`;
+    };
+    // (from the cache at once; otherwise a moment after Home is drawn)
+    const est = cs.ext.goal.est;
+    if (est && est.key === planKey(course, cs, { minutes, now, pace: pace(course.id, now), accuracy: recentAccuracy(course.id) ?? 0.85, me: learner() })) fill();
+    else setTimeout(() => { if (box.isConnected) fill(); }, 60);
+  }
+  return box;
+}
+
+registerRoute('me', meView, { title: 'meTitle' });
+registerRoute('goal', goalView, { title: 'glTitle' });

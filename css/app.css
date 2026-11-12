@@ -1124,3 +1124,19 @@ html[dir="rtl"] .pl-words { justify-content: flex-end; }
 /* A line in the language is one left-to-right block, also in the Hebrew interface: right-aligned, a
    multi-line Russian sentence reads as if it were broken up. */
 .story-row.text > bdi { flex: 1; min-width: 0; }
+
+/* ── links between screens: Listen from the Course header, connected listening in Progress ── */
+.top .course-listen {
+  flex: none; min-height: 40px; padding: 6px 12px; gap: 6px; border-radius: var(--r-pill);
+  font-size: var(--t-sm); font-weight: 700; color: var(--accent); text-decoration: none;
+}
+.top .course-listen .ico { color: var(--accent); }
+.meter-note {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: -2px; padding: 4px 10px;
+  border-radius: var(--r-sm); background: var(--accent-soft); color: var(--ink);
+  font-size: var(--t-sm); font-weight: 600; line-height: 1.35; text-decoration: none;
+}
+.meter-note .ico { color: var(--accent); }
+.meter-note > span:not(.ico) { flex: 1; min-width: 0; }
+.meter-note:active { background: var(--sunken); }
+.meter-note + .meter { margin-top: 4px; }

@@ -36,7 +36,9 @@ export function fold(s, lang = '') {
     return s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
   }
   if (lang.startsWith('ru')) return s;
-  return s.replace(/ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ');
+  // œ and æ are o+e and a+e joined, not letters of their own: "soeur" is "sœur" typed on a keyboard that has no œ.
+  return s.replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/æ/g, 'ae').replace(/Æ/g, 'AE')
+    .replace(/ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ');
 }
 
 // Optimal string alignment distance (Levenshtein + adjacent transposition).
@@ -248,6 +250,75 @@ export const SOUND_NOTES = {
   'pt-ss': { en: 'In Portuguese [[s]] between vowels sounds like z ([[casa]]); [[ss]] keeps the s sound ([[passa]]).', he: 'בפורטוגזית [[s]] בין תנועות נשמעת כמו ז ([[casa]]); [[ss]] נשמעת כמו ס ([[passa]]).' },
   'pt-lh': { en: 'In Portuguese [[lh]] (like the lli in million) and [[nh]] (like the ny in canyon) are one sound each, written with two letters: [[filho]], [[vinho]].', he: 'בפורטוגזית [[lh]] (כמו לְי) ו-[[nh]] (כמו נְי) הם צליל אחד שנכתב בשתי אותיות: [[filho]], [[vinho]].' },
 };
+
+// ── Real words that are not slips ────────────────────────────────────────────
+// Each base letter of a word with the marks on it (NFD): "lève" → [l,''], [e,'̀'], [v,''], [e,''].
+const marked = (w) => [...w.normalize('NFD')].reduce((out, ch) => {
+  if (/[̀-ͯ]/.test(ch) && out.length) out[out.length - 1][1] += ch;
+  else out.push([ch, '']);
+  return out;
+}, []);
+// Does `a` carry a mark that `b` lacks or has differently, on the same letters (levé for lève: é where lève
+// has e)? A mark only left out (a for à, ou for où) is not one: that is the missing-accent warning.
+function addsMark(a, b) {
+  const x = marked(a), y = marked(b);
+  if (x.length !== y.length || x.some(([ch], i) => ch !== y[i][0])) return false;
+  return x.some(([, m], i) => m && m !== y[i][1]);
+}
+// The typed and target words, word by word, where a typed word differs from the target's only by a mark
+// it added and is itself a word of the language: { typed, target } or null.
+function markedOther(typedForms, targetForms, lang, lexicon) {
+  if (!lexicon) return null;
+  for (const typed of typedForms) {
+    const uw = typed.split(' ');
+    for (const form of targetForms) {
+      const tw = form.split(' ');
+      if (tw.length !== uw.length || fold(form, lang) !== fold(typed, lang)) continue;
+      const k = uw.findIndex((w, j) => w !== tw[j] && addsMark(w, tw[j]) && lexicon.has(w));
+      if (k >= 0) return { typed: uw[k], target: tw[k] };
+    }
+  }
+  return null;
+}
+const otherWordNote = (a, b) => ({ code: 'other-word', en: `[[${a}]] is another word: here it is [[${b}]].`, he: `[[${a}]] היא מילה אחרת: כאן צריך [[${b}]].` });
+
+// Words that end an elision (French m', t', l', qu'; Italian dov', c'): in a target, the pieces before an
+// apostrophe. "m'habile" typed for "m'habille" is m' + a real word (habile), not a slip of the finger.
+const elided = (t, lang) => [...String(t).matchAll(/(\p{L}+)['’‘`´]/gu)].map((m) => normalize(m[1], lang));
+
+// A verb taught as irregular, given the regular ending of its class: "prendez" for "prenez" (prendre),
+// "comprendons" for "comprenons". Narrow on purpose, so that it never names a verb for a slip that is not one:
+//   · the typed word is no word of the language, and is the infinitive's stem (three letters or more) plus a
+//     regular ending of the we / you-all / they forms — endings of two letters or more, which only verbs have;
+//   · the target is a word of the language with that same ending, and starts as the stem does (three letters);
+//   · the stem is a verb's: the lexicon has it with another regular ending of its class, or on its own (il prend).
+// (Single-letter endings — teno for tengo — are left out: -o, -a and -e end nouns and adjectives too.)
+const INFINITIVE = {
+  fr: { er: 'ons ez ent', ir: 'issons issez issent', re: 'ons ez ent' },
+  es: { ar: 'amos áis an', er: 'emos éis en', ir: 'imos ís en' },
+  it: { are: 'iamo ate ano', ere: 'iamo ete ono', ire: 'iamo ite ono' },
+  pt: { ar: 'amos am', er: 'emos em', ir: 'imos em' },
+};
+const INF_ENDINGS = Object.fromEntries(Object.entries(INFINITIVE).map(([id, cls]) => [id, Object.entries(cls).map(([inf, list]) => [inf, list.split(' ')])]));
+export function regularised(a, b, lang, lexicon) {
+  const classes = INF_ENDINGS[lang.slice(0, 2)];
+  if (!classes || !lexicon || a === b || lexicon.has(a) || !lexicon.has(b)) return null;
+  for (const [inf, endings] of classes) {
+    for (const end of endings) {
+      if (!a.endsWith(end) || !b.endsWith(end)) continue;
+      const stem = a.slice(0, a.length - end.length);
+      if (stem.length < 3 || b.slice(0, 3) !== stem.slice(0, 3) || !lexicon.has(stem + inf)) continue;
+      const conjugated = lexicon.has(stem) || endings.some((e) => e !== end && lexicon.has(stem + e));
+      if (conjugated) return { typed: a, target: b, verb: stem + inf };
+    }
+  }
+  return null;
+}
+const irregularNote = ({ typed, target, verb }) => ({
+  code: 'irregular',
+  en: `Not [[${typed}]]: [[${verb}]] does not follow the regular pattern here — [[${target}]].`,
+  he: `לא [[${typed}]]: הפועל [[${verb}]] לא נוטה כאן לפי הדגם הרגיל — [[${target}]].`,
+});
 
 // Spellings that sound the same, per language (on folded text).
 const SOUNDS = {
@@ -542,7 +613,13 @@ function grade(input, targets, { lang = '', strict = false, lexicon = null, typo
   const glueOk = list.map((t) => !/['’‘`´][^\x00-\x7F]/.test(t.normalize('NFC')));
   const fu = fold(u, lang);
   const folded = forms.findIndex((f, i) => f.some((t) => fold(t, lang) === typedFolded[0]) || typedFolded.slice(1).includes(fold(spaced[i], lang)) || (glueOk[i] && fold(exactForms[i], lang) === fu));
-  if (folded >= 0) return out(german ? 'ok' : strict ? 'wrong' : 'accent', folded);
+  if (folded >= 0) {
+    // A mark added that makes another real word ("Je me levé" for "Je me lève", "Ça marché" for "Ça marche",
+    // "Je t'invité"): a different form of the verb, not a missing accent. Wrong, and said so.
+    const other = german ? null : markedOther(typedForms, forms[folded], lang, lexicon);
+    if (other) return { ...out('wrong', folded), why: otherWordNote(other.typed, other.target) };
+    return out(german ? 'ok' : strict ? 'wrong' : 'accent', folded);
+  }
 
   const loose = !strict || german;
   const same = loose ? (a, b) => fold(a, lang) === fold(b, lang) : (a, b) => a === b;
@@ -551,10 +628,13 @@ function grade(input, targets, { lang = '', strict = false, lexicon = null, typo
   const pairs = [];
   let why = null;
   for (let i = 0; i < forms.length; i++) {
-    for (const form of forms[i]) pairs.push([i, form, us]);
-    if (exactForms[i] !== spaced[i] && glueOk[i]) pairs.push([i, exactForms[i], u]);
+    for (const form of forms[i]) pairs.push([i, form, us, false]);
+    if (exactForms[i] !== spaced[i] && glueOk[i]) pairs.push([i, exactForms[i], u, true]);
   }
-  for (const [i, form, typed] of pairs) {
+  // (with the apostrophes taken out, "mhabile" is m' + habile, a real word: the elided piece comes off first)
+  const heads = list.map((t) => elided(t, lang));
+  const knownGlued = (a, i) => heads[i].some((x) => a.length > x.length + 1 && a.startsWith(x) && known(a.slice(x.length)));
+  for (const [i, form, typed, glued] of pairs) {
     const uw = typed.split(' ');
     {
       const tw = form.split(' ');
@@ -575,7 +655,10 @@ function grade(input, targets, { lang = '', strict = false, lexicon = null, typo
       // (a sound the language tells apart is not a slip of the finger: vorei, ciamo, caro for carro)
       const sound = soundSlip(fa, fb, lang);
       if (sound) { why ||= { code: sound, ...SOUND_NOTES[sound], at: i }; continue; }
-      if (fb.length >= 5 && fingerSlip(fa, fb) && !known(a) && !gerund && !(heard && heard(fa) === heard(fb))) return out('typo', i);
+      // (nor a verb taught as irregular, given its regular ending: prendez for prenez)
+      const reg = regularised(a, b, lang, lexicon);
+      if (reg) { why ||= { ...irregularNote(reg), at: i }; continue; }
+      if (fb.length >= 5 && fingerSlip(fa, fb) && !known(a) && !(glued && knownGlued(a, i)) && !gerund && !(heard && heard(fa) === heard(fb))) return out('typo', i);
     }
   }
   // Spelled the way it sounds (Spanish: a silent h left out, b for v, y for ll): the learner knows the

@@ -93,7 +93,8 @@ A unit may also carry (all optional, all checked by the validator):
   topic: 'food',                                   // phrasebook tag: short, lower case, English ("meeting people")
   cando: [{ en: 'I can order and pay in a café.', he: 'אני יכול/ה להזמין ולשלם בבית קפה.' }, …],   // 2–3
   culture: { en: '…', he: '…' },                   // a register or culture note, at most 3 lines, shown after the story
-  talk: { en: 'Order for two at a café.', he: '…', q: [{ en, he }, { en, he }, { en, he }] },   // "Say it your way": task + 3 questions
+  talk: { en: 'Order for two at a café.', he: '…', q: [{ en, he }, { en, he }, { en, he }],   // "Say it your way": task + 3 questions
+          model: ['Dos cafés, por favor.', 'Uno con leche.', 'Soy Dani.'] },               // optional: one model answer per question
   reply: {                                         // a message to answer in writing
     from: { who: 'Marta', t: '¿Quedamos mañana?', en: '…', he: '…' },
     task: { en: 'Say yes, and suggest a time.', he: '…' },
@@ -106,6 +107,10 @@ A unit may also carry (all optional, all checked by the validator):
 ```
 
 - `cando`: what the unit lets the learner do, 2–3 statements; ticked in Progress when the unit is solid.
+- `talk.model`: the model answer "Say it your way" shows after the learner has spoken — one answer per question
+  (a list as long as `q`), or one string for the whole task. It is in the course language, with "Dani" where the
+  learner's own name goes (the app puts theirs in). Without it the app builds a model from the unit's items. Every
+  word of it must be taught by the end of the unit (validator; only a note in Russian, which the learner speaks).
 - `drills`: `id` is `[a-z0-9_]+`, unique in the unit (progress is kept under it). Every word of `from` must be
   known by the end of the unit (validator); `to` may hold the new forms the drill teaches (the validator notes
   them). `alt`: other right answers.
@@ -174,7 +179,7 @@ export default [
     role: { en: 'You are a customer.', he: 'אתם לקוחות.' },
     turns: [
       {
-        app: ['¡Hola! ¿Qué te pongo?', 'Buenas, ¿qué vas a tomar?'],      // what the app says (one, at random)
+        app: ['¡Hola! ¿Qué te pongo?', 'Buenas, ¿qué vas a tomar?'],      // what the app says (variant k, the same k on every turn)
         task: { en: 'Order two coffees, one with milk.', he: 'הזמינו שני קפה, אחד עם חלב.' },   // never a sentence to translate
         accept: ['es04:dos_cafes', { t: 'Dos cafés, uno con leche.', alt: ['…'] }, { slot: 'number' }],
         next: { 0: 1, 1: 2 },     // accept group index → the turn that follows (default: the next one)
@@ -188,7 +193,24 @@ export default [
 
 - `accept`: item ids (`unit:key`, must exist), short answers `{ t, alt? }`, or slots `{ slot: 'number' | 'name' |
   'place' | 'time' }`. The group that matches picks the branch.
+- A slot group may carry its own answers too — `{ slot: 'number', t: 'Tres noches.', alt: ['Para tres noches.'] }` —
+  besides the bare ones every slot takes (a number alone, the learner's name or place alone or in the course's
+  "Me llamo Dani" sentences, a time). A number or time in them may be any, a name or place the learner's own.
 - App lines are audio only and may hold one or two unknown words; the task cue is in the interface language.
+- **One variant per run.** A run picks one variant number and uses it on every turn: the k-th line of each turn's
+  `app` belongs with the k-th line of the others (a price said fast in one turn is the same price said slowly in
+  the next). Give every turn the same number of variants, or a single line (a turn with fewer wraps round).
+- **Asking again is never a mistake.** On an ordinary turn, a repair phrase ("¿Puede repetir?", "Más despacio, por
+  favor") has the line said again, slowly, at no cost (twice per turn at most).
+- **A repair turn** (`repair: true`: the line comes fast, or hides a word the learner cannot know) is answered by
+  its own `accept` groups and by the *ask-again* phrases of the course `repair` list — those whose English asks for
+  a repeat or for slower speech. "How do you spell it?", "What does it mean?" or "One moment" do not answer it;
+  a turn that hides an unknown word lists "What does it mean?" in its own `accept`. The line after a repair turn
+  is said slowly.
+- **`next` goes forward**, to a later turn; branches merge again by pointing on to the same turn. A turn without
+  `next` (or a group it does not name) leads to the turn after it, and the last turn ends the scene. (A jump back
+  is cut off: a run never takes more than twice as many turns as the scene has.)
+- `model` is shown after two misses, to be said once; the scene goes on along the branch the model belongs to.
 
 ## Sounds — `data/<id>-sounds.js`
 
@@ -202,9 +224,15 @@ export default [
     tip: { en: 'rr is a long trill; a single r between vowels is one quick tap.', he: '…' },
     pairs: [['pero', 'perro'], ['caro', 'carro'], …],   // 10–20 pairs of two different words
     until: 'es10',                // trained while the learner's newest unit is at most this one
+    region: 'ES',                 // optional: played only in voices of this country (two capital letters)
   },
 ];
 ```
+
+- `region`: a contrast that only one country's speakers make. Spanish *z* / *s* (*caza* / *casa*) is heard
+  only in voices from Spain (`'ES'`): in Latin American voices the two words sound the same, so the pair would be
+  a trick. With `region`, the contrast is played only in installed voices of that country (`es-ES`), and it is
+  left out on a phone that has none. Without it, any voice of the course's language will do.
 
 ## Words lane — `data/<id>-words.js`
 

@@ -2,13 +2,21 @@
 
 import { h, icon, tl, meaning, playBtn, go } from '../ui.js';
 import { SKILL_ICON } from './parts.js';
-import { t } from '../i18n.js';
+import { t, STRINGS } from '../i18n.js';
 import { state, courseState, streak, retention } from '../store.js';
 import { COURSES } from '../courses.js';
 import { SKILLS, parseCid, cid } from '../engine.js';
 import { DAY, dayKey, dayStart, addDays } from '../srs.js';
 import { streakInfo } from '../motivation.js';
 import { levelBox, weekStrip, badge, milestoneFromId, dayFormat } from './motiv.js';
+import { soundsCard } from './sounds.js';
+import { connectedMinutes } from './listen.js';
+
+// ROADMAP §2 asks for the listening bar to say what it measures ("Listening (taught sentences)") beside
+// connected listening. The label's string belongs to js/strings/progress2.js; until it is there, the bar
+// keeps its plain name and the connected-listening line below it makes the difference.
+const TAUGHT = 'pListenTaught';
+const skillName = (sk) => t(sk === 'listen' && STRINGS[TAUGHT] ? TAUGHT : 'sk_' + sk);
 
 const SOLID = 21; // days of stability after which an item counts as "in long-term memory"
 
@@ -39,14 +47,20 @@ export function progressView() {
     stat(hours ? t('hoursMin', { h: hours, m: mins }) : mins, hours ? t('pTime') : t('pMinutes'), t('pStreak', { n: streak(now) })));
 
   // A reading-and-spelling course has no listening or speaking exercises: no empty bars for them.
+  // The listening bar is accuracy on single taught sentences; under it, the minutes of connected listening
+  // this week (stories and texts heard; read, in the literacy course, under its reading bar), a link to Listen.
+  const connected = course.script ? 'read' : 'listen';
+  const week = connectedMinutes(course, { days: 7, now });
   const skills = h('div.card', h('h3', t('pSkills')), SKILLS.filter((sk) => !course.script || sk === 'read' || sk === 'write').map((sk) => {
     const rec = cs.sk[sk];
     const acc = rec && rec.recent.length ? rec.recent.reduce((a, b) => a + b, 0) / rec.recent.length : null;
-    return h('div.meter',
-      h('div.meter-k', icon(SKILL_ICON[sk], 18), t('sk_' + sk)),
+    return [h('div.meter',
+      h('div.meter-k', icon(SKILL_ICON[sk], 18), skillName(sk)),
       h('div.meter-bar', h('div', { style: `width:${acc == null ? 0 : Math.round(acc * 100)}%` })),
       h('div.meter-v', acc == null ? '–' : Math.round(acc * 100) + '%'),
-      h('div.sub', rec ? t('nAttempts', { n: rec.n }) : t('notYetPractised')));
+      h('div.sub', rec ? t('nAttempts', { n: rec.n }) : t('notYetPractised'))),
+    sk === connected ? h('a.meter-note', { href: '#/listen' }, icon(course.script ? 'eye' : 'ear', 16),
+      h('span', t(course.script ? 'lsWeekRead' : 'lsWeek', { n: week })), icon('chev', 14)) : null];
   }), h('p.hint', t('pSkillsHint')));
 
 
@@ -113,5 +127,5 @@ export function progressView() {
   return h('div.page',
     h('header.top', h('h1', t('navProgress')), h('div.sub', course.name[ui])),
     // What you know first, then what to work on, then the habit.
-    stats, skills, weakCard, forecast, outlook, motiv);
+    stats, skills, soundsCard(course, cs), weakCard, forecast, outlook, motiv);
 }

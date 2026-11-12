@@ -1060,4 +1060,41 @@ fatales fianza fianzas gafa incluida incluidas incluido incluidos incluir jamón
 llámanos llévalo llévate llévatelo mandármelo mandárselo mandártelo parecerse peluquería peluquerías ponnos
 ración raciones reconoce reconocemos reconocen reconocer reconoces reconocí reconozco tapa tapar tapas
 tortilla tortillas
+acondicionada acondicionado alegra alegraba alegrabais alegrábamos alegraban alegrabas alegrad alegrada
+alegradas alegrado alegrados alegráis alegramos alegran alegrando alegrar alegrara alegrará alegraran
+alegrarán alegraras alegrarás alegraré alegraréis alegraremos alegraría alegraríais alegraríamos alegrarían
+alegrarías alegraron alegras alegrase alegrases alegraste alegrasteis alegré alegréis alegremos alegren alegro
+alegró ayúdale ayúdele ayúdeme bájate bájense bájese cancelaba cancelabais cancelábamos cancelaban cancelabas
+cancelad cancelada canceladas cancelados canceláis cancelando cancelara cancelará cancelaran cancelarán
+cancelaras cancelarás cancelaré cancelaréis cancelaremos cancelaría cancelaríais cancelaríamos cancelarían
+cancelarías cancelaron cancelase cancelases cancelaste cancelasteis cancele canceléis cancelemos cancelen
+canceles conduce conducen conduces conducía conducido conduciendo conducimos conduciría conducís conduje
+condujeron condujo conduzca conduzcan conduzcas conduzco cruce crucé crucéis crucemos crucen cruza cruzaba
+cruzabais cruzábamos cruzaban cruzabas cruzad cruzada cruzadas cruzado cruzados cruzáis cruzamos cruzan
+cruzando cruzar cruzara cruzará cruzaran cruzarán cruzaras cruzarás cruzaré cruzaréis cruzaremos cruzaría
+cruzaríais cruzaríamos cruzarían cruzarías cruzaron cruzas cruzase cruzases cruzaste cruzasteis cruzo cruzó
+dígale dígales díganme dígaselo dila díselo encargada encargadas encargado encargados espéreme espérenme
+faltaba faltan firma firmaba firmabais firmábamos firmaban firmabas firmad firmada firmadas firmado firmados
+firmáis firmamos firman firmando firmar firmara firmará firmaran firmarán firmaras firmarás firmaré firmaréis
+firmaremos firmaría firmaríais firmaríamos firmarían firmarías firmaron firmas firmase firmases firmaste
+firmasteis firme firmé firméis firmemos firmen firmes firmo firmó formulario formularios funciona funcionaba
+funcionabais funcionábamos funcionaban funcionabas funcionad funcionada funcionadas funcionado funcionados
+funcionáis funcionamos funcionan funcionando funcionar funcionara funcionará funcionaran funcionarán
+funcionaras funcionarás funcionaré funcionaréis funcionaremos funcionaría funcionaríais funcionaríamos
+funcionarían funcionarías funcionaron funcionas funcionase funcionases funcionaste funcionasteis funcione
+funcioné funcionéis funcionemos funcionen funciones funciono funcionó gira giraba girabais girábamos giraban
+girabas girad girada giradas girado girados giráis giramos giran girando girar girara girará giraran girarán
+giraras girarás giraré giraréis giraremos giraría giraríais giraríamos girarían girarías giraron giras girase
+girases giraste girasteis gire giré giréis giremos giren gires giro giró llámele llámelo llámeme llámenos
+molesta molestaba molestabais molestábamos molestaban molestabas molestad molestada molestadas molestado
+molestados molestáis molestamos molestan molestando molestar molestara molestará molestaran molestarán
+molestaras molestarás molestaré molestaréis molestaremos molestaría molestaríais molestaríamos molestarían
+molestarías molestaron molestas molestase molestases molestaste molestasteis moleste molesté molestéis
+molestemos molesten molestes molesto molestó olvídate olvídese pastilla pastillas rellena rellenaba
+rellenabais rellenábamos rellenaban rellenabas rellenad rellenada rellenadas rellenado rellenados rellenáis
+rellenamos rellenan rellenando rellenar rellenara rellenará rellenaran rellenarán rellenaras rellenarás
+rellenaré rellenaréis rellenaremos rellenaría rellenaríais rellenaríamos rellenarían rellenarías rellenaron
+rellenas rellenase rellenases rellenaste rellenasteis rellene rellené rellenéis rellenemos rellenen rellenes
+relleno rellenó semáforo semáforos sentaos siéntelo siéntense siéntese sitio sitios tocase tocases tómalo
+tómate tómatelo tómelo tómese tráfico
 `;

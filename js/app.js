@@ -61,6 +61,10 @@ function navItems() {
   return items;
 }
 
+// The tab a screen belongs to: its own, or the one a package put in its place (the Tutor is opened from the
+// Talk tab, which took the Tutor tab's place), so the bar still says where the learner is.
+const tabOf = (path) => routes().find((r) => r.nav?.replaces === path)?.path ?? path;
+
 const main = document.getElementById('app');
 const nav = document.getElementById('nav');
 let current = null;
@@ -120,7 +124,7 @@ function render(keepScroll = false) {
   document.title = titleKey ? `${t(titleKey)} · Daber` : 'Daber';
   document.body.classList.toggle('bare', bare);
   nav.setAttribute('aria-label', t('navMain'));
-  const here = known ? path : '';
+  const here = known ? tabOf(path) : '';
   nav.replaceChildren(...(bare ? [] : navItems().map(([p, ico, key]) =>
     h('a' + (p === here ? '.on' : ''), { href: '#/' + p, 'aria-current': p === here ? 'page' : null }, icon(ico), h('span', t(key))))));
   // A new screen starts at its heading, so a screen reader reads it from the top and the keyboard is not

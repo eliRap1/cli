@@ -3,6 +3,7 @@
 // happened → only then see the text with translations and say it along. Used inside a session and
 // from the course map. The text rows of the reveal and the "Shadow 2 lines" block are shared with the
 // re-listen and library steps (js/views/listen.js).
+// From the Talk tab, #/story?unit=…&role=<name> starts straight with that part to play ("Be <name>").
 
 import { h, icon, tl, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
@@ -10,13 +11,26 @@ import { state, save, courseState, addTime } from '../store.js';
 import { COURSES } from '../courses.js';
 import { completeStory, storyUnlocked } from '../engine.js';
 import { speak, stopSpeaking, canRecognize, recognize, speakerVoice } from '../tts.js';
-import { recordButton } from '../record.js';
+import { recordButton, shadowLines as shadowAll } from '../record.js';
 import { heardStory, syncCards, shadowLines } from '../listen.js';
 import { checkSpoken } from '../grade.js';
 import { aiReady } from '../ai.js';
 
 const pick = (o) => o[state.ui] || o.en;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// This view takes a part to play from the address (#/story?unit=…&role=…): the Talk tab shows its "Be <name>"
+// buttons only while this is so (js/views/talk.js).
+export const STORY_ROLES = true;
+
+// The parts worth playing in a conversation: the speakers with two lines or more, when there are two such
+// at least (someone to talk to). The reveal, the address and the Talk tab all offer these.
+export function partsOf(lines = []) {
+  const n = new Map();
+  for (const l of lines) if (l.who) n.set(l.who, (n.get(l.who) || 0) + 1);
+  const cast = [...n].filter(([, k]) => k >= 2).map(([who]) => who);
+  return cast.length >= 2 ? cast : [];
+}
 
 // The speech options of each speaker of a text: a different installed voice per speaker where the phone has
 // several of the course's variety (never a voice from another country, unlabelled), otherwise the learner's
@@ -54,11 +68,15 @@ export function shadowBlock({ lines, course, missed = new Set() }) {
 // when the setting can change while the story is open. setEnter(fn): binds the Enter key to the current
 // main action. done({ correct, total }) ends it. Returns { stop, mute }.
 // writeBack(): offered after a reading text when it is set (the course map's story view, with the tutor on).
-export function renderStory({ unit, course, body, foot, audio, setEnter, done, writeBack = null }) {
+// role: a part to play at once, instead of listening first ("Be <name>" on the Talk tab); ignored in the
+// literacy course and for a speaker who is not one of partsOf(). Such a run asks no questions: done() then
+// gets total 0 and roleOnly: true, so that nothing is rated on comprehension that was not checked.
+export function renderStory({ unit, course, body, foot, audio, setEnter, done, writeBack = null, role = null }) {
   const story = unit.story;
   const audioOn = () => (typeof audio === 'function' ? audio() : audio);
   let phase = '';
-  const speakers = [...new Set(story.lines.map((l) => l.who).filter(Boolean))];
+  let asked = false; // the questions were reached (not so in a run that starts with a part to play)
+  const cast = course.script ? [] : partsOf(story.lines);
   // Each speaker in a voice of their own where the phone has several; otherwise a pitch shift tells them apart.
   const voice = castOf(story.lines, course);
   let token = 0;
@@ -126,6 +144,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
 
   function questions(i = 0) {
     phase = 'questions';
+    asked = true;
     if (i >= story.questions.length) return reveal();
     const q = story.questions[i];
     const next = primary(t('continue'), () => questions(i + 1), true);
@@ -152,8 +171,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
     const total = story.questions.length;
     const rows = textRows({ lines: story.lines, course, missed, play: (l) => { if (audioOn()) speak(l.t, course.lang, voice(l.who)); } });
     // Speaking the conversation: the device plays the others, the learner says one character's lines.
-    const cast = speakers.filter((who) => story.lines.filter((l) => l.who === who).length >= 2);
-    const roles = !course.script && cast.length >= 2 ? h('div.story-roles', h('div.label', t('storyRolesLead')),
+    const roles = cast.length ? h('div.story-roles', h('div.label', t('storyRolesLead')),
       h('div.row.wrap', cast.map((who) => h('button.btn.ghost', { type: 'button', onclick: () => { stop(); roleplay(who); } }, t('storyBe', { who }))))) : null;
     show(
       h('div.card.story', head(),
@@ -165,6 +183,9 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
           h('button.btn.ghost', { type: 'button', onclick: () => { stop(); writeBack({ correct, total }); } }, icon('pen', 18), ' ', t('writeBack'))) : null,
         h('p.hint', t('storyShadow')),
         h('div.story-rows', rows),
+        // The whole conversation said after the voice, line by line (js/record.js; null without a recorder),
+        // then two lines to work on.
+        !course.script && audioOn() ? shadowAll(story.lines, course.lang, { rate: state.settings.rate, voiceOf: voice }) : null,
         shadowBlock({ lines: story.lines, course, missed })),
       // When the text scrolls to a missed line, the offer to play a part (or to write back) stays one tap away.
       (roles || (course.script && writeBack && !story.noReply)) && missed.size ? h('div.row',
@@ -209,7 +230,10 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
     if (mine !== token) return;
     status.className = 'heard';
     status.textContent = t('storyRoleDone', { ok: right, n: said });
-    foot2.replaceChildren(primary(t('continue'), () => { stop(); done({ correct, total: story.questions.length, roleplay: { right, said } }); }));
+    foot2.replaceChildren(primary(t('continue'), () => {
+      stop();
+      done({ correct, total: asked ? story.questions.length : 0, roleplay: { right, said }, roleOnly: !asked });
+    }));
   }
 
   // One line of the learner's: said into the microphone (one free retry), or said aloud and self-checked.
@@ -291,20 +315,26 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
     if (phase === 'listen') read();
   }
 
-  if (audioOn() && !course.script) listen();
+  if (role && cast.includes(role)) roleplay(role);
+  else if (audioOn() && !course.script) listen();
   else read();
   return { stop, mute };
 }
 
-// Replaying a story from the course map.
-export function storyView({ unit: unitId }) {
+// Where a story opened from another screen returns to: the Talk tab or the Listen screen (back in history,
+// as they opened it), otherwise the course map at its unit.
+const RETURNS = ['talk', 'listen'];
+
+// Replaying a story from the course map, the Talk tab (role: a part to play at once) or the Listen screen.
+export function storyView({ unit: unitId, role = null, from = null }) {
   const course = COURSES[state.course];
   const unit = course.unitById[unitId];
   const cs = courseState(course.id, course.defaultProfile);
+  const back = RETURNS.includes(from) ? from : 'course?unit=' + unitId;
   const body = h('div.s-body');
   const foot = h('div.s-foot');
   const root = h('div.session',
-    h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('course?unit=' + unitId) }, icon('x'))),
+    h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave(back) }, icon('x'))),
     body, foot);
   // A story opens only once its unit has been learned — also when the address is typed by hand.
   if (!unit || !unit.story || !storyUnlocked(unit, cs)) { go('course'); return root; }
@@ -318,9 +348,12 @@ export function storyView({ unit: unitId }) {
   };
   document.addEventListener('keydown', onKey);
   // Time spent with a story counts as practice (capped like a session step), also from the course map — as
-  // connected listening (reading, in the literacy course).
+  // connected listening (reading, in the literacy course). A part played from the start is speaking a
+  // learned script: practice time, but neither connected listening nor open speaking.
+  const playing = !!role && !course.script && partsOf(unit.story.lines).includes(role);
+  const kind = playing ? null : course.script ? 'reading' : 'listen';
   let since = Date.now();
-  const book = () => { const now = Date.now(); addTime(Math.min(240000, Math.max(0, now - since)), course.id, now, course.script ? 'reading' : 'listen'); since = now; save(); };
+  const book = () => { const now = Date.now(); addTime(Math.min(240000, Math.max(0, now - since)), course.id, now, kind); since = now; save(); };
   // A story heard again from here is a re-listen: its card is rated from the questions (js/listen.js).
   syncCards(course, cs);
   const finish = ({ correct, total }) => {
@@ -329,13 +362,14 @@ export function storyView({ unit: unitId }) {
     heardStory(course, cs, unit.id, { correct, total }, { first });
   };
   const ctl = renderStory({
-    unit, course, body, foot, audio: state.settings.audio,
+    unit, course, body, foot, audio: state.settings.audio, role: playing ? role : null,
     setEnter: (fn) => { enter = fn; },
-    done: ({ correct, total }) => {
+    done: ({ correct, total, roleOnly }) => {
       book();
-      finish({ correct, total });
+      // A part played without the questions: the story is not marked heard, nor its re-listen rated.
+      if (!roleOnly) finish({ correct, total });
       save();
-      leave('course?unit=' + unit.id);
+      leave(back);
     },
     writeBack: aiReady() ? ({ correct, total }) => {
       book();
