@@ -994,5 +994,5 @@ combinado combinada combinados combinadas combinar combinei combinou combinamos
 topo topa topamos topam topei topou toparam topar tope topem topando bora vambora brinco brinca brincam brinquei brincou
 brincava brincar brinque brincando brincadeira brincadeiras tava tavam preocupo preocupa preocupam preocupei preocupou preocupar
 preocupe atraso atrasa atrasam atrasei atrasou atrasar atrase frio fria frios frias banho banhos
-preguntar pregunto pregunta preguntas preguntou
+preguntar pregunto pregunta preguntas preguntou había
 `;

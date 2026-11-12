@@ -3549,10 +3549,9 @@ export default {
    },
    {
     "who": "Ana",
-    "t": "Tá bom... Mas ele não liga pra mim, não manda mensagem...",
+    "t": "Tá bom... Mas ele não me liga, não me manda mensagem...",
     "en": "OK... But he doesn't call me, he doesn't send messages...",
-    "he": "טוב... אבל הוא לא מתקשר אליי, לא שולח הודעות...",
-    "use": true
+    "he": "טוב... אבל הוא לא מתקשר אליי, לא שולח הודעות..."
    },
    {
     "who": "Dani",
@@ -3843,7 +3842,7 @@ export default {
    },
    {
     "who": "Pedro",
-    "t": "O ônibus? Mas eu estou ouvindo o jogo! Você está em casa!",
+    "t": "O ônibus? Mas eu estou ouvindo o jogo aí! Você está em casa!",
     "en": "The bus? But I can hear the game! You're at home!",
     "he": "האוטובוס? אבל אני שומע את המשחק! אתה בבית!"
    },
@@ -3880,7 +3879,7 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "Tô brincando, Pedro! A gente está indo agora!",
+    "t": "Tô brincando, Pedro! A gente tá indo agora!",
     "en": "I'm kidding, Pedro! We're on our way now!",
     "he": "סתם, פדרו! אנחנו יוצאים עכשיו!",
     "use": true
@@ -4010,9 +4009,9 @@ export default {
    },
    {
     "who": "dona Lúcia",
-    "t": "Às nove. E você, por que está aqui tão cedo?",
-    "en": "At nine. And you, why are you here so early?",
-    "he": "בתשע. ואתה, למה אתה כאן כל כך מוקדם?"
+    "t": "Às nove. E você, por que já está aqui?",
+    "en": "At nine. And you, why are you here already?",
+    "he": "בתשע. ואתה, למה אתה כבר כאן?"
    },
    {
     "who": "Dani",
@@ -4142,7 +4141,7 @@ export default {
    },
    {
     "who": "Carla",
-    "t": "Está chovendo e está muito frio. E aí?",
+    "t": "Está chovendo e está muito frio. E por aí?",
     "en": "It's raining and it's very cold. And there?",
     "he": "יורד גשם וקר מאוד. ואצלך?",
     "use": true
@@ -4347,8 +4346,7 @@ export default {
     "who": "Dani",
     "t": "Não tinha mais ônibus. Aí eu liguei pro Pedro, mas ele estava dormindo!",
     "en": "There were no more buses. So I called Pedro, but he was asleep!",
-    "he": "לא היו יותר אוטובוסים. אז התקשרתי לפדרו, אבל הוא ישן!",
-    "use": true
+    "he": "לא היו יותר אוטובוסים. אז התקשרתי לפדרו, אבל הוא ישן!"
    },
    {
     "who": "Dani",
@@ -4365,9 +4363,9 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "No final, deu tudo certo: o seu Jorge me viu. Ele estava de carro... com a dona Lúcia!",
-    "en": "In the end it all worked out: seu Jorge saw me. He was in his car... with dona Lúcia!",
-    "he": "בסוף הכול הסתדר: סֵאוּ ז׳ורז׳י ראה אותי. הוא היה עם האוטו... עם דונה לוסיה!"
+    "t": "No final, deu tudo certo: às onze da noite, o seu Jorge me viu. Ele estava de carro... com a dona Lúcia!",
+    "en": "In the end it all worked out: at eleven at night, seu Jorge saw me. He was in his car... with dona Lúcia!",
+    "he": "בסוף הכול הסתדר: באחת עשרה בלילה סֵאוּ ז׳ורז׳י ראה אותי. הוא היה עם האוטו... עם דונה לוסיה!"
    },
    {
     "who": "Ana",
@@ -4394,8 +4392,8 @@ export default {
       "he": "כן, כל הלילה"
      },
      {
-      "en": "Only a little, in the afternoon",
-      "he": "רק קצת, אחר הצהריים"
+      "en": "Only a little, he says",
+      "he": "רק קצת, לדבריו"
      },
      {
       "en": "No, not at all",
