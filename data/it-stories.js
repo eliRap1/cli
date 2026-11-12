@@ -3460,5 +3460,983 @@ export default {
     ]
    }
   ]
+ },
+ "it25": {
+  "title": {
+   "en": "Marco is ill",
+   "he": "מרקו חולה"
+  },
+  "lines": [
+   {
+    "who": "Signora Rossi",
+    "t": "Ciao, Marco! Allora, oggi devi lavorare qui!",
+    "en": "Hi, Marco! So, today you have to work here! (informal)",
+    "he": "היי, מרקו! אז היום אתה צריך לעבוד פה! (לא רשמי)"
+   },
+   {
+    "who": "Marco",
+    "t": "Signora, scusi… oggi sto male.",
+    "en": "Signora, I'm sorry… I'm not well today. (formal)",
+    "he": "גברתי, סליחה… היום אני חולה. (רשמי)",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Che cos'hai?",
+    "en": "What's the matter? (informal)",
+    "he": "מה יש לך? (לא רשמי)"
+   },
+   {
+    "who": "Marco",
+    "t": "Ho mal di testa e mi fa male la gola.",
+    "en": "I've got a headache and my throat hurts.",
+    "he": "כואב לי הראש וכואב לי הגרון.",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Da quando?",
+    "en": "Since when?",
+    "he": "ממתי?"
+   },
+   {
+    "who": "Marco",
+    "t": "Da ieri sera. E ho anche la febbre!",
+    "en": "Since last night. And I've got a fever too!",
+    "he": "מאתמול בערב. ויש לי גם חום!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Ieri sera? Ma ieri sera sei andato a ballare con Sara!",
+    "en": "Last night? But last night you went dancing with Sara! (informal)",
+    "he": "אתמול בערב? אבל אתמול בערב הלכת לרקוד עם שרה! (לא רשמי)"
+   },
+   {
+    "who": "Marco",
+    "t": "Sì… e adesso mi fanno male anche i piedi.",
+    "en": "Yes… and now my feet hurt too.",
+    "he": "כן… ועכשיו כואבות לי גם כפות הרגליים.",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Ma dai, Marco! Ecco un caffè. Stai meglio adesso?",
+    "en": "Oh, come on, Marco! Here's a coffee. Are you better now? (informal)",
+    "he": "נו באמת, מרקו! הנה קפה. אתה מרגיש יותר טוב עכשיו? (לא רשמי)"
+   },
+   {
+    "who": "Marco",
+    "t": "Sì, adesso sto meglio, grazie!",
+    "en": "Yes, I'm better now, thanks!",
+    "he": "כן, עכשיו אני מרגיש יותר טוב, תודה!"
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Bene! Allora puoi lavorare.",
+    "en": "Good! Then you can work. (informal)",
+    "he": "יופי! אז אתה יכול לעבוד. (לא רשמי)"
+   },
+   {
+    "who": "Marco",
+    "t": "Lavorare? Ah… no, no: mi fa male la testa!",
+    "en": "Work? Oh… no, no: my head hurts!",
+    "he": "לעבוד? אה… לא, לא: כואב לי הראש!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Marco say is wrong with him?",
+     "he": "מה מרקו אומר שיש לו?"
+    },
+    "options": [
+     {
+      "en": "A headache, a sore throat and a fever",
+      "he": "כאב ראש, כאב גרון וחום"
+     },
+     {
+      "en": "A stomach ache",
+      "he": "כאב בטן"
+     },
+     {
+      "en": "Nothing: he is just tired",
+      "he": "כלום: הוא רק עייף"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3,
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "What did Marco do last night?",
+     "he": "מה מרקו עשה אתמול בערב?"
+    },
+    "options": [
+     {
+      "en": "He worked at the café",
+      "he": "עבד בבית הקפה"
+     },
+     {
+      "en": "He went to the doctor",
+      "he": "הלך לרופא"
+     },
+     {
+      "en": "He went dancing with Sara",
+      "he": "הלך לרקוד עם שרה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "When does Marco's headache come back?",
+     "he": "מתי כאב הראש של מרקו חוזר?"
+    },
+    "options": [
+     {
+      "en": "When Dani arrives",
+      "he": "כשדני מגיע"
+     },
+     {
+      "en": "When Signora Rossi says he can work",
+      "he": "כשהגברת רוסי אומרת שהוא יכול לעבוד"
+     },
+     {
+      "en": "Before the coffee",
+      "he": "לפני הקפה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "it26": {
+  "title": {
+   "en": "The jacket",
+   "he": "הז׳קט"
+  },
+  "lines": [
+   {
+    "who": "Giulia",
+    "t": "Dani, questa giacca è per te!",
+    "en": "Dani, this jacket is just right for you! (informal)",
+    "he": "דני, הז׳קט הזה בדיוק בשבילך! (לא רשמי)"
+   },
+   {
+    "who": "Dani",
+    "t": "Sì, mi piace molto. Scusi, posso provarla?",
+    "en": "Yes, I really like it. Excuse me, can I try it on? (formal)",
+    "he": "כן, הוא מאוד מוצא חן בעיניי. סליחה, אפשר למדוד אותו? (רשמי)",
+    "use": true
+   },
+   {
+    "who": "Commessa",
+    "t": "Certo, prego!",
+    "en": "Of course, go ahead!",
+    "he": "בטח, בבקשה!"
+   },
+   {
+    "who": "Dani",
+    "t": "Allora, Giulia? Ti piace?",
+    "en": "So, Giulia? Do you like it? (informal)",
+    "he": "נו, ג׳וליה? זה מוצא חן בעינייך? (לא רשמי)"
+   },
+   {
+    "who": "Giulia",
+    "t": "Sì, ti sta molto bene! Quanto costa?",
+    "en": "Yes, it really suits you! How much is it? (informal)",
+    "he": "כן, זה מאוד יפה עליך! כמה זה עולה? (לא רשמי)"
+   },
+   {
+    "who": "Commessa",
+    "t": "Cento euro.",
+    "en": "A hundred euros.",
+    "he": "מאה אירו."
+   },
+   {
+    "who": "Dani",
+    "t": "Cento euro? Beh… va bene, la prendo!",
+    "en": "A hundred euros? Well… OK, I'll take it!",
+    "he": "מאה אירו? טוב… בסדר, אני אקח אותו!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Ma dov'è la mia carta? Non la trovo!",
+    "en": "But where's my card? I can't find it!",
+    "he": "אבל איפה הכרטיס שלי? אני לא מוצא אותו!",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "La carta? Ieri sera Marco ha pagato la pizza con la tua carta!",
+    "en": "Your card? Last night Marco paid for the pizza with your card! (informal)",
+    "he": "הכרטיס? אתמול בערב מרקו שילם על הפיצה עם הכרטיס שלך! (לא רשמי)"
+   },
+   {
+    "who": "Dani",
+    "t": "Con la mia carta? Ma dai! Lo chiamo adesso.",
+    "en": "With my card? No way! I'll call him now.",
+    "he": "עם הכרטיס שלי? לא יכול להיות! אני מתקשר אליו עכשיו.",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Ciao, Dani! Sì, ho la tua carta. Ti aspetto al bar!",
+    "en": "Hi, Dani! Yes, I've got your card. I'll wait for you at the café! (informal)",
+    "he": "היי, דני! כן, הכרטיס שלך אצלי. אני אחכה לך בבית הקפה! (לא רשמי)"
+   },
+   {
+    "who": "Dani",
+    "t": "Scusi, signora: la giacca la prendo domani!",
+    "en": "Excuse me, madam: I'll take the jacket tomorrow! (formal)",
+    "he": "סליחה, גברתי: את הז׳קט אני אקח מחר! (רשמי)",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Dani try on?",
+     "he": "מה דני מודד?"
+    },
+    "options": [
+     {
+      "en": "A jacket",
+      "he": "ז׳קט"
+     },
+     {
+      "en": "Shoes",
+      "he": "נעליים"
+     },
+     {
+      "en": "A shirt",
+      "he": "חולצה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     0,
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "Why can't Dani pay?",
+     "he": "למה דני לא יכול לשלם?"
+    },
+    "options": [
+     {
+      "en": "The shop doesn't take cards",
+      "he": "החנות לא מקבלת כרטיסים"
+     },
+     {
+      "en": "Marco has his card",
+      "he": "הכרטיס שלו אצל מרקו"
+     },
+     {
+      "en": "It's too expensive",
+      "he": "זה יקר מדי"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7,
+     8,
+     10
+    ]
+   },
+   {
+    "q": {
+     "en": "When will Dani take the jacket?",
+     "he": "מתי דני ייקח את הז׳קט?"
+    },
+    "options": [
+     {
+      "en": "Right now",
+      "he": "עכשיו"
+     },
+     {
+      "en": "Never: Giulia buys it",
+      "he": "אף פעם: ג׳וליה קונה אותו"
+     },
+     {
+      "en": "Tomorrow",
+      "he": "מחר"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     11
+    ]
+   }
+  ]
+ },
+ "it27": {
+  "title": {
+   "en": "An invitation",
+   "he": "הזמנה"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Giulia, ti va di andare al cinema stasera?",
+    "en": "Giulia, do you fancy going to the cinema tonight? (informal)",
+    "he": "ג׳וליה, בא לך ללכת לקולנוע הערב? (לא רשמי)",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Stasera? Mi dispiace, non posso: ho già un impegno.",
+    "en": "Tonight? I'm sorry, I can't: I've already got plans.",
+    "he": "הערב? מצטערת, אני לא יכולה: כבר יש לי תוכניות.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Che peccato! Magari domani?",
+    "en": "What a shame! Maybe tomorrow?",
+    "he": "חבל! אולי מחר?"
+   },
+   {
+    "who": "Giulia",
+    "t": "Domani sì, volentieri! A che ora?",
+    "en": "Tomorrow, yes, I'd love to! What time?",
+    "he": "מחר כן, בשמחה! באיזו שעה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Alle otto e mezza?",
+    "en": "At half past eight?",
+    "he": "בשמונה וחצי?"
+   },
+   {
+    "who": "Giulia",
+    "t": "Facciamo alle nove? Domani lavoro tutto il giorno.",
+    "en": "Shall we make it nine? Tomorrow I'm working all day.",
+    "he": "נקבע לתשע? מחר אני עובדת כל היום.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Va bene. Dove ci vediamo?",
+    "en": "OK. Where shall we meet?",
+    "he": "בסדר. איפה ניפגש?"
+   },
+   {
+    "who": "Giulia",
+    "t": "Davanti al bar della signora Rossi.",
+    "en": "In front of Signora Rossi's café.",
+    "he": "מול בית הקפה של הגברת רוסי."
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Il cinema? Che bello! Anche a me piace il cinema!",
+    "en": "The cinema? How lovely! I like the cinema too!",
+    "he": "קולנוע? איזה יופי! גם אני אוהבת קולנוע!",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Allora… Le va di venire con noi, signora?",
+    "en": "Well then… would you like to come with us, signora? (formal)",
+    "he": "אז… מתחשק לך לבוא איתנו, גברתי? (רשמי)",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Volentieri! E chiamo anche Marco e Sara!",
+    "en": "I'd love to! And I'll call Marco and Sara too!",
+    "he": "בשמחה! ואני אתקשר גם למרקו ולשרה!"
+   },
+   {
+    "who": "Dani",
+    "t": "Anche Marco e Sara? Beh… perché no?",
+    "en": "Marco and Sara too? Well… why not?",
+    "he": "גם מרקו ושרה? טוב… למה לא?"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why can't Giulia go tonight?",
+     "he": "למה ג׳וליה לא יכולה ללכת הערב?"
+    },
+    "options": [
+     {
+      "en": "She doesn't like the cinema",
+      "he": "היא לא אוהבת קולנוע"
+     },
+     {
+      "en": "She already has plans",
+      "he": "כבר יש לה תוכניות"
+     },
+     {
+      "en": "She's ill",
+      "he": "היא חולה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "When and where do they meet?",
+     "he": "מתי ואיפה הם נפגשים?"
+    },
+    "options": [
+     {
+      "en": "Tonight at eight, at the cinema",
+      "he": "הערב בשמונה, בקולנוע"
+     },
+     {
+      "en": "Tomorrow at half past eight, at the station",
+      "he": "מחר בשמונה וחצי, בתחנה"
+     },
+     {
+      "en": "Tomorrow at nine, in front of Signora Rossi's café",
+      "he": "מחר בתשע, מול בית הקפה של הגברת רוסי"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     3,
+     5,
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "Who else is coming to the cinema?",
+     "he": "מי עוד בא לקולנוע?"
+    },
+    "options": [
+     {
+      "en": "Signora Rossi, Marco and Sara",
+      "he": "הגברת רוסי, מרקו ושרה"
+     },
+     {
+      "en": "Nobody",
+      "he": "אף אחד"
+     },
+     {
+      "en": "Only Marco",
+      "he": "רק מרקו"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     9,
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "it28": {
+  "title": {
+   "en": "Late again",
+   "he": "שוב מאחרים"
+  },
+  "lines": [
+   {
+    "who": "Giulia",
+    "t": "Dani, dove sei? Il treno parte alle otto!",
+    "en": "Dani, where are you? The train leaves at eight! (informal)",
+    "he": "דני, איפה אתה? הרכבת יוצאת בשמונה! (לא רשמי)"
+   },
+   {
+    "who": "Dani",
+    "t": "Scusa, Giulia! Mi sono svegliato tardi.",
+    "en": "Sorry, Giulia! I woke up late. (informal)",
+    "he": "סליחה, ג׳וליה! התעוררתי מאוחר. (לא רשמי)",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Tardi? Sono le sette e mezza!",
+    "en": "Late? It's half past seven!",
+    "he": "מאוחר? השעה שבע וחצי!"
+   },
+   {
+    "who": "Dani",
+    "t": "Lo so, lo so! Mi alzo adesso.",
+    "en": "I know, I know! I'm getting up now.",
+    "he": "אני יודע, אני יודע! אני קם עכשיו.",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Adesso? Ma dai! Ci vediamo alla stazione, va bene?",
+    "en": "Now? Oh, come on! See you at the station, OK?",
+    "he": "עכשיו? נו באמת! ניפגש בתחנה, בסדר?"
+   },
+   {
+    "who": "Dani",
+    "t": "Va bene. Mi lavo i denti e vengo!",
+    "en": "OK. I'll brush my teeth and come!",
+    "he": "בסדר. אני מצחצח שיניים ובא!",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Ciao, Giulia! Sono qui!",
+    "en": "Hi, Giulia! I'm here!",
+    "he": "היי, ג׳וליה! אני כאן!"
+   },
+   {
+    "who": "Giulia",
+    "t": "Marco? Alla stazione alle sette e mezza? Davvero?",
+    "en": "Marco? At the station at half past seven? Really?",
+    "he": "מרקו? בתחנה בשבע וחצי? באמת?"
+   },
+   {
+    "who": "Marco",
+    "t": "Sì! Oggi mi sono svegliato alle sei. Mi sento benissimo!",
+    "en": "Yes! Today I woke up at six. I feel great!",
+    "he": "כן! היום התעוררתי בשש. אני מרגיש מצוין!",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "E Dani si è svegliato tardi!",
+    "en": "And Dani woke up late!",
+    "he": "ודני התעורר מאוחר!"
+   },
+   {
+    "who": "Dani",
+    "t": "Sono qui! E il treno?",
+    "en": "I'm here! And the train?",
+    "he": "אני כאן! והרכבת?"
+   },
+   {
+    "who": "Marco",
+    "t": "Il treno? È in ritardo. Ma Dani… sempre così!",
+    "en": "The train? It's late. But Dani… always the same!",
+    "he": "הרכבת? היא מאחרת. אבל דני… תמיד אותו דבר!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why is Dani late?",
+     "he": "למה דני מאחר?"
+    },
+    "options": [
+     {
+      "en": "He woke up late",
+      "he": "הוא התעורר מאוחר"
+     },
+     {
+      "en": "He missed the bus",
+      "he": "הוא פספס את האוטובוס"
+     },
+     {
+      "en": "He's ill",
+      "he": "הוא חולה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What is surprising about Marco today?",
+     "he": "מה מפתיע במרקו היום?"
+    },
+    "options": [
+     {
+      "en": "He's lost his keys",
+      "he": "הוא איבד את המפתחות"
+     },
+     {
+      "en": "He's ill",
+      "he": "הוא חולה"
+     },
+     {
+      "en": "He's early: he woke up at six",
+      "he": "הוא הקדים: הוא התעורר בשש"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Marco say about Dani at the end?",
+     "he": "מה מרקו אומר על דני בסוף?"
+    },
+    "options": [
+     {
+      "en": "He's very early",
+      "he": "הוא מוקדם מאוד"
+     },
+     {
+      "en": "He's always like this",
+      "he": "הוא תמיד כזה"
+     },
+     {
+      "en": "He's tired",
+      "he": "הוא עייף"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     11
+    ]
+   }
+  ]
+ },
+ "it29": {
+  "title": {
+   "en": "What weather!",
+   "he": "איזה מזג אוויר!"
+  },
+  "lines": [
+   {
+    "who": "Signora Rossi",
+    "t": "Buongiorno, Dani! Che tempo fa?",
+    "en": "Good morning, Dani! What's the weather like?",
+    "he": "בוקר טוב, דני! איך מזג האוויר?"
+   },
+   {
+    "who": "Dani",
+    "t": "Piove da stamattina e fa freddo!",
+    "en": "It's been raining since this morning, and it's cold!",
+    "he": "יורד גשם מהבוקר, וקר!",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "E a Tel Aviv che tempo fa?",
+    "en": "And what's the weather like in Tel Aviv?",
+    "he": "ואיך מזג האוויר בתל אביב?"
+   },
+   {
+    "who": "Dani",
+    "t": "A Tel Aviv fa più caldo che qui. Oggi c'è il sole!",
+    "en": "It's hotter in Tel Aviv than here. Today it's sunny there!",
+    "he": "בתל אביב חם יותר מפה. היום יש שם שמש!",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Il sole… che bello! Preferisco l'estate all'inverno.",
+    "en": "The sun… how lovely! I prefer summer to winter.",
+    "he": "שמש… איזה יופי! אני מעדיפה קיץ על חורף."
+   },
+   {
+    "who": "Giulia",
+    "t": "Ciao! Che freddo oggi!",
+    "en": "Hi! It's so cold today!",
+    "he": "היי! איזה קור היום!"
+   },
+   {
+    "who": "Giulia",
+    "t": "Dani, a Tel Aviv è meglio, no?",
+    "en": "Dani, it's better in Tel Aviv, isn't it?",
+    "he": "דני, בתל אביב יותר טוב, לא?"
+   },
+   {
+    "who": "Dani",
+    "t": "Il tempo è migliore, sì… ma il caffè qui è migliore!",
+    "en": "The weather is better, yes… but the coffee here is better!",
+    "he": "מזג האוויר יותר טוב, כן… אבל הקפה כאן יותר טוב!",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Grazie, Dani! E Lei parla italiano meglio di Marco!",
+    "en": "Thank you, Dani! And you speak Italian better than Marco! (formal)",
+    "he": "תודה, דני! ואתה מדבר איטלקית יותר טוב ממרקו! (רשמי)",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Meglio di me? Ma dai! Io sono di Roma!",
+    "en": "Better than me? No way! I'm from Rome!",
+    "he": "יותר טוב ממני? מה פתאום! אני מרומא!"
+   },
+   {
+    "who": "Giulia",
+    "t": "Sì, sì… e a Roma c'è sempre il sole!",
+    "en": "Yes, yes… and in Rome it's always sunny!",
+    "he": "כן, כן… וברומא תמיד יש שמש!"
+   },
+   {
+    "who": "Marco",
+    "t": "Infatti! E la pizza di Roma è migliore!",
+    "en": "Exactly! And the pizza in Rome is better!",
+    "he": "בדיוק! והפיצה של רומא יותר טובה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What is the weather like at the café today?",
+     "he": "מה מזג האוויר היום ליד בית הקפה?"
+    },
+    "options": [
+     {
+      "en": "Hot and sunny",
+      "he": "חם ושמשי"
+     },
+     {
+      "en": "Rainy and cold",
+      "he": "גשום וקר"
+     },
+     {
+      "en": "Cold but sunny",
+      "he": "קר אבל שמשי"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Dani say about Tel Aviv?",
+     "he": "מה דני אומר על תל אביב?"
+    },
+    "options": [
+     {
+      "en": "It's hotter there than here",
+      "he": "שם חם יותר מפה"
+     },
+     {
+      "en": "It rains more there",
+      "he": "יורד שם יותר גשם"
+     },
+     {
+      "en": "The coffee there is better",
+      "he": "הקפה שם יותר טוב"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Marco protest?",
+     "he": "למה מרקו מוחה?"
+    },
+    "options": [
+     {
+      "en": "Nobody pays for his coffee",
+      "he": "אף אחד לא משלם על הקפה שלו"
+     },
+     {
+      "en": "He doesn't like the rain",
+      "he": "הוא לא אוהב גשם"
+     },
+     {
+      "en": "Signora Rossi says Dani speaks Italian better than him",
+      "he": "הגברת רוסי אומרת שדני מדבר איטלקית יותר טוב ממנו"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     8,
+     9
+    ]
+   }
+  ]
+ },
+ "it30": {
+  "title": {
+   "en": "What a day!",
+   "he": "איזה יום!"
+  },
+  "lines": [
+   {
+    "who": "Signora Rossi",
+    "t": "Buongiorno, Dani! Allora, com'era la festa di Sara?",
+    "en": "Good morning, Dani! So, how was Sara's party?",
+    "he": "בוקר טוב, דני! נו, איך הייתה המסיבה של שרה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Bella! Ma prima… che giornata!",
+    "en": "Great! But before that… what a day!",
+    "he": "יפה! אבל לפני זה… איזה יום!"
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Perché? Cos'è successo?",
+    "en": "Why? What happened?",
+    "he": "למה? מה קרה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Faceva caldo e c'era il sole, allora sono andato al mare.",
+    "en": "It was hot and sunny, so I went to the beach.",
+    "he": "היה חם והייתה שמש, אז הלכתי לים.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Mentre dormivo, è arrivato un cane e ha preso il mio telefono!",
+    "en": "While I was asleep, a dog came along and took my phone!",
+    "he": "בזמן שישנתי, הגיע כלב ולקח לי את הטלפון!",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Un cane? Ma dai! E poi?",
+    "en": "A dog? No way! And then?",
+    "he": "כלב? לא יכול להיות! ואז?"
+   },
+   {
+    "who": "Dani",
+    "t": "Prima ho chiamato il cane… poi all'improvviso è cominciato a piovere!",
+    "en": "First I called the dog… then suddenly it started to rain!",
+    "he": "קודם קראתי לכלב… ואז פתאום התחיל לרדת גשם!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Il cane è tornato a casa… con il mio telefono!",
+    "en": "The dog went home… with my phone!",
+    "he": "הכלב חזר הביתה… עם הטלפון שלי!"
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "E la festa?",
+    "en": "And the party?",
+    "he": "והמסיבה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Ho preso il treno, ma il treno era in ritardo. Sono arrivato alle dieci.",
+    "en": "I took the train, but the train was late. I got there at ten.",
+    "he": "לקחתי את הרכבת, אבל הרכבת איחרה. הגעתי בעשר.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "C'era tanta gente… e c'era anche il cane di Giulia!",
+    "en": "There were lots of people… and Giulia's dog was there too!",
+    "he": "היו המון אנשים… והכלב של ג׳וליה היה שם גם!"
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Il cane di Giulia? Ma… era il cane del mare?",
+    "en": "Giulia's dog? But… was it the dog from the beach?",
+    "he": "הכלב של ג׳וליה? אבל… זה היה הכלב מהים?"
+   },
+   {
+    "who": "Dani",
+    "t": "Sì! E il mio telefono era a casa di Giulia.",
+    "en": "Yes! And my phone was at Giulia's place.",
+    "he": "כן! והטלפון שלי היה אצל ג׳וליה בבית."
+   },
+   {
+    "who": "Dani",
+    "t": "Alla fine… è stata una bella giornata!",
+    "en": "In the end… it was a lovely day!",
+    "he": "בסוף… זה היה יום יפה!",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What was the weather like at first?",
+     "he": "איך היה מזג האוויר בהתחלה?"
+    },
+    "options": [
+     {
+      "en": "Hot and sunny",
+      "he": "חם ושמשי"
+     },
+     {
+      "en": "Cold and rainy",
+      "he": "קר וגשום"
+     },
+     {
+      "en": "Windy",
+      "he": "היו רוחות"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "What did the dog do?",
+     "he": "מה הכלב עשה?"
+    },
+    "options": [
+     {
+      "en": "It ate Dani's pizza",
+      "he": "אכל את הפיצה של דני"
+     },
+     {
+      "en": "It took Dani's phone",
+      "he": "לקח את הטלפון של דני"
+     },
+     {
+      "en": "It went to the party with Dani",
+      "he": "הלך עם דני למסיבה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Where was the phone in the end?",
+     "he": "איפה היה הטלפון בסוף?"
+    },
+    "options": [
+     {
+      "en": "At the beach",
+      "he": "בים"
+     },
+     {
+      "en": "On the train",
+      "he": "ברכבת"
+     },
+     {
+      "en": "At Giulia's place: the dog was hers",
+      "he": "אצל ג׳וליה: הכלב היה שלה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     7,
+     10,
+     11,
+     12
+    ]
+   }
+  ]
  }
 };

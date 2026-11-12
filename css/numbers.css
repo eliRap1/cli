@@ -1,5 +1,128 @@
-/* Styles of the numbers package. Linked once from index.html, after css/app.css.
-   Use only the :root tokens of css/app.css (colours, type, space, radius, shadow, motion), so light and dark
-   both work without rules of their own. Put any RTL rule here too, preferably with logical properties
-   (margin-inline-start, inset-inline-end, text-align: start) instead of html[dir="rtl"] overrides.
-   Prefix every selector with the package's own class, so nothing here restyles another screen. */
+/* Styles of the numbers package (W1-N): the #/numbers screen, a round of the drill (keypad, digits, the
+   result). Linked once from index.html, after css/app.css.
+   Only the :root tokens of css/app.css (light and dark both follow them), logical properties for
+   right-to-left, and every selector starts with a num- class. Digits, the keypad and the answer box are
+   left-to-right in both interfaces (dir="ltr" in the markup): a keypad and a clock read the same way in
+   Hebrew. */
+
+/* ── the screen: header and the list of levels ─────────────── */
+.num-top { flex: 1; min-width: 0; margin: 0; font-size: var(--t-lg); font-weight: 750; line-height: 1.25; }
+.num-body .lead { margin: 0; }
+.num-levels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.num-level {
+  display: flex; flex-direction: column; gap: var(--s2);
+  padding: var(--s4); border-radius: var(--r-lg);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--e1);
+}
+/* the level to move up from: a quiet marker on the starting edge (as on the Sounds and Listen screens) */
+.num-level.next { border-inline-start: 3px solid var(--accent); }
+.num-level.closed { background: none; box-shadow: none; border-style: dashed; }
+.num-level.closed .num-lv-name { color: var(--muted); }
+.num-lv-head { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.num-lv-name { margin: 0; flex: 1; min-width: 0; font-size: var(--t-lg); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.num-range { font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+.num-badge {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--r-pill);
+  background: var(--accent-soft); color: var(--accent); font-size: var(--t-xs); font-weight: 700;
+}
+.num-badge.done { background: var(--good-soft); color: var(--good); }
+.num-lock { flex: none; color: var(--faint); display: inline-flex; }
+.num-meta { color: var(--muted); font-size: var(--t-sm); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.num-btns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.num-btns .btn { flex: 1 1 9rem; min-height: 44px; padding: 6px 12px; font-size: var(--t-md); gap: 6px; }
+.num-how { text-align: start; }
+.num-empty p { margin: 0; color: var(--muted); line-height: 1.5; }
+
+/* ── a round ───────────────────────────────────────────────── */
+.num-card { gap: var(--s3); }
+.num-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+.num-prompt { padding-block: 4px; gap: 10px; }
+.num-play { gap: var(--s4); }
+.num-voice { color: var(--muted); font-size: var(--t-sm); }
+.num-note { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--warn-soft); color: var(--ink); font-size: var(--t-sm); line-height: 1.45; }
+.num-note[hidden], .num-shown[hidden] { display: none; }
+.num-shown { font-size: var(--t-xl); line-height: 1.35; text-align: center; }
+
+/* What was keyed: large digits, the format as a placeholder. */
+.num-display {
+  min-height: 64px; padding: 6px var(--s4); border-radius: var(--r-md);
+  border: 1.5px solid var(--edge); background: var(--raised); color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.1rem; font-weight: 650; letter-spacing: .04em; font-variant-numeric: tabular-nums; line-height: 1.1;
+  overflow-wrap: anywhere; text-align: center;
+  transition: border-color var(--d2) var(--ease), background-color var(--d2) var(--ease);
+}
+.num-display.empty { color: var(--faint); font-weight: 500; }
+.num-display.right { border-color: var(--good); background: var(--good-soft); }
+.num-display.wrong { border-color: var(--bad); background: var(--bad-soft); text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* The keypad: three columns, big targets, answers on touch-down. */
+.num-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.num-key {
+  min-height: 54px; border-radius: var(--r-sm); border: 0; padding: 0;
+  background: var(--raised); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 2px 0 var(--key-edge);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  transition: transform .06s, background-color .1s;
+}
+.num-key:active { background: var(--accent-soft); transform: translateY(1.5px); box-shadow: 0 0 0 1px var(--accent); }
+.num-key:disabled { color: var(--faint); box-shadow: 0 0 0 1px var(--line); }
+.num-sep { color: var(--accent); }
+.num-bk { color: var(--muted); }
+.num-blank { background: none; box-shadow: none; }
+
+/* Reading: the digits to say, the microphone, the answer box. */
+.num-big { font-size: 2.6rem; font-weight: 700; line-height: 1.15; letter-spacing: .02em; font-variant-numeric: tabular-nums; text-align: center; overflow-wrap: anywhere; }
+.num-digits { unicode-bidi: isolate; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.num-digits.b { font-weight: 750; }
+.num-microw { display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
+.num-mic { margin: 4px; }
+.num-heard:empty { display: none; }
+.num-input.right { border-color: var(--good); background: var(--good-soft); }
+.num-input.wrong { border-color: var(--bad); background: var(--bad-soft); }
+
+/* The verdict under a trial: right with the time, or the number both ways. Under the keypad's display its
+   room is kept from the start, so the keys never move when the verdict comes. */
+.num-status { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-md); line-height: 1.45; }
+.num-status:empty:not(.num-keep) { display: none; }
+.num-status.num-keep { min-height: 5.2em; justify-content: center; }
+.num-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--good); font-weight: 700; font-variant-numeric: tabular-nums; }
+.num-verdict .ico { color: currentColor; flex: none; }
+.num-verdict.bad { color: var(--ink); font-weight: 600; }
+.num-verdict.bad .num-digits { font-size: var(--t-xl); }
+.num-wordline { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 40px; }
+.num-wordline .tl { font-size: var(--t-lg); }
+.num-k { color: var(--muted); font-size: var(--t-sm); font-weight: 600; }
+.num-say { width: 40px; height: 40px; flex: none; }
+.num-pad[hidden] { display: none; }
+.num-alt, .num-yours { color: var(--muted); }
+.num-yours .tl { color: var(--ink); }
+
+/* The result of a round. */
+.num-sum { gap: var(--s3); }
+.num-score { margin: 0; font-size: var(--t-2xl); font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.num-time, .num-up { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: var(--t-md); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.num-time .ico { color: var(--accent); flex: none; margin-top: 2px; }
+.num-up { color: var(--good); font-weight: 650; }
+.num-up .ico { flex: none; margin-top: 2px; }
+.num-pass { text-align: start; margin: 0; }
+.num-missed ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.num-missed li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s3);
+  padding: 6px var(--s3); border-radius: var(--r-sm); background: var(--sunken);
+}
+.num-missed li .num-digits { font-weight: 700; }
+.num-missed li .tl { overflow-wrap: anywhere; }
+
+/* The Home tile's icon sits in the .drill grid like the others. */
+.num-drill .ico svg { display: block; }
+
+/* Small phones: the keypad keeps its keys large enough to hit, the digits shrink a little. */
+@media (max-width: 360px) {
+  .num-key { min-height: 48px; font-size: 1.35rem; }
+  .num-display { font-size: 1.8rem; min-height: 56px; }
+  .num-big { font-size: 2.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .num-key, .num-display { transition: none; }
+}

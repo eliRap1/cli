@@ -770,4 +770,8 @@ fumiamo fumate fumano fumato fumavo fumava girare gira giriamo girate girano gir
 attraversa attraversiamo attraversate attraversano attraversato attraversata attraversati desiderare desidero desidera
 desideriamo desiderate desiderano desiderato frigo wifi password vietato vietata vietati vietate frizzante frizzanti
 gassata gassato gassate gassati chilo chili grammo grammi litro litri fruttivendolo fruttivendola fruttivendoli bellezza
+provarli provarle provarmi provarti trovarlo trovarla trovarli trovarle aspettarlo aspettarla aspettarli aspettarle
+mangiarlo mangiarla mangiarli mangiarle comprarlo comprarla comprarli comprarle pagarlo pagarla pagarli pagarle usarlo
+usarla aiutarlo aiutarla aiutarli aiutarle provalo provala prendilo prendila chiamalo eccovi pioveva piovuto nevica
+nevicava neve medica mediche duole camerino impegni migliorare estivo invernale festeggiare
 `;

@@ -764,4 +764,7 @@ mangeai passa rater rate rates ratez ratent ratée ratés ratées manquer manque
 réservent réservons réservée réservés réservées réservation naissance course textos fume fumes fumez fumé puits
 retours directe directs directes fièvres pie gorgée forge tète têtu lièvre médecine mail pin ballet digne tare
 comprit agent caste contrer dot dose frit onde bise
+ratons invitations doucher douchez douchons douchent douché douchée reposer reposes reposez reposons reposé reposée reposés
+reposées tutoies tutoyez tutoyons tutoient tutoyé vouvoyer vouvoie vouvoyez vouvoyé dépêcher dépêches dépêchez dépêchons
+dépêchent dépêché dépêchée chair abords soudaine avent nui plut croix perte idéal beauté
 `;
