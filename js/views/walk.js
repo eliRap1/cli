@@ -316,9 +316,9 @@ function walkView() {
     const heard = v.heard ? h('bdi.wk-heard', tl(v.heard, course)) : null;
     const line = v.retry ? t('wkOnceMore') : !v.heard ? t('wkHeardNothing') : !v.graded ? t(v.part ? 'wkHeardPart' : 'wkHeardOpen')
       : v.self ? t('wkOverruled') : v.ok ? t('wkRight') : t('wkHeardWrong');
-    const due = waiting ? dueNow(e) : !!res?.rescheduled;
-    const counted = !v.graded ? null : due ? t('wkCounted') : res && !res.rescheduled && !dueNow(e) ? t('wkNotDue') : null;
-    const undo = waiting && due ? h('button.btn.link.wk-overrule', { type: 'button', onclick: () => overrule(e) }, t('wasRight')) : null;
+    // (waiting: a wrong verdict of a due card, its review when the entry ends)
+    const counted = !v.graded ? null : waiting || res?.rescheduled ? t('wkCounted') : t('wkNotDue');
+    const undo = waiting ? h('button.btn.link.wk-overrule', { type: 'button', onclick: () => overrule(e) }, t('wasRight')) : null;
     status.replaceChildren(...[h('span', line), heard && !v.ok ? heard : null, counted ? h('span.wk-counted', counted) : null, undo].filter(Boolean));
   }
   const dueNow = (e) => { const c = cs.cards[e.cid]; return !!c && c.reps > 0 && c.due <= now(); };
@@ -379,9 +379,9 @@ function walkView() {
     if (v.graded) {
       run.graded.add(e.cid);
       run.checked++;
-      // Right: its review now. Wrong: when its entry ends, so that a glance at the screen can still overrule it.
-      if (v.ok) { paintVerdict(v, settle(e, v), e); return v; }
-      if (cur?.e === e) { cur.pending = { e, v, at: now() }; paintVerdict(v, null, e, true); return v; }
+      // Right: its review now. Wrong, of a due card: when its entry ends, so that a glance at the screen can still
+      // overrule it. (Wrong, of a card not due: nothing to overrule — it changes nothing.)
+      if (!v.ok && cur?.e === e && dueNow(e)) { cur.pending = { e, v, at: now() }; paintVerdict(v, null, e, true); return v; }
       paintVerdict(v, settle(e, v), e);
       return v;
     }
@@ -487,7 +487,7 @@ function walkView() {
       if (r === 'silent') { pause(); status.className = 'wk-status bad'; status.textContent = t('wkSilent'); return; }
       run.played++;
       // (a conversation played to its end: the next walk plays another)
-      if (e.kind === 'story') { run.story = e.id; W.noteStory(cs, e.id); save(); }
+      if (e.kind === 'story') { W.noteStory(cs, e.id); save(); }
       // (from here a pause resumes with the next entry, and the gap is booked with this one)
       cur.done = true;
       at++;
@@ -566,7 +566,7 @@ function walkView() {
     at = 0;
     cur = null;
     micOn = micWanted();
-    run = { ms: 0, extra: 0, practice: 0, played: 0, checked: 0, right: 0, rescheduled: 0, graded: new Set(), story: '', noted: false };
+    run = { ms: 0, extra: 0, practice: 0, played: 0, checked: 0, right: 0, rescheduled: 0, graded: new Set(), noted: false };
     silence ||= silentLoop();
     show([h('h1.wk-h1', t('wkTitle')), nowCard, controls, notesBox],
       h('button.btn.ghost', { type: 'button', onclick: () => finish() }, t('wkEnd')));

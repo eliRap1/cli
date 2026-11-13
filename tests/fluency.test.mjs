@@ -103,7 +103,70 @@ test('quick-fire: what counts as right — a question by any listed answer, a me
   assert.equal(F.cueTargets(es, cs, say).answers[0], say.item.t);
 });
 
+// Review finding: an answer shown a few seconds earlier is copied, not recalled — rated 3, it would push the
+// card weeks further on an echo.
+test('quick-fire never deals a sentence just shown or heard: a question and its answers, both traces of an item, today\'s session', () => {
+  const COURSE_IDS = ['es', 'de', 'fr', 'it', 'pt'];
+  let asks = 0;
+  for (const id of COURSE_IDS) {
+    const course = COURSES[id];
+    for (let seed = 1; seed <= 60; seed++) {
+      let x = seed;
+      const rng = () => { x = (x * 16807) % 2147483647; return x / 2147483647; };
+      const cs = learnerOf(course, 12);
+      const cues = F.quickCues(course, cs, { now: NOW, rng });
+      cues.forEach((c, i) => {
+        const linked = new Set(F.linkedItems(course, c.item.id));
+        for (const d of cues.slice(i + 1)) assert.ok(!linked.has(d.item.id), `${id} seed ${seed}: ${c.kind} "${c.item.t}" then ${d.kind} "${d.item.t}" — a question and its answer in one round`);
+        if (c.kind === 'ask') {
+          asks++;
+          // what the round shows after it is never dealt later
+          for (const r of F.cueTargets(course, cs, c).shown) assert.ok(!cues.slice(i + 1).some((d) => d.item.id === r.id), `${id}: "${r.t}" shown, then asked`);
+        }
+      });
+    }
+  }
+  assert.ok(asks > 100, 'questions were dealt');
+  // the pt case of the review: "Você tem filhos?" (its answer "Tenho dois filhos.") and "I have two children."
+  const pt = COURSES.pt;
+  const q = Object.keys(pt.replies).find((k) => (pt.replies[k] || []).some((r) => r.id && /dois filhos/.test(r.t)));
+  const r = pt.replies[q].find((x) => x.id && /dois filhos/.test(x.t));
+  assert.ok(q && r, 'the review\'s pair exists');
+  assert.ok(F.linkedItems(pt, q).includes(r.id) && F.linkedItems(pt, r.id).includes(q), 'linked both ways');
+
+  // Across the day: the other trace of an item reviewed today, or in the rest of today's session, keeps it out.
+  const cs = learnerOf(es, 8);
+  const pool = F.quickPool(es, cs, { now: NOW, rng: rng0 });
+  const say = pool.find((c) => c.kind === 'say');
+  cs.cards[cid(say.item.id, 'comp')].last = dayStart(NOW) + 3600e3;
+  assert.ok(!F.quickPool(es, cs, { now: NOW, rng: rng0 }).some((c) => c.item.id === say.item.id), 'its recognition card was reviewed today: not asked');
+  const other = pool.filter((c) => c.kind === 'say')[1];
+  assert.ok(!F.quickPool(es, cs, { now: NOW, rng: rng0, skip: new Set([cid(other.item.id, 'comp')]) }).some((c) => c.item.id === other.item.id), 'its recognition card is later in the session: not asked');
+  // A question practised today: its answers are not cued from their meaning (its answer was on screen).
+  const fresh = learnerOf(es, 8);
+  const ask = F.quickPool(es, fresh, { now: NOW, rng: rng0 }).find((c) => c.kind === 'ask' && F.linkedItems(es, c.item.id).some((id) => fresh.cards[cid(id, 'prod')]));
+  assert.ok(ask, 'a question whose answer is a met sentence');
+  const answersOf = F.linkedItems(es, ask.item.id);
+  fresh.cards[ask.cid].last = dayStart(NOW) + 3600e3;
+  const after = F.quickPool(es, fresh, { now: NOW, rng: rng0 });
+  assert.ok(!after.some((c) => answersOf.includes(c.item.id)), 'none of its answers');
+  assert.ok(after.length >= F.QUICK_MIN, 'and still a round');
+});
+
 // ── the 3-second rule and the ratings ────────────────────────────────────────
+test('the start of an answer: speech the recogniser reports when a word follows it, else the first word, else the final result', () => {
+  assert.equal(F.startOf({ speech: 1000, word: 1700, final: 2600 }), 1000, 'a word 0.7 s after the start of speech: speech began then');
+  assert.equal(F.startOf({ speech: 1000, word: 1000 + F.WORD_LAG + 1, final: 4000 }), 1000 + F.WORD_LAG + 1, 'a sound long before the first word (a cough, an "ehm") is not the start');
+  assert.equal(F.startOf({ speech: null, word: 2100, final: 2600 }), 2100, 'no speech event: the first word');
+  assert.equal(F.startOf({ speech: 900, word: null, final: 3900 }), 3900, 'no interim result: the final one (late, never early)');
+  assert.equal(F.startOf({}), null);
+  const ready = 10000;
+  const rate = (times) => F.quickRating({ correct: true, ms: F.startOf(times) - ready });
+  assert.equal(rate({ speech: ready + 2600, word: ready + 3400 }), 3, 'began at 2.6 s, its first word written at 3.4 s: within the aim');
+  assert.equal(rate({ speech: ready + 500, word: ready + 3400 }), 2, 'a noise at 0.5 s does not make a slow answer fast');
+});
+
+
 test('rating: right within 3 s is good (3), right but slower — or not timed — is hard (2), wrong is 1', () => {
   assert.equal(F.TARGET_MS, 3000);
   assert.equal(F.quickRating({ correct: true, ms: 800 }), 3);
@@ -310,6 +373,71 @@ test('sanitizer: the logs survive a reload, junk is dropped entry by entry, and 
   const cs = learnerOf(es, 1);
   for (let i = 0; i < F.QUICK_LOG + 5; i++) F.logQuick(cs, { n: 1, ok: 1, fast: 1, lat: [1000] }, NOW + i);
   assert.equal(cs.ext.fluency.quick.length, F.QUICK_LOG);
+});
+
+test('a round left halfway is logged: the entry is written as the round goes (same start, same entry)', () => {
+  const cs = learnerOf(es, 2);
+  const t0 = NOW - 3600e3;
+  F.logQuick(cs, F.quickSummary([{ ok: true, ms: 1200 }]), t0);
+  F.logQuick(cs, F.quickSummary([{ ok: true, ms: 1200 }, { ok: false, ms: null }]), t0);
+  assert.equal(cs.ext.fluency.quick.length, 1, 'one round');
+  assert.deepEqual(cs.ext.fluency.quick[0], { ts: t0, n: 2, ok: 1, fast: 1, lat: [1200] });
+  assert.equal(F.quickReady(cs, NOW), false, 'it counts for the week');
+  F.logQuick(cs, F.quickSummary([{ ok: true, ms: 900 }]), NOW);
+  assert.equal(cs.ext.fluency.quick.length, 2, 'another round is another entry');
+  // a retelling: logged after each round, not rated; the rating updates the same entry
+  F.logRetell(cs, { id: 'es03', rounds: [{ ms: 60000, words: 40, wpm: 40, pauses: 2, used: ['a'] }] }, t0);
+  F.logRetell(cs, { id: 'es03', rounds: [{ ms: 60000, words: 40, wpm: 40, pauses: 2, used: ['a'] }, { ms: 45000, words: 36, wpm: 48, pauses: 1, used: [] }] }, t0);
+  assert.equal(cs.ext.fluency.retell.length, 1);
+  assert.equal(cs.ext.fluency.retell[0].self, 0, 'left before the rating: self 0');
+  assert.equal(cs.ext.fluency.retell[0].rounds.length, 2);
+  F.logRetell(cs, { id: 'es03', rounds: cs.ext.fluency.retell[0].rounds, self: 3 }, t0);
+  assert.equal(cs.ext.fluency.retell.length, 1);
+  assert.equal(cs.ext.fluency.retell[0].self, 3);
+  assert.equal(F.retellReady(cs, NOW), false);
+});
+
+test('sanitizer: a time that cannot be a date (a damaged backup, a clock far ahead) is dropped, so the screen and the weekly slot keep working', () => {
+  const now = Date.now();
+  const raw = {
+    quick: [{ ts: 9e15, n: 5, ok: 4, fast: 3, lat: [1200] }, { ts: 1e300, n: 1, ok: 1, fast: 1, lat: [] }, { ts: now - DAY, n: 2, ok: 2, fast: 2, lat: [900, 1000] }],
+    retell: [{ ts: now + 400 * DAY, id: 'es03', self: 2, rounds: [] }, { ts: now - 2 * DAY, id: 'es03', self: 2, rounds: [] }],
+    skip: 1e300,
+  };
+  const clean = F.cleanFluency(raw);
+  assert.deepEqual(clean.quick.map((q) => q.ts), [now - DAY], 'only the readable round');
+  assert.deepEqual(clean.retell.map((r) => r.ts), [now - 2 * DAY]);
+  assert.equal(clean.skip, undefined, 'a "Not now" far in the future would close the slot for good');
+  assert.ok(Number.isFinite(F.nextDay(F.lastQuick({ ext: { fluency: clean } }))));
+  assert.equal(F.cleanFluency({ quick: [{ ts: now + 3600e3, n: 1, ok: 1, fast: 1, lat: [] }] }).quick.length, 1, 'a clock a little ahead is fine');
+  const st = sanitize({ v: 1, ui: 'en', onboarded: true, course: 'es', courses: { es: { ...learnerOf(es, 1), ext: { fluency: raw } } } });
+  assert.deepEqual(st.courses.es.ext.fluency, clean, 'through the store\'s sanitize()');
+});
+
+test('what the Fluency screen says about the daily session follows the plan\'s own rules', () => {
+  const steps = [{ kind: 'ex' }, { kind: 'listen', id: 'es03' }, { kind: 'ex' }];
+  for (let minutes = 3; minutes <= 20; minutes++) {
+    const cs = learnerOf(es, 2);
+    const got = F.provideFluency({ course: es, cs, now: NOW, minutes, steps, budgetMs: F.SLOT_SHARE * minutes * 60000 });
+    const offer = F.dailyOffer('retell', cs, { minutes, audio: true, now: NOW });
+    assert.equal(got?.kind === 'retell', offer.why === null, `${minutes} minutes: the plan ${got?.kind || 'has none'}, the screen says ${offer.why || 'it can come'}`);
+  }
+  assert.equal(F.minMinutes(F.RETELL_MS), 9);
+  assert.equal(F.dailyOffer('retell', learnerOf(es, 2), { minutes: 5, now: NOW }).why, 'short', 'no retelling in a 5-minute session');
+  assert.equal(F.dailyOffer('quick', learnerOf(es, 2), { minutes: 5, now: NOW }).why, null, 'quick-fire fits in 5 minutes');
+  assert.equal(F.dailyOffer('retell', learnerOf(es, 2), { minutes: 10, audio: false, now: NOW }).why, 'sound', 'no retelling with the sound off');
+  const silent = F.provideFluency({ course: es, cs: learnerOf(es, 2), now: NOW, minutes: 10, steps, budgetMs: F.SLOT_SHARE * 600000, tog: { audio: false } });
+  assert.notEqual(silent?.kind, 'retell', 'the plan agrees');
+  assert.equal(F.dailyOffer('quick', learnerOf(es, 2), { minutes: 10, audio: false, now: NOW }).why, null, 'quick-fire works with meanings only');
+  const strong = learnerOf(es, 2);
+  strong.profile.speak = 2;
+  assert.equal(F.dailyOffer('quick', strong, { now: NOW }).why, 'strong');
+  // "Not now" today: tomorrow at the earliest; done three days ago: a week after that day
+  const later = learnerOf(es, 2);
+  F.noteSkip(later, NOW);
+  assert.equal(F.dailyOffer('quick', later, { now: NOW }).next, dayStart(NOW + DAY));
+  F.logQuick(later, { n: 1, ok: 1, fast: 1, lat: [900] }, NOW - 3 * DAY);
+  assert.equal(F.dailyOffer('quick', later, { now: NOW }).next, F.nextDay(NOW - 3 * DAY));
 });
 
 test('strings: every fluency string in English and Hebrew', () => {

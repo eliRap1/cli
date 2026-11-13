@@ -110,11 +110,13 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
   await page.locator('.ls-page h1').waitFor();
   check(await page.title() === 'Listen · Daber', 'listen screen title: ' + await page.title());
   check(await page.evaluate(() => document.activeElement?.tagName) === 'H1', 'the listen screen does not start at its heading');
-  const items = await page.locator('.ls-item').count();
+  // (the course's library texts that are open are listed too; the five conversations come first)
+  const convo = page.locator('.ls-item', { has: page.locator('.ls-kind', { hasText: /^Conversation · unit/ }) });
+  const items = await convo.count();
   check(items === 5, `listen screen lists ${items} stories (5 units learned)`);
   const meta = await page.locator('.ls-item').first().innerText();
   check(/\d+% known words/.test(meta) && /Last heard 5 days ago/.test(meta) && /Ready to hear again/.test(meta), 'listen entry meta: ' + meta.replace(/\n/g, ' | '));
-  check(/Not heard yet/.test(await page.locator('.ls-item').nth(4).innerText()), 'unit 5\'s conversation should be "not heard yet"');
+  check(/Not heard yet/.test(await convo.nth(4).innerText()), 'unit 5\'s conversation should be "not heard yet"');
   check(await page.locator('.ls-allbtn').count() === 1, 'no "Play all in a row"');
   check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'listen screen scrolls sideways');
   await shot(page, 'l1-screen');

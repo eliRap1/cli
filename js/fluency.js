@@ -16,7 +16,8 @@
 //   quick:  [{ ts, n, ok, fast, lat: [ms of right answers] }]                       (the newest QUICK_LOG)
 //   retell: [{ ts, id, self, rounds: [{ ms, words, wpm, pauses, chunks }] }]      (the newest RETELL_LOG)
 //   skip?:  when a step was last passed over with "Not now" (not offered again that day)
-// }  words and wpm are null for a round with no recogniser (timed and self-rated only).
+// }  ts: when the round (or the retelling's first round) started; both are written as they go, so one left
+// halfway is kept (self 0: not rated). words and wpm are null for a round with no recogniser (timed only).
 
 import { DAY, dayStart, addDays } from './srs.js';
 import { SOLID, cid, parseCid, activeCard, otherGender, quickQuestions } from './engine.js';
@@ -88,18 +89,22 @@ const ID = /^[A-Za-z0-9_-]{1,40}$/;
 const ms5 = (v) => Number.isFinite(v) && v >= 0 && v < 3600000;
 const count = (v, max = 100000) => (Number.isInteger(v) && v >= 0 && v <= max ? v : 0);
 const orNull = (v, max) => (Number.isFinite(v) && v >= 0 && v <= max ? Math.round(v) : null);
+// A time that can be read as one: after 1970 and no later than a day from now. A backup from a phone whose
+// clock ran far ahead, or a damaged one, would otherwise break the dates on screen or keep the weekly slot
+// (and a "Not now") closed for good.
+export const realTs = (ts, now = Date.now()) => Number.isFinite(ts) && ts > 0 && ts <= now + DAY;
 // The package's sanitizer: entries it cannot read are dropped one by one, never the whole log.
-export function cleanFluency(raw) {
+export function cleanFluency(raw, _where = {}, now = Date.now()) {
   if (!isObj(raw)) return undefined;
   const quick = (Array.isArray(raw.quick) ? raw.quick : [])
-    .filter((q) => isObj(q) && Number.isFinite(q.ts) && q.ts > 0)
+    .filter((q) => isObj(q) && realTs(q.ts, now))
     .slice(-QUICK_LOG)
     .map((q) => {
       const n = count(q.n, 100), ok = Math.min(count(q.ok, 100), n);
       return { ts: q.ts, n, ok, fast: Math.min(count(q.fast, 100), ok), lat: (Array.isArray(q.lat) ? q.lat : []).filter(ms5).map(Math.round).slice(0, 100) };
     });
   const retell = (Array.isArray(raw.retell) ? raw.retell : [])
-    .filter((r) => isObj(r) && Number.isFinite(r.ts) && r.ts > 0 && typeof r.id === 'string' && ID.test(r.id))
+    .filter((r) => isObj(r) && realTs(r.ts, now) && typeof r.id === 'string' && ID.test(r.id))
     .slice(-RETELL_LOG)
     .map((r) => ({
       ts: r.ts,
@@ -114,7 +119,7 @@ export function cleanFluency(raw) {
       })),
     }));
   const out = { quick, retell };
-  if (Number.isFinite(raw.skip) && raw.skip > 0) out.skip = raw.skip;
+  if (realTs(raw.skip, now)) out.skip = raw.skip;
   return out;
 }
 
@@ -138,18 +143,42 @@ export const retellReady = (cs, now = Date.now()) => dayStart(now) >= nextDay(la
 // A card the learner has known for three weeks or more.
 export const solid = (card) => !!card && card.reps > 0 && card.s >= SOLID;
 
+// A question and its answers (course.replies), linked both ways: itemId → the item ids one step away. After
+// "Você tem filhos?" with "Tenho dois filhos." on screen as its answer, "I have two children." would be
+// copied, not recalled, and the other way round the question's answer would be an echo. (Two questions with
+// the same answer, "Sí", are not linked to each other: hearing another question is not seeing its answer.)
+const linkCache = new WeakMap();
+export function linkedItems(course, itemId) {
+  let map = linkCache.get(course);
+  if (!map) {
+    map = new Map();
+    const tie = (a, b) => { if (a !== b) (map.get(a) || map.set(a, new Set()).get(a)).add(b); };
+    for (const [q, list] of Object.entries(course.replies || {})) {
+      for (const r of Array.isArray(list) ? list : []) if (typeof r?.id === 'string') { tie(q, r.id); tie(r.id, q); }
+    }
+    linkCache.set(course, map);
+  }
+  return [...(map.get(itemId) || [])];
+}
+
 // Every cue that could be dealt now, the slowest first (cs.ext.lat, the engine's rolling median of how long
 // the learner takes to start; not measured yet counts as 3 s), sentences before single words (fluency is in
 // the chunks: "Sí" for "Yes" is quick anyway), with some chance in the order, and one cue per item. A cue is { cid, item, type, kind: 'ask' | 'say', lat }:
 //   ask — a question heard and answered (the engine's quickQuestions: one of its replies met), its card solid;
 //   say — the meaning said aloud in the learner's language, the sentence said: its production card solid.
-// skip: card ids not to use (the rest of today's session); a card already reviewed today is not used either.
+// Only what the learner has not just seen or heard is cued: rated from an echo, a card would be pushed weeks
+// further without a real recall (the engine keeps an item's two traces apart for the same reason). So an item
+// is left out when a card of it — or of a question or answer linked to it — is in `skip` (the rest of today's
+// session, and what it has answered) or was reviewed today, and within the round a question and its answers
+// are never both dealt.
 // heard: false when the sound is off — a question cannot be asked then.
 export function quickPool(course, cs, { me, now = Date.now(), rng = Math.random, skip = new Set(), heard = true } = {}) {
   if (!fits(course)) return [];
   const today = dayStart(now);
   const lat = isObj(cs.ext?.lat) ? cs.ext.lat : {};
-  const usable = (id) => !skip.has(id) && solid(cs.cards[id]) && !(cs.cards[id].last >= today);
+  const touched = (itemId) => ['comp', 'prod'].some((ty) => { const id = cid(itemId, ty); return skip.has(id) || cs.cards[id]?.last >= today; });
+  const near = (itemId) => [itemId, ...linkedItems(course, itemId)];
+  const usable = (id) => solid(cs.cards[id]) && !near(parseCid(id).itemId).some(touched);
   const score = (id, item) => (Number.isFinite(lat[id]) ? lat[id] : LAT_UNKNOWN) + (/\s/.test(item.t.trim()) ? WORDS_BONUS : 0) + rng() * 2000;
   const asks = heard ? quickQuestions(course, cs, me, now)
     .filter((q) => usable(q.id))
@@ -164,9 +193,10 @@ export function quickPool(course, cs, { me, now = Date.now(), rng = Math.random,
   const bySpeed = (a, b) => b.s - a.s;
   asks.sort(bySpeed);
   says.sort(bySpeed);
-  // Questions and meanings in turn (a question, then two meanings: there are fewer questions), each item once.
-  const out = [], seen = new Set();
-  const take = (c) => { if (c && !seen.has(c.item.id)) { seen.add(c.item.id); out.push(c); } };
+  // Questions and meanings in turn (a question, then two meanings: there are fewer questions), each item once,
+  // and none linked to an item already dealt.
+  const out = [], dealt = new Set();
+  const take = (c) => { if (c && !near(c.item.id).some((x) => dealt.has(x))) { dealt.add(c.item.id); out.push(c); } };
   let a = 0, s = 0;
   while (a < asks.length || s < says.length) {
     take(asks[a++]);
@@ -194,6 +224,20 @@ export function cueTargets(course, cs, cue) {
   return { answers: [item.t, ...(item.alt || []), ...(item.hom || [])], shown: [item], opts: { prompt: item.en, ownName: !item.x } };
 }
 
+// When the learner started answering, from the recogniser's events (Date.now() times; null when it sent
+// none): the start of speech it reports, when a word followed within WORD_LAG (otherwise it was a noise, a
+// cough or an "ehm", not the answer); else the first word it wrote down (an interim result, which carries the
+// recogniser's own delay: a little late); else the final result (a recogniser that sends no interim results:
+// the end of the answer). Approximate either way, and never earlier than the evidence: a start measured late
+// can rate a fast answer 2, but noise can never rate a slow one 3.
+export const WORD_LAG = 1500;
+export function startOf({ speech = null, word = null, final = null } = {}) {
+  const ok = (x) => Number.isFinite(x) && x > 0;
+  if (ok(speech) && ok(word) && word >= speech && word - speech <= WORD_LAG) return speech;
+  if (ok(word)) return word;
+  return ok(final) ? final : null;
+}
+
 // The rating of one answer: wrong 1; right and started within the target 3; right but slower — or with a
 // start that could not be measured — 2 (it comes back a little sooner, as a slow answer does in a session).
 export function quickRating({ correct, ms = null, target = TARGET_MS } = {}) {
@@ -211,10 +255,17 @@ export function quickSummary(results, { target = TARGET_MS } = {}) {
   return { n: list.length, ok: right.length, fast, slow: right.length - fast, missed: list.length - right.length, med: median(lat), lat };
 }
 
-export function logQuick(cs, summary, now = Date.now()) {
+// A round is logged from its first answer and the entry updated after each one (same ts: the round's start),
+// so a round left halfway — or a phone that closes the app — still counts for the week and the trend: its
+// answers were rated all the same.
+const putLast = (list, entry, same) => {
+  if (list.length && same(list[list.length - 1])) list[list.length - 1] = entry;
+  else list.push(entry);
+};
+export function logQuick(cs, summary, ts = Date.now()) {
   const box = fluencyBox(cs);
   const s = summary || {};
-  box.quick.push({ ts: now, n: count(s.n, 100), ok: count(s.ok, 100), fast: count(s.fast, 100), lat: (s.lat || []).filter(ms5).map(Math.round) });
+  putLast(box.quick, { ts, n: count(s.n, 100), ok: count(s.ok, 100), fast: count(s.fast, 100), lat: (s.lat || []).filter(ms5).map(Math.round) }, (q) => q.ts === ts);
   if (box.quick.length > QUICK_LOG) box.quick.splice(0, box.quick.length - QUICK_LOG);
   return box.quick[box.quick.length - 1];
 }
@@ -301,14 +352,17 @@ export function roundMetrics({ text = '', events = [], ms = 0, from = null, hear
 // self-rating says, so that an honest rating costs nothing.
 export const retellXp = (rounds) => 2 * (rounds || []).filter((r) => isObj(r) && (r.words == null ? r.ms >= 5000 : r.words > 0)).length;
 
-export function logRetell(cs, { id, rounds = [], self = 0 } = {}, now = Date.now()) {
+// Logged after each round and again at the self-rating (same ts and story: the same retelling), so the
+// measures of a retelling left before its rating are kept, with self 0 (not rated).
+export function logRetell(cs, { id, rounds = [], self = 0 } = {}, ts = Date.now()) {
   const box = fluencyBox(cs);
-  box.retell.push({
-    ts: now,
-    id: String(id || '').slice(0, 40),
+  const key = String(id || '').slice(0, 40);
+  putLast(box.retell, {
+    ts,
+    id: key,
     self: [1, 2, 3].includes(self) ? self : 0,
     rounds: rounds.slice(0, ROUNDS.length).map((r) => ({ ms: Math.round(num(r.ms)), words: r.words ?? null, wpm: r.wpm ?? null, pauses: count(r.pauses, 1000), chunks: Array.isArray(r.used) ? r.used.length : count(r.chunks, 1000) })),
-  });
+  }, (r) => r.ts === ts && r.id === key);
   if (box.retell.length > RETELL_LOG) box.retell.splice(0, box.retell.length - RETELL_LOG);
   return box.retell[box.retell.length - 1];
 }
@@ -358,7 +412,26 @@ export function provideFluency(ctx) {
 }
 
 // Priority 35: after the listening, numbers, scenes and quick questions of the filler order (registry.js).
-export const FLUENCY_SLOT = { priority: 35, maxShare: 0.35, provide: provideFluency };
+export const SLOT_SHARE = 0.35;
+export const FLUENCY_SLOT = { priority: 35, maxShare: SLOT_SHARE, provide: provideFluency };
+
+// The shortest daily session that has room for a step of this length (the plan gives the slot SLOT_SHARE of
+// the session's minutes): 5 minutes for quick-fire, 9 for a retelling.
+export const minMinutes = (ms) => Math.max(MIN_SESSION, Math.ceil(ms / (SLOT_SHARE * 60000)));
+// Whether the daily session can offer it, and from when — the rules of provideFluency, so the Fluency screen
+// says only what is so. kind 'quick' | 'retell'; minutes: the learner's session length; audio: the sound on.
+// → { why: 'strong' (speaking marked strong) | 'short' (the session has no room for it) | 'sound' (a
+// retelling follows a story heard again: not with the sound off) | null, next: the first day it may come }.
+export function dailyOffer(kind, cs, { minutes = 10, audio = true, now = Date.now() } = {}) {
+  const retell = kind === 'retell';
+  if ((cs.profile?.speak ?? 0) >= 2) return { why: 'strong', next: 0 };
+  if (!(minutes >= minMinutes(retell ? RETELL_MS : QUICK_MS))) return { why: 'short', next: 0 };
+  if (retell && !audio) return { why: 'sound', next: 0 };
+  const week = nextDay(retell ? lastRetell(cs) : lastQuick(cs));
+  // ("Not now" today: not before tomorrow)
+  const tomorrow = skippedToday(cs, now) ? dayStart(addDays(dayStart(now), 1) + 3600e3) : 0;
+  return { why: null, next: Math.max(week, tomorrow) };
+}
 
 // Registers the slot and the sanitizer once (js/views/fluency.js at app start; tests and simulations).
 let registered = false;

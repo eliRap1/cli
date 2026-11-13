@@ -31,7 +31,8 @@ const fakes = () => {
   };
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
   // One answer (quick-fire): window.__say (a string, a function of nothing, or null: nothing heard) after
-  // window.__sayDelay ms, interim first, then final, then the end.
+  // window.__sayDelay ms, interim first, then final, then the end; with window.__speechAt (ms), the start of
+  // speech is reported then (as a phone's recogniser does before its first word).
   // Continuous (retelling): window.__script, [{ at: ms after start, text: everything said so far, final }],
   // played out; it ends only when stopped, as a phone's does while the learner talks.
   class Rec {
@@ -46,6 +47,7 @@ const fakes = () => {
         return;
       }
       const delay = typeof window.__sayDelay === 'function' ? window.__sayDelay() : (window.__sayDelay || 150);
+      if (Number.isFinite(window.__speechAt)) this.timers.push(setTimeout(() => this.onspeechstart && this.onspeechstart(), window.__speechAt));
       this.timers.push(setTimeout(() => {
         const say = typeof window.__say === 'function' ? window.__say() : window.__say;
         if (say == null) { this.onerror && this.onerror({ error: 'no-speech' }); this.onend && this.onend(); return; }
@@ -63,8 +65,8 @@ const fakes = () => {
 // A Spanish learner with units 1–10 met a month ago, every card three weeks stable and due in six days, the
 // stories finished; es03's heard again (twice in all). all: every item and drill of the course met (a daily
 // plan with nothing else in it), the sound off.
-async function seed(page, { ui = 'en', theme = 'light', mic = true, audio = true, all = false } = {}) {
-  await page.evaluate(async ({ DAY, ui, theme, mic, audio, all }) => {
+async function seed(page, { ui = 'en', theme = 'light', mic = true, audio = true, all = false, minutes = 10 } = {}) {
+  await page.evaluate(async ({ DAY, ui, theme, mic, audio, all, minutes }) => {
     const { COURSES } = await import('./js/courses.js');
     const now = Date.now();
     const c = COURSES.es;
@@ -84,10 +86,10 @@ async function seed(page, { ui = 'en', theme = 'light', mic = true, audio = true
       cs.ext.scenes = { cards: {}, last: now };
     }
     cs.ext.listen = { cards: { es03: { s: 5, d: 5, due: now + 5 * DAY, last: now - DAY, reps: 1, lapses: 0 } }, meta: { es03: { n: 1, q: 0, ts: now - DAY, first: now - 20 * DAY } } };
-    const st = { v: 1, ui, onboarded: true, course: 'es', settings: { minutes: 10, strictAccents: false, rate: 1, voices: {}, theme, audio, mic, aiKey: '', aiModel: '' },
+    const st = { v: 1, ui, onboarded: true, course: 'es', settings: { minutes, strictAccents: false, rate: 1, voices: {}, theme, audio, mic, aiKey: '', aiModel: '' },
       courses: { es: cs }, days: {}, log: [], milestones: {}, plan: null, backupAt: now, ext: {} };
     localStorage.setItem('daber.v1', JSON.stringify(st));
-  }, { DAY, ui, theme, mic, audio, all });
+  }, { DAY, ui, theme, mic, audio, all, minutes });
   await page.reload();
   await page.locator('.page, .session').first().waitFor();
 }
@@ -144,6 +146,7 @@ async function nextCue(page, prev = '') {
   check(await page.locator('.fl-story').count() === 1, 'one story heard twice to retell');
   check(/heard twice/.test(await page.locator('.fl-story').innerText()), 'how often it was heard');
   check(/weekly trend appears here/.test(await page.locator('.fl-page').innerText()), 'the trend: nothing yet');
+  check(/can come in the next one/.test(await page.locator('.fl-hub').nth(1).innerText()), 'a 10-minute session can add a retelling');
   await sane(page, 'hub');
   await shot(page, 'f1-hub');
 
@@ -232,6 +235,40 @@ async function nextCue(page, prev = '') {
   check(await page.locator('.fl-trend tbody tr').count() === 1, 'the trend has this week');
   await sane(page, 'hub after quick-fire');
 
+  // ── 2b. The start of speech; Enter on a check screen; leaving halfway ──
+  // A phone reports the start of speech before its first word: began at 2.6 s, first word written at 3.4 s →
+  // within the aim. A noise at 0.4 s and the first word at 3.4 s → slow. Then nothing heard: Enter on the
+  // "Did you say this?" screen rates nothing (the verdict is a tap). Then X: the round so far is logged.
+  await page.locator('.fl-hub').first().locator('.btn.primary').click();
+  await page.locator('.fl-intro').waitFor();
+  await page.evaluate(() => { window.__say = window.__right; window.__sayDelay = 3400; window.__speechAt = 2600; });
+  await page.locator('.s-foot .btn.primary').click();
+  const s1 = await nextCue(page);
+  await page.locator('.fl-res').waitFor({ timeout: 10000 });
+  check(await page.locator('.fl-res.good').count() === 1, 'speech began at 2.6 s, its first word at 3.4 s: within 3 s — ' + await page.locator('.fl-res').innerText());
+  check(/about/.test(await page.locator('.fl-res').innerText()), 'the start is said as approximate');
+  await page.evaluate(() => { window.__speechAt = 400; });
+  const s2 = await nextCue(page, s1.n);
+  await page.locator('.fl-res').waitFor({ timeout: 10000 });
+  check(await page.locator('.fl-res.warn').count() === 1, 'a noise at 0.4 s does not make a 3.4 s answer fast');
+  await page.evaluate(() => { window.__speechAt = null; window.__say = null; window.__sayDelay = 150; });
+  await page.locator('.s-foot .btn.primary').click();
+  const s3 = await nextCue(page, s2.n);
+  await page.locator('.fl-check').waitFor({ timeout: 10000 });
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  check(await page.locator('.fl-check').count() === 1 && await page.locator('.fl-res').count() === 0, 'Enter on "Did you say this?" does nothing');
+  await page.locator('.s-top .icon-btn').first().click();
+  await page.locator('.fl-page').waitFor();
+  st = await stored(page);
+  cs = st.courses.es;
+  const left = (cs.ext.fluency?.quick || [])[1];
+  check((cs.ext.fluency?.quick || []).length === 2 && left && left.n === 2 && left.ok === 2 && left.fast === 1, 'a round left halfway is logged with what was answered: ' + JSON.stringify(cs.ext.fluency?.quick));
+  check(rated(s1.cid).join() === '3' && rated(s2.cid).join() === '2', `the start of speech decides: ${rated(s1.cid)} / ${rated(s2.cid)}`);
+  check(rated(s3.cid).length === 0, 'the unchecked cue is not rated: ' + rated(s3.cid));
+  check(cs.ext.lat?.[s1.cid] < 3000 && cs.ext.lat?.[s2.cid] >= 3000, 'the engine keeps the same starts: ' + cs.ext.lat?.[s1.cid] + ' / ' + cs.ext.lat?.[s2.cid]);
+  await sane(page, 'hub after a round left halfway');
+
   // ── 3. A retelling ──
   await page.locator('.fl-story .btn').click();
   await page.locator('.fl-intro').waitFor();
@@ -298,6 +335,20 @@ async function nextCue(page, prev = '') {
   check(/words a minute/.test(await page.locator('.fl-trend').innerText()) || await page.locator('.fl-trend td').count() >= 3, 'the trend shows the week');
   check(!/–$/.test((await page.locator('.fl-trend tbody tr td').last().innerText()).trim()), 'words a minute in the trend');
   await shot(page, 'f11-hub-trend');
+  // a retelling left after its first round keeps that round's measures, not rated
+  await page.locator('.fl-story .btn').click();
+  await page.locator('.fl-intro').waitFor();
+  await page.evaluate(() => { window.__script = [{ at: 200, text: 'hola cómo estás' }, { at: 500, text: 'hola cómo estás estoy en casa', final: true }]; });
+  await page.locator('.s-foot .btn.primary').click();
+  await page.locator('.fl-hit').first().waitFor({ timeout: 5000 });
+  await page.waitForTimeout(700);
+  await page.locator('.s-foot .btn.primary').click();
+  await page.locator('.fl-between').waitFor();
+  await page.locator('.s-top .icon-btn').first().click();
+  await page.locator('.fl-page').waitFor();
+  st = await stored(page);
+  const rt2 = st.courses.es.ext.fluency?.retell || [];
+  check(rt2.length === 2 && rt2[1].self === 0 && rt2[1].rounds.length === 1 && rt2[1].rounds[0].words === 6, 'a retelling left after round 1 is logged, not rated: ' + JSON.stringify(rt2[1]));
 
   // ── 3b. The retelling as a session step: only right after the story was heard again today ──
   const stepRuns = await page.evaluate(async () => {
@@ -363,9 +414,11 @@ async function nextCue(page, prev = '') {
   await page.locator('.s-top .icon-btn').first().click();
 
   // ── 5. Hebrew, dark, no recogniser: tapped and self-checked; timed rounds ──
-  await seed(page, { ui: 'he', theme: 'dark', mic: false });
+  await seed(page, { ui: 'he', theme: 'dark', mic: false, minutes: 5 });
   await page.goto(base + '#/fluency');
   await page.locator('.fl-page').waitFor();
+  check(/אין לזה מקום/.test(await page.locator('.fl-hub').nth(1).innerText()), 'a 5-minute session has no room for a retelling, said plainly');
+  check(/בערך פעם בשבוע/.test(await page.locator('.fl-hub').first().innerText()), 'quick-fire fits in 5 minutes');
   check(await page.evaluate(() => document.documentElement.dir) === 'rtl', 'Hebrew is right to left');
   check(/שטף דיבור/.test(await page.locator('h1').innerText()), 'Hebrew title');
   await sane(page, 'he hub');
@@ -418,6 +471,14 @@ async function nextCue(page, prev = '') {
   check(he.length === 1 && he[0].rounds.every((r) => r.words === null && r.ms >= 8000), 'timed rounds stored without words: ' + JSON.stringify(he));
   await sane(page, 'he hub after');
   await shot(page, 'f18-he-hub-after');
+
+  // ── 5b. A damaged backup (a time no date can show) does not stop the screen ──
+  await page.evaluate(() => { const st = JSON.parse(localStorage.getItem('daber.v1')); st.courses.es.ext.fluency = { quick: [{ ts: 9e15, n: 5, ok: 4, fast: 3, lat: [1200] }], retell: [], skip: 1e300 }; localStorage.setItem('daber.v1', JSON.stringify(st)); });
+  await page.reload();
+  await page.goto(base + '#/fluency');
+  await page.locator('.fl-page .fl-hub').first().waitFor();
+  check(/בערך פעם בשבוע: זה יכול להופיע/.test(await page.locator('.fl-hub').first().innerText()), 'the unreadable round and "Not now" are dropped: quick-fire can come again');
+  await sane(page, 'he hub after a damaged backup');
 
   // ── 6. The reading course: no speaking drills, said plainly ──
   await page.evaluate(() => { const st = JSON.parse(localStorage.getItem('daber.v1')); st.course = 'ru'; st.courses.ru = { started: Date.now(), profile: { listen: 2, read: 0, speak: 2, write: 0 }, cards: {}, intro: {}, units: {}, sk: {}, ext: {} }; localStorage.setItem('daber.v1', JSON.stringify(st)); });

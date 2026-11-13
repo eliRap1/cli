@@ -17,6 +17,8 @@ export default {
   flDailyOff: ['Speaking is marked strong in your profile, so the daily session does not add this; it is here whenever you want it.', 'הדיבור מסומן אצלכם כחזק, ולכן השיעור היומי לא מוסיף את זה; זה כאן מתי שתרצו.'],
   flDailySoon: ['The daily session adds this about once a week: it can come in the next one.', 'השיעור היומי מוסיף את זה בערך פעם בשבוע: זה יכול להופיע כבר בשיעור הבא.'],
   flDailyFrom: ['The daily session adds this about once a week: next from {when}.', 'השיעור היומי מוסיף את זה בערך פעם בשבוע: הפעם הבאה החל מ־{when}.'],
+  flDailyShort: ['Your daily session ({n} minutes) has no room for this; it is here whenever you want it.', 'בשיעור היומי שלכם ({n} דקות) אין לזה מקום; זה כאן מתי שתרצו.'],
+  flDailySound: ['With the sound off, the daily session does not add this: it comes after hearing a story again. It is here whenever you want it.', 'כשהצליל כבוי, השיעור היומי לא מוסיף את זה: זה בא אחרי האזנה חוזרת לסיפור. זה כאן מתי שתרצו.'],
 
   // ── quick-fire ──
   flQuickTitle: ['Quick-fire', 'תשובות מהירות'],
@@ -47,8 +49,8 @@ export default {
   flYouSaid: ['Heard:', 'נשמע:'],
   flItAnswers: ['It answers it', 'זה עונה על השאלה'],
   flSaidIt: ['I said it', 'אמרתי את זה'],
-  flFast: ['Right · {s}', 'נכון · {s}'],
-  flSlow: ['Right, but {s} to start', 'נכון, אבל לקח {s} להתחיל'],
+  flFast: ['Right · started after about {s}', 'נכון · התחלתם אחרי כ־{s}'],
+  flSlow: ['Right, but about {s} to start', 'נכון, אבל לקח בערך {s} להתחיל'],
   flRightUntimed: ['Right', 'נכון'],
   flMissed: ['Here it is', 'הנה התשובה'],
   flSlowNote: ['A right answer that takes longer than 3 seconds to start counts as hard: it comes back a little sooner.', 'תשובה נכונה שלוקח יותר מ־3 שניות להתחיל אותה נחשבת קשה: היא תחזור קצת מוקדם יותר.'],
@@ -61,7 +63,7 @@ export default {
   flSumWork: ['To work on', 'כדאי לחזור על'],
   flChecked: ['self-checked', 'בדיקה עצמית'],
   flMissedTag: ['missed', 'פספוס'],
-  flSumNote: ['These answers were rated like any review: slow ones as hard, missed ones as forgotten.', 'התשובות דורגו כמו כל חזרה: איטיות כקשות, ומה שלא נענה כנשכח.'],
+  flSumNote: ['These answers were rated like any review: slow ones as hard, missed ones as forgotten. A start is when the phone heard you begin, so it is approximate.', 'התשובות דורגו כמו כל חזרה: איטיות כקשות, ומה שלא נענה כנשכח. זמן ההתחלה הוא הרגע שבו הטלפון שמע אתכם מתחילים, ולכן הוא בקירוב.'],
 
   // ── retell ──
   flRetellTitle: ['Retell a story', 'לספר סיפור מחדש'],
@@ -116,5 +118,5 @@ export default {
   flWeek: ['Week', 'שבוע'],
   flStartCol: ['Quick-fire start', 'זמן התחלה'],
   flWpmCol: ['Retell, words a minute', 'סיפור מחדש, מילים לדקה'],
-  flTrendHint: ['Start: the median time from a cue to your first word, in right quick-fire answers. Words a minute: the median of the retelling rounds, as the phone’s speech recognition wrote them down (approximate).', 'זמן התחלה: הזמן החציוני מהשאלה עד המילה הראשונה שלכם, בתשובות מהירות נכונות. מילים לדקה: החציון של סבבי הסיפור מחדש, לפי מה שזיהוי הדיבור של הטלפון כתב (בקירוב).'],
+  flTrendHint: ['Start: the median time from a cue to when the phone heard you begin, in right quick-fire answers. Words a minute: the median of the retelling rounds, as the phone’s speech recognition wrote them down. Both are approximate.', 'זמן התחלה: הזמן החציוני מהשאלה עד שהטלפון שמע אתכם מתחילים, בתשובות מהירות נכונות. מילים לדקה: החציון של סבבי הסיפור מחדש, לפי מה שזיהוי הדיבור של הטלפון כתב. שני המדדים בקירוב.'],
 };

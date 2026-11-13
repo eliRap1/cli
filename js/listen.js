@@ -446,6 +446,9 @@ export function fillListening(ctx) {
   syncCards(course, cs);
   const inSession = new Set((ctx.steps || []).map((s) => s.id).filter(Boolean));
   for (const s of ctx.session?.queue || []) if (s.id) inSession.add(s.id);
+  // One extra listen per session: once a story or a text is in it, the filler offers no more.
+  const isListen = (s) => s && (s.kind === 'listen' || s.kind === 'text');
+  if ((ctx.steps || []).some(isListen) || (ctx.session?.queue || []).some(isListen)) return null;
   const cards = cs.ext?.[PKG]?.cards || {};
   const rested = dayStart(now) - (MIN_DAYS - 1) * DAY;
   const soonest = sources(course)

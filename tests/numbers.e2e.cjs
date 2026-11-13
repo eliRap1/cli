@@ -50,7 +50,7 @@ const fakes = (opts) => {
 };
 
 // A learner of `course` who has finished every unit up to `upTo` (teaching order), with nothing due, today's
-// new items used up, and today's connected listening, scene and sounds round already done — so a session's
+// new items used up, and today's connected listening, scene, sounds and quick-fire rounds already done — so a session's
 // plan is empty and runs straight to the fillers.
 async function seed(page, { ui = 'en', theme = 'light', course = 'es', upTo = 'es27', ext = {}, mic = true } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, course, upTo, ext, mic }) => {
@@ -74,6 +74,8 @@ async function seed(page, { ui = 'en', theme = 'light', course = 'es', upTo = 'e
     for (const s of sources(c)) cards[s.id] = { s: 10, d: 5, due: now + 10 * DAY, last: now - 3600e3, reps: 1, lapses: 0 };
     cs.ext.listen = { cards, meta: {} };
     cs.ext.scenes = { cards: {}, meta: {}, last: now - 3600e3 };
+    // (this week's quick-fire round done an hour ago: the plan offers no other this week)
+    if (!cs.ext.fluency) cs.ext.fluency = { quick: [{ ts: now - 3600e3, n: 15, ok: 15, fast: 15, lat: [] }], retell: [] };
     cs.ext.sounds = Object.fromEntries((c.sounds || []).map((x) => [x.id, { days: [{ d: dayKey(now), n: 20, ok: 20 }] }]));
     const st = { v: 1, ui, onboarded: true, course, settings: { minutes: 10, strictAccents: false, rate: 1, voices: {}, theme, audio: true, mic, aiKey: '', aiModel: '' },
       courses: { [course]: cs }, days: { [dayKey(now)]: { ms: 0, n: 0, ok: 0, new: 99, newBy: { [course]: 99 }, by: {} } }, log: [], milestones: {}, plan: null, backupAt: now };

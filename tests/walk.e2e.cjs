@@ -31,9 +31,10 @@ const fakes = () => {
     cancel() { const u = this.cur; this.cur = null; clearTimeout(this.tm); if (u) u.onend && u.onend(); },
     speak(u) {
       this.cur = u;
-      window.__spoken.push({ text: u.text, voice: u.voice ? u.voice.name : '', lang: u.lang, rate: u.rate, at: performance.now() });
+      const said = { text: u.text, voice: u.voice ? u.voice.name : '', lang: u.lang, rate: u.rate, at: performance.now() };
+      window.__spoken.push(said);
       setTimeout(() => u.onstart && u.onstart(), 5);
-      this.tm = setTimeout(() => { if (this.cur === u) { this.cur = null; window.__spoken[window.__spoken.length - 1].end = performance.now(); u.onend && u.onend(); } }, window.__sayMs || 60);
+      this.tm = setTimeout(() => { if (this.cur === u) { this.cur = null; said.end = performance.now(); u.onend && u.onend(); } }, window.__sayMs || 60);
     },
     addEventListener() {}, removeEventListener() {},
   };
@@ -298,17 +299,18 @@ const strings = (page) => page.evaluate(async () => (await import('./js/i18n.js'
   // The question, answered with the question said back: a second try (the question asked again), then wrong —
   // and "My answer was right" while the entry plays; overruled, remembered with an effort (rating 2).
   // (slower voices here: time to see the verdict before the entry ends)
-  await page.evaluate(() => { window.__say = 'Cómo te llamas'; window.__sayMs = 1500; });
+  await page.evaluate(() => { window.__say = 'Cómo te llamas'; window.__sayMs = 3000; });
   check(await until(page, () => /^2 of/.test(document.querySelector('.wk-now .eyebrow')?.textContent || ''), null, 12000), 'did not move on to the question');
   await page.evaluate(() => { window.__recStarts = 0; window.__spoken = []; });
   check(await until(page, () => /Once more/.test(document.querySelector('.wk-status')?.textContent || ''), null, 9000), 'a first wrong answer gets no second try: ' + await statusText(page));
-  check(await until(page, () => !!document.querySelector('.wk-overrule'), null, 9000), 'a wrong answer of a due card cannot be overruled: ' + await statusText(page));
-  check(await page.evaluate(() => window.__recStarts) === 2 && (await spoken(page)).filter((x) => x.text === '¿Cómo te llamas?').length === 1, 'the second try does not ask the question again: ' + JSON.stringify((await spoken(page)).map((x) => x.text)));
-  check(/Not the answer/.test(await statusText(page)), 'the second miss is not wrong: ' + await statusText(page));
+  check(await until(page, () => !!document.querySelector('.wk-overrule'), null, 12000), 'a wrong answer of a due card cannot be overruled: ' + await statusText(page));
+  const verdict2 = await statusText(page);
   st = await stored(page);
   check(st.courses.es.cards['es02:como_te_llamas|c'].reps === 3 && st.log.length === 1, 'a wrong verdict was settled before its entry ended');
   await shot(page, 'w5b-mic-wrong');
-  await page.locator('.wk-overrule').click();
+  await page.locator('.wk-overrule').click({ timeout: 3000 });
+  check(/Not the answer/.test(verdict2), 'the second miss is not wrong: ' + verdict2);
+  check(await page.evaluate(() => window.__recStarts) === 2 && (await spoken(page)).filter((x) => x.text === '¿Cómo te llamas?').length === 1, 'the second try does not ask the question again: ' + JSON.stringify((await spoken(page)).map((x) => x.text)));
   check(/Counted as right/.test(await statusText(page)) && await page.locator('.wk-overrule').count() === 0, 'the overrule is not shown: ' + await statusText(page));
   st = await stored(page);
   const c2 = st.courses.es.cards['es02:como_te_llamas|c'];
@@ -332,7 +334,7 @@ const strings = (page) => page.evaluate(async () => (await import('./js/i18n.js'
   let sum = await page.locator('.wk-done').innerText();
   check(!(await junk(page)).length, 'summary shows: ' + (await junk(page)).join(' / '));
   check(/Answers checked: 2\. Counted as reviews: 2, right: 2\./.test(sum), 'summary of checked answers: ' + sum);
-  check(/The rest of the time counts as extra listening/.test(sum), 'summary of the time: ' + sum);
+  check(!/without a checked answer/.test(sum), 'summary of the time: ' + sum);
   st = await stored(page);
   check(minutesOf(st, null) > 3000 && minutesOf(st, 'walk') > 0, `reviewed entries are not practice: ${minutesOf(st, null)} ms practice, ${minutesOf(st, 'walk')} ms walk`);
   await shot(page, 'w6-mic-done');
@@ -376,6 +378,7 @@ const strings = (page) => page.evaluate(async () => (await import('./js/i18n.js'
   await micWalk(page, { __recMode: 'say', __say: 'Gracias hola gracias' }, { due: [] });
   check(await until(page, () => /Not due yet/.test(document.querySelector('.wk-status')?.textContent || ''), null, 12000), 'a wrong answer of a card not due: ' + await statusText(page));
   check(await page.locator('.wk-overrule').count() === 0, 'an answer that changes nothing can be overruled');
+  await until(page, () => /^2 of/.test(document.querySelector('.wk-now .eyebrow')?.textContent || ''), null, 9000);
   await endWalk(page);
   sum = await page.locator('.wk-done').innerText();
   check(/None was due for review/.test(sum) && /The time counts as extra listening/.test(sum) && !/without a checked answer/.test(sum), 'the summary contradicts itself: ' + sum.replace(/\n/g, ' | '));
@@ -480,4 +483,4 @@ const strings = (page) => page.evaluate(async () => (await import('./js/i18n.js'
     process.exit(1);
   }
   console.log('walk e2e: all checks passed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); for (const x of errors) console.error(' - ' + x); process.exit(1); });

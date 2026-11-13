@@ -4,7 +4,8 @@
 // trend card for Progress (fluencyCard) and the Talk tab's card (fluencyTalkCard).
 //
 // Quick-fire: a cue (a question heard, or a meaning shown and said in the learner's language), then the
-// microphone opens by itself and the clock starts; the first sound heard stops it. Right within 3 s is good,
+// microphone opens by itself and the clock starts; it stops when the phone hears the learner begin (F.startOf:
+// the start of speech the recogniser reports, or its first word — approximate). Right within 3 s is good,
 // right but slower is hard, never wrong. Rated through the engine's own Session.answer — the session's when it
 // is a step, else a session of these cards alone — so FSRS, points, the attempt log and cs.ext.lat all follow
 // the usual path. Without a recogniser (or with the microphone off) the learner says it aloud, taps as they
@@ -20,7 +21,7 @@ import { t } from '../i18n.js';
 import { state, save, courseState, addTime, logAttempt } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerStep, registerRoute } from '../registry.js';
-import { speak, stopSpeaking, canRecognize, recognize, hasVoice, speakerVoice } from '../tts.js';
+import { speak, stopSpeaking, canRecognize, hasVoice, speakerVoice } from '../tts.js';
 import { Session, exSkills, learner, promptOf, meaningWithName, withName, addOwnItem } from '../engine.js';
 import { checkSpoken, allKnown, nearMiss } from '../grade.js';
 import { DAY, dayStart } from '../srs.js';
@@ -37,7 +38,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const langName = (course) => course.name[state.ui] || course.name.en;
 // Seconds to one decimal, in the interface's numbers ("2.4 s").
 const secs = (ms) => t('flSec', { s: (Math.round(ms / 100) / 10).toLocaleString(state.ui, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
-const dateText = (ts) => new Intl.DateTimeFormat(state.ui, { day: 'numeric', month: 'short' }).format(new Date(ts));
+// (a time that cannot be a date shows nothing rather than stopping the screen: the sanitizer drops those)
+const dateText = (ts) => (F.realTs(ts) ? new Intl.DateTimeFormat(state.ui, { day: 'numeric', month: 'short' }).format(new Date(ts)) : '');
 // The learner's language, for a meaning said aloud (said only where the phone has a voice for it).
 const uiLang = () => (state.ui === 'he' ? 'he-IL' : 'en-US');
 const voiceOf = (course) => ({ rate: state.settings.rate, voice: state.settings.voices?.[course.id] || '' });
@@ -61,6 +63,37 @@ const stat = (v, k) => h('div.fl-stat', h('div.fl-stat-v', v), h('div.fl-stat-k'
 // "Not now" on a step's intro (somewhere the learner cannot talk): the step is passed over, and the daily plan
 // does not offer it again that day. Only in a session: on its own screen the X does the same.
 const notNow = (onSkip, stop) => (onSkip ? h('button.btn.link.fl-skip', { type: 'button', onclick: () => { stop(); onSkip(); } }, t('flNotNow')) : null);
+
+// One spoken answer, as tts.js recognize() (the guesses, best first), with the times quick-fire needs to tell
+// when the learner started (F.startOf): `times` holds when speech started, the first word was written down and
+// the final result came. null without a recogniser.
+function listenOnce(lang, onInterim) {
+  if (!Rec) return null;
+  const times = { speech: null, word: null, final: null };
+  let rec, finished = false;
+  const promise = new Promise((resolve, reject) => {
+    rec = new Rec();
+    rec.lang = lang;
+    rec.interimResults = true;
+    rec.maxAlternatives = 4;
+    const guesses = [];
+    rec.onspeechstart = () => { times.speech ??= Date.now(); };
+    rec.onresult = (e) => {
+      const res = e.results[e.results.length - 1];
+      if (res.isFinal) { times.final ??= Date.now(); for (let i = 0; i < res.length; i++) guesses.push(res[i].transcript); }
+      else { times.word ??= Date.now(); onInterim?.(res[0].transcript); }
+    };
+    rec.onerror = (e) => {
+      finished = true;
+      // Hearing nothing (or being stopped) is an empty answer, not a broken microphone.
+      if (e.error === 'no-speech' || e.error === 'aborted') resolve(guesses);
+      else reject(new Error(e.error || 'speech'));
+    };
+    rec.onend = () => { if (!finished) { finished = true; resolve(guesses); } };
+    rec.start();
+  });
+  return { promise, times, stop: () => { try { rec.stop(); } catch { /* already stopped */ } } };
+}
 
 // ── Quick-fire ───────────────────────────────────────────────────────────────
 // session: the session this is a step of (its answer() rates the cards; its queue is not asked again here).
@@ -182,17 +215,18 @@ export function runQuick({ course, cs, body, foot, setEnter, audio = () => true,
     })();
 
     function listen() {
-      let first = 0;
-      const handle = recognize(course.lang, (interim) => { first ||= Date.now(); if (mine === token) heard.textContent = interim; });
+      const handle = listenOnce(course.lang, (interim) => { if (mine === token) heard.textContent = interim; });
+      if (!handle) return micFailed('');
       listening = handle;
       // (nothing heard for a while: the recogniser is stopped, and the learner checks themselves)
-      const silent = setTimeout(() => { if (!first && listening === handle) handle.stop(); }, F.SILENT_MS);
+      const silent = setTimeout(() => { if (!handle.times.word && !handle.times.final && listening === handle) handle.stop(); }, F.SILENT_MS);
       handle.promise.then((guesses) => {
         clearTimeout(silent);
         if (mine !== token || listening !== handle) return;
         listening = null;
-        if (guesses.length) first ||= Date.now();
-        const ms = first ? first - readyAt : null;
+        // (when the learner started: approximate — see F.startOf)
+        const start = guesses.length ? F.startOf(handle.times) : null;
+        const ms = start ? Math.max(0, start - readyAt) : null;
         if (!guesses.length) return check(c, { heard: '', ms: null, why: 'flNothing' });
         const { answers, opts } = targetsOf(c);
         const r = checkSpoken(guesses, answers, course.lang, course.lexicon, opts);
@@ -208,14 +242,17 @@ export function runQuick({ course, cs, body, foot, setEnter, audio = () => true,
         clearTimeout(silent);
         if (mine !== token || listening !== handle) return;
         listening = null;
-        micGone = true;
-        toast(micLine(e.message));
-        // the rest of the round is said aloud and checked by the learner, from this cue on
-        foot.replaceChildren(tap, pass);
-        readyAt = Date.now();
-        tap.disabled = false;
-        setEnter(tapped);
+        micFailed(e.message);
       });
+    }
+    // The microphone failed: the rest of the round is said aloud and checked by the learner, from this cue on.
+    function micFailed(err) {
+      micGone = true;
+      toast(micLine(err));
+      foot.replaceChildren(tap, pass);
+      readyAt = Date.now();
+      tap.disabled = false;
+      setEnter(tapped);
     }
 
     function tapped() {
@@ -239,7 +276,9 @@ export function runQuick({ course, cs, body, foot, setEnter, audio = () => true,
     h('div.row.fl-two',
       h('button.btn.bad', { type: 'button', onclick: no }, t('notYet')),
       h('button.btn.good', { type: 'button', onclick: yes }, t(why === 'flOwn' ? 'flItAnswers' : 'flSaidIt'))));
-    setEnter(yes);
+    // No Enter here: the learner's own verdict is a tap on one of the two (as in a session), never a key
+    // pressed to move on — that would rate an answer right with nothing said.
+    setEnter(null);
   }
 
   // Rates one answer through the engine and keeps it for the summary.
@@ -247,6 +286,8 @@ export function runQuick({ course, cs, body, foot, setEnter, audio = () => true,
     rater.answer({ kind: 'ex', cid: c.cid, item: c.item, type: c.type, ex: c.kind === 'ask' ? 'answer-it' : 'speak', quick: true },
       { correct: ok, rating, self, input: heard, latency: ok && !self && Number.isFinite(ms) ? ms : null }, Date.now());
     results.push({ cid: c.cid, cue: c, ok, ms, rating, self });
+    // (the round is logged as it goes: left halfway, it still counts for the week and the trend)
+    F.logQuick(cs, F.quickSummary(results), startedAt || Date.now());
     save();
     return rating;
   }
@@ -302,7 +343,6 @@ export function runQuick({ course, cs, body, foot, setEnter, audio = () => true,
     stopAll();
     over = true;
     const s = F.quickSummary(results);
-    if (s.n) { F.logQuick(cs, s, Date.now()); save(); }
     const work = results.filter((r) => !r.ok || r.rating < 3);
     show(body, foot, h('div.card.fl-card.fl-sum',
       h('div.eyebrow', t('flQuickEyebrow')),
@@ -416,6 +456,8 @@ export function runRetell({ course, cs, src, body, foot, setEnter, audio = () =>
   const chunks = F.retellChunks(course, src);
   const cast = [...new Set(src.lines.map((l) => l.who || ''))];
   let token = 0, ticker = 0, live = null, micGone = false, over = false, playing = 0;
+  // since: when the first round started — the retelling's time stamp in the log
+  let since = 0;
   const rounds = [];
   const canHear = () => canRecognize && !!Rec && mic() && !micGone;
   // Why nothing is written down: the microphone switched off in Settings, or no recogniser in this browser.
@@ -471,6 +513,7 @@ export function runRetell({ course, cs, src, body, foot, setEnter, audio = () =>
     const mine = ++token;
     const limit = F.ROUNDS[k];
     const startAt = Date.now();
+    since ||= startAt;
     let text = '', ending = false;
     const clock = h('div.fl-clock', { role: 'timer', 'aria-label': t('flSecsLeft') }, String(limit / 1000));
     const fill = h('span');
@@ -523,6 +566,9 @@ export function runRetell({ course, cs, src, body, foot, setEnter, audio = () =>
       if (mine !== token) return;
       const m = F.roundMetrics({ text: got.text, events: got.events, ms, from: startAt, heard: heardRound || !!got.text }, { lang: course.lang, chunks });
       rounds.push({ ...m, text: got.text });
+      // (logged after each round, not rated yet: a retelling left before the end keeps its measures)
+      F.logRetell(cs, { id: src.id, rounds, self: 0 }, since);
+      save();
       between(k);
     }
   }
@@ -602,8 +648,7 @@ export function runRetell({ course, cs, src, body, foot, setEnter, audio = () =>
       if (over) return;
       over = true;
       stopAll();
-      const now = Date.now();
-      F.logRetell(cs, { id: src.id, rounds, self }, now);
+      F.logRetell(cs, { id: src.id, rounds, self }, since || Date.now());
       save();
       onDone?.({ xp: F.retellXp(rounds), rounds, self });
     };
@@ -714,11 +759,13 @@ function lastRetellLine(course, cs) {
   const wpm = F.median(r.rounds.filter((x) => x.words > 0).map((x) => x.wpm));
   return h('p.hint.fl-last', t('flRetellLast', { when: dateText(r.ts) }), src ? [' · ', h('bdi', pick(src.title))] : null, wpm == null ? '' : ' · ' + t('flWpmN', { n: Math.round(wpm) }));
 }
-// When the daily session offers it next (it never does in a short or catch-up session, nor when speaking is
-// marked strong in the profile).
-const dailyLine = (cs, last, now) => {
-  if ((cs.profile?.speak ?? 0) >= 2) return h('p.hint', t('flDailyOff'));
-  const next = F.nextDay(last);
+// Whether and when the daily session offers it (F.dailyOffer: the plan's own rules, for this learner's session
+// length and sound setting), said plainly.
+const dailyLine = (kind, cs, now) => {
+  const { why, next } = F.dailyOffer(kind, cs, { minutes: state.settings.minutes, audio: state.settings.audio !== false, now });
+  if (why === 'strong') return h('p.hint', t('flDailyOff'));
+  if (why === 'short') return h('p.hint', t('flDailyShort', { n: state.settings.minutes }));
+  if (why === 'sound') return h('p.hint', t('flDailySound'));
   return h('p.hint', next <= dayStart(now) ? t('flDailySoon') : t('flDailyFrom', { when: dateText(next) }));
 };
 
@@ -740,7 +787,7 @@ function fluencyView() {
       h('span.fl-count', n >= F.QUICK_MIN ? t('flReadyN', { n }) : t('flQuickFew', { n, min: F.QUICK_MIN })),
       h('button.btn.primary.small', { type: 'button', disabled: n < F.QUICK_MIN, onclick: () => go('fluency-run?run=quick') }, icon('clock', 18), ' ', t('flStart'))),
     lastQuickLine(cs),
-    n >= F.QUICK_MIN ? dailyLine(cs, F.lastQuick(cs), now) : null);
+    n >= F.QUICK_MIN ? dailyLine('quick', cs, now) : null);
 
   const list = F.retellSources(course, cs);
   const retell = h('section.card.fl-card.fl-hub',
@@ -752,7 +799,7 @@ function fluencyView() {
         icon('mic', 18), ' ', t('flRetellGo')))))
       : [h('p.hint.fl-left', t('flRetellNone')), h('a.btn.link.small', { href: '#/listen' }, t('flToListen'), icon('chev', 16))],
     lastRetellLine(course, cs),
-    list.length ? dailyLine(cs, F.lastRetell(cs), now) : null);
+    list.length ? dailyLine('retell', cs, now) : null);
 
   return h('div.page.fl-page', head,
     h('p.lead', t('flLead')),

@@ -1,2 +1,623 @@
 // Scenes: short spoken exchanges with branches, answered in your own words. Schema in data/FORMAT.md ("Scenes").
-export default [];
+// Written as data/es-scenes.js explains: app lines heard (never shown) in everyday German, with at most one or
+// two words the learner has not met; variant k of every turn belongs with variant k of the others (a price said
+// fast is the same price said slowly next); a task to do in the interface language, never a sentence to
+// translate; natural wordings in `accept` (the grader adds a bitte / danke at the edge, a ja or nein in front,
+// the learner's own name and places); a repair turn whose line comes fast or hides a word; a model answer built
+// from what the unlock units teach. Strangers, staff and the doctor say Sie; friends say du.
+export default [
+  {
+    id: 'de-hotel',
+    unlock: ['de06', 'de16'],
+    title: { en: 'At the hotel desk', he: 'בדלפק הקבלה של המלון' },
+    role: { en: 'You arrive at a small hotel in Hamburg in the evening. The receptionist speaks formally (Sie).', he: 'הגעתם בערב למלון קטן בהמבורג. פקידת הקבלה מדברת בלשון רשמית (Sie).' },
+    turns: [
+      {
+        app: ['Guten Tag! Kann ich Ihnen helfen?', 'Hallo, guten Tag! Was kann ich für Sie tun?'],
+        task: { en: 'Greet her and say you have booked a room — or, if you have not, ask whether they have a room free.', he: 'ברכו לשלום ואמרו שהזמנתם חדר — או, אם לא הזמנתם, שאלו אם יש להם חדר פנוי.' },
+        accept: [
+          'de16:ich_habe_ein_zimmer_reserviert',
+          { t: 'Guten Tag, ich habe ein Zimmer reserviert.', alt: ['Hallo, ich habe ein Zimmer reserviert.', 'Guten Tag, ich habe ein Zimmer gebucht.', 'Hallo, ich habe ein Zimmer gebucht.', 'Ich habe eine Reservierung.', 'Guten Tag, ich habe eine Reservierung.', 'Ich habe ein Zimmer für zwei Nächte reserviert.', 'Guten Tag, ich habe ein Zimmer für zwei Nächte reserviert.', 'Guten Abend, ich habe ein Zimmer reserviert.', 'Ich habe ein Zimmer auf den Namen Dani reserviert.'] },
+          'de16:haben_sie_ein_zimmer_frei',
+          { t: 'Guten Tag, haben Sie noch ein Zimmer frei?', alt: ['Hallo, haben Sie noch ein Zimmer frei?', 'Guten Tag, haben Sie ein Zimmer frei?', 'Hallo, haben Sie ein Zimmer frei?', 'Guten Abend, haben Sie ein Zimmer frei?', 'Haben Sie noch ein Zimmer?', 'Haben Sie ein Zimmer?', 'Ich brauche ein Zimmer.', 'Guten Tag, ich brauche ein Zimmer.', 'Ich möchte ein Zimmer.', 'Ein Zimmer, bitte.', 'Ich habe nicht reserviert. Haben Sie noch ein Zimmer frei?', 'Guten Abend, haben Sie noch ein Zimmer frei?'] },
+        ],
+        // no booking: straight to the nights
+        next: { 2: 2, 3: 2 },
+        model: 'Guten Tag, ich habe ein Zimmer reserviert.',
+      },
+      {
+        app: ['Gut. Wie ist Ihr Name, bitte?', 'Gerne. Und Ihr Name, bitte?'],
+        task: { en: 'Give your name.', he: 'אמרו את השם שלכם.' },
+        accept: [
+          { slot: 'name', t: 'Mein Name ist Dani.', alt: ['Ich heiße Dani.', 'Ich bin Dani.', 'Dani.', 'Auf den Namen Dani.', 'Der Name ist Dani.'] },
+        ],
+        next: { 0: 3 },
+        model: 'Mein Name ist Dani.',
+      },
+      {
+        app: ['Ja, ein Zimmer ist noch frei. Für wie viele Nächte?', 'Ja, wir haben noch ein Zimmer frei. Wie viele Nächte?'],
+        task: { en: 'Say how many nights you want to stay.', he: 'אמרו לכמה לילות אתם רוצים להישאר.' },
+        accept: [
+          'de16:fuer_zwei_naechte',
+          { slot: 'number', t: 'Für drei Nächte, bitte.', alt: ['Für drei Nächte.', 'Drei Nächte.', 'Drei Nächte, bitte.', 'Für eine Nacht.', 'Eine Nacht.', 'Nur eine Nacht.', 'Nur für eine Nacht.'] },
+        ],
+        model: 'Für zwei Nächte, bitte.',
+      },
+      {
+        app: ['Gut. Ihren Pass, bitte.', 'Alles klar. Ich brauche noch Ihren Pass, bitte.'],
+        task: { en: 'Hand over your passport: say here it is.', he: 'תנו את הדרכון: אמרו שהנה הוא.' },
+        accept: [
+          'de16:hier_ist_mein_pass',
+          { t: 'Ja, hier ist mein Pass.', alt: ['Hier, bitte.', 'Ja, hier, bitte.', 'Bitte schön.', 'Hier ist er.', 'Ja, hier ist er.', 'Moment, hier ist mein Pass.', 'Einen Moment, bitte. Hier ist mein Pass.'] },
+        ],
+        model: 'Hier ist mein Pass.',
+      },
+      {
+        // fast, with numbers the learner has not met (zweihundertvierzehn) and a new word (Stock)
+        app: ['Danke schön. So, Sie haben Zimmer zweihundertvierzehn, im zweiten Stock, und hier ist Ihr Schlüssel.', 'Vielen Dank. Also, Ihr Zimmer ist die dreihundertzwölf, im dritten Stock. Hier ist Ihr Schlüssel.'],
+        task: { en: 'You missed the room number. Ask her to say it again.', he: 'לא קלטתם את מספר החדר. בקשו שתגיד אותו שוב.' },
+        repair: true,
+        accept: [
+          { t: 'Entschuldigung, noch einmal, bitte.', alt: ['Entschuldigung, welches Zimmer?', 'Welches Zimmer?', 'Welche Nummer?', 'Entschuldigung, welche Nummer?', 'Wie bitte? Welches Zimmer?', 'Wie bitte? Welche Nummer?', 'Noch einmal, bitte. Welches Zimmer?', 'Welches Zimmer, bitte?', 'Können Sie das bitte wiederholen?'] },
+        ],
+        model: 'Entschuldigung, noch einmal, bitte.',
+      },
+      {
+        app: ['Zimmer zweihundertvierzehn. Hier ist Ihr Schlüssel.', 'Zimmer dreihundertzwölf. Hier ist Ihr Schlüssel.'],
+        task: { en: 'Thank her, and ask what time breakfast is.', he: 'הודו לה, ושאלו באיזו שעה ארוחת הבוקר.' },
+        accept: [
+          'de16:um_wie_viel_uhr_ist_das_fruehstueck',
+          { t: 'Danke. Wann ist das Frühstück?', alt: ['Danke schön. Wann gibt es Frühstück?', 'Vielen Dank. Und wann ist das Frühstück?', 'Danke. Und das Frühstück?', 'Und wann gibt es Frühstück?', 'Ab wann gibt es Frühstück?', 'Danke. Ab wann ist das Frühstück?', 'Vielen Dank. Um wie viel Uhr gibt es Frühstück?'] },
+        ],
+        model: 'Danke. Um wie viel Uhr ist das Frühstück?',
+      },
+      {
+        app: ['Von sieben bis zehn. Gute Nacht!', 'Um sieben. Einen schönen Abend noch!'],
+        task: { en: 'Thank her and say good night.', he: 'הודו לה ואמרו לילה טוב.' },
+        accept: [
+          { t: 'Vielen Dank! Gute Nacht!', alt: ['Danke, gute Nacht!', 'Danke schön. Gute Nacht!', 'Danke, Ihnen auch!', 'Danke, Ihnen auch. Gute Nacht!', 'Vielen Dank, Ihnen auch!', 'Danke, gleichfalls!', 'Gute Nacht, danke!', 'Super, danke. Gute Nacht!', 'Danke, schönen Abend!'] },
+          'de01:gute_nacht',
+          'de01:vielen_dank',
+          'de01:danke',
+        ],
+        model: 'Vielen Dank! Gute Nacht!',
+      },
+    ],
+  },
+  {
+    id: 'de-baeckerei',
+    unlock: ['de16', 'de21'],
+    title: { en: 'At the bakery', he: 'במאפייה' },
+    role: { en: 'It is Saturday morning at a bakery in Munich, and you are buying breakfast.', he: 'שבת בבוקר במאפייה במינכן, ואתם קונים ארוחת בוקר.' },
+    turns: [
+      {
+        app: ['Guten Morgen! Was darf es sein?', 'Morgen! Was bekommen Sie?'],
+        task: { en: 'Order some bread rolls — say how many — or, if you would rather, two pieces of cake.', he: 'הזמינו לחמניות — אמרו כמה — או, אם אתם מעדיפים, שתי פרוסות עוגה.' },
+        accept: [
+          'de21:sechs_broetchen_bitte',
+          { slot: 'number', t: 'Vier Brötchen, bitte.', alt: ['Ich hätte gern vier Brötchen.', 'Ich hätte gern vier Brötchen, bitte.', 'Ich möchte vier Brötchen, bitte.', 'Guten Morgen, vier Brötchen, bitte.', 'Vier Brötchen.', 'Ich nehme vier Brötchen.', 'Ein Brötchen, bitte.', 'Ich hätte gern ein Brötchen.'] },
+          'de21:zwei_stueck_kuchen_bitte',
+          { slot: 'number', t: 'Ich hätte gern zwei Stück Kuchen.', alt: ['Zwei Stück Kuchen.', 'Guten Morgen, zwei Stück Kuchen, bitte.', 'Ich möchte zwei Stück Kuchen, bitte.', 'Ich nehme zwei Stück Kuchen.', 'Ein Stück Kuchen, bitte.', 'Ich hätte gern ein Stück Kuchen.'] },
+        ],
+        model: 'Sechs Brötchen, bitte.',
+      },
+      {
+        app: ['Gern. Sonst noch etwas?', 'Bitte schön. Darf es noch etwas sein?'],
+        task: { en: 'Ask for a bottle of water too — or, if that is all, say so.', he: 'בקשו גם בקבוק מים — או, אם זה הכול, אמרו את זה.' },
+        accept: [
+          'de21:eine_flasche_wasser_bitte',
+          { t: 'Ja, eine Flasche Wasser, bitte.', alt: ['Und eine Flasche Wasser, bitte.', 'Ja, und eine Flasche Wasser.', 'Ich hätte gern noch eine Flasche Wasser.', 'Ja, ein Wasser, bitte.', 'Und ein Wasser, bitte.', 'Ich möchte noch ein Wasser.', 'Noch eine Flasche Wasser, bitte.'] },
+          'de21:nein_danke_das_ist_alles',
+          { t: 'Nein, danke, das ist alles.', alt: ['Das ist alles, danke.', 'Nein, das ist alles.', 'Das ist alles.', 'Nein, danke.', 'Das wär\'s, danke.', 'Das war\'s, danke.', 'Nein, danke, das wär\'s.'] },
+        ],
+        // that is all: straight to the price
+        next: { 2: 3, 3: 3 },
+        model: 'Eine Flasche Wasser, bitte.',
+      },
+      {
+        app: ['Eine Flasche Wasser, gern. Und sonst?', 'Bitte schön, das Wasser. Noch etwas?'],
+        task: { en: 'Say that is all, thank you.', he: 'אמרו שזה הכול, תודה.' },
+        accept: [
+          'de21:nein_danke_das_ist_alles',
+          { t: 'Nein, danke, das ist alles.', alt: ['Das ist alles, danke.', 'Nein, das ist alles.', 'Das ist alles.', 'Nein, danke.', 'Das wär\'s, danke.', 'Das war\'s, danke.', 'Nein, danke, das wär\'s.'] },
+          'de01:nein_danke',
+        ],
+        model: 'Nein, danke. Das ist alles.',
+      },
+      {
+        // said fast, as on a busy Saturday
+        app: ['So, das macht dann zusammen sieben Euro achtzig, bitte.', 'Das sind zusammen neun Euro vierzig, bitte schön.'],
+        task: { en: 'That went by fast. Ask her to say the price again.', he: 'זה עבר מהר. בקשו שתגיד שוב את המחיר.' },
+        repair: true,
+        accept: [
+          { t: 'Wie bitte? Wie viel kostet das?', alt: ['Entschuldigung, wie viel?', 'Wie bitte? Wie viel?', 'Wie viel, bitte?', 'Entschuldigung, wie viel kostet das?', 'Was kostet das?', 'Noch einmal, bitte. Wie viel?', 'Wie viel?'] },
+          'de06:wie_viel_kostet_das',
+        ],
+        model: 'Wie bitte? Wie viel kostet das?',
+      },
+      {
+        app: ['Sieben Euro achtzig.', 'Neun Euro vierzig.'],
+        task: { en: 'Ask whether you can pay by card.', he: 'שאלו אם אפשר לשלם בכרטיס אשראי.' },
+        accept: [
+          'de16:kann_ich_mit_karte_zahlen',
+          { t: 'Kann ich mit Karte zahlen?', alt: ['Geht auch Karte?', 'Geht es mit Karte?', 'Nehmen Sie Karte?', 'Kann ich hier mit Karte zahlen?', 'Kann ich mit Kreditkarte zahlen?', 'Kann ich mit Kreditkarte bezahlen?', 'Mit Karte, bitte.', 'Ich zahle mit Karte.', 'Kann ich mit EC-Karte zahlen?'] },
+        ],
+        model: 'Kann ich mit Karte zahlen?',
+      },
+      {
+        app: ['Mit Karte? Nein, das geht hier nicht.', 'Karte? Nein, nur bar.'],
+        task: { en: 'Say no problem, and hand over cash: here you are.', he: 'אמרו שאין בעיה, ותנו מזומן: הנה, בבקשה.' },
+        accept: [
+          { t: 'Kein Problem. Hier, bitte.', alt: ['Kein Problem, hier, bitte schön.', 'Okay, kein Problem. Hier, bitte.', 'Alles klar. Hier, bitte.', 'Okay. Hier, bitte schön.', 'Bitte schön.', 'Hier, bitte.', 'Kein Problem, ich zahle bar.', 'Dann zahle ich bar.', 'Kein Problem, hier sind zehn Euro.', 'Hier sind zehn Euro.'] },
+          'de14:kein_problem',
+          'de14:alles_klar',
+        ],
+        model: 'Kein Problem. Hier, bitte.',
+      },
+      {
+        app: ['Danke schön! Einen schönen Tag noch!', 'Vielen Dank! Tschüss, schönes Wochenende!'],
+        task: { en: 'Thank her and say goodbye.', he: 'הודו לה ואמרו להתראות.' },
+        accept: [
+          { t: 'Danke, Ihnen auch! Tschüss!', alt: ['Danke, gleichfalls! Tschüss!', 'Danke, Ihnen auch.', 'Danke schön. Tschüss!', 'Vielen Dank. Tschüss!', 'Danke, tschüss!', 'Tschüss, danke!', 'Danke, gleichfalls.', 'Ihnen auch! Tschüss!', 'Danke, Ihnen auch. Auf Wiedersehen!'] },
+          'de01:tschuess',
+          'de01:vielen_dank',
+          'de01:danke',
+        ],
+        model: 'Danke, Ihnen auch! Tschüss!',
+      },
+    ],
+  },
+  {
+    id: 'de-zug',
+    unlock: ['de09', 'de20'],
+    title: { en: 'A train ticket, then the platform', he: 'כרטיס לרכבת, ואז לרציף' },
+    role: { en: 'You are at the ticket counter at Munich station, going to Berlin. Then you wait on the platform.', he: 'אתם בקופת הכרטיסים בתחנת מינכן, בדרך לברלין. אחר כך אתם מחכים על הרציף.' },
+    turns: [
+      {
+        app: ['Guten Tag! Wohin fahren Sie?', 'Hallo! Wohin möchten Sie fahren?'],
+        task: { en: 'Say you are going to Berlin — or ask straight away when the train to Berlin leaves.', he: 'אמרו שאתם נוסעים לברלין — או שאלו ישר מתי יוצאת הרכבת לברלין.' },
+        accept: [
+          'de09:ich_fahre_nach_berlin',
+          { t: 'Nach Berlin, bitte.', alt: ['Einmal nach Berlin, bitte.', 'Einmal Berlin, bitte.', 'Eine Fahrkarte nach Berlin, bitte.', 'Ein Ticket nach Berlin, bitte.', 'Ich möchte nach Berlin fahren.', 'Ich möchte nach Berlin.', 'Ich muss nach Berlin.', 'Nach Berlin.', 'Ich fahre nach Berlin, heute.'] },
+          { t: 'Wann fährt der Zug nach Berlin ab?', alt: ['Wann fährt der Zug nach Berlin?', 'Wann fährt ein Zug nach Berlin?', 'Um wie viel Uhr fährt der Zug nach Berlin ab?', 'Um wie viel Uhr fährt der Zug nach Berlin?', 'Wann fährt der nächste Zug nach Berlin?'] },
+        ],
+        // asked for the time at once: the times come straight away
+        next: { 2: 2 },
+        model: 'Nach Berlin, bitte.',
+      },
+      {
+        app: ['Nach Berlin, gern. Fahren Sie heute?', 'Gern. Und wann möchten Sie fahren? Heute?'],
+        task: { en: 'Say yes, today — and ask when the train leaves.', he: 'אמרו שכן, היום — ושאלו מתי הרכבת יוצאת.' },
+        accept: [
+          'de20:wann_faehrt_der_zug_ab',
+          { t: 'Ja, heute. Wann fährt der Zug ab?', alt: ['Ja, heute. Wann fährt der Zug?', 'Ja, jetzt. Wann fährt der Zug ab?', 'Heute. Wann fährt der Zug?', 'Ja, heute. Um wie viel Uhr fährt der Zug?', 'Ja. Wann fährt der nächste Zug?', 'Heute, bitte. Wann fährt der Zug ab?'] },
+        ],
+        model: 'Ja, heute. Wann fährt der Zug ab?',
+      },
+      {
+        // fast, with words the learner has not met (nächste, Gleis)
+        app: ['Der nächste fährt um vierzehn Uhr achtundzwanzig, von Gleis neun. Das macht neunundachtzig Euro.', 'Der nächste fährt um fünfzehn Uhr zwölf ab, Gleis sieben. Neunundsiebzig Euro, bitte.'],
+        task: { en: 'That was a lot at once. Ask her to say it again, more slowly.', he: 'זה היה הרבה בבת אחת. בקשו שתגיד את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Können Sie das bitte noch einmal sagen?', alt: ['Noch einmal, bitte. Langsamer, bitte.', 'Entschuldigung, noch einmal, bitte.', 'Wie bitte? Langsamer, bitte.', 'Entschuldigung, langsamer, bitte.', 'Können Sie das wiederholen?', 'Können Sie das bitte wiederholen?', 'Wie bitte? Um wie viel Uhr?', 'Entschuldigung, um wie viel Uhr?'] },
+        ],
+        model: 'Können Sie bitte langsamer sprechen?',
+      },
+      {
+        app: ['Um vierzehn Uhr achtundzwanzig. Gleis neun. Neunundachtzig Euro.', 'Um fünfzehn Uhr zwölf. Gleis sieben. Neunundsiebzig Euro.'],
+        task: { en: 'Ask whether you have to change trains.', he: 'שאלו אם צריך להחליף רכבת.' },
+        accept: [
+          'de20:muss_ich_umsteigen',
+          { t: 'Danke. Muss ich umsteigen?', alt: ['Und muss ich umsteigen?', 'Muss ich auch umsteigen?', 'Okay. Muss ich umsteigen?', 'Muss ich in Leipzig umsteigen?', 'Fährt der Zug direkt?', 'Fährt der Zug direkt nach Berlin?'] },
+        ],
+        model: 'Muss ich umsteigen?',
+      },
+      {
+        app: ['Nein, der Zug fährt direkt. Gute Reise!', 'Nein, Sie müssen nicht umsteigen. Gute Reise!'],
+        task: { en: 'Thank her and say goodbye.', he: 'הודו לה ואמרו להתראות.' },
+        accept: [
+          { t: 'Vielen Dank! Tschüss!', alt: ['Danke schön. Tschüss!', 'Danke, tschüss!', 'Super, danke!', 'Danke, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Alles klar, danke!'] },
+          'de01:vielen_dank',
+          'de01:danke',
+          'de01:tschuess',
+        ],
+        model: 'Vielen Dank! Tschüss!',
+      },
+      {
+        app: ['Fahren Sie auch nach Berlin? Der Zug hat heute Verspätung, zwanzig Minuten.', 'Sie wollen auch nach Berlin? Der Zug hat Verspätung, zwanzig Minuten, glaube ich.'],
+        task: { en: 'On the platform, a woman speaks to you. Say yes — and ask when the train leaves now.', he: 'על הרציף אישה פונה אליכם. אמרו שכן — ושאלו מתי הרכבת יוצאת עכשיו.' },
+        accept: [
+          { t: 'Ja. Wann fährt der Zug jetzt ab?', alt: ['Ja. Wann fährt er jetzt ab?', 'Ja. Wann fährt er jetzt?', 'Ja, nach Berlin. Wann fährt der Zug jetzt?', 'Oh nein! Wann fährt der Zug jetzt?', 'Echt? Wann fährt der Zug jetzt ab?', 'Wann fährt der Zug jetzt?', 'Und wann fährt er jetzt?', 'Wann kommt der Zug jetzt?'] },
+          'de20:wann_faehrt_der_zug_ab',
+        ],
+        model: 'Ja. Wann fährt der Zug jetzt ab?',
+      },
+      {
+        app: ['Um vierzehn Uhr achtundvierzig, glaube ich.', 'Um fünfzehn Uhr zweiunddreißig, glaube ich.'],
+        task: { en: 'Say no problem — you have time.', he: 'אמרו שאין בעיה — יש לכם זמן.' },
+        accept: [
+          { t: 'Kein Problem, ich habe Zeit.', alt: ['Okay, kein Problem. Ich habe Zeit.', 'Kein Problem. Ich habe heute Zeit.', 'Ach so. Kein Problem, ich habe Zeit.', 'Alles klar. Ich habe Zeit.', 'Kein Problem, wir haben Zeit.', 'Ich habe Zeit.', 'Na ja, ich habe Zeit.'] },
+          'de14:kein_problem',
+          'de05:wir_haben_zeit',
+        ],
+        model: 'Kein Problem, ich habe Zeit.',
+      },
+    ],
+  },
+  {
+    id: 'de-weg',
+    unlock: ['de09', 'de22'],
+    title: { en: 'Asking the way', he: 'לשאול איך מגיעים' },
+    role: { en: 'You are in Berlin and stop someone in the street to ask the way.', he: 'אתם בברלין ועוצרים מישהו ברחוב כדי לשאול איך מגיעים.' },
+    turns: [
+      {
+        app: ['Ja, bitte?', 'Ja? Kann ich Ihnen helfen?'],
+        task: { en: 'Excuse yourself and ask where the station is — or whether there is a supermarket around here.', he: 'בקשו סליחה ושאלו איפה תחנת הרכבת — או אם יש כאן סופרמרקט.' },
+        accept: [
+          'de09:entschuldigung_wo_ist_der_bahnhof',
+          { t: 'Entschuldigung, wo ist der Bahnhof, bitte?', alt: ['Wo ist der Bahnhof, bitte?', 'Wo ist der Bahnhof?', 'Entschuldigung, der Bahnhof?', 'Der Bahnhof, bitte?', 'Entschuldigung, wie komme ich zum Bahnhof?', 'Wie komme ich zum Bahnhof?', 'Entschuldigung, wissen Sie, wo der Bahnhof ist?', 'Entschuldigung, wo ist hier der Bahnhof?'] },
+          'de21:gibt_es_hier_einen_supermarkt',
+          { t: 'Entschuldigung, gibt es hier einen Supermarkt?', alt: ['Gibt es hier einen Supermarkt?', 'Entschuldigung, wo ist hier ein Supermarkt?', 'Wo ist ein Supermarkt?', 'Entschuldigung, gibt es hier in der Nähe einen Supermarkt?', 'Ein Supermarkt, bitte?', 'Entschuldigung, wo ist der Supermarkt?'] },
+        ],
+        // a supermarket: close by, then the same question
+        next: { 2: 3, 3: 3 },
+        model: 'Entschuldigung, wo ist der Bahnhof?',
+      },
+      {
+        // fast, with words the learner has not met (Kirche, vorbei)
+        app: ['Zum Bahnhof? Gehen Sie hier immer geradeaus bis zur Ampel, dann die zweite Straße links, an der Kirche vorbei.', 'Ach, der Bahnhof! Also, Sie gehen geradeaus bis zur Ampel, und dann nehmen Sie die zweite Straße links, bei der Kirche.'],
+        task: { en: 'That was too fast for you. Ask them to say it again, more slowly.', he: 'זה היה מהר מדי בשבילכם. בקשו שיגידו את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Langsamer, bitte.', alt: ['Entschuldigung, langsamer, bitte.', 'Noch einmal, bitte. Langsamer, bitte.', 'Wie bitte? Noch einmal, bitte.', 'Entschuldigung, ich verstehe nicht. Langsamer, bitte.', 'Können Sie das bitte wiederholen?', 'Können Sie das noch einmal sagen?'] },
+        ],
+        model: 'Können Sie bitte langsamer sprechen?',
+      },
+      {
+        app: ['Geradeaus bis zur Ampel. Dann die zweite Straße links.', 'Geradeaus bis zur Ampel … und dann die zweite links.'],
+        task: { en: 'Say the directions back, to check you have them right.', he: 'חזרו על ההוראות, כדי לוודא שהבנתם נכון.' },
+        accept: [
+          { t: 'Geradeaus bis zur Ampel und dann die zweite Straße links?', alt: ['Geradeaus bis zur Ampel, dann die zweite links?', 'Geradeaus bis zur Ampel und dann links?', 'Bis zur Ampel und dann die zweite Straße links?', 'Geradeaus und dann die zweite Straße links?', 'Also geradeaus bis zur Ampel und dann die zweite Straße links.', 'Okay, geradeaus bis zur Ampel und dann die zweite links.', 'Die zweite Straße links?', 'Geradeaus und dann links?'] },
+        ],
+        next: { 0: 4 },
+        model: 'Geradeaus bis zur Ampel und dann die zweite Straße links?',
+      },
+      {
+        app: ['Ein Supermarkt? Ja, gehen Sie hier geradeaus und dann rechts.', 'Ja, gehen Sie geradeaus, und dann ist er rechts.'],
+        task: { en: 'Say the directions back, to check.', he: 'חזרו על ההוראות, כדי לוודא.' },
+        accept: [
+          'de09:geradeaus_und_dann_rechts',
+          { t: 'Geradeaus und dann rechts?', alt: ['Geradeaus, dann rechts?', 'Also geradeaus und dann rechts.', 'Okay, geradeaus und dann rechts.', 'Rechts?', 'Dann rechts?', 'Geradeaus und rechts?'] },
+        ],
+        model: 'Geradeaus und dann rechts?',
+      },
+      {
+        app: ['Genau.', 'Ja, genau so.'],
+        task: { en: 'Ask whether it is far.', he: 'שאלו אם זה רחוק.' },
+        accept: [
+          { t: 'Ist es weit?', alt: ['Ist das weit?', 'Und ist es weit?', 'Ist es weit von hier?', 'Okay. Ist es weit?', 'Danke. Ist es weit?', 'Ist es nicht weit?', 'Ist das weit von hier?'] },
+        ],
+        model: 'Ist es weit?',
+      },
+      {
+        app: ['Nein, es ist nicht weit. Fünf Minuten zu Fuß.', 'Nein, nicht weit. Zehn Minuten, vielleicht.'],
+        task: { en: 'Thank them and say goodbye.', he: 'הודו ואמרו להתראות.' },
+        accept: [
+          { t: 'Super, vielen Dank! Tschüss!', alt: ['Vielen Dank! Tschüss!', 'Danke schön. Tschüss!', 'Danke, tschüss!', 'Super, danke!', 'Alles klar, vielen Dank!', 'Danke, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!'] },
+          'de01:vielen_dank',
+          'de01:danke',
+          'de01:tschuess',
+        ],
+        model: 'Super, vielen Dank! Tschüss!',
+      },
+    ],
+  },
+  {
+    id: 'de-arzt',
+    unlock: ['de16', 'de30'],
+    title: { en: 'At the doctor’s', he: 'אצל הרופאה' },
+    role: { en: 'You are ill on a trip to Berlin and see a doctor. She speaks formally (Sie).', he: 'חליתם בטיול בברלין והלכתם לרופאה. היא מדברת בלשון רשמית (Sie).' },
+    turns: [
+      {
+        app: ['Guten Tag! Was fehlt Ihnen denn?', 'Guten Tag, setzen Sie sich. Was fehlt Ihnen?'],
+        task: { en: 'Say what is wrong: a sore throat and a temperature — or a headache, or your back.', he: 'אמרו מה כואב לכם: גרון כואב וחום — או כאב ראש, או הגב.' },
+        accept: [
+          'de30:ich_habe_halsschmerzen_und_fieber',
+          { t: 'Ich fühle mich nicht gut. Ich habe Halsschmerzen und Fieber.', alt: ['Ich habe Fieber.', 'Ich habe Fieber und Halsschmerzen.', 'Ich habe Halsschmerzen.', 'Ich bin krank. Ich habe Fieber.', 'Mir geht es nicht gut. Ich habe Fieber.', 'Ich habe Halsschmerzen und Fieber, und ich bin sehr müde.'] },
+          'de30:ich_habe_kopfschmerzen',
+          'de30:mir_tut_der_ruecken_weh',
+          'de30:ich_fuehle_mich_nicht_gut',
+          { t: 'Ich fühle mich nicht gut. Ich habe Kopfschmerzen.', alt: ['Ich fühle mich nicht gut. Mir tut der Rücken weh.', 'Ich habe Kopfschmerzen und Rückenschmerzen.', 'Mir tut der Kopf weh.', 'Ich bin krank. Ich habe Kopfschmerzen.', 'Mir tun die Füße weh.', 'Mir tut der Bauch weh.'] },
+        ],
+        // no temperature: no thermometer question
+        next: { 2: 2, 3: 2, 4: 2, 5: 2 },
+        model: 'Ich habe Halsschmerzen und Fieber.',
+      },
+      {
+        app: ['Fieber? Wie viel Grad haben Sie?', 'Haben Sie gemessen? Wie viel Grad?'],
+        task: { en: 'Say how high your temperature is (38 degrees, say).', he: 'אמרו כמה חום יש לכם (נגיד 38 מעלות).' },
+        accept: [
+          { slot: 'number', t: 'Achtunddreißig Grad.', alt: ['Ich habe achtunddreißig Grad.', 'Achtunddreißig.', 'Achtunddreißig fünf.', 'Achtunddreißig Komma fünf.', 'Ich habe achtunddreißig Grad Fieber.', 'Fast neununddreißig.', 'Ich weiß nicht.', 'Keine Ahnung.'] },
+        ],
+        model: 'Achtunddreißig Grad.',
+      },
+      {
+        app: ['Seit wann haben Sie das?', 'Hm. Und seit wann haben Sie das schon?'],
+        task: { en: 'Say since when: for three days — or since yesterday.', he: 'אמרו ממתי: כבר שלושה ימים — או מאתמול.' },
+        accept: [
+          'de30:seit_drei_tagen',
+          { slot: 'number', t: 'Seit zwei Tagen.', alt: ['Schon seit zwei Tagen.', 'Seit vier Tagen.', 'Seit einem Tag.', 'Seit einer Woche.', 'Ich habe das seit drei Tagen.'] },
+          'de30:ich_bin_seit_gestern_krank',
+          { t: 'Seit gestern.', alt: ['Schon seit gestern.', 'Seit gestern Abend.', 'Seit gestern Morgen.', 'Seit heute Morgen.', 'Seit heute.', 'Ich habe das seit gestern.'] },
+        ],
+        model: 'Seit drei Tagen.',
+      },
+      {
+        // fast, with words the learner has not met (Rezept, täglich)
+        app: ['Gut. Ich schreibe Ihnen ein Rezept. Nehmen Sie die Tabletten dreimal täglich, nach dem Essen, und trinken Sie viel Tee.', 'Also, Sie bekommen ein Rezept: die Tabletten dreimal am Tag nach dem Essen. Und viel trinken, ja?'],
+        task: { en: 'That was fast, with a word you did not know. Ask her to say it again, slowly — or ask what the word means.', he: 'זה היה מהר, ועם מילה שלא הכרתם. בקשו שתגיד את זה שוב, לאט — או שאלו מה המילה אומרת.' },
+        repair: true,
+        accept: [
+          { t: 'Können Sie das bitte wiederholen?', alt: ['Entschuldigung, noch einmal, bitte.', 'Wie bitte? Langsamer, bitte.', 'Entschuldigung, ich verstehe nicht.', 'Noch einmal, bitte. Langsamer, bitte.', 'Wie bitte? Noch einmal, bitte.'] },
+          'de07:was_bedeutet_das',
+          { t: 'Was bedeutet Rezept?', alt: ['Entschuldigung, was bedeutet Rezept?', 'Was ist ein Rezept?', 'Rezept? Was bedeutet das?', 'Entschuldigung, was bedeutet das?', 'Was heißt Rezept?', 'Wie bitte? Was bedeutet das?'] },
+        ],
+        model: 'Können Sie bitte langsamer sprechen?',
+      },
+      {
+        app: ['Die Tabletten: dreimal am Tag, nach dem Essen.', 'Dreimal am Tag eine Tablette, nach dem Essen.'],
+        task: { en: 'Ask whether you have to stay in bed — or whether you can work tomorrow.', he: 'שאלו אם אתם צריכים להישאר במיטה — או אם אתם יכולים לעבוד מחר.' },
+        accept: [
+          { t: 'Muss ich im Bett bleiben?', alt: ['Muss ich auch im Bett bleiben?', 'Und muss ich im Bett bleiben?', 'Danke. Muss ich im Bett bleiben?', 'Muss ich zu Hause bleiben?', 'Muss ich jetzt im Bett bleiben?'] },
+          { t: 'Kann ich morgen arbeiten?', alt: ['Kann ich arbeiten?', 'Darf ich morgen arbeiten?', 'Und kann ich morgen arbeiten?', 'Ich muss morgen arbeiten. Geht das?', 'Kann ich morgen zur Arbeit gehen?', 'Kann ich morgen zur Arbeit fahren?'] },
+        ],
+        model: 'Muss ich im Bett bleiben?',
+      },
+      {
+        app: ['Bleiben Sie bitte bis Freitag zu Hause. Gute Besserung!', 'Zwei, drei Tage bleiben Sie bitte im Bett. Gute Besserung!'],
+        task: { en: 'Thank the doctor and say goodbye.', he: 'הודו לרופאה ואמרו להתראות.' },
+        accept: [
+          { t: 'Vielen Dank! Tschüss!', alt: ['Danke schön! Tschüss!', 'Vielen Dank, auf Wiedersehen!', 'Danke, auf Wiedersehen!', 'Danke, Frau Doktor. Tschüss!', 'Vielen Dank für Ihre Hilfe!', 'Danke! Auf Wiedersehen!', 'Okay, vielen Dank.'] },
+          'de01:vielen_dank',
+          'de01:danke',
+          'de01:tschuess',
+        ],
+        model: 'Vielen Dank! Tschüss!',
+      },
+    ],
+  },
+  {
+    id: 'de-termin',
+    unlock: ['de19', 'de31'],
+    title: { en: 'Booking a haircut by phone', he: 'לקבוע תור לספר בטלפון' },
+    role: { en: 'You phone a hairdresser in Cologne to book an appointment. They speak formally (Sie).', he: 'אתם מתקשרים למספרה בקלן כדי לקבוע תור. מדברים איתכם בלשון רשמית (Sie).' },
+    turns: [
+      {
+        app: ['Friseursalon Schmidt, guten Tag!', 'Salon Schmidt, guten Tag! Was kann ich für Sie tun?'],
+        task: { en: 'Greet them and say you would like an appointment.', he: 'ברכו לשלום ואמרו שאתם רוצים לקבוע תור.' },
+        accept: [
+          'de31:ich_haette_gern_einen_termin',
+          { t: 'Guten Tag, ich hätte gern einen Termin.', alt: ['Hallo, ich hätte gern einen Termin.', 'Guten Tag, ich möchte einen Termin.', 'Guten Tag, ich möchte einen Termin machen.', 'Guten Tag, ich würde gern einen Termin machen.', 'Guten Tag, hier ist Dani. Ich hätte gern einen Termin.', 'Hallo, hier ist Dani. Ich möchte einen Termin.', 'Ich brauche einen Termin.', 'Guten Tag, haben Sie diese Woche einen Termin frei?'] },
+        ],
+        model: 'Guten Tag, ich hätte gern einen Termin.',
+      },
+      {
+        app: ['Gern. Wann passt es Ihnen?', 'Gerne. Wann hätten Sie denn Zeit?'],
+        task: { en: 'Suggest a day: Tuesday — or any day that suits you.', he: 'הציעו יום: יום שלישי — או כל יום שנוח לכם.' },
+        accept: [
+          'de31:waere_dienstag_moeglich',
+          { t: 'Am Dienstag, wenn das geht.', alt: ['Am Dienstag?', 'Geht Dienstag?', 'Geht es am Dienstag?', 'Am Dienstag, bitte.', 'Hätten Sie am Dienstag Zeit?', 'Haben Sie am Dienstag Zeit?', 'Dienstag wäre super.', 'Wäre Montag möglich?', 'Wäre Mittwoch möglich?', 'Wäre Donnerstag möglich?', 'Wäre Freitag möglich?', 'Wäre Samstag möglich?', 'Am Montag?', 'Am Mittwoch?', 'Am Donnerstag?', 'Am Freitag?', 'Am Samstag?', 'Hätten Sie am Mittwoch Zeit?', 'Hätten Sie am Donnerstag Zeit?', 'Hätten Sie am Freitag Zeit?', 'Hätten Sie am Samstag Zeit?'] },
+          'de31:haetten_sie_am_mittwoch_zeit',
+        ],
+        model: 'Wäre Dienstag möglich?',
+      },
+      {
+        app: ['Moment … da hätte ich um zehn Uhr etwas frei. Würde Ihnen das passen?', 'Moment, bitte … ja, um zehn Uhr geht es. Passt Ihnen das?'],
+        task: { en: 'Say yes, that suits you — or say you cannot at ten, and suggest a later time.', he: 'אמרו שכן, זה מתאים לכם — או אמרו שבעשר אתם לא יכולים, והציעו שעה מאוחרת יותר.' },
+        accept: [
+          'de19:ja_das_geht',
+          'de31:das_waere_super',
+          { t: 'Ja, das passt gut.', alt: ['Ja, zehn Uhr passt.', 'Ja, um zehn passt mir gut.', 'Ja, das passt mir gut.', 'Ja, super.', 'Ja, perfekt.', 'Zehn Uhr ist super.', 'Ja, gerne.'] },
+          { slot: 'time', t: 'Um zehn kann ich leider nicht. Geht es um vier?', alt: ['Um zehn kann ich nicht. Geht es um vier?', 'Um zehn muss ich arbeiten. Geht auch vier Uhr?', 'Leider nicht. Würde Ihnen vier Uhr passen?', 'Um zehn kann ich nicht. Hätten Sie um vier Zeit?', 'Nein, da muss ich arbeiten. Geht es um vier?', 'Um zehn geht es leider nicht, aber um vier.', 'Geht es auch um vier?', 'Wäre vier Uhr möglich?'] },
+        ],
+        // yes: on to the name; another time: they look again first
+        next: { 0: 4, 1: 4, 2: 4 },
+        model: 'Ja, das passt gut.',
+      },
+      {
+        app: ['Moment … ja, das geht auch.', 'Einen Moment … ja, das geht.'],
+        task: { en: 'Say that would be great.', he: 'אמרו שזה יהיה מצוין.' },
+        accept: [
+          'de31:das_waere_super',
+          { t: 'Super, danke!', alt: ['Das ist super, danke.', 'Super!', 'Perfekt, danke!', 'Prima, danke!', 'Toll, vielen Dank!', 'Sehr gut, danke.'] },
+        ],
+        model: 'Das wäre super!',
+      },
+      {
+        app: ['Gut. Wie ist Ihr Name, bitte?', 'Prima. Und Ihr Name, bitte?'],
+        task: { en: 'Give your name.', he: 'אמרו את השם שלכם.' },
+        accept: [
+          { slot: 'name', t: 'Mein Name ist Dani.', alt: ['Ich heiße Dani.', 'Ich bin Dani.', 'Dani.', 'Auf den Namen Dani, bitte.', 'Der Name ist Dani.'] },
+        ],
+        model: 'Mein Name ist Dani.',
+      },
+      {
+        // fast, with words the learner has not met (absagen, spätestens, vorher)
+        app: ['Alles klar, Sie stehen drin. Und bitte: Wenn Sie nicht kommen können, sagen Sie spätestens einen Tag vorher ab, ja?', 'Wunderbar, ist eingetragen. Ach, und wenn Sie doch nicht können, rufen Sie bitte spätestens einen Tag vorher an.'],
+        task: { en: 'You did not catch that. Ask them to repeat it.', he: 'לא קלטתם את זה. בקשו שיחזרו על זה.' },
+        repair: true,
+        accept: [
+          'de31:wuerden_sie_das_bitte_wiederholen',
+          { t: 'Entschuldigung, das habe ich nicht verstanden.', alt: ['Wie bitte? Noch einmal, bitte.', 'Entschuldigung, können Sie das bitte wiederholen?', 'Könnten Sie das bitte wiederholen?', 'Könnten Sie bitte langsamer sprechen?', 'Wie bitte? Langsamer, bitte.'] },
+        ],
+        model: 'Würden Sie das bitte wiederholen?',
+      },
+      {
+        app: ['Wenn Sie nicht kommen können, rufen Sie bitte einen Tag vorher an.', 'Wenn Sie nicht können, rufen Sie bitte vorher an.'],
+        task: { en: 'Say of course, no problem — thank them and say goodbye.', he: 'אמרו שכמובן, אין בעיה — הודו ואמרו להתראות.' },
+        accept: [
+          { t: 'Ja, kein Problem. Vielen Dank! Tschüss!', alt: ['Kein Problem. Vielen Dank, tschüss!', 'Alles klar, danke schön. Tschüss!', 'Klar, kein Problem. Danke, auf Wiederhören!', 'Ja, natürlich. Vielen Dank, auf Wiederhören!', 'Okay, kein Problem. Danke, tschüss!', 'Alles klar. Vielen Dank!', 'Kein Problem. Danke schön!', 'Ja, das mache ich. Danke, tschüss!'] },
+          'de14:kein_problem',
+          'de14:alles_klar',
+        ],
+        model: 'Ja, kein Problem. Vielen Dank! Tschüss!',
+      },
+    ],
+  },
+  {
+    id: 'de-wohnung',
+    unlock: ['de16', 'de24'],
+    title: { en: 'Viewing a flat', he: 'לראות דירה' },
+    role: { en: 'You are viewing a flat to rent in Leipzig. The landlord speaks formally (Sie).', he: 'אתם באים לראות דירה להשכרה בלייפציג. בעל הדירה מדבר בלשון רשמית (Sie).' },
+    turns: [
+      {
+        app: ['Guten Tag! Sie kommen wegen der Wohnung? Kommen Sie rein!', 'Hallo! Sie sind wegen der Wohnung hier, oder? Kommen Sie doch rein!'],
+        task: { en: 'Say hello, and ask how many rooms the flat has.', he: 'אמרו שלום, ושאלו כמה חדרים יש בדירה.' },
+        accept: [
+          'de24:wie_viele_zimmer_hat_die_wohnung',
+          { t: 'Guten Tag! Wie viele Zimmer hat die Wohnung?', alt: ['Hallo! Wie viele Zimmer hat die Wohnung?', 'Ja, guten Tag! Wie viele Zimmer hat die Wohnung?', 'Danke! Wie viele Zimmer hat die Wohnung?', 'Guten Tag. Wie viele Zimmer sind das?', 'Hallo, ich bin Dani. Wie viele Zimmer hat die Wohnung?', 'Wie viele Zimmer gibt es?', 'Guten Tag! Wie viele Zimmer hat sie?'] },
+        ],
+        model: 'Guten Tag! Wie viele Zimmer hat die Wohnung?',
+      },
+      {
+        app: ['Zwei Zimmer, eine Küche und ein Bad. Und schauen Sie mal: Die Küche ist sehr hell.', 'Drei Zimmer, Küche und Bad. Schauen Sie, die Zimmer sind schön groß.'],
+        task: { en: 'Ask whether the flat has a balcony.', he: 'שאלו אם יש בדירה מרפסת.' },
+        accept: [
+          'de24:hat_die_wohnung_einen_balkon',
+          { t: 'Schön! Hat die Wohnung einen Balkon?', alt: ['Und hat die Wohnung einen Balkon?', 'Gibt es auch einen Balkon?', 'Gibt es einen Balkon?', 'Hat die Wohnung auch einen Balkon?', 'Super. Hat die Wohnung einen Balkon?', 'Und einen Balkon?', 'Hat sie einen Balkon?'] },
+        ],
+        model: 'Hat die Wohnung einen Balkon?',
+      },
+      {
+        app: ['Ja, einen kleinen Balkon, hier hinten.', 'Ja, hier, schauen Sie: der Balkon.'],
+        task: { en: 'Ask how much the rent is.', he: 'שאלו כמה שכר הדירה.' },
+        accept: [
+          'de24:wie_hoch_ist_die_miete',
+          { t: 'Schön. Wie hoch ist die Miete?', alt: ['Und wie hoch ist die Miete?', 'Wie viel kostet die Wohnung?', 'Was kostet die Wohnung?', 'Und was kostet die Miete?', 'Super. Wie viel kostet die Miete?', 'Und die Miete?'] },
+        ],
+        model: 'Wie hoch ist die Miete?',
+      },
+      {
+        // fast, with words the learner has not met (kalt, Nebenkosten, ungefähr)
+        app: ['Die Miete ist achthundertfünfzig kalt, plus Nebenkosten, also ungefähr tausend Euro warm.', 'Neunhundertfünfzig warm, mit Heizung und Wasser, und drei Monatsmieten Kaution.'],
+        task: { en: 'You did not get the number. Ask them to say it again.', he: 'לא קלטתם את המספר. בקשו שיגיד אותו שוב.' },
+        repair: true,
+        accept: [
+          { t: 'Entschuldigung, wie viel?', alt: ['Wie bitte? Wie viel?', 'Wie viel, bitte?', 'Entschuldigung, wie hoch ist die Miete?', 'Wie bitte? Wie hoch ist die Miete?', 'Noch einmal, bitte. Wie viel?', 'Entschuldigung, noch einmal, bitte.', 'Wie bitte? Noch einmal, bitte.'] },
+        ],
+        model: 'Entschuldigung, wie viel?',
+      },
+      {
+        app: ['Tausend Euro, mit allem.', 'Neunhundertfünfzig Euro, mit allem.'],
+        task: { en: 'Say the rent is too high for you — or, if it is fine, ask from when the flat is free.', he: 'אמרו ששכר הדירה גבוה מדי בשבילכם — או, אם זה בסדר, שאלו ממתי הדירה פנויה.' },
+        accept: [
+          'de24:die_miete_ist_zu_hoch',
+          { t: 'Das ist zu viel für mich.', alt: ['Hm, die Miete ist zu hoch.', 'Die Miete ist sehr hoch.', 'Das ist teuer.', 'Das ist zu teuer.', 'Das ist mir zu teuer.', 'Oh, das ist viel.', 'Puh, das ist zu viel.'] },
+          'de24:ab_wann_ist_die_wohnung_frei',
+          { t: 'Gut. Ab wann ist die Wohnung frei?', alt: ['Und ab wann ist die Wohnung frei?', 'Okay. Ab wann ist die Wohnung frei?', 'Und ab wann ist sie frei?', 'Ab wann ist sie frei?', 'Wann ist die Wohnung frei?', 'Ab wann kann ich einziehen?', 'Das geht. Ab wann ist die Wohnung frei?'] },
+        ],
+        // fine: straight to the date
+        next: { 2: 6, 3: 6 },
+        model: 'Die Miete ist zu hoch.',
+      },
+      {
+        app: ['Zu hoch? Für Leipzig ist das normal.', 'Na ja, das ist normal hier.'],
+        task: { en: 'Ask from when the flat is free, anyway.', he: 'שאלו בכל זאת ממתי הדירה פנויה.' },
+        accept: [
+          'de24:ab_wann_ist_die_wohnung_frei',
+          { t: 'Okay. Und ab wann ist die Wohnung frei?', alt: ['Und ab wann ist die Wohnung frei?', 'Hm. Ab wann ist die Wohnung frei?', 'Na ja. Ab wann ist sie frei?', 'Und ab wann ist sie frei?', 'Wann ist die Wohnung frei?', 'Ach so. Ab wann ist die Wohnung frei?', 'Ab wann kann ich einziehen?'] },
+        ],
+        model: 'Und ab wann ist die Wohnung frei?',
+      },
+      {
+        app: ['Ab dem ersten Mai.', 'Ab sofort. Sie ist leer.'],
+        task: { en: 'Thank them, and say you will call them tomorrow.', he: 'הודו, ואמרו שתתקשרו אליו מחר.' },
+        accept: [
+          'de28:ich_rufe_sie_morgen_an',
+          { t: 'Danke! Ich rufe Sie morgen an.', alt: ['Gut, danke. Ich rufe Sie morgen an.', 'Super. Ich rufe Sie morgen an.', 'Okay, ich rufe Sie morgen an.', 'Vielen Dank. Ich rufe morgen an.', 'Danke. Ich rufe Sie morgen an. Auf Wiedersehen!', 'Gut, ich rufe Sie morgen an. Tschüss!', 'Danke schön. Morgen rufe ich Sie an.'] },
+        ],
+        model: 'Danke! Ich rufe Sie morgen an.',
+      },
+    ],
+  },
+  {
+    id: 'de-einladung',
+    unlock: ['de34', 'de37', 'de39'],
+    title: { en: 'Inviting a friend', he: 'להזמין חבר' },
+    role: { en: 'You phone a friend in Berlin to make plans for the weekend. You say du to each other.', he: 'אתם מתקשרים לחבר בברלין כדי לתכנן משהו לסוף השבוע. אתם מדברים בגוף שני לא רשמי (du).' },
+    turns: [
+      {
+        app: ['Hallo? Ach, du bist es! Na, was gibt’s?', 'Hallo! Schön, dass du anrufst. Was gibt’s?'],
+        task: { en: 'Ask whether they fancy going to the cinema on Saturday — or just meeting up on Saturday.', he: 'שאלו אם בא להם ללכת לקולנוע בשבת — או סתם להיפגש בשבת.' },
+        accept: [
+          'de39:hast_du_lust_ins_kino_zu_gehen',
+          { t: 'Hast du Lust, am Samstag ins Kino zu gehen?', alt: ['Hast du am Samstag Lust, ins Kino zu gehen?', 'Hallo! Hast du Lust, am Samstag ins Kino zu gehen?', 'Hast du am Samstag Zeit? Wollen wir ins Kino gehen?', 'Wollen wir am Samstag ins Kino gehen?', 'Hast du Lust auf Kino am Samstag?', 'Hättest du Lust, am Samstag ins Kino zu gehen?', 'Lass uns am Samstag ins Kino gehen!', 'Kommst du am Samstag mit ins Kino?'] },
+          'de39:wollen_wir_uns_am_samstag_treffen',
+          { t: 'Hast du am Samstag Zeit?', alt: ['Hallo! Hast du am Samstag Zeit?', 'Sag mal, hast du am Samstag Zeit?', 'Was machst du am Samstag?', 'Hast du Lust, dich am Samstag zu treffen?', 'Wollen wir uns Samstag treffen?'] },
+        ],
+        model: 'Hast du Lust, am Samstag ins Kino zu gehen?',
+      },
+      {
+        app: ['Am Samstag? Da kann ich leider nicht, da muss ich arbeiten.', 'Samstag geht leider nicht. Da bin ich bei meinen Eltern.'],
+        task: { en: 'Say what a pity — and suggest Sunday instead.', he: 'אמרו שחבל — והציעו יום ראשון במקום.' },
+        accept: [
+          { t: 'Schade! Und am Sonntag?', alt: ['Schade. Hast du am Sonntag Zeit?', 'Schade! Geht Sonntag?', 'Wie schade! Und Sonntag?', 'Schade. Wollen wir am Sonntag gehen?', 'Schade! Passt dir Sonntag?', 'Schade. Und am Sonntag, hast du da Zeit?', 'Okay, schade. Am Sonntag?', 'Und am Sonntag?', 'Hast du am Sonntag Zeit?', 'Geht es am Sonntag?'] },
+        ],
+        model: 'Schade! Hast du am Sonntag Zeit?',
+      },
+      {
+        app: ['Sonntag geht! Also Kino?', 'Sonntag passt gut. Kino, oder?'],
+        task: { en: 'Say good idea — or suggest going for a coffee instead.', he: 'אמרו שזה רעיון טוב — או הציעו ללכת לשתות קפה במקום.' },
+        accept: [
+          'de39:gute_idee',
+          { t: 'Ja, gute Idee! Kino.', alt: ['Ja, Kino!', 'Ja, gerne. Kino.', 'Ja, Kino ist super.', 'Klar, Kino!', 'Genau, Kino.', 'Ja, das ist eine gute Idee.'] },
+          'de39:lass_uns_einen_kaffee_trinken_gehen',
+          { t: 'Lieber einen Kaffee. Okay?', alt: ['Ich habe keine Lust auf Kino. Lass uns einen Kaffee trinken gehen!', 'Hm, lieber einen Kaffee?', 'Lass uns lieber einen Kaffee trinken!', 'Lass uns lieber einen Kaffee trinken gehen!', 'Wollen wir lieber einen Kaffee trinken gehen?', 'Ich trinke lieber einen Kaffee.', 'Lieber Kaffee.'] },
+        ],
+        // a coffee instead: the friend asks for a time and a place
+        next: { 2: 4, 3: 4 },
+        model: 'Gute Idee!',
+      },
+      {
+        app: ['Gut! Der Film fängt um acht an. Wo treffen wir uns?', 'Super! Der Film ist um acht. Wo treffen wir uns?'],
+        task: { en: 'Suggest where to meet: in front of the cinema.', he: 'הציעו איפה להיפגש: מול הקולנוע.' },
+        accept: [
+          { t: 'Vor dem Kino?', alt: ['Wir treffen uns vor dem Kino.', 'Treffen wir uns vor dem Kino?', 'Vor dem Kino, okay?', 'Wollen wir uns vor dem Kino treffen?', 'Lass uns vor dem Kino treffen.', 'Um halb acht vor dem Kino?', 'Ich warte vor dem Kino.', 'Am Kino?', 'Vor dem Kino, um halb acht.'] },
+          'de34:ich_warte_vor_dem_kino',
+        ],
+        next: { 0: 5, 1: 5 },
+        model: 'Treffen wir uns vor dem Kino?',
+      },
+      {
+        app: ['Kaffee? Gute Idee! Wann und wo?', 'Okay, lieber Kaffee. Wann und wo treffen wir uns?'],
+        task: { en: 'Suggest a time and a place: at four, at the station, say.', he: 'הציעו שעה ומקום: נגיד בארבע, בתחנת הרכבת.' },
+        accept: [
+          { slot: 'time', t: 'Um vier am Bahnhof?', alt: ['Wir treffen uns um vier am Bahnhof.', 'Treffen wir uns um vier am Bahnhof?', 'Um vier vor dem Bahnhof?', 'Am Bahnhof, um vier?', 'Lass uns um vier am Bahnhof treffen.', 'Um vier vor dem Kino?', 'Um drei im Café am Bahnhof?', 'Um vier Uhr am Bahnhof, okay?'] },
+        ],
+        model: 'Um vier am Bahnhof?',
+      },
+      {
+        // fast, with words the learner has not met (vorher, Flughafen)
+        app: ['Okay, aber vielleicht komme ich ein bisschen später, ich muss vorher noch meine Schwester vom Flughafen abholen.', 'Alles klar. Aber ich bin wahrscheinlich ein paar Minuten zu spät, mein Bus fährt erst um Viertel vor.'],
+        task: { en: 'You did not catch that. Ask your friend to say it again.', he: 'לא קלטתם. בקשו מהחבר שיגיד את זה שוב.' },
+        repair: true,
+        accept: [
+          'de12:kannst_du_das_noch_einmal_sagen',
+          { t: 'Wie bitte? Noch einmal, bitte.', alt: ['Was? Noch einmal, bitte.', 'Sorry, das habe ich nicht verstanden.', 'Wie bitte? Langsamer, bitte.', 'Was hast du gesagt?', 'Kannst du das wiederholen?', 'Kannst du bitte langsamer sprechen?'] },
+        ],
+        model: 'Kannst du das noch einmal sagen?',
+      },
+      {
+        app: ['Ich komme vielleicht ein bisschen später.', 'Ich komme vielleicht ein paar Minuten zu spät.'],
+        task: { en: 'Say no problem — you are looking forward to it — and see you on Sunday.', he: 'אמרו שאין בעיה — אתם מחכים לזה — ונתראה ביום ראשון.' },
+        accept: [
+          { t: 'Kein Problem! Ich freue mich. Bis Sonntag!', alt: ['Kein Problem. Bis Sonntag!', 'Kein Problem, ich warte. Bis Sonntag!', 'Kein Problem! Ich freue mich.', 'Alles klar, kein Problem. Bis Sonntag!', 'Okay, kein Problem. Ich freue mich schon!', 'Kein Problem. Sag Bescheid, wenn du da bist!', 'Kein Problem. Ich freue mich auf Sonntag!', 'Kein Problem! Bis dann!'] },
+          'de14:kein_problem',
+          'de19:bis_sonntag',
+        ],
+        model: 'Kein Problem! Ich freue mich. Bis Sonntag!',
+      },
+    ],
+  },
+];

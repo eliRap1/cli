@@ -44,8 +44,8 @@ const fakes = () => {
 
 // A learner with `units` units met (in teaching order), all but the last four solid, six days of practice,
 // half an hour of conversation logged outside the app, a wrong answer kept for the mistakes notebook.
-async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 22, share = null, extra = {} } = {}) {
-  await page.evaluate(async ({ DAY, ui, theme, course, units, share, extra }) => {
+async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 22, share = null, extra = {}, textsRead = course !== 'ru' } = {}) {
+  await page.evaluate(async ({ DAY, ui, theme, course, units, share, extra, textsRead }) => {
     const { COURSES } = await import('./js/courses.js');
     const { dayKey } = await import('./js/srs.js');
     const now = Date.now();
@@ -66,6 +66,11 @@ async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 2
       }
       if (u.story) cs.stories[u.id] = { ts: now - 20 * DAY, ok: 2, n: 3 };
     });
+    // (textsRead: the course's library texts read already, so a checkpoint checks with a conversation — the
+    // Spanish case; the Russian one checks with a text not read yet)
+    const texts = {};
+    for (const tx of textsRead ? c.library || [] : []) texts[tx.id] = { s: 10, d: 5, due: now + 10 * DAY, last: now - 15 * DAY, reps: 1, lapses: 0 };
+    cs.ext.listen = { cards: texts, meta: {} };
     cs.miss = { [c.units[3].items[0].id + '|p']: { input: 'xx', ts: now - DAY, ex: 'produce' } };
     cs.sk = { listen: { n: 12, recent: [1, 1, 0, 1] }, read: { n: 8, recent: [1, 1] }, speak: { n: 5, recent: [1, 0] }, write: { n: 9, recent: [1] } };
     const days = {};
@@ -78,7 +83,7 @@ async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 2
       ext: { outside: [{ ts: now - DAY, course, kind: 'talk-real', min: 30 }] }, ...extra };
     localStorage.setItem('daber.v1', JSON.stringify(st));
     history.replaceState(null, '', '#/'); // (each seed starts on Home)
-  }, { DAY, ui, theme, course, units, share, extra });
+  }, { DAY, ui, theme, course, units, share, extra, textsRead });
   await page.reload();
   await page.locator('.page, .session').first().waitFor();
 }
