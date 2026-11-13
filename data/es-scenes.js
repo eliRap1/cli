@@ -318,15 +318,15 @@ export default [
     role: { en: 'You and a friend walk into a restaurant in Madrid without a booking. The waiter talks to you both informally (vosotros).', he: 'אתם וחבר או חברה נכנסים למסעדה במדריד בלי הזמנה. המלצר פונה לשניכם בלשון לא רשמית (vosotros).' },
     turns: [
       {
-        app: ['Buenas noches. ¿Tenéis reserva?', 'Buenas noches. ¿Cuántos sois?'],
-        task: { en: 'You have no booking. Say how many you are, and ask whether they have a table.', he: 'אין לכם הזמנה. אמרו כמה אתם, ושאלו אם יש להם שולחן.' },
+        app: ['Buenas noches. ¿Tenéis reserva?', 'Hola, buenas noches. ¿Cuántos sois? ¿Tenéis reserva?'],
+        task: { en: 'You have no booking. Say so, and ask whether they have a table for the two of you.', he: 'אין לכם הזמנה. אמרו את זה, ושאלו אם יש להם שולחן לשניכם.' },
         accept: [
-          { slot: 'number', t: 'No. ¿Tienen mesa para dos?', alt: ['No. Somos dos. ¿Tienen mesa?', 'No, somos dos. ¿Tenéis mesa?', 'No. ¿Tenéis mesa para dos?', '¿Tienen mesa para dos?', '¿Tenéis mesa para dos?', '¿Tiene mesa para dos?', '¿Tienen una mesa para dos?', 'Somos dos. ¿Tienen mesa?', 'Somos dos. ¿Tenéis mesa?', 'No tenemos reserva. Somos dos.', 'No tenemos reserva. ¿Tienen mesa para dos?', 'No, no tenemos reserva. ¿Tenéis mesa para dos?', 'Una mesa para dos, por favor.', 'Mesa para dos, por favor.', '¿Hay mesa para dos?', 'No. ¿Hay mesa para dos?', 'Somos dos.', 'Dos.', 'Una mesa para dos.', 'Mesa para dos.'] },
+          { slot: 'number', t: 'No tenemos reserva. ¿Tienen mesa para dos?', alt: ['No, no tenemos reserva. ¿Tienen mesa para dos?', 'No tenemos reserva. ¿Tenéis mesa para dos?', 'No tenemos reserva. Somos dos.', 'Somos dos. No tenemos reserva.', 'Somos dos, y no tenemos reserva.', 'No. ¿Tienen mesa para dos?', 'No. Somos dos. ¿Tienen mesa?','No, somos dos. ¿Tenéis mesa?', 'No. ¿Tenéis mesa para dos?', '¿Tienen mesa para dos?', '¿Tenéis mesa para dos?', '¿Tiene mesa para dos?', '¿Tienen una mesa para dos?', 'Somos dos. ¿Tienen mesa?', 'Somos dos. ¿Tenéis mesa?', 'No tenemos reserva. Somos dos.', 'No tenemos reserva. ¿Tienen mesa para dos?', 'No, no tenemos reserva. ¿Tenéis mesa para dos?', 'Una mesa para dos, por favor.', 'Mesa para dos, por favor.', '¿Hay mesa para dos?', 'No. ¿Hay mesa para dos?', 'Somos dos.', 'Dos.', 'Una mesa para dos.', 'Mesa para dos.'] },
           'es15:mesa_para_dos',
           'es21:somos_dos',
           'es22:tienen_mesa',
         ],
-        model: 'No. ¿Tienen mesa para dos?',
+        model: 'No tenemos reserva. ¿Tienen mesa para dos?',
       },
       {
         app: ['Sí, pasad. Aquí tenéis la carta.', 'Claro, por aquí. Aquí tenéis la carta.'],
@@ -465,7 +465,7 @@ export default [
         model: 'Sí, ida y vuelta, por favor.',
       },
       {
-        app: ['Son veintiséis euros con cuarenta.', 'Son treinta y dos euros con veinte.'],
+        app: ['Son cuarenta y cuatro euros con ochenta.', 'Son cincuenta y dos euros con veinte.'],
         task: { en: 'Say OK, and ask what time you get to Toledo.', he: 'אמרו בסדר, ושאלו באיזו שעה מגיעים לטולדו.' },
         accept: [
           { t: 'Vale. ¿A qué hora llegamos a Toledo?', alt: ['¿A qué hora llegamos a Toledo?', '¿A qué hora llegamos?', 'Vale. ¿A qué hora llegamos?', '¿Y a qué hora llegamos a Toledo?', 'Vale, gracias. ¿A qué hora llegamos a Toledo?', '¿A qué hora llega a Toledo?', '¿A qué hora llega el tren a Toledo?', '¿A qué hora llega el tren?', '¿Cuándo llegamos a Toledo?', 'Vale. ¿Y a qué hora llegamos?'] },
@@ -582,7 +582,7 @@ export default [
     role: { en: 'You moved into a flat in Madrid not long ago. In the lift, a neighbour starts talking to you, informally (tú).', he: 'עברתם לא מזמן לדירה במדריד. במעלית, שכנה מתחילה לדבר איתכם בלשון לא רשמית.' },
     turns: [
       {
-        app: ['¡Uf, qué calor hace hoy!, ¿eh?', 'Hola. ¡Qué calor hace hoy!, ¿verdad?'],
+        app: ['Uf, qué calor hace hoy, ¿eh?', 'Hola. Qué calor hace hoy, ¿verdad?'],
         task: { en: 'Agree with her about the weather.', he: 'הסכימו איתה לגבי מזג האוויר.' },
         accept: [
           { t: 'Sí, hace mucho calor.', alt: ['Sí, mucho calor.', 'Sí, hace muchísimo calor.', 'Sí, hoy hace mucho calor.', 'Hace mucho calor, sí.', 'Sí, qué calor.', 'Sí, ¡qué calor!', 'Uf, sí, ¡qué calor!', 'Sí, hace calor.', 'Sí, mucho.', 'Sí, muchísimo.', 'Uf, sí.', 'Sí, demasiado.'] },
@@ -625,12 +625,14 @@ export default [
         app: ['Que el barrio es muy bonito. ¿Te gusta vivir aquí?', 'Que aquí se vive muy bien. ¿Te gusta?'],
         task: { en: 'Say you like it a lot — or that you like it, but it is a bit expensive.', he: 'אמרו שאתם מאוד אוהבים לגור כאן — או שאתם אוהבים, אבל זה קצת יקר.' },
         accept: [
+          // (first: "No me gusta mucho" is not "Me gusta mucho" with a "no" in front; it goes the way of the rents)
+          { t: 'No mucho. Es un poco caro.', alt: ['No me gusta mucho. Es un poco caro.', 'No me gusta mucho, es muy caro.', 'No mucho, es muy caro.', 'No me gusta mucho.', 'No me gusta.', 'No me encanta.', 'No mucho.', 'No, no me gusta mucho.'] },
           { t: 'Sí, me gusta mucho.', alt: ['Me gusta mucho.', 'Sí, me encanta.', 'Me encanta.', 'Sí, mucho.', 'Sí, muchísimo.', 'Sí, me gusta mucho vivir aquí.', 'Sí, es muy bonito.', 'Sí, me gusta.'] },
           'es10:me_encanta',
           { t: 'Sí, pero es un poco caro.', alt: ['Me gusta, pero es un poco caro.', 'Sí, me gusta, pero es un poco caro.', 'Sí, pero es muy caro.', 'Me gusta, pero es muy caro.', 'Sí, pero es caro.', 'Sí, pero los pisos son muy caros.', 'Me gusta, pero los pisos son muy caros.'] },
         ],
-        // a bit expensive: she talks about the rents
-        next: { 2: 6 },
+        // a bit expensive (or not liked much): she talks about the rents
+        next: { 0: 6, 3: 6 },
         model: 'Sí, me gusta mucho.',
       },
       {
@@ -748,11 +750,11 @@ export default [
     id: 'es-taxi',
     unlock: ['es20', 'es28', 'es48'],
     title: { en: 'In a taxi', he: 'במונית' },
-    role: { en: 'You take a taxi from Madrid airport to your hotel. The driver speaks formally (usted).', he: 'אתם לוקחים מונית משדה התעופה של מדריד למלון. הנהג מדבר בלשון רשמית (usted).' },
+    role: { en: 'You take a taxi from Madrid airport to your hotel, a small one the driver does not know. The driver speaks formally (usted).', he: 'אתם לוקחים מונית משדה התעופה של מדריד למלון שלכם, מלון קטן שהנהג לא מכיר. הנהג מדבר בלשון רשמית (usted).' },
     turns: [
       {
         app: ['Buenas tardes. ¿Adónde le llevo?', 'Hola, buenas tardes. ¿Adónde vamos?'],
-        task: { en: 'Say you are going to Calle Mayor, number 24.', he: 'אמרו שאתם נוסעים לרחוב Calle Mayor, מספר 24.' },
+        task: { en: 'Your hotel is at Calle Mayor 24. Tell the driver where to take you.', he: 'המלון שלכם ב־Calle Mayor 24. אמרו לנהג לאן לנסוע.' },
         accept: [
           { slot: 'number', t: 'A la calle Mayor, número veinticuatro, por favor.', alt: ['A la calle Mayor, veinticuatro, por favor.', 'Calle Mayor, número veinticuatro, por favor.', 'Calle Mayor, veinticuatro, por favor.', 'Calle Mayor, veinticuatro.', 'A la calle Mayor, número veinticuatro.', 'A la calle Mayor, veinticuatro.', 'Quiero ir a la calle Mayor, número veinticuatro.', 'Voy a la calle Mayor, número veinticuatro.', 'Vamos a la calle Mayor, número veinticuatro.', 'Al número veinticuatro de la calle Mayor, por favor.', 'Calle Mayor, número veinticuatro.', 'Al número veinticuatro de la calle Mayor.'] },
         ],
@@ -788,8 +790,8 @@ export default [
         model: 'El año pasado.',
       },
       {
-        // said fast, with words the learner has not met (dejo, misma, pare, esquina)
-        app: ['Bueno, pues ya estamos llegando. ¿Le dejo en la misma puerta o prefiere que pare en la esquina?', 'Ya casi estamos. ¿Dónde le dejo, en la esquina o en la misma puerta del hotel?'],
+        // said fast, with words the learner has not met (indicando, indica, casi)
+        app: ['Bueno, ya estamos en la calle Mayor. ¿Me va indicando usted, que el hotel no lo conozco?', 'Ya casi estamos. Oiga, ¿me indica usted por dónde se va al hotel? Es que no lo conozco.'],
         task: { en: 'You did not catch that. Ask the driver to say it again.', he: 'לא קלטתם. בקשו מהנהג שיגיד את זה שוב.' },
         repair: true,
         accept: [
@@ -799,8 +801,8 @@ export default [
         model: 'Perdone, ¿puede repetir?',
       },
       {
-        app: ['¿Dónde le dejo?', '¿Dónde le dejo? ¿Aquí?'],
-        task: { en: 'Tell the driver: straight on to the traffic lights, then turn left.', he: 'אמרו לנהג: ישר עד הרמזור, ואז שמאלה.' },
+        app: ['El hotel no lo conozco. ¿Por dónde voy?', 'No conozco el hotel. ¿Por dónde se va?'],
+        task: { en: 'The hotel is past the traffic lights, on the left. Tell the driver the way.', he: 'המלון נמצא אחרי הרמזור, בצד שמאל. הסבירו לנהג איך להגיע.' },
         accept: [
           { t: 'Siga recto hasta el semáforo y gire a la izquierda, por favor.', alt: ['Siga todo recto hasta el semáforo y gire a la izquierda.', 'Siga todo recto hasta el semáforo y luego gire a la izquierda.', 'Siga recto hasta el semáforo y luego a la izquierda.', 'Siga recto hasta el semáforo y después gire a la izquierda.', 'Siga hasta el semáforo y gire a la izquierda.', 'Siga todo recto hasta el semáforo, y a la izquierda.', 'Todo recto hasta el semáforo y luego a la izquierda.', 'Todo recto hasta el semáforo, y luego a la izquierda, por favor.', 'Hasta el semáforo y a la izquierda, por favor.', 'Siga recto hasta el semáforo y gire a la izquierda.', 'Hasta el semáforo y a la izquierda.'] },
           'es48:siga_hasta_semaforo',
@@ -808,7 +810,7 @@ export default [
         model: 'Siga recto hasta el semáforo y gire a la izquierda, por favor.',
       },
       {
-        app: ['Aquí es. Son treinta y cuatro euros con cincuenta.', 'Pues ya está. Son treinta y dos euros.'],
+        app: ['Aquí es. Son treinta y tres euros, la tarifa del aeropuerto.', 'Pues ya está. Treinta y tres euros, que es la tarifa fija.'],
         task: { en: 'Ask whether you can pay by card.', he: 'שאלו אם אפשר לשלם בכרטיס.' },
         accept: [
           'es12:puedo_tarjeta',
@@ -833,7 +835,7 @@ export default [
     id: 'es-tienda',
     unlock: ['es29', 'es30', 'es51'],
     title: { en: 'Changing a shirt', he: 'החלפת חולצה' },
-    role: { en: 'Yesterday you bought a shirt in a shop in Bilbao. It is too small, so you go back. The shop assistant talks to you informally (tú), as is usual in Spanish shops.', he: 'אתמול קניתם חולצה בחנות בבילבאו. היא קטנה מדי, אז חזרתם לחנות. המוכרת פונה אליכם בלשון לא רשמית, כמקובל בחנויות בספרד.' },
+    role: { en: 'Yesterday you bought a blue shirt in a shop in Bilbao. It is too small, so you go back. The shop assistant talks to you informally (tú), as is usual in Spanish shops.', he: 'אתמול קניתם חולצה כחולה בחנות בבילבאו. היא קטנה מדי, אז חזרתם לחנות. המוכרת פונה אליכם בלשון לא רשמית, כמקובל בחנויות בספרד.' },
     turns: [
       {
         app: ['¡Hola! ¿Te puedo ayudar en algo?', 'Hola, buenas. ¿Qué necesitas?'],
@@ -847,12 +849,13 @@ export default [
         app: ['Vale, sin problema. ¿La quieres cambiar, o prefieres que te devolvamos el dinero?', 'Vale. ¿Quieres otra talla, o te devolvemos el dinero?'],
         task: { en: 'Say you would like to change it for a bigger one — or that you would rather have the money back.', he: 'אמרו שאתם רוצים להחליף אותה בגדולה יותר — או שאתם מעדיפים לקבל את הכסף בחזרה.' },
         accept: [
+          // (first: "No quiero cambiarla" is not "Quiero cambiarla" with a "no" in front)
+          { t: 'Prefiero el dinero, por favor.', alt: ['Prefiero el dinero.', 'El dinero, por favor.', 'Quiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'Prefiero que me devolváis el dinero.', 'El dinero.', 'Quiero el dinero.', 'Mejor el dinero.', 'No quiero cambiarla. Prefiero el dinero.', 'No, prefiero el dinero.', 'No quiero cambiarla.', 'No, no quiero cambiarla.'] },
           { t: 'La quiero cambiar por una más grande.', alt: ['Quiero cambiarla por una más grande.', 'Prefiero cambiarla por una más grande.', 'Cambiarla por una más grande, por favor.', 'Quiero cambiarla, por favor.', 'Prefiero cambiarla.', 'Cambiarla, por favor.', 'Una más grande, por favor.', '¿Tienes una más grande?', '¿Tienes otra talla?', '¿La tienes en otra talla?', '¿Tienes esta camisa en otra talla?', 'Quiero otra talla, por favor.', 'Prefiero otra talla.', 'Cambiarla por una más grande.', 'Quiero cambiarla.', 'Cambiarla.', 'Una más grande.', 'Quiero otra talla.'] },
           'es29:otra_talla',
-          { t: 'Prefiero el dinero, por favor.', alt: ['Prefiero el dinero.', 'El dinero, por favor.', 'Quiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'Prefiero que me devolváis el dinero.', 'El dinero.', 'Quiero el dinero.', 'Mejor el dinero.'] },
         ],
         // the money back: asked how it was paid
-        next: { 2: 5 },
+        next: { 0: 5 },
         model: 'La quiero cambiar por una más grande.',
       },
       {
@@ -876,15 +879,17 @@ export default [
         model: '¿Granate? ¿Qué significa?',
       },
       {
-        app: ['Es como rojo, pero más oscuro. Mira, esta. ¿Te gusta?', 'Es un rojo oscuro, como el vino. Mira. ¿Qué te parece?'],
+        // (she shows it: "this colour" is the one word not met)
+        app: ['Es este color, mira. ¿Te gusta?', 'Mira, es este color. ¿Qué te parece?'],
         task: { en: 'Say you like it and you will take it — or that you do not like it much, and you would rather have the money back.', he: 'אמרו שהיא מוצאת חן בעיניכם ושתיקחו אותה — או שהיא לא כל כך מוצאת חן בעיניכם, ושאתם מעדיפים את הכסף.' },
         accept: [
+          // (first: "No me la llevo" is not "Me la llevo" with a "no" in front)
+          { t: 'No me gusta mucho. Prefiero el dinero.', alt: ['No me gusta. Prefiero el dinero.', 'No me gusta mucho. El dinero, por favor.', 'No, gracias. Prefiero el dinero.', 'No, prefiero el dinero.', 'Prefiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'No me gusta mucho. El dinero.', 'Prefiero el dinero.', 'Mejor el dinero.', 'No me gusta mucho.', 'No me gusta.', 'No me la llevo.', 'No me encanta.'] },
           { t: 'Me gusta. Me la llevo.', alt: ['Sí, me gusta. Me la llevo.', 'Me gusta mucho. Me la llevo.', 'Me encanta. Me la llevo.', 'Me parece bien. Me la llevo.', 'Es muy bonita. Me la llevo.', 'Sí, me la llevo.', 'Me la llevo.', 'Me gusta, me la llevo.', 'Sí, me gusta. Me la llevo, gracias.'] },
           'es30:me_lo_llevo',
-          { t: 'No me gusta mucho. Prefiero el dinero.', alt: ['No me gusta. Prefiero el dinero.', 'No me gusta mucho. El dinero, por favor.', 'No, gracias. Prefiero el dinero.', 'No, prefiero el dinero.', 'Prefiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'No me gusta mucho. El dinero.', 'Prefiero el dinero.', 'Mejor el dinero.'] },
         ],
-        // taken: done; not liked: the money back
-        next: { 0: 6, 1: 6 },
+        // not liked: the money back; taken: done
+        next: { 1: 6, 2: 6 },
         model: 'Me gusta. Me la llevo.',
       },
       {

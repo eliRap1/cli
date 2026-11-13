@@ -13,17 +13,17 @@ export default [
     role: { en: 'You arrive at a small hotel in Hamburg in the evening. The receptionist speaks formally (Sie).', he: 'הגעתם בערב למלון קטן בהמבורג. פקידת הקבלה מדברת בלשון רשמית (Sie).' },
     turns: [
       {
-        app: ['Guten Tag! Kann ich Ihnen helfen?', 'Hallo, guten Tag! Was kann ich für Sie tun?'],
+        app: ['Guten Abend! Kann ich Ihnen helfen?', 'Hallo, guten Abend! Was kann ich für Sie tun?'],
         task: { en: 'Greet her and say you have booked a room — or, if you have not, ask whether they have a room free.', he: 'ברכו לשלום ואמרו שהזמנתם חדר — או, אם לא הזמנתם, שאלו אם יש להם חדר פנוי.' },
         accept: [
           'de16:ich_habe_ein_zimmer_reserviert',
-          { t: 'Guten Tag, ich habe ein Zimmer reserviert.', alt: ['Hallo, ich habe ein Zimmer reserviert.', 'Guten Tag, ich habe ein Zimmer gebucht.', 'Hallo, ich habe ein Zimmer gebucht.', 'Ich habe eine Reservierung.', 'Guten Tag, ich habe eine Reservierung.', 'Ich habe ein Zimmer für zwei Nächte reserviert.', 'Guten Tag, ich habe ein Zimmer für zwei Nächte reserviert.', 'Guten Abend, ich habe ein Zimmer reserviert.', 'Ich habe ein Zimmer auf den Namen Dani reserviert.'] },
+          { t: 'Hallo, ich habe ein Zimmer reserviert.', alt: ['Guten Abend, ich habe ein Zimmer reserviert.', 'Guten Tag, ich habe ein Zimmer reserviert.', 'Guten Tag, ich habe ein Zimmer gebucht.', 'Hallo, ich habe ein Zimmer gebucht.', 'Ich habe eine Reservierung.', 'Guten Tag, ich habe eine Reservierung.', 'Ich habe ein Zimmer für zwei Nächte reserviert.', 'Guten Abend, ich habe ein Zimmer für zwei Nächte reserviert.', 'Ich habe ein Zimmer auf den Namen Dani reserviert.'] },
           'de16:haben_sie_ein_zimmer_frei',
           { t: 'Guten Tag, haben Sie noch ein Zimmer frei?', alt: ['Hallo, haben Sie noch ein Zimmer frei?', 'Guten Tag, haben Sie ein Zimmer frei?', 'Hallo, haben Sie ein Zimmer frei?', 'Guten Abend, haben Sie ein Zimmer frei?', 'Haben Sie noch ein Zimmer?', 'Haben Sie ein Zimmer?', 'Ich brauche ein Zimmer.', 'Guten Tag, ich brauche ein Zimmer.', 'Ich möchte ein Zimmer.', 'Ein Zimmer, bitte.', 'Ich habe nicht reserviert. Haben Sie noch ein Zimmer frei?', 'Guten Abend, haben Sie noch ein Zimmer frei?'] },
         ],
         // no booking: straight to the nights
         next: { 2: 2, 3: 2 },
-        model: 'Guten Tag, ich habe ein Zimmer reserviert.',
+        model: 'Hallo, ich habe ein Zimmer reserviert.',
       },
       {
         app: ['Gut. Wie ist Ihr Name, bitte?', 'Gerne. Und Ihr Name, bitte?'],
@@ -45,7 +45,7 @@ export default [
       },
       {
         app: ['Gut. Ihren Pass, bitte.', 'Alles klar. Ich brauche noch Ihren Pass, bitte.'],
-        task: { en: 'Hand over your passport: say here it is.', he: 'תנו את הדרכון: אמרו שהנה הוא.' },
+        task: { en: 'Hand her your passport.', he: 'תנו לה את הדרכון.' },
         accept: [
           'de16:hier_ist_mein_pass',
           { t: 'Ja, hier ist mein Pass.', alt: ['Hier, bitte.', 'Ja, hier, bitte.', 'Bitte schön.', 'Hier ist er.', 'Ja, hier ist er.', 'Moment, hier ist mein Pass.', 'Einen Moment, bitte. Hier ist mein Pass.'] },
@@ -72,10 +72,10 @@ export default [
         model: 'Danke. Um wie viel Uhr ist das Frühstück?',
       },
       {
-        app: ['Von sieben bis zehn. Gute Nacht!', 'Um sieben. Einen schönen Abend noch!'],
+        app: ['Von sieben bis zehn. Gute Nacht!', 'Ab halb sieben. Gute Nacht!'],
         task: { en: 'Thank her and say good night.', he: 'הודו לה ואמרו לילה טוב.' },
         accept: [
-          { t: 'Vielen Dank! Gute Nacht!', alt: ['Danke, gute Nacht!', 'Danke schön. Gute Nacht!', 'Danke, Ihnen auch!', 'Danke, Ihnen auch. Gute Nacht!', 'Vielen Dank, Ihnen auch!', 'Danke, gleichfalls!', 'Gute Nacht, danke!', 'Super, danke. Gute Nacht!', 'Danke, schönen Abend!'] },
+          { t: 'Vielen Dank! Gute Nacht!', alt: ['Danke, gute Nacht!', 'Danke schön. Gute Nacht!', 'Danke, Ihnen auch!', 'Danke, Ihnen auch. Gute Nacht!', 'Vielen Dank, Ihnen auch!', 'Danke, gleichfalls!', 'Gute Nacht, danke!', 'Super, danke. Gute Nacht!', 'Danke, bis morgen!'] },
           'de01:gute_nacht',
           'de01:vielen_dank',
           'de01:danke',
@@ -146,7 +146,7 @@ export default [
       },
       {
         app: ['Mit Karte? Nein, das geht hier nicht.', 'Karte? Nein, nur bar.'],
-        task: { en: 'Say no problem, and hand over cash: here you are.', he: 'אמרו שאין בעיה, ותנו מזומן: הנה, בבקשה.' },
+        task: { en: 'Say no problem, and hand her the cash.', he: 'אמרו שאין בעיה, ותנו לה מזומן.' },
         accept: [
           { t: 'Kein Problem. Hier, bitte.', alt: ['Kein Problem, hier, bitte schön.', 'Okay, kein Problem. Hier, bitte.', 'Alles klar. Hier, bitte.', 'Okay. Hier, bitte schön.', 'Bitte schön.', 'Hier, bitte.', 'Kein Problem, ich zahle bar.', 'Dann zahle ich bar.', 'Kein Problem, hier sind zehn Euro.', 'Hier sind zehn Euro.'] },
           'de14:kein_problem',
@@ -178,7 +178,7 @@ export default [
         task: { en: 'Say you are going to Berlin — or ask straight away when the train to Berlin leaves.', he: 'אמרו שאתם נוסעים לברלין — או שאלו ישר מתי יוצאת הרכבת לברלין.' },
         accept: [
           'de09:ich_fahre_nach_berlin',
-          { t: 'Nach Berlin, bitte.', alt: ['Einmal nach Berlin, bitte.', 'Einmal Berlin, bitte.', 'Eine Fahrkarte nach Berlin, bitte.', 'Ein Ticket nach Berlin, bitte.', 'Ich möchte nach Berlin fahren.', 'Ich möchte nach Berlin.', 'Ich muss nach Berlin.', 'Nach Berlin.', 'Ich fahre nach Berlin, heute.'] },
+          { t: 'Nach Berlin, bitte.', alt: ['Einmal nach Berlin, bitte.', 'Einmal Berlin, bitte.', 'Eine Fahrkarte nach Berlin, bitte.', 'Ein Ticket nach Berlin, bitte.', 'Ich möchte nach Berlin fahren.', 'Ich möchte nach Berlin.', 'Ich muss nach Berlin.', 'Nach Berlin.'] },
           { t: 'Wann fährt der Zug nach Berlin ab?', alt: ['Wann fährt der Zug nach Berlin?', 'Wann fährt ein Zug nach Berlin?', 'Um wie viel Uhr fährt der Zug nach Berlin ab?', 'Um wie viel Uhr fährt der Zug nach Berlin?', 'Wann fährt der nächste Zug nach Berlin?'] },
         ],
         // asked for the time at once: the times come straight away
@@ -324,11 +324,11 @@ export default [
         task: { en: 'Say what is wrong: a sore throat and a temperature — or a headache, or your back.', he: 'אמרו מה כואב לכם: גרון כואב וחום — או כאב ראש, או הגב.' },
         accept: [
           'de30:ich_habe_halsschmerzen_und_fieber',
-          { t: 'Ich fühle mich nicht gut. Ich habe Halsschmerzen und Fieber.', alt: ['Ich habe Fieber.', 'Ich habe Fieber und Halsschmerzen.', 'Ich habe Halsschmerzen.', 'Ich bin krank. Ich habe Fieber.', 'Mir geht es nicht gut. Ich habe Fieber.', 'Ich habe Halsschmerzen und Fieber, und ich bin sehr müde.'] },
+          { t: 'Ich fühle mich nicht gut. Ich habe Halsschmerzen und Fieber.', alt: ['Ich habe Fieber.', 'Ich habe Fieber und Halsschmerzen.', 'Ich bin krank. Ich habe Fieber.', 'Mir geht es nicht gut. Ich habe Fieber.', 'Ich habe Halsschmerzen und Fieber, und ich bin sehr müde.'] },
           'de30:ich_habe_kopfschmerzen',
           'de30:mir_tut_der_ruecken_weh',
           'de30:ich_fuehle_mich_nicht_gut',
-          { t: 'Ich fühle mich nicht gut. Ich habe Kopfschmerzen.', alt: ['Ich fühle mich nicht gut. Mir tut der Rücken weh.', 'Ich habe Kopfschmerzen und Rückenschmerzen.', 'Mir tut der Kopf weh.', 'Ich bin krank. Ich habe Kopfschmerzen.', 'Mir tun die Füße weh.', 'Mir tut der Bauch weh.'] },
+          { t: 'Ich fühle mich nicht gut. Ich habe Kopfschmerzen.', alt: ['Ich fühle mich nicht gut. Mir tut der Rücken weh.', 'Ich habe Halsschmerzen.', 'Ich fühle mich nicht gut. Ich habe Halsschmerzen.', 'Ich habe Kopfschmerzen und Rückenschmerzen.', 'Mir tut der Kopf weh.', 'Ich bin krank. Ich habe Kopfschmerzen.', 'Mir tun die Füße weh.', 'Ich habe Bauchschmerzen.'] },
         ],
         // no temperature: no thermometer question
         next: { 2: 2, 3: 2, 4: 2, 5: 2 },
@@ -356,7 +356,7 @@ export default [
       {
         // fast, with words the learner has not met (Rezept, täglich)
         app: ['Gut. Ich schreibe Ihnen ein Rezept. Nehmen Sie die Tabletten dreimal täglich, nach dem Essen, und trinken Sie viel Tee.', 'Also, Sie bekommen ein Rezept: die Tabletten dreimal am Tag nach dem Essen. Und viel trinken, ja?'],
-        task: { en: 'That was fast, with a word you did not know. Ask her to say it again, slowly — or ask what the word means.', he: 'זה היה מהר, ועם מילה שלא הכרתם. בקשו שתגיד את זה שוב, לאט — או שאלו מה המילה אומרת.' },
+        task: { en: 'That was fast, with a word you did not know. Ask her to say it again, slowly — or ask what the word means.', he: 'זה היה מהר, ועם מילה שלא הכרתם. בקשו שתגיד את זה שוב, לאט — או שאלו מה פירוש המילה.' },
         repair: true,
         accept: [
           { t: 'Können Sie das bitte wiederholen?', alt: ['Entschuldigung, noch einmal, bitte.', 'Wie bitte? Langsamer, bitte.', 'Entschuldigung, ich verstehe nicht.', 'Noch einmal, bitte. Langsamer, bitte.', 'Wie bitte? Noch einmal, bitte.'] },
@@ -567,7 +567,7 @@ export default [
         model: 'Schade! Hast du am Sonntag Zeit?',
       },
       {
-        app: ['Sonntag geht! Also Kino?', 'Sonntag passt gut. Kino, oder?'],
+        app: ['Sonntag geht! Gehen wir ins Kino?', 'Sonntag passt gut. Wollen wir ins Kino gehen?'],
         task: { en: 'Say good idea — or suggest going for a coffee instead.', he: 'אמרו שזה רעיון טוב — או הציעו ללכת לשתות קפה במקום.' },
         accept: [
           'de39:gute_idee',

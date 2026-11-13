@@ -24,6 +24,7 @@ export default {
   // Brazil: ordering politely (pt10), "tem…?" (pt20), "can I…?" (pt21), the market, getting around, a doctor.
   pt: { travel: ['pt01', 'pt02', 'pt04', 'pt06', 'pt07', 'pt08', 'pt09', 'pt10', 'pt20', 'pt21', 'pt22', 'pt23', 'pt24'] },
   // "Can I pay?" (de12), the hotel desk, trains (ab-, an-, umsteigen), the bakery and the market, directions,
-  // and the doctor (de30).
-  de: { travel: ['de01', 'de02', 'de04', 'de05', 'de06', 'de07', 'de09', 'de12', 'de16', 'de20', 'de21', 'de22', 'de30'] },
+  // the doctor (de30), where things are and where to go (de34: im Kino / ins Kino, neben dem Bahnhof), and
+  // clothes shopping (de38: sizes, trying on, "too expensive").
+  de: { travel: ['de01', 'de02', 'de04', 'de05', 'de06', 'de07', 'de09', 'de12', 'de16', 'de20', 'de21', 'de22', 'de30', 'de34', 'de38'] },
 };
