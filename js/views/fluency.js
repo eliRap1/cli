@@ -38,8 +38,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const langName = (course) => course.name[state.ui] || course.name.en;
 // Seconds to one decimal, in the interface's numbers ("2.4 s").
 const secs = (ms) => t('flSec', { s: (Math.round(ms / 100) / 10).toLocaleString(state.ui, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
-// (a time that cannot be a date shows nothing rather than stopping the screen: the sanitizer drops those)
-const dateText = (ts) => (F.realTs(ts) ? new Intl.DateTimeFormat(state.ui, { day: 'numeric', month: 'short' }).format(new Date(ts)) : '');
+// (a time that cannot be a date shows nothing rather than stopping the screen: the sanitizer drops those. Not
+// F.realTs: a date to come — when the daily plan offers it next — is a week ahead.)
+const dateText = (ts) => (ts > 0 && Number.isFinite(new Date(ts).getTime()) ? new Intl.DateTimeFormat(state.ui, { day: 'numeric', month: 'short' }).format(new Date(ts)) : '');
 // The learner's language, for a meaning said aloud (said only where the phone has a voice for it).
 const uiLang = () => (state.ui === 'he' ? 'he-IL' : 'en-US');
 const voiceOf = (course) => ({ rate: state.settings.rate, voice: state.settings.voices?.[course.id] || '' });
@@ -760,13 +761,16 @@ function lastRetellLine(course, cs) {
   return h('p.hint.fl-last', t('flRetellLast', { when: dateText(r.ts) }), src ? [' · ', h('bdi', pick(src.title))] : null, wpm == null ? '' : ' · ' + t('flWpmN', { n: Math.round(wpm) }));
 }
 // Whether and when the daily session offers it (F.dailyOffer: the plan's own rules, for this learner's session
-// length and sound setting), said plainly.
+// length and sound setting), said plainly. A retelling also needs a story heard again in that session (the
+// listening plan decides when one comes back), so its line says so rather than promising the next session.
 const dailyLine = (kind, cs, now) => {
   const { why, next } = F.dailyOffer(kind, cs, { minutes: state.settings.minutes, audio: state.settings.audio !== false, now });
   if (why === 'strong') return h('p.hint', t('flDailyOff'));
   if (why === 'short') return h('p.hint', t('flDailyShort', { n: state.settings.minutes }));
   if (why === 'sound') return h('p.hint', t('flDailySound'));
-  return h('p.hint', next <= dayStart(now) ? t('flDailySoon') : t('flDailyFrom', { when: dateText(next) }));
+  const retell = kind === 'retell';
+  if (next <= dayStart(now)) return h('p.hint', t(retell ? 'flDailySoonRetell' : 'flDailySoon'));
+  return h('p.hint', t(retell ? 'flDailyFromRetell' : 'flDailyFrom', { when: dateText(next) }));
 };
 
 function fluencyView() {

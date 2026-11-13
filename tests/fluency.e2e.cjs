@@ -146,7 +146,8 @@ async function nextCue(page, prev = '') {
   check(await page.locator('.fl-story').count() === 1, 'one story heard twice to retell');
   check(/heard twice/.test(await page.locator('.fl-story').innerText()), 'how often it was heard');
   check(/weekly trend appears here/.test(await page.locator('.fl-page').innerText()), 'the trend: nothing yet');
-  check(/can come in the next one/.test(await page.locator('.fl-hub').nth(1).innerText()), 'a 10-minute session can add a retelling');
+  check(/right after a story heard again: it can come in the next one/.test(await page.locator('.fl-hub').nth(1).innerText()), 'a 10-minute session can add a retelling, after a story heard again');
+  check(/about once a week: it can come in the next one/.test(await page.locator('.fl-hub').first().innerText()), 'and quick-fire');
   await sane(page, 'hub');
   await shot(page, 'f1-hub');
 
@@ -232,6 +233,7 @@ async function nextCue(page, prev = '') {
   check(cs.ext.lat?.[c2.cid] >= 3000, 'the slow start is kept as the engine keeps it: ' + cs.ext.lat?.[c2.cid]);
   check(cs.cards[c2.cid].due < cs.cards[c1.cid].due + DAY * 30, 'a hard review is scheduled');
   check(/Last round/.test(await page.locator('.fl-hub').first().innerText()), 'the hub shows the last round');
+  check(/about once a week: next from (\w+ \d{1,2}|\d{1,2} \w+)\./.test(await page.locator('.fl-hub').first().innerText()), 'and the day the daily session may offer it again, with its date: ' + await page.locator('.fl-hub').first().innerText());
   check(await page.locator('.fl-trend tbody tr').count() === 1, 'the trend has this week');
   await sane(page, 'hub after quick-fire');
 
@@ -412,6 +414,27 @@ async function nextCue(page, prev = '') {
   await page.waitForTimeout(300);
   check(!(await page.locator('.fl-intro').count()), 'not offered again the same day');
   await page.locator('.s-top .icon-btn').first().click();
+  // A session closed halfway through the round (the X after one answer): that answer stays rated, the round so
+  // far is logged, and the plan does not offer quick-fire again that day.
+  await seed(page, { all: true, audio: false });
+  await answers(page);
+  await page.evaluate(() => { window.__say = window.__right; window.__sayDelay = 150; });
+  await page.goto(base + '#/session');
+  await page.locator('.fl-intro').waitFor({ timeout: 8000 });
+  await page.locator('.s-foot .btn.primary').click();
+  const half1 = await nextCue(page);
+  await page.locator('.fl-res.good').waitFor({ timeout: 8000 });
+  await page.locator('.s-top .icon-btn').first().click();
+  await page.waitForTimeout(300);
+  st = await stored(page);
+  const half = st.courses.es.ext.fluency?.quick || [];
+  check(half.length === 1 && half[0].n === 1 && half[0].ok === 1, 'a session closed mid-round logs the round so far: ' + JSON.stringify(half));
+  check(st.log.filter((l) => l[2] === half1.cid).map((l) => l[4]).join() === '3', 'and its answer stays rated once: ' + JSON.stringify(st.log));
+  await page.goto(base + '#/session');
+  await page.locator('.s-body > *').first().waitFor();
+  await page.waitForTimeout(300);
+  check(!(await page.locator('.fl-intro').count()), 'a round left halfway is not offered again the same day');
+  await page.locator('.s-top .icon-btn').first().click();
 
   // ── 5. Hebrew, dark, no recogniser: tapped and self-checked; timed rounds ──
   await seed(page, { ui: 'he', theme: 'dark', mic: false, minutes: 5 });
@@ -432,9 +455,19 @@ async function nextCue(page, prev = '') {
     const c = await nextCue(page, prev);
     prev = c.n;
     await page.locator('.fl-tap:not([disabled])').waitFor();
-    if (i === 0) await shot(page, 'f14-he-cue');
-    await page.locator('.fl-tap').click();
-    await page.locator('.fl-check').waitFor();
+    if (i === 0) {
+      await shot(page, 'f14-he-cue');
+      await page.locator('.fl-tap').click();
+      await page.locator('.fl-check').waitFor();
+    } else {
+      // Enter starts the clock as the tap does, but on the check screen it never stands for "I said it"
+      await page.keyboard.press('Enter');
+      await page.locator('.fl-check').waitFor();
+      await page.waitForTimeout(150);
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(400);
+      check(await page.locator('.fl-check').count() === 1 && !(await page.locator('.fl-after').count()), 'tap mode: a second Enter rates nothing');
+    }
     await page.locator('.s-foot .btn.good').click();
     await page.locator('.fl-after').waitFor();
   }
@@ -470,6 +503,7 @@ async function nextCue(page, prev = '') {
   const he = st.courses.es.ext.fluency?.retell || [];
   check(he.length === 1 && he[0].rounds.every((r) => r.words === null && r.ms >= 8000), 'timed rounds stored without words: ' + JSON.stringify(he));
   await sane(page, 'he hub after');
+  check(/הפעם הבאה החל מ־\d{1,2} \S+/.test(await page.locator('.fl-hub').first().innerText()), 'Hebrew: the next day the daily session may offer it, with its date');
   await shot(page, 'f18-he-hub-after');
 
   // ── 5b. A damaged backup (a time no date can show) does not stop the screen ──

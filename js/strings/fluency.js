@@ -17,6 +17,8 @@ export default {
   flDailyOff: ['Speaking is marked strong in your profile, so the daily session does not add this; it is here whenever you want it.', 'הדיבור מסומן אצלכם כחזק, ולכן השיעור היומי לא מוסיף את זה; זה כאן מתי שתרצו.'],
   flDailySoon: ['The daily session adds this about once a week: it can come in the next one.', 'השיעור היומי מוסיף את זה בערך פעם בשבוע: זה יכול להופיע כבר בשיעור הבא.'],
   flDailyFrom: ['The daily session adds this about once a week: next from {when}.', 'השיעור היומי מוסיף את זה בערך פעם בשבוע: הפעם הבאה החל מ־{when}.'],
+  flDailySoonRetell: ['The daily session adds this about once a week, right after a story heard again: it can come in the next one.', 'השיעור היומי מוסיף את זה בערך פעם בשבוע, מיד אחרי האזנה חוזרת לסיפור: זה יכול להופיע כבר בשיעור הבא.'],
+  flDailyFromRetell: ['The daily session adds this about once a week, right after a story heard again: next from {when}.', 'השיעור היומי מוסיף את זה בערך פעם בשבוע, מיד אחרי האזנה חוזרת לסיפור: הפעם הבאה החל מ־{when}.'],
   flDailyShort: ['Your daily session ({n} minutes) has no room for this; it is here whenever you want it.', 'בשיעור היומי שלכם ({n} דקות) אין לזה מקום; זה כאן מתי שתרצו.'],
   flDailySound: ['With the sound off, the daily session does not add this: it comes after hearing a story again. It is here whenever you want it.', 'כשהצליל כבוי, השיעור היומי לא מוסיף את זה: זה בא אחרי האזנה חוזרת לסיפור. זה כאן מתי שתרצו.'],
 
@@ -32,7 +34,7 @@ export default {
   flQuickFew: ['Quick-fire needs {min} sentences known for three weeks or more; you have {n} so far.', 'לתשובות מהירות צריך {min} משפטים שאתם יודעים כבר שלושה שבועות או יותר; עד עכשיו יש לכם {n}.'],
   flReadyN: ['{n} sentences ready', '{n} משפטים מוכנים'],
   flQuickLast: ['Last round, {when}: {ok} of {n} right', 'סבב אחרון, {when}: {ok} מתוך {n} נכונות'],
-  flMedStart: ['median start {s}', 'התחלה חציונית {s}'],
+  flMedStart: ['median start about {s}', 'התחלה חציונית אחרי כ־{s}'],
   flStart: ['Start', 'להתחיל'],
   flNotNow: ['Not now', 'לא עכשיו'],
   flCueN: ['Number {i}', 'מספר {i}'],
