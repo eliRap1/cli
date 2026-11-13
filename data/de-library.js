@@ -11,8 +11,8 @@
 //   as known. A text grows with the course: 50–90 words in the first units, 70–100 from de16 on.
 // - Three gist questions each, with the lines that answer them.
 // - Recurring people are the course's (Tomer, Anna, Lukas, Julia, Max, Frau Weber, Frau Berger); a few appear
-//   only here (Lena, Tom, Noa, Sara, Jonas, Paolo, Yael, Frau Lang). The texts at de12, de20, de30 and de40
-//   (the tenth, twentieth… unit met) give the checkpoints something not heard before.
+//   only here (Lena, Tom, Noa, Tamar, Sara, Jonas, Paolo, Yael, Frau Lang). The texts at de12, de20, de30 and
+//   de40 (the tenth, twentieth… unit met) give the checkpoints something not heard before.
 export default [
   {
     id: 'deL001',
@@ -266,7 +266,7 @@ export default [
       { who: 'Frau Lang', t: 'Ich bin aus Hamburg. Ich bin für zwei Nächte in Berlin. Gefällt Ihnen Berlin?', en: 'I’m from Hamburg. I’m in Berlin for two nights. Do you like Berlin?', he: 'אני מהמבורג. אני בברלין לשני לילות. ברלין מוצאת חן בעיניך?' },
       { who: 'Tomer', t: 'Ja, sehr! Ich lerne Deutsch, und Berlin ist super.', en: 'Yes, a lot! I’m learning German, and Berlin is great.', he: 'כן, מאוד! אני לומד גרמנית, וברלין מעולה.' },
       { who: 'Frau Lang', t: 'Sie sprechen sehr gut Deutsch!', en: 'You speak very good German!', he: 'אתה מדבר גרמנית טוב מאוד!' },
-      { who: 'Tomer', t: 'Danke, das ist sehr nett! Und wie geht es Ihnen hier?', en: 'Thank you, that’s very kind! And how are you finding it here?', he: 'תודה, זה נחמד מאוד! ואיך לך כאן?' },
+      { who: 'Tomer', t: 'Danke, das ist sehr nett! Und wie geht es Ihnen hier?', en: 'Thank you, that’s very kind! And how are you doing here?', he: 'תודה, זה נחמד מאוד! ואיך לך כאן?' },
       { who: 'Frau Lang', t: 'Gut, danke. Aber ich bin ein bisschen müde: Das Zimmer ist nicht sehr ruhig.', en: 'Fine, thanks. But I’m a bit tired: the room isn’t very quiet.', he: 'טוב, תודה. אבל אני קצת עייפה: החדר לא כל כך שקט.' },
     ],
     gloss: {
@@ -313,7 +313,7 @@ export default [
     title: { en: 'New in Berlin', he: 'חדשים בברלין' },
     lines: [
       { who: 'Tom', t: 'Hallo! Ich bin Tom. Wer ist neu in Berlin? Und was machst du beruflich?', en: 'Hi! I’m Tom. Who’s new in Berlin? And what do you do for a living?', he: 'היי! אני טום. מי חדש בברלין? ובמה אתם עובדים?' },
-      { who: 'Paolo', t: 'Hallo! Ich bin Paolo, aus Neapel. Ich bin Kellner, und die Arbeit macht mir Spaß.', en: 'Hi! I’m Paolo, from Naples. I’m a waiter, and I enjoy the work.', he: 'היי! אני פאולו, מנאפולי. אני מלצר, והעבודה מהנה אותי.' },
+      { who: 'Paolo', t: 'Hallo! Ich bin Paolo, aus Neapel. Ich bin Kellner, und die Arbeit macht mir Spaß.', en: 'Hi! I’m Paolo, from Naples. I’m a waiter, and I enjoy the work.', he: 'היי! אני פאולו, מנאפולי. אני מלצר, ואני נהנה מהעבודה.' },
       { who: 'Noa', t: 'Hallo! Ich bin Noa, aus Israel. Ich bin Ärztin, und ich arbeite in Berlin.', en: 'Hi! I’m Noa, from Israel. I’m a doctor, and I work in Berlin.', he: 'היי! אני נועה, מישראל. אני רופאה, ואני עובדת בברלין.' },
       { who: 'Jonas', t: 'Hallo! Ich bin Jonas. Ich studiere noch, und ich suche Arbeit.', en: 'Hi! I’m Jonas. I’m still a student, and I’m looking for work.', he: 'היי! אני יונס. אני עדיין סטודנט, ואני מחפש עבודה.' },
       { who: 'Sara', t: 'Hallo! Ich bin Sara. Ich bin Ingenieurin, und mein Bruder ist auch Ingenieur.', en: 'Hi! I’m Sara. I’m an engineer, and my brother is an engineer too.', he: 'היי! אני שרה. אני מהנדסת, וגם אח שלי מהנדס.' },
@@ -338,7 +338,6 @@ export default [
     kind: 'notice',
     title: { en: 'The sports club’s week', he: 'השבוע במועדון הספורט' },
     lines: [
-      { t: 'Hallo, hier ist der Sportclub!', en: 'Hello, this is the sports club!', he: 'שלום, כאן מועדון הספורט!' },
       { t: 'Am Montag und am Mittwoch ist Yoga, von sieben bis acht.', en: 'On Monday and Wednesday there’s yoga, from seven to eight.', he: 'בימי שני ורביעי יש יוגה, משבע עד שמונה.' },
       { t: 'Am Dienstag und am Donnerstag ist Fußball, von sechs bis acht.', en: 'On Tuesday and Thursday there’s football, from six to eight.', he: 'בימי שלישי וחמישי יש כדורגל, משש עד שמונה.' },
       { t: 'Am Freitag um acht: Musik! Am Wochenende kann man von neun bis fünf kommen.', en: 'On Friday at eight: music! At the weekend you can come from nine to five.', he: 'ביום שישי בשמונה: מוזיקה! בסוף השבוע אפשר לבוא מתשע עד חמש.' },
@@ -348,11 +347,12 @@ export default [
     ],
     gloss: {
       'Fußball': { en: 'football', he: 'כדורגל' },
+      Yoga: { en: 'yoga', he: 'יוגה' },
     },
     questions: [
-      { q: { en: 'When is yoga?', he: 'מתי יש יוגה?' }, options: [{ en: 'Monday and Wednesday, seven to eight', he: 'בימי שני ורביעי, משבע עד שמונה' }, { en: 'Tuesday and Thursday, six to eight', he: 'בימי שלישי וחמישי, משש עד שמונה' }, { en: 'Friday at eight', he: 'ביום שישי בשמונה' }], answer: 0, lines: [1] },
-      { q: { en: 'Why can’t Lukas come on Monday?', he: 'למה לוקאס לא יכול לבוא ביום שני?' }, options: [{ en: 'He has football', he: 'יש לו כדורגל' }, { en: 'He works until eight', he: 'הוא עובד עד שמונה' }, { en: 'He is at his parents’', he: 'הוא אצל ההורים שלו' }], answer: 1, lines: [5] },
-      { q: { en: 'When will they go to yoga?', he: 'מתי הם ילכו ליוגה?' }, options: [{ en: 'On Monday at seven', he: 'ביום שני בשבע' }, { en: 'On Saturday at nine', he: 'בשבת בתשע' }, { en: 'On Wednesday at seven', he: 'ביום רביעי בשבע' }], answer: 2, lines: [6] },
+      { q: { en: 'When is yoga?', he: 'מתי יש יוגה?' }, options: [{ en: 'Monday and Wednesday, seven to eight', he: 'בימי שני ורביעי, משבע עד שמונה' }, { en: 'Tuesday and Thursday, six to eight', he: 'בימי שלישי וחמישי, משש עד שמונה' }, { en: 'Friday at eight', he: 'ביום שישי בשמונה' }], answer: 0, lines: [0] },
+      { q: { en: 'Why can’t Lukas come on Monday?', he: 'למה לוקאס לא יכול לבוא ביום שני?' }, options: [{ en: 'He has football', he: 'יש לו כדורגל' }, { en: 'He works until eight', he: 'הוא עובד עד שמונה' }, { en: 'He is at his parents’', he: 'הוא אצל ההורים שלו' }], answer: 1, lines: [4] },
+      { q: { en: 'When will they go to yoga?', he: 'מתי הם ילכו ליוגה?' }, options: [{ en: 'On Monday at seven', he: 'ביום שני בשבע' }, { en: 'On Saturday at nine', he: 'בשבת בתשע' }, { en: 'On Wednesday at seven', he: 'ביום רביעי בשבע' }], answer: 2, lines: [5] },
     ],
   },
   {
@@ -425,7 +425,7 @@ export default [
     questions: [
       { q: { en: 'What does Lukas’s mother ask him?', he: 'מה אמא של לוקאס מבקשת ממנו?' }, options: [{ en: 'To call her', he: 'שיתקשר אליה' }, { en: 'To buy cake', he: 'שיקנה עוגה' }, { en: 'To come tomorrow', he: 'שיבוא מחר' }], answer: 0, lines: [0, 5] },
       { q: { en: 'What does she say about the train?', he: 'מה היא אומרת על הרכבת?' }, options: [{ en: 'It’s late', he: 'היא מאחרת' }, { en: 'It arrives at eight and she’ll pick him up', he: 'היא מגיעה בשמונה והיא תאסוף אותו' }, { en: 'It’s too fast', he: 'היא מהירה מדי' }], answer: 1, lines: [2] },
-      { q: { en: 'Who does she hope will come too?', he: 'מי היא מקווה שיבוא גם?' }, options: [{ en: 'His sister', he: 'אחותו' }, { en: 'His father', he: 'אבא שלו' }, { en: 'Anna', he: 'אנה' }], answer: 2, lines: [3] },
+      { q: { en: 'Who does she hope will come too?', he: 'מי עוד היא מקווה שיבוא?' }, options: [{ en: 'His sister', he: 'אחותו' }, { en: 'His father', he: 'אבא שלו' }, { en: 'Anna', he: 'אנה' }], answer: 2, lines: [3] },
     ],
   },
   {
@@ -535,13 +535,13 @@ export default [
     kind: 'story',
     title: { en: 'A weekend in Hamburg', he: 'סוף שבוע בהמבורג' },
     lines: [
-      { t: 'Am Freitag ist Noa nach Hamburg geflogen. Ihre Freundin Lena wohnt in Hamburg.', en: 'On Friday Noa flew to Hamburg. Her friend Lena lives in Hamburg.', he: 'ביום שישי נועה טסה להמבורג. החברה שלה לנה גרה בהמבורג.' },
+      { t: 'Am Freitag ist Noa nach Hamburg geflogen. Ihre Freundin Tamar wohnt in Hamburg.', en: 'On Friday Noa flew to Hamburg. Her friend Tamar lives in Hamburg.', he: 'ביום שישי נועה טסה להמבורג. החברה שלה תמר גרה בהמבורג.' },
       { t: 'Am Samstag sind die zwei früh aufgestanden und sind spazieren gegangen.', en: 'On Saturday the two of them got up early and went for a walk.', he: 'בשבת שתיהן קמו מוקדם ויצאו לטיול רגלי.' },
       { t: 'Am Abend sind sie essen gegangen, und dann sind sie ins Kino gegangen.', en: 'In the evening they went out to eat, and then they went to the cinema.', he: 'בערב הן יצאו לאכול, ואחר כך הלכו לקולנוע.' },
       { t: 'Der Film war sehr lang, und Noa ist im Kino eingeschlafen!', en: 'The film was very long, and Noa fell asleep in the cinema!', he: 'הסרט היה ארוך מאוד, ונועה נרדמה בקולנוע!' },
       { t: 'Am Sonntag sind sie an den See gefahren. Es war kalt, aber sehr schön.', en: 'On Sunday they went to the lake. It was cold, but very beautiful.', he: 'ביום ראשון הן נסעו לאגם. היה קר, אבל יפה מאוד.' },
-      { t: 'Noa ist spät nach Hause gekommen. Am Abend hat Lena angerufen: „Bist du gut nach Hause gekommen?“', en: 'Noa got home late. In the evening Lena called: "Did you get home OK?"', he: 'נועה הגיעה הביתה מאוחר. בערב לנה התקשרה: "הגעת הביתה בשלום?"' },
-      { t: '„Ja! Es war ein super Wochenende. Danke, Lena!“', en: '"Yes! It was a great weekend. Thanks, Lena!"', he: '"כן! זה היה סוף שבוע מעולה. תודה, לנה!"' },
+      { t: 'Noa ist spät nach Hause gekommen. Am Abend hat Tamar angerufen: „Bist du gut nach Hause gekommen?“', en: 'Noa got home late. In the evening Tamar called: "Did you get home OK?"', he: 'נועה הגיעה הביתה מאוחר. בערב תמר התקשרה: "הגעת הביתה בשלום?"' },
+      { t: '„Ja! Es war ein super Wochenende. Danke, Tamar!“', en: '"Yes! It was a great weekend. Thanks, Tamar!"', he: '"כן! זה היה סוף שבוע מעולה. תודה, תמר!"' },
     ],
     gloss: {
       lang: { en: 'long', he: 'ארוך' },
@@ -685,7 +685,7 @@ export default [
       { t: 'Gestern war für Lukas kein guter Tag.', en: 'Yesterday was not a good day for Lukas.', he: 'אתמול לא היה יום טוב בשביל לוקאס.' },
       { t: 'Er konnte die ganze Nacht nicht schlafen, und am Morgen war er sehr müde.', en: 'He couldn’t sleep all night, and in the morning he was very tired.', he: 'הוא לא הצליח לישון כל הלילה, ובבוקר הוא היה עייף מאוד.' },
       { t: 'Dann gab es ein Problem mit dem Bus. Er musste lange warten, und er ist zu spät zur Arbeit gekommen.', en: 'Then there was a problem with the bus. He had to wait a long time, and he got to work late.', he: 'אחר כך הייתה בעיה עם האוטובוס. הוא היה צריך לחכות הרבה זמן, והוא הגיע מאוחר לעבודה.' },
-      { t: 'Im Büro waren so viele Leute, und er hatte keine Zeit zum Essen.', en: 'There were so many people at the office, and he had no time to eat.', he: 'במשרד היו כל כך הרבה אנשים, ולא היה לו זמן לאכול.' },
+      { t: 'Im Büro gab es so viel Arbeit, und er hatte keine Zeit zum Essen.', en: 'There was so much work at the office, and he had no time to eat.', he: 'במשרד היה כל כך הרבה עבודה, ולא היה לו זמן לאכול.' },
       { t: 'Am Abend wollte er mit Anna ins Kino gehen. Aber es gab keine Karten mehr!', en: 'In the evening he wanted to go to the cinema with Anna. But there were no tickets left!', he: 'בערב הוא רצה ללכת לקולנוע עם אנה. אבל לא נשארו כרטיסים!' },
       { t: 'Also sind sie nach Hause gegangen, und Lukas hat eine Pizza bestellt.', en: 'So they went home, and Lukas ordered a pizza.', he: 'אז הם הלכו הביתה, ולוקאס הזמין פיצה.' },
       { t: 'Die Pizza war kalt. Aber Anna war da, und das war schön.', en: 'The pizza was cold. But Anna was there, and that was nice.', he: 'הפיצה הייתה קרה. אבל אנה הייתה שם, וזה היה נחמד.' },

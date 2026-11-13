@@ -72,7 +72,7 @@ export default [
     role: { en: 'You are in Lyon, looking for the way.', he: 'אתם בליון ומחפשים את הדרך.' },
     turns: [
       {
-        app: ['Oui ? Je peux vous aider ?', 'Bonjour ! Vous cherchez quelque chose ?'],
+        app: ['Oui ? Je peux vous aider ?', 'Bonjour ! Vous êtes perdu ?'],
         task: { en: 'Excuse yourself and ask where the train station is — or the metro.', he: 'בקשו סליחה ושאלו איפה תחנת הרכבת — או המטרו.' },
         accept: [
           'fr08:ou_est_la_gare',
@@ -126,7 +126,7 @@ export default [
   },
   {
     id: 'fr-marche',
-    unlock: ['fr10', 'fr21', 'fr22'],
+    unlock: ['fr10', 'fr19', 'fr21', 'fr22'],
     title: { en: 'At the market', he: 'בשוק' },
     role: { en: 'It is Saturday morning at the market in Lyon. You are at a farmer\'s stall.', he: 'שבת בבוקר בשוק בליון. אתם ליד דוכן של חקלאי.' },
     turns: [
@@ -135,7 +135,7 @@ export default [
         task: { en: 'Ask for a kilo of tomatoes — or two kilos, if you are cooking for friends.', he: 'בקשו קילו עגבניות — או שני קילו, אם אתם מבשלים לחברים.' },
         accept: [
           'fr21:un_kilo_de_tomates',
-          { slot: 'number', t: 'Un kilo de tomates, s\'il vous plaît.', alt: ['Deux kilos de tomates, s\'il vous plaît.', 'Bonjour, un kilo de tomates, s\'il vous plaît.', 'Bonjour, deux kilos de tomates, s\'il vous plaît.', 'Je voudrais un kilo de tomates, s\'il vous plaît.', 'Je voudrais deux kilos de tomates, s\'il vous plaît.', 'J\'aimerais un kilo de tomates, s\'il vous plaît.', 'Un kilo de tomates.', 'Deux kilos de tomates.', 'Je voudrais un kilo de tomates.', 'Je voudrais deux kilos de tomates.', 'Des tomates, s\'il vous plaît. Un kilo.'] },
+          { slot: 'number', t: 'Un kilo de tomates, s\'il vous plaît.', alt: ['Deux kilos de tomates, s\'il vous plaît.', 'Bonjour, un kilo de tomates, s\'il vous plaît.', 'Bonjour, deux kilos de tomates, s\'il vous plaît.', 'Je voudrais un kilo de tomates, s\'il vous plaît.', 'Je voudrais deux kilos de tomates, s\'il vous plaît.', 'J\'aimerais un kilo de tomates, s\'il vous plaît.', 'Un kilo de tomates.', 'Deux kilos de tomates.', 'Je voudrais un kilo de tomates.', 'Je voudrais deux kilos de tomates.', 'Des tomates, s\'il vous plaît. Un kilo.', 'Bonjour, je voudrais un kilo de tomates, s\'il vous plaît.', 'Bonjour, je voudrais deux kilos de tomates, s\'il vous plaît.', 'Bonjour, je voudrais un kilo de tomates.', 'Bonjour, je voudrais deux kilos de tomates.', 'J\'aimerais deux kilos de tomates, s\'il vous plaît.'] },
         ],
         model: 'Un kilo de tomates, s\'il vous plaît.',
       },
@@ -158,7 +158,7 @@ export default [
         app: ['Des œufs ? Ah non, désolé, pas aujourd\'hui. Mais j\'ai du très bon fromage !', 'Ah, les œufs, c\'est fini pour aujourd\'hui. Mais goûtez le fromage, il est très bon !'],
         task: { en: 'No eggs today. Say that is a pity, and ask for a piece of cheese instead.', he: 'אין ביצים היום. אמרו שחבל, ובקשו במקום זה חתיכת גבינה.' },
         accept: [
-          { t: 'Dommage. Un morceau de fromage, alors.', alt: ['C\'est dommage. Un morceau de fromage, s\'il vous plaît.', 'Dommage ! Alors, un morceau de fromage, s\'il vous plaît.', 'Dommage. Un morceau de fromage, s\'il vous plaît.', 'C\'est dommage. Alors, un morceau de fromage.', 'Ah, dommage. Un morceau de fromage, alors.', 'D\'accord. Un morceau de fromage, s\'il vous plaît.', 'Alors, un morceau de fromage, s\'il vous plaît.', 'Un morceau de fromage, alors.'] },
+          { t: 'Dommage. Un morceau de fromage, alors.', alt: ['C\'est dommage. Un morceau de fromage, s\'il vous plaît.', 'Dommage ! Alors, un morceau de fromage, s\'il vous plaît.', 'Dommage. Un morceau de fromage, s\'il vous plaît.', 'C\'est dommage. Alors, un morceau de fromage.', 'Ah, dommage. Un morceau de fromage, alors.', 'D\'accord. Un morceau de fromage, s\'il vous plaît.', 'Alors, un morceau de fromage, s\'il vous plaît.', 'Un morceau de fromage, alors.', 'Dommage. Je voudrais un morceau de fromage, s\'il vous plaît.', 'C\'est dommage. Je voudrais un morceau de fromage, alors.', 'Dommage ! Je voudrais un morceau de fromage, alors.', 'Ah, c\'est dommage. Un morceau de fromage, s\'il vous plaît.', 'D\'accord, un morceau de fromage.'] },
           'fr21:un_morceau_de_fromage',
         ],
         model: 'Dommage. Un morceau de fromage, alors.',
@@ -167,7 +167,7 @@ export default [
         app: ['Voilà ! C\'est tout ?', 'Et voilà, un beau morceau. Ce sera tout ?'],
         task: { en: 'Say yes, that is all, and ask how much it comes to.', he: 'אמרו שכן, זה הכול, ושאלו כמה זה יוצא.' },
         accept: [
-          { t: 'Oui, c\'est tout. Ça fait combien ?', alt: ['Oui, c\'est tout, merci. Ça fait combien ?', 'C\'est tout, merci. Ça fait combien ?', 'Oui, merci. Ça fait combien ?', 'Oui, c\'est tout. C\'est combien ?', 'Oui, c\'est tout. Combien ça fait ?', 'Oui, ça fait combien en tout ?', 'C\'est tout. Ça fait combien ?', 'Oui. Ça fait combien ?'] },
+          { t: 'Oui, c\'est tout. Ça fait combien ?', alt: ['Oui, c\'est tout, merci. Ça fait combien ?', 'C\'est tout, merci. Ça fait combien ?', 'Oui, merci. Ça fait combien ?', 'Oui, c\'est tout. C\'est combien ?', 'Oui, c\'est tout. Combien ça fait ?', 'Oui, ça fait combien en tout ?', 'C\'est tout. Ça fait combien ?', 'Oui. Ça fait combien ?', 'C\'est tout, merci. Combien ça fait ?', 'Oui, c\'est tout, merci. C\'est combien ?', 'Oui. Combien ?', 'C\'est tout. Combien ?', 'Combien ?'] },
           'fr21:ca_fait_combien',
           'fr06:c_est_combien',
         ],
@@ -217,11 +217,12 @@ export default [
         app: ['Bonjour ! Je vous écoute.', 'Bonjour. C\'est pour aller où ?'],
         task: { en: 'Ask for a ticket to Annecy — or first ask what time the next train leaves.', he: 'בקשו כרטיס לאנסי — או קודם שאלו מתי יוצאת הרכבת הבאה.' },
         accept: [
-          { slot: 'number', t: 'Un billet pour Annecy, s\'il vous plaît.', alt: ['Bonjour, un billet pour Annecy, s\'il vous plaît.', 'Je voudrais un billet pour Annecy, s\'il vous plaît.', 'Deux billets pour Annecy, s\'il vous plaît.', 'Je voudrais deux billets pour Annecy.', 'Un billet pour Annecy.', 'Deux billets pour Annecy.', 'Pour Annecy, s\'il vous plaît.'] },
-          { t: 'Le prochain train pour Annecy part à quelle heure ?', alt: ['Bonjour, le prochain train pour Annecy part à quelle heure ?', 'Le prochain train pour Annecy, c\'est à quelle heure ?', 'À quelle heure part le prochain train pour Annecy ?', 'Le train pour Annecy part à quelle heure ?', 'À quelle heure part le train pour Annecy ?', 'Il y a un train pour Annecy à quelle heure ?', 'Il part à quelle heure, le prochain train pour Annecy ?', 'Le prochain train pour Annecy, s\'il vous plaît ?'] },
+          { slot: 'number', t: 'Un billet pour Annecy, s\'il vous plaît.', alt: ['Bonjour, un billet pour Annecy, s\'il vous plaît.', 'Je voudrais un billet pour Annecy, s\'il vous plaît.', 'Deux billets pour Annecy, s\'il vous plaît.', 'Je voudrais deux billets pour Annecy.', 'Un billet pour Annecy.', 'Deux billets pour Annecy.', 'Pour Annecy, s\'il vous plaît.', 'Je voudrais un billet pour Annecy.', 'Bonjour, je voudrais un billet pour Annecy.', 'Bonjour, je voudrais deux billets pour Annecy, s\'il vous plaît.'] },
+          { t: 'Le prochain train pour Annecy part à quelle heure ?', alt: ['Bonjour, le prochain train pour Annecy part à quelle heure ?', 'Le prochain train pour Annecy, c\'est à quelle heure ?', 'À quelle heure part le prochain train pour Annecy ?', 'Le train pour Annecy part à quelle heure ?', 'À quelle heure part le train pour Annecy ?', 'Il y a un train pour Annecy à quelle heure ?', 'Il part à quelle heure, le prochain train pour Annecy ?', 'Le prochain train pour Annecy, s\'il vous plaît ?', 'Le prochain train pour Annecy, c\'est quand ?', 'Il est à quelle heure, le prochain train pour Annecy ?'] },
+          { slot: 'number', t: 'Un aller-retour pour Annecy, s\'il vous plaît.', alt: ['Bonjour, un aller-retour pour Annecy, s\'il vous plaît.', 'Je voudrais un aller-retour pour Annecy, s\'il vous plaît.', 'Deux allers-retours pour Annecy, s\'il vous plaît.', 'Bonjour, deux allers-retours pour Annecy, s\'il vous plaît.', 'Un aller-retour pour Annecy.', 'Un aller simple pour Annecy, s\'il vous plaît.', 'Bonjour, un aller simple pour Annecy, s\'il vous plaît.'] },
         ],
-        // the time first: told the next train, then asked for the ticket
-        next: { 1: 2 },
+        // the time first: told the next train, then asked for the ticket; return or one way said already: not asked
+        next: { 1: 2, 2: 3 },
         model: 'Un billet pour Annecy, s\'il vous plaît.',
       },
       {
@@ -239,19 +240,19 @@ export default [
         app: ['Il y a un train à dix heures et quart. Je vous fais un billet ?', 'Le prochain part à onze heures et demie. Vous voulez un billet ?'],
         task: { en: 'Say yes, and ask for a return ticket — or two, if a friend is with you.', he: 'אמרו כן, ובקשו כרטיס הלוך ושוב — או שניים, אם חבר איתכם.' },
         accept: [
-          { slot: 'number', t: 'Oui, un aller-retour, s\'il vous plaît.', alt: ['Oui, deux allers-retours, s\'il vous plaît.', 'Oui, s\'il vous plaît. Un aller-retour.', 'Oui, un aller-retour pour Annecy, s\'il vous plaît.', 'Oui, un billet aller-retour, s\'il vous plaît.', 'Oui, deux billets aller-retour, s\'il vous plaît.', 'Oui, merci. Un aller-retour.', 'Oui, un aller-retour.', 'Oui, deux allers-retours.'] },
+          { slot: 'number', t: 'Oui, un aller-retour, s\'il vous plaît.', alt: ['Oui, deux allers-retours, s\'il vous plaît.', 'Oui, s\'il vous plaît. Un aller-retour.', 'Oui, un aller-retour pour Annecy, s\'il vous plaît.', 'Oui, un billet aller-retour, s\'il vous plaît.', 'Oui, deux billets aller-retour, s\'il vous plaît.', 'Oui, merci. Un aller-retour.', 'Oui, un aller-retour.', 'Oui, deux allers-retours.', 'Oui, deux billets, s\'il vous plaît.', 'Oui, un billet aller-retour.', 'Oui, deux billets aller-retour.'] },
           'fr23:un_aller_retour',
         ],
         model: 'Oui, un aller-retour, s\'il vous plaît.',
       },
       {
-        app: ['Alors, le prochain train part à dix heures et quart. Ça vous va ?', 'Alors, il y a un train à onze heures et demie. Ça vous va ?'],
-        task: { en: 'Say yes, and ask whether it is direct.', he: 'אמרו כן, ושאלו אם זו רכבת ישירה.' },
+        app: ['Alors, c\'est le train de dix heures et quart.', 'Alors, c\'est le train de onze heures et demie.'],
+        task: { en: 'Say OK, and ask whether it is direct.', he: 'אמרו בסדר, ושאלו אם זו רכבת ישירה.' },
         accept: [
-          { t: 'Oui, ça me va. C\'est direct ?', alt: ['Oui. C\'est direct ?', 'Oui, ça marche. C\'est direct ?', 'Oui, d\'accord. Il est direct ?', 'Oui, très bien. C\'est direct ?', 'Oui, merci. C\'est direct ?', 'D\'accord. C\'est direct ?', 'Ça me va. C\'est un train direct ?', 'Oui. Il est direct ?', 'C\'est un train direct ?', 'Le train est direct ?'] },
+          { t: 'Oui, d\'accord. C\'est direct ?', alt: ['Oui, ça me va. C\'est direct ?', 'Oui. C\'est direct ?', 'Oui, ça marche. C\'est direct ?', 'Oui, d\'accord. Il est direct ?', 'Oui, très bien. C\'est direct ?', 'Oui, merci. C\'est direct ?', 'D\'accord. C\'est direct ?', 'Ça me va. C\'est un train direct ?', 'Oui. Il est direct ?', 'C\'est un train direct ?', 'Le train est direct ?'] },
           'fr23:c_est_direct',
         ],
-        model: 'Oui, ça me va. C\'est direct ?',
+        model: 'Oui, d\'accord. C\'est direct ?',
       },
       {
         // a word the learner cannot know (correspondance): asking what it means answers the turn
@@ -270,7 +271,7 @@ export default [
         app: ['Ça veut dire que vous changez de train à Lyon.', 'Une correspondance : vous devez changer de train à Lyon.'],
         task: { en: 'Now you understand. Say OK, and ask how much it is.', he: 'עכשיו הבנתם. אמרו בסדר, ושאלו כמה זה עולה.' },
         accept: [
-          { t: 'Ah, d\'accord. C\'est combien ?', alt: ['D\'accord. C\'est combien ?', 'Ah, je vois. C\'est combien ?', 'D\'accord, merci. C\'est combien ?', 'Ah, d\'accord. Ça fait combien ?', 'D\'accord. Ça fait combien ?', 'D\'accord. Ça coûte combien ?', 'Je vois. Ça coûte combien ?', 'Pas de problème. C\'est combien ?', 'Ah bon. C\'est combien ?'] },
+          { t: 'Ah, d\'accord. C\'est combien ?', alt: ['D\'accord. C\'est combien ?', 'Ah, je vois. C\'est combien ?', 'D\'accord, merci. C\'est combien ?', 'Ah, d\'accord. Ça fait combien ?', 'D\'accord. Ça fait combien ?', 'D\'accord. Ça coûte combien ?', 'Je vois. Ça coûte combien ?', 'Pas de problème. C\'est combien ?', 'Ah bon. C\'est combien ?', 'Ah, d\'accord. Ça coûte combien ?', 'Ah, je vois. Ça coûte combien ?', 'D\'accord. Combien ça coûte ?', 'Ah, d\'accord. Combien ça coûte ?', 'D\'accord. Et c\'est combien ?', 'Je vois. C\'est combien ?'] },
           'fr06:c_est_combien',
           'fr21:ca_fait_combien',
         ],
@@ -280,7 +281,7 @@ export default [
         app: ['Alors, ça fait quatre-vingt-dix-huit euros.', 'Ça vous fait soixante-quatorze euros, s\'il vous plaît.'],
         task: { en: 'Say OK, and ask what time the train gets to Annecy.', he: 'אמרו בסדר, ושאלו באיזו שעה הרכבת מגיעה לאנסי.' },
         accept: [
-          { t: 'D\'accord. Le train arrive à quelle heure à Annecy ?', alt: ['D\'accord. Il arrive à quelle heure à Annecy ?', 'D\'accord. On arrive à quelle heure à Annecy ?', 'D\'accord. Le train arrive à quelle heure ?', 'D\'accord, voilà. Le train arrive à quelle heure ?', 'Le train arrive à quelle heure à Annecy ?', 'Le train arrive à quelle heure ?', 'Il arrive à quelle heure à Annecy ?', 'Il arrive à quelle heure ?', 'On arrive à quelle heure à Annecy ?', 'À quelle heure arrive le train à Annecy ?', 'À quelle heure on arrive à Annecy ?', 'Et le train arrive à quelle heure ?'] },
+          { t: 'D\'accord. Le train arrive à quelle heure à Annecy ?', alt: ['D\'accord. Il arrive à quelle heure à Annecy ?', 'D\'accord. On arrive à quelle heure à Annecy ?', 'D\'accord. Le train arrive à quelle heure ?', 'D\'accord, voilà. Le train arrive à quelle heure ?', 'Le train arrive à quelle heure à Annecy ?', 'Le train arrive à quelle heure ?', 'Il arrive à quelle heure à Annecy ?', 'Il arrive à quelle heure ?', 'On arrive à quelle heure à Annecy ?', 'À quelle heure arrive le train à Annecy ?', 'À quelle heure on arrive à Annecy ?', 'Et le train arrive à quelle heure ?', 'Le train arrive à Annecy à quelle heure ?', 'D\'accord. Le train arrive à Annecy à quelle heure ?', 'Il arrive à Annecy à quelle heure ?', 'D\'accord. Il arrive à Annecy à quelle heure ?', 'Le train arrive quand à Annecy ?', 'Il arrive quand ?', 'D\'accord. Il arrive quand ?'] },
         ],
         model: 'D\'accord. Le train arrive à quelle heure à Annecy ?',
       },
@@ -288,7 +289,7 @@ export default [
         app: ['À quatorze heures dix. Bon voyage !', 'Il arrive à quinze heures vingt. Bon voyage !'],
         task: { en: 'Thank them and say goodbye.', he: 'הודו ואמרו להתראות.' },
         accept: [
-          { t: 'Merci beaucoup. Au revoir !', alt: ['Merci, au revoir !', 'Merci beaucoup, bonne journée !', 'Merci, bonne journée !', 'Super, merci ! Au revoir.', 'D\'accord, merci. Au revoir !', 'Merci beaucoup, madame. Au revoir !', 'Merci, madame. Bonne journée !'] },
+          { t: 'Merci beaucoup. Au revoir !', alt: ['Merci, au revoir !', 'Merci beaucoup, bonne journée !', 'Merci, bonne journée !', 'Super, merci ! Au revoir.', 'D\'accord, merci. Au revoir !', 'Merci beaucoup, madame. Au revoir !', 'Merci, madame. Bonne journée !', 'Merci, madame. Au revoir !'] },
           'fr01:merci_beaucoup',
           'fr01:merci',
           'fr01:au_revoir',
@@ -299,7 +300,7 @@ export default [
   },
   {
     id: 'fr-pharmacie',
-    unlock: ['fr20', 'fr22', 'fr24'],
+    unlock: ['fr14', 'fr20', 'fr22', 'fr24'],
     title: { en: 'At the pharmacy', he: 'בבית המרקחת' },
     role: { en: 'You are in a pharmacy in Nice and do not feel well. The pharmacist speaks formally (vous).', he: 'אתם בבית מרקחת בניס ולא מרגישים טוב. הרוקחת מדברת בלשון רשמית (vous).' },
     turns: [
@@ -308,10 +309,10 @@ export default [
         task: { en: 'Say you have a sore throat — or a headache, if you prefer.', he: 'אמרו שכואב לכם הגרון — או הראש, אם תעדיפו.' },
         accept: [
           // since when, said already: the pharmacist goes on to the fever
-          { t: 'J\'ai mal à la gorge depuis hier.', alt: ['J\'ai mal à la tête depuis hier.', 'J\'ai mal à la gorge depuis ce matin.', 'J\'ai mal à la tête depuis ce matin.', 'J\'ai mal à la gorge depuis hier soir.', 'J\'ai mal à la tête depuis hier soir.', 'Bonjour, j\'ai mal à la gorge depuis hier.', 'Bonjour, j\'ai mal à la tête depuis hier.'] },
+          { t: 'J\'ai mal à la gorge depuis hier.', alt: ['J\'ai mal à la tête depuis hier.', 'J\'ai mal à la gorge depuis ce matin.', 'J\'ai mal à la tête depuis ce matin.', 'J\'ai mal à la gorge depuis hier soir.', 'J\'ai mal à la tête depuis hier soir.', 'Bonjour, j\'ai mal à la gorge depuis hier.', 'Bonjour, j\'ai mal à la tête depuis hier.', 'J\'ai mal à la gorge depuis deux jours.', 'J\'ai mal à la tête depuis deux jours.', 'J\'ai mal à la gorge depuis trois jours.', 'J\'ai mal à la tête depuis trois jours.', 'Bonjour, j\'ai mal à la gorge depuis deux jours.', 'Bonjour, j\'ai mal à la tête depuis deux jours.'] },
           'fr24:j_ai_mal_a_la_gorge',
           'fr24:j_ai_mal_a_la_tete',
-          { t: 'Bonjour, j\'ai mal à la gorge.', alt: ['Bonjour, j\'ai mal à la tête.', 'J\'ai très mal à la gorge.', 'J\'ai très mal à la tête.', 'J\'ai un peu mal à la gorge.', 'J\'ai un peu mal à la tête.', 'Je suis malade. J\'ai mal à la gorge.', 'Je suis malade. J\'ai mal à la tête.'] },
+          { t: 'Bonjour, j\'ai mal à la gorge.', alt: ['Bonjour, j\'ai mal à la tête.', 'J\'ai très mal à la gorge.', 'J\'ai très mal à la tête.', 'J\'ai un peu mal à la gorge.', 'J\'ai un peu mal à la tête.', 'Je suis malade. J\'ai mal à la gorge.', 'Je suis malade. J\'ai mal à la tête.', 'Vous avez quelque chose contre le mal de gorge ?', 'J\'ai mal à la gorge et à la tête.', 'J\'ai mal à la tête et à la gorge.'] },
           'fr24:quelque_chose_contre_le_mal_de_tete',
         ],
         next: { 0: 2 },
@@ -321,7 +322,7 @@ export default [
         app: ['Depuis quand ?', 'Ah. Et ça fait mal depuis quand ?'],
         task: { en: 'Say since when: yesterday, this morning — or a few days.', he: 'אמרו ממתי: מאתמול, מהבוקר — או כבר כמה ימים.' },
         accept: [
-          { t: 'Depuis hier.', alt: ['Depuis hier soir.', 'Depuis hier matin.', 'Depuis ce matin.', 'Depuis lundi.', 'Depuis mardi.', 'Depuis mercredi.', 'Depuis jeudi.', 'Depuis vendredi.', 'Depuis samedi.', 'Depuis dimanche.', 'J\'ai mal depuis hier.', 'J\'ai mal depuis ce matin.', 'Ça fait mal depuis hier.'] },
+          { t: 'Depuis hier.', alt: ['Depuis hier soir.', 'Depuis hier matin.', 'Depuis ce matin.', 'Depuis lundi.', 'Depuis mardi.', 'Depuis mercredi.', 'Depuis jeudi.', 'Depuis vendredi.', 'Depuis samedi.', 'Depuis dimanche.', 'J\'ai mal depuis hier.', 'J\'ai mal depuis ce matin.', 'Ça fait mal depuis hier.', 'Hier.', 'Hier soir.', 'Ce matin.'] },
           { slot: 'number', t: 'Depuis deux jours.', alt: ['Depuis trois jours.', 'J\'ai mal depuis deux jours.', 'Ça fait mal depuis deux jours.'] },
         ],
         model: 'Depuis hier.',
@@ -399,9 +400,9 @@ export default [
         task: { en: 'Accept with pleasure — or say you are already busy on Saturday.', he: 'קבלו את ההזמנה בשמחה — או אמרו שבשבת אתם כבר תפוסים.' },
         accept: [
           'fr26:avec_plaisir',
-          { t: 'Oui, avec plaisir !', alt: ['Bonjour, Camille ! Oui, avec plaisir !', 'Avec plaisir, merci !', 'Oui, avec plaisir. Merci !', 'Oui, bonne idée !', 'Oui, super !', 'Oui, ça marche !', 'Oui, pourquoi pas ?', 'Oui, je suis libre samedi.', 'Oui, samedi, je suis libre.', 'Super, merci !'] },
+          { t: 'Oui, avec plaisir !', alt: ['Bonjour, Camille ! Oui, avec plaisir !', 'Avec plaisir, merci !', 'Oui, avec plaisir. Merci !', 'Oui, bonne idée !', 'Oui, super !', 'Oui, ça marche !', 'Oui, pourquoi pas ?', 'Oui, je suis libre samedi.', 'Oui, samedi, je suis libre.', 'Super, merci !', 'Oui, avec plaisir ! Merci, Camille !', 'Super ! Avec plaisir !', 'Avec plaisir ! À quelle heure ?', 'Oui, avec plaisir ! À quelle heure ?', 'Oui, bonne idée ! Avec plaisir.'] },
           'fr26:samedi_je_suis_deja_pris',
-          { t: 'Désolé, samedi, je ne peux pas.', alt: ['Désolée, samedi, je ne peux pas.', 'Samedi, je ne peux pas, désolé.', 'Samedi, je ne peux pas, désolée.', 'Désolé, samedi, je suis déjà pris.', 'Désolée, samedi, je suis déjà prise.', 'C\'est dommage, samedi, je ne peux pas.', 'Désolé, je ne suis pas libre samedi.', 'Désolée, je ne suis pas libre samedi.', 'Samedi, je travaille. Désolé !', 'Samedi, je travaille. Désolée !'] },
+          { t: 'Désolé, samedi, je ne peux pas.', alt: ['Désolée, samedi, je ne peux pas.', 'Samedi, je ne peux pas, désolé.', 'Samedi, je ne peux pas, désolée.', 'Désolé, samedi, je suis déjà pris.', 'Désolée, samedi, je suis déjà prise.', 'C\'est dommage, samedi, je ne peux pas.', 'Désolé, je ne suis pas libre samedi.', 'Désolée, je ne suis pas libre samedi.', 'Samedi, je travaille. Désolé !', 'Samedi, je travaille. Désolée !', 'Samedi, je suis déjà pris. Désolé !', 'Samedi, je suis déjà prise. Désolée !', 'Je suis déjà pris samedi. Désolé !', 'Je suis déjà prise samedi. Désolée !', 'Samedi ? Désolé, je ne peux pas.', 'Samedi ? Désolée, je ne peux pas.', 'Ah non, désolé, samedi, je ne peux pas.', 'Ah non, désolée, samedi, je ne peux pas.', 'Samedi, je ne peux pas.', 'Samedi, je ne suis pas libre.'] },
           'fr22:desole_je_ne_peux_pas',
         ],
         // yes at once: the meal; busy: another day first
@@ -424,7 +425,7 @@ export default [
         task: { en: 'Say you do not eat meat — or that you eat everything.', he: 'אמרו שאתם לא אוכלים בשר — או שאתם אוכלים הכול.' },
         accept: [
           'fr21:je_ne_mange_pas_de_viande',
-          { t: 'Non, je ne mange pas de viande.', alt: ['Non, je mange pas de viande.', 'Non, pas de viande, merci.', 'Non, désolé, je ne mange pas de viande.', 'Non, désolée, je ne mange pas de viande.', 'Euh… non, je ne mange pas de viande.', 'En fait, je ne mange pas de viande.', 'Non, pas de viande.', 'Non.'] },
+          { t: 'Non, je ne mange pas de viande.', alt: ['Non, je mange pas de viande.', 'Non, pas de viande, merci.', 'Non, désolé, je ne mange pas de viande.', 'Non, désolée, je ne mange pas de viande.', 'Euh… non, je ne mange pas de viande.', 'En fait, je ne mange pas de viande.', 'Non, pas de viande.', 'Non.', 'Non, je suis végétarien.', 'Non, je suis végétarienne.'] },
           { t: 'Oui, je mange de tout.', alt: ['Oui, je mange de tout. Pas de problème.', 'Oui, pas de problème.', 'Oui, je mange de la viande.', 'Oui, j\'adore la viande.', 'Je mange de tout.', 'Oui.'] },
         ],
         // meat is fine: the easier answer
@@ -435,7 +436,7 @@ export default [
         app: ['Pas de problème ! Je fais des légumes et du fromage, alors.', 'Ah, d\'accord, c\'est noté ! Alors, je fais une pizza aux légumes.'],
         task: { en: 'Say great, and ask whether you should bring something — wine, for example.', he: 'אמרו שזה מצוין, ושאלו אם להביא משהו — יין, למשל.' },
         accept: [
-          { t: 'Super ! Je prends du vin ?', alt: ['Super ! Je prends quelque chose ?', 'Super. Je prends une bouteille de vin ?', 'Génial ! Je prends du vin ?', 'C\'est super ! Je prends du vin ?', 'D\'accord ! Je prends du vin ?', 'D\'accord. Je prends quelque chose ?', 'Merci ! Je prends du vin ?', 'Super ! Je peux prendre du vin ?', 'Super ! Je prends du pain ?', 'Super ! Je prends des fruits ?', 'Je prends du vin ?', 'Je prends quelque chose ?', 'Je prends une bouteille de vin ?', 'Je prends du pain ?'] },
+          { t: 'Super ! Je prends du vin ?', alt: ['Super ! Je prends quelque chose ?', 'Super. Je prends une bouteille de vin ?', 'Génial ! Je prends du vin ?', 'C\'est super ! Je prends du vin ?', 'D\'accord ! Je prends du vin ?', 'D\'accord. Je prends quelque chose ?', 'Merci ! Je prends du vin ?', 'Super ! Je peux prendre du vin ?', 'Super ! Je prends du pain ?', 'Super ! Je prends des fruits ?', 'Je prends du vin ?', 'Je prends quelque chose ?', 'Je prends une bouteille de vin ?', 'Je prends du pain ?', 'Super ! Je prends quelque chose ? Du vin ?', 'C\'est super ! Je prends une bouteille de vin ?', 'Super ! Je prends du vin, alors ?', 'Super ! J\'apporte du vin ?'] },
         ],
         next: { 0: 5 },
         model: 'Super ! Je prends du vin ?',
@@ -444,7 +445,7 @@ export default [
         app: ['Super ! Alors, je fais du poulet.', 'Parfait, c\'est plus facile pour moi !'],
         task: { en: 'Say great, and ask whether you should bring something — wine, for example.', he: 'אמרו שזה מצוין, ושאלו אם להביא משהו — יין, למשל.' },
         accept: [
-          { t: 'Super ! Je prends du vin ?', alt: ['Super ! Je prends quelque chose ?', 'Super. Je prends une bouteille de vin ?', 'Génial ! Je prends du vin ?', 'C\'est super ! Je prends du vin ?', 'D\'accord ! Je prends du vin ?', 'D\'accord. Je prends quelque chose ?', 'Merci ! Je prends du vin ?', 'Super ! Je peux prendre du vin ?', 'Super ! Je prends du pain ?', 'Super ! Je prends des fruits ?', 'Je prends du vin ?', 'Je prends quelque chose ?', 'Je prends une bouteille de vin ?', 'Je prends du pain ?'] },
+          { t: 'Super ! Je prends du vin ?', alt: ['Super ! Je prends quelque chose ?', 'Super. Je prends une bouteille de vin ?', 'Génial ! Je prends du vin ?', 'C\'est super ! Je prends du vin ?', 'D\'accord ! Je prends du vin ?', 'D\'accord. Je prends quelque chose ?', 'Merci ! Je prends du vin ?', 'Super ! Je peux prendre du vin ?', 'Super ! Je prends du pain ?', 'Super ! Je prends des fruits ?', 'Je prends du vin ?', 'Je prends quelque chose ?', 'Je prends une bouteille de vin ?', 'Je prends du pain ?', 'Super ! Je prends quelque chose ? Du vin ?', 'C\'est super ! Je prends une bouteille de vin ?', 'Super ! Je prends du vin, alors ?', 'Super ! J\'apporte du vin ?'] },
         ],
         model: 'Super ! Je prends du vin ?',
       },
@@ -463,7 +464,7 @@ export default [
         app: ['Quatorze, rue des Lilas. Au troisième étage.', 'J\'habite au quatorze, rue des Lilas. Troisième étage.'],
         task: { en: 'Say the address back, to check.', he: 'חזרו על הכתובת, כדי לוודא.' },
         accept: [
-          { t: 'Quatorze, rue des Lilas ?', alt: ['Quatorze, rue des Lilas.', 'Au quatorze, rue des Lilas ?', 'D\'accord, quatorze, rue des Lilas.', 'Quatorze, rue des Lilas, troisième étage ?', 'D\'accord. Quatorze, rue des Lilas, au troisième étage.', 'Rue des Lilas ?'] },
+          { t: 'Quatorze, rue des Lilas ?', alt: ['Quatorze, rue des Lilas.', 'Au quatorze, rue des Lilas ?', 'D\'accord, quatorze, rue des Lilas.', 'Quatorze, rue des Lilas, troisième étage ?', 'D\'accord. Quatorze, rue des Lilas, au troisième étage.', 'Rue des Lilas ?', 'Quatorze, rue des Lilas, au troisième étage ?', 'Au quatorze, rue des Lilas, troisième étage ?', 'Au quatorze, rue des Lilas, au troisième étage ?'] },
         ],
         model: 'Quatorze, rue des Lilas ?',
       },
@@ -472,7 +473,7 @@ export default [
         task: { en: 'Thank her for the invitation and say goodbye.', he: 'הודו לה על ההזמנה ואמרו להתראות.' },
         accept: [
           'fr26:merci_pour_l_invitation',
-          { t: 'Merci pour l\'invitation ! Au revoir !', alt: ['Merci pour l\'invitation ! À samedi !', 'Merci pour l\'invitation ! À dimanche !', 'Merci pour l\'invitation, Camille !', 'Merci, Camille ! À samedi !', 'Merci, Camille ! À dimanche !', 'Super, merci ! À samedi !', 'Merci beaucoup ! Au revoir !', 'Merci, à samedi !', 'Merci, à dimanche !', 'Merci de l\'invitation ! Au revoir !'] },
+          { t: 'Merci pour l\'invitation ! Au revoir !', alt: ['Merci pour l\'invitation ! À samedi !', 'Merci pour l\'invitation ! À dimanche !', 'Merci pour l\'invitation, Camille !', 'Merci, Camille ! À samedi !', 'Merci, Camille ! À dimanche !', 'Super, merci ! À samedi !', 'Merci beaucoup ! Au revoir !', 'Merci, à samedi !', 'Merci, à dimanche !', 'Merci de l\'invitation ! Au revoir !', 'Merci pour l\'invitation, Camille ! À samedi !', 'Merci pour l\'invitation, Camille ! À dimanche !', 'Merci pour l\'invitation ! Au revoir, Camille !'] },
           'fr01:merci_beaucoup',
           'fr01:au_revoir',
         ],

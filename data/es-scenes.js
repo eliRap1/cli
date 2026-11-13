@@ -239,7 +239,7 @@ export default [
         task: { en: 'Order two small draught beers (cañas) for the two of you.', he: 'הזמינו שתי בירות קטנות מהחבית (cañas) לשניכם.' },
         accept: [
           'es61:nos_pone_dos',
-          { t: '¿Nos pones dos cañas?', alt: ['Dos cañas, por favor.', 'Dos cañas.', '¿Nos puedes poner dos cañas?', 'Ponnos dos cañas.', 'Queremos dos cañas, por favor.', 'Queremos dos cañas.', 'Hola, dos cañas, por favor.', 'Para nosotros, dos cañas.', 'Dos cañas, gracias.', '¿Nos pones dos cañas, por favor?', 'Hola, dos cañas.'] },
+          { t: '¿Nos pones dos cañas?', alt: ['Dos cañas, por favor.', 'Dos cañas.', '¿Nos puedes poner dos cañas?', 'Ponnos dos cañas.', 'Queremos dos cañas, por favor.', 'Queremos dos cañas.', 'Hola, dos cañas, por favor.', 'Para nosotros, dos cañas.', 'Dos cañas, gracias.', '¿Nos pones dos cañas, por favor?', 'Hola, dos cañas.', '¿Me pones dos cañas?', 'Ponme dos cañas.', 'Hola, ¿nos pones dos cañas?', 'Buenas. ¿Nos pones dos cañas?', 'Buenas, dos cañas, por favor.'] },
         ],
         model: '¿Nos pones dos cañas?',
       },
@@ -249,7 +249,7 @@ export default [
         task: { en: 'They offer something you do not know. Ask what it is.', he: 'מציעים לכם משהו שאתם לא מכירים. שאלו מה זה.' },
         repair: true,
         accept: [
-          { t: '¿Croquetas? ¿Qué es eso?', alt: ['¿Qué es eso?', '¿Qué son croquetas?', '¿Qué son las croquetas?', '¿Qué es una croqueta?', '¿Croquetas? ¿Qué son?', '¿Qué son?', '¿Qué es?', 'Perdón, ¿qué es eso?', 'Perdona, ¿qué es eso?', '¿Croquetas?', '¿Croquetas? ¿Qué significa?', 'Perdón, ¿puedes repetir?', 'Perdón, ¿puede repetir?', '¿Perdón?'] },
+          { t: '¿Croquetas? ¿Qué es eso?', alt: ['¿Qué es eso?', '¿Qué son croquetas?', '¿Qué son las croquetas?', '¿Qué es una croqueta?', '¿Croquetas? ¿Qué son?', '¿Qué son?', '¿Qué es?', 'Perdón, ¿qué es eso?', 'Perdona, ¿qué es eso?', '¿Croquetas?', '¿Croquetas? ¿Qué significa?', '¿Qué significa croquetas?', 'Perdón, ¿puedes repetir?', 'Perdón, ¿puede repetir?', '¿Perdón?'] },
           'es16:que_es_esto',
           'es07:que_significa',
         ],
@@ -272,7 +272,7 @@ export default [
         app: ['Aquí tenéis. ¡Que aproveche!', 'Aquí está. ¡Que aproveche!'],
         task: { en: 'Thank them, and order another caña for yourself.', he: 'הודו, והזמינו לעצמכם עוד caña.' },
         accept: [
-          { t: 'Gracias. ¿Me pones otra caña?', alt: ['¿Me pones otra caña?', 'Gracias. Otra caña, por favor.', 'Otra caña, por favor.', 'Gracias. ¿Me pone otra caña?', '¿Me pone otra caña?', 'Gracias. Una caña más, por favor.', 'Una caña más, por favor.', 'Gracias, y otra caña, por favor.', 'Y otra caña, por favor.', 'Gracias. Otra caña para mí, por favor.', 'Gracias. Ponme otra caña.', 'Ponme otra caña.', 'Gracias. Otra caña.', 'Otra caña.', 'Gracias. Una caña más.', 'Una caña más.', 'Gracias, y otra caña.', 'Y otra caña.', 'Gracias. Otra caña para mí.'] },
+          { t: 'Gracias. ¿Me pones otra caña?', alt: ['¿Me pones otra caña?', 'Gracias. Otra caña, por favor.', 'Otra caña, por favor.', 'Gracias. ¿Me pone otra caña?', '¿Me pone otra caña?', 'Gracias. Una caña más, por favor.', 'Una caña más, por favor.', 'Gracias, y otra caña, por favor.', 'Y otra caña, por favor.', 'Gracias. Otra caña para mí, por favor.', 'Gracias. Ponme otra caña.', 'Ponme otra caña.', 'Gracias. Otra caña.', 'Otra caña.', 'Gracias. Una caña más.', 'Una caña más.', 'Gracias, y otra caña.', 'Y otra caña.', 'Gracias. Otra caña para mí.', 'Gracias. ¿Me pones otra?', '¿Me pones otra?', '¿Me pones otra, por favor?', 'Otra, por favor.'] },
           'es15:otra',
           'es61:me_pones_cana',
         ],
@@ -282,14 +282,15 @@ export default [
         app: ['¿Algo más, chicos?', '¿Os pongo algo más?'],
         task: { en: 'Say that is all, and ask to pay — the informal way, as at a bar.', he: 'אמרו שזה הכול, ובקשו לשלם — בדרך הלא רשמית, כמו בבר.' },
         accept: [
-          { t: 'Nada más, gracias. ¿Me cobras?', alt: ['No, nada más, gracias. ¿Me cobras?', 'No, gracias. ¿Me cobras?', 'Nada más. ¿Me cobras?', 'No, nada más. ¿Me cobras?', 'Nada más, gracias. ¿Nos cobras?', 'No, gracias. ¿Nos cobras?', 'No, nada más. ¿Nos cobras?', '¿Nos cobras?', 'Nada más, gracias. La cuenta, por favor.', 'No, gracias. La cuenta, por favor.', 'No, nada más. La cuenta, por favor.', 'Nada más, gracias. La cuenta.', 'No, gracias. La cuenta.', 'No, nada más. La cuenta.'] },
+          { t: 'Nada más, gracias. ¿Me cobras?', alt: ['No, nada más, gracias. ¿Me cobras?', 'No, gracias. ¿Me cobras?', 'Nada más. ¿Me cobras?', 'No, nada más. ¿Me cobras?', 'Nada más, gracias. ¿Nos cobras?', 'No, gracias. ¿Nos cobras?', 'No, nada más. ¿Nos cobras?', '¿Nos cobras?', 'Nada más, gracias. La cuenta, por favor.', 'No, gracias. La cuenta, por favor.', 'No, nada más. La cuenta, por favor.', 'Nada más, gracias. La cuenta.', 'No, gracias. La cuenta.', 'No, nada más. La cuenta.', 'Nada más. ¿Nos cobras?', 'Nada más, gracias. ¿Cuánto es?', 'No, gracias. ¿Cuánto es?', 'No, nada más. ¿Cuánto es?'] },
           'es61:me_cobras',
           'es04:la_cuenta',
         ],
         model: 'Nada más, gracias. ¿Me cobras?',
       },
       {
-        app: ['Son doce cincuenta. ¿Efectivo o tarjeta?', 'Pues son quince euros. ¿En efectivo o con tarjeta?'],
+        // (no price: what was eaten, and so the bill, depends on the branch taken)
+        app: ['Muy bien. ¿Efectivo o tarjeta?', 'Vale, chicos. ¿En efectivo o con tarjeta?'],
         task: { en: 'Say you will pay by card — or in cash, if you prefer.', he: 'אמרו שתשלמו בכרטיס — או במזומן, אם אתם מעדיפים.' },
         accept: [
           { t: 'Con tarjeta, por favor.', alt: ['Con tarjeta.', 'Tarjeta, por favor.', 'Tarjeta.', 'Con tarjeta, gracias.', 'Con la tarjeta, por favor.', 'Con tarjeta, si puede ser.', 'Con la tarjeta.'] },
@@ -321,7 +322,7 @@ export default [
         app: ['Buenas noches. ¿Tenéis reserva?', 'Hola, buenas noches. ¿Cuántos sois? ¿Tenéis reserva?'],
         task: { en: 'You have no booking. Say so, and ask whether they have a table for the two of you.', he: 'אין לכם הזמנה. אמרו את זה, ושאלו אם יש להם שולחן לשניכם.' },
         accept: [
-          { slot: 'number', t: 'No tenemos reserva. ¿Tienen mesa para dos?', alt: ['No, no tenemos reserva. ¿Tienen mesa para dos?', 'No tenemos reserva. ¿Tenéis mesa para dos?', 'No tenemos reserva. Somos dos.', 'Somos dos. No tenemos reserva.', 'Somos dos, y no tenemos reserva.', 'No. ¿Tienen mesa para dos?', 'No. Somos dos. ¿Tienen mesa?','No, somos dos. ¿Tenéis mesa?', 'No. ¿Tenéis mesa para dos?', '¿Tienen mesa para dos?', '¿Tenéis mesa para dos?', '¿Tiene mesa para dos?', '¿Tienen una mesa para dos?', 'Somos dos. ¿Tienen mesa?', 'Somos dos. ¿Tenéis mesa?', 'No tenemos reserva. Somos dos.', 'No tenemos reserva. ¿Tienen mesa para dos?', 'No, no tenemos reserva. ¿Tenéis mesa para dos?', 'Una mesa para dos, por favor.', 'Mesa para dos, por favor.', '¿Hay mesa para dos?', 'No. ¿Hay mesa para dos?', 'Somos dos.', 'Dos.', 'Una mesa para dos.', 'Mesa para dos.'] },
+          { slot: 'number', t: 'No tenemos reserva. ¿Tienen mesa para dos?', alt: ['No, no tenemos reserva. ¿Tienen mesa para dos?', 'No tenemos reserva. ¿Tenéis mesa para dos?', 'Hola, no tenemos reserva. ¿Tenéis mesa para dos?', 'Buenas noches. No tenemos reserva. ¿Tienen mesa para dos?', 'No tenemos reserva. Somos dos.', 'Somos dos. No tenemos reserva.', 'Somos dos, y no tenemos reserva.', 'No. ¿Tienen mesa para dos?', 'No. Somos dos. ¿Tienen mesa?', 'No, somos dos. ¿Tenéis mesa?', 'No. ¿Tenéis mesa para dos?', '¿Tienen mesa para dos?', '¿Tenéis mesa para dos?', '¿Tiene mesa para dos?', '¿Tienen una mesa para dos?', 'Somos dos. ¿Tienen mesa?', 'Somos dos. ¿Tenéis mesa?', 'No, no tenemos reserva. ¿Tenéis mesa para dos?', 'Una mesa para dos, por favor.', 'Mesa para dos, por favor.', '¿Hay mesa para dos?', 'No. ¿Hay mesa para dos?', 'Somos dos.', 'Dos.', 'Una mesa para dos.', 'Mesa para dos.'] },
           'es15:mesa_para_dos',
           'es21:somos_dos',
           'es22:tienen_mesa',
@@ -353,9 +354,9 @@ export default [
         app: ['Tenemos pescado… o pollo.', 'Hay pescado… o pollo.'],
         task: { en: 'Order for yourself: the fish, or the chicken.', he: 'הזמינו לעצמכם: את הדג, או את העוף.' },
         accept: [
-          { t: 'Para mí, el pescado.', alt: ['Para mí, el pescado, por favor.', 'El pescado, por favor.', 'Quiero el pescado.', 'Yo quiero el pescado.', 'El pescado para mí.', 'Pescado, por favor.', 'Para mí, la merluza.', 'La merluza, por favor.', 'El pescado.', 'Pescado.', 'La merluza.'] },
+          { t: 'Para mí, el pescado.', alt: ['Para mí, el pescado, por favor.', 'El pescado, por favor.', 'Quiero el pescado.', 'Yo quiero el pescado.', 'El pescado para mí.', 'Pescado, por favor.', 'Para mí, la merluza.', 'La merluza, por favor.', 'El pescado.', 'Pescado.', 'La merluza.', 'Yo, el pescado.', 'Yo quiero pescado.', 'Para mí, el pescado, y para mi amiga, el pollo.', 'Para mí, el pescado, y para mi amigo, el pollo.'] },
           'es15:para_mi',
-          { t: 'El pollo, por favor.', alt: ['Para mí, el pollo, por favor.', 'Quiero el pollo.', 'Yo quiero el pollo.', 'Pollo, por favor.', 'El pollo para mí.', 'El pollo.', 'Para mí, el pollo.', 'Pollo.'] },
+          { t: 'El pollo, por favor.', alt: ['Para mí, el pollo, por favor.', 'Quiero el pollo.', 'Yo quiero el pollo.', 'Pollo, por favor.', 'El pollo para mí.', 'El pollo.', 'Para mí, el pollo.', 'Pollo.', 'Yo, el pollo.', 'Yo quiero pollo.', 'Para mí, el pollo, y para mi amiga, el pescado.', 'Para mí, el pollo, y para mi amigo, el pescado.'] },
         ],
         model: 'Para mí, el pescado.',
       },
@@ -363,11 +364,11 @@ export default [
         app: ['¿Qué tal todo? ¿Os apetece un postre, o un café?', '¿Todo bien? ¿Queréis postre, o un café?'],
         task: { en: 'Say it was all very good. Then order a coffee — or skip it and ask for the bill.', he: 'אמרו שהכול היה טעים מאוד. ואז הזמינו קפה — או וַתרו על זה ובקשו את החשבון.' },
         accept: [
-          { t: 'Todo muy rico, gracias. Un café, por favor.', alt: ['Muy rico, gracias. Un café, por favor.', 'Todo muy rico. Un café, por favor.', 'Muy rico. Un café, por favor.', 'Todo muy bueno. Un café, por favor.', 'Muy rico, gracias. Dos cafés, por favor.', 'Todo muy rico. Dos cafés, por favor.', 'Un café, por favor.', 'Muy rico. Me apetece un café.', '¡Está muy rico! Un café, por favor.', 'Estaba muy rico. Un café, por favor.', 'Todo muy rico. Un café solo, por favor.', 'Todo muy rico. Un café con leche, por favor.', 'Todo muy rico, gracias. Un café.', 'Muy rico, gracias. Un café.', 'Todo muy rico. Un café.', 'Muy rico. Un café.', 'Todo muy bueno. Un café.', 'Muy rico, gracias. Dos cafés.', 'Todo muy rico. Dos cafés.', 'Un café.', '¡Está muy rico! Un café.', 'Estaba muy rico. Un café.', 'Todo muy rico. Un café solo.', 'Todo muy rico. Un café con leche.'] },
+          { t: 'Todo muy rico, gracias. Un café, por favor.', alt: ['Muy rico, gracias. Un café, por favor.', 'Todo muy rico. Un café, por favor.', 'Muy rico. Un café, por favor.', 'Todo muy bueno. Un café, por favor.', 'Muy rico, gracias. Dos cafés, por favor.', 'Todo muy rico. Dos cafés, por favor.', 'Un café, por favor.', 'Muy rico. Me apetece un café.', '¡Está muy rico! Un café, por favor.', 'Estaba muy rico. Un café, por favor.', 'Todo muy rico. Un café solo, por favor.', 'Todo muy rico. Un café con leche, por favor.', 'Todo muy rico, gracias. Un café.', 'Muy rico, gracias. Un café.', 'Todo muy rico. Un café.', 'Muy rico. Un café.', 'Todo muy bueno. Un café.', 'Muy rico, gracias. Dos cafés.', 'Todo muy rico. Dos cafés.', 'Un café.', '¡Está muy rico! Un café.', 'Estaba muy rico. Un café.', 'Todo muy rico. Un café solo.', 'Todo muy rico. Un café con leche.', 'Muy bien, gracias. Un café, por favor.', 'Todo muy bueno, gracias. Un café, por favor.', 'Estaba todo muy rico. Un café, por favor.'] },
           'es06:dos_cafes',
           'es04:cafe_con_leche',
           'es61:me_pone_cafe',
-          { t: 'Todo muy rico, gracias. La cuenta, por favor.', alt: ['Muy rico, gracias. La cuenta, por favor.', 'Todo muy rico. La cuenta, por favor.', 'Muy rico. La cuenta, por favor.', 'Todo muy bueno, gracias. La cuenta, por favor.', 'No, gracias. La cuenta, por favor.', '¡Está muy rico! La cuenta, por favor.', 'Estaba muy rico. La cuenta, por favor.', 'Nada más, gracias. La cuenta, por favor.', 'Todo muy rico, gracias. La cuenta.', 'Muy rico, gracias. La cuenta.', 'Todo muy rico. La cuenta.', 'Muy rico. La cuenta.', 'Todo muy bueno, gracias. La cuenta.', 'No, gracias. La cuenta.', '¡Está muy rico! La cuenta.', 'Estaba muy rico. La cuenta.', 'Nada más, gracias. La cuenta.'] },
+          { t: 'Todo muy rico, gracias. La cuenta, por favor.', alt: ['Muy rico, gracias. La cuenta, por favor.', 'Todo muy rico. La cuenta, por favor.', 'Muy rico. La cuenta, por favor.', 'Todo muy bueno, gracias. La cuenta, por favor.', 'No, gracias. La cuenta, por favor.', '¡Está muy rico! La cuenta, por favor.', 'Estaba muy rico. La cuenta, por favor.', 'Nada más, gracias. La cuenta, por favor.', 'Todo muy rico, gracias. La cuenta.', 'Muy rico, gracias. La cuenta.', 'Todo muy rico. La cuenta.', 'Muy rico. La cuenta.', 'Todo muy bueno, gracias. La cuenta.', 'No, gracias. La cuenta.', '¡Está muy rico! La cuenta.', 'Estaba muy rico. La cuenta.', 'Nada más, gracias. La cuenta.', 'Muy bien, gracias. La cuenta, por favor.', 'Estaba todo muy rico. La cuenta, por favor.', 'Todo muy rico. ¿Nos traes la cuenta?'] },
           'es04:la_cuenta',
         ],
         // the bill at once: no coffee turn
@@ -378,7 +379,7 @@ export default [
         app: ['Muy bien, ahora mismo. ¿Algo más?', 'Vale, ahora os lo traigo. ¿Algo más?'],
         task: { en: 'Say no thanks, and ask for the bill.', he: 'אמרו לא תודה, ובקשו את החשבון.' },
         accept: [
-          { t: 'No, gracias. La cuenta, por favor.', alt: ['Nada más, gracias. La cuenta, por favor.', 'No, nada más. La cuenta, por favor.', 'No, gracias. Y la cuenta, por favor.', 'Y la cuenta, por favor.', 'No, gracias. ¿Nos traes la cuenta?', 'No, gracias. La cuenta.', 'Nada más, gracias. La cuenta.', 'No, nada más. La cuenta.', 'No, gracias. Y la cuenta.', 'Y la cuenta.'] },
+          { t: 'No, gracias. La cuenta, por favor.', alt: ['Nada más, gracias. La cuenta, por favor.', 'No, nada más. La cuenta, por favor.', 'No, gracias. Y la cuenta, por favor.', 'Y la cuenta, por favor.', 'No, gracias. ¿Nos traes la cuenta?', 'No, gracias. La cuenta.', 'Nada más, gracias. La cuenta.', 'No, nada más. La cuenta.', 'No, gracias. Y la cuenta.', 'Y la cuenta.', 'Nada más. La cuenta, por favor.'] },
           'es04:la_cuenta',
         ],
         model: 'No, gracias. La cuenta, por favor.',
@@ -396,7 +397,7 @@ export default [
         app: ['Claro, sin problema. ¡Gracias, y buenas noches!', 'Sí, claro. ¡Muchas gracias! Buenas noches.'],
         task: { en: 'Thank them, say the food was very good, and say goodbye.', he: 'הודו, אמרו שהאוכל היה טעים מאוד, ונפרדו.' },
         accept: [
-          { t: 'Gracias. Todo muy rico. ¡Buenas noches!', alt: ['Muchas gracias. Todo muy rico. Buenas noches.', 'Gracias, todo muy rico. Adiós.', 'Muy rico todo, gracias. Buenas noches.', 'Todo muy rico, gracias. ¡Hasta luego!', 'Gracias. Está todo muy rico. Buenas noches.', 'Muchas gracias. Todo muy bueno. Buenas noches.', 'Gracias, buenas noches.', 'Muchas gracias. Buenas noches.', 'Gracias. Adiós.', 'Gracias. ¡Hasta luego!'] },
+          { t: 'Gracias. Todo muy rico. ¡Buenas noches!', alt: ['Muchas gracias. Todo muy rico. Buenas noches.', 'Gracias, todo muy rico. Adiós.', 'Muy rico todo, gracias. Buenas noches.', 'Todo muy rico, gracias. ¡Hasta luego!', 'Gracias. Está todo muy rico. Buenas noches.', 'Muchas gracias. Todo muy bueno. Buenas noches.', 'Gracias, buenas noches.', 'Muchas gracias. Buenas noches.', 'Gracias. Adiós.', 'Gracias. ¡Hasta luego!', 'Muchas gracias, estaba todo muy rico. Buenas noches.', 'Gracias, estaba todo muy rico. ¡Buenas noches!'] },
           'es01:buenas_noches',
           'es01:adios',
           'es01:hasta_luego',
@@ -416,9 +417,9 @@ export default [
         app: ['Buenos días. Dígame.', 'Hola, buenos días. ¿Qué necesita?'],
         task: { en: 'Ask what time the next train to Toledo leaves — or just ask for two tickets to Toledo.', he: 'שאלו מתי יוצאת הרכבת הבאה לטולדו — או פשוט בקשו שני כרטיסים לטולדו.' },
         accept: [
-          { t: '¿A qué hora sale el tren para Toledo?', alt: ['¿A qué hora sale el próximo tren para Toledo?', '¿A qué hora sale el tren a Toledo?', '¿A qué hora hay un tren para Toledo?', '¿A qué hora hay tren para Toledo?', '¿Cuándo sale el tren para Toledo?', '¿Cuándo sale el próximo tren para Toledo?', 'Perdone, ¿a qué hora sale el tren para Toledo?'] },
+          { t: '¿A qué hora sale el tren para Toledo?', alt: ['¿A qué hora sale el próximo tren para Toledo?', '¿A qué hora sale el tren a Toledo?', '¿A qué hora hay un tren para Toledo?', '¿A qué hora hay tren para Toledo?', '¿Cuándo sale el tren para Toledo?', '¿Cuándo sale el próximo tren para Toledo?', 'Perdone, ¿a qué hora sale el tren para Toledo?', 'Buenos días. ¿A qué hora sale el tren para Toledo?', 'Buenos días. ¿A qué hora sale el próximo tren para Toledo?', 'Hola, buenos días. ¿A qué hora sale el próximo tren para Toledo?', '¿A qué hora sale el próximo tren a Toledo?'] },
           'es20:a_que_hora',
-          { slot: 'number', t: 'Dos billetes para Toledo, por favor.', alt: ['Quiero dos billetes para Toledo.', 'Quiero dos billetes para Toledo, por favor.', 'Quería dos billetes para Toledo.', 'Dos billetes a Toledo, por favor.', 'Dos para Toledo, por favor.', 'Para Toledo, dos billetes, por favor.', 'Necesito dos billetes para Toledo.', '¿Me da dos billetes para Toledo?', 'Un billete para Toledo, por favor.', 'Dos billetes para Toledo.', 'Dos billetes a Toledo.', 'Dos para Toledo.', 'Para Toledo, dos billetes.', 'Un billete para Toledo.'] },
+          { t: 'Dos billetes para Toledo, por favor.', alt: ['Buenos días. Dos billetes para Toledo, por favor.', 'Quiero dos billetes para Toledo.', 'Quiero dos billetes para Toledo, por favor.', 'Quería dos billetes para Toledo.', 'Dos billetes a Toledo, por favor.', 'Dos para Toledo, por favor.', 'Para Toledo, dos billetes, por favor.', 'Necesito dos billetes para Toledo.', '¿Me da dos billetes para Toledo?', 'Un billete para Toledo, por favor.', 'Dos billetes para Toledo.', 'Dos billetes a Toledo.', 'Dos para Toledo.', 'Para Toledo, dos billetes.', 'Un billete para Toledo.'] },
         ],
         // the tickets at once: asked which train
         next: { 2: 2 },
@@ -428,8 +429,8 @@ export default [
         app: ['Hay uno a las diez y cuarto, y otro a las doce menos cuarto.', 'El próximo sale a las once y media, y hay otro a la una.'],
         task: { en: 'Ask for two tickets for one of those trains.', he: 'בקשו שני כרטיסים לאחת מהרכבות האלה.' },
         accept: [
-          { slot: 'number', t: 'Dos billetes para las diez y cuarto, por favor.', alt: ['Dos billetes para las doce menos cuarto, por favor.', 'Dos billetes para las once y media, por favor.', 'Dos billetes para la una, por favor.', 'Dos billetes para las diez, por favor.', 'Dos para las diez y cuarto, por favor.', 'Dos para las once y media, por favor.', 'Quiero dos billetes para las diez y cuarto.', 'Quiero dos billetes para las once y media.', 'Dos billetes para el de las diez y cuarto, por favor.', 'Dos billetes para el de las once y media, por favor.', 'Para las diez y cuarto, dos billetes, por favor.', 'Para las once y media, dos billetes, por favor.', 'Dos billetes para las diez y cuarto.', 'Dos billetes para las doce menos cuarto.', 'Dos billetes para las once y media.', 'Dos billetes para la una.', 'Dos billetes para las diez.', 'Dos para las diez y cuarto.', 'Dos para las once y media.', 'Dos billetes para el de las diez y cuarto.', 'Dos billetes para el de las once y media.', 'Para las diez y cuarto, dos billetes.', 'Para las once y media, dos billetes.'] },
-          { slot: 'number', t: 'Dos billetes, por favor.', alt: ['Dos billetes para ese, por favor.', 'Dos billetes para el primero, por favor.', 'Quiero dos billetes, por favor.', 'Dos billetes para Toledo, por favor.', 'Vale, dos billetes, por favor.', 'Dos billetes.', 'Dos billetes para ese.', 'Dos billetes para el primero.', 'Quiero dos billetes.', 'Dos billetes para Toledo.', 'Vale, dos billetes.'] },
+          { t: 'Dos billetes para las diez y cuarto, por favor.', alt: ['Dos billetes para el de las doce menos cuarto, por favor.', 'Dos billetes para el de la una, por favor.', 'Dos billetes para el tren de las diez y cuarto, por favor.', 'Dos billetes para el tren de las once y media, por favor.', 'Dos para el de las diez y cuarto, por favor.', 'Dos para el de las doce menos cuarto, por favor.', 'Dos para el de las once y media, por favor.', 'Dos para el de la una, por favor.', 'Dos billetes para las doce menos cuarto, por favor.', 'Dos billetes para las once y media, por favor.', 'Dos billetes para la una, por favor.', 'Dos billetes para las diez, por favor.', 'Dos para las diez y cuarto, por favor.', 'Dos para las once y media, por favor.', 'Quiero dos billetes para las diez y cuarto.', 'Quiero dos billetes para las once y media.', 'Dos billetes para el de las diez y cuarto, por favor.', 'Dos billetes para el de las once y media, por favor.', 'Para las diez y cuarto, dos billetes, por favor.', 'Para las once y media, dos billetes, por favor.', 'Dos billetes para las diez y cuarto.', 'Dos billetes para las doce menos cuarto.', 'Dos billetes para las once y media.', 'Dos billetes para la una.', 'Dos billetes para las diez.', 'Dos para las diez y cuarto.', 'Dos para las once y media.', 'Dos billetes para el de las diez y cuarto.', 'Dos billetes para el de las once y media.', 'Para las diez y cuarto, dos billetes.', 'Para las once y media, dos billetes.'] },
+          { t: 'Dos billetes, por favor.', alt: ['Dos billetes para ese, por favor.', 'Dos billetes para el primero, por favor.', 'Quiero dos billetes, por favor.', 'Dos billetes para Toledo, por favor.', 'Vale, dos billetes, por favor.', 'Dos billetes.', 'Dos billetes para ese.', 'Dos billetes para el primero.', 'Quiero dos billetes.', 'Dos billetes para Toledo.', 'Vale, dos billetes.'] },
         ],
         next: { 0: 3, 1: 3 },
         model: 'Dos billetes para las diez y cuarto, por favor.',
@@ -449,7 +450,7 @@ export default [
         task: { en: 'They use words you do not know. Ask what they mean.', he: 'משתמשים במילים שאתם לא מכירים. שאלו מה הן אומרות.' },
         repair: true,
         accept: [
-          { t: 'Perdone, ¿qué significa?', alt: ['Perdón, ¿qué significa?', '¿Qué significa ida y vuelta?', '¿Ida y vuelta? ¿Qué significa?', '¿Ida y vuelta? ¿Qué es eso?', '¿Qué es ida y vuelta?', '¿Qué quiere decir?', 'No entiendo. ¿Qué significa?', 'Perdone, no entiendo.', '¿Ida y vuelta?', '¿Qué es eso?', 'Perdón, ¿puede repetir?', 'Perdón, ¿puedes repetir?', '¿Perdón?', '¿Qué significa?', 'No entiendo.'] },
+          { t: 'Perdone, ¿qué significa?', alt: ['Perdón, ¿qué significa?', '¿Qué significa ida y vuelta?', '¿Ida y vuelta? ¿Qué significa?', '¿Ida y vuelta? ¿Qué es eso?', '¿Qué es ida y vuelta?', '¿Qué quiere decir?', 'No entiendo. ¿Qué significa?', 'Perdone, no entiendo.', '¿Ida y vuelta?', '¿Qué es eso?', 'Perdón, ¿puede repetir?', 'Perdón, ¿puedes repetir?', '¿Perdón?', '¿Qué significa?', 'No entiendo.', '¿Ida y vuelta? No entiendo.'] },
           'es07:que_significa',
           'es16:que_es_esto',
         ],
@@ -457,10 +458,10 @@ export default [
       },
       {
         app: ['Ida es de Madrid a Toledo, y vuelta, de Toledo a Madrid. ¿Vuelven hoy?', 'Ida: de Madrid a Toledo. Vuelta: de Toledo a Madrid. ¿Los quiere de ida y vuelta?'],
-        task: { en: 'Now you understand. Say you want return tickets — or one way only, if you are staying in Toledo.', he: 'עכשיו הבנתם. אמרו שאתם רוצים כרטיסים הלוך ושוב — או רק הלוך, אם אתם נשארים בטולדו.' },
+        // (returns only: the price said next is the price of two returns)
+        task: { en: 'Now you understand. You are coming back today: say you want return tickets.', he: 'עכשיו הבנתם. אתם חוזרים היום: אמרו שאתם רוצים כרטיסים הלוך ושוב.' },
         accept: [
-          { t: 'Sí, ida y vuelta, por favor.', alt: ['Ida y vuelta, por favor.', 'Sí, ida y vuelta.', 'Ida y vuelta.', 'Sí, por favor.', 'Sí, hoy.', 'Sí, volvemos hoy.', 'Sí, de ida y vuelta, por favor.', 'De ida y vuelta, por favor.', 'Sí.', 'Sí, de ida y vuelta.', 'De ida y vuelta.'] },
-          { t: 'Solo ida, por favor.', alt: ['Solo ida.', 'No, solo ida.', 'No, solo ida, por favor.', 'Ida, por favor.', 'No, solo de ida.', 'Ida.'] },
+          { t: 'Sí, ida y vuelta, por favor.', alt: ['Ida y vuelta, por favor.', 'Sí, ida y vuelta.', 'Ida y vuelta.', 'Sí, por favor.', 'Sí, hoy.', 'Sí, volvemos hoy.', 'Sí, volvemos esta noche.', 'Sí, volvemos esta tarde.', 'Sí, volvemos hoy. Ida y vuelta, por favor.', 'Sí, de ida y vuelta, por favor.', 'De ida y vuelta, por favor.', 'Sí.', 'Sí, de ida y vuelta.', 'De ida y vuelta.'] },
         ],
         model: 'Sí, ida y vuelta, por favor.',
       },
@@ -468,7 +469,7 @@ export default [
         app: ['Son cuarenta y cuatro euros con ochenta.', 'Son cincuenta y dos euros con veinte.'],
         task: { en: 'Say OK, and ask what time you get to Toledo.', he: 'אמרו בסדר, ושאלו באיזו שעה מגיעים לטולדו.' },
         accept: [
-          { t: 'Vale. ¿A qué hora llegamos a Toledo?', alt: ['¿A qué hora llegamos a Toledo?', '¿A qué hora llegamos?', 'Vale. ¿A qué hora llegamos?', '¿Y a qué hora llegamos a Toledo?', 'Vale, gracias. ¿A qué hora llegamos a Toledo?', '¿A qué hora llega a Toledo?', '¿A qué hora llega el tren a Toledo?', '¿A qué hora llega el tren?', '¿Cuándo llegamos a Toledo?', 'Vale. ¿Y a qué hora llegamos?'] },
+          { t: 'Vale. ¿A qué hora llegamos a Toledo?', alt: ['¿A qué hora llegamos a Toledo?', '¿A qué hora llegamos?', 'Vale. ¿A qué hora llegamos?', '¿Y a qué hora llegamos a Toledo?', 'Vale, gracias. ¿A qué hora llegamos a Toledo?', '¿A qué hora llega a Toledo?', '¿A qué hora llega el tren a Toledo?', '¿A qué hora llega el tren?', '¿Cuándo llegamos a Toledo?', 'Vale. ¿Y a qué hora llegamos?', '¿A qué hora llega?', 'Vale. ¿A qué hora llega?', 'Vale. ¿A qué hora llega a Toledo?', 'Vale, gracias. ¿A qué hora llega a Toledo?', 'Vale. ¿Y a qué hora llega a Toledo?'] },
         ],
         model: 'Vale. ¿A qué hora llegamos a Toledo?',
       },
@@ -495,8 +496,8 @@ export default [
         app: ['Buenas tardes. ¿Qué le pasa?', 'Hola, buenas tardes. ¿En qué le puedo ayudar?'],
         task: { en: 'Say your throat hurts — or your head, if you prefer.', he: 'אמרו שכואב לכם הגרון — או הראש, אם תעדיפו.' },
         accept: [
-          { t: 'Me duele la garganta.', alt: ['Me duele mucho la garganta.', 'Me duele un poco la garganta.', 'Hola, me duele la garganta.', 'Buenas tardes. Me duele la garganta.', 'Me duele la garganta desde ayer.'] },
-          { t: 'Me duele la cabeza.', alt: ['Me duele un poco la cabeza.', 'Hola, me duele la cabeza.', 'Buenas tardes. Me duele la cabeza.', 'Me duele la cabeza desde ayer.'] },
+          { t: 'Me duele la garganta.', alt: ['Me duele mucho la garganta.', 'Me duele un poco la garganta.', 'Hola, me duele la garganta.', 'Buenas tardes. Me duele la garganta.', 'Me duele la garganta desde ayer.', 'Hola, me duele mucho la garganta.', 'Buenas tardes. Me duele mucho la garganta.', 'Me duele la garganta y la cabeza.', 'Me duelen la garganta y la cabeza.'] },
+          { t: 'Me duele la cabeza.', alt: ['Me duele un poco la cabeza.', 'Hola, me duele la cabeza.', 'Buenas tardes. Me duele la cabeza.', 'Me duele la cabeza desde ayer.', 'Hola, me duele mucho la cabeza.', 'Buenas tardes. Me duele mucho la cabeza.'] },
           'es34:duele_cabeza',
           'es34:me_siento_mal',
         ],
@@ -506,20 +507,22 @@ export default [
         app: ['Vaya. ¿Y tiene fiebre?', 'Ya. ¿Tiene fiebre?'],
         task: { en: 'Say you think you have a bit of a fever — or that you do not.', he: 'אמרו שנראה לכם שיש לכם קצת חום — או שאין לכם.' },
         accept: [
-          { t: 'Creo que sí, un poco.', alt: ['Sí, un poco.', 'Creo que tengo un poco de fiebre.', 'Sí, creo que tengo fiebre.', 'Sí, un poco de fiebre.', 'Sí, tengo fiebre.', 'Sí, creo que sí.', 'Creo que sí.', 'Sí.'] },
-          'es34:creo_fiebre',
-          { t: 'No, no tengo fiebre.', alt: ['No tengo fiebre.', 'No, creo que no.', 'Creo que no.', 'No, fiebre no.', 'No.'] },
+          // (first: "No creo que tenga fiebre" is not "Creo que tengo fiebre" with a "no" in front; a learner's
+          // "No creo que tengo fiebre" is taken either way, so it is listed here, where it goes the way it means)
+          { t: 'No, no tengo fiebre.', alt: ['No tengo fiebre.', 'No, creo que no.', 'Creo que no.', 'No, fiebre no.', 'No.', 'Creo que no tengo fiebre.', 'No, creo que no tengo fiebre.', 'No creo que tenga fiebre.', 'No creo que tengo fiebre.', 'No creo.'] },
           'es18:creo_que_no',
+          { t: 'Creo que sí, un poco.', alt: ['Sí, un poco.', 'Un poco.', 'Creo que tengo un poco de fiebre.', 'Sí, creo que tengo fiebre.', 'Sí, un poco de fiebre.', 'Sí, tengo fiebre.', 'Sí, creo que sí.', 'Creo que sí.', 'Sí.'] },
+          'es34:creo_fiebre',
         ],
         // no fever: something for the pain
-        next: { 2: 3, 3: 3 },
+        next: { 0: 3, 1: 3 },
         model: 'Creo que sí, un poco.',
       },
       {
         app: ['Pues esto es para la fiebre. Pero si mañana no está mejor, tiene que ir al médico.', 'Le doy esto para la fiebre. Y si mañana no está mejor, vaya al médico, ¿eh?'],
         task: { en: 'Say OK, and ask how you take it.', he: 'אמרו בסדר, ושאלו איך לוקחים את זה.' },
         accept: [
-          { t: 'Vale. ¿Cómo lo tomo?', alt: ['¿Cómo lo tomo?', 'Gracias. ¿Cómo lo tomo?', 'Vale, gracias. ¿Cómo lo tomo?', '¿Y cómo lo tomo?', '¿Cómo se toma?', 'Vale. ¿Cómo se toma?', '¿Cómo las tomo?', '¿Cada cuántas horas?', 'Vale. ¿Cada cuántas horas?', '¿Cuántas al día?'] },
+          { t: 'Vale. ¿Cómo lo tomo?', alt: ['¿Cómo lo tomo?', 'Gracias. ¿Cómo lo tomo?', 'Vale, gracias. ¿Cómo lo tomo?', '¿Y cómo lo tomo?', '¿Cómo se toma?', 'Vale. ¿Cómo se toma?', '¿Cómo las tomo?', '¿Cada cuántas horas?', 'Vale. ¿Cada cuántas horas?', '¿Cuántas al día?', 'Vale. ¿Y cómo lo tomo?', 'Vale, gracias. ¿Cómo se toma?', '¿Cuántas veces al día?'] },
         ],
         next: { 0: 4 },
         model: 'Vale. ¿Cómo lo tomo?',
@@ -528,7 +531,7 @@ export default [
         app: ['Muy bien. Pues estas pastillas van muy bien.', 'Entonces le doy estas pastillas, que van muy bien.'],
         task: { en: 'Say OK, and ask how you take them.', he: 'אמרו בסדר, ושאלו איך לוקחים אותן.' },
         accept: [
-          { t: 'Vale. ¿Cómo las tomo?', alt: ['¿Cómo las tomo?', 'Gracias. ¿Cómo las tomo?', 'Vale, gracias. ¿Cómo las tomo?', '¿Y cómo las tomo?', '¿Cómo se toman?', 'Vale. ¿Cómo se toman?', '¿Cómo lo tomo?', '¿Cada cuántas horas?', 'Vale. ¿Cada cuántas horas?', '¿Cuántas al día?'] },
+          { t: 'Vale. ¿Cómo las tomo?', alt: ['¿Cómo las tomo?', 'Gracias. ¿Cómo las tomo?', 'Vale, gracias. ¿Cómo las tomo?', '¿Y cómo las tomo?', '¿Cómo se toman?', 'Vale. ¿Cómo se toman?', '¿Cómo lo tomo?', '¿Cada cuántas horas?', 'Vale. ¿Cada cuántas horas?', '¿Cuántas al día?', 'Vale. ¿Y cómo las tomo?', 'Vale, gracias. ¿Cómo se toman?', '¿Cuántas veces al día?'] },
         ],
         model: 'Vale. ¿Cómo las tomo?',
       },
@@ -548,7 +551,8 @@ export default [
         app: ['Una cada ocho horas, después de comer.', 'Una pastilla cada ocho horas, con agua.'],
         task: { en: 'Say it back, to check you have it right.', he: 'חזרו על זה, כדי לוודא שהבנתם נכון.' },
         accept: [
-          { slot: 'number', t: '¿Una cada ocho horas?', alt: ['Una cada ocho horas.', 'Vale, una cada ocho horas.', 'Vale. Una cada ocho horas.', '¿Una pastilla cada ocho horas?', 'Una pastilla cada ocho horas.', '¿Cada ocho horas?', 'Cada ocho horas.', 'Vale, cada ocho horas.', '¿Una cada ocho horas, después de comer?', 'Una cada ocho horas, después de comer.', '¿Una cada ocho horas, con agua?', 'Una cada ocho horas, con agua.'] },
+          // (the dose said back is checked: only the dose she said, not any number)
+          { t: '¿Una cada ocho horas?', alt: ['Vale, una pastilla cada ocho horas.', 'Una cada ocho horas, ¿vale?', 'Vale, una cada ocho horas, después de comer.', 'Vale, una cada ocho horas, con agua.', 'Una cada ocho horas.', 'Vale, una cada ocho horas.', 'Vale. Una cada ocho horas.', '¿Una pastilla cada ocho horas?', 'Una pastilla cada ocho horas.', '¿Cada ocho horas?', 'Cada ocho horas.', 'Vale, cada ocho horas.', '¿Una cada ocho horas, después de comer?', 'Una cada ocho horas, después de comer.', '¿Una cada ocho horas, con agua?', 'Una cada ocho horas, con agua.'] },
         ],
         model: '¿Una cada ocho horas?',
       },
@@ -556,7 +560,7 @@ export default [
         app: ['Eso es. Son seis euros con noventa.', 'Exacto. Son ocho euros con cincuenta.'],
         task: { en: 'Say you will take it, and hand over the money.', he: 'אמרו שתיקחו את זה, ותנו את הכסף.' },
         accept: [
-          { t: 'Vale, me lo llevo. Aquí tiene.', alt: ['Me lo llevo. Aquí tiene.', 'Vale, me lo llevo.', 'Me lo llevo, gracias.', 'Me las llevo. Aquí tiene.', 'Vale, me las llevo.', 'Me las llevo.', 'Vale. Aquí tiene.', 'Aquí tiene.', 'Vale, gracias. Aquí tiene.'] },
+          { t: 'Vale, me lo llevo. Aquí tiene.', alt: ['Me lo llevo. Aquí tiene.', 'Vale, me lo llevo.', 'Me lo llevo, gracias.', 'Me las llevo. Aquí tiene.', 'Vale, me las llevo.', 'Me las llevo.', 'Vale. Aquí tiene.', 'Aquí tiene.', 'Vale, gracias. Aquí tiene.', 'Vale, me las llevo. Aquí tiene.'] },
           'es30:me_lo_llevo',
         ],
         model: 'Vale, me lo llevo. Aquí tiene.',
@@ -585,7 +589,7 @@ export default [
         app: ['Uf, qué calor hace hoy, ¿eh?', 'Hola. Qué calor hace hoy, ¿verdad?'],
         task: { en: 'Agree with her about the weather.', he: 'הסכימו איתה לגבי מזג האוויר.' },
         accept: [
-          { t: 'Sí, hace mucho calor.', alt: ['Sí, mucho calor.', 'Sí, hace muchísimo calor.', 'Sí, hoy hace mucho calor.', 'Hace mucho calor, sí.', 'Sí, qué calor.', 'Sí, ¡qué calor!', 'Uf, sí, ¡qué calor!', 'Sí, hace calor.', 'Sí, mucho.', 'Sí, muchísimo.', 'Uf, sí.', 'Sí, demasiado.'] },
+          { t: 'Sí, hace mucho calor.', alt: ['Sí, mucho calor.', 'Sí, hace muchísimo calor.', 'Sí, hoy hace mucho calor.', 'Hace mucho calor, sí.', 'Sí, qué calor.', 'Sí, ¡qué calor!', 'Uf, sí, ¡qué calor!', 'Sí, hace calor.', 'Sí, mucho.', 'Sí, muchísimo.', 'Uf, sí.', 'Sí, demasiado.', 'Uf, sí, hace mucho calor.', 'Sí, hace mucho calor hoy.'] },
           'es14:hace_calor',
         ],
         model: 'Sí, hace mucho calor.',
@@ -594,7 +598,7 @@ export default [
         app: ['Por cierto, soy Carmen, del quinto. ¿Y tú?', 'Oye, yo soy Carmen, vivo en el quinto. ¿Tú cómo te llamas?'],
         task: { en: 'Tell her your name.', he: 'אמרו לה איך קוראים לכם.' },
         accept: [
-          { slot: 'name', t: 'Soy Dani. Mucho gusto.', alt: ['Soy Dani.', 'Yo soy Dani.', 'Me llamo Dani.', 'Me llamo Dani. Mucho gusto.', 'Dani. Mucho gusto.', 'Soy Dani. Encantado.', 'Soy Dani. Encantada.', 'Encantado. Soy Dani.', 'Encantada. Soy Dani.', 'Hola, Carmen. Soy Dani.', 'Mucho gusto, Carmen. Soy Dani.', 'Yo me llamo Dani.'] },
+          { slot: 'name', t: 'Soy Dani. Mucho gusto.', alt: ['Soy Dani.', 'Yo soy Dani.', 'Me llamo Dani.', 'Me llamo Dani. Mucho gusto.', 'Dani. Mucho gusto.', 'Soy Dani. Encantado.', 'Soy Dani. Encantada.', 'Encantado. Soy Dani.', 'Encantada. Soy Dani.', 'Hola, Carmen. Soy Dani.', 'Mucho gusto, Carmen. Soy Dani.', 'Yo me llamo Dani.', 'Hola, soy Dani.', 'Hola, Carmen. Soy Dani. Mucho gusto.', 'Hola, Carmen. Me llamo Dani.', 'Yo soy Dani. Mucho gusto.', 'Me llamo Dani. Encantado.', 'Me llamo Dani. Encantada.', 'Encantada, Carmen. Yo soy Dani.', 'Encantado, Carmen. Yo soy Dani.'] },
         ],
         model: 'Soy Dani. Mucho gusto.',
       },
@@ -602,7 +606,7 @@ export default [
         app: ['Encantada. ¿Y cuánto tiempo llevas aquí?', 'Mucho gusto. ¿Llevas mucho tiempo en Madrid?'],
         task: { en: 'Say how long you have been here — a few weeks, or a few months.', he: 'אמרו כמה זמן אתם כאן — כמה שבועות, או כמה חודשים.' },
         accept: [
-          { slot: 'number', t: 'Llevo dos meses aquí.', alt: ['Llevo dos meses.', 'Llevo dos meses en Madrid.', 'Dos meses.', 'Solo dos meses.', 'No mucho, dos meses.', 'No, llevo dos meses.', 'Llevo dos semanas.', 'Dos semanas.', 'Solo dos semanas.', 'Llevo tres semanas en Madrid.', 'Llevo un mes.', 'Un mes.', 'Solo un mes.', 'Hace dos meses que estoy aquí.', 'Estoy aquí desde hace dos meses.', 'Llevo poco tiempo.', 'Muy poco.'] },
+          { slot: 'number', t: 'Llevo dos meses aquí.', alt: ['Llevo dos meses.', 'Llevo dos meses en Madrid.', 'Dos meses.', 'Solo dos meses.', 'No mucho, dos meses.', 'No, llevo dos meses.', 'Llevo dos semanas.', 'Dos semanas.', 'Solo dos semanas.', 'Llevo tres semanas en Madrid.', 'Llevo un mes.', 'Un mes.', 'Solo un mes.', 'Hace dos meses que estoy aquí.', 'Estoy aquí desde hace dos meses.', 'Llevo poco tiempo.', 'Muy poco.', 'Llevo un mes aquí.', 'Llevo un mes en Madrid.', 'Llevo dos semanas aquí.', 'Dos meses, más o menos.', 'Un mes, más o menos.', 'Poco, dos meses.'] },
           'es41:llevo_dos_meses',
           { t: 'No, acabo de llegar.', alt: ['Acabo de llegar.', 'Muy poco. Acabo de llegar.', 'Poco, acabo de llegar.'] },
         ],
@@ -627,9 +631,9 @@ export default [
         accept: [
           // (first: "No me gusta mucho" is not "Me gusta mucho" with a "no" in front; it goes the way of the rents)
           { t: 'No mucho. Es un poco caro.', alt: ['No me gusta mucho. Es un poco caro.', 'No me gusta mucho, es muy caro.', 'No mucho, es muy caro.', 'No me gusta mucho.', 'No me gusta.', 'No me encanta.', 'No mucho.', 'No, no me gusta mucho.'] },
-          { t: 'Sí, me gusta mucho.', alt: ['Me gusta mucho.', 'Sí, me encanta.', 'Me encanta.', 'Sí, mucho.', 'Sí, muchísimo.', 'Sí, me gusta mucho vivir aquí.', 'Sí, es muy bonito.', 'Sí, me gusta.'] },
+          { t: 'Sí, me gusta mucho.', alt: ['Me gusta mucho.', 'Sí, me encanta.', 'Me encanta.', 'Sí, mucho.', 'Sí, muchísimo.', 'Sí, me gusta mucho vivir aquí.', 'Sí, es muy bonito.', 'Sí, me gusta.', 'Sí, me gusta mucho el barrio.'] },
           'es10:me_encanta',
-          { t: 'Sí, pero es un poco caro.', alt: ['Me gusta, pero es un poco caro.', 'Sí, me gusta, pero es un poco caro.', 'Sí, pero es muy caro.', 'Me gusta, pero es muy caro.', 'Sí, pero es caro.', 'Sí, pero los pisos son muy caros.', 'Me gusta, pero los pisos son muy caros.'] },
+          { t: 'Sí, pero es un poco caro.', alt: ['Me gusta, pero es un poco caro.', 'Sí, me gusta, pero es un poco caro.', 'Sí, pero es muy caro.', 'Me gusta, pero es muy caro.', 'Sí, pero es caro.', 'Sí, pero los pisos son muy caros.', 'Me gusta, pero los pisos son muy caros.', 'Me gusta, pero es caro.', 'Me gusta mucho, pero es un poco caro.', 'Me gusta mucho, pero es muy caro.', 'Sí, me gusta mucho, pero es un poco caro.', 'Sí, me encanta, pero es un poco caro.', 'Sí, mucho, pero es un poco caro.'] },
         ],
         // a bit expensive (or not liked much): she talks about the rents
         next: { 0: 6, 3: 6 },
@@ -639,7 +643,7 @@ export default [
         app: ['¡Me alegro! ¿Y trabajas por aquí?', '¡Qué bien! ¿Y trabajas cerca?'],
         task: { en: 'Say yes, you work near here — or that you work from home.', he: 'אמרו שכן, אתם עובדים קרוב לכאן — או שאתם עובדים מהבית.' },
         accept: [
-          { t: 'Sí, trabajo cerca de aquí.', alt: ['Sí, trabajo aquí cerca.', 'Trabajo cerca de aquí.', 'Sí, trabajo muy cerca.', 'Sí, en el centro.', 'Sí, trabajo en el centro.', 'Sí, trabajo cerca.', 'Sí, cerca.'] },
+          { t: 'Sí, trabajo cerca de aquí.', alt: ['Sí, trabajo aquí cerca.', 'Trabajo cerca de aquí.', 'Sí, trabajo muy cerca.', 'Sí, en el centro.', 'Sí, trabajo en el centro.', 'Sí, trabajo cerca.', 'Sí, cerca.', 'Sí, muy cerca.'] },
           { t: 'No, trabajo desde casa.', alt: ['Trabajo desde casa.', 'No, trabajo en casa.', 'Trabajo en casa.', 'No, ahora trabajo desde casa.', 'No, trabajo desde casa, en el ordenador.'] },
         ],
         // on to her goodbye, past the turn about the rents
@@ -650,7 +654,7 @@ export default [
         app: ['Ya, Madrid es carísimo. ¿Y vives con tu familia?', 'Ya, los pisos aquí son carísimos. ¿Vives con tu familia?'],
         task: { en: 'Say no, you live with some friends — or say who you live with.', he: 'אמרו שלא, אתם גרים עם חברים — או אמרו עם מי אתם גרים.' },
         accept: [
-          { t: 'No, vivo con unos amigos.', alt: ['Vivo con unos amigos.', 'No, con unos amigos.', 'No, vivo con dos amigos.', 'No, vivo con dos amigas.', 'Vivo con dos amigas.', 'No, vivo con mi novia.', 'Vivo con mi novia.', 'No, con mi novia.', 'No, vivo con mi novio.', 'Vivo con mi novio.', 'No, con mi novio.', 'Sí, vivo con mi familia.', 'Sí, con mi familia.', 'No, vivo solo.', 'No, vivo sola.', 'Vivo solo.', 'Vivo sola.'] },
+          { t: 'No, vivo con unos amigos.', alt: ['Vivo con unos amigos.', 'No, con unos amigos.', 'No, vivo con dos amigos.', 'No, vivo con dos amigas.', 'Vivo con dos amigas.', 'No, vivo con mi novia.', 'Vivo con mi novia.', 'No, con mi novia.', 'No, vivo con mi novio.', 'Vivo con mi novio.', 'No, con mi novio.', 'Sí, vivo con mi familia.', 'Sí, con mi familia.', 'No, vivo solo.', 'No, vivo sola.', 'Vivo solo.', 'Vivo sola.', 'No, vivo con un amigo.', 'No, vivo con una amiga.', 'Vivo con un amigo.', 'Vivo con una amiga.', 'No, vivo con mi hermano.', 'No, vivo con mi hermana.', 'Sí, vivo con mis padres.', 'Vivo con mis padres.', 'Vivo con mis hijos.'] },
         ],
         model: 'No, vivo con unos amigos.',
       },
@@ -658,7 +662,7 @@ export default [
         app: ['Bueno, ya llegamos. Si necesitas algo, estoy en el quinto.', 'Bueno, este es tu piso. Ya sabes: si necesitas algo, en el quinto.'],
         task: { en: 'Thank her, and wish her a good day.', he: 'הודו לה, ואחלו לה יום טוב.' },
         accept: [
-          { t: 'Gracias. ¡Que tengas un buen día!', alt: ['Muchas gracias. ¡Que tengas un buen día!', 'Gracias, Carmen. ¡Que tengas un buen día!', 'Muchas gracias, Carmen. ¡Que tengas buen día!', 'Gracias. ¡Que tengas buen día!', 'Gracias. ¡Que pases un buen día!', 'Muchas gracias. ¡Que pases un buen día!', 'Gracias, igualmente.'] },
+          { t: 'Gracias. ¡Que tengas un buen día!', alt: ['Muchas gracias. ¡Que tengas un buen día!', 'Gracias, Carmen. ¡Que tengas un buen día!', 'Muchas gracias, Carmen. ¡Que tengas buen día!', 'Gracias. ¡Que tengas buen día!', 'Gracias. ¡Que pases un buen día!', 'Muchas gracias. ¡Que pases un buen día!', 'Gracias, igualmente.', 'Gracias, Carmen. Igualmente.'] },
           'es40:buen_dia',
           { t: 'Gracias. ¡Hasta luego!', alt: ['Muchas gracias. ¡Hasta luego!', 'Gracias, Carmen. ¡Hasta luego!', 'Muchas gracias, Carmen. Hasta luego.', 'Gracias. Adiós.'] },
         ],
@@ -676,7 +680,7 @@ export default [
         app: ['Peluquería Rosa, buenos días. ¿Dígame?', 'Peluquería Rosa, ¿dígame?'],
         task: { en: 'Greet her and say you would like to book a haircut.', he: 'ברכו לשלום ואמרו שאתם רוצים לקבוע תור לתספורת.' },
         accept: [
-          { t: 'Buenos días. Quería pedir cita para cortarme el pelo.', alt: ['Hola, buenos días. Quería pedir cita para cortarme el pelo.', 'Hola, quería pedir cita para cortarme el pelo.', 'Buenos días. Quería pedir una cita para cortarme el pelo.', 'Buenos días. Quería pedir hora para cortarme el pelo.', 'Buenos días. Quisiera pedir cita para cortarme el pelo.', 'Buenos días. Me gustaría pedir cita para cortarme el pelo.', 'Hola, quería pedir cita.', 'Buenos días. Quería pedir cita.', 'Quería pedir cita, por favor.', 'Quería pedir cita.'] },
+          { t: 'Buenos días. Quería pedir cita para cortarme el pelo.', alt: ['Hola, buenos días. Quería pedir cita para cortarme el pelo.', 'Hola, quería pedir cita para cortarme el pelo.', 'Buenos días. Quería pedir una cita para cortarme el pelo.', 'Buenos días. Quería pedir hora para cortarme el pelo.', 'Buenos días. Quisiera pedir cita para cortarme el pelo.', 'Buenos días. Me gustaría pedir cita para cortarme el pelo.', 'Hola, quería pedir cita.', 'Buenos días. Quería pedir cita.', 'Quería pedir cita, por favor.', 'Quería pedir cita.', 'Hola, quería pedir hora para cortarme el pelo.', 'Hola, buenos días. Quería pedir cita.', 'Buenos días. Quería pedir hora.', 'Hola, quería pedir hora.'] },
           'es47:cortarme_el_pelo',
           'es47:queria_pedir_cita',
         ],
@@ -686,7 +690,7 @@ export default [
         app: ['Muy bien. ¿Para qué día?', 'Claro. ¿Para cuándo la quiere?'],
         task: { en: 'Ask whether they have anything on Monday — or on another day.', he: 'שאלו אם יש להם משהו ביום שני — או ביום אחר.' },
         accept: [
-          { t: '¿Tiene algo para el lunes?', alt: ['¿Tiene algo el lunes?', '¿Tiene algo para el martes?', '¿Tiene algo el martes?', '¿Tiene algo para el miércoles?', '¿Tiene algo el miércoles?', '¿Tiene algo para el jueves?', '¿Tiene algo el jueves?', '¿Tiene algo para el viernes?', '¿Tiene algo el viernes?', '¿Tiene algo para el sábado?', '¿Tiene algo el sábado?', '¿Tiene algo para mañana?', '¿Tiene algo mañana?', '¿Tienen algo para el lunes?', 'Para el lunes, si puede ser.', 'El lunes, si puede ser.', '¿Para el lunes?', 'Para el lunes, por favor.'] },
+          { t: '¿Tiene algo para el lunes?', alt: ['¿Tiene algo el lunes?', '¿Tiene algo para el martes?', '¿Tiene algo el martes?', '¿Tiene algo para el miércoles?', '¿Tiene algo el miércoles?', '¿Tiene algo para el jueves?', '¿Tiene algo el jueves?', '¿Tiene algo para el viernes?', '¿Tiene algo el viernes?', '¿Tiene algo para el sábado?', '¿Tiene algo el sábado?', '¿Tiene algo para mañana?', '¿Tiene algo mañana?', '¿Tienen algo para el lunes?', 'Para el lunes, si puede ser.', 'El lunes, si puede ser.', '¿Para el lunes?', 'Para el lunes, por favor.', '¿Tienen algo el lunes?', '¿Tiene algo el lunes por la tarde?', 'El lunes, por favor.', '¿Hay algo para el lunes?', '¿Hay algo el lunes?'] },
           'es47:tiene_algo_lunes',
         ],
         model: '¿Tiene algo para el lunes?',
@@ -696,7 +700,7 @@ export default [
         task: { en: 'Say the afternoon suits you better — or ask whether they have anything earlier.', he: 'אמרו שאחר הצהריים מתאים לכם יותר — או שאלו אם יש משהו מוקדם יותר.' },
         accept: [
           'es47:me_viene_mejor_tarde',
-          { slot: 'time', t: 'Me viene mejor por la tarde, a las cinco y media.', alt: ['Me viene mejor por la tarde, a las seis.', 'Por la tarde, a las cinco y media.', 'Por la tarde, a las seis.', 'Mejor por la tarde.', 'Mejor por la tarde, a las cinco y media.', 'Mejor por la tarde, a las seis.', 'Por la tarde, por favor.', 'A las cinco y media, por favor.', 'A las seis, por favor.', 'Mejor a las cinco y media.', 'Mejor a las seis.', 'Me va mejor por la tarde.', 'A las cinco y media me viene bien.', 'A las seis me viene bien.', 'A las cinco y media me viene mejor.', 'A las seis me viene mejor.', 'Por la tarde.', 'A las cinco y media.', 'A las seis.'] },
+          { slot: 'time', t: 'Me viene mejor por la tarde, a las cinco y media.', alt: ['Me viene mejor por la tarde, a las seis.', 'Por la tarde, a las cinco y media.', 'Por la tarde, a las seis.', 'Mejor por la tarde.', 'Mejor por la tarde, a las cinco y media.', 'Mejor por la tarde, a las seis.', 'Por la tarde, por favor.', 'A las cinco y media, por favor.', 'A las seis, por favor.', 'Mejor a las cinco y media.', 'Mejor a las seis.', 'Me va mejor por la tarde.', 'A las cinco y media me viene bien.', 'A las seis me viene bien.', 'A las cinco y media me viene mejor.', 'A las seis me viene mejor.', 'Por la tarde.', 'A las cinco y media.', 'A las seis.', 'Me viene mejor a las cinco y media.', 'Me viene mejor a las seis.', 'A las cinco y media, por la tarde.', 'A las seis, por la tarde.'] },
           'es47:no_tiene_nada_antes',
           { t: '¿No tiene nada más temprano?', alt: ['¿Tiene algo antes?', '¿Y antes, no tiene nada?', '¿No tiene nada más pronto?', '¿Tiene algo más temprano?'] },
         ],
@@ -709,7 +713,7 @@ export default [
         task: { en: 'Say yes, that time is fine.', he: 'אמרו שכן, השעה הזאת מתאימה.' },
         accept: [
           { t: 'Sí, me viene bien.', alt: ['Sí, me va bien.', 'Sí, está bien.', 'Sí, perfecto.', 'Vale, perfecto.', 'Vale, me viene bien.', 'Sí, muy bien.', 'Vale.', 'Sí, de acuerdo.', 'Vale, de acuerdo.'] },
-          { slot: 'time', t: 'Sí, a las diez está bien.', alt: ['Sí, a las diez me viene bien.', 'Vale, a las diez.', 'Sí, a las nueve y media está bien.', 'Sí, a las nueve y media me va bien.', 'Vale, a las nueve y media.', 'A las diez está bien.', 'A las nueve y media está bien.'] },
+          { slot: 'time', t: 'Sí, a las diez está bien.', alt: ['Sí, a las diez me viene bien.', 'Vale, a las diez.', 'Sí, a las nueve y media está bien.', 'Sí, a las nueve y media me va bien.', 'Vale, a las nueve y media.', 'A las diez está bien.', 'A las nueve y media está bien.', 'Vale, a las diez está bien.', 'Vale, a las nueve y media está bien.'] },
         ],
         model: 'Sí, me viene bien.',
       },
@@ -727,7 +731,7 @@ export default [
         task: { en: 'The line is bad and she spoke fast. Say you cannot hear well, and ask her to repeat.', he: 'הקו גרוע והיא דיברה מהר. אמרו שאתם לא שומעים טוב, ובקשו שתחזור על זה.' },
         repair: true,
         accept: [
-          { t: 'Perdone, se oye fatal. ¿Puede repetir?', alt: ['Se oye fatal. ¿Puede repetir?', 'Se oye muy mal. ¿Puede repetir?', 'Perdone, se oye muy mal. ¿Puede repetir?', 'Perdone, no la oigo bien. ¿Puede repetir?', 'Perdone, no le oigo bien. ¿Puede repetir?', 'No la oigo bien. ¿Puede repetir?', 'Perdone, no la oigo bien.', 'Perdone, se oye fatal.', 'Perdone, ¿puede repetir?', '¿Puede repetir, por favor?', 'Perdón, ¿puede repetir?', 'Perdón, se oye fatal.', 'No le oigo bien. ¿Puede repetir?', 'No la oigo bien.', 'Se oye fatal.', '¿Puede repetir?'] },
+          { t: 'Perdone, se oye fatal. ¿Puede repetir?', alt: ['Se oye fatal. ¿Puede repetir?', 'Se oye muy mal. ¿Puede repetir?', 'Perdone, se oye muy mal. ¿Puede repetir?', 'Perdone, no la oigo bien. ¿Puede repetir?', 'Perdone, no le oigo bien. ¿Puede repetir?', 'No la oigo bien. ¿Puede repetir?', 'Perdone, no la oigo bien.', 'Perdone, se oye fatal.', 'Perdone, ¿puede repetir?', '¿Puede repetir, por favor?', 'Perdón, ¿puede repetir?', 'Perdón, se oye fatal.', 'No le oigo bien. ¿Puede repetir?', 'No la oigo bien.', 'Se oye fatal.', '¿Puede repetir?', 'Perdone, no oigo bien.', 'No oigo bien. ¿Puede repetir?', 'Perdone, ¿puede repetir? Se oye fatal.', 'No le oigo. ¿Puede repetir?', 'Perdone, no la oigo. ¿Puede repetir?'] },
           'es46:se_oye_fatal',
           'es46:no_te_oigo_bien',
         ],
@@ -737,7 +741,7 @@ export default [
         app: ['Le decía: le mando un mensaje. Y si no puede venir, llámenos antes.', 'Que le mando un mensaje. Y si no puede venir, llame antes, por favor.'],
         task: { en: 'Say OK, thank her and say goodbye.', he: 'אמרו בסדר, הודו לה ונפרדו.' },
         accept: [
-          { t: 'Vale, gracias. Adiós.', alt: ['Vale, muchas gracias. Adiós.', 'Vale, muchas gracias. ¡Hasta luego!', 'Muy bien, gracias. Adiós.', 'Vale, perfecto. Gracias. Adiós.', 'De acuerdo, gracias. Adiós.', 'Perfecto, gracias. Adiós.', 'Vale, muchas gracias.', 'Gracias. Adiós.'] },
+          { t: 'Vale, gracias. Adiós.', alt: ['Vale, muchas gracias. Adiós.', 'Vale, muchas gracias. ¡Hasta luego!', 'Muy bien, gracias. Adiós.', 'Vale, perfecto. Gracias. Adiós.', 'De acuerdo, gracias. Adiós.', 'Perfecto, gracias. Adiós.', 'Vale, muchas gracias.', 'Gracias. Adiós.', 'Vale, perfecto. Muchas gracias. Adiós.', 'De acuerdo. Muchas gracias. Hasta luego.', 'Vale, gracias. Hasta luego.'] },
           'es01:adios',
           'es01:hasta_luego',
           'es01:gracias',
@@ -756,7 +760,7 @@ export default [
         app: ['Buenas tardes. ¿Adónde le llevo?', 'Hola, buenas tardes. ¿Adónde vamos?'],
         task: { en: 'Your hotel is at Calle Mayor 24. Tell the driver where to take you.', he: 'המלון שלכם ב־Calle Mayor 24. אמרו לנהג לאן לנסוע.' },
         accept: [
-          { slot: 'number', t: 'A la calle Mayor, número veinticuatro, por favor.', alt: ['A la calle Mayor, veinticuatro, por favor.', 'Calle Mayor, número veinticuatro, por favor.', 'Calle Mayor, veinticuatro, por favor.', 'Calle Mayor, veinticuatro.', 'A la calle Mayor, número veinticuatro.', 'A la calle Mayor, veinticuatro.', 'Quiero ir a la calle Mayor, número veinticuatro.', 'Voy a la calle Mayor, número veinticuatro.', 'Vamos a la calle Mayor, número veinticuatro.', 'Al número veinticuatro de la calle Mayor, por favor.', 'Calle Mayor, número veinticuatro.', 'Al número veinticuatro de la calle Mayor.'] },
+          { t: 'A la calle Mayor, número veinticuatro, por favor.', alt: ['Hola. A la calle Mayor, veinticuatro, por favor.', 'Buenas tardes. A la calle Mayor, número veinticuatro, por favor.', 'Buenas tardes. A la calle Mayor, veinticuatro, por favor.', 'A la calle Mayor, veinticuatro, por favor.', 'Calle Mayor, número veinticuatro, por favor.', 'Calle Mayor, veinticuatro, por favor.', 'Calle Mayor, veinticuatro.', 'A la calle Mayor, número veinticuatro.', 'A la calle Mayor, veinticuatro.', 'Quiero ir a la calle Mayor, número veinticuatro.', 'Voy a la calle Mayor, número veinticuatro.', 'Vamos a la calle Mayor, número veinticuatro.', 'Al número veinticuatro de la calle Mayor, por favor.', 'Calle Mayor, número veinticuatro.', 'Al número veinticuatro de la calle Mayor.'] },
         ],
         model: 'A la calle Mayor, número veinticuatro, por favor.',
       },
@@ -764,8 +768,8 @@ export default [
         app: ['Muy bien. ¿Es la primera vez que viene a Madrid?', 'Vale. ¿Es su primera vez en Madrid?'],
         task: { en: 'Say yes, it is your first time — or that you have been here before.', he: 'אמרו שכן, זו הפעם הראשונה — או שכבר הייתם כאן.' },
         accept: [
-          { t: 'Sí, es la primera vez.', alt: ['Sí, es mi primera vez.', 'Sí, la primera vez.', 'Sí, primera vez.', 'Sí, es la primera.', 'Sí, es la primera vez que vengo.'] },
-          { t: 'No, ya he estado aquí.', alt: ['No, ya he estado en Madrid.', 'No, ya he estado.', 'No, ya estuve aquí.', 'No, estuve aquí el año pasado.', 'No, estuve en Madrid el año pasado.', 'No, vine el año pasado.', 'No, ya había estado.', 'No, he estado dos veces.', 'No, es la segunda vez.'] },
+          { t: 'Sí, es la primera vez.', alt: ['Sí, es mi primera vez.', 'Sí, la primera vez.', 'Sí, primera vez.', 'Sí, es la primera.', 'Sí, es la primera vez que vengo.', 'Sí, es la primera vez en Madrid.', 'Sí, es mi primera vez en Madrid.', 'Sí, la primera.'] },
+          { t: 'No, ya he estado aquí.', alt: ['No, ya he estado en Madrid.', 'No, ya he estado.', 'No, ya estuve aquí.', 'No, estuve aquí el año pasado.', 'No, estuve en Madrid el año pasado.', 'No, vine el año pasado.', 'No, ya había estado.', 'No, he estado dos veces.', 'No, es la segunda vez.', 'No, no es la primera vez.', 'No es la primera vez.', 'No, estuve aquí hace dos años.', 'No, ya estuve aquí el año pasado.'] },
         ],
         // been before: asked when
         next: { 1: 3 },
@@ -775,7 +779,7 @@ export default [
         app: ['¡Le va a encantar! ¿Y cuántos días se queda?', '¡Pues le va a gustar mucho! ¿Cuántos días va a estar?'],
         task: { en: 'Say how many days you are staying.', he: 'אמרו כמה ימים אתם נשארים.' },
         accept: [
-          { slot: 'number', t: 'Cinco días.', alt: ['Me quedo cinco días.', 'Voy a estar cinco días.', 'Cinco días, más o menos.', 'Solo tres días.', 'Diez días.', 'Una semana.', 'Me quedo una semana.', 'Voy a estar una semana.', 'Una semana, más o menos.', 'Un fin de semana.'] },
+          { slot: 'number', t: 'Cinco días.', alt: ['Me quedo cinco días.', 'Voy a estar cinco días.', 'Cinco días, más o menos.', 'Solo tres días.', 'Diez días.', 'Una semana.', 'Me quedo una semana.', 'Voy a estar una semana.', 'Una semana, más o menos.', 'Un fin de semana.', 'Me quedo dos semanas.', 'Dos semanas.'] },
         ],
         next: { 0: 4 },
         model: 'Cinco días.',
@@ -785,13 +789,13 @@ export default [
         task: { en: 'Say when — last year, for example.', he: 'אמרו מתי — בשנה שעברה, למשל.' },
         accept: [
           'es28:ano_pasado',
-          { slot: 'number', t: 'El año pasado.', alt: ['Estuve el año pasado.', 'Vine el año pasado.', 'En verano, el año pasado.', 'Hace dos años.', 'Estuve hace dos años.', 'Vine hace dos años.', 'Hace un año.', 'En agosto.', 'En marzo, el año pasado.', 'En dos mil veintidós.'] },
+          { slot: 'number', t: 'El año pasado.', alt: ['Estuve el año pasado.', 'Vine el año pasado.', 'En verano, el año pasado.', 'Hace dos años.', 'Estuve hace dos años.', 'Vine hace dos años.', 'Hace un año.', 'En agosto.', 'En marzo, el año pasado.', 'En dos mil veintidós.', 'Estuve aquí el año pasado.', 'Vine aquí el año pasado.'] },
         ],
         model: 'El año pasado.',
       },
       {
         // said fast, with words the learner has not met (indicando, indica, casi)
-        app: ['Bueno, ya estamos en la calle Mayor. ¿Me va indicando usted, que el hotel no lo conozco?', 'Ya casi estamos. Oiga, ¿me indica usted por dónde se va al hotel? Es que no lo conozco.'],
+        app: ['Bueno, ya casi estamos. ¿Me va indicando usted, que el hotel no lo conozco?', 'Ya casi estamos. Oiga, ¿me indica usted por dónde se va al hotel? Es que no lo conozco.'],
         task: { en: 'You did not catch that. Ask the driver to say it again.', he: 'לא קלטתם. בקשו מהנהג שיגיד את זה שוב.' },
         repair: true,
         accept: [
@@ -802,9 +806,9 @@ export default [
       },
       {
         app: ['El hotel no lo conozco. ¿Por dónde voy?', 'No conozco el hotel. ¿Por dónde se va?'],
-        task: { en: 'The hotel is past the traffic lights, on the left. Tell the driver the way.', he: 'המלון נמצא אחרי הרמזור, בצד שמאל. הסבירו לנהג איך להגיע.' },
+        task: { en: 'To reach the hotel, you go straight on to the traffic lights and turn left there. Tell the driver the way.', he: 'כדי להגיע למלון ממשיכים ישר עד הרמזור, ושם פונים שמאלה. הסבירו לנהג איך להגיע.' },
         accept: [
-          { t: 'Siga recto hasta el semáforo y gire a la izquierda, por favor.', alt: ['Siga todo recto hasta el semáforo y gire a la izquierda.', 'Siga todo recto hasta el semáforo y luego gire a la izquierda.', 'Siga recto hasta el semáforo y luego a la izquierda.', 'Siga recto hasta el semáforo y después gire a la izquierda.', 'Siga hasta el semáforo y gire a la izquierda.', 'Siga todo recto hasta el semáforo, y a la izquierda.', 'Todo recto hasta el semáforo y luego a la izquierda.', 'Todo recto hasta el semáforo, y luego a la izquierda, por favor.', 'Hasta el semáforo y a la izquierda, por favor.', 'Siga recto hasta el semáforo y gire a la izquierda.', 'Hasta el semáforo y a la izquierda.'] },
+          { t: 'Siga recto hasta el semáforo y gire a la izquierda, por favor.', alt: ['Siga todo recto hasta el semáforo y gire a la izquierda.', 'Siga todo recto hasta el semáforo y luego gire a la izquierda.', 'Siga recto hasta el semáforo y luego a la izquierda.', 'Siga recto hasta el semáforo y después gire a la izquierda.', 'Siga hasta el semáforo y gire a la izquierda.', 'Siga todo recto hasta el semáforo, y a la izquierda.', 'Todo recto hasta el semáforo y luego a la izquierda.', 'Todo recto hasta el semáforo, y luego a la izquierda, por favor.', 'Hasta el semáforo y a la izquierda, por favor.', 'Siga recto hasta el semáforo y gire a la izquierda.', 'Hasta el semáforo y a la izquierda.', 'Siga todo recto hasta el semáforo y luego a la izquierda.', 'Recto hasta el semáforo y a la izquierda.', 'Siga recto. En el semáforo, a la izquierda.', 'Siga recto y en el semáforo gire a la izquierda.'] },
           'es48:siga_hasta_semaforo',
         ],
         model: 'Siga recto hasta el semáforo y gire a la izquierda, por favor.',
@@ -814,7 +818,7 @@ export default [
         task: { en: 'Ask whether you can pay by card.', he: 'שאלו אם אפשר לשלם בכרטיס.' },
         accept: [
           'es12:puedo_tarjeta',
-          { t: '¿Puedo pagar con tarjeta?', alt: ['Vale. ¿Puedo pagar con tarjeta?', 'Gracias. ¿Puedo pagar con tarjeta?', '¿Se puede pagar con tarjeta?', '¿Puedo pagar con la tarjeta?', '¿Acepta tarjeta?', '¿Con tarjeta, se puede?'] },
+          { t: '¿Puedo pagar con tarjeta?', alt: ['Vale. ¿Puedo pagar con tarjeta?', 'Gracias. ¿Puedo pagar con tarjeta?', '¿Se puede pagar con tarjeta?', '¿Puedo pagar con la tarjeta?', '¿Acepta tarjeta?', '¿Con tarjeta, se puede?', 'Vale, gracias. ¿Puedo pagar con tarjeta?', 'Vale. ¿Acepta tarjeta?'] },
         ],
         model: '¿Puedo pagar con tarjeta?',
       },
@@ -841,7 +845,7 @@ export default [
         app: ['¡Hola! ¿Te puedo ayudar en algo?', 'Hola, buenas. ¿Qué necesitas?'],
         task: { en: 'Say, politely, that there is a problem: you bought this shirt yesterday, but it is small.', he: 'אמרו בנימוס שיש בעיה: קניתם את החולצה הזאת אתמול, אבל היא קטנה.' },
         accept: [
-          { t: 'Perdona, compré esta camisa ayer, pero es pequeña.', alt: ['Compré esta camisa ayer, pero es pequeña.', 'Compré esta camisa ayer, pero es muy pequeña.', 'Compré esta camisa ayer, pero es un poco pequeña.', 'Ayer compré esta camisa, pero es pequeña.', 'Ayer compré esta camisa, pero es muy pequeña.', 'Perdone, compré esta camisa ayer, pero es pequeña.', 'Compré esta camisa ayer, pero me queda pequeña.', 'Compré esta camisa ayer y es pequeña.', 'Esta camisa es pequeña. La compré ayer.', 'La compré ayer, pero es pequeña.', 'Compré esta camisa ayer, pero es pequeña para mí.'] },
+          { t: 'Perdona, compré esta camisa ayer, pero es pequeña.', alt: ['Compré esta camisa ayer, pero es pequeña.', 'Compré esta camisa ayer, pero es muy pequeña.', 'Compré esta camisa ayer, pero es un poco pequeña.', 'Ayer compré esta camisa, pero es pequeña.', 'Ayer compré esta camisa, pero es muy pequeña.', 'Perdone, compré esta camisa ayer, pero es pequeña.', 'Compré esta camisa ayer, pero me queda pequeña.', 'Compré esta camisa ayer y es pequeña.', 'Esta camisa es pequeña. La compré ayer.', 'La compré ayer, pero es pequeña.', 'Compré esta camisa ayer, pero es pequeña para mí.', 'Hola, compré esta camisa ayer, pero es pequeña.', 'Hola, compré esta camisa ayer, pero me queda pequeña.', 'Hola. Ayer compré esta camisa, pero me queda pequeña.', 'Hola, perdona. Compré esta camisa ayer, pero es pequeña.', 'Perdona, compré esta camisa ayer y es muy pequeña.', 'Hola, tengo un problema. Compré esta camisa ayer, pero es pequeña.'] },
         ],
         model: 'Perdona, compré esta camisa ayer, pero es pequeña.',
       },
@@ -850,8 +854,8 @@ export default [
         task: { en: 'Say you would like to change it for a bigger one — or that you would rather have the money back.', he: 'אמרו שאתם רוצים להחליף אותה בגדולה יותר — או שאתם מעדיפים לקבל את הכסף בחזרה.' },
         accept: [
           // (first: "No quiero cambiarla" is not "Quiero cambiarla" with a "no" in front)
-          { t: 'Prefiero el dinero, por favor.', alt: ['Prefiero el dinero.', 'El dinero, por favor.', 'Quiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'Prefiero que me devolváis el dinero.', 'El dinero.', 'Quiero el dinero.', 'Mejor el dinero.', 'No quiero cambiarla. Prefiero el dinero.', 'No, prefiero el dinero.', 'No quiero cambiarla.', 'No, no quiero cambiarla.', 'No quiero cambiarla por una más grande.'] },
-          { t: 'La quiero cambiar por una más grande.', alt: ['Quiero cambiarla por una más grande.', 'Prefiero cambiarla por una más grande.', 'Cambiarla por una más grande, por favor.', 'Quiero cambiarla, por favor.', 'Prefiero cambiarla.', 'Cambiarla, por favor.', 'Una más grande, por favor.', '¿Tienes una más grande?', '¿Tienes otra talla?', '¿La tienes en otra talla?', '¿Tienes esta camisa en otra talla?', 'Quiero otra talla, por favor.', 'Prefiero otra talla.', 'Cambiarla por una más grande.', 'Quiero cambiarla.', 'Cambiarla.', 'Una más grande.', 'Quiero otra talla.'] },
+          { t: 'Prefiero el dinero, por favor.', alt: ['Prefiero el dinero.', 'El dinero, por favor.', 'Quiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'Prefiero que me devolváis el dinero.', 'El dinero.', 'Quiero el dinero.', 'Mejor el dinero.', 'No quiero cambiarla. Prefiero el dinero.', 'No, prefiero el dinero.', 'No quiero cambiarla.', 'No, no quiero cambiarla.', 'No quiero cambiarla por una más grande.', 'No la quiero cambiar.', 'No, no la quiero cambiar.', 'No la quiero cambiar por una más grande.', 'No quiero otra talla.'] },
+          { t: 'La quiero cambiar por una más grande.', alt: ['Quiero cambiarla por una más grande.', 'Prefiero cambiarla por una más grande.', 'Cambiarla por una más grande, por favor.', 'Quiero cambiarla, por favor.', 'Prefiero cambiarla.', 'Cambiarla, por favor.', 'Una más grande, por favor.', '¿Tienes una más grande?', '¿Tienes otra talla?', '¿La tienes en otra talla?', '¿Tienes esta camisa en otra talla?', 'Quiero otra talla, por favor.', 'Prefiero otra talla.', 'Cambiarla por una más grande.', 'Quiero cambiarla.', 'Cambiarla.', 'Una más grande.', 'Quiero otra talla.', 'La quiero cambiar.', 'Quiero cambiarla por otra más grande.', 'Quiero cambiarla por una talla más grande.', 'Mejor cambiarla.'] },
           'es29:otra_talla',
         ],
         // the money back: asked how it was paid
@@ -862,7 +866,7 @@ export default [
         app: ['Muy bien. Esta es la cuarenta, ¿no?', 'Vale. ¿Qué talla es? ¿La cuarenta?'],
         task: { en: 'Say yes, and ask for size 42.', he: 'אמרו שכן, ובקשו מידה 42.' },
         accept: [
-          { slot: 'number', t: 'Sí. ¿Tienes la cuarenta y dos?', alt: ['¿Tienes la cuarenta y dos?', 'Sí, ¿tienes la cuarenta y dos?', '¿Tiene la cuarenta y dos?', 'Sí. ¿La tienes en la cuarenta y dos?', '¿La tienes en la cuarenta y dos?', 'Sí. La cuarenta y dos, por favor.', 'La cuarenta y dos, por favor.', 'Sí, quiero la cuarenta y dos.', 'Quiero la cuarenta y dos.', 'Sí. Una cuarenta y dos, por favor.', 'Sí. ¿Tienes una cuarenta y dos?', 'Sí. La cuarenta y dos.', 'La cuarenta y dos.', 'Sí. Una cuarenta y dos.'] },
+          { t: 'Sí. ¿Tienes la cuarenta y dos?', alt: ['Sí, la cuarenta. ¿Tienes la cuarenta y dos?', 'Sí. ¿La tienes en cuarenta y dos?', 'Sí, la cuarenta y dos, por favor.', 'Cuarenta y dos, por favor.', 'Cuarenta y dos.', '¿Tienes la cuarenta y dos?', 'Sí, ¿tienes la cuarenta y dos?', '¿Tiene la cuarenta y dos?', 'Sí. ¿La tienes en la cuarenta y dos?', '¿La tienes en la cuarenta y dos?', 'Sí. La cuarenta y dos, por favor.', 'La cuarenta y dos, por favor.', 'Sí, quiero la cuarenta y dos.', 'Quiero la cuarenta y dos.', 'Sí. Una cuarenta y dos, por favor.', 'Sí. ¿Tienes una cuarenta y dos?', 'Sí. La cuarenta y dos.', 'La cuarenta y dos.', 'Sí. Una cuarenta y dos.'] },
         ],
         model: 'Sí. ¿Tienes la cuarenta y dos?',
       },
@@ -884,8 +888,8 @@ export default [
         task: { en: 'Say you like it and you will take it — or that you do not like it much, and you would rather have the money back.', he: 'אמרו שהיא מוצאת חן בעיניכם ושתיקחו אותה — או שהיא לא כל כך מוצאת חן בעיניכם, ושאתם מעדיפים את הכסף.' },
         accept: [
           // (first: "No me la llevo" is not "Me la llevo" with a "no" in front)
-          { t: 'No me gusta mucho. Prefiero el dinero.', alt: ['No me gusta. Prefiero el dinero.', 'No me gusta mucho. El dinero, por favor.', 'No, gracias. Prefiero el dinero.', 'No, prefiero el dinero.', 'Prefiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'No me gusta mucho. El dinero.', 'Prefiero el dinero.', 'Mejor el dinero.', 'No me gusta mucho.', 'No me gusta.', 'No me la llevo.', 'No me lo llevo.', 'No me encanta.'] },
-          { t: 'Me gusta. Me la llevo.', alt: ['Sí, me gusta. Me la llevo.', 'Me gusta mucho. Me la llevo.', 'Me encanta. Me la llevo.', 'Me parece bien. Me la llevo.', 'Es muy bonita. Me la llevo.', 'Sí, me la llevo.', 'Me la llevo.', 'Me gusta, me la llevo.', 'Sí, me gusta. Me la llevo, gracias.'] },
+          { t: 'No me gusta mucho. Prefiero el dinero.', alt: ['No me gusta. Prefiero el dinero.', 'No me gusta mucho. El dinero, por favor.', 'No, gracias. Prefiero el dinero.', 'No, prefiero el dinero.', 'Prefiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'No me gusta mucho. El dinero.', 'Prefiero el dinero.', 'Mejor el dinero.', 'No me gusta mucho.', 'No me gusta.', 'No me la llevo.', 'No me lo llevo.', 'No me encanta.', 'No me gusta. El dinero, por favor.'] },
+          { t: 'Me gusta. Me la llevo.', alt: ['Sí, me gusta. Me la llevo.', 'Me gusta mucho. Me la llevo.', 'Me encanta. Me la llevo.', 'Me parece bien. Me la llevo.', 'Es muy bonita. Me la llevo.', 'Sí, me la llevo.', 'Me la llevo.', 'Me gusta, me la llevo.', 'Sí, me gusta. Me la llevo, gracias.', 'Vale, me la llevo.'] },
           'es30:me_lo_llevo',
         ],
         // not liked: the money back; taken: done
@@ -905,7 +909,7 @@ export default [
         app: ['Perfecto. Pues ya está. ¿Algo más?', 'Muy bien, ya está. ¿Necesitas algo más?'],
         task: { en: 'Say that is all, thank her and say goodbye.', he: 'אמרו שזה הכול, הודו לה ונפרדו.' },
         accept: [
-          { t: 'Eso es todo, gracias. ¡Adiós!', alt: ['No, eso es todo, gracias. Adiós.', 'Eso es todo. Muchas gracias.', 'No, eso es todo. ¡Gracias!', 'Nada más, gracias. Adiós.', 'No, nada más, gracias. ¡Hasta luego!', 'Nada más, muchas gracias.', 'No, gracias. ¡Adiós!', 'No, gracias. ¡Hasta luego!'] },
+          { t: 'Eso es todo, gracias. ¡Adiós!', alt: ['No, eso es todo, gracias. Adiós.', 'Eso es todo. Muchas gracias.', 'No, eso es todo. ¡Gracias!', 'Nada más, gracias. Adiós.', 'No, nada más, gracias. ¡Hasta luego!', 'Nada más, muchas gracias.', 'No, gracias. ¡Adiós!', 'No, gracias. ¡Hasta luego!', 'No, eso es todo. Muchas gracias. ¡Adiós!', 'Nada más, gracias. ¡Hasta luego!'] },
           'es29:eso_es_todo',
           'es61:nada_mas',
         ],
@@ -923,7 +927,7 @@ export default [
         app: ['Buenas tardes. ¿Qué le ha pasado?', 'Buenas tardes. Dígame, ¿en qué puedo ayudarle?'],
         task: { en: 'Say you would like to report a theft: your wallet has been stolen.', he: 'אמרו שאתם רוצים להגיש תלונה על גניבה: גנבו לכם את הארנק.' },
         accept: [
-          { t: 'Quería denunciar un robo. Me han robado la cartera.', alt: ['Me han robado la cartera. Quería denunciar un robo.', 'Quería denunciar un robo: me han robado la cartera.', 'Quiero denunciar un robo. Me han robado la cartera.', 'Me han robado la cartera en el metro.', 'Buenas tardes. Me han robado la cartera.', 'Buenas tardes. Quería denunciar un robo.', 'Me han robado la cartera.', 'Me robaron la cartera.'] },
+          { t: 'Quería denunciar un robo. Me han robado la cartera.', alt: ['Me han robado la cartera. Quería denunciar un robo.', 'Quería denunciar un robo: me han robado la cartera.', 'Quiero denunciar un robo. Me han robado la cartera.', 'Me han robado la cartera en el metro.', 'Buenas tardes. Me han robado la cartera.', 'Buenas tardes. Quería denunciar un robo.', 'Me han robado la cartera.', 'Me robaron la cartera.', 'Buenas tardes. Quería denunciar un robo. Me han robado la cartera.', 'Hola, me han robado la cartera.', 'Hola. Quería denunciar un robo.', 'Me han robado la cartera en el metro esta mañana.'] },
           'es59:queria_denunciar_robo',
           'es59:me_han_robado_cartera',
         ],
@@ -933,7 +937,7 @@ export default [
         app: ['Vaya, lo siento. ¿Dónde ha sido?', 'Lo siento. ¿Y dónde ocurrió?'],
         task: { en: 'Say it was on the metro, this morning.', he: 'אמרו שזה היה במטרו, הבוקר.' },
         accept: [
-          { t: 'En el metro, esta mañana.', alt: ['Fue en el metro, esta mañana.', 'Ha sido en el metro, esta mañana.', 'Esta mañana, en el metro.', 'En el metro, hoy por la mañana.', 'En el metro.', 'Fue en el metro.', 'Ha sido en el metro.'] },
+          { t: 'En el metro, esta mañana.', alt: ['Fue en el metro, esta mañana.', 'Ha sido en el metro, esta mañana.', 'Esta mañana, en el metro.', 'En el metro, hoy por la mañana.', 'En el metro.', 'Fue en el metro.', 'Ha sido en el metro.', 'Ha sido esta mañana en el metro.', 'Fue esta mañana, en el metro.'] },
           { slot: 'time', t: 'En el metro, a las nueve.', alt: ['En el metro, a las nueve y media.', 'En el metro, a las nueve y cuarto.', 'En el metro, a las nueve menos cuarto.', 'Fue en el metro, a las nueve.', 'Fue en el metro, a las nueve y media.', 'Ha sido en el metro, a las nueve.', 'A las nueve, en el metro.', 'A las nueve y media, en el metro.', 'En el metro, esta mañana, a las nueve.', 'Esta mañana a las nueve, en el metro.'] },
         ],
         model: 'En el metro, esta mañana.',
@@ -942,8 +946,8 @@ export default [
         app: ['¿Vio a la persona?', '¿Y vio quién fue?'],
         task: { en: 'Say yes: it was a tall young man with a beard — or say you did not see anything.', he: 'אמרו שכן: זה היה בחור צעיר וגבוה עם זקן — או שלא ראיתם כלום.' },
         accept: [
-          { t: 'Sí, era un chico alto y joven, con barba.', alt: ['Sí, era alto y joven, con barba.', 'Sí, un chico alto y joven, con barba.', 'Era un chico alto, con barba.', 'Sí, un chico alto, con barba.', 'Sí, era un chico joven y alto, con barba.', 'Sí. Era alto y llevaba barba.', 'Era alto y joven, y llevaba barba.', 'Sí, era alto, joven y tenía barba.', 'Sí, era un hombre alto, con barba.', 'Sí: alto, joven y con barba.'] },
-          { t: 'No, no vi nada.', alt: ['No, no lo vi.', 'No, no vi a nadie.', 'No, no vi nada, lo siento.', 'No, no he visto nada.', 'No, no lo he visto.', 'No sé, no lo vi.', 'No.'] },
+          { t: 'Sí, era un chico alto y joven, con barba.', alt: ['Sí, era alto y joven, con barba.', 'Sí, un chico alto y joven, con barba.', 'Era un chico alto, con barba.', 'Sí, un chico alto, con barba.', 'Sí, era un chico joven y alto, con barba.', 'Sí. Era alto y llevaba barba.', 'Era alto y joven, y llevaba barba.', 'Sí, era alto, joven y tenía barba.', 'Sí, era un hombre alto, con barba.', 'Sí: alto, joven y con barba.', 'Sí, era un chico alto, joven, con barba.', 'Sí, era alto y tenía barba.', 'Sí. Era un chico alto, joven y con barba.'] },
+          { t: 'No, no vi nada.', alt: ['No, no lo vi.', 'No, no vi a nadie.', 'No, no vi nada, lo siento.', 'No, no he visto nada.', 'No, no lo he visto.', 'No sé, no lo vi.', 'No.', 'No, no he visto a nadie.', 'No, no vi a la persona.'] },
         ],
         // nothing seen: no questions about him
         next: { 1: 4 },
@@ -953,8 +957,8 @@ export default [
         app: ['¿Y qué ropa llevaba?', '¿Y cómo iba vestido? ¿Qué llevaba?'],
         task: { en: 'Say what he was wearing — a blue shirt, for example.', he: 'אמרו מה הוא לבש — חולצה כחולה, למשל.' },
         accept: [
-          { t: 'Llevaba una camisa azul.', alt: ['Una camisa azul.', 'Llevaba una camisa azul y gafas.', 'Llevaba gafas y una camisa azul.', 'Creo que llevaba una camisa azul.', 'Una camisa azul, creo.', 'Llevaba una camisa blanca.', 'Una camisa blanca.', 'Llevaba una camisa negra.', 'Una camisa negra.', 'Llevaba una camisa roja.', 'Llevaba gafas.', 'No me acuerdo.', 'No lo sé.', 'No lo recuerdo.'] },
-          'es43:lleva_camisa',
+          { t: 'Llevaba una camisa azul.', alt: ['Una camisa azul.', 'Llevaba una camisa azul y gafas.', 'Llevaba gafas y una camisa azul.', 'Creo que llevaba una camisa azul.', 'Una camisa azul, creo.', 'Llevaba una camisa blanca.', 'Una camisa blanca.', 'Llevaba una camisa negra.', 'Una camisa negra.', 'Llevaba una camisa roja.', 'Llevaba gafas.', 'No me acuerdo.', 'No lo sé.', 'No lo recuerdo.', 'Llevaba una camisa azul, creo.', 'Una camisa azul y gafas.'] },
+          // (not "Lleva una camisa azul": he was wearing it then, not now)
           'es07:no_se',
         ],
         model: 'Llevaba una camisa azul.',
@@ -975,7 +979,7 @@ export default [
         app: ['Rellene este formulario y firme aquí, por favor. Y necesito el número de su pasaporte.', 'Su nombre, su teléfono y el número de pasaporte. Y firme aquí, por favor.'],
         task: { en: 'Say OK — but your passport is at the hotel. Ask whether they need it.', he: 'אמרו בסדר — אבל הדרכון שלכם במלון. שאלו אם צריך אותו.' },
         accept: [
-          { t: 'Vale. Tengo el pasaporte en el hotel. ¿Lo necesita?', alt: ['Tengo el pasaporte en el hotel. ¿Lo necesita?', 'Vale, pero el pasaporte está en el hotel. ¿Lo necesita?', 'El pasaporte está en el hotel. ¿Lo necesita?', 'Vale. Mi pasaporte está en el hotel. ¿Lo necesita?', 'Mi pasaporte está en el hotel. ¿Lo necesita?', 'Vale, pero el pasaporte está en el hotel. ¿Hace falta?', 'Mi pasaporte está en el hotel. ¿Hace falta?', 'Vale, pero me he dejado el pasaporte en el hotel. ¿Lo necesita?', '¿Necesita el pasaporte? Está en el hotel.', 'Vale. ¿Necesita el pasaporte? Lo tengo en el hotel.'] },
+          { t: 'Vale. Tengo el pasaporte en el hotel. ¿Lo necesita?', alt: ['Tengo el pasaporte en el hotel. ¿Lo necesita?', 'Vale, pero el pasaporte está en el hotel. ¿Lo necesita?', 'El pasaporte está en el hotel. ¿Lo necesita?', 'Vale. Mi pasaporte está en el hotel. ¿Lo necesita?', 'Mi pasaporte está en el hotel. ¿Lo necesita?', 'Vale, pero el pasaporte está en el hotel. ¿Hace falta?', 'Mi pasaporte está en el hotel. ¿Hace falta?', 'Vale, pero me he dejado el pasaporte en el hotel. ¿Lo necesita?', '¿Necesita el pasaporte? Está en el hotel.', 'Vale. ¿Necesita el pasaporte? Lo tengo en el hotel.', 'Vale. El pasaporte está en el hotel. ¿Lo necesita?', 'Lo siento, el pasaporte está en el hotel. ¿Lo necesita?', 'Tengo el pasaporte en el hotel. ¿Lo necesita ahora?'] },
         ],
         model: 'Vale. Tengo el pasaporte en el hotel. ¿Lo necesita?',
       },
@@ -983,7 +987,7 @@ export default [
         app: ['No pasa nada: venga mañana con el pasaporte. Y si sé algo, le llamo.', 'Vale, no pasa nada. Mañana viene con el pasaporte, ¿de acuerdo? Si sé algo, le llamo.'],
         task: { en: 'Thank the officer and say goodbye.', he: 'הודו לשוטרת ונפרדו.' },
         accept: [
-          { t: 'Gracias por todo. Adiós.', alt: ['Muchas gracias por todo. Adiós.', 'Muchas gracias. Adiós.', 'Muchas gracias. ¡Hasta luego!', 'Gracias. Adiós.', 'Vale, muchas gracias. Adiós.', 'Muchas gracias. Buenas tardes.', 'Gracias. Buenas tardes.', 'Vale, gracias. Hasta mañana.', 'Muchas gracias. Hasta mañana.', 'Gracias por todo. Hasta mañana.'] },
+          { t: 'Gracias por todo. Adiós.', alt: ['Muchas gracias por todo. Adiós.', 'Muchas gracias. Adiós.', 'Muchas gracias. ¡Hasta luego!', 'Gracias. Adiós.', 'Vale, muchas gracias. Adiós.', 'Muchas gracias. Buenas tardes.', 'Gracias. Buenas tardes.', 'Vale, gracias. Hasta mañana.', 'Muchas gracias. Hasta mañana.', 'Gracias por todo. Hasta mañana.', 'Gracias. Hasta mañana.', 'Vale, muchas gracias. Hasta mañana.', 'De acuerdo, gracias. Hasta mañana.'] },
           'es01:gracias',
           'es01:adios',
           'es01:hasta_luego',
