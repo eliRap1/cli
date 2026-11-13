@@ -5529,7 +5529,8 @@ export default {
     "who": "Marta",
     "t": "No sé… ¿Por qué no vamos al cine?",
     "en": "I don't know… Why don't we go to the cinema?",
-    "he": "לא יודעת… למה שלא נלך לקולנוע?"
+    "he": "לא יודעת… למה שלא נלך לקולנוע?",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -5541,8 +5542,7 @@ export default {
     "who": "Marta",
     "t": "¿Sí? Bueno, como quieras.",
     "en": "Did you? Well, as you like.",
-    "he": "באמת? טוב, איך שתרצה.",
-    "use": true
+    "he": "באמת? טוב, איך שתרצה."
    }
   ],
   "questions": [
