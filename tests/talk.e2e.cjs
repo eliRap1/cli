@@ -48,19 +48,29 @@ const fakes = () => {
 };
 
 // A Spanish learner with units 1–21 (es01…es20 in teaching order) met a month ago, nothing due today.
+// `units`: how many units in teaching order, or a unit id (every unit up to and including it).
 async function seed(page, { ui = 'en', theme = 'light', mic = true, key = '', course = 'es', units = 21, me = null } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, mic, key, course, units, me }) => {
     const { COURSES } = await import('./js/courses.js');
     const now = Date.now();
     const c = COURSES[course];
     const cs = { started: now - 60 * DAY, profile: { listen: 0, read: 0, speak: 0, write: 0 }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: {} };
-    for (const u of c.units.slice(0, units)) {
+    const upTo = typeof units === 'string' ? c.units.findIndex((u) => u.id === units) + 1 : units;
+    for (const u of c.units.slice(0, upTo)) {
       cs.units[u.id] = now - 30 * DAY;
       for (const it of u.items) {
         cs.intro[it.id] = now - 30 * DAY;
         for (const ty of ['c', 'p']) cs.cards[`${it.id}|${ty}`] = { s: 30, d: 5, due: now + 6 * DAY, last: now - 10 * DAY, reps: 4, lapses: 0 };
       }
       if (u.story) cs.stories[u.id] = { ts: now - 20 * DAY, ok: 3, n: 3 };
+      // "Nothing due" includes the units' grammar drills and their message to answer (the early units have
+      // them since the back-fill): every drill met and not due, every message answered and not due — else
+      // the session would open with drills and a reply instead of the plan a section checks.
+      for (const d of u.drillItems || []) {
+        cs.intro[d.id] = now - 20 * DAY;
+        cs.cards[`${d.id}|p`] = { s: 30, d: 5, due: now + 6 * DAY, last: now - 10 * DAY, reps: 4, lapses: 0 };
+      }
+      if (u.reply) ((cs.ext.reply ||= { cards: {}, last: now - 10 * DAY }).cards[u.id] = { s: 20, d: 5, due: now + 6 * DAY, last: now - 10 * DAY, reps: 2, lapses: 0 });
     }
     const st = { v: 1, ui, onboarded: true, course, settings: { minutes: 10, strictAccents: false, rate: 1, voices: {}, theme, audio: true, mic, aiKey: key, aiModel: '' },
       courses: { [course]: cs }, days: {}, log: [], milestones: {}, plan: null, backupAt: now, ext: me ? { me } : {} };
@@ -274,7 +284,9 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   }
 
   // ── 4. Say it your way ──
-  await seed(page);
+  // (every unit up to es61 in teaching order: since the back-fill the early units have speaking tasks too, so
+  // es61 — a unit with no model answer of its own — is the newest one with a task only when it is the last met)
+  await seed(page, { units: 'es61' });
   await page.goto(base + '#/talk');
   await page.locator('.tk-say .btn.primary').click();
   await page.locator('.say-card').waitFor();

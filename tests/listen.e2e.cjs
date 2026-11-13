@@ -48,6 +48,14 @@ async function seed(page, { ui = 'en', newToday = 99 } = {}) {
         cs.intro[it.id] = now - 21 * DAY;
         for (const ty of ['c', 'p']) cs.cards[`${it.id}|${ty}`] = { s: 40, d: 5, due: now + 20 * DAY, last: now - 10 * DAY, reps: 4, lapses: 0 };
       }
+      // "Nothing due" includes the units' grammar drills and their message to answer (the early units have
+      // them since the back-fill): every drill met and not due, the message answered and not due — else a
+      // drill or the reply would be the session's first step, not the re-listen.
+      for (const d of u.drillItems || []) {
+        cs.intro[d.id] = now - 20 * DAY;
+        cs.cards[`${d.id}|p`] = { s: 40, d: 5, due: now + 20 * DAY, last: now - 10 * DAY, reps: 4, lapses: 0 };
+      }
+      if (u.reply) ((cs.ext.reply ||= { cards: {}, last: now - 10 * DAY }).cards[u.id] = { s: 20, d: 5, due: now + 20 * DAY, last: now - 10 * DAY, reps: 2, lapses: 0 });
     }
     for (const u of ['es01', 'es02', 'es03', 'es04']) cs.stories[u] = { ts: now - 5 * DAY, ok: 3, n: 3 };
     const st = { v: 1, ui, onboarded: true, course: 'es', settings: { minutes: 5, strictAccents: false, rate: 1, voices: {}, theme: 'light', audio: true, mic: false, aiKey: '', aiModel: '' },
