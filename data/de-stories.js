@@ -11,7 +11,8 @@ export default {
     "who": "Tomer",
     "t": "Guten Morgen, Frau Weber!",
     "en": "Good morning, Mrs. Weber!",
-    "he": "בוקר טוב, גברת ובר!"
+    "he": "בוקר טוב, גברת ובר!",
+    "nx": true
    },
    {
     "who": "Frau Weber",
@@ -23,19 +24,22 @@ export default {
     "who": "Tomer",
     "t": "Entschuldigung! Guten Tag, Frau Weber. Danke!",
     "en": "Sorry! Good day, Mrs. Weber. Thanks!",
-    "he": "סליחה! צהריים טובים, גברת ובר. תודה!"
+    "he": "סליחה! צהריים טובים, גברת ובר. תודה!",
+    "use": true
    },
    {
     "who": "Frau Weber",
     "t": "Bitte schön. Tschüss, Tomer!",
     "en": "You're welcome. Bye, Tomer!",
-    "he": "בבקשה. ביי, תומר!"
+    "he": "בבקשה. ביי, תומר!",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Tschüss! Gute Nacht!",
     "en": "Bye! Good night!",
-    "he": "ביי! לילה טוב!"
+    "he": "ביי! לילה טוב!",
+    "nx": true
    },
    {
     "who": "Frau Weber",
@@ -106,7 +110,8 @@ export default {
     "who": "Tomer",
     "t": "Hallo, ich bin Tomer. Wie heißt du?",
     "en": "Hi, I'm Tomer. What's your name?",
-    "he": "שלום, אני תומר. איך קוראים לך?"
+    "he": "שלום, אני תומר. איך קוראים לך?",
+    "use": true
    },
    {
     "who": "Anna",
@@ -118,19 +123,22 @@ export default {
     "who": "Tomer",
     "t": "Kommst du aus Berlin?",
     "en": "Are you from Berlin?",
-    "he": "את מברלין?"
+    "he": "את מברלין?",
+    "use": true
    },
    {
     "who": "Anna",
     "t": "Nein, ich komme aus Israel. Und du?",
     "en": "No, I'm from Israel. And you?",
-    "he": "לא, אני מישראל. ואתה?"
+    "he": "לא, אני מישראל. ואתה?",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Ich auch! Und wer ist das?",
     "en": "Me too! And who is that?",
-    "he": "גם אני! ומי זה?"
+    "he": "גם אני! ומי זה?",
+    "use": true
    },
    {
     "who": "Anna",
@@ -213,13 +221,15 @@ export default {
     "who": "Anna",
     "t": "Mir geht's sehr gut. Bist du müde?",
     "en": "I'm doing very well. Are you tired?",
-    "he": "אני בסדר גמור. אתה עייף?"
+    "he": "אני בסדר גמור. אתה עייף?",
+    "use": true
    },
    {
     "who": "Lukas",
     "t": "Nein, nein. Ich bin nicht müde.",
     "en": "No, no. I'm not tired.",
-    "he": "לא, לא. אני לא עייף."
+    "he": "לא, לא. אני לא עייף.",
+    "use": true
    },
    {
     "who": "Anna",
@@ -325,7 +335,8 @@ export default {
     "who": "Anna",
     "t": "Nein, danke. Ich möchte ein Wasser.",
     "en": "No, thanks. I'd like a water.",
-    "he": "לא, תודה. הייתי רוצה מים."
+    "he": "לא, תודה. הייתי רוצה מים.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -337,7 +348,8 @@ export default {
     "who": "Anna",
     "t": "Ist die Pizza gut?",
     "en": "Is the pizza good?",
-    "he": "הפיצה טובה?"
+    "he": "הפיצה טובה?",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -361,7 +373,8 @@ export default {
     "who": "Anna",
     "t": "Das Wasser? Nein. Ich möchte auch ein Bier!",
     "en": "The water? No. I'd like a beer too!",
-    "he": "המים? לא. גם אני הייתי רוצה בירה!"
+    "he": "המים? לא. גם אני הייתי רוצה בירה!",
+    "use": true
    }
   ],
   "questions": [
@@ -468,13 +481,15 @@ export default {
     "who": "Anna",
     "t": "Eine Pizza? Ich habe auch Hunger!",
     "en": "A pizza? I'm hungry too!",
-    "he": "פיצה? גם אני רעבה!"
+    "he": "פיצה? גם אני רעבה!",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Und hast du auch Zeit?",
     "en": "And do you have time, too?",
-    "he": "ויש לך גם זמן?"
+    "he": "ויש לך גם זמן?",
+    "use": true
    },
    {
     "who": "Anna",
@@ -486,7 +501,8 @@ export default {
     "who": "Tomer",
     "t": "Sehr gut! Hast du Geld? Ich habe kein Geld.",
     "en": "Very good! Do you have money? I don't have any money.",
-    "he": "מצוין! יש לך כסף? לי אין כסף."
+    "he": "מצוין! יש לך כסף? לי אין כסף.",
+    "use": true
    },
    {
     "who": "Anna",
@@ -592,7 +608,8 @@ export default {
     "who": "Tomer",
     "t": "Sechs Euro? Das ist viel Geld!",
     "en": "Six euros? That's a lot of money!",
-    "he": "שישה אירו? זה הרבה כסף!"
+    "he": "שישה אירו? זה הרבה כסף!",
+    "use": true
    },
    {
     "who": "Lukas",
@@ -604,7 +621,8 @@ export default {
     "who": "Tomer",
     "t": "Um acht? Und wie spät ist es?",
     "en": "At eight? And what time is it?",
-    "he": "בשמונה? ומה השעה?"
+    "he": "בשמונה? ומה השעה?",
+    "use": true
    },
    {
     "who": "Lukas",
@@ -616,7 +634,8 @@ export default {
     "who": "Tomer",
     "t": "Ich habe Zeit. Um acht möchte ich zwei Bier!",
     "en": "I have time. At eight I'd like two beers!",
-    "he": "יש לי זמן. בשמונה הייתי רוצה שתי בירות!"
+    "he": "יש לי זמן. בשמונה הייתי רוצה שתי בירות!",
+    "use": true
    },
    {
     "who": "Lukas",
@@ -716,7 +735,8 @@ export default {
     "who": "Tomer",
     "t": "Entschuldigung, ich verstehe das nicht.",
     "en": "Sorry, I don't understand that.",
-    "he": "סליחה, אני לא מבין את זה."
+    "he": "סליחה, אני לא מבין את זה.",
+    "use": true
    },
    {
     "who": "Frau Weber",
@@ -728,7 +748,8 @@ export default {
     "who": "Tomer",
     "t": "Bitte kein Englisch! Ich lerne Deutsch.",
     "en": "Please, no English! I'm learning German.",
-    "he": "בבקשה, בלי אנגלית! אני לומד גרמנית."
+    "he": "בבקשה, בלי אנגלית! אני לומד גרמנית.",
+    "use": true
    },
    {
     "who": "Frau Weber",
@@ -752,7 +773,8 @@ export default {
     "who": "Tomer",
     "t": "Ich verstehe! Um halb acht habe ich keine Zeit.",
     "en": "I understand! At half past seven I don't have time.",
-    "he": "אני מבין! בשבע וחצי אין לי זמן."
+    "he": "אני מבין! בשבע וחצי אין לי זמן.",
+    "use": true
    }
   ],
   "questions": [
@@ -846,7 +868,8 @@ export default {
     "who": "Anna",
     "t": "Morgen arbeite ich. Und heute auch.",
     "en": "Tomorrow I'm working. And today too.",
-    "he": "מחר אני עובדת. וגם היום."
+    "he": "מחר אני עובדת. וגם היום.",
+    "use": true
    },
    {
     "who": "Lukas",
@@ -870,13 +893,15 @@ export default {
     "who": "Anna",
     "t": "Ja! Morgen arbeite ich nicht. Ich komme auch.",
     "en": "Yes! Tomorrow I'm not working. I'm coming too.",
-    "he": "כן! מחר אני לא עובדת. גם אני באה."
+    "he": "כן! מחר אני לא עובדת. גם אני באה.",
+    "use": true
    },
    {
     "who": "Lukas",
     "t": "Sehr gut! Und was machen wir jetzt?",
     "en": "Very good! And what do we do now?",
-    "he": "מצוין! ומה אנחנו עושים עכשיו?"
+    "he": "מצוין! ומה אנחנו עושים עכשיו?",
+    "use": true
    },
    {
     "who": "Anna",
@@ -976,13 +1001,15 @@ export default {
     "who": "Anna",
     "t": "Zum Bahnhof. Um zehn fahre ich nach Berlin.",
     "en": "To the train station. I'm going to Berlin at ten.",
-    "he": "לתחנת הרכבת. בעשר אני נוסעת לברלין."
+    "he": "לתחנת הרכבת. בעשר אני נוסעת לברלין.",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Zum Bahnhof? Der Bahnhof ist links, nicht rechts!",
     "en": "To the station? The station is to the left, not to the right!",
-    "he": "לתחנת הרכבת? התחנה משמאל, לא מימין!"
+    "he": "לתחנת הרכבת? התחנה משמאל, לא מימין!",
+    "use": true
    },
    {
     "who": "Anna",
@@ -1000,7 +1027,8 @@ export default {
     "who": "Anna",
     "t": "Ein Taxi? Ich habe kein Geld!",
     "en": "A taxi? I don't have any money!",
-    "he": "מונית? אין לי כסף!"
+    "he": "מונית? אין לי כסף!",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -1106,7 +1134,8 @@ export default {
     "who": "Anna",
     "t": "Mir auch! Ich höre sehr gern Musik.",
     "en": "Me too! I really like listening to music.",
-    "he": "גם בעיניי! אני מאוד אוהבת לשמוע מוזיקה."
+    "he": "גם בעיניי! אני מאוד אוהבת לשמוע מוזיקה.",
+    "use": true
    },
    {
     "who": "Lukas",
@@ -1118,7 +1147,8 @@ export default {
     "who": "Anna",
     "t": "Nein. Ich mag kein Bier.",
     "en": "No. I don't like beer.",
-    "he": "לא. אני לא אוהבת בירה."
+    "he": "לא. אני לא אוהבת בירה.",
+    "use": true
    },
    {
     "who": "Lukas",
@@ -1142,7 +1172,8 @@ export default {
     "who": "Anna",
     "t": "Alles gut! Du magst Bier, ich mag Kaffee.",
     "en": "It's all good! You like beer, I like coffee.",
-    "he": "הכול בסדר! אתה אוהב בירה, אני אוהבת קפה."
+    "he": "הכול בסדר! אתה אוהב בירה, אני אוהבת קפה.",
+    "use": true
    }
   ],
   "questions": [
@@ -1243,7 +1274,8 @@ export default {
     "who": "Lukas",
     "t": "Nein, das ist meine Mutter!",
     "en": "No, that's my mother!",
-    "he": "לא, זאת אמא שלי!"
+    "he": "לא, זאת אמא שלי!",
+    "use": true
    },
    {
     "who": "Frau Weber",
@@ -1261,7 +1293,8 @@ export default {
     "who": "Lukas",
     "t": "Nein! Das ist mein Bruder.",
     "en": "No! That's my brother.",
-    "he": "לא! זה אח שלי."
+    "he": "לא! זה אח שלי.",
+    "use": true
    },
    {
     "who": "Anna",
@@ -1373,7 +1406,8 @@ export default {
     "who": "Anna",
     "t": "Morgen kann ich nicht. Ich muss arbeiten.",
     "en": "Tomorrow I can't. I have to work.",
-    "he": "מחר אני לא יכולה. אני צריכה לעבוד."
+    "he": "מחר אני לא יכולה. אני צריכה לעבוד.",
+    "use": true
    },
    {
     "who": "Lukas",
@@ -1391,13 +1425,15 @@ export default {
     "who": "Lukas",
     "t": "Um sieben möchte ich Pizza essen.",
     "en": "At seven I'd like to eat pizza.",
-    "he": "בשבע הייתי רוצה לאכול פיצה."
+    "he": "בשבע הייתי רוצה לאכול פיצה.",
+    "use": true
    },
    {
     "who": "Anna",
     "t": "Pizza? Dann kann ich vielleicht kommen.",
     "en": "Pizza? Then maybe I can come.",
-    "he": "פיצה? אז אולי אני יכולה לבוא."
+    "he": "פיצה? אז אולי אני יכולה לבוא.",
+    "use": true
    },
    {
     "who": "Lukas",
@@ -1515,7 +1551,8 @@ export default {
     "who": "Tomer",
     "t": "Einen Moment! Ich brauche noch einen Tee.",
     "en": "Just a moment! I still need a tea.",
-    "he": "רגע אחד! אני עוד צריך תה."
+    "he": "רגע אחד! אני עוד צריך תה.",
+    "use": true
    },
    {
     "who": "Anna",
@@ -1527,7 +1564,8 @@ export default {
     "who": "Tomer",
     "t": "Dann nehmen wir ein Taxi. Ich kann zahlen.",
     "en": "Then we'll take a taxi. I can pay.",
-    "he": "אז ניקח מונית. אני יכול לשלם."
+    "he": "אז ניקח מונית. אני יכול לשלם.",
+    "use": true
    },
    {
     "who": "Anna",
@@ -1545,7 +1583,8 @@ export default {
     "who": "Anna",
     "t": "Dann nehmen wir den Bus. Das kostet zwei Euro.",
     "en": "Then we're taking the bus. That costs two euros.",
-    "he": "אז ניקח את האוטובוס. זה עולה שני אירו."
+    "he": "אז ניקח את האוטובוס. זה עולה שני אירו.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -1563,7 +1602,8 @@ export default {
     "who": "Tomer",
     "t": "Okay, okay. Ich brauche keinen Tee.",
     "en": "Okay, okay. I don't need a tea.",
-    "he": "טוב, טוב. אני לא צריך תה."
+    "he": "טוב, טוב. אני לא צריך תה.",
+    "use": true
    }
   ],
   "questions": [
@@ -1682,19 +1722,22 @@ export default {
     "who": "Anna",
     "t": "Echt? Du verstehst das nicht?",
     "en": "Really? You don't understand that?",
-    "he": "באמת? אתה לא מבין את זה?"
+    "he": "באמת? אתה לא מבין את זה?",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Doch! Na ja … eigentlich nicht.",
     "en": "Yes, I do! Well… actually, no.",
-    "he": "דווקא כן! נו, טוב… בעצם לא."
+    "he": "דווקא כן! נו, טוב… בעצם לא.",
+    "use": true
    },
    {
     "who": "Anna",
     "t": "Entschuldigung! Können Sie das bitte noch einmal sagen?",
     "en": "Excuse me! Can you say that once more, please?",
-    "he": "סליחה! אתה יכול להגיד את זה עוד פעם, בבקשה?"
+    "he": "סליחה! אתה יכול להגיד את זה עוד פעם, בבקשה?",
+    "use": true
    },
    {
     "who": "Herr Klein",
@@ -1800,7 +1843,8 @@ export default {
     "who": "Anna",
     "t": "Super! Wir sind nach Berlin gefahren.",
     "en": "Great! We went to Berlin.",
-    "he": "מעולה! אנחנו נסענו לברלין."
+    "he": "מעולה! אנחנו נסענו לברלין.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -1830,7 +1874,8 @@ export default {
     "who": "Lukas",
     "t": "Hallo! Ich habe gestern viel gearbeitet.",
     "en": "Hi! I worked a lot yesterday.",
-    "he": "היי! עבדתי הרבה אתמול."
+    "he": "היי! עבדתי הרבה אתמול.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -1848,7 +1893,8 @@ export default {
     "who": "Tomer",
     "t": "Ich war zu Hause. Das finde ich nicht gut!",
     "en": "I was at home. I don't think that's OK!",
-    "he": "ואני הייתי בבית. זה לא בסדר בעיניי!"
+    "he": "ואני הייתי בבית. זה לא בסדר בעיניי!",
+    "use": true
    }
   ],
   "questions": [

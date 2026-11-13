@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { review, newCard, intervalFor, retrievability, DAY, dayStart } from '../js/srs.js';
 import { checkTyped, checkSpoken, diffWords, normalize } from '../js/grade.js';
-import { Session, cardTypes, typesFor, pickExercise, clozeGap, newBudget, buildChoices, dueCards, drillCount, markKnown, cid, isWeak } from '../js/engine.js';
+import { Session, cardTypes, typesFor, pickExercise, clozeGap, newBudget, buildChoices, dueCards, drillCount, markKnown, cid, isWeak, releaseDrills } from '../js/engine.js';
 import { sanitize, state, recentAccuracy, todayMs } from '../js/store.js';
 import { COURSES, COURSE_LIST } from '../js/courses.js';
 import { KEYS, METHOD, TIPS, SCENARIOS, STRINGS } from '../js/i18n.js';
@@ -837,6 +837,10 @@ test('engine: a switched-off skill is neither served, counted nor drilled; lette
   cs.profile = { listen: 0, read: 0, speak: 2, write: 2 }; // production is "Well" now
   const live = dueCards(course, cs, now);
   assert.ok(live.length > 0 && live.every((c) => c.id.endsWith('|c')));
+  // (grammar drills are production: none due, none released, none counted while production is off)
+  const drill = course.drillItems[0];
+  assert.deepEqual(typesFor(drill, cs.profile, course), []);
+  assert.deepEqual(releaseDrills(course, { ...cs, intro: { ...cs.intro }, cards: { ...cs.cards } }, now), [], 'no drills released');
   const s = new Session({ course, cs, minutes: 10, now, rng: rngFrom(6) });
   const planned = s.queue.filter((x) => x.kind === 'intro').length;
   // (counted after the session is set up: it adds the cards the new profile needs, e.g. for story lines)

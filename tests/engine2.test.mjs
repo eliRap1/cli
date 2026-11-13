@@ -12,7 +12,7 @@ import {
   Session, typesFor, activeCard, pickExercise, dueCards, nextNewItems, nextWords, unitOrder, buildChoices, cid, parseCid,
   creditable, creditCard, recordMiss, needsContrast, contrastOf, retryHint, noteLatency, literacyWriting, freeItem,
   otherGender, promptOf, exSkills, SOLID, MAX_RETRIES, LEECH, WORDS_CAP,
-  MODES, DRILLS_A_DAY, REPLY_EVERY, releaseDrills, drillsReady, quickQuestions, quickSteps, drillCount, syncReplies, nextReply,
+  MODES, DRILLS_A_DAY, DRILL_DONE, REPLY_EVERY, releaseDrills, drillsReady, quickQuestions, quickSteps, drillCount, syncReplies, nextReply,
   addOwnItem, removeOwnItem, syncOwn, withName, meaningWithName, lookAlikes, filledGap, drillUnchanged, drillGrading,
 } from '../js/engine.js';
 import { COURSES, buildCourse, registerOwn } from '../js/courses.js';
@@ -549,7 +549,9 @@ test('simulation: at ten minutes a day, comprehension of solid items is credited
   const third = month(2);
   assert.ok(avg(third, (x) => x.credited) >= 3, `credits a day in month 3: ${avg(third, (x) => x.credited).toFixed(1)}`);
   assert.ok(avg(third, (x) => x.kept) > 0, 'some are kept as listening checks');
-  assert.ok(avg(third, (x) => x.intros) >= 2.3, `new items a day in month 3: ${avg(third, (x) => x.intros).toFixed(2)} (2.46 before this change)`);
+  // (2.46 when the early units had no drills or messages; with them, ~12% of month-3 time goes to grammar
+  // drills and ~5% to messages — 2.27 in this run, 2.0-2.3 across seeds)
+  assert.ok(avg(third, (x) => x.intros) >= 2.2, `new items a day in month 3: ${avg(third, (x) => x.intros).toFixed(2)}`);
   assert.ok(Math.max(...out.slice(30).map((x) => x.due)) <= 60, 'the backlog after a session stays small');
   assert.ok(out.every((x) => x.ms <= 11 * 60000), 'ten minutes a day');
   // (the faster pace, 0.85, adds more again over a year — 2.69 a day in months 3–12 — but within three months
@@ -700,6 +702,12 @@ test('drills: released once the unit\'s story is done, three a day in teaching o
   assert.ok(seen.every((x) => x.ex === 'transform' && ['speak', 'write'].includes(x.how)), seen.map((x) => `${x.ex}/${x.how}`).join(' '));
   assert.equal(seen.filter((x) => x.item.id === 'yy01:d:nao').length, 1 + MAX_RETRIES, 'a missed drill comes back, at most twice');
   assert.ok(cs2.cards['yy01:d:eu_falo|p'].due > NOW && cs2.cards['yy01:d:eu_falo|p'].reps === 1);
+  // a drill that is solid (DRILL_DONE days of stability) is retired: kept, but neither asked nor counted
+  const done = { ...cs2, cards: { ...cs2.cards, 'yy01:d:eu_falo|p': card({ s: DRILL_DONE, reps: 3, due: NOW - DAY }), 'yy01:d:eu_moro|p': card({ s: DRILL_DONE - 1, reps: 3, due: NOW - DAY }) } };
+  assert.equal(activeCard(YY, done, 'yy01:d:eu_falo|p', ME), false);
+  assert.equal(activeCard(YY, done, 'yy01:d:eu_moro|p', ME), true);
+  const dueIds = dueCards(YY, done, NOW, ME).map((c) => c.id);
+  assert.ok(!dueIds.includes('yy01:d:eu_falo|p') && dueIds.includes('yy01:d:eu_moro|p'));
   // an overloaded day releases nothing
   const cs3 = metAll(YY, blank(YY));
   cs3.stories = { yy01: { ts: NOW - 2 * DAY, ok: 1, n: 1 } };

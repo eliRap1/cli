@@ -29,7 +29,8 @@ export default {
     "who": "Marta",
     "t": "De nada. ¡Hasta luego, Luis!",
     "en": "You're welcome. See you later, Luis!",
-    "he": "על לא דבר. נתראה אחר כך, לואיס!"
+    "he": "על לא דבר. נתראה אחר כך, לואיס!",
+    "use": true
    },
    {
     "who": "Luis",
@@ -105,13 +106,15 @@ export default {
     "who": "Luis",
     "t": "Hola, Tomer. ¿De dónde eres?",
     "en": "Hi, Tomer. Where are you from?",
-    "he": "שלום, תומר. מאיפה אתה?"
+    "he": "שלום, תומר. מאיפה אתה?",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Soy de Israel. ¿Y tú, Luis?",
     "en": "I'm from Israel. And you, Luis?",
-    "he": "אני מישראל. ואתה, לואיס?"
+    "he": "אני מישראל. ואתה, לואיס?",
+    "use": true
    },
    {
     "who": "Luis",
@@ -200,7 +203,8 @@ export default {
     "who": "Marta",
     "t": "Hola, Luis. ¿Dónde estás?",
     "en": "Hi, Luis. Where are you?",
-    "he": "שלום, לואיס. איפה אתה?"
+    "he": "שלום, לואיס. איפה אתה?",
+    "use": true
    },
    {
     "who": "Luis",
@@ -218,7 +222,8 @@ export default {
     "who": "Luis",
     "t": "Perdón... Estoy en casa de Tomer.",
     "en": "Sorry... I'm at Tomer's place.",
-    "he": "סליחה... אני בבית של תומר."
+    "he": "סליחה... אני בבית של תומר.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -324,7 +329,8 @@ export default {
     "who": "Ana",
     "t": "Sí, gracias. Con leche y sin azúcar.",
     "en": "Yes, thanks. With milk and without sugar.",
-    "he": "כן, תודה. עם חלב ובלי סוכר."
+    "he": "כן, תודה. עם חלב ובלי סוכר.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -348,7 +354,8 @@ export default {
     "who": "Ana",
     "t": "No, no quiero comer nada. ¿Y tú?",
     "en": "No, I don't want to eat anything. And you?",
-    "he": "לא, אני לא רוצה לאכול כלום. ואתה?"
+    "he": "לא, אני לא רוצה לאכול כלום. ואתה?",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -449,7 +456,8 @@ export default {
     "who": "Tomer",
     "t": "Hola, Ana. ¿Tienes tiempo? Necesito ayuda.",
     "en": "Hi, Ana. Do you have time? I need help.",
-    "he": "היי, אנה. יש לך זמן? אני צריך עזרה."
+    "he": "היי, אנה. יש לך זמן? אני צריך עזרה.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -461,7 +469,8 @@ export default {
     "who": "Tomer",
     "t": "No muy bien. Tengo hambre, sed y frío.",
     "en": "Not great. I'm hungry, thirsty and cold.",
-    "he": "לא משהו. אני רעב, צמא וקר לי."
+    "he": "לא משהו. אני רעב, צמא וקר לי.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -479,7 +488,8 @@ export default {
     "who": "Ana",
     "t": "Perdón, Tomer, no tengo tiempo. Tengo que irme.",
     "en": "Sorry, Tomer, I don't have time. I have to go.",
-    "he": "סליחה, תומר, אין לי זמן. אני חייבת ללכת."
+    "he": "סליחה, תומר, אין לי זמן. אני חייבת ללכת.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -579,7 +589,8 @@ export default {
     "who": "Luis",
     "t": "Hola, Marta. Son las ocho. ¿Dónde estás?",
     "en": "Hi, Marta. It's eight o'clock. Where are you?",
-    "he": "היי, מרתה. השעה שמונה. איפה את?"
+    "he": "היי, מרתה. השעה שמונה. איפה את?",
+    "use": true
    },
    {
     "who": "Marta",
@@ -609,7 +620,8 @@ export default {
     "who": "Marta",
     "t": "No, hoy no tengo tiempo. Mañana sí.",
     "en": "No, I don't have time today. Tomorrow I do.",
-    "he": "לא, היום אין לי זמן. מחר כן."
+    "he": "לא, היום אין לי זמן. מחר כן.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -621,7 +633,8 @@ export default {
     "who": "Marta",
     "t": "Perdón, Luis. ¡Hasta mañana a las ocho!",
     "en": "Sorry, Luis. See you tomorrow at eight!",
-    "he": "סליחה, לואיס. נתראה מחר בשמונה!"
+    "he": "סליחה, לואיס. נתראה מחר בשמונה!",
+    "use": true
    }
   ],
   "questions": [
@@ -715,7 +728,8 @@ export default {
     "who": "Yael",
     "t": "¿Cómo? ¿Puedes repetir más despacio?",
     "en": "Sorry? Can you say that again more slowly?",
-    "he": "מה? אתה יכול לחזור על זה יותר לאט?"
+    "he": "מה? אתה יכול לחזור על זה יותר לאט?",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -727,7 +741,8 @@ export default {
     "who": "Yael",
     "t": "No, no hablo inglés. Y español, un poco.",
     "en": "No, I don't speak English. And Spanish, a little.",
-    "he": "לא, אני לא מדברת אנגלית. וספרדית, קצת."
+    "he": "לא, אני לא מדברת אנגלית. וספרדית, קצת.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -739,7 +754,8 @@ export default {
     "who": "Yael",
     "t": "No, soy de Israel. Estudio español aquí.",
     "en": "No, I'm from Israel. I'm studying Spanish here.",
-    "he": "לא, אני מישראל. אני לומדת כאן ספרדית."
+    "he": "לא, אני מישראל. אני לומדת כאן ספרדית.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -845,13 +861,15 @@ export default {
     "who": "Tomer",
     "t": "Voy al trabajo. ¿Y tú?",
     "en": "I'm going to work. And you?",
-    "he": "אני הולך לעבודה. ואת?"
+    "he": "אני הולך לעבודה. ואת?",
+    "use": true
    },
    {
     "who": "Ana",
     "t": "Marta y yo vamos a la playa.",
     "en": "Marta and I are going to the beach.",
-    "he": "מרתה ואני הולכות לים."
+    "he": "מרתה ואני הולכות לים.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -863,7 +881,8 @@ export default {
     "who": "Ana",
     "t": "No, está cerca. Todo recto y a la derecha.",
     "en": "No, it's close. Straight ahead and to the right.",
-    "he": "לא, זה קרוב. ישר ואז ימינה."
+    "he": "לא, זה קרוב. ישר ואז ימינה.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -969,13 +988,15 @@ export default {
     "who": "Tomer",
     "t": "Ana, ¿qué vas a hacer esta noche?",
     "en": "Ana, what are you going to do tonight?",
-    "he": "אנה, מה את הולכת לעשות הערב?"
+    "he": "אנה, מה את הולכת לעשות הערב?",
+    "use": true
    },
    {
     "who": "Ana",
     "t": "Esta noche voy a trabajar.",
     "en": "Tonight I'm going to work.",
-    "he": "הערב אני הולכת לעבוד."
+    "he": "הערב אני הולכת לעבוד.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -999,7 +1020,8 @@ export default {
     "who": "Ana",
     "t": "Voy a descansar. ¿Quieres un café? Ahora tengo tiempo.",
     "en": "I'm going to rest. Do you want a coffee? I have time now.",
-    "he": "אני הולכת לנוח. רוצה קפה? עכשיו יש לי זמן."
+    "he": "אני הולכת לנוח. רוצה קפה? עכשיו יש לי זמן.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -1099,13 +1121,15 @@ export default {
     "who": "Marta",
     "t": "Esta noche voy a bailar. ¿Quieres venir?",
     "en": "Tonight I'm going dancing. Do you want to come?",
-    "he": "הערב אני הולכת לרקוד. רוצה לבוא?"
+    "he": "הערב אני הולכת לרקוד. רוצה לבוא?",
+    "use": true
    },
    {
     "who": "Luis",
     "t": "No, gracias. No me gusta bailar.",
     "en": "No, thanks. I don't like dancing.",
-    "he": "לא, תודה. אני לא אוהב לרקוד."
+    "he": "לא, תודה. אני לא אוהב לרקוד.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -1123,7 +1147,8 @@ export default {
     "who": "Marta",
     "t": "¿Y qué más te gusta?",
     "en": "And what else do you like?",
-    "he": "ומה עוד אתה אוהב?"
+    "he": "ומה עוד אתה אוהב?",
+    "use": true
    },
    {
     "who": "Luis",
@@ -1229,13 +1254,15 @@ export default {
     "who": "Marta",
     "t": "Tomer, esta es mi familia.",
     "en": "Tomer, this is my family.",
-    "he": "תומר, זאת המשפחה שלי."
+    "he": "תומר, זאת המשפחה שלי.",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "¿Quién es ella? ¿Es tu hermana?",
     "en": "Who is she? Is she your sister?",
-    "he": "מי זאת? אחות שלך?"
+    "he": "מי זאת? אחות שלך?",
+    "use": true
    },
    {
     "who": "Marta",
@@ -1283,7 +1310,8 @@ export default {
     "who": "Tomer",
     "t": "¿Y tu hermana tiene novio?",
     "en": "And does your sister have a boyfriend?",
-    "he": "ולאחות שלך יש בן זוג?"
+    "he": "ולאחות שלך יש בן זוג?",
+    "use": true
    }
   ],
   "questions": [
@@ -1371,7 +1399,8 @@ export default {
     "who": "Tomer",
     "t": "Perdón, ¿puedo pagar la cuenta con tarjeta?",
     "en": "Excuse me, can I pay the bill by card?",
-    "he": "סליחה, אפשר לשלם את החשבון בכרטיס?"
+    "he": "סליחה, אפשר לשלם את החשבון בכרטיס?",
+    "use": true
    },
    {
     "who": "Luis",
@@ -1383,7 +1412,8 @@ export default {
     "who": "Tomer",
     "t": "Ana, no tengo dinero. ¿Puedes pagar tú?",
     "en": "Ana, I don't have any money. Can you pay?",
-    "he": "אנה, אין לי כסף. את יכולה לשלם?"
+    "he": "אנה, אין לי כסף. את יכולה לשלם?",
+    "use": true
    },
    {
     "who": "Ana",
@@ -1395,7 +1425,8 @@ export default {
     "who": "Tomer",
     "t": "¿Y qué podemos hacer?",
     "en": "So what can we do?",
-    "he": "אז מה אנחנו יכולים לעשות?"
+    "he": "אז מה אנחנו יכולים לעשות?",
+    "use": true
    },
    {
     "who": "Luis",
@@ -1519,7 +1550,8 @@ export default {
     "who": "Marta",
     "t": "No, nunca como aquí. Siempre como en casa.",
     "en": "No, I never eat here. I always eat at home.",
-    "he": "לא, אני אף פעם לא אוכלת כאן. אני תמיד אוכלת בבית."
+    "he": "לא, אני אף פעם לא אוכלת כאן. אני תמיד אוכלת בבית.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -1531,7 +1563,8 @@ export default {
     "who": "Marta",
     "t": "No, vivo lejos, cerca de la playa.",
     "en": "No, I live far away, near the beach.",
-    "he": "לא, אני גרה רחוק, קרוב לים."
+    "he": "לא, אני גרה רחוק, קרוב לים.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -1561,7 +1594,8 @@ export default {
     "who": "Tomer",
     "t": "Claro… Yo a veces como con mi madre.",
     "en": "Of course… I sometimes eat with my mother.",
-    "he": "ברור… אני לפעמים אוכל עם אמא שלי."
+    "he": "ברור… אני לפעמים אוכל עם אמא שלי.",
+    "use": true
    }
   ],
   "questions": [
@@ -1655,19 +1689,22 @@ export default {
     "who": "Tomer",
     "t": "¡Claro! Aquí hace mucho calor.",
     "en": "Of course! It's very hot here.",
-    "he": "ברור! כאן חם מאוד."
+    "he": "ברור! כאן חם מאוד.",
+    "use": true
    },
    {
     "who": "Ana",
     "t": "Quiero un hotel bonito, cerca de la playa.",
     "en": "I want a nice hotel, near the beach.",
-    "he": "אני רוצה מלון יפה, קרוב לים."
+    "he": "אני רוצה מלון יפה, קרוב לים.",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Allí un hotel bonito es muy caro.",
     "en": "A nice hotel there is very expensive.",
-    "he": "שם מלון יפה הוא יקר מאוד."
+    "he": "שם מלון יפה הוא יקר מאוד.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -1797,7 +1834,8 @@ export default {
     "who": "Tomer",
     "t": "Sí, gracias. ¿Qué recomiendas hoy?",
     "en": "Yes, thanks. What do you recommend today?",
-    "he": "כן, תודה. על מה אתה ממליץ היום?"
+    "he": "כן, תודה. על מה אתה ממליץ היום?",
+    "use": true
    },
    {
     "who": "Luis",
@@ -1809,7 +1847,8 @@ export default {
     "who": "Ana",
     "t": "Lo siento, yo no como carne.",
     "en": "Sorry, I don't eat meat.",
-    "he": "מצטערת, אני לא אוכלת בשר."
+    "he": "מצטערת, אני לא אוכלת בשר.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -1833,7 +1872,8 @@ export default {
     "who": "Ana",
     "t": "Para mí, las verduras. Y pan, por favor.",
     "en": "For me, the vegetables. And bread, please.",
-    "he": "בשבילי, הירקות. ולחם, בבקשה."
+    "he": "בשבילי, הירקות. ולחם, בבקשה.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -1939,13 +1979,15 @@ export default {
     "who": "Tomer",
     "t": "Voy a comer con Ana.",
     "en": "I'm going to eat with Ana.",
-    "he": "אני הולך לאכול עם אנה."
+    "he": "אני הולך לאכול עם אנה.",
+    "use": true
    },
    {
     "who": "Carmen",
     "t": "¿Por qué no comes aquí? Hay pollo.",
     "en": "Why don't you eat here? There's chicken.",
-    "he": "למה שלא תאכל כאן? יש עוף."
+    "he": "למה שלא תאכל כאן? יש עוף.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -1981,7 +2023,8 @@ export default {
     "who": "Carmen",
     "t": "No hay problema. ¿Cuándo vas a venir a casa?",
     "en": "No problem. When are you going to come home?",
-    "he": "אין בעיה. מתי תבוא הביתה?"
+    "he": "אין בעיה. מתי תבוא הביתה?",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -2075,13 +2118,15 @@ export default {
     "who": "Ana",
     "t": "¡Hola, Tomer! ¿Qué hiciste la semana pasada?",
     "en": "Hi, Tomer! What did you do last week?",
-    "he": "היי, תומר! מה עשית בשבוע שעבר?"
+    "he": "היי, תומר! מה עשית בשבוע שעבר?",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Estuve en España con mi novia.",
     "en": "I was in Spain with my girlfriend.",
-    "he": "הייתי בספרד עם בת הזוג שלי."
+    "he": "הייתי בספרד עם בת הזוג שלי.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -2093,7 +2138,8 @@ export default {
     "who": "Tomer",
     "t": "Fue increíble. Fui a la playa y comí mucho.",
     "en": "It was incredible. I went to the beach and ate a lot.",
-    "he": "היה מדהים. הלכתי לים ואכלתי הרבה."
+    "he": "היה מדהים. הלכתי לים ואכלתי הרבה.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -2224,7 +2270,8 @@ export default {
     "who": "Tomer",
     "t": "No te preocupes. Yo estoy aquí.",
     "en": "Don't worry. I'm here.",
-    "he": "אל תדאגי. אני כאן."
+    "he": "אל תדאגי. אני כאן.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -2248,13 +2295,15 @@ export default {
     "who": "Tomer",
     "t": "Al baño. No me siento bien.",
     "en": "To the bathroom. I don't feel well.",
-    "he": "לשירותים. אני לא מרגיש טוב."
+    "he": "לשירותים. אני לא מרגיש טוב.",
+    "use": true
    },
    {
     "who": "Ana",
     "t": "Creo que tú también tienes miedo.",
     "en": "I think you're scared too.",
-    "he": "אני חושבת שגם אתה מפחד."
+    "he": "אני חושבת שגם אתה מפחד.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -2367,7 +2416,8 @@ export default {
     "who": "Luis",
     "t": "Pues… esta noche no.",
     "en": "Well… not tonight.",
-    "he": "אממ… הערב לא."
+    "he": "אממ… הערב לא.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -2379,7 +2429,8 @@ export default {
     "who": "Luis",
     "t": "Es que tengo mucho trabajo.",
     "en": "The thing is, I have a lot of work.",
-    "he": "העניין הוא שיש לי הרבה עבודה."
+    "he": "העניין הוא שיש לי הרבה עבודה.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -2409,7 +2460,8 @@ export default {
     "who": "Marta",
     "t": "¿En serio? No pasa nada. Yo tampoco.",
     "en": "Seriously? No worries. Neither do I.",
-    "he": "ברצינות? לא נורא. גם אני לא."
+    "he": "ברצינות? לא נורא. גם אני לא.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -2504,7 +2556,8 @@ export default {
     "who": "Tomer",
     "t": "Perdón, ¿me puede ayudar? Estoy un poco perdido.",
     "en": "Excuse me, can you help me? I'm a bit lost.",
-    "he": "סליחה, תוכלי לעזור לי? קצת הלכתי לאיבוד."
+    "he": "סליחה, תוכלי לעזור לי? קצת הלכתי לאיבוד.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -2516,19 +2569,22 @@ export default {
     "who": "Tomer",
     "t": "Al aeropuerto. ¿Dónde está la estación?",
     "en": "To the airport. Where is the station?",
-    "he": "לשדה התעופה. איפה התחנה?"
+    "he": "לשדה התעופה. איפה התחנה?",
+    "use": true
    },
    {
     "who": "Marta",
     "t": "Está cerca. Todo recto y después a la derecha.",
     "en": "It's nearby. Straight ahead and then to the right.",
-    "he": "היא קרובה. ישר ואחר כך ימינה."
+    "he": "היא קרובה. ישר ואחר כך ימינה.",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Gracias. ¿Y a qué hora sale el tren?",
     "en": "Thanks. And what time does the train leave?",
-    "he": "תודה. ובאיזו שעה יוצאת הרכבת?"
+    "he": "תודה. ובאיזו שעה יוצאת הרכבת?",
+    "use": true
    },
    {
     "who": "Marta",
@@ -2653,7 +2709,8 @@ export default {
     "who": "Tomer",
     "t": "Somos dos. Tenemos una reserva para las nueve.",
     "en": "There are two of us. We have a reservation for nine.",
-    "he": "אנחנו שניים. יש לנו הזמנה לתשע."
+    "he": "אנחנו שניים. יש לנו הזמנה לתשע.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -2689,7 +2746,8 @@ export default {
     "who": "Tomer",
     "t": "¿Miércoles? Pero estamos muy cansados y tenemos hambre.",
     "en": "Wednesday? But we're very tired and we're hungry.",
-    "he": "רביעי? אבל אנחנו מאוד עייפים ורעבים."
+    "he": "רביעי? אבל אנחנו מאוד עייפים ורעבים.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -2701,7 +2759,8 @@ export default {
     "who": "Tomer",
     "t": "Vale. Entonces hoy comemos en casa.",
     "en": "OK. Then we'll eat at home today.",
-    "he": "בסדר. אז היום אנחנו אוכלים בבית."
+    "he": "בסדר. אז היום אנחנו אוכלים בבית.",
+    "use": true
    }
   ],
   "questions": [
@@ -2789,7 +2848,8 @@ export default {
     "who": "Luis",
     "t": "Esta noche van a venir dos amigos.",
     "en": "Two friends are coming tonight.",
-    "he": "הערב יבואו שני חברים."
+    "he": "הערב יבואו שני חברים.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -2801,7 +2861,8 @@ export default {
     "who": "Luis",
     "t": "Son de Israel, pero viven aquí.",
     "en": "They're from Israel, but they live here.",
-    "he": "הם מישראל, אבל הם גרים כאן."
+    "he": "הם מישראל, אבל הם גרים כאן.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -2843,7 +2904,8 @@ export default {
     "who": "Ana",
     "t": "Pues yo me voy a casa de mis padres.",
     "en": "Well, I'm going to my parents' place.",
-    "he": "טוב, אז אני הולכת להורים שלי."
+    "he": "טוב, אז אני הולכת להורים שלי.",
+    "use": true
    }
   ],
   "questions": [
@@ -2932,7 +2994,8 @@ export default {
     "who": "Tomer",
     "t": "Yo me levanto a las diez. ¿Y tú?",
     "en": "I get up at ten. And you?",
-    "he": "אני קם בעשר. ואת?"
+    "he": "אני קם בעשר. ואת?",
+    "use": true
    },
    {
     "who": "Marta",
@@ -2968,7 +3031,8 @@ export default {
     "who": "Tomer",
     "t": "Me acuesto a las dos o a las tres.",
     "en": "I go to bed at two or three.",
-    "he": "אני הולך לישון בשתיים או בשלוש."
+    "he": "אני הולך לישון בשתיים או בשלוש.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -2986,7 +3050,8 @@ export default {
     "who": "Marta",
     "t": "Sí, los domingos me levanto tarde: a las siete.",
     "en": "Yes, on Sundays I get up late: at seven.",
-    "he": "כן, בימי ראשון אני קמה מאוחר: בשבע."
+    "he": "כן, בימי ראשון אני קמה מאוחר: בשבע.",
+    "use": true
    }
   ],
   "questions": [
@@ -3074,13 +3139,15 @@ export default {
     "who": "Ana",
     "t": "Hola, ¿qué estás haciendo?",
     "en": "Hi, what are you doing?",
-    "he": "היי, מה אתה עושה?"
+    "he": "היי, מה אתה עושה?",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Estoy trabajando. Ahora estoy muy ocupado.",
     "en": "I'm working. I'm very busy right now.",
-    "he": "אני עובד. אני מאוד עסוק עכשיו."
+    "he": "אני עובד. אני מאוד עסוק עכשיו.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -3122,7 +3189,8 @@ export default {
     "who": "Ana",
     "t": "Yo también estoy aprendiendo español. ¿Voy a tu casa?",
     "en": "I'm learning Spanish too. Shall I come over?",
-    "he": "גם אני לומדת ספרדית. לבוא אליך?"
+    "he": "גם אני לומדת ספרדית. לבוא אליך?",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -3223,7 +3291,8 @@ export default {
     "who": "Marta",
     "t": "Hoy no me apetece. Estoy muy cansada.",
     "en": "I don't feel like it today. I'm very tired.",
-    "he": "היום לא בא לי. אני מאוד עייפה."
+    "he": "היום לא בא לי. אני מאוד עייפה.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -3241,19 +3310,22 @@ export default {
     "who": "Luis",
     "t": "Si quieres, podríamos ir al cine el sábado.",
     "en": "If you like, we could go to the cinema on Saturday.",
-    "he": "אם את רוצה, נוכל ללכת לקולנוע בשבת."
+    "he": "אם את רוצה, נוכל ללכת לקולנוע בשבת.",
+    "use": true
    },
    {
     "who": "Marta",
     "t": "Me gustaría, pero el sábado tengo una fiesta.",
     "en": "I'd like to, but on Saturday I have a party.",
-    "he": "הייתי שמחה, אבל בשבת יש לי מסיבה."
+    "he": "הייתי שמחה, אבל בשבת יש לי מסיבה.",
+    "use": true
    },
    {
     "who": "Luis",
     "t": "Vale. ¿Y un café mañana? Te invito.",
     "en": "OK. What about a coffee tomorrow? My treat.",
-    "he": "בסדר. ומה עם קפה מחר? אני מזמין."
+    "he": "בסדר. ומה עם קפה מחר? אני מזמין.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -3269,9 +3341,9 @@ export default {
    },
    {
     "who": "Marta",
-    "t": "Si me invitas, nunca estoy cansada.",
-    "en": "If you're paying, I'm never tired.",
-    "he": "אם אתה מזמין, אני אף פעם לא עייפה."
+    "t": "Para un café, nunca estoy cansada.",
+    "en": "For a coffee, I'm never tired.",
+    "he": "בשביל קפה אני אף פעם לא עייפה."
    }
   ],
   "questions": [
@@ -3345,7 +3417,7 @@ export default {
     "answer": 2,
     "lines": [
      6,
-     9
+     7
     ]
    }
   ]
@@ -3360,25 +3432,28 @@ export default {
     "who": "Marta",
     "t": "¿Dónde está el pollo? ¿Quién lo comió?",
     "en": "Where is the chicken? Who ate it?",
-    "he": "איפה העוף? מי אכל אותו?"
+    "he": "איפה העוף? מי אכל אותו?",
+    "use": true
    },
    {
     "who": "Luis",
     "t": "Yo no. Anoche salí con unos amigos.",
     "en": "Not me. Last night I went out with some friends.",
-    "he": "לא אני. אתמול בלילה יצאתי עם כמה חברים."
+    "he": "לא אני. אתמול בלילה יצאתי עם כמה חברים.",
+    "use": true
    },
    {
     "who": "Marta",
-    "t": "¿Y a qué hora llegaste a casa?",
-    "en": "And what time did you get home?",
-    "he": "ובאיזו שעה הגעת הביתה?"
+    "t": "¿Y hasta qué hora?",
+    "en": "And until what time?",
+    "he": "ועד איזו שעה?"
    },
    {
     "who": "Luis",
     "t": "Llegamos a las tres de la mañana.",
     "en": "We got home at three in the morning.",
-    "he": "הגענו בשלוש לפנות בוקר."
+    "he": "הגענו בשלוש לפנות בוקר.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -3508,7 +3583,8 @@ export default {
     "who": "Ana",
     "t": "Por la mañana trabajo y por la tarde estudio.",
     "en": "In the morning I work, and in the afternoon I study.",
-    "he": "בבוקר אני עובדת ואחר הצהריים אני לומדת."
+    "he": "בבוקר אני עובדת ואחר הצהריים אני לומדת.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -3532,7 +3608,8 @@ export default {
     "who": "Ana",
     "t": "Para hablar con mi novio. Es de Israel.",
     "en": "To talk with my boyfriend. He's from Israel.",
-    "he": "כדי לדבר עם החבר שלי. הוא מישראל."
+    "he": "כדי לדבר עם החבר שלי. הוא מישראל.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -3544,7 +3621,8 @@ export default {
     "who": "Ana",
     "t": "¡Qué bien! Tengo un examen el lunes. ¿Puedes ayudarme?",
     "en": "Great! I have an exam on Monday. Can you help me?",
-    "he": "איזה יופי! יש לי מבחן ביום שני. אתה יכול לעזור לי?"
+    "he": "איזה יופי! יש לי מבחן ביום שני. אתה יכול לעזור לי?",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -3556,7 +3634,8 @@ export default {
     "who": "Ana",
     "t": "El sábado salgo con mi novio. Por teléfono, ¿vale?",
     "en": "On Saturday I'm going out with my boyfriend. By phone, OK?",
-    "he": "בשבת אני יוצאת עם החבר שלי. בטלפון, בסדר?"
+    "he": "בשבת אני יוצאת עם החבר שלי. בטלפון, בסדר?",
+    "use": true
    }
   ],
   "questions": [
@@ -3662,7 +3741,8 @@ export default {
     "who": "Luis",
     "t": "Veintidós. Y yo tengo cuarenta y cuatro.",
     "en": "Twenty-two. And I'm forty-four.",
-    "he": "עשרים ושתיים. ואני בן ארבעים וארבע."
+    "he": "עשרים ושתיים. ואני בן ארבעים וארבע.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -3674,13 +3754,15 @@ export default {
     "who": "Luis",
     "t": "Gracias. ¿Y cuándo es tu cumpleaños?",
     "en": "Thanks. And when is your birthday?",
-    "he": "תודה. ומתי יום ההולדת שלך?"
+    "he": "תודה. ומתי יום ההולדת שלך?",
+    "use": true
    },
    {
     "who": "Ana",
     "t": "El veinticuatro de mayo. ¿Por qué?",
     "en": "On the twenty-fourth of May. Why?",
-    "he": "בעשרים וארבעה במאי. למה?"
+    "he": "בעשרים וארבעה במאי. למה?",
+    "use": true
    },
    {
     "who": "Luis",
@@ -3786,13 +3868,15 @@ export default {
     "who": "Marta",
     "t": "¿Qué hiciste anoche? No viste mi mensaje.",
     "en": "What did you do last night? You didn't see my message.",
-    "he": "מה עשית אתמול בלילה? לא ראית את ההודעה שלי."
+    "he": "מה עשית אתמול בלילה? לא ראית את ההודעה שלי.",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Nada especial. Vi una serie en casa.",
     "en": "Nothing special. I watched a series at home.",
-    "he": "שום דבר מיוחד. ראיתי סדרה בבית."
+    "he": "שום דבר מיוחד. ראיתי סדרה בבית.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -3828,7 +3912,8 @@ export default {
     "who": "Tomer",
     "t": "Bueno… fui un momento, para ver a Luis.",
     "en": "Well… I went for a moment, to see Luis.",
-    "he": "טוב… קפצתי לרגע, כדי לראות את לואיס."
+    "he": "טוב… קפצתי לרגע, כדי לראות את לואיס.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -3928,7 +4013,8 @@ export default {
     "who": "Tomer",
     "t": "Necesito una camisa para el sábado.",
     "en": "I need a shirt for Saturday.",
-    "he": "אני צריך חולצה ליום שבת."
+    "he": "אני צריך חולצה ליום שבת.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -3952,7 +4038,8 @@ export default {
     "who": "Tomer",
     "t": "Ochenta euros. Es un poco cara.",
     "en": "Eighty euros. It's a bit expensive.",
-    "he": "שמונים אירו. היא קצת יקרה."
+    "he": "שמונים אירו. היא קצת יקרה.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -3964,19 +4051,21 @@ export default {
     "who": "Tomer",
     "t": "Sí, pero esas no me gustan nada.",
     "en": "Yes, but I don't like those at all.",
-    "he": "כן, אבל אלה בכלל לא מוצאות חן בעיניי."
+    "he": "כן, אבל אלה בכלל לא מוצאות חן בעיניי.",
+    "use": true
    },
    {
     "who": "Ana",
-    "t": "Es tu cumpleaños el sábado, ¿no? Pago yo.",
-    "en": "It's your birthday on Saturday, isn't it? I'll pay.",
-    "he": "יש לך יום הולדת בשבת, לא? אני משלמת."
+    "t": "Es tu cumpleaños el sábado, ¿no? Te invito.",
+    "en": "It's your birthday on Saturday, isn't it? My treat.",
+    "he": "יש לך יום הולדת בשבת, לא? אני מזמינה."
    },
    {
     "who": "Tomer",
     "t": "¿En serio? ¡Gracias! ¿Y estos zapatos también?",
     "en": "Really? Thanks! And these shoes too?",
-    "he": "ברצינות? תודה! וגם הנעליים האלה?"
+    "he": "ברצינות? תודה! וגם הנעליים האלה?",
+    "use": true
    },
    {
     "who": "Ana",
@@ -4076,13 +4165,15 @@ export default {
     "who": "Tomer",
     "t": "Sí, la conozco del trabajo. ¿Por qué?",
     "en": "Yes, I know her from work. Why?",
-    "he": "כן, אני מכיר אותה מהעבודה. למה?"
+    "he": "כן, אני מכיר אותה מהעבודה. למה?",
+    "use": true
    },
    {
     "who": "Marta",
     "t": "Mi hermano la vio el sábado en la fiesta.",
     "en": "My brother saw her at the party on Saturday.",
-    "he": "אח שלי ראה אותה בשבת במסיבה."
+    "he": "אח שלי ראה אותה בשבת במסיבה.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -4106,13 +4197,15 @@ export default {
     "who": "Marta",
     "t": "¡Qué pena! ¿Y tú lo conoces?",
     "en": "What a pity! And do you know him?",
-    "he": "כמה חבל! ואתה מכיר אותו?"
+    "he": "כמה חבל! ואתה מכיר אותו?",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Sí, lo conozco muy bien.",
     "en": "Yes, I know him very well.",
-    "he": "כן, אני מכיר אותו טוב מאוד."
+    "he": "כן, אני מכיר אותו טוב מאוד.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -4215,13 +4308,15 @@ export default {
     "who": "Marta",
     "t": "Esta noche vemos la serie, ¿no?",
     "en": "We're watching the series tonight, right?",
-    "he": "הערב אנחנו רואים את הסדרה, לא?"
+    "he": "הערב אנחנו רואים את הסדרה, לא?",
+    "use": true
    },
    {
     "who": "Luis",
     "t": "Claro. ¿No la has visto sin mí?",
     "en": "Of course. You haven't watched it without me?",
-    "he": "ברור. לא ראית אותה בלעדיי?"
+    "he": "ברור. לא ראית אותה בלעדיי?",
+    "use": true
    },
    {
     "who": "Marta",
@@ -4233,7 +4328,8 @@ export default {
     "who": "Luis",
     "t": "Yo tampoco. Esta semana he trabajado mucho.",
     "en": "Me neither. I've worked a lot this week.",
-    "he": "גם אני לא. השבוע עבדתי הרבה."
+    "he": "גם אני לא. השבוע עבדתי הרבה.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -4366,19 +4462,22 @@ export default {
     "who": "Marta",
     "t": "¿Y qué le vas a dar?",
     "en": "And what are you going to give her?",
-    "he": "ומה אתה הולך לתת לה?"
+    "he": "ומה אתה הולך לתת לה?",
+    "use": true
    },
    {
     "who": "Luis",
     "t": "No sé. Siempre me dice que no quiere nada.",
     "en": "I don't know. She always tells me she doesn't want anything.",
-    "he": "לא יודע. היא תמיד אומרת לי שהיא לא רוצה כלום."
+    "he": "לא יודע. היא תמיד אומרת לי שהיא לא רוצה כלום.",
+    "use": true
    },
    {
     "who": "Marta",
     "t": "Mi madre también. Y luego no le gusta nada.",
     "en": "So does my mother. And then she doesn't like anything.",
-    "he": "גם אמא שלי. ואז שום דבר לא מוצא חן בעיניה."
+    "he": "גם אמא שלי. ואז שום דבר לא מוצא חן בעיניה.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -4504,7 +4603,8 @@ export default {
     "who": "Luis",
     "t": "Oye, ya estoy en la estación. ¿Dónde estás?",
     "en": "Hey, I'm at the station now. Where are you?",
-    "he": "תגידי, אני כבר בתחנה. איפה את?"
+    "he": "תגידי, אני כבר בתחנה. איפה את?",
+    "use": true
    },
    {
     "who": "Ana",
@@ -4534,7 +4634,8 @@ export default {
     "who": "Ana",
     "t": "No, está cerca. Mira, es muy fácil.",
     "en": "No, it's close. Look, it's really easy.",
-    "he": "לא, זה קרוב. תראה, זה ממש קל."
+    "he": "לא, זה קרוב. תראה, זה ממש קל.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -4546,7 +4647,8 @@ export default {
     "who": "Ana",
     "t": "Sigue todo recto y después a la izquierda.",
     "en": "Keep going straight and then turn left.",
-    "he": "תמשיך ישר ואחר כך שמאלה."
+    "he": "תמשיך ישר ואחר כך שמאלה.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -4558,7 +4660,8 @@ export default {
     "who": "Ana",
     "t": "Vale, vale. Espera ahí, ahora voy.",
     "en": "OK, OK. Wait there, I'm coming.",
-    "he": "טוב, טוב. חכה שם, אני באה."
+    "he": "טוב, טוב. חכה שם, אני באה.",
+    "use": true
    }
   ],
   "questions": [
@@ -4648,19 +4751,22 @@ export default {
     "who": "Tomer",
     "t": "¿Qué tal estuvo la fiesta de Marta?",
     "en": "How was Marta's party?",
-    "he": "איך הייתה המסיבה של מרתה?"
+    "he": "איך הייתה המסיבה של מרתה?",
+    "use": true
    },
    {
     "who": "Ana",
     "t": "Estuvo muy bien. Vino mucha gente.",
     "en": "It was really good. Lots of people came.",
-    "he": "היה ממש טוב. באו הרבה אנשים."
+    "he": "היה ממש טוב. באו הרבה אנשים.",
+    "use": true
    },
    {
     "who": "Tomer",
     "t": "Yo no pude ir. Tuve que trabajar.",
     "en": "I couldn't go. I had to work.",
-    "he": "אני לא יכולתי לבוא. הייתי צריך לעבוד."
+    "he": "אני לא יכולתי לבוא. הייתי צריך לעבוד.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -4678,7 +4784,8 @@ export default {
     "who": "Ana",
     "t": "Le dijo que tuvo que trabajar.",
     "en": "He told her he had to work.",
-    "he": "הוא אמר לה שהוא היה צריך לעבוד."
+    "he": "הוא אמר לה שהוא היה צריך לעבוד.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -4799,7 +4906,8 @@ export default {
     "who": "Luis",
     "t": "Hoy no puedo ir. Me siento muy mal.",
     "en": "I can't go today. I feel really unwell.",
-    "he": "היום אני לא יכול ללכת. אני מרגיש ממש לא טוב."
+    "he": "היום אני לא יכול ללכת. אני מרגיש ממש לא טוב.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -4811,7 +4919,8 @@ export default {
     "who": "Luis",
     "t": "Sí, y creo que tengo fiebre.",
     "en": "Yes, and I think I have a fever.",
-    "he": "כן, ואני חושב שיש לי חום."
+    "he": "כן, ואני חושב שיש לי חום.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -4823,7 +4932,8 @@ export default {
     "who": "Luis",
     "t": "Pero me duelen mucho los pies, de verdad.",
     "en": "But my feet really hurt, honestly.",
-    "he": "אבל הרגליים ממש כואבות לי, באמת."
+    "he": "אבל הרגליים ממש כואבות לי, באמת.",
+    "use": true
    },
    {
     "who": "Marta",
@@ -4935,7 +5045,8 @@ export default {
     "who": "Tomer",
     "t": "¿Y dónde vivías antes de venir aquí?",
     "en": "And where did you live before you came here?",
-    "he": "ואיפה גרת לפני שבאת לכאן?"
+    "he": "ואיפה גרת לפני שבאת לכאן?",
+    "use": true
    },
    {
     "who": "Ana",
@@ -4947,13 +5058,15 @@ export default {
     "who": "Tomer",
     "t": "¿En serio? Yo también iba allí de pequeño.",
     "en": "Really? I used to go there too as a kid.",
-    "he": "ברצינות? גם אני הייתי נוסע לשם כשהייתי קטן."
+    "he": "ברצינות? גם אני הייתי נוסע לשם כשהייתי קטן.",
+    "use": true
    },
    {
     "who": "Ana",
     "t": "De pequeña iba a la playa con mi perro.",
     "en": "As a kid, I used to go to the beach with my dog.",
-    "he": "כשהייתי קטנה, הייתי הולכת לים עם הכלב שלי."
+    "he": "כשהייתי קטנה, הייתי הולכת לים עם הכלב שלי.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -4971,7 +5084,8 @@ export default {
     "who": "Tomer",
     "t": "Porque yo tenía mucho miedo de ese perro.",
     "en": "Because I was really scared of that dog.",
-    "he": "כי פחדתי מאוד מהכלב הזה."
+    "he": "כי פחדתי מאוד מהכלב הזה.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -5083,7 +5197,8 @@ export default {
     "who": "Ana",
     "t": "En verano no: allí hace más calor que aquí.",
     "en": "Not in summer: it's hotter there than here.",
-    "he": "לא בקיץ: שם חם יותר מאשר כאן."
+    "he": "לא בקיץ: שם חם יותר מאשר כאן.",
+    "use": true
    },
    {
     "who": "Luis",
@@ -5095,13 +5210,15 @@ export default {
     "who": "Ana",
     "t": "Un poco, pero llueve menos que aquí.",
     "en": "A little, but it rains less than here.",
-    "he": "קצת, אבל יורד פחות גשם מאשר כאן."
+    "he": "קצת, אבל יורד פחות גשם מאשר כאן.",
+    "use": true
    },
    {
     "who": "Luis",
     "t": "¿Y el billete es tan caro como en verano?",
     "en": "And is the ticket as expensive as in summer?",
-    "he": "והכרטיס יקר כמו בקיץ?"
+    "he": "והכרטיס יקר כמו בקיץ?",
+    "use": true
    },
    {
     "who": "Ana",
@@ -5125,7 +5242,8 @@ export default {
     "who": "Luis",
     "t": "¿En serio? Aquí hace más frío y llueve más.",
     "en": "Really? It's colder here and it rains more.",
-    "he": "ברצינות? כאן יותר קר ויורד יותר גשם."
+    "he": "ברצינות? כאן יותר קר ויורד יותר גשם.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -5226,7 +5344,8 @@ export default {
     "who": "Tomer",
     "t": "Cuando llegué a casa, no tenía el móvil.",
     "en": "When I got home, I didn't have my phone.",
-    "he": "כשהגעתי הביתה, הטלפון לא היה אצלי."
+    "he": "כשהגעתי הביתה, הטלפון לא היה אצלי.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -5250,7 +5369,8 @@ export default {
     "who": "Tomer",
     "t": "Eran las doce y ya no había metro.",
     "en": "It was twelve o'clock and there was no metro any more.",
-    "he": "השעה הייתה שתים עשרה וכבר לא היה מטרו."
+    "he": "השעה הייתה שתים עשרה וכבר לא היה מטרו.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -5262,7 +5382,8 @@ export default {
     "who": "Tomer",
     "t": "Así que fui a su casa en taxi.",
     "en": "So I went to his place by taxi.",
-    "he": "אז נסעתי אליו במונית."
+    "he": "אז נסעתי אליו במונית.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -5364,13 +5485,15 @@ export default {
     "who": "Tomer",
     "t": "¿Qué te apetece hacer esta noche?",
     "en": "What do you fancy doing tonight?",
-    "he": "מה בא לך לעשות הערב?"
+    "he": "מה בא לך לעשות הערב?",
+    "use": true
    },
    {
     "who": "Marta",
     "t": "Me da igual. Lo que tú quieras.",
     "en": "I don't mind. Whatever you like.",
-    "he": "לא משנה לי. מה שתרצה."
+    "he": "לא משנה לי. מה שתרצה.",
+    "use": true
    },
    {
     "who": "Tomer",
@@ -5418,7 +5541,8 @@ export default {
     "who": "Marta",
     "t": "¿Sí? Bueno, como quieras.",
     "en": "Did you? Well, as you like.",
-    "he": "באמת? טוב, איך שתרצה."
+    "he": "באמת? טוב, איך שתרצה.",
+    "use": true
    }
   ],
   "questions": [

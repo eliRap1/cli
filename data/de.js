@@ -79,14 +79,107 @@ export default {
     'de14:echt': ['de14:genau', 'de14:stimmt', { t: 'Ja, echt.', en: 'Yes, really.', he: 'כן, באמת.', alt: ['Ja, wirklich.'] }],
     'de14:also_was_machen_wir_heute': ['de14:keine_ahnung', 'de14:ich_weiss_nicht', 'de14:eigentlich_habe_ich_keine_zeit', 'de08:ich_arbeite_heute'],
     'de10:magst_du_bier': ['de10:ich_mag_kaffee', { t: 'Ich mag Bier.', en: 'I like beer.', he: 'אני אוהב/ת בירה.' }, { t: 'Ich mag kein Bier.', en: "I don't like beer.", he: 'אני לא אוהב/ת בירה.' }, { t: 'Ja, sehr.', en: 'Yes, very much.', he: 'כן, מאוד.' }],
-    'de10:was_machst_du_gern': ['de10:ich_hoere_gern_musik', 'de10:ich_lerne_gern_deutsch'],
+    'de10:was_machst_du_gern': ['de10:ich_hoere_gern_musik', 'de10:ich_lerne_gern_deutsch', { t: 'Ich spreche gern Deutsch.', en: 'I like speaking German.', he: 'אני אוהב/ת לדבר גרמנית.' }, { t: 'Ich arbeite gern.', en: 'I like working.', he: 'אני אוהב/ת לעבוד.' }],
     'de10:gefaellt_dir_berlin': ['de10:das_gefaellt_mir', { t: 'Berlin gefällt mir.', en: 'I like Berlin.', he: 'ברלין מוצאת חן בעיניי.', alt: ['Mir gefällt Berlin.'] }, { t: 'Das gefällt mir nicht.', en: "I don't like it.", he: 'זה לא מוצא חן בעיניי.', alt: ['Berlin gefällt mir nicht.', 'Mir gefällt Berlin nicht.'] }, { t: 'Ja, sehr.', en: 'Yes, very much.', he: 'כן, מאוד.' }],
     'de15:was_hast_du_gemacht': ['de15:ich_habe_gearbeitet', 'de15:film_gesehen', 'de15:ich_war_zu_hause', 'de15:nach_berlin_gefahren'],
     'de15:wie_war_wochenende': ['de15:es_war_super', 'de03:gut', 'de03:nicht_so_gut', { t: 'Es war gut.', en: 'It was good.', he: 'היה טוב.' }, { t: 'Es war nicht so gut.', en: "It wasn't so good.", he: 'היה לא כל כך טוב.' }, { t: 'Super.', en: 'Great.', he: 'מעולה.', alt: ['Toll.'] }],
     'de11:ist_das_dein_bruder': ['de11:das_ist_meine_mutter', { t: 'Das ist mein Bruder.', en: "That's my brother.", he: 'זה אח שלי.' }, { t: 'Das ist mein Vater.', en: "That's my father.", he: 'זה אבא שלי.' }],
+    'de11:wie_heisst_deine_schwester': [{ t: 'Meine Schwester heißt Anna.', en: "My sister's name is Anna.", he: 'לאחות שלי קוראים אנה.', alt: ['Sie heißt Anna.'] }, { t: 'Anna.', en: 'Anna.', he: 'אנה.' }, { t: 'Ich habe keine Schwester.', en: "I don't have a sister.", he: 'אין לי אחות.' }, { t: 'Ich habe keine Schwester, ich habe einen Bruder.', en: "I don't have a sister, I have a brother.", he: 'אין לי אחות, יש לי אח.' }, 'de13:ich_habe_einen_bruder'],
     'de11:sind_das_deine_kinder': [{ t: 'Das sind meine Kinder.', en: 'Those are my children.', he: 'אלה הילדים שלי.' }, { t: 'Ich habe keine Kinder.', en: "I don't have any children.", he: 'אין לי ילדים.' }, 'de01:ja', 'de01:nein'],
     'de13:hast_du_einen_freund': [{ t: 'Ich habe einen Freund.', en: 'I have a boyfriend.', he: 'יש לי חבר.' }, { t: 'Ich habe keinen Freund.', en: "I don't have a boyfriend.", he: 'אין לי חבר.' }, { t: 'Ich habe eine Freundin.', en: 'I have a girlfriend.', he: 'יש לי חברה.' }, 'de01:ja', 'de01:nein'],
     'de13:kennst_du_den_film': ['de10:das_ist_mein_lieblingsfilm', { t: 'Ich habe den Film gesehen.', en: "I've seen the film.", he: 'ראיתי את הסרט.', alt: ['Den habe ich gesehen.', 'Ich hab den Film gesehen.'] }, { t: 'Ich habe den Film nicht gesehen.', en: "I haven't seen the film.", he: 'לא ראיתי את הסרט.', alt: ['Den habe ich nicht gesehen.', 'Ich hab den Film nicht gesehen.'] }, { t: 'Der Film ist super.', en: 'The film is great.', he: 'הסרט מעולה.' }, 'de01:ja', 'de01:nein'],
+    // de01–de15, rejoinders: what people really say back to a statement (items, or short answers built only
+    // from words known by the statement's unit).
+    'de01:hallo': ['de01:hallo', 'de01:guten_tag'],
+    'de01:guten_morgen': ['de01:guten_morgen', 'de01:hallo'],
+    'de01:guten_tag': ['de01:guten_tag', 'de01:hallo'],
+    'de01:gute_nacht': ['de01:gute_nacht', 'de01:tschuess'],
+    'de01:tschuess': ['de01:tschuess', { t: 'Tschüss! Danke!', en: 'Bye! Thanks!', he: 'ביי! תודה!' }],
+    'de01:danke': ['de01:bitte', { t: 'Bitte schön.', en: "You're welcome.", he: 'בבקשה.', alt: ['Bitte sehr.'] }],
+    'de01:vielen_dank': ['de01:bitte', { t: 'Bitte schön!', en: "You're welcome!", he: 'בבקשה!', alt: ['Bitte sehr!'] }, 'de14:kein_problem'],
+    'de01:entschuldigung': [{ t: 'Ja, bitte?', en: 'Yes? (how can I help?)', he: 'כן? (במה אפשר לעזור?)' }, 'de14:kein_problem'],
+    'de02:ich_bin_dana': ['de02:freut_mich', 'de02:ich_heisse_dana', { t: 'Freut mich! Ich bin Anna.', en: "Nice to meet you! I'm Anna.", he: 'נעים מאוד! אני אנה.', alt: ['Freut mich! Ich heiße Anna.'] }],
+    'de02:ich_heisse_dana': ['de02:freut_mich', 'de02:ich_bin_dana', { t: 'Freut mich! Ich heiße Anna.', en: "Nice to meet you! My name's Anna.", he: 'נעים מאוד! קוראים לי אנה.', alt: ['Freut mich! Ich bin Anna.'] }],
+    'de02:freut_mich': ['de02:freut_mich', { t: 'Mich auch!', en: 'Me too!', he: 'גם לי!' }, { t: 'Freut mich auch!', en: 'Nice to meet you too!', he: 'גם לי נעים!' }],
+    'de02:ich_komme_aus_israel': [{ t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }, { t: 'Aus Israel? Ich komme aus Berlin.', en: "From Israel? I'm from Berlin.", he: 'מישראל? אני מברלין.', alt: ['Aus Israel? Ich bin aus Berlin.'] }, 'de14:echt'],
+    'de02:das_ist_tom': ['de02:freut_mich', 'de01:hallo', { t: 'Hallo, Tom!', en: 'Hi, Tom!', he: 'היי, תום!' }],
+    'de02:er_ist_aus_berlin': [{ t: 'Aus Berlin? Ich auch!', en: 'From Berlin? Me too!', he: 'מברלין? גם אני!' }, 'de14:echt', 'de14:ach_so'],
+    'de02:sie_ist_auch_aus_israel': [{ t: 'Wie heißt sie?', en: "What's her name?", he: 'איך קוראים לה?' }, 'de14:echt', 'de14:ach_so'],
+    'de03:mir_gehts_gut': [{ t: 'Mir auch!', en: 'Me too!', he: 'גם אני!' }, 'de03:gut', { t: 'Sehr gut!', en: 'Very good!', he: 'יופי!' }],
+    'de03:nicht_so_gut': [{ t: 'Nicht so gut? Bist du müde?', en: 'Not so good? Are you tired?', he: 'לא כל כך טוב? אתה עייף?' }, 'de03:bist_du_muede', 'de14:echt'],
+    'de03:es_geht': ['de03:bist_du_muede', 'de14:echt'],
+    'de03:ich_bin_muede': [{ t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }, { t: 'Ich bin auch müde.', en: "I'm tired too.", he: 'גם אני עייף/ה.' }, 'de14:echt', 'de12:wir_muessen_nach_hause_gehen'],
+    'de03:ich_bin_nicht_muede': [{ t: 'Ich auch nicht.', en: 'Me neither.', he: 'גם אני לא.' }, 'de14:echt'],
+    'de04:ich_moechte_ein_wasser': [{ t: 'Gern!', en: 'Sure! (gladly)', he: 'בשמחה!' }, 'de13:einen_moment_bitte'],
+    'de04:einen_kaffee_bitte': [{ t: 'Gern!', en: 'Sure! (gladly)', he: 'בשמחה!' }, 'de13:einen_moment_bitte', 'de06:das_kostet_fuenf_euro'],
+    'de04:ich_moechte_eine_pizza': [{ t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }, { t: 'Gern!', en: 'Sure! (gladly)', he: 'בשמחה!' }, 'de13:einen_moment_bitte'],
+    'de04:die_rechnung_bitte': ['de13:einen_moment_bitte', 'de06:das_macht', { t: 'Gern!', en: 'Sure! (gladly)', he: 'בשמחה!' }],
+    'de04:ich_will_ein_bier': [{ t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }, { t: 'Ich möchte auch ein Bier.', en: "I'd like a beer too.", he: 'גם אני הייתי רוצה בירה.' }, 'de14:alles_klar'],
+    'de05:ich_habe_hunger': ['de04:was_moechtest_du', { t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }, { t: 'Möchtest du eine Pizza?', en: 'Would you like a pizza?', he: 'היית רוצה פיצה?' }],
+    'de05:ich_habe_durst': ['de04:was_moechtest_du', 'de04:moechtest_du_ein_bier', { t: 'Möchtest du ein Wasser?', en: 'Would you like a water?', he: 'היית רוצה מים?' }],
+    'de05:ich_habe_keine_zeit': ['de14:kein_problem', 'de14:echt', { t: 'Ich habe auch keine Zeit.', en: "I don't have time either.", he: 'גם לי אין זמן.' }],
+    'de05:sie_hat_keine_zeit': ['de14:echt', 'de14:ach_so'],
+    'de05:ich_habe_kein_geld': [{ t: 'Ich habe Geld.', en: 'I have money.', he: 'לי יש כסף.' }, 'de14:kein_problem', 'de14:echt'],
+    'de05:ich_habe_eine_frage': [{ t: 'Ja, bitte?', en: 'Yes, go ahead.', he: 'כן, בבקשה?' }, 'de01:ja', 'de13:einen_moment_bitte'],
+    'de06:das_kostet_fuenf_euro': ['de01:bitte', { t: 'Fünf Euro? Okay.', en: 'Five euros? OK.', he: 'חמישה אירו? בסדר.' }, { t: 'Das ist viel Geld!', en: "That's a lot of money!", he: 'זה הרבה כסף!' }, 'de16:kann_ich_mit_karte_zahlen'],
+    'de06:das_macht': ['de01:bitte', { t: 'Zwölf Euro fünfzig? Okay.', en: '€12.50? OK.', he: '12.50 אירו? בסדר.' }, 'de16:kann_ich_mit_karte_zahlen'],
+    'de06:zwei_bier_bitte': ['de06:das_macht', 'de13:einen_moment_bitte', { t: 'Zwei Bier? Okay.', en: 'Two beers? OK.', he: 'שתי בירות? בסדר.' }],
+    'de06:es_ist_drei_uhr': ['de01:danke', { t: 'Drei Uhr? Danke!', en: "Three o'clock? Thanks!", he: 'שלוש? תודה!' }],
+    'de06:es_ist_halb_acht': ['de01:danke', { t: 'Halb acht? Danke!', en: 'Half past seven? Thanks!', he: 'שבע וחצי? תודה!' }],
+    'de06:ich_habe_um_zehn_zeit': [{ t: 'Gut, um zehn!', en: 'Good, at ten!', he: 'טוב, בעשר!' }, 'de14:alles_klar', 'de19:ja_das_geht'],
+    'de07:ich_verstehe_nicht': ['de07:sprichst_du_englisch', 'de07:sprechen_sie_englisch', 'de14:kein_problem'],
+    'de07:noch_einmal_bitte': ['de14:kein_problem', 'de14:alles_klar'],
+    'de07:langsamer_bitte': ['de14:kein_problem', 'de14:alles_klar'],
+    'de07:ich_lerne_deutsch': [{ t: 'Du sprichst sehr gut Deutsch!', en: 'You speak German very well!', he: 'אתה מדבר גרמנית טוב מאוד!' }, 'de14:echt'],
+    'de07:ich_spreche_ein_bisschen_deutsch': [{ t: 'Du sprichst sehr gut Deutsch!', en: 'You speak German very well!', he: 'אתה מדבר גרמנית טוב מאוד!' }, 'de07:sprichst_du_englisch', 'de14:echt'],
+    'de07:er_versteht_kein_deutsch': [{ t: 'Versteht er Englisch?', en: 'Does he understand English?', he: 'הוא מבין אנגלית?' }, 'de14:ach_so', 'de14:kein_problem'],
+    'de08:ich_arbeite_heute': [{ t: 'Und morgen?', en: 'And tomorrow?', he: 'ומחר?' }, 'de08:arbeitest_du_morgen', 'de14:ach_so'],
+    'de08:heute_arbeite_ich': [{ t: 'Und morgen?', en: 'And tomorrow?', he: 'ומחר?' }, 'de08:arbeitest_du_morgen', 'de14:ach_so'],
+    'de08:morgen_habe_ich_zeit': [{ t: 'Gut! Um wie viel Uhr?', en: 'Good! At what time?', he: 'טוב! באיזו שעה?' }, 'de14:alles_klar'],
+    'de08:jetzt_bin_ich_muede': [{ t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }, 'de12:wir_muessen_nach_hause_gehen', 'de14:echt'],
+    'de08:heute_kommt_sie_nicht': ['de14:echt', 'de14:ach_so', { t: 'Und morgen?', en: 'And tomorrow?', he: 'ומחר?' }],
+    'de08:vielleicht_komme_ich_morgen': ['de14:alles_klar', { t: 'Gut! Um wie viel Uhr?', en: 'Good! At what time?', he: 'טוב! באיזו שעה?' }],
+    'de09:ich_gehe_nach_hause': ['de01:tschuess', { t: 'Jetzt? Okay. Tschüss!', en: 'Now? OK. Bye!', he: 'עכשיו? בסדר. ביי!' }],
+    'de09:ich_fahre_nach_berlin': [{ t: 'Nach Berlin? Um wie viel Uhr?', en: 'To Berlin? At what time?', he: 'לברלין? באיזו שעה?' }, 'de14:echt'],
+    'de09:ich_fahre_jetzt_zur_arbeit': ['de01:tschuess', { t: 'Jetzt? Okay. Tschüss!', en: 'Now? OK. Bye!', he: 'עכשיו? בסדר. ביי!' }],
+    'de09:geradeaus_und_dann_rechts': ['de01:vielen_dank', 'de01:danke', { t: 'Geradeaus und dann rechts? Danke!', en: 'Straight ahead and then right? Thanks!', he: 'ישר ואז ימינה? תודה!' }],
+    'de12:ich_kann_nicht': [{ t: 'Und morgen?', en: 'And tomorrow?', he: 'ומחר?' }, 'de12:kannst_du_morgen_kommen', 'de14:kein_problem', 'de14:echt'],
+    'de12:sie_kann_heute_nicht_kommen': ['de14:echt', 'de14:ach_so', { t: 'Und morgen?', en: 'And tomorrow?', he: 'ומחר?' }],
+    'de12:ich_muss_morgen_arbeiten': ['de14:ach_so', 'de14:echt', { t: 'Und heute? Kannst du heute kommen?', en: 'And today? Can you come today?', he: 'והיום? אתה יכול לבוא היום?' }],
+    'de12:ich_muss_jetzt_gehen': ['de01:tschuess', { t: 'Jetzt? Okay. Tschüss!', en: 'Now? OK. Bye!', he: 'עכשיו? בסדר. ביי!' }],
+    'de12:wir_muessen_nach_hause_gehen': ['de14:stimmt', 'de14:alles_klar'],
+    'de12:ich_moechte_etwas_essen': [{ t: 'Ich auch! Pizza?', en: 'Me too! Pizza?', he: 'גם אני! פיצה?' }, 'de04:was_moechtest_du'],
+    'de14:keine_ahnung': [{ t: 'Ich auch nicht.', en: 'Me neither.', he: 'גם לי לא.' }, 'de14:echt'],
+    'de14:ich_weiss_nicht': [{ t: 'Ich auch nicht.', en: 'Me neither.', he: 'גם אני לא.' }, 'de14:echt'],
+    'de14:eigentlich_habe_ich_keine_zeit': ['de14:ach_so', 'de14:kein_problem', { t: 'Und morgen?', en: 'And tomorrow?', he: 'ומחר?' }],
+    'de14:doch': ['de14:echt', 'de14:ach_so'],
+    'de10:ich_mag_kaffee': [{ t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }, { t: 'Ich nicht.', en: "I don't.", he: 'אני לא.' }, 'de14:echt'],
+    'de10:er_mag_kein_bier': [{ t: 'Ich auch nicht.', en: 'Me neither.', he: 'גם אני לא.' }, 'de14:echt', 'de14:ach_so'],
+    'de10:ich_hoere_gern_musik': [{ t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }, 'de14:echt'],
+    'de10:ich_lerne_gern_deutsch': [{ t: 'Du sprichst sehr gut Deutsch!', en: 'You speak German very well!', he: 'אתה מדבר גרמנית טוב מאוד!' }, 'de14:echt'],
+    'de10:ich_arbeite_nicht_gern': [{ t: 'Ich auch nicht!', en: 'Me neither!', he: 'גם אני לא!' }, 'de14:echt', 'de14:ach_so'],
+    'de10:das_gefaellt_mir': [{ t: 'Mir auch!', en: 'Me too!', he: 'גם אני!' }, 'de14:genau', 'de14:stimmt'],
+    'de10:das_ist_mein_lieblingsfilm': [{ t: 'Echt? Der Film gefällt mir auch!', en: 'Really? I like the film too!', he: 'באמת? גם אני אוהב/ת את הסרט!' }, 'de14:echt'],
+    'de15:ich_war_zu_hause': ['de15:was_hast_du_gemacht', { t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }, 'de14:ach_so'],
+    'de15:ich_habe_gearbeitet': ['de14:echt', 'de14:ach_so'],
+    'de15:film_gesehen': [{ t: 'Echt? Wie war der Film?', en: 'Really? How was the film?', he: 'באמת? איך היה הסרט?' }, 'de14:echt'],
+    'de15:nach_berlin_gefahren': ['de10:gefaellt_dir_berlin', { t: 'Echt? Und wie war es?', en: 'Really? And how was it?', he: 'באמת? ואיך היה?' }, 'de14:echt'],
+    'de15:es_war_super': ['de15:was_hast_du_gemacht', 'de14:echt'],
+    'de15:keine_zeit_gehabt': ['de14:ach_so', 'de14:kein_problem'],
+    'de15:ich_finde_das_gut': ['de14:genau', 'de14:stimmt', { t: 'Ich auch!', en: 'So do I!', he: 'גם אני!' }, { t: 'Ich nicht.', en: "I don't.", he: 'אני לא.' }],
+    'de11:das_ist_meine_mutter': ['de01:guten_tag', 'de02:freut_mich', { t: 'Guten Tag! Freut mich!', en: 'Hello! Nice to meet you!', he: 'שלום! נעים מאוד!' }],
+    'de11:mein_vater_spricht_deutsch': ['de14:echt', { t: 'Echt? Sehr gut!', en: 'Really? Great!', he: 'באמת? יופי!' }],
+    'de11:dein_bruder_ist_nett': ['de01:danke', 'de14:stimmt', 'de14:na_ja'],
+    'de11:meine_freundin_heisst_anna': [{ t: 'Freut mich, Anna!', en: 'Nice to meet you, Anna!', he: 'נעים מאוד, אנה!' }, 'de02:freut_mich', 'de01:hallo'],
+    'de11:meine_familie_ist_in_israel': [{ t: 'Und wo in Israel?', en: 'And where in Israel?', he: 'ואיפה בישראל?' }, 'de14:ach_so'],
+    'de13:ich_habe_einen_bruder': [{ t: 'Wie heißt er?', en: "What's his name?", he: 'איך קוראים לו?' }, { t: 'Ich auch!', en: 'So do I!', he: 'גם לי!' }, 'de14:echt'],
+    'de13:ich_habe_eine_schwester': ['de11:wie_heisst_deine_schwester', { t: 'Ich auch!', en: 'So do I!', he: 'גם לי!' }],
+    'de13:ich_habe_keinen_hunger': [{ t: 'Ich auch nicht.', en: 'Me neither.', he: 'גם אני לא.' }, 'de14:echt', 'de14:ach_so'],
+    'de13:ich_nehme_einen_tee': ['de13:einen_moment_bitte', { t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }],
+    'de13:ich_nehme_den_bus': ['de14:alles_klar', { t: 'Okay. Ich nehme ein Taxi.', en: "OK. I'm taking a taxi.", he: 'בסדר. אני לוקח/ת מונית.' }],
+    'de13:wir_nehmen_ein_taxi': [{ t: 'Ein Taxi? Ich habe kein Geld!', en: "A taxi? I don't have any money!", he: 'מונית? אין לי כסף!' }, 'de14:alles_klar', 'de14:genau', 'de13:ich_nehme_den_bus'],
+    'de13:ich_brauche_einen_kaffee': [{ t: 'Ich auch!', en: 'Me too!', he: 'גם אני!' }, 'de14:echt'],
+    'de13:ich_verstehe_den_film_nicht': [{ t: 'Ich auch nicht!', en: 'Me neither!', he: 'גם אני לא!' }, 'de14:echt', 'de14:na_ja'],
     // de16 onward: every question has its replies (repair phrases excepted), and situational statements have
     // their rejoinders — what people really say back. Short answers use only words known by the question's unit.
     'de16:ich_habe_ein_zimmer_reserviert': ['de16:wie_ist_ihr_name', 'de16:ihren_pass_bitte', 'de13:einen_moment_bitte'],
@@ -404,6 +497,7 @@ export default {
     {
       id: 'de01',
       title: { en: 'Hello & essentials', he: 'שלום ומילות יסוד' },
+      topic: 'conversation',
       pattern: {
         en: 'German is spelled the way it sounds — a few rules and you can read anything.\n[[j]] = y ([[ja]]), [[w]] = v, [[v]] = f ([[vielen]] = "FEE-len"), [[ei]] = "eye" ([[nein]]), [[ie]] = long "ee".\n[[ch]] after a, o, u is Hebrew ח ([[Nacht]]); after other sounds it is a soft hiss, like the h in "huge" ([[ich]] = I).\n[[ü]] = say "ee" with rounded lips ([[Tschüss]]). A final [[e]] is always pronounced: [[Danke]] = "DAN-keh".\nAt the end of a word b, d, g sound like p, t, k: [[Tag]] = "tak".',
         he: 'גרמנית נכתבת כמו שהיא נשמעת — כמה כללים ואפשר לקרוא הכול.\n[[j]] = י ([[ja]]), [[w]] = ו (v), [[v]] נשמעת f ([[vielen]] = "פילן"), [[ei]] = "איי" ([[nein]] = "ניין"), [[ie]] = "אי" ארוכה.\n[[ch]] אחרי a, o, u היא ח ([[Nacht]]); אחרי שאר הצלילים זו לחישה רכה, כמו ה־h במילה huge באנגלית ([[ich]] = אני).\n[[ü]] = אומרים "אי" בשפתיים מעוגלות ([[Tschüss]]). [[e]] בסוף מילה תמיד נשמעת: [[Danke]] = "דאנקה".\nבסוף מילה b, d, g נשמעות כמו p, t, k: [[Tag]] = "טאק".',
@@ -422,12 +516,39 @@ export default {
         ['nein_danke', 'Nein, danke.', 'No, thank you.', 'לא, תודה.'],
         ['entschuldigung', 'Entschuldigung', 'Excuse me / Sorry', 'סליחה', { alt: ['Verzeihung'], n: { en: 'Long but essential. Stress SHUL: "ent-SHUL-di-gung". [[sch]] = "sh". Final [[ng]] is one sound, as in "sing" — no k.', he: 'ארוכה אבל חיונית. הטעם על "שול": "אנט-שול-די-גונג". [[sch]] = ש. [[ng]] בסוף = צליל אחד כמו ב־sing, בלי k.' } }],
       ],
+      cando: [
+        { en: 'I can greet people at any time of day, and say goodbye.', he: 'אני יכול/ה לברך לשלום בכל שעה ביום ולהיפרד.' },
+        { en: 'I can say please, thank you and sorry, and turn something down politely.', he: 'אני יכול/ה לומר בבקשה, תודה וסליחה, ולסרב בנימוס.' },
+      ],
+      talk: {
+        en: 'Early morning at a bakery in Germany: you go in, buy bread and leave.',
+        he: 'בוקר מוקדם במאפייה בגרמניה: נכנסים, קונים לחם ויוצאים.',
+        q: [
+          { en: 'Greet the woman behind the counter.', he: 'ברכו לשלום את המוכרת.' },
+          { en: 'She asks if you would like a coffee too. Say no, politely.', he: 'היא שואלת אם תרצו גם קפה. סרבו בנימוס.' },
+          { en: 'Take your bread: thank her and say goodbye.', he: 'קחו את הלחם: הודו לה והיפרדו.' },
+        ],
+        model: ['Guten Morgen!', 'Nein, danke.', 'Vielen Dank! Tschüss!'],
+      },
+      reply: {
+        from: { who: 'Anna', t: 'Vielen Dank! Gute Nacht!', en: 'Thank you so much! Good night!', he: 'תודה רבה! לילה טוב!' },
+        task: { en: 'You helped Anna today, and late in the evening she thanks you. Answer: say "you\'re welcome", and good night.', he: 'עזרתם היום לאנה, ומאוחר בערב היא מודה לכם. ענו: כתבו "בבקשה" ולילה טוב.' },
+        models: [
+          { t: 'Bitte! Gute Nacht, Anna!', en: "You're welcome! Good night, Anna!", he: 'בבקשה! לילה טוב, אנה!' },
+          { t: 'Bitte schön! Gute Nacht!', en: "You're welcome! Good night!", he: 'בבקשה! לילה טוב!' },
+        ],
+      },
+      culture: {
+        en: 'Walking into a small shop or a doctor\'s waiting room, Germans greet everyone with [[Hallo!]] or [[Guten Tag!]] — and say [[Tschüss!]] on the way out.\nIn the north you will hear [[Moin!]], in Bavaria and Austria [[Grüß Gott!]]: both just mean hello.',
+        he: 'כשנכנסים לחנות קטנה או לחדר המתנה אצל רופא, גרמנים מברכים את כולם ב־[[Hallo!]] או ב־[[Guten Tag!]] — וביציאה אומרים [[Tschüss!]].\nבצפון תשמעו [[Moin!]], ובבוואריה ובאוסטריה [[Grüß Gott!]]: שתיהן פשוט "שלום".',
+      },
     },
 
     // ───────────────────────────────────────────── 02
     {
       id: 'de02',
       title: { en: 'Who am I?', he: 'מי אני?' },
+      topic: 'meeting people',
       pattern: {
         en: '[[sein]] = to be: [[ich bin]] = I am, [[du bist]] = you are, [[er ist]] / [[sie ist]] = he / she is.\nRegular verbs show who is acting by their ending: [[ich komme]], [[du kommst]].\nTo ask, put the verb before the subject — there is no "do": [[Bist du…?]], [[Kommst du…?]] A question word goes in front: [[Woher kommst du?]]\n[[du]] is for friends, family and people your age; the formal "you" comes later.',
         he: '[[sein]] = להיות. בעברית אומרים "אני דני", בגרמנית חייבים פועל: [[ich bin]] = אני, [[du bist]] = אתה/את, [[er ist]] / [[sie ist]] = הוא / היא.\nבפעלים רגילים הסיומת מגלה מי עושה: [[ich komme]], [[du kommst]].\nבשאלה הפועל בא לפני הנושא: [[Bist du…?]], [[Kommst du…?]] מילת שאלה באה בהתחלה: [[Woher kommst du?]]\n[[du]] = פנייה לחברים, למשפחה ולבני גילך; הפנייה הרשמית תגיע בהמשך.',
@@ -446,12 +567,51 @@ export default {
         ['er_ist_aus_berlin', 'Er ist aus Berlin.', "He's from Berlin.", 'הוא מברלין.', { c: 'ist', alt: ['Er kommt aus Berlin.'], n: { en: '[[Berlin]] is stressed at the end: "ber-LEEN".', he: 'ב־[[Berlin]] הטעם בסוף: "בר-לין".' } }],
         ['sie_ist_auch_aus_israel', 'Sie ist auch aus Israel.', "She's from Israel too.", 'גם היא מישראל.', { c: 'auch', alt: ['Sie kommt auch aus Israel.'], n: { en: '[[auch]] = also, too: "owch" with Hebrew ח. [[sie]] = "zee".', he: '[[auch]] = גם: "אאוח". [[sie]] נשמעת "זי".' } }],
       ],
+      cando: [
+        { en: 'I can say my name and where I am from, and ask someone theirs.', he: 'אני יכול/ה לומר איך קוראים לי ומאיפה אני, ולשאול את האחר.' },
+        { en: 'I can introduce a friend and say where he or she is from.', he: 'אני יכול/ה להציג חבר או חברה ולומר מאיפה הם.' },
+      ],
+      talk: {
+        en: 'At a party in Berlin you meet someone new.',
+        he: 'במסיבה בברלין אתם פוגשים מישהו חדש.',
+        q: [
+          { en: 'Say hello and your name, and ask theirs.', he: 'אמרו שלום ואיך קוראים לכם, ושאלו איך קוראים לו.' },
+          { en: 'Say where you are from, and ask where they are from.', he: 'אמרו מאיפה אתם, ושאלו מאיפה הוא.' },
+          { en: 'Your friend Anna joins you. Introduce her, and say she is from Israel too.', he: 'החברה שלכם אנה מצטרפת. הציגו אותה, ואמרו שגם היא מישראל.' },
+        ],
+        model: ['Hallo! Ich heiße Dani. Wie heißt du?', 'Ich komme aus Israel. Und du? Woher kommst du?', 'Das ist Anna. Sie ist auch aus Israel.'],
+      },
+      reply: {
+        from: { who: 'Lukas', t: 'Hallo! Ich bin Lukas, aus Berlin. Und wer bist du?', en: "Hi! I'm Lukas, from Berlin. And who are you?", he: 'היי! אני לוקאס, מברלין. ומי אתה?' },
+        task: { en: 'Someone new writes to you in a group chat. Answer Lukas: say your name and where you are from.', he: 'מישהו חדש כותב לכם בקבוצה. ענו ללוקאס: כתבו איך קוראים לכם ומאיפה אתם.' },
+        models: [
+          { t: 'Hallo Lukas! Ich heiße Dani. Ich komme aus Israel.', en: "Hi Lukas! My name is Dani. I'm from Israel.", he: 'היי לוקאס! קוראים לי דני. אני מישראל.' },
+          { t: 'Hallo! Ich bin Dani, aus Israel. Freut mich!', en: "Hi! I'm Dani, from Israel. Nice to meet you!", he: 'היי! אני דני, מישראל. נעים מאוד!' },
+        ],
+      },
+      drills: [
+        { id: 'bist_du_aus_berlin', cue: { en: 'Ask a friend (du).', he: 'שאלו חבר (du).' }, from: 'Ich bin aus Berlin.', to: 'Bist du aus Berlin?', alt: ['Kommst du aus Berlin?', 'Bist du auch aus Berlin?', 'Kommst du auch aus Berlin?'] },
+        { id: 'tom_ist_auch', cue: { en: 'Say it about Tom.', he: 'אמרו את זה על תום.' }, from: 'Ich bin auch aus Israel.', to: 'Tom ist auch aus Israel.', alt: ['Er ist auch aus Israel.', 'Tom kommt auch aus Israel.', 'Er kommt auch aus Israel.'] },
+        { id: 'anna_ist', cue: { en: 'Say it about Anna.', he: 'אמרו את זה על אנה.' }, from: 'Ich bin aus Berlin.', to: 'Anna ist aus Berlin.', alt: ['Sie ist aus Berlin.', 'Anna kommt aus Berlin.', 'Sie kommt aus Berlin.'] },
+        { id: 'lukas_kommt', cue: { en: 'Say it about Lukas.', he: 'אמרו את זה על לוקאס.' }, from: 'Ich komme aus Deutschland.', to: 'Lukas kommt aus Deutschland.', alt: ['Er kommt aus Deutschland.', 'Lukas ist aus Deutschland.', 'Er ist aus Deutschland.'] },
+        { id: 'kommst_du', cue: { en: 'Make it a question.', he: 'הפכו את זה לשאלה.' }, from: 'Du kommst aus Israel.', to: 'Kommst du aus Israel?', alt: ['Bist du aus Israel?'] },
+        { id: 'ist_er', cue: { en: 'Make it a question.', he: 'הפכו את זה לשאלה.' }, from: 'Er ist aus Berlin.', to: 'Ist er aus Berlin?', alt: ['Kommt er aus Berlin?'] },
+        { id: 'woher_kommt_er', cue: { en: 'Ask where he is from.', he: 'שאלו מאיפה הוא.' }, from: 'Er kommt aus Berlin.', to: 'Woher kommt er?', alt: ['Wo kommt er her?', 'Woher ist er?'] },
+        { id: 'wie_heisst_er', cue: { en: 'Ask his name.', he: 'שאלו איך קוראים לו.' }, from: 'Wie heißt du?', to: 'Wie heißt er?' },
+        { id: 'ich_bin_auch', cue: { en: 'Say it about yourself.', he: 'אמרו את זה על עצמכם.' }, from: 'Sie ist auch aus Israel.', to: 'Ich bin auch aus Israel.', alt: ['Ich komme auch aus Israel.'] },
+        { id: 'bist_du_auch', cue: { en: 'Ask a friend (du).', he: 'שאלו חבר (du).' }, from: 'Er ist auch aus Israel.', to: 'Bist du auch aus Israel?', alt: ['Kommst du auch aus Israel?'] },
+      ],
+      culture: {
+        en: 'Meeting someone new, Germans often shake hands and give their first name: [[Hallo, ich bin Lukas]].\nAmong young people, students and at parties, [[du]] is normal from the first minute.',
+        he: 'כשפוגשים מישהו חדש, גרמנים לוחצים יד לעתים קרובות ואומרים את השם הפרטי: [[Hallo, ich bin Lukas]].\nבין צעירים, סטודנטים ובמסיבות, [[du]] הוא הדבר הרגיל מהרגע הראשון.',
+      },
     },
 
     // ───────────────────────────────────────────── 03
     {
       id: 'de03',
       title: { en: 'How are you?', he: 'מה נשמע?' },
+      topic: 'small talk',
       pattern: {
         en: "[[Wie geht's?]] is short for [[Wie geht es dir?]] — literally \"How goes it for you?\"\nAnswer with [[mir]] (to me), ask back with [[dir]] (to you): [[Mir geht's gut. Und dir?]]\nFeelings use [[sein]]: [[Ich bin müde]].\nFor \"not\", put [[nicht]] after the verb: [[Ich bin nicht müde]].",
         he: "[[Wie geht's?]] הוא קיצור של [[Wie geht es dir?]] — מילולית \"איך הולך לך?\"\nעונים עם [[mir]] (לי) ושואלים בחזרה עם [[dir]] (לך): [[Mir geht's gut. Und dir?]]\nתחושות אומרים עם [[sein]]: [[Ich bin müde]].\nלשלילה שמים [[nicht]] אחרי הפועל: [[Ich bin nicht müde]].",
@@ -470,12 +630,50 @@ export default {
         ['bist_du_muede', 'Bist du müde?', 'Are you tired? (informal)', 'אתה עייף?', { c: 'Bist' }],
         ['ich_bin_nicht_muede', 'Ich bin nicht müde.', "I'm not tired.", 'אני לא עייף/ה.', { c: 'nicht' }],
       ],
+      cando: [
+        { en: 'I can ask a friend how they are, answer honestly and ask back.', he: 'אני יכול/ה לשאול חבר מה שלומו, לענות בכנות ולשאול בחזרה.' },
+        { en: "I can say that I'm tired, or that I'm not.", he: 'אני יכול/ה לומר שאני עייף/ה, או שלא.' },
+      ],
+      talk: {
+        en: 'You run into a German friend in the morning.',
+        he: 'אתם נתקלים בבוקר בחבר גרמני.',
+        q: [
+          { en: 'Greet your friend and ask how they are.', he: 'ברכו את החבר לשלום ושאלו מה שלומו.' },
+          { en: 'Your friend asks back. Say how you really are today.', he: 'החבר שואל בחזרה. אמרו מה שלומכם באמת היום.' },
+          { en: 'Your friend looks tired. Ask about it.', he: 'החבר נראה עייף. שאלו אותו על זה.' },
+        ],
+        model: ["Guten Morgen! Wie geht's?", 'Es geht. Ich bin sehr müde.', 'Bist du müde? Alles gut?'],
+      },
+      reply: {
+        from: { who: 'Anna', t: "Hallo! Wie geht's dir? Alles gut?", en: 'Hi! How are you? Everything OK?', he: 'היי! מה שלומך? הכול בסדר?' },
+        task: { en: 'Answer Anna: say how you are, and ask back.', he: 'ענו לאנה: כתבו מה שלומכם, ושאלו בחזרה.' },
+        models: [
+          { t: "Hallo Anna! Mir geht's gut, danke. Und dir?", en: "Hi Anna! I'm fine, thanks. And you?", he: 'היי אנה! אני בסדר, תודה. ומה איתך?' },
+          { t: 'Es geht. Ich bin sehr müde. Und dir?', en: "So-so. I'm very tired. And you?", he: 'ככה ככה. אני מאוד עייף/ה. ומה איתך?' },
+        ],
+      },
+      drills: [
+        { id: 'er_nicht_muede', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Er ist müde.', to: 'Er ist nicht müde.' },
+        { id: 'nicht_aus_berlin', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Sie ist aus Berlin.', to: 'Sie ist nicht aus Berlin.', alt: ['Sie kommt nicht aus Berlin.'] },
+        { id: 'komme_nicht', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Ich komme aus Deutschland.', to: 'Ich komme nicht aus Deutschland.', alt: ['Ich bin nicht aus Deutschland.'] },
+        { id: 'nicht_tom', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Das ist Tom.', to: 'Das ist nicht Tom.' },
+        { id: 'mir_nicht_gut', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: "Mir geht's gut.", to: "Mir geht's nicht gut.", alt: ['Mir geht es nicht gut.', 'Mir gehts nicht gut.', 'Es geht mir nicht gut.'] },
+        { id: 'anna_nicht_muede', cue: { en: 'Say it about Anna.', he: 'אמרו את זה על אנה.' }, from: 'Ich bin nicht müde.', to: 'Anna ist nicht müde.', alt: ['Sie ist nicht müde.'] },
+        { id: 'ist_er_muede', cue: { en: 'Ask about him.', he: 'שאלו עליו.' }, from: 'Er ist müde.', to: 'Ist er müde?' },
+        { id: 'bist_du_sehr_muede', cue: { en: 'Ask a friend (du).', he: 'שאלו חבר (du).' }, from: 'Er ist sehr müde.', to: 'Bist du sehr müde?' },
+        { id: 'und_dir', cue: { en: 'Ask a friend back.', he: 'שאלו חבר בחזרה.' }, from: "Mir geht's gut.", to: 'Und dir?', alt: ["Wie geht's dir?", 'Wie geht es dir?', 'Wie gehts dir?', "Und wie geht's dir?", 'Und wie geht es dir?', 'Und wie gehts dir?'] },
+      ],
+      culture: {
+        en: "In Germany [[Wie geht's?]] is a real question, asked by people who know you — not a greeting from a shop assistant.\nAn honest [[Es geht]] or [[Nicht so gut]] is a normal answer, and the other person may ask why.",
+        he: "בגרמניה [[Wie geht's?]] היא שאלה אמיתית, ששואלים אנשים שמכירים אתכם — לא ברכה של מוכר בחנות.\nתשובה כנה כמו [[Es geht]] או [[Nicht so gut]] היא תשובה רגילה, והצד השני עשוי לשאול למה.",
+      },
     },
 
     // ───────────────────────────────────────────── 04
     {
       id: 'de04',
       title: { en: "I'd like…", he: 'הייתי רוצה…' },
+      topic: 'ordering',
       pattern: {
         en: 'Every noun has a gender — learn it with its article: [[der]] (masculine), [[die]] (feminine), [[das]] (neuter). Nouns are written with a capital letter.\n"a" = [[ein]] for der/das words, [[eine]] for die words: [[ein Wasser]], [[eine Pizza]].\n[[ich möchte]] = I\'d like (polite), [[du möchtest]], [[er möchte]]. [[ich will]] = I want (direct), [[du willst]].\nCareful: [[will]] means "want", not English "will".',
         he: 'לכל שם עצם יש מין, ולומדים אותו יחד עם התווית: [[der]] (זכר), [[die]] (נקבה), [[das]] (סתמי). המין לא תמיד כמו בעברית. שמות עצם נכתבים באות גדולה.\n"a" באנגלית = [[ein]] למילות der/das, [[eine]] למילות die: [[ein Wasser]], [[eine Pizza]].\n[[ich möchte]] = הייתי רוצה (מנומס), [[du möchtest]], [[er möchte]]. [[ich will]] = אני רוצה (ישיר), [[du willst]].\nזהירות: [[will]] = רוצה, לא will באנגלית.',
@@ -494,12 +692,51 @@ export default {
         ['ich_will_ein_bier', 'Ich will ein Bier.', 'I want a beer.', 'אני רוצה בירה.', { c: 'will', n: { en: '[[will]] = want, not English "will". Quite direct — to order politely use [[möchte]].', he: '[[will]] = רוצה, לא will באנגלית. די ישיר — כדי להזמין בנימוס אומרים [[möchte]].' } }],
         ['willst_du_auch_eine_pizza', 'Willst du auch eine Pizza?', 'Do you want a pizza too? (informal)', 'גם אתה רוצה פיצה?', { c: 'Willst' }],
       ],
+      cando: [
+        { en: 'I can order a drink or a pizza politely.', he: 'אני יכול/ה להזמין משקה או פיצה בנימוס.' },
+        { en: 'I can offer a friend something and ask what they would like.', he: 'אני יכול/ה להציע לחבר משהו ולשאול מה הוא היה רוצה.' },
+        { en: 'I can ask for the bill.', he: 'אני יכול/ה לבקש את החשבון.' },
+      ],
+      talk: {
+        en: 'You are in a café in Berlin with a friend.',
+        he: 'אתם בבית קפה בברלין עם חבר.',
+        q: [
+          { en: 'Ask your friend what they would like, and suggest a coffee.', he: 'שאלו את החבר מה הוא היה רוצה, והציעו קפה.' },
+          { en: 'Order something to eat and something to drink for yourself, politely.', he: 'הזמינו לעצמכם משהו לאכול ומשהו לשתות, בנימוס.' },
+          { en: 'At the end, ask for the bill.', he: 'בסוף, בקשו את החשבון.' },
+        ],
+        model: ['Was möchtest du? Einen Kaffee?', 'Ich möchte eine Pizza und ein Wasser, bitte.', 'Die Rechnung, bitte.'],
+      },
+      reply: {
+        from: { who: 'Tomer', t: 'Hallo! Ich will eine Pizza und ein Bier. Und du? Was möchtest du?', en: 'Hi! I want a pizza and a beer. And you? What would you like?', he: 'היי! אני רוצה פיצה ובירה. ואתה? מה היית רוצה?' },
+        task: { en: 'Tomer is ordering for you both. Tell him what you would like.', he: 'תומר מזמין לשניכם. כתבו לו מה הייתם רוצים.' },
+        models: [
+          { t: 'Ich möchte auch eine Pizza und ein Wasser, bitte!', en: "I'd like a pizza too, and a water, please!", he: 'גם אני הייתי רוצה פיצה, ומים, בבקשה!' },
+          { t: 'Pizza? Nein, danke. Ich möchte einen Kaffee.', en: "Pizza? No, thanks. I'd like a coffee.", he: 'פיצה? לא, תודה. הייתי רוצה קפה.' },
+        ],
+      },
+      drills: [
+        { id: 'eine_pizza', cue: { en: 'Order a pizza instead.', he: 'הזמינו פיצה במקום.' }, from: 'Ich möchte ein Wasser.', to: 'Ich möchte eine Pizza.', alt: ['Ich hätte gern eine Pizza.'] },
+        { id: 'ein_bier', cue: { en: 'Order a beer instead.', he: 'הזמינו בירה במקום.' }, from: 'Ich möchte eine Pizza.', to: 'Ich möchte ein Bier.', alt: ['Ich hätte gern ein Bier.'] },
+        { id: 'tom_moechte', cue: { en: 'Say it about Tom.', he: 'אמרו את זה על תום.' }, from: 'Ich möchte eine Pizza.', to: 'Tom möchte eine Pizza.', alt: ['Er möchte eine Pizza.'] },
+        { id: 'moechtest_du_wasser', cue: { en: 'Offer it to a friend.', he: 'הציעו את זה לחבר.' }, from: 'Ich möchte ein Wasser.', to: 'Möchtest du ein Wasser?', alt: ['Willst du ein Wasser?'] },
+        { id: 'willst_du_bier', cue: { en: 'Ask your friend.', he: 'שאלו את החבר.' }, from: 'Ich will ein Bier.', to: 'Willst du ein Bier?', alt: ['Möchtest du ein Bier?', 'Willst du auch ein Bier?', 'Möchtest du auch ein Bier?'] },
+        { id: 'hoeflich_pizza', cue: { en: 'Say it more politely.', he: 'אמרו את זה בנימוס.' }, from: 'Ich will eine Pizza.', to: 'Ich möchte eine Pizza.', alt: ['Ich hätte gern eine Pizza.'] },
+        { id: 'anna_will', cue: { en: 'Say it about Anna.', he: 'אמרו את זה על אנה.' }, from: 'Ich will auch ein Wasser.', to: 'Anna will auch ein Wasser.', alt: ['Sie will auch ein Wasser.'] },
+        { id: 'der_kaffee', cue: { en: 'Ask about the coffee.', he: 'שאלו על הקפה.' }, from: 'Ist das Bier gut?', to: 'Ist der Kaffee gut?' },
+        { id: 'die_pizza', cue: { en: 'Ask about the pizza.', he: 'שאלו על הפיצה.' }, from: 'Ist der Kaffee gut?', to: 'Ist die Pizza gut?' },
+      ],
+      culture: {
+        en: 'In German restaurants water does not come free with the meal: [[ein Wasser]] brings a bottle of mineral water, often sparkling, and it goes on the bill.\nWhen you order, [[Ich will…]] sounds pushy; [[Ich möchte…]] or [[Ich hätte gern…]] is the norm.',
+        he: 'במסעדות בגרמניה המים לא באים בחינם עם הארוחה: [[ein Wasser]] = בקבוק מים מינרליים, לרוב מוגזים, והוא נכנס לחשבון.\nכשמזמינים, [[Ich will…]] נשמע תובעני; הנורמה היא [[Ich möchte…]] או [[Ich hätte gern…]].',
+      },
     },
 
     // ───────────────────────────────────────────── 05
     {
       id: 'de05',
       title: { en: 'I have, I don\'t have', he: 'יש לי, אין לי' },
+      topic: 'feelings',
       pattern: {
         en: '[[haben]] = to have: [[ich habe]], [[du hast]], [[er hat]] / [[sie hat]], [[wir haben]].\nGerman "has" hunger and thirst: [[Ich habe Hunger]] = I\'m hungry.\n"No / not any" before a noun is [[kein]] (das words) or [[keine]] (die words): [[kein Geld]], [[keine Zeit]].\nder words take [[keinen]] after [[haben]]: [[keinen Hunger]], [[keinen Durst]] — more on that later.',
         he: '[[haben]] = "יש ל…": [[ich habe]] = יש לי, [[du hast]] = יש לך, [[er hat]] / [[sie hat]] = יש לו / לה, [[wir haben]] = יש לנו.\nבגרמנית "יש" רעב וצמא: [[Ich habe Hunger]] = אני רעב (מילולית: יש לי רעב).\n"אין" לפני שם עצם = [[kein]] (מילות das) או [[keine]] (מילות die): [[kein Geld]] = אין כסף, [[keine Zeit]] = אין זמן.\nבמילות der אומרים [[keinen]] אחרי [[haben]]: [[keinen Hunger]], [[keinen Durst]] — על זה בהמשך.',
@@ -518,12 +755,50 @@ export default {
         ['ich_habe_kein_geld', 'Ich habe kein Geld.', "I don't have any money.", 'אין לי כסף.', { alt: ['Ich hab kein Geld.'], c: 'kein' }],
         ['ich_habe_eine_frage', 'Ich habe eine Frage.', 'I have a question.', 'יש לי שאלה.', { alt: ['Ich hab eine Frage.'], c: 'habe', n: { en: '[[die Frage]] — feminine, so [[eine]]. Long a: "FRAA-geh".', he: '[[die Frage]] — נקבה, ולכן [[eine]]. a ארוכה: "פראגה".' } }],
       ],
+      cando: [
+        { en: "I can say that I'm hungry or thirsty, and ask a friend.", he: 'אני יכול/ה לומר שאני רעב/ה או צמא/ה, ולשאול חבר.' },
+        { en: 'I can say whether I have time or money, and that I have a question.', he: 'אני יכול/ה לומר אם יש לי זמן או כסף, ושיש לי שאלה.' },
+      ],
+      talk: {
+        en: 'You and a friend are deciding whether to go out for a pizza.',
+        he: 'אתם וחבר מחליטים אם לצאת לאכול פיצה.',
+        q: [
+          { en: 'Say whether you are hungry, and ask your friend.', he: 'אמרו אם אתם רעבים, ושאלו את החבר.' },
+          { en: 'Your friend asks if you have time. Answer.', he: 'החבר שואל אם יש לכם זמן. ענו.' },
+          { en: 'There is a problem: you have no money. Tell your friend, and ask if they have some.', he: 'יש בעיה: אין לכם כסף. אמרו לחבר, ושאלו אם יש לו.' },
+        ],
+        model: ['Ich habe Hunger. Hast du auch Hunger?', 'Ja, ich habe Zeit.', 'Ich habe kein Geld. Hast du Geld?'],
+      },
+      reply: {
+        from: { who: 'Lukas', t: 'Hallo! Ich habe Hunger. Hast du Zeit? Pizza?', en: "Hi! I'm hungry. Do you have time? Pizza?", he: 'היי! אני רעב. יש לך זמן? פיצה?' },
+        task: { en: 'Answer Lukas: say whether you have time, and whether you are hungry too.', he: 'ענו ללוקאס: כתבו אם יש לכם זמן, ואם גם אתם רעבים.' },
+        models: [
+          { t: 'Ja, ich habe Zeit! Ich habe auch Hunger.', en: "Yes, I have time! I'm hungry too.", he: 'כן, יש לי זמן! גם אני רעב/ה.' },
+          { t: 'Nein, ich habe keine Zeit. Und ich habe kein Geld!', en: "No, I don't have time. And I don't have any money!", he: 'לא, אין לי זמן. וגם אין לי כסף!' },
+        ],
+      },
+      drills: [
+        { id: 'hast_du_durst', cue: { en: 'Ask a friend.', he: 'שאלו חבר.' }, from: 'Ich habe Durst.', to: 'Hast du Durst?', alt: ['Bist du durstig?', 'Hast du auch Durst?'] },
+        { id: 'tom_hat_durst', cue: { en: 'Say it about Tom.', he: 'אמרו את זה על תום.' }, from: 'Ich habe Durst.', to: 'Tom hat Durst.', alt: ['Er hat Durst.', 'Tom ist durstig.', 'Er ist durstig.'] },
+        { id: 'wir_haben_hunger', cue: { en: 'Say it about you and a friend (wir).', he: 'אמרו את זה עליכם ועל חבר (wir).' }, from: 'Ich habe Hunger.', to: 'Wir haben Hunger.' },
+        { id: 'wir_keine_zeit', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Wir haben Zeit.', to: 'Wir haben keine Zeit.' },
+        { id: 'er_kein_geld', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Er hat Geld.', to: 'Er hat kein Geld.' },
+        { id: 'kein_bier', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Ich habe ein Bier.', to: 'Ich habe kein Bier.', alt: ['Ich hab kein Bier.'] },
+        { id: 'keine_pizza', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Wir haben eine Pizza.', to: 'Wir haben keine Pizza.' },
+        { id: 'hast_du_geld', cue: { en: 'Ask a friend.', he: 'שאלו חבר.' }, from: 'Ich habe Geld.', to: 'Hast du Geld?' },
+        { id: 'hat_anna_zeit', cue: { en: 'Ask about Anna.', he: 'שאלו על אנה.' }, from: 'Anna hat Zeit.', to: 'Hat Anna Zeit?', alt: ['Hat sie Zeit?'] },
+      ],
+      culture: {
+        en: 'Cash still matters in Germany: some bakeries, cafés and small shops take only cash, so carry a few euros.\nA sign saying [[Nur Barzahlung]] means cash only.',
+        he: 'בגרמניה עדיין משלמים הרבה במזומן: יש מאפיות, בתי קפה וחנויות קטנות שמקבלים רק מזומן, אז כדאי שיהיו עליכם כמה אירו.\nשלט [[Nur Barzahlung]] אומר: רק מזומן.',
+      },
     },
 
     // ───────────────────────────────────────────── 06
     {
       id: 'de06',
       title: { en: 'Numbers, prices, time', he: 'מספרים, מחירים, שעה' },
+      topic: 'numbers',
       pattern: {
         en: 'Learn 1–12 as a chant: [[eins, zwei, drei…]] The tens: [[zwanzig, dreißig, vierzig, fünfzig]], all in [[-zig]] except [[dreißig]].\nFrom 21 the ones come first, "one-and-twenty": [[einundzwanzig]], [[fünfundzwanzig]].\nPrices: [[Das kostet fünf Euro]]. [[Euro]] takes no -s after a number, and the cents follow it: [[zwölf Euro fünfzig]] = €12.50.\nTime: [[Es ist drei Uhr]] = it\'s three o\'clock, [[um drei]] = at three.\nTrap: [[halb acht]] is halfway to eight = 7:30.',
         he: 'את 1–12 כדאי ללמוד כמו דקלום: [[eins, zwei, drei…]] העשרות: [[zwanzig, dreißig, vierzig, fünfzig]], כולן בסיומת [[-zig]] חוץ מ־[[dreißig]].\nמ־21 היחידות באות קודם, "אחד ועשרים": [[einundzwanzig]], [[fünfundzwanzig]].\nמחירים: [[Das kostet fünf Euro]]. [[Euro]] לא מקבל צורת רבים אחרי מספר, והסנטים באים אחריו: [[zwölf Euro fünfzig]] = 12.50 אירו.\nשעה: [[Es ist drei Uhr]] = השעה שלוש, [[um drei]] = בשלוש.\nמלכודת: [[halb acht]] = חצי הדרך לשמונה, כלומר 7:30.',
@@ -544,12 +819,39 @@ export default {
         ['um_acht_uhr', 'um acht Uhr', "at eight o'clock", 'בשעה שמונה', { k: 'w', c: 'um', alt: ['um acht'], n: { en: '[[um]] + clock time = at.', he: '[[um]] + שעה = ב־.' } }],
         ['ich_habe_um_zehn_zeit', 'Ich habe um zehn Zeit.', 'I have time at ten.', 'יש לי זמן בעשר.', { c: 'um', alt: ['Um zehn Uhr habe ich Zeit.', 'Ich habe um zehn Uhr Zeit.', 'Um zehn habe ich Zeit.'] }],
       ],
+      cando: [
+        { en: 'I can count, and understand and say prices in euros.', he: 'אני יכול/ה לספור, ולהבין ולומר מחירים באירו.' },
+        { en: "I can ask the time, tell it, and say when I'm free.", he: 'אני יכול/ה לשאול מה השעה, לומר אותה ולומר מתי יש לי זמן.' },
+      ],
+      talk: {
+        en: 'You are buying drinks at a kiosk at a German train station.',
+        he: 'אתם קונים משקאות בקיוסק בתחנת רכבת בגרמניה.',
+        q: [
+          { en: 'Order two coffees.', he: 'הזמינו שני קפה.' },
+          { en: 'Ask how much it is, and say the price back to check it.', he: 'שאלו כמה זה עולה, וחזרו על המחיר כדי לוודא.' },
+          { en: "Someone asks you the time. It's half past three.", he: 'מישהו שואל אתכם מה השעה. השעה שלוש וחצי.' },
+        ],
+        model: ['Zwei Kaffee, bitte.', 'Wie viel kostet das? Sechs Euro fünfzig?', 'Es ist halb vier.'],
+      },
+      reply: {
+        from: { who: 'Anna', t: 'Pizza und Bier: zwölf Euro fünfzig! Hast du um acht Zeit?', en: 'Pizza and beer: €12.50! Are you free at eight?', he: 'פיצה ובירה: 12.50 אירו! יש לך זמן בשמונה?' },
+        task: { en: "Answer Anna: you aren't free at eight, but suggest half past eight.", he: 'ענו לאנה: בשמונה אין לכם זמן, אבל הציעו שמונה וחצי.' },
+        models: [
+          { t: 'Um acht habe ich keine Zeit. Um halb neun?', en: "I'm not free at eight. At half past eight?", he: 'בשמונה אין לי זמן. בשמונה וחצי?' },
+          { t: 'Um acht? Nein. Ich habe um halb neun Zeit.', en: "At eight? No. I'm free at half past eight.", he: 'בשמונה? לא. יש לי זמן בשמונה וחצי.' },
+        ],
+      },
+      culture: {
+        en: 'Timetables, invitations and opening hours use the 24-hour clock: [[19 Uhr]] is said [[neunzehn Uhr]] = 7 p.m.\nBeing on time matters: if you will be five minutes late, send a message.',
+        he: 'בלוחות זמנים, בהזמנות ובשעות פתיחה משתמשים בשעון של 24 שעות: [[19 Uhr]] נאמר [[neunzehn Uhr]] = שבע בערב.\nדייקנות חשובה: אם תאחרו בחמש דקות, שלחו הודעה.',
+      },
     },
 
     // ───────────────────────────────────────────── 07
     {
       id: 'de07',
       title: { en: 'Understanding each other', he: 'להבין זה את זה' },
+      topic: 'repair',
       pattern: {
         en: 'Regular verbs: drop [[-en]] and add [[-e]] (ich), [[-st]] (du), [[-t]] (er/sie): [[ich lerne]], [[du lernst]], [[er lernt]].\nThere is no "-ing" form: [[Ich lerne]] = I learn / I am learning.\nFormal "you" is [[Sie]] (capital S) with the [[-en]] form: [[Sprechen Sie Englisch?]] Use it with adult strangers.\n[[sprechen]] changes its vowel: [[du sprichst]], [[er spricht]].',
         he: 'פעלים רגילים: מורידים [[-en]] ומוסיפים [[-e]] ([[ich]]), [[-st]] ([[du]]), [[-t]] ([[er/sie]]): [[ich lerne]], [[du lernst]], [[er lernt]].\nיש רק הווה אחד: [[Ich lerne]] = אני לומד (גם I learn וגם I am learning).\nפנייה רשמית = [[Sie]] (ב־S גדולה) עם צורת [[-en]]: [[Sprechen Sie Englisch?]] כך פונים למבוגרים שלא מכירים. בתרגילים זה מסומן "(רשמי)".\nב־[[sprechen]] התנועה משתנה: [[du sprichst]], [[er spricht]].',
@@ -568,12 +870,51 @@ export default {
         ['wie_sagt_man_das_auf_deutsch', 'Wie sagt man das auf Deutsch?', 'How do you say that in German?', 'איך אומרים את זה בגרמנית?', { alt: ['Wie heißt das auf Deutsch?'], c: 'sagt', n: { en: '[[man]] = "one / people" (not "man") and takes the er-form. [[sagt]] = "zakt".', he: '[[man]] = "אומרים/עושים" סתמי (לא man באנגלית), עם צורת er. [[sagt]] = "זאקט".' } }],
         ['was_bedeutet_das', 'Was bedeutet das?', 'What does that mean?', 'מה זה אומר?', { c: 'bedeutet', alt: ['Was heißt das?'], n: { en: 'Stems ending in t add [[-et]] so you can hear it: [[bedeutet]], [[kostet]].', he: 'כשהשורש מסתיים ב־t מוסיפים [[-et]] כדי שישמעו: [[bedeutet]], [[kostet]].' } }],
       ],
+      cando: [
+        { en: "I can say I don't understand, and ask someone to repeat or speak more slowly.", he: 'אני יכול/ה לומר שאני לא מבין/ה, ולבקש שיחזרו על הדברים או ידברו לאט יותר.' },
+        { en: "I can say which languages I speak, and that I'm learning German.", he: 'אני יכול/ה לומר אילו שפות אני מדבר/ת, ושאני לומד/ת גרמנית.' },
+        { en: 'I can ask what a word means and how to say something in German.', he: 'אני יכול/ה לשאול מה פירוש מילה ואיך אומרים משהו בגרמנית.' },
+      ],
+      talk: {
+        en: 'An older man at a bus stop starts talking to you, fast.',
+        he: 'אדם מבוגר בתחנת אוטובוס מתחיל לדבר אליכם, מהר.',
+        q: [
+          { en: "Say you don't understand, and ask him to say it once more, slowly.", he: 'אמרו שאתם לא מבינים, ובקשו שיגיד את זה עוד פעם, לאט.' },
+          { en: 'He offers to switch to English. Say you speak a little German and are learning it.', he: 'הוא מציע לעבור לאנגלית. אמרו שאתם מדברים קצת גרמנית ולומדים אותה.' },
+          { en: "He uses a word you don't know. Ask what it means.", he: 'הוא משתמש במילה שאתם לא מכירים. שאלו מה זה אומר.' },
+        ],
+        model: ['Entschuldigung, ich verstehe nicht. Noch einmal, bitte. Langsamer, bitte!', 'Ich spreche ein bisschen Deutsch. Ich lerne Deutsch.', 'Was bedeutet das?'],
+      },
+      reply: {
+        from: { who: 'Lukas', t: 'Hallo! Sprichst du Englisch? Mein Englisch ist nicht so gut …', en: "Hi! Do you speak English? My English isn't so good…", he: 'היי! אתה מדבר אנגלית? האנגלית שלי לא כל כך טובה…' },
+        task: { en: 'Answer Lukas: say which languages you speak, and that you are learning German.', he: 'ענו ללוקאס: כתבו אילו שפות אתם מדברים, ושאתם לומדים גרמנית.' },
+        models: [
+          { t: 'Ja, ich spreche Englisch. Und ich lerne Deutsch!', en: "Yes, I speak English. And I'm learning German!", he: 'כן, אני מדבר/ת אנגלית. ואני לומד/ת גרמנית!' },
+          { t: 'Alles gut! Ich lerne Deutsch. Ich spreche ein bisschen Deutsch.', en: "That's fine! I'm learning German. I speak a little German.", he: 'הכול טוב! אני לומד/ת גרמנית. אני מדבר/ת קצת גרמנית.' },
+        ],
+      },
+      drills: [
+        { id: 'verstehst_deutsch', cue: { en: 'Ask a friend (du).', he: 'שאלו חבר (du).' }, from: 'Ich verstehe Deutsch.', to: 'Verstehst du Deutsch?' },
+        { id: 'tom_versteht', cue: { en: 'Say it about Tom.', he: 'אמרו את זה על תום.' }, from: 'Ich verstehe das nicht.', to: 'Tom versteht das nicht.', alt: ['Er versteht das nicht.'] },
+        { id: 'sprichst_deutsch', cue: { en: 'Ask a friend (du).', he: 'שאלו חבר (du).' }, from: 'Ich spreche Deutsch.', to: 'Sprichst du Deutsch?' },
+        { id: 'sprechen_sie_deutsch', cue: { en: 'Ask a stranger (Sie).', he: 'שאלו אדם זר (Sie).' }, from: 'Sprichst du Deutsch?', to: 'Sprechen Sie Deutsch?' },
+        { id: 'haben_sie_zeit', cue: { en: 'Ask a stranger (Sie).', he: 'שאלו אדם זר (Sie).' }, from: 'Hast du um zehn Zeit?', to: 'Haben Sie um zehn Zeit?', alt: ['Haben Sie um zehn Uhr Zeit?'] },
+        { id: 'wir_sprechen', cue: { en: 'Say it about you and Anna (wir).', he: 'אמרו את זה עליכם ועל אנה (wir).' }, from: 'Ich spreche Englisch.', to: 'Wir sprechen Englisch.' },
+        { id: 'ich_verstehe_kein', cue: { en: 'Say it about yourself.', he: 'אמרו את זה על עצמכם.' }, from: 'Er versteht kein Deutsch.', to: 'Ich verstehe kein Deutsch.' },
+        { id: 'ja_englisch', cue: { en: 'Answer: yes, you do.', he: 'ענו שכן.' }, from: 'Sprichst du Englisch?', to: 'Ja, ich spreche Englisch.', alt: ['Ich spreche Englisch.'] },
+        { id: 'auf_englisch', cue: { en: 'Ask about English.', he: 'שאלו על אנגלית.' }, from: 'Wie sagt man das auf Deutsch?', to: 'Wie sagt man das auf Englisch?', alt: ['Wie heißt das auf Englisch?'] },
+      ],
+      culture: {
+        en: 'Many Germans switch to English as soon as they hear an accent — to be kind. To keep practising, smile and say [[Ich lerne Deutsch. Bitte auf Deutsch!]]',
+        he: 'הרבה גרמנים עוברים לאנגלית ברגע שהם שומעים מבטא — מתוך נימוס. כדי להמשיך להתאמן, חייכו ואמרו [[Ich lerne Deutsch. Bitte auf Deutsch!]]',
+      },
     },
 
     // ───────────────────────────────────────────── 08
     {
       id: 'de08',
       title: { en: 'Today, tomorrow, now', he: 'היום, מחר, עכשיו' },
+      topic: 'plans',
       pattern: {
         en: 'In a German statement the verb is always the second element.\nStart with something else (today, now, maybe) and the subject moves behind the verb: [[Ich arbeite heute]], but [[Heute arbeite ich]].\nQuestion words take the first slot too: [[Was machst du?]] In yes/no questions the verb comes first.\nGerman uses the present for plans: [[Morgen komme ich]] = I\'ll come tomorrow.',
         he: 'במשפט חיווי בגרמנית הפועל תמיד במקום השני.\nאם פותחים במשהו אחר (היום, עכשיו, אולי), הנושא עובר אל אחרי הפועל: [[Ich arbeite heute]], אבל [[Heute arbeite ich]]. לא כמו בעברית "היום אני עובד"!\nגם מילת שאלה תופסת את המקום הראשון: [[Was machst du?]] בשאלות כן/לא הפועל ראשון.\nלתוכניות לעתיד משתמשים בהווה: [[Morgen komme ich]] = אבוא מחר.',
@@ -592,12 +933,50 @@ export default {
         ['heute_kommt_sie_nicht', 'Heute kommt sie nicht.', "Today she isn't coming.", 'היום היא לא באה.', { c: 'kommt', alt: ['Sie kommt heute nicht.'] }],
         ['vielleicht_komme_ich_morgen', 'Vielleicht komme ich morgen.', "Maybe I'll come tomorrow.", 'אולי אבוא מחר.', { c: 'komme', alt: ['Morgen komme ich vielleicht.', 'Ich komme vielleicht morgen.'], n: { en: '[[vielleicht]] = maybe: "fi-LAICHT" ([[v]] = f, soft [[ch]]).', he: '[[vielleicht]] = אולי: [[v]] = f, [[ei]] = "איי", ו־[[ch]] רכה.' } }],
       ],
+      cando: [
+        { en: "I can say what I'm doing today and tomorrow, and ask a friend.", he: 'אני יכול/ה לומר מה אני עושה היום ומחר, ולשאול חבר.' },
+        { en: "I can say whether I'm working and when I'm free.", he: 'אני יכול/ה לומר אם אני עובד/ת ומתי יש לי זמן.' },
+      ],
+      talk: {
+        en: 'A friend wants to make plans with you.',
+        he: 'חבר רוצה לקבוע איתכם משהו.',
+        q: [
+          { en: 'Say whether you are working today and tomorrow.', he: 'אמרו אם אתם עובדים היום ומחר.' },
+          { en: 'Say when you are free — start with the day.', he: 'אמרו מתי יש לכם זמן — התחילו ביום.' },
+          { en: 'Ask your friend what they are doing today.', he: 'שאלו את החבר מה הוא עושה היום.' },
+        ],
+        model: ['Heute arbeite ich. Morgen arbeite ich nicht.', 'Morgen habe ich um zehn Zeit.', 'Und du? Was machst du heute?'],
+      },
+      reply: {
+        from: { who: 'Anna', t: 'Hallo! Was machst du heute? Arbeitest du?', en: 'Hi! What are you doing today? Are you working?', he: 'היי! מה אתה עושה היום? אתה עובד?' },
+        task: { en: 'Answer Anna: say whether you are working today, and when you are free.', he: 'ענו לאנה: כתבו אם אתם עובדים היום, ומתי יש לכם זמן.' },
+        models: [
+          { t: 'Heute arbeite ich. Morgen habe ich Zeit!', en: "Today I'm working. Tomorrow I'm free!", he: 'היום אני עובד/ת. מחר יש לי זמן!' },
+          { t: 'Nein, heute arbeite ich nicht. Jetzt habe ich Zeit!', en: "No, I'm not working today. I'm free now!", he: 'לא, היום אני לא עובד/ת. עכשיו יש לי זמן!' },
+        ],
+      },
+      drills: [
+        { id: 'heute_vorne', cue: { en: 'Start with "heute".', he: 'התחילו ב־heute.' }, from: 'Ich habe heute Zeit.', to: 'Heute habe ich Zeit.', alt: ['Heute hab ich Zeit.'] },
+        { id: 'morgen_vorne', cue: { en: 'Start with "morgen".', he: 'התחילו ב־morgen.' }, from: 'Ich arbeite morgen.', to: 'Morgen arbeite ich.' },
+        { id: 'jetzt_vorne', cue: { en: 'Start with "jetzt".', he: 'התחילו ב־jetzt.' }, from: 'Ich habe jetzt Hunger.', to: 'Jetzt habe ich Hunger.', alt: ['Jetzt hab ich Hunger.'] },
+        { id: 'jetzt_wir', cue: { en: 'Start with "jetzt".', he: 'התחילו ב־jetzt.' }, from: 'Wir haben jetzt Zeit.', to: 'Jetzt haben wir Zeit.' },
+        { id: 'vielleicht_vorne', cue: { en: 'Start with "vielleicht" (maybe).', he: 'התחילו ב־vielleicht (אולי).' }, from: 'Ich komme heute.', to: 'Vielleicht komme ich heute.' },
+        { id: 'tom_morgen', cue: { en: 'Start with "morgen".', he: 'התחילו ב־morgen.' }, from: 'Tom kommt morgen.', to: 'Morgen kommt Tom.' },
+        { id: 'anna_heute_nicht', cue: { en: 'Start with "heute".', he: 'התחילו ב־heute.' }, from: 'Anna kommt heute nicht.', to: 'Heute kommt Anna nicht.' },
+        { id: 'um_zehn_vorne', cue: { en: 'Start with the time.', he: 'התחילו בשעה.' }, from: 'Ich habe um zehn Zeit.', to: 'Um zehn habe ich Zeit.', alt: ['Um zehn Uhr habe ich Zeit.', 'Um zehn hab ich Zeit.', 'Um zehn Uhr hab ich Zeit.'] },
+        { id: 'arbeitest_du_heute', cue: { en: 'Ask a friend.', he: 'שאלו חבר.' }, from: 'Ich arbeite heute.', to: 'Arbeitest du heute?' },
+      ],
+      culture: {
+        en: 'Germans take a yes literally: [[Ich komme morgen]] is a promise, and people will wait for you.\nIf you are not sure, say [[Vielleicht]] — and let them know in good time.',
+        he: 'גרמנים לוקחים "כן" ברצינות: [[Ich komme morgen]] היא הבטחה, ויחכו לכם.\nאם אתם לא בטוחים, אמרו [[Vielleicht]] — ותודיעו מספיק זמן מראש.',
+      },
     },
 
     // ───────────────────────────────────────────── 09
     {
       id: 'de09',
       title: { en: 'Going places', he: 'הולכים ונוסעים' },
+      topic: 'directions',
       pattern: {
         en: '[[gehen]] = go on foot, [[fahren]] = go by car, bus, train or bike — the same split as Hebrew הולך / נוסע. [[fahren]] changes: [[du fährst]], [[er fährt]].\n[[wo]] = where, [[wohin]] = where to.\n"To": [[nach]] + cities and most countries ([[nach Berlin]]) and in [[nach Hause]] (home); [[zu]] + places and people.\n[[zu]] merges with the article: [[zum]] (der/das words), [[zur]] (die words): [[zum Bahnhof]], [[zur Arbeit]].',
         he: '[[gehen]] = ללכת ברגל, [[fahren]] = לנסוע — בדיוק כמו הולך / נוסע בעברית. [[fahren]] משתנה: [[du fährst]], [[er fährt]].\n[[wo]] = איפה, [[wohin]] = לאן.\n"ל־": [[nach]] לפני ערים ורוב המדינות ([[nach Berlin]]) ובביטוי [[nach Hause]] (הביתה); [[zu]] לפני מקומות ואנשים.\n[[zu]] מתמזגת עם התווית: [[zum]] (מילות der/das), [[zur]] (מילות die): [[zum Bahnhof]], [[zur Arbeit]].',
@@ -617,12 +996,50 @@ export default {
         ['ich_fahre_jetzt_zur_arbeit', 'Ich fahre jetzt zur Arbeit.', "I'm going to work now. (by vehicle)", 'אני נוסע/ת עכשיו לעבודה.', { c: 'zur', alt: ['Jetzt fahre ich zur Arbeit.'], n: { en: '[[die Arbeit]] = work, the job. die-word, so [[zur]] (zu + der).', he: '[[die Arbeit]] = העבודה. מילת die, ולכן [[zur]] (zu + der).' } }],
         ['das_taxi', 'das Taxi', 'the taxi', 'המונית', { n: { en: 'Neuter. Stress the first syllable: "TAK-si".', he: 'סתמי. הטעם בהברה הראשונה: "טאקסי".' } }],
       ],
+      cando: [
+        { en: 'I can ask where the toilet or the station is, and understand left, right and straight on.', he: 'אני יכול/ה לשאול איפה השירותים או התחנה, ולהבין שמאלה, ימינה וישר.' },
+        { en: "I can say where I'm going — home, to work, to the station or to another city — and whether I walk or ride.", he: 'אני יכול/ה לומר לאן אני הולך/ת או נוסע/ת — הביתה, לעבודה, לתחנה או לעיר אחרת.' },
+      ],
+      talk: {
+        en: 'You meet a friend in the street.',
+        he: 'אתם פוגשים חבר ברחוב.',
+        q: [
+          { en: 'Greet your friend and ask where they are going.', he: 'ברכו את החבר ושאלו לאן הוא הולך.' },
+          { en: 'Say where you are going now — on foot, or by train.', he: 'אמרו לאן אתם הולכים עכשיו — ברגל, או ברכבת.' },
+          { en: "A tourist asks you where the station is. It's straight on and then left.", he: 'תייר שואל אתכם איפה תחנת הרכבת. היא ישר ואז שמאלה.' },
+        ],
+        model: ['Hallo! Wohin gehst du?', 'Ich fahre jetzt zum Bahnhof. Um zehn fahre ich nach Berlin.', 'Geradeaus und dann links.'],
+      },
+      reply: {
+        from: { who: 'Anna', t: 'Hallo! Wohin gehst du jetzt? Ich fahre zur Arbeit.', en: "Hi! Where are you going now? I'm going to work.", he: 'היי! לאן אתה הולך עכשיו? אני נוסעת לעבודה.' },
+        task: { en: 'Answer Anna: say where you are going now, and how.', he: 'ענו לאנה: כתבו לאן אתם הולכים עכשיו, ואיך.' },
+        models: [
+          { t: 'Ich gehe nach Hause. Ich bin müde!', en: "I'm going home. I'm tired!", he: 'אני הולך/ת הביתה. אני עייף/ה!' },
+          { t: 'Ich fahre zum Bahnhof. Um zehn fahre ich nach Berlin!', en: "I'm going to the station. At ten I'm going to Berlin!", he: 'אני נוסע/ת לתחנת הרכבת. בעשר אני נוסע/ת לברלין!' },
+        ],
+      },
+      drills: [
+        { id: 'anna_faehrt', cue: { en: 'Say it about Anna.', he: 'אמרו את זה על אנה.' }, from: 'Ich fahre nach Berlin.', to: 'Anna fährt nach Berlin.', alt: ['Sie fährt nach Berlin.'] },
+        { id: 'tom_faehrt', cue: { en: 'Say it about Tom.', he: 'אמרו את זה על תום.' }, from: 'Ich fahre zur Arbeit.', to: 'Tom fährt zur Arbeit.', alt: ['Er fährt zur Arbeit.'] },
+        { id: 'zum_bahnhof', cue: { en: 'Say you are going to the station.', he: 'אמרו שאתם נוסעים לתחנת הרכבת.' }, from: 'Ich fahre zur Arbeit.', to: 'Ich fahre zum Bahnhof.', alt: ['Ich gehe zum Bahnhof.'] },
+        { id: 'zur_arbeit', cue: { en: 'Say he is going to work.', he: 'אמרו שהוא נוסע לעבודה.' }, from: 'Er fährt zum Bahnhof.', to: 'Er fährt zur Arbeit.', alt: ['Er geht zur Arbeit.'] },
+        { id: 'nach_hause', cue: { en: 'Say you are going home.', he: 'אמרו שאתם הולכים הביתה.' }, from: 'Ich gehe zum Bahnhof.', to: 'Ich gehe nach Hause.', alt: ['Ich fahre nach Hause.'] },
+        { id: 'wohin_gehst', cue: { en: 'Ask a friend where they are going.', he: 'שאלו חבר לאן הוא הולך.' }, from: 'Ich gehe nach Hause.', to: 'Wohin gehst du?', alt: ['Wo gehst du hin?'] },
+        { id: 'gehst_du_zum', cue: { en: 'Ask a friend.', he: 'שאלו חבר.' }, from: 'Ich gehe zum Bahnhof.', to: 'Gehst du zum Bahnhof?' },
+        { id: 'jetzt_nach_hause', cue: { en: 'Start with "jetzt".', he: 'התחילו ב־jetzt.' }, from: 'Ich gehe jetzt nach Hause.', to: 'Jetzt gehe ich nach Hause.' },
+        { id: 'wo_ist_der_bahnhof', cue: { en: 'Ask where the station is.', he: 'שאלו איפה תחנת הרכבת.' }, from: 'Wo ist die Toilette?', to: 'Wo ist der Bahnhof?' },
+      ],
+      culture: {
+        en: 'Signs say [[WC]] or [[Toiletten]]. At big stations a toilet often costs about one euro.\nAmong friends you will also hear [[das Klo]] — casual, for friends and family.',
+        he: 'על השלטים כתוב [[WC]] או [[Toiletten]]. בתחנות רכבת גדולות שירותים עולים לרוב בערך אירו.\nבין חברים תשמעו גם [[das Klo]] — מילה לא רשמית, לחברים ולמשפחה.',
+      },
     },
 
     // ───────────────────────────────────────────── 10
     {
       id: 'de10',
       title: { en: 'What I like', he: 'מה אני אוהב' },
+      topic: 'likes',
       pattern: {
         en: 'Like doing something: verb + [[gern]] — [[Ich lerne gern Deutsch]] (literally "I learn gladly"). Don\'t like: [[nicht gern]].\nLike a thing or a person: [[mögen]] — [[ich mag]], [[du magst]], [[er mag]].\n[[Das gefällt mir]] = "that pleases me" — built just like Hebrew זה מוצא חן בעיניי.\n[[Lieblings-]] + noun = favourite: [[Lieblingsfilm]].',
         he: 'אוהבים לעשות משהו: פועל + [[gern]] — [[Ich lerne gern Deutsch]] (מילולית: "אני לומד ברצון"). לא אוהבים: [[nicht gern]].\nאוהבים דבר או אדם: [[mögen]] — [[ich mag]], [[du magst]], [[er mag]].\n[[Das gefällt mir]] בנוי בדיוק כמו "זה מוצא חן בעיניי".\n[[Lieblings-]] + שם עצם = האהוב עליי: [[Lieblingsfilm]].',
@@ -641,12 +1058,51 @@ export default {
         ['der_film', 'der Film', 'the film / the movie', 'הסרט', { n: { en: 'Masculine. Plural: [[die Filme]].', he: 'זכר. ברבים: [[die Filme]].' } }],
         ['das_ist_mein_lieblingsfilm', 'Das ist mein Lieblingsfilm.', "That's my favourite film.", 'זה הסרט האהוב עליי.', { c: 'Lieblingsfilm', n: { en: '[[mein]] = my. [[Lieblings-]] sticks onto any noun: [[Lieblingsmusik]], [[Lieblingsbier]]. "LEEP-lings".', he: '[[mein]] = שלי. [[Lieblings-]] נדבקת לכל שם עצם: [[Lieblingsmusik]], [[Lieblingsbier]].' } }],
       ],
+      cando: [
+        { en: "I can say what I like and don't like, and ask a friend.", he: 'אני יכול/ה לומר מה אני אוהב/ת ומה לא, ולשאול חבר.' },
+        { en: 'I can say what I like doing in my free time.', he: 'אני יכול/ה לומר מה אני אוהב/ת לעשות בזמן הפנוי.' },
+        { en: 'I can say whether I like a place or a film.', he: 'אני יכול/ה לומר אם מקום או סרט מוצאים חן בעיניי.' },
+      ],
+      talk: {
+        en: 'You are getting to know a new German friend.',
+        he: 'אתם מתחילים להכיר חבר גרמני חדש.',
+        q: [
+          { en: "Say what you like doing, and what you don't like doing.", he: 'אמרו מה אתם אוהבים לעשות, ומה אתם לא אוהבים לעשות.' },
+          { en: 'Ask what your friend likes doing, and whether they like beer.', he: 'שאלו מה החבר אוהב לעשות, ואם הוא אוהב בירה.' },
+          { en: 'Your friend asks whether you like Berlin. Answer.', he: 'החבר שואל אם ברלין מוצאת חן בעיניכם. ענו.' },
+        ],
+        model: ['Ich höre gern Musik. Ich arbeite nicht gern!', 'Was machst du gern? Magst du Bier?', 'Ja, Berlin gefällt mir sehr gut!'],
+      },
+      reply: {
+        from: { who: 'Lukas', t: 'Ich höre gern Musik und ich mag Bier. Und du? Was machst du gern?', en: 'I like listening to music and I like beer. And you? What do you like doing?', he: 'אני אוהב לשמוע מוזיקה ואני אוהב בירה. ואתה? מה אתה אוהב לעשות?' },
+        task: { en: "Answer Lukas: say what you like doing, and one thing you don't like.", he: 'ענו ללוקאס: כתבו מה אתם אוהבים לעשות, ודבר אחד שאתם לא אוהבים.' },
+        models: [
+          { t: 'Ich lerne gern Deutsch! Und ich höre auch gern Musik. Bier mag ich nicht.', en: "I like learning German! And I like listening to music too. I don't like beer.", he: 'אני אוהב/ת ללמוד גרמנית! וגם אני אוהב/ת לשמוע מוזיקה. בירה אני לא אוהב/ת.' },
+          { t: 'Ich mag Kaffee, kein Bier. Und ich höre sehr gern Musik!', en: 'I like coffee, not beer. And I really like listening to music!', he: 'אני אוהב/ת קפה, לא בירה. ואני מאוד אוהב/ת לשמוע מוזיקה!' },
+        ],
+      },
+      drills: [
+        { id: 'gern_musik', cue: { en: 'Say you like doing it (gern).', he: 'אמרו שאתם אוהבים לעשות את זה (gern).' }, from: 'Ich höre Musik.', to: 'Ich höre gern Musik.', alt: ['Ich höre gerne Musik.'] },
+        { id: 'gern_deutsch', cue: { en: 'Say you like doing it (gern).', he: 'אמרו שאתם אוהבים לעשות את זה (gern).' }, from: 'Ich spreche Deutsch.', to: 'Ich spreche gern Deutsch.', alt: ['Ich spreche gerne Deutsch.'] },
+        { id: 'nicht_gern', cue: { en: "Say you don't like doing it.", he: 'אמרו שאתם לא אוהבים לעשות את זה.' }, from: 'Ich höre gern Musik.', to: 'Ich höre nicht gern Musik.', alt: ['Ich höre nicht gerne Musik.'] },
+        { id: 'magst_du_kaffee', cue: { en: 'Ask a friend.', he: 'שאלו חבר.' }, from: 'Ich mag Kaffee.', to: 'Magst du Kaffee?' },
+        { id: 'lukas_mag', cue: { en: 'Say it about Lukas.', he: 'אמרו את זה על לוקאס.' }, from: 'Ich mag Pizza.', to: 'Lukas mag Pizza.', alt: ['Er mag Pizza.'] },
+        { id: 'kein_bier', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Ich mag Bier.', to: 'Ich mag kein Bier.', alt: ['Ich mag Bier nicht.'] },
+        { id: 'gefaellt_dir', cue: { en: 'Ask a friend.', he: 'שאלו חבר.' }, from: 'Der Film gefällt mir.', to: 'Gefällt dir der Film?', alt: ['Gefällt dir der Film auch?'] },
+        { id: 'gefaellt_nicht', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Berlin gefällt mir.', to: 'Berlin gefällt mir nicht.', alt: ['Mir gefällt Berlin nicht.'] },
+        { id: 'was_gern', cue: { en: 'Ask what your friend likes doing.', he: 'שאלו מה החבר אוהב לעשות.' }, from: 'Was machst du heute?', to: 'Was machst du gern?', alt: ['Was machst du gerne?'] },
+      ],
+      culture: {
+        en: '[[Ich liebe…]] sounds stronger than English "I love…". For food, music or a film, the everyday words are [[Ich mag…]] and [[gern]].',
+        he: '[[Ich liebe…]] נשמע חזק יותר מ־I love באנגלית. לאוכל, למוזיקה או לסרט אומרים ביומיום [[Ich mag…]] ו־[[gern]].',
+      },
     },
 
     // ───────────────────────────────────────────── 11
     {
       id: 'de11',
       title: { en: 'Family & people', he: 'משפחה ואנשים' },
+      topic: 'family',
       pattern: {
         en: '[[mein]] = my, [[dein]] = your (informal). They take the same endings as [[ein]].\nNo ending for der/das words: [[mein Vater]], [[dein Bruder]].\n[[-e]] for die words and all plurals: [[meine Mutter]], [[deine Schwester]], [[meine Kinder]].\nUnlike Hebrew (האח שלי), the possessive comes before the noun and replaces the article.',
         he: '[[mein]] = שלי, [[dein]] = שלך. הסיומות שלהן כמו של [[ein]].\nבלי סיומת למילות der/das: [[mein Vater]], [[dein Bruder]].\nעם [[-e]] למילות die ולכל צורות הרבים: [[meine Mutter]], [[deine Schwester]], [[meine Kinder]].\nשלא כמו בעברית ("האח שלי"), מילת השייכות באה לפני שם העצם ובמקום התווית: [[mein Bruder]].',
@@ -665,12 +1121,50 @@ export default {
         ['meine_familie_ist_in_israel', 'Meine Familie ist in Israel.', 'My family is in Israel.', 'המשפחה שלי בישראל.', { c: 'Meine' }],
         ['sind_das_deine_kinder', 'Sind das deine Kinder?', 'Are those your children? (informal)', 'אלה הילדים שלך?', { c: 'deine', n: { en: '[[das Kind]] → [[die Kinder]] (as in Kindergarten). Plural, so [[deine]]. [[sind]] = are.', he: '[[das Kind]], ברבים [[die Kinder]] (כמו Kindergarten = גן ילדים). רבים, ולכן [[deine]]. [[sind]] = צורת הרבים של [[ist]].' } }],
       ],
+      cando: [
+        { en: 'I can introduce my family and say who is who.', he: 'אני יכול/ה להציג את המשפחה שלי ולומר מי זה מי.' },
+        { en: "I can ask about a friend's family: who it is and what their name is.", he: 'אני יכול/ה לשאול על המשפחה של חבר: מי זה ואיך קוראים לו.' },
+      ],
+      talk: {
+        en: 'You are showing a German friend photos of your family on your phone.',
+        he: 'אתם מראים לחבר גרמני תמונות של המשפחה שלכם בטלפון.',
+        q: [
+          { en: 'Show two photos: say who is in them.', he: 'הראו שתי תמונות: אמרו מי מופיע בהן.' },
+          { en: 'Say where your family is, and what language someone in it speaks.', he: 'אמרו איפה המשפחה שלכם, ואיזו שפה מישהו ממנה מדבר.' },
+          { en: 'Your friend shows you a photo. Ask who it is — is it their sister?', he: 'החבר מראה לכם תמונה. שאלו מי זה — אחותו?' },
+        ],
+        model: ['Das ist meine Mutter, und das ist mein Vater.', 'Meine Familie ist in Israel. Mein Vater spricht ein bisschen Deutsch.', 'Wer ist das? Ist das deine Schwester?'],
+      },
+      reply: {
+        from: { who: 'Anna', t: 'Das ist meine Familie! Und deine? Wo ist deine Familie?', en: 'This is my family! And yours? Where is your family?', he: 'זאת המשפחה שלי! ושלך? איפה המשפחה שלך?' },
+        task: { en: 'Anna sends you a family photo. Answer: say where your family is, and tell her about one person in it.', he: 'אנה שולחת לכם תמונה של המשפחה שלה. ענו: כתבו איפה המשפחה שלכם, וספרו לה על מישהו אחד ממנה.' },
+        models: [
+          { t: 'Meine Familie ist in Israel. Mein Bruder heißt Tom, er ist sehr nett!', en: "My family is in Israel. My brother's name is Tom; he's very nice!", he: 'המשפחה שלי בישראל. לאח שלי קוראים תום, הוא מאוד נחמד!' },
+          { t: 'Meine Familie ist in Israel. Meine Mutter spricht ein bisschen Deutsch!', en: 'My family is in Israel. My mother speaks a little German!', he: 'המשפחה שלי בישראל. אמא שלי מדברת קצת גרמנית!' },
+        ],
+      },
+      drills: [
+        { id: 'meine_mutter', cue: { en: 'Now show your mother.', he: 'עכשיו הראו את אמא שלכם.' }, from: 'Das ist mein Vater.', to: 'Das ist meine Mutter.' },
+        { id: 'deine_schwester', cue: { en: 'Ask about their sister.', he: 'שאלו על אחותו.' }, from: 'Ist das dein Bruder?', to: 'Ist das deine Schwester?' },
+        { id: 'dein_vater', cue: { en: 'Ask about their father.', he: 'שאלו על אבא שלו.' }, from: 'Wie heißt deine Mutter?', to: 'Wie heißt dein Vater?' },
+        { id: 'meine_freundin', cue: { en: 'Say it about your girlfriend.', he: 'אמרו את זה על החברה שלכם.' }, from: 'Mein Freund ist nett.', to: 'Meine Freundin ist nett.' },
+        { id: 'meine_kinder', cue: { en: 'Say it about your children.', he: 'אמרו את זה על הילדים שלכם.' }, from: 'Mein Bruder ist in Israel.', to: 'Meine Kinder sind in Israel.' },
+        { id: 'deine_schwester_nett', cue: { en: 'Say it to a friend, about their sister.', he: 'אמרו את זה לחבר, על אחותו.' }, from: 'Meine Schwester ist sehr nett.', to: 'Deine Schwester ist sehr nett.' },
+        { id: 'meine_familie', cue: { en: 'Say it about your family.', he: 'אמרו את זה על המשפחה שלכם.' }, from: 'Mein Vater ist in Berlin.', to: 'Meine Familie ist in Berlin.' },
+        { id: 'mein_bruder_spricht', cue: { en: 'Say it about your brother.', he: 'אמרו את זה על אח שלכם.' }, from: 'Meine Schwester spricht Englisch.', to: 'Mein Bruder spricht Englisch.' },
+        { id: 'spricht_deine_mutter', cue: { en: 'Ask a friend about their mother.', he: 'שאלו חבר על אמא שלו.' }, from: 'Meine Mutter spricht Deutsch.', to: 'Spricht deine Mutter Deutsch?' },
+      ],
+      culture: {
+        en: '[[mein Freund]] and [[meine Freundin]] usually mean a partner. To make clear it is just a friend, Germans say [[ein Freund von mir]] — "a friend of mine".\nAt home it is [[Mama]] and [[Papa]], and [[Oma]] and [[Opa]] for grandma and grandpa.',
+        he: '[[mein Freund]] ו־[[meine Freundin]] הם בדרך כלל בן זוג או בת זוג. כדי להבהיר שזה סתם חבר, אומרים [[ein Freund von mir]] — "חבר אחד שלי".\nבבית אומרים [[Mama]] ו־[[Papa]], ולסבתא ולסבא — [[Oma]] ו־[[Opa]].',
+      },
     },
 
     // ───────────────────────────────────────────── 12
     {
       id: 'de12',
       title: { en: 'Can & must', he: 'יכול וצריך' },
+      topic: 'can and must',
       pattern: {
         en: '[[können]] = can: [[ich kann]], [[du kannst]], [[er kann]], [[wir können]].\n[[müssen]] = must, have to: [[ich muss]], [[du musst]], [[er muss]], [[wir müssen]].\nThe second verb goes to the very END, in the dictionary form: [[Ich kann heute nicht kommen]].\nEverything else sits between the two verbs, like a bracket. Same with [[möchte]] and [[will]]: [[Ich möchte etwas essen]].',
         he: '[[können]] = יכול: [[ich kann]], [[du kannst]], [[er kann]], [[wir können]].\n[[müssen]] = צריך, חייב: [[ich muss]], [[du musst]], [[er muss]], [[wir müssen]].\nהפועל השני הולך לסוף המשפט, בצורת המילון: [[Ich kann heute nicht kommen]].\nכל השאר נכנס בין שני הפעלים, כמו בסוגריים. כך גם עם [[möchte]] ו־[[will]]: [[Ich möchte etwas essen]].',
@@ -689,12 +1183,52 @@ export default {
         ['kann_ich_bitte_zahlen', 'Kann ich bitte zahlen?', 'Can I pay, please?', 'אפשר לשלם, בבקשה?', { c: 'zahlen', alt: ['Kann ich bezahlen, bitte?', 'Kann ich zahlen, bitte?', 'Kann ich bitte bezahlen?'], n: { en: '[[zahlen]] = to pay: "TSAA-len". This is how you ask for the bill.', he: '[[zahlen]] = לשלם: "צאלן". כך מבקשים חשבון.' } }],
         ['ich_moechte_etwas_essen', 'Ich möchte etwas essen.', "I'd like to eat something.", 'הייתי רוצה לאכול משהו.', { c: 'essen', n: { en: '[[etwas]] = something. [[essen]] = to eat — Yiddish עסן.', he: '[[etwas]] = משהו. [[essen]] = לאכול — ביידיש עסן.' } }],
       ],
+      cando: [
+        { en: "I can say what I can and can't do, and what I have to do.", he: 'אני יכול/ה לומר מה אני יכול/ה לעשות ומה לא, ומה אני צריך/ה לעשות.' },
+        { en: 'I can ask a friend to come or to help me.', he: 'אני יכול/ה לבקש מחבר שיבוא או שיעזור לי.' },
+        { en: 'I can ask to pay in a café.', he: 'אני יכול/ה לבקש לשלם בבית קפה.' },
+      ],
+      talk: {
+        en: 'A friend invites you to a party tomorrow.',
+        he: 'חבר מזמין אתכם למסיבה מחר.',
+        q: [
+          { en: 'Say whether you can come, and what you have to do first.', he: 'אמרו אם אתם יכולים לבוא, ומה אתם צריכים לעשות קודם.' },
+          { en: 'Ask whether your friend Anna can come too.', he: 'שאלו אם גם החברה שלכם אנה יכולה לבוא.' },
+          { en: 'At the party it is late, and you have to go home. Say so.', he: 'במסיבה כבר מאוחר, ואתם צריכים ללכת הביתה. אמרו את זה.' },
+        ],
+        model: ['Ich muss morgen arbeiten. Dann kann ich kommen.', 'Kann Anna auch kommen?', 'Ich muss jetzt nach Hause gehen. Tschüss!'],
+      },
+      reply: {
+        from: { who: 'Lukas', t: 'Hallo! Kannst du heute kommen? Um acht? Pizza!', en: 'Hi! Can you come today? At eight? Pizza!', he: 'היי! אתה יכול לבוא היום? בשמונה? פיצה!' },
+        task: { en: "Answer Lukas: you can't today, because you have to work — but you can come tomorrow.", he: 'ענו ללוקאס: היום אתם לא יכולים כי אתם צריכים לעבוד — אבל מחר אתם יכולים לבוא.' },
+        models: [
+          { t: 'Heute kann ich nicht. Ich muss arbeiten. Morgen kann ich kommen!', en: "I can't today. I have to work. I can come tomorrow!", he: 'היום אני לא יכול/ה. אני צריך/ה לעבוד. מחר אני יכול/ה לבוא!' },
+          { t: 'Ich muss heute arbeiten. Kannst du morgen?', en: 'I have to work today. Can you do tomorrow?', he: 'אני צריך/ה לעבוד היום. אתה יכול מחר?' },
+        ],
+      },
+      drills: [
+        { id: 'kann_kommen', cue: { en: 'Add "können".', he: 'הוסיפו können.' }, from: 'Ich komme morgen.', to: 'Ich kann morgen kommen.', alt: ['Morgen kann ich kommen.'] },
+        { id: 'muss_arbeiten', cue: { en: 'Add "müssen".', he: 'הוסיפו müssen.' }, from: 'Ich arbeite heute.', to: 'Ich muss heute arbeiten.', alt: ['Heute muss ich arbeiten.'] },
+        { id: 'muss_zum_bahnhof', cue: { en: 'Add "müssen".', he: 'הוסיפו müssen.' }, from: 'Ich gehe zum Bahnhof.', to: 'Ich muss zum Bahnhof gehen.', alt: ['Ich muss zum Bahnhof.'] },
+        { id: 'kannst_du_heute', cue: { en: 'Ask with "können".', he: 'שאלו עם können.' }, from: 'Kommst du heute?', to: 'Kannst du heute kommen?' },
+        { id: 'kannst_du_englisch', cue: { en: 'Ask with "können".', he: 'שאלו עם können.' }, from: 'Sprichst du Englisch?', to: 'Kannst du Englisch sprechen?', alt: ['Kannst du Englisch?'] },
+        { id: 'moechtest_du_machen', cue: { en: 'Ask with "möchte".', he: 'שאלו עם möchte.' }, from: 'Was machst du heute?', to: 'Was möchtest du heute machen?' },
+        { id: 'tom_kann_nicht', cue: { en: 'Say it about Tom.', he: 'אמרו את זה על תום.' }, from: 'Ich kann heute nicht kommen.', to: 'Tom kann heute nicht kommen.', alt: ['Er kann heute nicht kommen.', 'Heute kann Tom nicht kommen.'] },
+        { id: 'wir_muessen', cue: { en: 'Say it about you and Anna (wir).', he: 'אמרו את זה עליכם ועל אנה (wir).' }, from: 'Ich muss morgen arbeiten.', to: 'Wir müssen morgen arbeiten.', alt: ['Morgen müssen wir arbeiten.'] },
+        { id: 'musst_du_gehen', cue: { en: 'Ask a friend.', he: 'שאלו חבר.' }, from: 'Ich muss jetzt gehen.', to: 'Musst du jetzt gehen?' },
+        { id: 'heute_kann_ich_nicht', cue: { en: 'Start with "heute".', he: 'התחילו ב־heute.' }, from: 'Ich kann heute nicht kommen.', to: 'Heute kann ich nicht kommen.' },
+      ],
+      culture: {
+        en: 'In a café you pay at the table: [[Kann ich bitte zahlen?]] The waiter may ask [[Zusammen oder getrennt?]] — together or separately?\nTip about 10% by saying the total you want to pay: for €12.50, [[Vierzehn, bitte]] — or [[Stimmt so]], "keep the change".',
+        he: 'בבית קפה משלמים ליד השולחן: [[Kann ich bitte zahlen?]] המלצר עשוי לשאול [[Zusammen oder getrennt?]] — ביחד או בנפרד?\nטיפ של כ־10% נותנים כשאומרים כמה רוצים לשלם בסך הכול: על 12.50 אומרים [[Vierzehn, bitte]] — או [[Stimmt so]], "תשאיר את העודף".',
+      },
     },
 
     // ───────────────────────────────────────────── 13
     {
       id: 'de13',
       title: { en: 'A brother, the bus: einen / den', he: 'אח, האוטובוס: einen / den' },
+      topic: 'transport',
       pattern: {
         en: 'The thing you have, take, need or know is the direct object. Hebrew marks it with את; German uses the accusative.\nOnly der-words change: [[der]] → [[den]], [[ein]] → [[einen]], [[kein]] → [[keinen]], [[mein]] → [[meinen]].\n[[die]] and [[das]] words stay exactly the same: [[Ich habe eine Schwester]], [[Wir nehmen ein Taxi]].\n[[nehmen]] = to take: [[ich nehme]], [[du nimmst]], [[er nimmt]].',
         he: 'הדבר שיש לך, שלוקחים, שצריכים או שמכירים הוא המושא הישיר. בעברית מסמנים אותו ב"את"; בגרמנית — ביחסת האקוזטיב.\nרק מילות der משתנות: [[der]] הופך ל־[[den]], [[ein]] ל־[[einen]], [[kein]] ל־[[keinen]], [[mein]] ל־[[meinen]].\nמילות [[die]] ו־[[das]] נשארות בדיוק אותו דבר: [[Ich habe eine Schwester]], [[Wir nehmen ein Taxi]].\n[[nehmen]] = לקחת: [[ich nehme]], [[du nimmst]], [[er nimmt]].',
@@ -713,12 +1247,51 @@ export default {
         ['ich_verstehe_den_film_nicht', 'Ich verstehe den Film nicht.', "I don't understand the film.", 'אני לא מבין/ה את הסרט.', { c: 'den', n: { en: 'Here [[nicht]] comes after the object: [[den Film nicht]].', he: 'כאן [[nicht]] באה אחרי המושא: [[den Film nicht]].' } }],
         ['einen_moment_bitte', 'Einen Moment, bitte.', 'One moment, please.', 'רגע אחד, בבקשה.', { c: 'Einen', alt: ['Moment, bitte.', 'Einen Augenblick, bitte.'], n: { en: '[[der Moment]], stressed at the end: "mo-MENT". Hence [[einen]].', he: '[[der Moment]], הטעם בסוף: "מומנט". מכאן [[einen]].' } }],
       ],
+      cando: [
+        { en: 'I can say what I have, need or am taking: a brother, a coffee, the bus.', he: 'אני יכול/ה לומר מה יש לי, מה אני צריך/ה ומה אני לוקח/ת: אח, קפה, האוטובוס.' },
+        { en: 'I can decide with a friend whether to take the bus or a taxi.', he: 'אני יכול/ה להחליט עם חבר אם לנסוע באוטובוס או במונית.' },
+      ],
+      talk: {
+        en: "You are on your way to a friend's party.",
+        he: 'אתם בדרך למסיבה של חבר.',
+        q: [
+          { en: 'Your friend calls. Say you are taking the bus, not a taxi.', he: 'החבר מתקשר. אמרו שאתם לוקחים את האוטובוס, לא מונית.' },
+          { en: 'You arrive tired. Say what you need.', he: 'אתם מגיעים עייפים. אמרו מה אתם צריכים.' },
+          { en: 'Someone at the party asks about your family. Say whether you have a brother or a sister.', he: 'מישהו במסיבה שואל על המשפחה שלכם. אמרו אם יש לכם אח או אחות.' },
+        ],
+        model: ['Ich nehme den Bus, kein Taxi.', 'Ich bin müde. Ich brauche einen Kaffee!', 'Ich habe einen Bruder und eine Schwester.'],
+      },
+      reply: {
+        from: { who: 'Anna', t: 'Der Bus kommt nicht! Nehmen wir ein Taxi?', en: "The bus isn't coming! Shall we take a taxi?", he: 'האוטובוס לא מגיע! ניקח מונית?' },
+        task: { en: 'Answer Anna: say whether you will take a taxi or the bus — and why.', he: 'ענו לאנה: כתבו אם תיקחו מונית או את האוטובוס — ולמה.' },
+        models: [
+          { t: 'Ein Taxi? Ich habe kein Geld! Wir nehmen den Bus.', en: "A taxi? I don't have any money! We'll take the bus.", he: 'מונית? אין לי כסף! ניקח את האוטובוס.' },
+          { t: 'Okay, wir nehmen ein Taxi. Ich habe zwölf Euro.', en: "OK, we'll take a taxi. I have twelve euros.", he: 'בסדר, ניקח מונית. יש לי שנים־עשר אירו.' },
+        ],
+      },
+      drills: [
+        { id: 'einen_bruder', cue: { en: 'Ask about a brother.', he: 'שאלו על אח.' }, from: 'Hast du eine Schwester?', to: 'Hast du einen Bruder?' },
+        { id: 'einen_kaffee', cue: { en: 'Order a coffee instead.', he: 'הזמינו קפה במקום.' }, from: 'Wir nehmen ein Bier.', to: 'Wir nehmen einen Kaffee.' },
+        { id: 'eine_pizza', cue: { en: 'Order a pizza instead.', he: 'הזמינו פיצה במקום.' }, from: 'Ich nehme einen Tee.', to: 'Ich nehme eine Pizza.' },
+        { id: 'den_bus', cue: { en: 'Say you are taking the bus.', he: 'אמרו שאתם לוקחים את האוטובוס.' }, from: 'Wir nehmen ein Taxi.', to: 'Wir nehmen den Bus.' },
+        { id: 'den_bus_um_acht', cue: { en: 'Say you are taking it.', he: 'אמרו שאתם לוקחים אותו.' }, from: 'Der Bus kommt um acht.', to: 'Ich nehme den Bus um acht.', alt: ['Um acht nehme ich den Bus.', 'Ich nehme um acht den Bus.', 'Ich nehme den Bus.', 'Wir nehmen den Bus um acht.', 'Wir nehmen um acht den Bus.', 'Um acht nehmen wir den Bus.', 'Wir nehmen den Bus.'] },
+        { id: 'kennst_du_den_film', cue: { en: 'Ask a friend if they know it.', he: 'שאלו חבר אם הוא מכיר אותו.' }, from: 'Der Film ist super.', to: 'Kennst du den Film?' },
+        { id: 'keinen_durst', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Ich habe Durst.', to: 'Ich habe keinen Durst.', alt: ['Ich hab keinen Durst.'] },
+        { id: 'keinen_kaffee', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Ich brauche einen Kaffee.', to: 'Ich brauche keinen Kaffee.' },
+        { id: 'keinen_bruder', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Ich habe einen Bruder.', to: 'Ich habe keinen Bruder.', alt: ['Ich hab keinen Bruder.'] },
+        { id: 'kein_taxi', cue: { en: 'Make it negative.', he: 'הפכו את זה לשלילה.' }, from: 'Wir nehmen ein Taxi.', to: 'Wir nehmen kein Taxi.' },
+      ],
+      culture: {
+        en: 'On the U-Bahn and trams there are no gates — but inspectors check, and riding without a valid ticket costs a €60 fine.\nBuy the ticket before you board, at a machine or in an app; some tickets must also be validated in a small stamping machine.',
+        he: 'ברכבת התחתית ובחשמליות אין שערים — אבל יש פקחים, ונסיעה בלי כרטיס בתוקף עולה 60 אירו קנס.\nקונים כרטיס לפני העלייה, במכונה או באפליקציה; כרטיסים מסוימים צריך גם להחתים במכונת החתמה קטנה.',
+      },
     },
 
     // ───────────────────────────────────────────── 14
     {
       id: 'de14',
       title: { en: 'Conversation glue', he: 'מילות דבק לשיחה' },
+      topic: 'conversation',
       pattern: {
         en: 'Spoken German is full of small words that carry tone rather than content. You will hear them in every show and every chat.\n[[also]] = "so / well" — never "also" (that is [[auch]]).\n[[doch]] = "yes" when you contradict a negative: [[Du kommst nicht? — Doch!]]\n[[eigentlich]] = actually; [[na ja]] = "well…" when you only half agree.',
         he: 'גרמנית מדוברת מלאה במילים קטנות שמעבירות טון ולא תוכן. שומעים אותן בכל סדרה ובכל שיחה.\n[[also]] = "אז / טוב" — לא also באנגלית (זה [[auch]]).\n[[doch]] = "דווקא כן", כשסותרים משפט שלילי: [[Du kommst nicht? — Doch!]]\n[[eigentlich]] = בעצם; [[na ja]] = "נו, טוב…", כשמסכימים רק חצי.',
@@ -737,12 +1310,49 @@ export default {
         ['also_was_machen_wir_heute', 'Also, was machen wir heute?', 'So, what are we doing today?', 'אז מה אנחנו עושים היום?', { c: 'Also', n: { en: '[[also]] = so / well: "AL-zo". False friend — "also, too" is [[auch]].', he: '[[also]] = אז / טוב: "אלזו". לא also באנגלית — "גם" זה [[auch]].' } }],
         ['eigentlich_habe_ich_keine_zeit', 'Eigentlich habe ich keine Zeit.', "Actually, I don't have time.", 'בעצם אין לי זמן.', { c: 'Eigentlich', alt: ['Ich habe eigentlich keine Zeit.'], n: { en: '"AI-gent-lich", soft [[ch]]. Verb second again: [[Eigentlich habe ich…]]', he: '"אייגנטליך" עם [[ch]] רכה. שוב הפועל שני: [[Eigentlich habe ich…]]' } }],
       ],
+      cando: [
+        { en: 'I can keep a conversation going: agree, sound surprised and say "I see".', he: 'אני יכול/ה להחזיק שיחה: להסכים, להגיב בהפתעה ולומר "אה, הבנתי".' },
+        { en: "I can say I don't know, and answer a negative question with doch.", he: 'אני יכול/ה לומר שאני לא יודע/ת, ולענות על שאלה שלילית ב־doch.' },
+      ],
+      talk: {
+        en: 'A German friend tells you some news over coffee. Show that you are listening.',
+        he: 'חבר גרמני מספר לכם חדשות על כוס קפה. הראו שאתם מקשיבים.',
+        q: [
+          { en: 'He says that Lukas is in Berlin. You are surprised.', he: 'הוא אומר שלוקאס בברלין. אתם מופתעים.' },
+          { en: "He asks what you are doing today. You don't know yet.", he: 'הוא שואל מה אתם עושים היום. אתם עוד לא יודעים.' },
+          { en: 'He says: "You don\'t have time today, do you?" But you do. Contradict him.', he: 'הוא אומר: "אין לך זמן היום, נכון?" אבל יש לכם. סתרו אותו.' },
+        ],
+        model: ['Echt? In Berlin?', 'Keine Ahnung! Und du?', 'Doch! Heute habe ich Zeit.'],
+      },
+      reply: {
+        from: { who: 'Anna', t: 'Tomer sagt, du hast heute keine Zeit. Kommst du nicht?', en: "Tomer says you don't have time today. Aren't you coming?", he: 'תומר אומר שאין לך זמן היום. אתה לא בא?' },
+        task: { en: 'Answer Anna: of course you are coming! Contradict her, and say when you are free.', he: 'ענו לאנה: ברור שאתם באים! סתרו אותה, וכתבו מתי יש לכם זמן.' },
+        models: [
+          { t: 'Doch! Ich komme. Um acht habe ich Zeit.', en: "Yes, I am! I'm coming. I'm free at eight.", he: 'דווקא כן! אני בא/ה. בשמונה יש לי זמן.' },
+          { t: 'Doch, doch! Eigentlich habe ich heute Zeit. Ich komme um sieben.', en: "Yes, I am! Actually I do have time today. I'm coming at seven.", he: 'דווקא כן! בעצם יש לי היום זמן. אני בא/ה בשבע.' },
+        ],
+      },
+      drills: [
+        { id: 'doch_zeit', cue: { en: 'Contradict it: you do.', he: 'סתרו את זה: דווקא כן.' }, from: 'Du hast keine Zeit?', to: 'Doch, ich habe Zeit!', alt: ['Doch, ich hab Zeit!'] },
+        { id: 'doch_komme', cue: { en: 'Contradict it: you do.', he: 'סתרו את זה: דווקא כן.' }, from: 'Du kommst nicht?', to: 'Doch, ich komme!' },
+        { id: 'doch_geld', cue: { en: 'Contradict it: you do.', he: 'סתרו את זה: דווקא כן.' }, from: 'Du hast kein Geld?', to: 'Doch, ich habe Geld!', alt: ['Doch, ich hab Geld!'] },
+        { id: 'doch_muede', cue: { en: 'Contradict it: you are.', he: 'סתרו את זה: דווקא כן.' }, from: 'Du bist nicht müde?', to: 'Doch, ich bin müde!' },
+        { id: 'doch_deutsch', cue: { en: 'Contradict it: you do.', he: 'סתרו את זה: דווקא כן.' }, from: 'Du sprichst kein Deutsch?', to: 'Doch, ich spreche Deutsch!', alt: ['Doch, ich spreche ein bisschen Deutsch!'] },
+        { id: 'doch_arbeite', cue: { en: 'Contradict it: you are.', he: 'סתרו את זה: דווקא כן.' }, from: 'Du arbeitest heute nicht?', to: 'Doch, ich arbeite heute!', alt: ['Doch, heute arbeite ich!'] },
+        { id: 'eigentlich_zeit', cue: { en: 'Start with "eigentlich" (actually).', he: 'התחילו ב־eigentlich (בעצם).' }, from: 'Ich habe heute Zeit.', to: 'Eigentlich habe ich heute Zeit.', alt: ['Eigentlich hab ich heute Zeit.'] },
+        { id: 'eigentlich_muede', cue: { en: 'Start with "eigentlich" (actually).', he: 'התחילו ב־eigentlich (בעצם).' }, from: 'Ich bin nicht müde.', to: 'Eigentlich bin ich nicht müde.' },
+      ],
+      culture: {
+        en: 'You will hear [[Genau]] all the time: Germans use it for "yes", "right" and "go on".\nOn the phone, a steady [[Ja… ja… genau]] shows that you are listening.',
+        he: 'תשמעו [[Genau]] כל הזמן: גרמנים אומרים אותו במקום "כן", "נכון" ו"תמשיך".\nבטלפון, [[Ja… ja… genau]] קבוע מראה שאתם מקשיבים.',
+      },
     },
 
     // ───────────────────────────────────────────── 15 (taught after de10: see `order`)
     {
       id: 'de15',
       title: { en: 'Yesterday', he: 'אתמול' },
+      topic: 'the past',
       pattern: {
         en: 'Past: [[haben]] / [[sein]] + a participle at the end: [[gemacht]], [[gearbeitet]] (ge…t), [[gesehen]], [[gefahren]] (ge…en).\nMovement ([[fahren]], [[gehen]]) takes [[sein]]: [[Wir sind nach Berlin gefahren]].\n[[war]] / [[hatte]] are used instead of the Perfekt of sein / haben: [[Es war super]], [[Ich hatte keine Zeit]].\nYour opinion: [[Ich finde das gut]] = I think that\'s good; [[Ich glaube schon]] = I think so.',
         he: 'עבר: [[haben]] / [[sein]] + צורת עבר (Partizip) בסוף המשפט: [[gemacht]], [[gearbeitet]] (ge…t), [[gesehen]], [[gefahren]] (ge…en).\nתנועה ממקום למקום ([[fahren]], [[gehen]]) באה עם [[sein]]: [[Wir sind nach Berlin gefahren]].\nבעבר של sein ו־haben אומרים [[war]] ו־[[hatte]]: [[Es war super]] = היה מעולה, [[Ich hatte keine Zeit]] = לא היה לי זמן.\nלהגיד דעה: [[Ich finde das gut]] = אני חושב/ת שזה טוב; [[Ich glaube schon]] = אני חושב/ת שכן.',
@@ -760,6 +1370,44 @@ export default {
         ['ich_finde_das_gut', 'Ich finde das gut.', 'I think that is good.', 'אני חושב/ת שזה טוב.', { c: 'finde', alt: ['Das finde ich gut.'], n: { en: '[[finden]] = to find. [[Ich finde…]] gives your opinion: [[Ich finde das nicht gut]].', he: '[[finden]] = למצוא. [[Ich finde…]] = כך אומרים דעה: [[Ich finde das nicht gut]] = אני לא חושב/ת שזה טוב.' } }],
         ['ich_glaube_schon', 'Ich glaube schon.', 'I think so.', 'אני חושב/ת שכן.', { c: 'glaube', alt: ['Ich denke schon.', 'Ich glaube ja.'], n: { en: '[[glauben]] = to believe, to think. "I don\'t think so" = [[Ich glaube nicht]].', he: '[[glauben]] = להאמין, לחשוב. "לא נראה לי" = [[Ich glaube nicht]].' } }],
       ],
+      cando: [
+        { en: 'I can say what I did yesterday or at the weekend, and ask a friend.', he: 'אני יכול/ה לומר מה עשיתי אתמול או בסוף השבוע, ולשאול חבר.' },
+        { en: 'I can say how it was, and give my opinion.', he: 'אני יכול/ה לומר איך היה, ולהביע דעה.' },
+      ],
+      talk: {
+        en: 'Monday morning: a friend asks about your weekend.',
+        he: 'בוקר יום שני: חבר שואל על סוף השבוע שלכם.',
+        q: [
+          { en: 'Say how your weekend was.', he: 'אמרו איך היה סוף השבוע.' },
+          { en: 'Say what you did, or where you were.', he: 'אמרו מה עשיתם, או איפה הייתם.' },
+          { en: 'Ask your friend how their weekend was and what they did.', he: 'שאלו את החבר איך היה סוף השבוע שלו ומה הוא עשה.' },
+        ],
+        model: ['Es war super!', 'Ich war zu Hause und habe einen Film gesehen.', 'Und wie war dein Wochenende? Was hast du gemacht?'],
+      },
+      reply: {
+        from: { who: 'Anna', t: 'Hallo! Wie war dein Wochenende? Was hast du gemacht?', en: 'Hi! How was your weekend? What did you do?', he: 'היי! איך היה סוף השבוע שלך? מה עשית?' },
+        task: { en: 'Answer Anna: say how your weekend was and what you did.', he: 'ענו לאנה: כתבו איך היה סוף השבוע ומה עשיתם.' },
+        models: [
+          { t: 'Es war super! Wir sind nach Berlin gefahren.', en: 'It was great! We went to Berlin.', he: 'היה מעולה! נסענו לברלין.' },
+          { t: 'Nicht so gut. Ich habe gearbeitet und hatte keine Zeit.', en: "Not so good. I worked and didn't have any time.", he: 'לא כל כך טוב. עבדתי ולא היה לי זמן.' },
+        ],
+      },
+      drills: [
+        { id: 'gestern_gearbeitet', cue: { en: 'Say it happened yesterday.', he: 'אמרו שזה קרה אתמול.' }, from: 'Ich arbeite heute.', to: 'Ich habe gestern gearbeitet.', alt: ['Gestern habe ich gearbeitet.', 'Ich hab gestern gearbeitet.', 'Gestern hab ich gearbeitet.'] },
+        { id: 'anna_gemacht', cue: { en: 'Ask about yesterday.', he: 'שאלו על אתמול.' }, from: 'Was macht Anna heute?', to: 'Was hat Anna gestern gemacht?' },
+        { id: 'anna_war', cue: { en: 'Say it about yesterday.', he: 'אמרו את זה על אתמול.' }, from: 'Anna ist heute in Berlin.', to: 'Anna war gestern in Berlin.', alt: ['Gestern war Anna in Berlin.'] },
+        { id: 'film_war', cue: { en: 'Say it in the past.', he: 'אמרו את זה בעבר.' }, from: 'Der Film ist super.', to: 'Der Film war super.' },
+        { id: 'hatte_keine_zeit', cue: { en: 'Say it about yesterday.', he: 'אמרו את זה על אתמול.' }, from: 'Ich habe heute keine Zeit.', to: 'Ich hatte gestern keine Zeit.', alt: ['Gestern hatte ich keine Zeit.', 'Ich habe gestern keine Zeit gehabt.', 'Gestern habe ich keine Zeit gehabt.', 'Ich hab gestern keine Zeit gehabt.', 'Gestern hab ich keine Zeit gehabt.'] },
+        { id: 'bin_gefahren', cue: { en: 'Say it happened yesterday.', he: 'אמרו שזה קרה אתמול.' }, from: 'Ich fahre nach Berlin.', to: 'Ich bin gestern nach Berlin gefahren.', alt: ['Gestern bin ich nach Berlin gefahren.'] },
+        { id: 'tom_ist_gefahren', cue: { en: 'Say it in the past.', he: 'אמרו את זה בעבר.' }, from: 'Tom fährt zum Bahnhof.', to: 'Tom ist zum Bahnhof gefahren.', alt: ['Er ist zum Bahnhof gefahren.'] },
+        { id: 'hast_du_gesehen', cue: { en: 'Ask a friend.', he: 'שאלו חבר.' }, from: 'Ich habe gestern einen Film gesehen.', to: 'Hast du gestern einen Film gesehen?' },
+        { id: 'war_muede', cue: { en: 'Say it about yesterday.', he: 'אמרו את זה על אתמול.' }, from: 'Ich bin müde.', to: 'Ich war gestern müde.', alt: ['Gestern war ich müde.'] },
+        { id: 'wie_war_film', cue: { en: 'Ask about the film.', he: 'שאלו על הסרט.' }, from: 'Wie war dein Wochenende?', to: 'Wie war der Film?' },
+      ],
+      culture: {
+        en: 'In conversation Germans talk about the past with [[haben]] / [[sein]] + a participle. The one-word past ([[ich arbeitete]]) is mostly for books and the news — except [[war]] and [[hatte]], which everyone says.',
+        he: 'בשיחה גרמנים מספרים על העבר עם [[haben]] / [[sein]] + צורת עבר. העבר במילה אחת ([[ich arbeitete]]) שמור בעיקר לספרים ולחדשות — חוץ מ־[[war]] ו־[[hatte]], שכולם אומרים.',
+      },
     },
   ],
 };

@@ -38,6 +38,11 @@ export const DRILLS_A_DAY = 3;
 // with every drill released, at the cost of new items). Five, spread over the unit's set, keep the pattern
 // practised in varied sentences; the rest stay as data for later use.
 export const DRILLS_PER_UNIT = 5;
+// Days of stability after which a drill card is retired (see activeCard): about three right answers spread
+// over two weeks. A drill is scaffolding for the pattern, not a sentence to keep for years; retiring it
+// halves the drills' long tail (simulated, es/de month 3: drill time 15-17% -> ~12%, a little more time for
+// new items and the unit's own sentences).
+export const DRILL_DONE = 14;
 // Up to `max` of a unit's drills, evenly spread over the list (the first, the last and between).
 export function drillsOf(unit, max = DRILLS_PER_UNIT) {
   const all = unit.drillItems || [];
@@ -107,8 +112,9 @@ export function cardTypes(profile) {
 // (k: 'r', the words lane too) is understood, never produced: one comprehension trace, whatever the profile.
 export function typesFor(item, profile, course, me) {
   if (item.k === 'r' || bare(item)) return ['comp'];
-  // A transformation drill is one production: the sentence changed as asked (B12).
-  if (item.k === 'd') return ['prod'];
+  // A transformation drill is one production: the sentence changed as asked (B12) — none when the learner
+  // switched production off (speaking and writing both marked "Well"): its card stays stored, unserved.
+  if (item.k === 'd') return cardTypes(profile).includes('prod') ? ['prod'] : [];
   const types = cardTypes(profile);
   // A conversation line comes back to be said or written (spelled, in a literacy course) — one card: the
   // conversation itself was the listening, and producing the line shows it is understood.
@@ -128,6 +134,9 @@ export function activeCard(course, cs, id, me) {
   if (!item) return false;
   const want = typesFor(item, cs.profile, course, me);
   if (item.k === 'l') return type === want[0] || !cs.cards[cid(itemId, want[0])];
+  // A drill has done its work once it is solid: the pattern lives on in the unit's own sentences, so the
+  // drill card is kept but no longer asked or counted (DRILL_DONE days of stability).
+  if (item.k === 'd' && (cs.cards[id]?.s || 0) >= DRILL_DONE) return false;
   return want.includes(type);
 }
 
@@ -887,7 +896,8 @@ export function releaseDrills(course, cs, now, room = DRILLS_A_DAY) {
   const done = (course.drillItems || []).filter((it) => cs.intro[it.id] >= today).length;
   let n = Math.min(room, DRILLS_A_DAY - done);
   const out = [];
-  if (n <= 0) return out;
+  // (production switched off: no drills are released — they would be neither served nor counted)
+  if (n <= 0 || !cardTypes(cs.profile).includes('prod')) return out;
   for (const unit of unitOrder(course, cs)) {
     if (!drillsReady(unit, cs, now)) continue;
     for (const item of drillsOf(unit)) {

@@ -5,6 +5,7 @@ export default {
     {
       id: 'es21',
       title: { en: 'We, and the days of the week', he: 'אנחנו, וימי השבוע' },
+      topic: 'time',
       pattern: {
         en: 'The "we" form: take off the [[-r]] and add [[-mos]]: [[trabajar]] → [[trabajamos]], [[tener]] → [[tenemos]], [[estar]] → [[estamos]], [[vivir]] → [[vivimos]].\nYou already know [[podemos]], [[comemos]] and the irregular [[vamos]]. The one other surprise is [[ser]]: [[somos]].\n[[nosotros]] (only women: [[nosotras]]) is usually dropped — the [[-mos]] already says "we".\nDays need no "on": [[el lunes]] = on Monday, [[los lunes]] = on Mondays. Only [[sábado]] and [[domingo]] add [[-s]]: [[los domingos]].',
         he: 'צורת "אנחנו": מורידים את ה־[[-r]] ומוסיפים [[-mos]]: [[trabajar]] → [[trabajamos]], [[tener]] → [[tenemos]], [[estar]] → [[estamos]], [[vivir]] → [[vivimos]].\nאתם כבר מכירים את [[podemos]], [[comemos]] ואת החריג [[vamos]]. ההפתעה היחידה הנוספת היא [[ser]]: [[somos]].\nאת [[nosotros]] (נשים בלבד: [[nosotras]]) בדרך כלל משמיטים — כמו ב"עבדנו" בעברית, הסיומת [[-mos]] כבר אומרת מי.\nלפני יום אין "ב־": [[el lunes]] = ביום שני, [[los lunes]] = בכל יום שני. רק [[sábado]] ו־[[domingo]] מקבלים [[-s]] ברבים: [[los domingos]].',
@@ -24,10 +25,50 @@ export default {
         ['vamos_jueves', '¿Vamos a la playa el jueves?', 'Shall we go to the beach on Thursday?', 'נלך לים ביום חמישי?', { alt: ['¿El jueves vamos a la playa?'], c: 'jueves' }],
         ['no_podemos_domingo', 'El domingo no podemos, pero el lunes sí.', 'We can\'t on Sunday, but on Monday we can.', 'ביום ראשון אנחנו לא יכולים, אבל ביום שני כן.', { alt: ['No podemos el domingo, pero el lunes sí.'], c: 'pero', n: { en: '[[pero]] = but. A bare [[sí]] stands in for the whole verb: [[el lunes sí]] = on Monday we can.', he: '[[pero]] = אבל. [[sí]] לבד מחליף את כל הפועל, כמו בעברית: [[el lunes sí]] = ביום שני כן.' } }],
       ],
+      cando: [
+        { en: 'I can say who we are, where we live and what we do.', he: 'אני יכול/ה לספר מי אנחנו, איפה אנחנו גרים ומה אנחנו עושים.' },
+        { en: 'I can say what day it is, and suggest a day to meet.', he: 'אני יכול/ה לומר איזה יום היום, ולהציע יום להיפגש.' },
+        { en: 'I can tell a waiter how many we are and give the name of our reservation.', he: 'אני יכול/ה לומר למלצר כמה אנחנו ועל איזה שם ההזמנה.' },
+      ],
+      talk: {
+        en: 'At your hotel in Spain, you and your partner chat with a Spanish couple.',
+        he: 'במלון בספרד, אתם ובן או בת הזוג משוחחים עם זוג ספרדי.',
+        q: [
+          { en: 'Where are you two from, and where do you live?', he: 'מאיפה שניכם, ואיפה אתם גרים?' },
+          { en: 'Which days do you work, and which days are you off?', he: 'באילו ימים אתם עובדים, ובאילו ימים אתם לא עובדים?' },
+          { en: "They invite you to the beach on Sunday. Say you can't on Sunday, and suggest Monday.", he: 'הם מזמינים אתכם לים ביום ראשון. אמרו שביום ראשון אתם לא יכולים, והציעו את יום שני.' },
+        ],
+        model: ['Somos de Israel. Vivimos en Tel Aviv, cerca de la playa.', 'Trabajamos de domingo a jueves. Los viernes y los sábados no trabajamos.', 'El domingo no podemos, pero el lunes sí. ¿Vamos el lunes?'],
+      },
+      reply: {
+        from: { who: 'Marta', t: '¡Hola! ¿Quedamos el sábado en la playa? ¿Vas a venir con tu familia?', en: 'Hi! Shall we meet at the beach on Saturday? Are you coming with your family?', he: 'היי! ניפגש בשבת בים? אתה בא עם המשפחה?' },
+        task: { en: "Answer for the whole family: you can't on Saturday, but you can on Sunday.", he: 'ענו בשם כל המשפחה: בשבת אתם לא יכולים, אבל ביום ראשון כן.' },
+        models: [
+          { t: '¡Hola, Marta! El sábado no podemos, pero el domingo sí. ¿Vamos el domingo?', en: "Hi, Marta! We can't on Saturday, but we can on Sunday. Shall we go on Sunday?", he: 'היי מרתה! בשבת אנחנו לא יכולים, אבל ביום ראשון כן. נלך ביום ראשון?' },
+          { t: 'Gracias, Marta. El sábado trabajamos, pero el domingo estamos en casa. ¿Quedamos el domingo?', en: "Thanks, Marta. We work on Saturday, but on Sunday we're at home. Shall we meet on Sunday?", he: 'תודה, מרתה. בשבת אנחנו עובדים, אבל ביום ראשון אנחנו בבית. ניפגש ביום ראשון?' },
+        ],
+      },
+      drills: [
+        { id: 'somos_israel', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Soy de Israel.', to: 'Somos de Israel.', alt: ['Nosotros somos de Israel.', 'Nosotras somos de Israel.'] },
+        { id: 'estamos_casa', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Estoy en casa.', to: 'Estamos en casa.', alt: ['Nosotros estamos en casa.', 'Nosotras estamos en casa.'] },
+        { id: 'tenemos_hambre', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Tengo hambre.', to: 'Tenemos hambre.', alt: ['Nosotros tenemos hambre.', 'Nosotras tenemos hambre.'] },
+        { id: 'vivimos_tel_aviv', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Vivo en Tel Aviv.', to: 'Vivimos en Tel Aviv.', alt: ['Nosotros vivimos en Tel Aviv.', 'Nosotras vivimos en Tel Aviv.'] },
+        { id: 'trabajamos_mucho', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Trabajo mucho.', to: 'Trabajamos mucho.', alt: ['Nosotros trabajamos mucho.', 'Nosotras trabajamos mucho.'] },
+        { id: 'no_tenemos_tiempo', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'No tengo tiempo.', to: 'No tenemos tiempo.', alt: ['Nosotros no tenemos tiempo.', 'Nosotras no tenemos tiempo.'] },
+        { id: 'estamos_cansados', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Estoy cansado.', to: 'Estamos cansados.', alt: ['Estamos cansadas.', 'Nosotros estamos cansados.', 'Nosotras estamos cansadas.'] },
+        { id: 'no_podemos_hoy', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Hoy no puedo, lo siento.', to: 'Hoy no podemos, lo siento.', alt: ['No podemos hoy, lo siento.'] },
+        { id: 'comemos_casa', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Como en casa.', to: 'Comemos en casa.', alt: ['Nosotros comemos en casa.', 'Nosotras comemos en casa.'] },
+        { id: 'los_sabados', cue: { en: 'Say it happens every Saturday.', he: 'אמרו שזה קורה כל שבת.' }, from: 'El sábado no trabajamos.', to: 'Los sábados no trabajamos.', alt: ['No trabajamos los sábados.'] },
+      ],
+      culture: {
+        en: 'In Spain the working week runs [[de lunes a viernes]], and [[el fin de semana]] is Saturday and Sunday: on [[domingo]] most shops are closed.\nSo [[el domingo]] is a day off there, not the first day of the week.',
+        he: 'בספרד שבוע העבודה הוא [[de lunes a viernes]], משני עד שישי, ו־[[el fin de semana]] הוא שבת וראשון: ב־[[domingo]] רוב החנויות סגורות.\nכך ש־[[el domingo]] הוא שם יום חופש, לא תחילת השבוע.',
+      },
     },
     {
       id: 'es22',
       title: { en: 'They, and you all', he: 'הם, הן ואתם' },
+      topic: 'family',
       pattern: {
         en: 'The "they" form is the he / she form + [[-n]]: [[tiene]] → [[tienen]], [[va]] → [[van]], [[vive]] → [[viven]], [[quiere]] → [[quieren]]. Only [[ser]] changes: [[es]] → [[son]].\n[[ellos]] = they (men, or a mixed group), [[ellas]] = they (women only).\n[[ustedes]] = you (plural) takes the same "they" form. In Spain it is the polite plural; in Latin America it is the only one.\nIn Spain, friends (and often waiters) address a group as [[vosotros]]: [[-ar]] → [[-áis]], [[-er]] → [[-éis]], [[-ir]] → [[-ís]], as in [[estáis]], [[tenéis]], [[queréis]]. [[ser]] and [[ir]] are irregular: [[sois]], [[vais]]. Answer with "we": [[¿Cuántos sois?]] → [[Somos dos]].\nBefore a plural, [[mi]], [[tu]], [[su]] add [[-s]]: [[mis padres]], [[tus amigos]], [[sus hijos]].',
         he: 'צורת "הם" היא צורת "הוא / היא" + [[-n]]: [[tiene]] → [[tienen]], [[va]] → [[van]], [[vive]] → [[viven]], [[quiere]] → [[quieren]]. רק [[ser]] משתנה: [[es]] → [[son]].\n[[ellos]] = הם (גברים, או קבוצה מעורבת — כמו בעברית), [[ellas]] = הן (נשים בלבד).\n[[ustedes]] = אתם / אתן, ומקבל את אותה צורה של "הם". בספרד זו פנייה מנומסת; באמריקה הלטינית זו הצורה היחידה.\nבספרד חברים (ולעיתים קרובות גם מלצרים) פונים לקבוצה ב־[[vosotros]]: [[-ar]] → [[-áis]], [[-er]] → [[-éis]], [[-ir]] → [[-ís]], כמו ב־[[estáis]], [[tenéis]], [[queréis]]. [[ser]] ו־[[ir]] חריגים: [[sois]], [[vais]]. עונים ב"אנחנו": [[¿Cuántos sois?]] → [[Somos dos]].\nלפני רבים [[mi]], [[tu]], [[su]] מקבלות [[-s]]: [[mis padres]], [[tus amigos]], [[sus hijos]].',
@@ -51,10 +92,45 @@ export default {
         ['adonde_vais', '¿Adónde vais?', 'Where are you going? (to a group, informal, Spain)', 'לאן אתם הולכים? (בפנייה לא רשמית לקבוצה, בספרד)', { alt: ['¿A dónde vais?', '¿Dónde vais?'], n: { en: 'The whole present of [[ir]]: [[voy]], [[vas]], [[va]], [[vamos]], [[vais]], [[van]]. Answer with "we": [[Vamos a…]]', he: 'כל ההווה של [[ir]]: [[voy]], [[vas]], [[va]], [[vamos]], [[vais]], [[van]]. עונים ב"אנחנו": [[Vamos a…]]' } }],
         ['donde_llaves', '¿Dónde están mis llaves?', 'Where are my keys?', 'איפה המפתחות שלי?', { c: 'están', n: { en: '[[mi]] becomes [[mis]] before a plural: [[mi llave]], [[mis llaves]].', he: '[[mi]] הופכת ל־[[mis]] לפני רבים: [[mi llave]], [[mis llaves]].' } }],
       ],
+      cando: [
+        { en: 'I can talk about my family and friends: where they live, what they have and what they want.', he: 'אני יכול/ה לספר על המשפחה והחברים שלי: איפה הם גרים, מה יש להם ומה הם רוצים.' },
+        { en: 'I can talk to a group of friends, and to a group of strangers politely.', he: 'אני יכול/ה לדבר עם קבוצת חברים, וגם לפנות בנימוס לקבוצה של אנשים זרים.' },
+      ],
+      talk: {
+        en: 'At a party in Madrid, a new friend asks about your family — then two friends of yours walk in.',
+        he: 'במסיבה במדריד, חבר חדש שואל על המשפחה שלכם — ואז נכנסים שני חברים שלכם.',
+        q: [
+          { en: 'Where do your parents live?', he: 'איפה ההורים שלכם גרים?' },
+          { en: 'Do your brothers or sisters have children? How many?', he: 'יש לאחים או לאחיות שלכם ילדים? כמה?' },
+          { en: "Greet your two friends, and ask them how they are and where they're going after the party.", he: 'ברכו את שני החברים, ושאלו מה שלומם ולאן הם הולכים אחרי המסיבה.' },
+        ],
+        model: ['Mis padres viven en Israel, en Haifa.', 'Mi hermana tiene dos hijos. Mi hermano no tiene hijos.', '¡Hola! ¿Cómo estáis? ¿Adónde vais después?'],
+      },
+      reply: {
+        from: { who: 'Luis', t: '¡Hola! Esta noche Marta y Ana van a venir a mi casa. ¿Tus amigos quieren venir?', en: 'Hi! Marta and Ana are coming to my place tonight. Do your friends want to come?', he: 'היי! מרתה ואנה באות אליי הערב. החברים שלך רוצים לבוא?' },
+        task: { en: 'Answer Luis: say your friends want to come, and say how many of you there are.', he: 'ענו ללואיס: כתבו שהחברים שלכם רוצים לבוא, וכמה אתם.' },
+        models: [
+          { t: '¡Hola, Luis! Sí, mis amigos quieren venir. Somos cuatro.', en: 'Hi, Luis! Yes, my friends want to come. There are four of us.', he: 'היי לואיס! כן, החברים שלי רוצים לבוא. אנחנו ארבעה.' },
+          { t: '¡Claro! Mis amigos quieren venir. Somos tres. ¿A qué hora?', en: 'Sure! My friends want to come. There are three of us. What time?', he: 'בטח! החברים שלי רוצים לבוא. אנחנו שלושה. באיזו שעה?' },
+        ],
+      },
+      drills: [
+        { id: 'padres_viven', cue: { en: 'Say it about your parents.', he: 'אמרו את זה על ההורים שלכם.' }, from: 'Vivo en Israel.', to: 'Mis padres viven en Israel.' },
+        { id: 'tienen_hijos', cue: { en: 'Say it about both of them.', he: 'אמרו את זה על שניהם.' }, from: 'Tiene dos hijos.', to: 'Tienen dos hijos.', alt: ['Ellos tienen dos hijos.'] },
+        { id: 'son_hermanas', cue: { en: 'Say it about your two sisters.', he: 'אמרו את זה על שתי האחיות שלכם.' }, from: 'Ella es mi hermana.', to: 'Ellas son mis hermanas.', alt: ['Son mis hermanas.'] },
+        { id: 'hijos_quieren', cue: { en: 'Say it about both your kids.', he: 'אמרו את זה על שני הילדים שלכם.' }, from: 'Mi hijo quiere un perro.', to: 'Mis hijos quieren un perro.' },
+        { id: 'sus_padres', cue: { en: 'Say it about both his parents.', he: 'אמרו את זה על שני ההורים שלו.' }, from: 'Su padre es de España.', to: 'Sus padres son de España.' },
+        { id: 'como_estais', cue: { en: 'Ask a group of friends (vosotros).', he: 'שאלו קבוצת חברים (vosotros).' }, from: '¿Cómo estás?', to: '¿Cómo estáis?', alt: ['¿Qué tal estáis?'] },
+        { id: 'que_quereis', cue: { en: 'Ask a group of friends (vosotros).', he: 'שאלו קבוצת חברים (vosotros).' }, from: '¿Qué quieres?', to: '¿Qué queréis?' },
+        { id: 'adonde_vais', cue: { en: 'Ask a group of friends (vosotros).', he: 'שאלו קבוצת חברים (vosotros).' }, from: '¿Adónde vas?', to: '¿Adónde vais?', alt: ['¿A dónde vais?', '¿Dónde vais?'] },
+        { id: 'teneis_hambre', cue: { en: 'Ask a group of friends (vosotros).', he: 'שאלו קבוצת חברים (vosotros).' }, from: '¿Tienes hambre?', to: '¿Tenéis hambre?' },
+        { id: 'de_donde_son', cue: { en: 'Ask a group politely (ustedes).', he: 'שאלו קבוצה בנימוס (ustedes).' }, from: '¿De dónde eres?', to: '¿De dónde son ustedes?', alt: ['¿Ustedes de dónde son?', '¿De dónde son?'] },
+      ],
     },
     {
       id: 'es23',
       title: { en: 'My day', he: 'סדר היום שלי' },
+      topic: 'daily routine',
       pattern: {
         en: 'Some verbs carry a small word that matches the person, right before the verb: [[me levanto]] (I get up), [[te levantas]], [[se levanta]], [[nos levantamos]], [[se levantan]].\nYou already know the pattern from [[me llamo]] / [[te llamas]] — and now [[se llama]] = his / her name is.\nRoutine verbs work the same way: [[me ducho]] = I shower, [[me acuesto]] = I go to bed.\n[[de]] + [[el]] melt into [[del]], like [[a]] + [[el]] → [[al]]: [[Salgo del trabajo a las seis]].',
         he: 'יש פעלים שבאים עם מילה קטנה שמתאימה לגוף, ממש לפני הפועל: [[me levanto]] (אני קם), [[te levantas]], [[se levanta]], [[nos levantamos]], [[se levantan]].\nאת הדפוס אתם כבר מכירים מ־[[me llamo]] / [[te llamas]] — ועכשיו [[se llama]] = קוראים לו / לה.\nפעלי השגרה עובדים אותו דבר: [[me ducho]] = אני מתקלח, [[me acuesto]] = אני הולך לישון. כמו "מתקלח" בעברית, הפעולה חוזרת אל מי שעושה אותה.\n[[de]] + [[el]] מתמזגים ל־[[del]], כמו [[a]] + [[el]] → [[al]]: [[Salgo del trabajo a las seis]].',
@@ -74,10 +150,49 @@ export default {
         ['como_se_llama', '¿Cómo se llama tu hermano?', 'What\'s your brother\'s name? (informal)', 'איך קוראים לאח שלך?', { alt: ['¿Tu hermano cómo se llama?'], c: 'llama' }],
         ['se_llama', 'Se llama Luis.', 'His name is Luis.', 'קוראים לו לואיס.', { alt: ['Él se llama Luis.'], c: 'llama', n: { en: '[[se llama]] = "he calls himself": the he / she form of [[me llamo]].', he: '[[se llama]] = "הוא קורא לעצמו": צורת הוא / היא של [[me llamo]].' } }],
       ],
+      cando: [
+        { en: 'I can describe my day: when I get up, shower, leave work, have dinner and go to bed.', he: 'אני יכול/ה לתאר את היום שלי: מתי אני קם/ה, מתקלח/ת, יוצא/ת מהעבודה, אוכל/ת ארוחת ערב והולך/ת לישון.' },
+        { en: "I can ask about someone's routine, and say what someone is called.", he: 'אני יכול/ה לשאול על סדר היום של מישהו, ולומר איך קוראים למישהו.' },
+      ],
+      talk: {
+        en: 'Your new flatmate in Madrid wants to know your routine, so you can share the bathroom.',
+        he: 'השותף החדש שלכם לדירה במדריד רוצה לדעת מה סדר היום שלכם, כדי לתאם את המקלחת.',
+        q: [
+          { en: 'What time do you get up, and when do you shower?', he: 'באיזו שעה אתם קמים, ומתי אתם מתקלחים?' },
+          { en: 'When do you leave work, and what time do you have dinner?', he: 'מתי אתם יוצאים מהעבודה, ובאיזו שעה אתם אוכלים ארוחת ערב?' },
+          { en: 'And at the weekend: when do you get up, and when do you go to bed?', he: 'ובסוף השבוע: מתי אתם קמים, ומתי אתם הולכים לישון?' },
+        ],
+        model: ['Me levanto a las siete y me ducho por la mañana.', 'Salgo del trabajo a las seis y ceno a las nueve.', 'Los sábados me levanto tarde y me acuesto muy tarde.'],
+      },
+      reply: {
+        from: { who: 'Ana', t: '¡Hola! Mañana vamos a la playa a las ocho. ¿A qué hora te levantas?', en: "Hi! Tomorrow we're going to the beach at eight. What time do you get up?", he: 'היי! מחר אנחנו הולכים לים בשמונה. באיזו שעה אתה קם?' },
+        task: { en: "Answer Ana: say when you usually get up, and that tomorrow you'll have to get up early.", he: 'ענו לאנה: כתבו מתי אתם קמים בדרך כלל, ושמחר תצטרכו לקום מוקדם.' },
+        models: [
+          { t: '¡Hola, Ana! Siempre me levanto tarde, pero mañana tengo que levantarme temprano.', en: 'Hi, Ana! I always get up late, but tomorrow I have to get up early.', he: 'היי אנה! אני תמיד קם מאוחר, אבל מחר אני צריך לקום מוקדם.' },
+          { t: 'Me levanto a las siete y me ducho por la mañana. ¡A las ocho estoy allí!', en: "I get up at seven and shower in the morning. I'll be there at eight!", he: 'אני קם בשבע ומתקלח בבוקר. בשמונה אני שם!' },
+        ],
+      },
+      drills: [
+        { id: 'te_levantas_siete', cue: { en: 'Ask a friend (tú).', he: 'שאלו חבר (tú).' }, from: 'Me levanto a las siete.', to: '¿Te levantas a las siete?', alt: ['¿Tú te levantas a las siete?'] },
+        { id: 'madre_se_levanta', cue: { en: 'Say it about your mother.', he: 'אמרו את זה על אמא שלכם.' }, from: 'Me levanto muy temprano.', to: 'Mi madre se levanta muy temprano.' },
+        { id: 'nos_levantamos', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Los domingos me levanto tarde.', to: 'Los domingos nos levantamos tarde.', alt: ['Nos levantamos tarde los domingos.', 'Los domingos nosotros nos levantamos tarde.'] },
+        { id: 'hijos_se_levantan', cue: { en: 'Say it about both your kids.', he: 'אמרו את זה על שני הילדים שלכם.' }, from: 'Mi hijo se levanta a las seis y media.', to: 'Mis hijos se levantan a las seis y media.' },
+        { id: 'marta_se_levanta', cue: { en: 'Ask about Marta.', he: 'שאלו על מרתה.' }, from: '¿A qué hora te levantas?', to: '¿A qué hora se levanta Marta?', alt: ['¿Marta a qué hora se levanta?'] },
+        { id: 'se_llama_hermano', cue: { en: 'Ask a friend what his brother is called.', he: 'שאלו חבר איך קוראים לאח שלו.' }, from: '¿Cómo te llamas?', to: '¿Cómo se llama tu hermano?', alt: ['¿Tu hermano cómo se llama?'] },
+        { id: 'se_llama_luis', cue: { en: 'Say it about him.', he: 'אמרו את זה עליו.' }, from: 'Me llamo Luis.', to: 'Se llama Luis.', alt: ['Él se llama Luis.'] },
+        { id: 'tengo_que_levantarme', cue: { en: 'Say you have to, tomorrow (tengo que…).', he: 'אמרו שמחר אתם חייבים (tengo que…).' }, from: 'Me levanto temprano.', to: 'Mañana tengo que levantarme temprano.', alt: ['Mañana me tengo que levantar temprano.', 'Tengo que levantarme temprano mañana.'] },
+        { id: 'te_vas_casa', cue: { en: 'Ask a friend (tú).', he: 'שאלו חבר (tú).' }, from: 'Me voy a casa.', to: '¿Te vas a casa?', alt: ['¿Tú te vas a casa?'] },
+        { id: 'salgo_del_trabajo', cue: { en: 'Say you leave it at six (salgo de…).', he: 'אמרו שאתם יוצאים משם בשש (salgo de…).' }, from: 'Voy al trabajo a las seis.', to: 'Salgo del trabajo a las seis.', alt: ['A las seis salgo del trabajo.'] },
+      ],
+      culture: {
+        en: 'Spain runs late: lunch is around two or three, dinner around nine or ten, and restaurants are often empty before nine at night.\nSo [[Ceno a las diez]] is a perfectly normal answer.',
+        he: 'בספרד הכול מאוחר: ארוחת צהריים בסביבות שתיים־שלוש, ארוחת ערב בסביבות תשע־עשר, ולפני תשע בערב המסעדות לרוב ריקות.\nכך ש־[[Ceno a las diez]] היא תשובה רגילה לגמרי.',
+      },
     },
     {
       id: 'es24',
       title: { en: 'What are you doing right now?', he: 'מה אתה עושה עכשיו?' },
+      topic: 'right now',
       pattern: {
         en: '[[estar]] + a verb ending in [[-ando]] / [[-iendo]] = what is happening right now: [[Estoy trabajando]], [[¿Qué estás haciendo?]]\n[[-ar]] verbs take [[-ando]]: [[hablando]], [[esperando]], [[llegando]]. [[-er]] / [[-ir]] verbs take [[-iendo]]: [[haciendo]], [[viendo]].\nThe plain present works too — [[¿Qué haces?]] — the [[-ando]] form just stresses "at this very moment".\nSmall words like [[te]] go before [[estar]]: [[Te estoy esperando]].\nBusy is [[estar]] too: [[Estoy ocupado]] (man), [[Estoy ocupada]] (woman).',
         he: '[[estar]] + פועל שמסתיים ב־[[-ando]] / [[-iendo]] = מה שקורה ממש עכשיו: [[Estoy trabajando]], [[¿Qué estás haciendo?]]\nפועלי [[-ar]] מקבלים [[-ando]]: [[hablando]], [[esperando]], [[llegando]]. פועלי [[-er]] / [[-ir]] מקבלים [[-iendo]]: [[haciendo]], [[viendo]].\nבעברית "אני עובד" הוא גם "בדרך כלל" וגם "ברגע זה". גם בספרדית ההווה הרגיל עובד ([[¿Qué haces?]]) — צורת [[-ando]] רק מדגישה "ממש עכשיו".\nמילים קטנות כמו [[te]] באות לפני [[estar]]: [[Te estoy esperando]] = אני מחכה לך.\nגם "עסוק" הולך עם [[estar]]: [[Estoy ocupado]] (גבר), [[Estoy ocupada]] (אישה).',
@@ -98,10 +213,45 @@ export default {
         ['lo_hago', 'Lo hago yo.', 'I\'ll do it. (offering)', 'אני אעשה את זה. (כהצעה)', { alt: ['Yo lo hago.', 'Ya lo hago yo.'], c: 'hago', n: { en: '[[hacer]] → [[hago]]. The present offers, like [[te llamo]]. [[yo]] at the end = "me, not you".', he: '[[hacer]] → [[hago]]. ההווה משמש כאן להצעה, כמו [[te llamo]]. [[yo]] בסוף = "אני, לא אתה".' } }],
         ['movil', '¿Dónde está mi móvil?', 'Where\'s my mobile phone?', 'איפה הנייד שלי?', { c: 'móvil', n: { en: 'Spain. In Latin America: [[el celular]].', he: 'בספרד. באמריקה הלטינית: [[el celular]].' } }],
       ],
+      cando: [
+        { en: 'I can say what I am doing right now, and ask a friend.', he: 'אני יכול/ה לומר מה אני עושה ממש עכשיו, ולשאול חבר.' },
+        { en: "I can say I'm busy, and that I'll call or write later.", he: 'אני יכול/ה לומר שאני עסוק/ה, ושאתקשר או אכתוב אחר כך.' },
+      ],
+      talk: {
+        en: 'A friend calls you at a bad moment.',
+        he: 'חבר מתקשר אליכם ברגע לא נוח.',
+        q: [
+          { en: "Your friend asks what you're doing. Say what you are doing right now.", he: 'החבר שואל מה אתם עושים. אמרו מה אתם עושים ממש עכשיו.' },
+          { en: "Your friend wants to talk. Say you can't now, and that you'll call later.", he: 'החבר רוצה לדבר. אמרו שעכשיו אתם לא יכולים, ושתתקשרו אחר כך.' },
+          { en: "Your friend asks about Luis. Say he can't come because he's working.", he: 'החבר שואל על לואיס. אמרו שהוא לא יכול לבוא כי הוא עובד.' },
+        ],
+        model: ['Estoy viendo una serie española.', 'Lo siento, ahora no puedo. Te llamo luego.', 'Lo siento, Luis no puede venir. Está trabajando.'],
+      },
+      reply: {
+        from: { who: 'Tomer', t: '¿Qué estás haciendo? ¿Podemos hablar?', en: 'What are you doing? Can we talk?', he: 'מה אתה עושה? אפשר לדבר?' },
+        task: { en: "Say what you are doing, and that you'll send him a message tonight.", he: 'כתבו מה אתם עושים עכשיו, ושתשלחו לו הודעה הערב.' },
+        models: [
+          { t: 'Estoy trabajando, ahora no puedo. Te mando un mensaje esta noche.', en: "I'm working, I can't right now. I'll send you a message tonight.", he: 'אני עובד, עכשיו אני לא יכול. אשלח לך הודעה הערב.' },
+          { t: 'Estoy esperando a Marta. Vale, te mando un mensaje esta noche.', en: "I'm waiting for Marta. OK, I'll send you a message tonight.", he: 'אני מחכה למרתה. בסדר, אשלח לך הודעה הערב.' },
+        ],
+      },
+      drills: [
+        { id: 'trabajando_casa', cue: { en: 'Say it is happening right now.', he: 'אמרו שזה קורה ממש עכשיו.' }, from: 'Trabajo en casa.', to: 'Estoy trabajando en casa.', alt: ['Ahora estoy trabajando en casa.'] },
+        { id: 'aprendiendo', cue: { en: 'Say it is happening right now.', he: 'אמרו שזה קורה ממש עכשיו.' }, from: 'Aprendo español.', to: 'Estoy aprendiendo español.' },
+        { id: 'hablando_madre', cue: { en: 'Say it is happening right now.', he: 'אמרו שזה קורה ממש עכשיו.' }, from: 'Hablo con mi madre.', to: 'Estoy hablando con mi madre.' },
+        { id: 'que_estas_haciendo', cue: { en: 'Ask what is happening right now.', he: 'שאלו מה קורה ממש עכשיו.' }, from: '¿Qué haces?', to: '¿Qué estás haciendo?' },
+        { id: 'con_quien_hablando', cue: { en: 'Ask what is happening right now.', he: 'שאלו מה קורה ממש עכשיו.' }, from: '¿Con quién hablas?', to: '¿Con quién estás hablando?' },
+        { id: 'haciendo_aqui', cue: { en: 'Ask what is happening right now.', he: 'שאלו מה קורה ממש עכשיו.' }, from: '¿Qué haces aquí?', to: '¿Qué estás haciendo aquí?' },
+        { id: 'luis_trabajando', cue: { en: 'Say it about Luis.', he: 'אמרו את זה על לואיס.' }, from: 'Estoy trabajando.', to: 'Luis está trabajando.' },
+        { id: 'que_hace_luis', cue: { en: 'Ask about Luis.', he: 'שאלו על לואיס.' }, from: '¿Qué estás haciendo?', to: '¿Qué está haciendo Luis?', alt: ['¿Luis qué está haciendo?'] },
+        { id: 'estamos_viendo', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Estoy viendo una serie española.', to: 'Estamos viendo una serie española.' },
+        { id: 'te_estoy_esperando', cue: { en: 'Say it to Marta herself.', he: 'אמרו את זה למרתה עצמה.' }, from: 'Estoy esperando a Marta.', to: 'Te estoy esperando.', alt: ['Estoy esperándote.'] },
+      ],
     },
     {
       id: 'es39',
       title: { en: 'Would you like…?', he: 'בא לך…?' },
+      topic: 'invitations',
       pattern: {
         en: 'Soft wishes and requests use the [[-ría]] form, and a verb after it stays whole: [[me gustaría]] (I\'d like), [[¿te gustaría…?]] (would you like…?).\n[[poder]] works the same way: [[¿podrías…?]] to a friend, [[¿podría…?]] to a stranger (also "could I…?"), [[podríamos]] = we could.\nInviting in Spain: [[¿Te apetece…?]] (do you fancy…?), [[¿Vienes?]] (are you coming?), [[¿Te viene bien…?]] (does … suit you?).\n[[Te invito]] means "I\'m paying". [[si]] without an accent = if: [[si quieres]].\n[[que viene]] = next, literally "that comes": [[la semana que viene]], [[el año que viene]].',
         he: 'בעברית "הייתי רוצה" הן שתי מילים; בספרדית זו מילה אחת עם הסיומת [[-ría]], ופועל שבא אחריה נשאר בצורת המקור: [[me gustaría]] (הייתי רוצה), [[¿te gustaría…?]] (היית רוצה…?).\nכך גם [[poder]]: [[¿podrías…?]] לחבר, [[¿podría…?]] לאדם זר (וגם "אפשר…?" כשמבקשים בשביל עצמכם), [[podríamos]] = היינו יכולים.\nלהזמין בספרד: [[¿Te apetece…?]] (בא לך…?), [[¿Vienes?]] (אתה בא?), [[¿Te viene bien…?]] (מתאים לך…?).\n[[Te invito]] פירושו "אני משלם". [[si]] בלי סימן הטעמה = אם: [[si quieres]].\n[[que viene]] = הבא, מילולית "שבא": [[la semana que viene]], [[el año que viene]].',
@@ -122,10 +272,50 @@ export default {
         ['podria_despacio', 'Perdón, ¿podría hablar más despacio, por favor?', 'Excuse me, could you speak more slowly, please? (formal)', 'סליחה, תוכל לדבר יותר לאט, בבקשה? (בפנייה מנומסת)', { alt: ['¿Podría hablar más despacio, por favor?', 'Perdón, ¿podría hablar más lento, por favor?'], c: 'podría', n: { en: '[[podría]] is also "could I…?": [[¿Podría ver la habitación?]]', he: '[[podría]] הוא גם "אפשר…?" על עצמכם: [[¿Podría ver la habitación?]] = אפשר לראות את החדר?' } }],
         ['podrias_repetir', '¿Podrías repetirlo, por favor?', 'Could you say that again, please? (informal)', 'תוכל לחזור על זה, בבקשה?', { alt: ['¿Lo podrías repetir, por favor?', '¿Podrías repetir, por favor?'], c: 'Podrías', n: { en: '[[¿Puedes…?]] → [[¿Podrías…?]]: the same request, a little softer.', he: '[[¿Puedes…?]] → [[¿Podrías…?]]: אותה בקשה, קצת יותר רכה.' } }],
       ],
+      cando: [
+        { en: 'I can invite a friend out, and suggest a day and a time.', he: 'אני יכול/ה להזמין חבר לצאת, ולהציע יום ושעה.' },
+        { en: 'I can accept an invitation, or say no nicely.', he: 'אני יכול/ה לקבל הזמנה, או לסרב בנימוס.' },
+        { en: 'I can ask someone politely to say it again or more slowly.', he: 'אני יכול/ה לבקש בנימוס שיחזרו על משהו או ידברו לאט יותר.' },
+      ],
+      talk: {
+        en: 'Invite a Spanish friend out this week.',
+        he: 'הזמינו חבר ספרדי לצאת השבוע.',
+        q: [
+          { en: 'Ask if they fancy a drink tonight — your treat.', he: 'שאלו אם בא לו לשתות משהו הערב — עליכם.' },
+          { en: "They can't tonight. Suggest another day and a time.", he: 'הוא לא יכול הערב. הציעו יום ושעה אחרים.' },
+          { en: 'Suggest something for the weekend, if they like.', he: 'הציעו משהו לסוף השבוע, אם הוא רוצה.' },
+        ],
+        model: ['¡Hola! ¿Te apetece tomar algo esta noche? Te invito.', '¿Y el jueves? ¿Te viene bien a las ocho?', 'Si quieres, podríamos ir al cine el sábado.'],
+      },
+      reply: {
+        from: { who: 'Marta', t: '¿Te apetece ir al cine el viernes?', en: 'Do you fancy going to the cinema on Friday?', he: 'בא לך ללכת לקולנוע ביום שישי?' },
+        task: { en: "Say you'd like to, but you can't on Friday, and suggest another day.", he: 'כתבו שהייתם רוצים, אבל ביום שישי אתם לא יכולים — והציעו יום אחר.' },
+        models: [
+          { t: 'Me gustaría, pero el viernes no puedo. ¿Te viene bien el sábado?', en: "I'd like to, but I can't on Friday. Does Saturday work for you?", he: 'הייתי רוצה, אבל ביום שישי אני לא יכול. מתאים לך בשבת?' },
+          { t: '¡Me apetece mucho! Pero el viernes trabajo. Si quieres, podríamos ir el domingo.', en: "I'd love to! But I work on Friday. If you like, we could go on Sunday.", he: 'מאוד בא לי! אבל ביום שישי אני עובד. אם את רוצה, נוכל ללכת ביום ראשון.' },
+        ],
+      },
+      drills: [
+        { id: 'me_gustaria_ir', cue: { en: 'Say it more softly (me gustaría).', he: 'אמרו את זה בעדינות (me gustaría).' }, from: 'Quiero ir a España.', to: 'Me gustaría ir a España.' },
+        { id: 'te_gustaria_venir', cue: { en: 'Ask it more softly (te gustaría).', he: 'שאלו בעדינות (te gustaría).' }, from: '¿Quieres venir a la fiesta?', to: '¿Te gustaría venir a la fiesta?' },
+        { id: 'te_apetece_tomar', cue: { en: 'Ask it the Spanish way (te apetece).', he: 'שאלו כמו בספרד (te apetece).' }, from: '¿Quieres tomar algo?', to: '¿Te apetece tomar algo?' },
+        { id: 'no_me_apetece', cue: { en: 'Say it the Spanish way (me apetece).', he: 'אמרו את זה כמו בספרד (me apetece).' }, from: 'Hoy no quiero.', to: 'Hoy no me apetece.', alt: ['No me apetece hoy.'] },
+        { id: 'podrias_ayudarme', cue: { en: 'Ask a friend more softly (podrías).', he: 'בקשו מחבר בעדינות (podrías).' }, from: '¿Puedes ayudarme?', to: '¿Podrías ayudarme?', alt: ['¿Me podrías ayudar?'] },
+        { id: 'podrias_repetir', cue: { en: 'Ask a friend more softly (podrías).', he: 'בקשו מחבר בעדינות (podrías).' }, from: '¿Puedes repetir?', to: '¿Podrías repetir?', alt: ['¿Podrías repetirlo?', '¿Lo podrías repetir?'] },
+        { id: 'me_podria_ayudar', cue: { en: 'Ask a stranger more softly (podría).', he: 'בקשו מאדם זר בעדינות (podría).' }, from: '¿Me puede ayudar?', to: '¿Me podría ayudar?', alt: ['¿Podría ayudarme?'] },
+        { id: 'podria_ver_menu', cue: { en: 'Ask more politely (podría).', he: 'שאלו בנימוס רב יותר (podría).' }, from: '¿Puedo ver el menú?', to: '¿Podría ver el menú?' },
+        { id: 'podria_despacio', cue: { en: 'Ask a stranger politely (podría).', he: 'בקשו מאדם זר בנימוס (podría).' }, from: 'Más despacio, por favor.', to: '¿Podría hablar más despacio, por favor?' },
+        { id: 'podriamos_playa', cue: { en: 'Make it a suggestion (podríamos).', he: 'הפכו את זה להצעה (podríamos).' }, from: 'Vamos a la playa el domingo.', to: 'Podríamos ir a la playa el domingo.', alt: ['El domingo podríamos ir a la playa.'] },
+      ],
+      culture: {
+        en: 'In Spain [[Te invito]] means "I\'m paying", and friends at a bar often take turns paying for each round instead of splitting the bill.\nA plain "no" to an invitation sounds cold: soften it with [[Me gustaría, pero…]] or [[Hoy no me apetece]], and offer another day.',
+        he: 'בספרד [[Te invito]] פירושו "אני משלם", ובבר חברים משלמים לא פעם בתורות, כל פעם מישהו אחר על הסבב, במקום לחלק את החשבון.\n"לא" יבש להזמנה נשמע קר: מרככים עם [[Me gustaría, pero…]] או [[Hoy no me apetece]], ומציעים יום אחר.',
+      },
     },
     {
       id: 'es25',
       title: { en: 'What happened yesterday?', he: 'מה קרה אתמול?' },
+      topic: 'the past',
       pattern: {
         en: 'The finished past, now for every person. [[-ar]] verbs: [[hablé]], [[hablaste]], [[habló]], [[hablamos]], [[hablaron]].\n[[-er]] / [[-ir]] verbs: [[comí]], [[comiste]], [[comió]], [[comimos]], [[comieron]].\nThe accent matters: [[habló]] = he / she spoke, [[hablo]] = I speak.\nThe "we" form of [[-ar]] and [[-ir]] verbs is the same in present and past: [[hablamos]] = we speak / we spoke. [[ayer]] or [[anoche]] tells which.',
         he: 'עבר שהסתיים, עכשיו בכל הגופים. כמו בעברית (דיברתי, דיברת, דיבר…), הסיומת אומרת מי. פועלי [[-ar]]: [[hablé]], [[hablaste]], [[habló]], [[hablamos]], [[hablaron]].\nפועלי [[-er]] / [[-ir]]: [[comí]], [[comiste]], [[comió]], [[comimos]], [[comieron]].\nסימן ההטעמה חשוב: [[habló]] = הוא / היא דיבר/ה, [[hablo]] = אני מדבר.\nצורת "אנחנו" של פועלי [[-ar]] ו־[[-ir]] זהה בהווה ובעבר: [[hablamos]] = אנחנו מדברים / דיברנו. [[ayer]] או [[anoche]] מבהירות.',
@@ -145,10 +335,49 @@ export default {
         ['llegamos', 'Llegamos ayer.', 'We arrived yesterday.', 'הגענו אתמול.', { alt: ['Ayer llegamos.', 'Nosotros llegamos ayer.'] }],
         ['sali', 'Anoche salí con unos amigos.', 'Last night I went out with some friends.', 'אתמול בלילה יצאתי עם כמה חברים.', { alt: ['Salí con unos amigos anoche.', 'Anoche yo salí con unos amigos.', 'Ayer por la noche salí con unos amigos.', 'Salí con unos amigos ayer por la noche.'], c: 'salí', n: { en: '[[anoche]] = last night: one word. [[salir]] → [[salí]], like [[comer]] → [[comí]].', he: '[[anoche]] = אתמול בלילה, במילה אחת. [[salir]] → [[salí]], כמו [[comer]] → [[comí]].' } }],
       ],
+      cando: [
+        { en: 'I can say what I and other people did yesterday or last night.', he: 'אני יכול/ה לספר מה אני ואנשים אחרים עשינו אתמול או אתמול בלילה.' },
+        { en: 'I can ask a friend where they ate, who they talked to and when they arrived.', he: 'אני יכול/ה לשאול חבר איפה הוא אכל, עם מי דיבר ומתי הגיע.' },
+      ],
+      talk: {
+        en: 'Monday morning: a Spanish friend asks about your Sunday.',
+        he: 'יום שני בבוקר: חבר ספרדי שואל מה עשיתם ביום ראשון.',
+        q: [
+          { en: 'Where did you have lunch, and who with?', he: 'איפה אכלתם צהריים, ועם מי?' },
+          { en: 'Did you go out in the evening? Who with?', he: 'יצאתם בערב? עם מי?' },
+          { en: 'What time did you get home?', he: 'באיזו שעה הגעתם הביתה?' },
+        ],
+        model: ['Comí en casa de mis padres, con mi hermano.', 'Sí, por la noche salí con unos amigos.', 'Llegamos a casa a las dos de la mañana.'],
+      },
+      reply: {
+        from: { who: 'Marta', t: '¿Qué tal ayer? ¿Hablaste con Luis?', en: 'How was yesterday? Did you talk to Luis?', he: 'איך היה אתמול? דיברת עם לואיס?' },
+        task: { en: 'Say yes, you talked last night, and say where you ate.', he: 'כתבו שכן, דיברתם אתמול בלילה, וכתבו איפה אכלתם.' },
+        models: [
+          { t: 'Sí, hablamos anoche. Comimos en casa de sus padres.', en: "Yes, we talked last night. We ate at his parents' place.", he: 'כן, דיברנו אתמול בלילה. אכלנו אצל ההורים שלו.' },
+          { t: 'Sí, hablé con él ayer. Llegó tarde, pero comimos juntos.', en: 'Yes, I talked to him yesterday. He arrived late, but we ate together.', he: 'כן, דיברתי איתו אתמול. הוא הגיע מאוחר, אבל אכלנו יחד.' },
+        ],
+      },
+      drills: [
+        { id: 'comiste_casa', cue: { en: 'Ask a friend (tú).', he: 'שאלו חבר (tú).' }, from: 'Comí en casa.', to: '¿Comiste en casa?', alt: ['¿Tú comiste en casa?'] },
+        { id: 'luis_no_comio', cue: { en: 'Say it about Luis.', he: 'אמרו את זה על לואיס.' }, from: 'No comí nada.', to: 'Luis no comió nada.' },
+        { id: 'comimos_padres', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Comí en casa de mis padres.', to: 'Comimos en casa de mis padres.', alt: ['Nosotros comimos en casa de mis padres.', 'Nosotras comimos en casa de mis padres.'] },
+        { id: 'amigos_llegaron', cue: { en: 'Say it about both friends.', he: 'אמרו את זה על שני החברים.' }, from: 'Mi amigo llegó tarde.', to: 'Mis amigos llegaron tarde.' },
+        { id: 'ana_hablaron', cue: { en: 'Say it about Ana and Marta.', he: 'אמרו את זה על אנה ומרתה.' }, from: 'Ana habló con Luis.', to: 'Ana y Marta hablaron con Luis.' },
+        { id: 'ayer_hable', cue: { en: 'Say it happened yesterday.', he: 'אמרו שזה קרה אתמול.' }, from: 'Hablo con mi madre.', to: 'Ayer hablé con mi madre.', alt: ['Hablé con mi madre ayer.'] },
+        { id: 'ayer_comi', cue: { en: 'Say it happened yesterday.', he: 'אמרו שזה קרה אתמול.' }, from: 'Como en casa.', to: 'Ayer comí en casa.', alt: ['Comí en casa ayer.'] },
+        { id: 'ana_hablo_bien', cue: { en: 'Say it happened yesterday.', he: 'אמרו שזה קרה אתמול.' }, from: 'Ana habla muy bien de ti.', to: 'Ayer Ana habló muy bien de ti.', alt: ['Ana habló muy bien de ti ayer.'] },
+        { id: 'anoche_sali', cue: { en: 'Say it happened last night.', he: 'אמרו שזה קרה אתמול בלילה.' }, from: 'Salgo con mis amigos.', to: 'Anoche salí con mis amigos.', alt: ['Salí con mis amigos anoche.'] },
+        { id: 'que_comiste', cue: { en: 'Ask about yesterday.', he: 'שאלו על אתמול.' }, from: '¿Qué comes?', to: '¿Qué comiste ayer?', alt: ['¿Ayer qué comiste?'] },
+      ],
+      culture: {
+        en: 'In Spain [[comer]] on its own means lunch, the main meal of the day, at about two: [[¿Dónde comiste?]] asks where you had lunch.\nSunday lunch with the family ([[en casa de mis padres]]) can go on for hours.',
+        he: 'בספרד [[comer]] לבד פירושו ארוחת הצהריים, הארוחה העיקרית של היום, בסביבות שתיים: [[¿Dónde comiste?]] שואל איפה אכלת צהריים.\nארוחת הצהריים של יום ראשון עם המשפחה ([[en casa de mis padres]]) יכולה להימשך שעות.',
+      },
     },
     {
       id: 'es26',
       title: { en: 'Work and study: por and para', he: 'עבודה ולימודים: por ו־para' },
+      topic: 'work',
       pattern: {
         en: '[[para]] looks ahead — to a person, a goal or a deadline: [[para ti]], [[para hablar]], [[para el lunes]].\n[[por]] looks back or around — the reason, the thanks, the means, the part of the day: [[por eso]], [[gracias por…]], [[por teléfono]], [[por la tarde]].\nA quick test: "in order to" or "by (a day)" is [[para]]; "because of" or "thanks for" is [[por]].\nChunks you know keep their word: [[por favor]], [[¿por qué?]], [[para mí]].',
         he: '[[para]] מסתכל קדימה — אל אדם, מטרה או מועד: [[para ti]] (בשבילך), [[para hablar]] (כדי לדבר), [[para el lunes]] (עד יום שני).\n[[por]] מסתכל אחורה או מסביב — סיבה, תודה, אמצעי, חלק מהיום: [[por eso]] (בגלל זה), [[gracias por…]] (תודה על…), [[por teléfono]] (בטלפון), [[por la tarde]] (אחר הצהריים).\nבדיקה מהירה: "כדי ל־" או "עד (יום מסוים)" — [[para]]; "בגלל" או "תודה על" — [[por]].\nביטויים שכבר מכירים שומרים על המילה שלהם: [[por favor]], [[¿por qué?]], [[para mí]].',
@@ -169,10 +398,49 @@ export default {
         ['por_la_manana', 'Por la mañana estoy en la oficina y por la tarde tengo clase.', 'In the morning I\'m at the office, and in the afternoon I have class.', 'בבוקר אני במשרד, ואחר הצהריים יש לי שיעור.', { alt: ['Estoy en la oficina por la mañana y por la tarde tengo clase.', 'Por la mañana estoy en la oficina y tengo clase por la tarde.'], c: 'por', n: { en: 'Parts of the day take [[por]]. After a clock time it is [[de]]: [[a las ocho de la mañana]].', he: 'חלקי היום — עם [[por]]. אחרי שעה — [[de]]: [[a las ocho de la mañana]] = בשמונה בבוקר.' } }],
         ['por_la_noche', '¿Qué haces el viernes por la noche?', 'What are you doing on Friday night? (informal)', 'מה אתה עושה ביום שישי בערב?', { alt: ['¿Qué vas a hacer el viernes por la noche?'], c: 'por', n: { en: '[[por la noche]] = in the evening, at night. Tomorrow morning is [[mañana por la mañana]].', he: '[[por la noche]] = בערב, בלילה. מחר בבוקר = [[mañana por la mañana]].' } }],
       ],
+      cando: [
+        { en: "I can say whether I work or study, and why I'm learning Spanish.", he: 'אני יכול/ה לומר אם אני עובד/ת או לומד/ת, ולמה אני לומד/ת ספרדית.' },
+        { en: 'I can say what something is for, and thank someone for something.', he: 'אני יכול/ה לומר בשביל מה משהו, ולהודות למישהו על משהו.' },
+      ],
+      talk: {
+        en: 'On the first day of a Spanish course in Madrid, another student asks about you.',
+        he: 'ביום הראשון של קורס ספרדית במדריד, תלמיד אחר שואל עליכם.',
+        q: [
+          { en: 'Do you work or study? Who for, or what?', he: 'אתם עובדים או לומדים? איפה, או מה?' },
+          { en: 'Why are you learning Spanish?', he: 'למה אתם לומדים ספרדית?' },
+          { en: 'What do you do in the morning, and in the afternoon?', he: 'מה אתם עושים בבוקר, ומה אחר הצהריים?' },
+        ],
+        model: ['Trabajo para una empresa pequeña.', 'Estudio español para hablar con mis amigos.', 'Por la mañana trabajo y por la tarde tengo clase.'],
+      },
+      reply: {
+        from: { who: 'Ana', t: '¡Gracias por venir a mi fiesta! ¿Qué haces el viernes por la noche?', en: 'Thanks for coming to my party! What are you doing on Friday night?', he: 'תודה שבאת למסיבה שלי! מה אתה עושה ביום שישי בערב?' },
+        task: { en: "Say you can't on Friday — you have to study for an exam — and suggest Saturday.", he: 'כתבו שביום שישי אתם לא יכולים — אתם צריכים ללמוד למבחן — והציעו את שבת.' },
+        models: [
+          { t: '¡Gracias a ti! El viernes no puedo, tengo que estudiar para un examen. ¿El sábado por la noche?', en: "Thank you! I can't on Friday, I have to study for an exam. Saturday night?", he: 'תודה לך! ביום שישי אני לא יכול, אני צריך ללמוד למבחן. בשבת בערב?' },
+          { t: 'Tengo un examen el lunes, por eso el viernes no puedo. ¿Te viene bien el sábado?', en: "I have an exam on Monday, that's why I can't on Friday. Does Saturday work for you?", he: 'יש לי מבחן ביום שני, בגלל זה ביום שישי אני לא יכול. מתאים לך בשבת?' },
+        ],
+      },
+      drills: [
+        { id: 'para_hablar', cue: { en: 'Join them with para.', he: 'חברו אותם עם para.' }, from: 'Estudio español. Quiero hablar con mis amigos.', to: 'Estudio español para hablar con mis amigos.' },
+        { id: 'para_pagar', cue: { en: 'Join them with para.', he: 'חברו אותם עם para.' }, from: 'Mi hermano trabaja. Quiere pagar la universidad.', to: 'Mi hermano trabaja para pagar la universidad.' },
+        { id: 'para_un_examen', cue: { en: 'Join them with para.', he: 'חברו אותם עם para.' }, from: 'Tengo que estudiar. Tengo un examen.', to: 'Tengo que estudiar para un examen.' },
+        { id: 'por_eso_reunion', cue: { en: 'Join them with por eso.', he: 'חברו אותם עם por eso.' }, from: 'Tengo una reunión. No puedo ir.', to: 'Tengo una reunión, por eso no puedo ir.' },
+        { id: 'por_eso_examen', cue: { en: 'Join them with por eso.', he: 'חברו אותם עם por eso.' }, from: 'Tengo un examen el lunes. Tengo que estudiar.', to: 'Tengo un examen el lunes, por eso tengo que estudiar.' },
+        { id: 'para_ti', cue: { en: 'Say it is for your friend.', he: 'אמרו שזה בשביל החבר.' }, from: 'Esto es para mí.', to: 'Esto es para ti.', alt: ['Es para ti.'] },
+        { id: 'para_el_lunes', cue: { en: 'Say you need it by Monday.', he: 'אמרו שאתם צריכים את זה עד יום שני.' }, from: 'Necesito esto mañana.', to: 'Necesito esto para el lunes.', alt: ['Esto lo necesito para el lunes.'] },
+        { id: 'por_la_tarde', cue: { en: 'Say it is in the afternoon.', he: 'אמרו שזה אחר הצהריים.' }, from: 'Tengo clase a las cinco.', to: 'Tengo clase por la tarde.', alt: ['Por la tarde tengo clase.'] },
+        { id: 'por_telefono', cue: { en: 'Say it was on the phone.', he: 'אמרו שזה היה בטלפון.' }, from: 'Hablé con mi jefe en la oficina.', to: 'Hablé con mi jefe por teléfono.', alt: ['Hablé por teléfono con mi jefe.'] },
+        { id: 'para_que_estudias', cue: { en: 'Ask what for (para).', he: 'שאלו בשביל מה (para).' }, from: '¿Por qué estudias español?', to: '¿Para qué estudias español?' },
+      ],
+      culture: {
+        en: '[[¿Estudias o trabajas?]] is such a classic chat-up line in Spain that it has become a joke: say it with a smile.',
+        he: '[[¿Estudias o trabajas?]] היא שורת פתיחה כל כך קלאסית בספרד שהיא הפכה לבדיחה: אמרו אותה עם חיוך.',
+      },
     },
     {
       id: 'es27',
       title: { en: 'Numbers to 100, dates and birthdays', he: 'מספרים עד 100, תאריכים וימי הולדת' },
+      topic: 'numbers',
       pattern: {
         en: '16-19 and 21-29 are written as one word: [[dieciséis]], [[veinticinco]].\nFrom 31 on, three words — tens + [[y]] + digit: [[treinta y uno]], [[cuarenta y dos]].\nThe new tens echo their digit: [[sesenta]], [[setenta]], [[ochenta]], [[noventa]]. And 100 is [[cien]].\nDates use plain numbers: [[el quince de mayo]]. "In" a month is [[en]]: [[en agosto]]. Months take a small letter.',
         he: '16-19 ו־21-29 נכתבים כמילה אחת: [[dieciséis]], [[veinticinco]].\nמ־31 והלאה — שלוש מילים, עשרות + [[y]] + ספרה, ממש כמו "שלושים ואחת": [[treinta y uno]], [[cuarenta y dos]].\nהעשרות החדשות מזכירות את הספרה: [[sesenta]], [[setenta]], [[ochenta]], [[noventa]]. ו־100 = [[cien]].\nבתאריך אומרים מספר רגיל: [[el quince de mayo]]. "ב־" לפני חודש הוא [[en]]: [[en agosto]]. החודשים כמעט כמו בעברית, ונכתבים באות קטנה.',
@@ -193,10 +461,37 @@ export default {
         ['cumple_marzo', 'Mi cumpleaños es en marzo.', 'My birthday is in March.', 'יום ההולדת שלי במרץ.', { c: 'en' }],
         ['en_agosto', 'En agosto vamos a España.', 'In August we\'re going to Spain.', 'באוגוסט אנחנו נוסעים לספרד.', { alt: ['Vamos a España en agosto.', 'En agosto nosotros vamos a España.', 'En agosto vamos a ir a España.', 'Vamos a ir a España en agosto.'], c: 'agosto', n: { en: '"In" a month is [[en]]: [[en agosto]]. A full date takes [[el]]: [[el quince de agosto]].', he: '"ב־" לפני חודש הוא [[en]]: [[en agosto]]. תאריך מלא — עם [[el]]: [[el quince de agosto]].' } }],
       ],
+      cando: [
+        { en: 'I can say and understand ages and prices up to a hundred.', he: 'אני יכול/ה לומר ולהבין גילים ומחירים עד מאה.' },
+        { en: 'I can say when my birthday is, and ask other people theirs.', he: 'אני יכול/ה לומר מתי יום ההולדת שלי, ולשאול אחרים מתי שלהם.' },
+      ],
+      talk: {
+        en: 'At a birthday party, the people around you ask about you and your family.',
+        he: 'במסיבת יום הולדת, האנשים סביבכם שואלים עליכם ועל המשפחה שלכם.',
+        q: [
+          { en: 'When is your birthday?', he: 'מתי יום ההולדת שלכם?' },
+          { en: 'How old are your parents, or your brothers and sisters?', he: 'בני כמה ההורים שלכם, או האחים והאחיות שלכם?' },
+          { en: 'When are you going to Spain — which month?', he: 'מתי אתם נוסעים לספרד — באיזה חודש?' },
+        ],
+        model: ['Mi cumpleaños es el veintidós de marzo.', 'Mi padre tiene sesenta y ocho años y mi madre, sesenta y cinco.', 'Vamos a España en septiembre.'],
+      },
+      reply: {
+        from: { who: 'Luis', t: '¡Hola! El sábado es mi cumpleaños. ¡Cuarenta y cinco años! ¿Vienes a la fiesta?', en: 'Hi! Saturday is my birthday. Forty-five! Are you coming to the party?', he: 'היי! בשבת יום ההולדת שלי. ארבעים וחמש! אתה בא למסיבה?' },
+        task: { en: 'Say yes, and say when your own birthday is.', he: 'כתבו שכן, וכתבו מתי יום ההולדת שלכם.' },
+        models: [
+          { t: '¡Claro! Mi cumpleaños es en mayo, el quince de mayo.', en: 'Of course! My birthday is in May, on the fifteenth of May.', he: 'בטח! יום ההולדת שלי במאי, בחמישה־עשר במאי.' },
+          { t: '¡Sí, claro! ¿A qué hora es la fiesta? Mi cumpleaños es el dos de octubre.', en: 'Yes, of course! What time is the party? My birthday is on the second of October.', he: 'כן, בטח! באיזו שעה המסיבה? יום ההולדת שלי בשני באוקטובר.' },
+        ],
+      },
+      culture: {
+        en: 'Dates are written day first, as in Israel: 15/5 is [[el quince de mayo]]. The first of the month is [[el uno]] (or [[el primero]]).\nOn your birthday, Spanish friends may tug your ears, once for every year.',
+        he: 'בספרד כותבים תאריך כמו בישראל, קודם היום ואחר כך החודש: 15/5 הוא [[el quince de mayo]]. הראשון לחודש הוא [[el uno]] (או [[el primero]]).\nביום ההולדת, חברים ספרדים עלולים למשוך לכם באוזניים — פעם אחת על כל שנה.',
+      },
     },
     {
       id: 'es28',
       title: { en: 'Went, did, saw', he: 'הלכנו, עשינו, ראינו' },
+      topic: 'weekend',
       pattern: {
         en: 'Four everyday verbs have irregular pasts — and none of these forms has a written accent.\n[[ir]] (to go) and [[ser]] (to be) share one set: [[fui]], [[fuiste]], [[fue]], [[fuimos]], [[fueron]].\n[[hacer]]: [[hice]], [[hiciste]], [[hizo]], [[hicimos]], [[hicieron]]. [[ver]]: [[vi]], [[viste]], [[vio]], [[vimos]], [[vieron]].\n"Ago" is [[hace]] + time: [[hace dos años]] = two years ago.',
         he: 'לארבעה פעלים יומיומיים יש עבר חריג — ובאף אחת מהצורות האלה אין סימן הטעמה.\nל־[[ir]] (ללכת) ול־[[ser]] (להיות) יש אותן צורות: [[fui]], [[fuiste]], [[fue]], [[fuimos]], [[fueron]]. ההקשר מגלה אם זה "הלכתי" או "הייתי".\n[[hacer]]: [[hice]], [[hiciste]], [[hizo]], [[hicimos]], [[hicieron]]. [[ver]]: [[vi]], [[viste]], [[vio]], [[vimos]], [[vieron]].\n"לפני" + זמן = [[hace]] + זמן, באותו סדר כמו בעברית: [[hace dos años]] = לפני שנתיים.',
@@ -217,10 +512,45 @@ export default {
         ['ano_pasado', 'Fui el año pasado.', 'I went last year.', 'נסעתי בשנה שעברה.', { alt: ['Yo fui el año pasado.'], c: 'Fui', n: { en: '[[año]] is masculine: [[el año pasado]]. But [[la semana pasada]].', he: '[[año]] בזכר: [[el año pasado]]. אבל [[la semana pasada]].' } }],
         ['quien_fue', '¿Quién fue?', 'Who was it? (who did it)', 'מי זה היה? (מי עשה את זה)', { c: 'fue', n: { en: '[[ir]] and [[ser]] share these forms: [[fue]] = he went, or it was. Context tells.', he: 'ל־[[ir]] ול־[[ser]] אותן צורות: [[fue]] = הוא הלך, או זה היה. ההקשר מכריע.' } }],
       ],
+      cando: [
+        { en: 'I can say where I went and what I did at the weekend.', he: 'אני יכול/ה לספר לאן הלכתי ומה עשיתי בסוף השבוע.' },
+        { en: 'I can say what I saw, and when something happened: last year, two years ago.', he: 'אני יכול/ה לספר מה ראיתי, ומתי משהו קרה: בשנה שעברה, לפני שנתיים.' },
+      ],
+      talk: {
+        en: 'Over coffee, a friend wants to hear about your weekend.',
+        he: 'על כוס קפה, חבר רוצה לשמוע על סוף השבוע שלכם.',
+        q: [
+          { en: 'Where did you go at the weekend, and who with?', he: 'לאן הלכתם בסוף השבוע, ועם מי?' },
+          { en: 'What did you do on Sunday?', he: 'מה עשיתם ביום ראשון?' },
+          { en: 'When did you last go to Spain, or to another country?', he: 'מתי נסעתם בפעם האחרונה לספרד, או לארץ אחרת?' },
+        ],
+        model: ['Fui a la playa con mis amigos.', 'El domingo no hicimos nada. Vimos una serie en casa.', 'Fui a España hace dos años.'],
+      },
+      reply: {
+        from: { who: 'Ana', t: '¡Hola! ¿Qué hiciste el fin de semana? ¡Te vi en la playa!', en: 'Hi! What did you do at the weekend? I saw you at the beach!', he: 'היי! מה עשית בסוף השבוע? ראיתי אותך בים!' },
+        task: { en: 'Tell Ana where you went, who with, and what you did in the evening.', he: 'ספרו לאנה לאן הלכתם, עם מי, ומה עשיתם בערב.' },
+        models: [
+          { t: '¡Sí! Fui a la playa con mis padres. Y por la noche vimos una película.', en: 'Yes! I went to the beach with my parents. And in the evening we watched a film.', he: 'כן! הלכתי לים עם ההורים שלי. ובערב ראינו סרט.' },
+          { t: 'Fuimos a la playa el sábado. Hizo mucho calor. El domingo no hice nada.', en: "We went to the beach on Saturday. It was very hot. On Sunday I didn't do anything.", he: 'הלכנו לים בשבת. היה חם מאוד. ביום ראשון לא עשיתי כלום.' },
+        ],
+      },
+      drills: [
+        { id: 'fuiste_playa', cue: { en: 'Ask a friend (tú).', he: 'שאלו חבר (tú).' }, from: 'Fui a la playa.', to: '¿Fuiste a la playa?', alt: ['¿Tú fuiste a la playa?'] },
+        { id: 'fuimos_padres', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Fui a la playa con mis padres.', to: 'Fuimos a la playa con mis padres.', alt: ['Nosotros fuimos a la playa con mis padres.', 'Nosotras fuimos a la playa con mis padres.'] },
+        { id: 'padres_fueron', cue: { en: 'Say it about both your parents.', he: 'אמרו את זה על שני ההורים שלכם.' }, from: 'Mi padre fue a España.', to: 'Mis padres fueron a España.' },
+        { id: 'ayer_no_hice', cue: { en: 'Say it about yesterday.', he: 'אמרו את זה על אתמול.' }, from: 'Hoy no hago nada.', to: 'Ayer no hice nada.', alt: ['No hice nada ayer.'] },
+        { id: 'no_hicimos', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'No hice nada el domingo.', to: 'No hicimos nada el domingo.', alt: ['El domingo no hicimos nada.'] },
+        { id: 'que_hizo_luis', cue: { en: 'Ask about Luis.', he: 'שאלו על לואיס.' }, from: '¿Qué hiciste?', to: '¿Qué hizo Luis?', alt: ['¿Luis qué hizo?'] },
+        { id: 'que_hicieron', cue: { en: 'Ask about both of them.', he: 'שאלו על שניהם.' }, from: '¿Qué hizo después?', to: '¿Qué hicieron después?', alt: ['¿Y qué hicieron después?'] },
+        { id: 'vimos_pelicula', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Vi una película.', to: 'Vimos una película.' },
+        { id: 'hijo_vio', cue: { en: 'Say it about your son.', he: 'אמרו את זה על הבן שלכם.' }, from: 'Vi la película tres veces.', to: 'Mi hijo vio la película tres veces.' },
+        { id: 'hace_dos_anos', cue: { en: 'Say it was two years ago.', he: 'אמרו שזה היה לפני שנתיים.' }, from: 'Fui a España el año pasado.', to: 'Fui a España hace dos años.', alt: ['Hace dos años fui a España.'] },
+      ],
     },
     {
       id: 'es29',
       title: { en: 'This one or that one? Shopping', he: 'זה או ההוא? בחנות' },
+      topic: 'shopping',
       pattern: {
         en: '[[este]] / [[esta]] = this (near me). [[ese]] / [[esa]] = that (near you, or over there).\nPlural: [[estos]] / [[estas]], [[esos]] / [[esas]]. They go before the noun and match it: [[estos zapatos]], [[esa camisa]].\nWithout a noun they mean "this one / that one": [[Quiero ese]].\nFor something with no name, use [[esto]] / [[eso]]: [[¿Qué es eso?]]',
         he: '[[este]] / [[esta]] = הזה / הזאת (קרוב אליי). [[ese]] / [[esa]] = ההוא / ההיא (קרוב אליך, או שם).\nברבים: [[estos]] / [[estas]], [[esos]] / [[esas]]. הם באים לפני שם העצם — לא אחריו כמו בעברית — ומתאימים לו: [[estos zapatos]], [[esa camisa]].\nבלי שם עצם הם אומרים "זה / ההוא": [[Quiero ese]] = אני רוצה את ההוא.\nלמשהו בלי שם — [[esto]] / [[eso]]: [[¿Qué es eso?]]',
@@ -240,10 +570,49 @@ export default {
         ['quiere_bolsa', '¿Quiere bolsa?', 'Do you want a bag? (formal, at the till)', 'רוצה שקית? (בקופה, בפנייה מנומסת)', { alt: ['¿Quiere una bolsa?'], c: 'bolsa', n: { en: 'Questions like this often drop [[una]]: [[¿Quiere bolsa?]], [[¿Tienes coche?]]', he: 'בשאלות כאלה משמיטים לרוב את [[una]]: [[¿Quiere bolsa?]], [[¿Tienes coche?]] — כמו "רוצה שקית?".' } }],
         ['eso_es_todo', 'Eso es todo, gracias.', 'That\'s all, thanks.', 'זה הכול, תודה.', { alt: ['Nada más, gracias.', 'Es todo, gracias.'], c: 'Eso', n: { en: '[[eso]] / [[esto]] point at something unnamed or a whole idea, and never take a noun after them.', he: '[[eso]] / [[esto]] מצביעים על משהו בלי שם או על רעיון שלם, ואף פעם לא בא אחריהם שם עצם.' } }],
       ],
+      cando: [
+        { en: 'I can ask how much things cost, and choose between this one and that one.', he: 'אני יכול/ה לשאול כמה דברים עולים, ולבחור בין זה לבין ההוא.' },
+        { en: "I can ask for another size, pay, and say that's all.", he: 'אני יכול/ה לבקש מידה אחרת, לשלם ולומר שזה הכול.' },
+      ],
+      talk: {
+        en: 'You are in a clothes shop in Madrid.',
+        he: 'אתם בחנות בגדים במדריד.',
+        q: [
+          { en: 'Ask how much this shirt is, and those shoes over there.', he: 'שאלו כמה עולה החולצה הזאת, וכמה הנעליים ההן.' },
+          { en: 'The shirt is a bit small. Ask for another size.', he: 'החולצה קצת קטנה. בקשו מידה אחרת.' },
+          { en: 'Say which one you want, and ask if you can pay in cash.', he: 'אמרו איזו אתם רוצים, ושאלו אם אפשר לשלם במזומן.' },
+        ],
+        model: ['¿Cuánto cuesta esta camisa? ¿Y esos zapatos?', 'Es un poco pequeña. ¿Tiene esta camisa en otra talla?', 'Esta no, esa. ¿Puedo pagar en efectivo?'],
+      },
+      reply: {
+        from: { who: 'Ana', t: 'Estoy en la tienda. ¿Qué camisa te gusta más, esta o esa?', en: "I'm at the shop. Which shirt do you like better, this one or that one?", he: 'אני בחנות. איזו חולצה מוצאת חן בעיניך יותר, זאת או ההיא?' },
+        task: { en: 'Choose one, and say why.', he: 'בחרו אחת, ואמרו למה.' },
+        models: [
+          { t: 'Me gusta más esa. Es muy bonita.', en: "I like that one better. It's really nice.", he: 'ההיא מוצאת חן בעיניי יותר. היא מאוד יפה.' },
+          { t: 'Esta. Esa es un poco cara.', en: "This one. That one's a bit expensive.", he: 'זאת. ההיא קצת יקרה.' },
+        ],
+      },
+      drills: [
+        { id: 'quiero_esta', cue: { en: 'Point to the one near you (este, esta).', he: 'הצביעו על מה שקרוב אליכם (este, esta).' }, from: 'Quiero la camisa.', to: 'Quiero esta camisa.' },
+        { id: 'este_coche', cue: { en: 'Point to the one near you (este, esta).', he: 'הצביעו על מה שקרוב אליכם (este, esta).' }, from: 'El coche es muy caro.', to: 'Este coche es muy caro.' },
+        { id: 'estos_zapatos', cue: { en: 'Point to the ones near you (estos, estas).', he: 'הצביעו על מה שקרוב אליכם (estos, estas).' }, from: '¿Cuánto cuestan los zapatos?', to: '¿Cuánto cuestan estos zapatos?' },
+        { id: 'esos_zapatos', cue: { en: 'Point to the ones over there (esos, esas).', he: 'הצביעו על מה שרחוק מכם (esos, esas).' }, from: 'Me gustan los zapatos.', to: 'Me gustan esos zapatos.' },
+        { id: 'esa_tienda', cue: { en: 'Point to the one over there (ese, esa).', he: 'הצביעו על מה שרחוק מכם (ese, esa).' }, from: 'La tienda es muy cara.', to: 'Esa tienda es muy cara.' },
+        { id: 'quiero_ese', cue: { en: 'Point to the one over there (ese, esa).', he: 'הצביעו על מה שרחוק מכם (ese, esa).' }, from: 'Quiero este.', to: 'Quiero ese.' },
+        { id: 'que_es_eso', cue: { en: 'Ask about something over there.', he: 'שאלו על משהו שרחוק מכם.' }, from: '¿Qué es esto?', to: '¿Qué es eso?' },
+        { id: 'estas_amigas', cue: { en: 'Say it about two friends.', he: 'אמרו את זה על שתי חברות.' }, from: 'Esta es mi amiga.', to: 'Estas son mis amigas.' },
+        { id: 'esas_camisas', cue: { en: 'Say it about those shirts over there.', he: 'אמרו את זה על החולצות ההן.' }, from: 'Esta camisa no me gusta.', to: 'Esas camisas no me gustan.' },
+        { id: 'esta_no_esa', cue: { en: 'Say you want the one over there instead.', he: 'אמרו שאתם רוצים דווקא את ההיא.' }, from: 'Esta camisa, por favor.', to: 'Esta camisa no, esa.', alt: ['No, esta camisa no, esa.'] },
+      ],
+      culture: {
+        en: 'Many small shops in Spain close at midday, from about two until five, and then stay open until eight or nine at night.\nAt the till you will hear [[¿Quiere bolsa?]]: a bag costs a few cents.',
+        he: 'הרבה חנויות קטנות בספרד נסגרות בצהריים, בערך משתיים עד חמש, ואז פתוחות עד שמונה או תשע בערב.\nבקופה תשמעו [[¿Quiere bolsa?]]: שקית עולה כמה סנטים.',
+      },
     },
     {
       id: 'es30',
       title: { en: 'Him, her, it', he: 'אותו, אותה, אותם' },
+      topic: 'meeting people',
       pattern: {
         en: '[[lo]] (him, it), [[la]] (her, it), [[los]] / [[las]] (them) replace something already mentioned and go right before the verb: [[No lo conozco]], [[Los compré ayer]].\nWith an infinitive they can also attach to its end: [[Quiero verlo]] = [[Lo quiero ver]].\nA person as the object takes [[a]]: [[¿Conoces a Marta?]]\nTwo verbs for "know": [[saber]] for facts ([[sé]], [[sabes]], [[sabe]]), [[conocer]] for people and places ([[conozco]], [[conoces]], [[conoce]]).',
         he: '[[lo]] (אותו), [[la]] (אותה), [[los]] / [[las]] (אותם / אותן) מחליפים משהו שכבר הוזכר, ובאים לפני הפועל ולא אחריו: [[No lo conozco]] = אני לא מכיר אותו.\nעם פועל בצורת המקור אפשר גם להצמיד לסוף: [[Quiero verlo]] = [[Lo quiero ver]].\nלפני אדם שהוא מושא בא [[a]], קצת כמו "את": [[¿Conoces a Marta?]]\nשני פעלים, בדיוק כמו בעברית: [[saber]] = לדעת ([[sé]], [[sabes]], [[sabe]]), [[conocer]] = להכיר ([[conozco]], [[conoces]], [[conoce]]).',
@@ -264,10 +633,45 @@ export default {
         ['las_veo', 'Las veo los domingos.', 'I see them on Sundays. (my sisters)', 'אני רואה אותן בימי ראשון. (את האחיות שלי)', { alt: ['Yo las veo los domingos.', 'Los domingos las veo.'], c: 'Las' }],
         ['me_lo_llevo', 'Me lo llevo.', 'I\'ll take it. (in a shop)', 'אני לוקח את זה. (בחנות)', { alt: ['Me la llevo.'], c: 'lo', n: { en: 'The shop phrase for "I\'ll buy it". For a feminine thing [[Me la llevo]], for shoes [[Me los llevo]].', he: 'כך אומרים בחנות "אני קונה". לדבר בנקבה [[Me la llevo]], לנעליים [[Me los llevo]].' } }],
       ],
+      cando: [
+        { en: 'I can say who and what I know: people, places, and things I know about.', he: 'אני יכול/ה לומר את מי ומה אני מכיר/ה ויודע/ת: אנשים, מקומות ודברים.' },
+        { en: "I can talk about something already mentioned without naming it again: I bought them, I'll take it.", he: 'אני יכול/ה לדבר על משהו שכבר הוזכר בלי לחזור על שמו: קניתי אותן, אני לוקח/ת את זה.' },
+      ],
+      talk: {
+        en: 'At a party, a friend points people out and asks you things.',
+        he: 'במסיבה, חבר מצביע על אנשים ושואל אתכם כל מיני דברים.',
+        q: [
+          { en: "Do you know Luis's sister? Say you do, and where you know her from.", he: 'אתם מכירים את אחותו של לואיס? אמרו שכן, ומאיפה אתם מכירים אותה.' },
+          { en: 'Your friend likes your shoes. Say you bought them yesterday.', he: 'החבר אוהב את הנעליים שלכם. אמרו שקניתם אותן אתמול.' },
+          { en: "Ask if they know your brother — he's over there.", he: 'שאלו את החבר אם הוא מכיר את אח שלכם, שעומד שם.' },
+        ],
+        model: ['Sí, la conozco del trabajo.', 'Gracias. Los compré ayer.', '¿Conoces a mi hermano? Está allí.'],
+      },
+      reply: {
+        from: { who: 'Marta', t: '¿Conoces a Tomer, el amigo de Luis? El sábado lo vas a ver en mi fiesta.', en: "Do you know Tomer, Luis's friend? You're going to see him at my party on Saturday.", he: 'אתה מכיר את תומר, החבר של לואיס? בשבת תראה אותו במסיבה שלי.' },
+        task: { en: "Say you don't know him, and ask if Ana knows him.", he: 'כתבו שאתם לא מכירים אותו, ושאלו אם אנה מכירה אותו.' },
+        models: [
+          { t: 'No, no lo conozco. ¿Ana lo conoce?', en: "No, I don't know him. Does Ana know him?", he: 'לא, אני לא מכיר אותו. אנה מכירה אותו?' },
+          { t: 'No lo conozco, pero quiero verlo. ¿Sabes si viene Ana?', en: "I don't know him, but I want to see him. Do you know if Ana is coming?", he: 'אני לא מכיר אותו, אבל אני רוצה לראות אותו. את יודעת אם אנה באה?' },
+        ],
+      },
+      drills: [
+        { id: 'no_lo_conozco', cue: { en: 'Say it again with lo or la.', he: 'אמרו את זה שוב עם lo או la.' }, from: 'No conozco a tu hermano.', to: 'No lo conozco.' },
+        { id: 'la_conozco', cue: { en: 'Say it again with lo or la.', he: 'אמרו את זה שוב עם lo או la.' }, from: 'Conozco a Marta del trabajo.', to: 'La conozco del trabajo.' },
+        { id: 'lo_vi', cue: { en: 'Say it again with lo or la.', he: 'אמרו את זה שוב עם lo או la.' }, from: 'Vi a Luis en la fiesta.', to: 'Lo vi en la fiesta.' },
+        { id: 'la_vio', cue: { en: 'Say it again with lo or la.', he: 'אמרו את זה שוב עם lo או la.' }, from: 'Mi hermano vio a Ana el sábado.', to: 'Mi hermano la vio el sábado.' },
+        { id: 'no_la_veo', cue: { en: 'Say it again with lo or la.', he: 'אמרו את זה שוב עם lo או la.' }, from: 'No veo la llave.', to: 'No la veo.' },
+        { id: 'luis_lo_comio', cue: { en: 'Say it again with lo or la.', he: 'אמרו את זה שוב עם lo או la.' }, from: 'Luis comió el pollo.', to: 'Luis lo comió.' },
+        { id: 'los_compre', cue: { en: 'Say it again with los or las.', he: 'אמרו את זה שוב עם los או las.' }, from: 'Compré los zapatos ayer.', to: 'Los compré ayer.', alt: ['Ayer los compré.'] },
+        { id: 'las_veo', cue: { en: 'Say it again with los or las.', he: 'אמרו את זה שוב עם los או las.' }, from: 'Veo a mis hermanas los domingos.', to: 'Las veo los domingos.', alt: ['Los domingos las veo.'] },
+        { id: 'quiero_verlo', cue: { en: 'Say it again with lo, at the end of ver.', he: 'אמרו את זה שוב עם lo, בסוף ver.' }, from: 'Quiero ver a Luis.', to: 'Quiero verlo.', alt: ['Lo quiero ver.'] },
+        { id: 'me_la_llevo', cue: { en: "Say it again with la: you'll take the shirt.", he: 'אמרו את זה שוב עם la: אתם לוקחים את החולצה.' }, from: 'Me llevo la camisa.', to: 'Me la llevo.' },
+      ],
     },
     {
       id: 'es33',
       title: { en: 'What have you done today?', he: 'מה עשית היום?' },
+      topic: 'small talk',
       pattern: {
         en: 'For today, this week, ever, already and not yet, Spain uses [[he]], [[has]], [[ha]], [[hemos]], [[han]] + a past form: [[He comido]], [[¿Has visto…?]]\n[[-ar]] verbs take [[-ado]] ([[trabajado]], [[hablado]]), [[-er]] / [[-ir]] verbs take [[-ido]] ([[comido]], [[dormido]]). Three common ones are irregular: [[hecho]] (hacer), [[visto]] (ver), [[dicho]] (decir).\nNothing comes between [[he]] and that form; [[lo]] / [[la]] go before [[he]]: [[No la he visto]].\nYesterday and last week keep the past you know: [[Hoy he comido en casa, pero ayer comí con mis padres]].\nLatin America mostly uses [[comí]] for both.',
         he: 'בעברית יש עבר אחד: "אכלתי". בספרד, על היום, השבוע, "אי פעם", "כבר" ו"עוד לא", אומרים [[he]], [[has]], [[ha]], [[hemos]], [[han]] + צורת עבר: [[He comido]], [[¿Has visto…?]]\nפועלי [[-ar]] מקבלים [[-ado]] ([[trabajado]], [[hablado]]), פועלי [[-er]] / [[-ir]] מקבלים [[-ido]] ([[comido]], [[dormido]]). שלושה נפוצים חריגים: [[hecho]] (hacer), [[visto]] (ver), [[dicho]] (decir).\nבין [[he]] לצורה הזאת לא בא כלום; [[lo]] / [[la]] באות לפני [[he]]: [[No la he visto]].\nעל אתמול ועל השבוע שעבר ממשיכים עם העבר שאתם מכירים: [[Hoy he comido en casa, pero ayer comí con mis padres]].\nבאמריקה הלטינית אומרים בדרך כלל [[comí]] בשני המקרים.',
@@ -288,10 +692,45 @@ export default {
         ['que_ha_pasado', '¿Qué ha pasado?', 'What\'s happened?', 'מה קרה? (הרגע)', { c: 'pasado', n: { en: 'For something that has just happened. [[¿Qué pasa?]] = what is going on.', he: 'על משהו שקרה זה עתה. [[¿Qué pasa?]] = מה קורה.' } }],
         ['que_te_han_dicho', '¿Qué te han dicho?', 'What have they told you? (informal)', 'מה אמרו לך?', { c: 'han', n: { en: '"They" can be anyone: [[Me han dicho que…]] = I\'ve been told that…', he: 'בדיוק כמו "אמרו לי" בעברית, "הם" יכולים להיות כל אחד: [[Me han dicho que…]]' } }],
       ],
+      cando: [
+        { en: 'I can say what I have done today or this week.', he: 'אני יכול/ה לספר מה עשיתי היום או השבוע.' },
+        { en: 'I can ask whether someone has ever been somewhere, or has done something yet.', he: 'אני יכול/ה לשאול אם מישהו היה פעם במקום מסוים, או אם כבר עשה משהו.' },
+      ],
+      talk: {
+        en: 'In the evening your Spanish flatmate comes home and asks about your day.',
+        he: 'בערב השותף הספרדי שלכם חוזר הביתה ושואל על היום שלכם.',
+        q: [
+          { en: 'What have you done today?', he: 'מה עשיתם היום?' },
+          { en: 'Have you eaten yet? Have you talked to your family today?', he: 'כבר אכלתם? דיברתם היום עם המשפחה?' },
+          { en: "Say whether you have ever been to Madrid, and ask your flatmate if they've ever been to Israel.", he: 'אמרו אם הייתם פעם במדריד, ושאלו את השותף אם הוא היה פעם בישראל.' },
+        ],
+        model: ['Hoy he trabajado mucho y he estado todo el día en casa.', 'Todavía no he comido. Sí, he hablado con mi madre.', 'Sí, he estado en Madrid. ¿Y tú, has estado alguna vez en Israel?'],
+      },
+      reply: {
+        from: { who: 'Marta', t: '¿Has visto el mensaje de Luis? ¿Ya has hablado con él?', en: "Have you seen Luis's message? Have you talked to him yet?", he: 'ראית את ההודעה של לואיס? כבר דיברת איתו?' },
+        task: { en: "Say you've seen it, but you haven't talked to him yet.", he: 'כתבו שראיתם אותה, אבל עוד לא דיברתם איתו.' },
+        models: [
+          { t: 'Sí, lo he visto, pero todavía no he hablado con él.', en: "Yes, I've seen it, but I haven't talked to him yet.", he: 'כן, ראיתי אותה, אבל עוד לא דיברתי איתו.' },
+          { t: 'Sí, ya lo he visto. Todavía no he hablado con él: hoy he trabajado mucho.', en: "Yes, I've already seen it. I haven't talked to him yet: I've worked a lot today.", he: 'כן, כבר ראיתי אותה. עוד לא דיברתי איתו: היום עבדתי הרבה.' },
+        ],
+      },
+      drills: [
+        { id: 'ya_he_comido', cue: { en: 'Say it for today, the way Spain does (he, has, ha…).', he: 'אמרו את זה על היום, כמו בספרד (he, has, ha…).' }, from: 'Ya comí.', to: 'Ya he comido.', alt: ['He comido ya.'] },
+        { id: 'has_visto', cue: { en: 'Ask it the way Spain does (has…).', he: 'שאלו כמו בספרד (has…).' }, from: '¿Viste esta serie?', to: '¿Has visto esta serie?' },
+        { id: 'has_hablado', cue: { en: 'Ask it the way Spain does (has…).', he: 'שאלו כמו בספרד (has…).' }, from: '¿Hablaste hoy con Marta?', to: '¿Has hablado hoy con Marta?', alt: ['¿Has hablado con Marta hoy?', '¿Hoy has hablado con Marta?'] },
+        { id: 'que_has_hecho', cue: { en: 'Ask it the way Spain does (has…).', he: 'שאלו כמו בספרד (has…).' }, from: '¿Qué hiciste hoy?', to: '¿Qué has hecho hoy?', alt: ['¿Hoy qué has hecho?'] },
+        { id: 'no_he_dormido', cue: { en: 'Say it for this week, the way Spain does (he…).', he: 'אמרו את זה על השבוע, כמו בספרד (he…).' }, from: 'Esta semana no dormí bien.', to: 'Esta semana no he dormido bien.', alt: ['No he dormido bien esta semana.'] },
+        { id: 'hemos_trabajado', cue: { en: 'Say it for this month, the way Spain does (hemos…).', he: 'אמרו את זה על החודש, כמו בספרד (hemos…).' }, from: 'Este mes trabajamos mucho.', to: 'Este mes hemos trabajado mucho.', alt: ['Hemos trabajado mucho este mes.'] },
+        { id: 'la_he_llamado', cue: { en: 'Say it for this morning, the way Spain does (he…).', he: 'אמרו את זה על הבוקר, כמו בספרד (he…).' }, from: 'La llamé esta mañana.', to: 'La he llamado esta mañana.', alt: ['Esta mañana la he llamado.'] },
+        { id: 'hemos_llegado', cue: { en: 'Say it the way Spain does (hemos…).', he: 'אמרו את זה כמו בספרד (hemos…).' }, from: 'Ya llegamos.', to: 'Ya hemos llegado.', alt: ['Hemos llegado.'] },
+        { id: 'luis_ha_comido', cue: { en: 'Ask about Luis.', he: 'שאלו על לואיס.' }, from: '¿Ya has comido?', to: '¿Luis ya ha comido?', alt: ['¿Ya ha comido Luis?', '¿Ha comido ya Luis?'] },
+        { id: 'amigos_han_llegado', cue: { en: 'Say it about your friends.', he: 'אמרו את זה על החברים שלכם.' }, from: 'Ya hemos llegado.', to: 'Mis amigos ya han llegado.', alt: ['Ya han llegado mis amigos.'] },
+      ],
     },
     {
       id: 'es31',
       title: { en: 'To me, to you, to him', he: 'לי, לך, לו' },
+      topic: 'favours',
       pattern: {
         en: '[[me]], [[te]], [[le]], [[nos]], [[les]] = to me, to you, to him / her / [[usted]], to us, to them. They go before the verb: [[¿Me das…?]], [[Te digo una cosa]].\n[[lo]] / [[la]] = him, her, it; [[le]] = to him, to her. [[le]] is the same for a man and a woman.\nNaming the person as well? Add [[a]] and keep [[le]]: [[Le digo la verdad a mi madre]].\nNew verbs: [[dar]] (give) → [[doy]], [[das]], [[da]]; [[decir]] (say, tell) → [[digo]], [[dices]], [[dice]].\nThe same words run [[gustar]] and [[parecer]]: [[Les encanta]], [[¿Qué te parece?]]',
         he: '[[me]], [[te]], [[le]], [[nos]], [[les]] = לי, לך, לו / לה / ל־[[usted]], לנו, להם. הן באות לפני הפועל: [[¿Me das…?]], [[Te digo una cosa]].\n[[lo]] / [[la]] = אותו, אותה; [[le]] = לו, לה. [[le]] זהה לגבר ולאישה.\nרוצים להזכיר גם את האדם? מוסיפים [[a]], ו־[[le]] נשארת: [[Le digo la verdad a mi madre]].\nפעלים חדשים: [[dar]] → [[doy]], [[das]], [[da]] (לתת); [[decir]] → [[digo]], [[dices]], [[dice]] (לומר).\nאותן מילים באות גם עם [[gustar]] ועם [[parecer]]: [[Les encanta]], [[¿Qué te parece?]]',
@@ -312,10 +751,49 @@ export default {
         ['nos_da_igual', 'Nos da igual.', 'We don\'t mind. (either is fine)', 'לנו זה לא משנה.', { alt: ['A nosotros nos da igual.', 'A nosotras nos da igual.'], c: 'Nos', n: { en: '[[da igual]] = it\'s all the same. Add the person: [[me da igual]], [[nos da igual]].', he: '[[da igual]] = זה אותו דבר. מוסיפים את האדם: [[me da igual]], [[nos da igual]].' } }],
         ['les_encanta', 'A mis hijos les encanta la playa.', 'My kids love the beach.', 'הילדים שלי מתים על הים.', { c: 'les', n: { en: '[[les]] = to them. With [[gustar]] and [[encantar]] the person often comes first with [[a]].', he: '[[les]] = להם. עם [[gustar]] ו־[[encantar]] האדם בא הרבה פעמים ראשון, עם [[a]].' } }],
       ],
+      cando: [
+        { en: 'I can ask someone to give or pass me something, and say what I will give back.', he: 'אני יכול/ה לבקש ממישהו לתת או להעביר לי משהו, ולומר מה אתן בחזרה.' },
+        { en: 'I can ask if I may ask a question, and say what I think of something.', he: 'אני יכול/ה לשאול אם אפשר לשאול שאלה, ולומר מה דעתי על משהו.' },
+      ],
+      talk: {
+        en: 'You are having lunch with a Spanish family.',
+        he: 'אתם אוכלים ארוחת צהריים עם משפחה ספרדית.',
+        q: [
+          { en: 'Ask someone to pass you the bread, and to give you some water.', he: 'בקשו שיעבירו לכם את הלחם, וייתנו לכם קצת מים.' },
+          { en: 'Your host asks what you think of the food. Answer.', he: 'המארחת שואלת מה דעתכם על האוכל. ענו.' },
+          { en: 'Ask if you can ask a question, then ask what her kids like doing.', he: 'שאלו אם אפשר לשאול שאלה, ואז שאלו מה הילדים שלה אוהבים לעשות.' },
+        ],
+        model: ['¿Me pasas el pan, por favor? ¿Y me das un poco de agua?', '¡Me encanta! Está muy rico.', '¿Te puedo hacer una pregunta? ¿Qué les gusta hacer a tus hijos?'],
+      },
+      reply: {
+        from: { who: 'Luis', t: '¡Hola! Mañana es el cumpleaños de Ana. ¿Qué le vamos a comprar?', en: "Hi! Tomorrow is Ana's birthday. What are we going to buy her?", he: 'היי! מחר יום ההולדת של אנה. מה נקנה לה?' },
+        task: { en: "Suggest a present, and say you'll give him the money tomorrow.", he: 'הציעו מתנה, וכתבו שתיתנו לו את הכסף מחר.' },
+        models: [
+          { t: '¿Qué te parece una camisa? Mañana te doy el dinero, ¿vale?', en: "How about a shirt? I'll give you the money tomorrow, OK?", he: 'מה דעתך על חולצה? מחר אתן לך את הכסף, בסדר?' },
+          { t: 'No sé, le pregunto a Marta. Y mañana te doy el dinero.', en: "I don't know, I'll ask Marta. And I'll give you the money tomorrow.", he: 'אני לא יודע, אשאל את מרתה. ומחר אתן לך את הכסף.' },
+        ],
+      },
+      drills: [
+        { id: 'le_digo', cue: { en: 'Say it to a stranger (usted).', he: 'אמרו את זה לאדם זר (usted).' }, from: 'Te digo una cosa.', to: 'Le digo una cosa.' },
+        { id: 'le_puedo_preguntar', cue: { en: 'Say it to a stranger (usted).', he: 'אמרו את זה לאדם זר (usted).' }, from: '¿Te puedo hacer una pregunta?', to: '¿Le puedo hacer una pregunta?', alt: ['¿Puedo hacerle una pregunta?'] },
+        { id: 'que_le_parece', cue: { en: 'Say it to a stranger (usted).', he: 'אמרו את זה לאדם זר (usted).' }, from: '¿Qué te parece?', to: '¿Qué le parece?' },
+        { id: 'le_escribo', cue: { en: 'Say it to a stranger (usted).', he: 'אמרו את זה לאדם זר (usted).' }, from: 'Te escribo luego.', to: 'Le escribo luego.', alt: ['Luego le escribo.'] },
+        { id: 'le_compre', cue: { en: 'Say it with le.', he: 'אמרו את זה עם le.' }, from: 'Compré un regalo para Ana.', to: 'Le compré un regalo a Ana.', alt: ['A Ana le compré un regalo.'] },
+        { id: 'le_pregunto', cue: { en: 'Add le, as Spanish does.', he: 'הוסיפו le, כמו שעושים בספרדית.' }, from: 'No sé, pregunto a Luis.', to: 'No sé, le pregunto a Luis.' },
+        { id: 'le_doy_dinero', cue: { en: "Say you'll give it to Luis.", he: 'אמרו שתיתנו אותו ללואיס.' }, from: 'Mañana te doy el dinero.', to: 'Mañana le doy el dinero a Luis.', alt: ['Mañana a Luis le doy el dinero.'] },
+        { id: 'les_encanta', cue: { en: 'Say it about both your kids.', he: 'אמרו את זה על שני הילדים שלכם.' }, from: 'A mi hijo le encanta la playa.', to: 'A mis hijos les encanta la playa.' },
+        { id: 'les_digo', cue: { en: 'Say it about your parents.', he: 'אמרו את זה על ההורים שלכם.' }, from: 'Le digo la verdad a mi madre.', to: 'Les digo la verdad a mis padres.' },
+        { id: 'nos_da_igual', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Me da igual.', to: 'Nos da igual.', alt: ['A nosotros nos da igual.', 'A nosotras nos da igual.'] },
+      ],
+      culture: {
+        en: 'Requests in Spain are direct: [[¿Me das…?]], [[¿Me pasas…?]] — among friends even [[Dame…]] — and a friendly tone does the polite work, as in Hebrew.\nSpaniards also say [[por favor]] and [[gracias]] less often than English speakers do.',
+        he: 'בקשות בספרד ישירות: [[¿Me das…?]], [[¿Me pasas…?]] — ובין חברים אפילו [[Dame…]] — והטון הידידותי עושה את עבודת הנימוס, כמו בעברית.\nספרדים גם אומרים [[por favor]] ו־[[gracias]] פחות מדוברי אנגלית.',
+      },
     },
     {
       id: 'es35',
       title: { en: 'Hey, look, wait', he: 'תקשיב, תראה, חכה' },
+      topic: 'directions',
       pattern: {
         en: 'To tell a friend ([[tú]]) what to do, use the he / she form: [[mira]] (look), [[espera]] (wait), [[toma]] (take it), [[sigue]] (keep going), [[coge]] (take: Spain), [[perdona]] (excuse me).\n[[oye]] (from [[oír]], to hear) = hey, listen.\nTwo short irregular ones: [[ven]] (come) and [[di]] (say, tell).\n[[me]] sticks to the end of a command: [[dime]] (tell me), [[dame]] (give me).\n"Don\'t…" takes another form, so far met only in [[No te preocupes]].',
         he: 'כדי לומר לחבר ([[tú]]) מה לעשות, משתמשים בצורת "הוא / היא": [[mira]] (תראה), [[espera]] (חכה), [[toma]] (קח), [[sigue]] (תמשיך), [[coge]] (קח — בספרד), [[perdona]] (סליחה).\n[[oye]] (מהפועל [[oír]], לשמוע) = תגיד, תקשיב.\nשתי צורות קצרות וחריגות: [[ven]] (בוא) ו־[[di]] (תגיד).\n[[me]] נצמדת לסוף הציווי: [[dime]] (תגיד לי), [[dame]] (תן לי).\nכמו בעברית, המילים האלה פותחות משפט ותופסות תשומת לב: [[mira]] ≈ "תראה,…", [[oye]] ≈ "תגיד,…", [[espera]] ≈ "רגע,…".\nל"אל…" יש צורה אחרת, שפגשתם עד עכשיו רק ב־[[No te preocupes]].',
@@ -336,10 +814,49 @@ export default {
         ['autobus_o_metro', '¿Vas en autobús o en metro?', 'Are you going by bus or by metro? (informal)', 'אתה נוסע באוטובוס או במטרו?', { alt: ['¿Vas en metro o en autobús?'], c: 'autobús', n: { en: 'By bus, by metro, by taxi: [[en autobús]], [[en metro]], [[en taxi]].', he: 'באוטובוס, במטרו, במונית: [[en autobús]], [[en metro]], [[en taxi]].' } }],
         ['este_autobus', '¿Este autobús va al centro?', 'Does this bus go to the centre?', 'האוטובוס הזה נוסע למרכז העיר?', { alt: ['¿Este autobús va hasta el centro?'], c: 'autobús' }],
       ],
+      cando: [
+        { en: "I can get a friend's attention and tell them to wait, look, come or take something.", he: 'אני יכול/ה לתפוס את תשומת הלב של חבר ולומר לו לחכות, להסתכל, לבוא או לקחת משהו.' },
+        { en: 'I can ask the way to the metro or the station, and give simple directions.', he: 'אני יכול/ה לשאול איך מגיעים למטרו או לתחנה, ולתת הוראות דרך פשוטות.' },
+      ],
+      talk: {
+        en: 'A friend is on the way to meet you and calls, lost.',
+        he: 'חבר בדרך להיפגש איתכם, והוא מתקשר כי הלך לאיבוד.',
+        q: [
+          { en: "Tell your friend to wait there, and that you're coming.", he: 'אמרו לחבר לחכות שם, ושאתם באים.' },
+          { en: 'Tell them the way: straight down this street, then left.', he: 'הסבירו לו את הדרך: ישר ברחוב הזה, ואחר כך שמאלה.' },
+          { en: "Tell them to take the metro, it's easier — you're waiting at the station.", he: 'אמרו לו לקחת את המטרו, זה יותר קל — אתם מחכים לו בתחנה.' },
+        ],
+        model: ['Espera ahí, ahora voy.', 'Sigue todo recto por esta calle y después a la izquierda.', 'Coge el metro, es más fácil. Te estoy esperando en la estación.'],
+      },
+      reply: {
+        from: { who: 'Tomer', t: 'Oye, estoy en la estación de tren. ¿Por dónde voy?', en: "Hey, I'm at the train station. Which way do I go?", he: 'תגיד, אני בתחנת הרכבת. לאן ללכת?' },
+        task: { en: 'Tell Tomer which way to go, or what to take.', he: 'הסבירו לתומר לאן ללכת, או במה לנסוע.' },
+        models: [
+          { t: 'Sigue todo recto y después a la derecha. Espera allí, ahora voy.', en: "Keep going straight and then right. Wait there, I'm coming.", he: 'תמשיך ישר ואחר כך ימינה. חכה שם, אני כבר בא.' },
+          { t: 'Mira, es muy fácil: coge el metro. Te estoy esperando en el centro.', en: "Look, it's really easy: take the metro. I'm waiting for you in the centre.", he: 'תראה, זה ממש קל: קח את המטרו. אני מחכה לך במרכז.' },
+        ],
+      },
+      drills: [
+        { id: 'ven_aqui', cue: { en: 'Tell a friend to do it.', he: 'אמרו לחבר לעשות את זה.' }, from: '¿Puedes venir aquí?', to: 'Ven aquí.' },
+        { id: 'ven_manana', cue: { en: 'Tell a friend to do it.', he: 'אמרו לחבר לעשות את זה.' }, from: 'Tienes que venir mañana.', to: 'Ven mañana.' },
+        { id: 'dame_llave', cue: { en: 'Tell a friend to do it.', he: 'אמרו לחבר לעשות את זה.' }, from: '¿Me das la llave?', to: 'Dame la llave.', alt: ['Dame la llave, por favor.'] },
+        { id: 'dame_agua', cue: { en: 'Tell a friend to do it.', he: 'אמרו לחבר לעשות את זה.' }, from: '¿Me das un poco de agua?', to: 'Dame un poco de agua.', alt: ['Dame un poco de agua, por favor.'] },
+        { id: 'dime_cosa', cue: { en: 'Tell a friend to do it.', he: 'אמרו לחבר לעשות את זה.' }, from: '¿Me dices una cosa?', to: 'Dime una cosa.' },
+        { id: 'mira_esto', cue: { en: 'Tell a friend to do it (mira).', he: 'אמרו לחבר לעשות את זה (mira).' }, from: '¿Puedes ver esto?', to: 'Mira esto.', alt: ['Ven, mira esto.'] },
+        { id: 'coge_metro', cue: { en: 'Tell a friend to do it.', he: 'אמרו לחבר לעשות את זה.' }, from: 'Tienes que tomar el metro.', to: 'Coge el metro.', alt: ['Toma el metro.'] },
+        { id: 'sigue_recto', cue: { en: 'Tell a friend to do it (sigue).', he: 'אמרו לחבר לעשות את זה (sigue).' }, from: 'Tienes que ir todo recto por esta calle.', to: 'Sigue todo recto por esta calle.', alt: ['Sigue recto por esta calle.'] },
+        { id: 'toma_para_ti', cue: { en: 'Hand it over (toma).', he: 'הגישו את זה (toma).' }, from: 'Esto es para ti.', to: 'Toma, esto es para ti.', alt: ['Toma, es para ti.'] },
+        { id: 'oye_momento', cue: { en: "Get a friend's attention first (oye).", he: 'קודם תפסו את תשומת הלב של החבר (oye).' }, from: '¿Tienes un momento?', to: 'Oye, ¿tienes un momento?' },
+      ],
+      culture: {
+        en: 'In Spain [[coger]] is the everyday word for taking a bus, a train or a taxi. In much of Latin America it is a rude word: say [[tomar el metro]] there.\n[[Oye]] and [[mira]] open half the sentences you hear in Spain: they are friendly, not rude.',
+        he: 'בספרד [[coger]] היא המילה הרגילה לנסיעה באוטובוס, ברכבת או במונית. בחלק גדול מאמריקה הלטינית זו מילה גסה: שם אומרים [[tomar el metro]].\n[[Oye]] ו־[[mira]] פותחות חצי מהמשפטים שתשמעו בספרד: הן ידידותיות, לא גסות.',
+      },
     },
     {
       id: 'es32',
       title: { en: 'Had, could, came, said', he: 'היה לי, יכולתי, באתי, אמרתי' },
+      topic: 'the past',
       pattern: {
         en: 'A few very common verbs take a new stem in the finished past, and all share one set of endings: [[-e]], [[-iste]], [[-o]], [[-imos]], [[-ieron]], with no accent mark.\n[[tener]] → [[tuve]], [[tuvo]], [[tuvimos]]; [[estar]] → [[estuve]], [[estuvo]]; [[poder]] → [[pude]], [[pudo]]; [[venir]] → [[vine]], [[vino]].\n[[decir]] → [[dije]], [[dijo]], [[dijeron]] (no [[i]] after the [[j]]). [[dar]] is the shortest: [[di]], [[dio]].\n[[tuve que]] + verb = I had to: [[Tuve que trabajar]].',
         he: 'כמה פעלים נפוצים מאוד מקבלים בעבר שורש חדש, ולכולם אותו סט סיומות: [[-e]], [[-iste]], [[-o]], [[-imos]], [[-ieron]], בלי סימן הטעמה.\n[[tener]] → [[tuve]], [[tuvo]], [[tuvimos]]; [[estar]] → [[estuve]], [[estuvo]]; [[poder]] → [[pude]], [[pudo]]; [[venir]] → [[vine]], [[vino]].\n[[decir]] → [[dije]], [[dijo]], [[dijeron]] (אין [[i]] אחרי ה־[[j]]). [[dar]] הקצר מכולם: [[di]], [[dio]].\n[[tuve que]] + פועל = הייתי צריך: [[Tuve que trabajar]].',
@@ -360,10 +877,45 @@ export default {
         ['le_di_llaves', 'Le di las llaves a Marta.', 'I gave Marta the keys.', 'נתתי את המפתחות למרתה.', { alt: ['A Marta le di las llaves.', 'Yo le di las llaves a Marta.'], c: 'di', n: { en: '[[dar]] has the shortest past: [[di]] (I gave), [[dio]] (he / she gave). No accent.', he: 'ל־[[dar]] העבר הקצר ביותר: [[di]] (נתתי), [[dio]] (הוא / היא נתנ/ה). בלי סימן הטעמה.' } }],
         ['me_dio_camisa', 'Mi madre me dio esta camisa.', 'My mother gave me this shirt.', 'אמא שלי נתנה לי את החולצה הזאת.', { c: 'dio' }],
       ],
+      cando: [
+        { en: "I can explain why I couldn't come: I had to work, I couldn't sleep.", he: 'אני יכול/ה להסביר למה לא יכולתי לבוא: הייתי צריך/ה לעבוד, לא הצלחתי לישון.' },
+        { en: 'I can say how a party went, who came, and what someone told me.', he: 'אני יכול/ה לספר איך הייתה מסיבה, מי בא ומה מישהו אמר לי.' },
+      ],
+      talk: {
+        en: "You missed a friend's party on Saturday. Explain, and catch up.",
+        he: 'פספסתם את המסיבה של חברה בשבת. הסבירו למה, והתעדכנו.',
+        q: [
+          { en: "Say you couldn't go, and why.", he: 'אמרו שלא יכולתם ללכת, ולמה.' },
+          { en: 'Ask how the party was, and whether many people came.', he: 'שאלו איך הייתה המסיבה, והאם באו הרבה אנשים.' },
+          { en: 'Say what Luis told you about it.', he: 'ספרו מה לואיס אמר לכם עליה.' },
+        ],
+        model: ['Lo siento, no pude ir. Tuve que trabajar.', '¿Qué tal estuvo la fiesta? ¿Vino mucha gente?', 'Luis me dijo que estuvo muy bien.'],
+      },
+      reply: {
+        from: { who: 'Marta', t: '¿Por qué no fuiste a la fiesta de Ana?', en: "Why didn't you go to Ana's party?", he: 'למה לא הלכת למסיבה של אנה?' },
+        task: { en: "Say you couldn't go, and why; then ask how it was.", he: 'כתבו שלא יכולתם ללכת, ולמה; ואז שאלו איך היה.' },
+        models: [
+          { t: 'No pude ir, tuve que trabajar. ¿Qué tal estuvo?', en: "I couldn't go, I had to work. How was it?", he: 'לא יכולתי ללכת, הייתי צריך לעבוד. איך היה?' },
+          { t: 'Lo siento. Mi hermana tuvo un hijo y fui a verla. ¿Vino mucha gente?', en: 'Sorry. My sister had a baby boy and I went to see her. Did lots of people come?', he: 'מצטער. לאחותי נולד בן והלכתי לראות אותה. באו הרבה אנשים?' },
+        ],
+      },
+      drills: [
+        { id: 'no_pude_ir', cue: { en: 'Say it about yesterday.', he: 'אמרו את זה על אתמול.' }, from: 'Hoy no puedo ir.', to: 'Ayer no pude ir.', alt: ['No pude ir ayer.'] },
+        { id: 'tuve_que', cue: { en: 'Say it about yesterday.', he: 'אמרו את זה על אתמול.' }, from: 'Hoy tengo que trabajar.', to: 'Ayer tuve que trabajar.', alt: ['Tuve que trabajar ayer.'] },
+        { id: 'estuve_casa', cue: { en: 'Say it about yesterday.', he: 'אמרו את זה על אתמול.' }, from: 'Hoy estoy en casa todo el día.', to: 'Ayer estuve en casa todo el día.', alt: ['Ayer estuve todo el día en casa.'] },
+        { id: 'tuvimos_taxi', cue: { en: 'Say it already happened.', he: 'אמרו שזה כבר קרה.' }, from: 'Tenemos que ir en taxi.', to: 'Tuvimos que ir en taxi.' },
+        { id: 'luis_vino', cue: { en: 'Say it already happened.', he: 'אמרו שזה כבר קרה.' }, from: 'Luis viene a la fiesta.', to: 'Luis vino a la fiesta.' },
+        { id: 'luis_no_pudo', cue: { en: 'Say it already happened.', he: 'אמרו שזה כבר קרה.' }, from: 'Luis no puede venir.', to: 'Luis no pudo venir.' },
+        { id: 'me_dijo_que_si', cue: { en: 'Say it already happened.', he: 'אמרו שזה כבר קרה.' }, from: 'Me dice que sí.', to: 'Me dijo que sí.' },
+        { id: 'no_le_dije', cue: { en: 'Say it already happened.', he: 'אמרו שזה כבר קרה.' }, from: 'No le digo nada.', to: 'No le dije nada.' },
+        { id: 'le_di_llaves', cue: { en: 'Say it already happened.', he: 'אמרו שזה כבר קרה.' }, from: 'Le doy las llaves a Marta.', to: 'Le di las llaves a Marta.', alt: ['A Marta le di las llaves.'] },
+        { id: 'me_dijeron', cue: { en: 'Say several people told you.', he: 'אמרו שכמה אנשים אמרו לכם.' }, from: 'Me dijo que sí.', to: 'Me dijeron que sí.' },
+      ],
     },
     {
       id: 'es34',
       title: { en: 'It hurts', he: 'כואב לי' },
+      topic: 'health',
       pattern: {
         en: '[[doler]] (to hurt) works like [[gustar]]: [[me duele]] + one thing, [[me duelen]] + several: [[Me duele la cabeza]], [[Me duelen los pies]].\nChange the small word for the person: [[te duele]], [[le duele]] ([[A mi hijo le duele…]]), [[nos duele]].\nThe body part takes [[el]] / [[la]], not "my": [[me]] already says whose.\nBeing ill is [[estar]]: [[Estoy enfermo]] (a woman: [[enferma]]), [[Estoy mejor]]. A fever you "have": [[Tengo fiebre]].',
         he: '[[doler]] (לכאוב) עובד כמו [[gustar]]: [[me duele]] + דבר אחד, [[me duelen]] + כמה: [[Me duele la cabeza]], [[Me duelen los pies]].\nמחליפים את המילה הקטנה לפי האדם: [[te duele]], [[le duele]] ([[A mi hijo le duele…]]), [[nos duele]].\nבדיוק כמו "כואב לי הראש" בעברית: איבר הגוף בא עם [[el]] / [[la]] ולא עם "שלי" — ה־[[me]] כבר אומרת של מי.\nחולה = [[estar]]: [[Estoy enfermo]] (אישה: [[enferma]]), [[Estoy mejor]]. חום "יש לכם": [[Tengo fiebre]].',
@@ -384,10 +936,49 @@ export default {
         ['farmacia', '¿Hay una farmacia cerca?', 'Is there a pharmacy nearby?', 'יש בית מרקחת קרוב?', { alt: ['¿Hay alguna farmacia cerca?', '¿Hay una farmacia por aquí?', '¿Hay una farmacia cerca de aquí?', '¿Hay alguna farmacia por aquí?'], c: 'farmacia' }],
         ['mucho_mejor', 'Estoy mucho mejor, gracias.', 'I\'m much better, thanks.', 'אני מרגיש הרבה יותר טוב, תודה.', { alt: ['Me siento mucho mejor, gracias.', 'Ya estoy mucho mejor, gracias.', 'Yo estoy mucho mejor, gracias.'], c: 'mejor', n: { en: '[[mejor]] = better: never "más bueno" for how you feel.', he: '[[mejor]] = יותר טוב: אף פעם לא "más bueno" כשמדברים על הרגשה.' } }],
       ],
+      cando: [
+        { en: 'I can say what hurts and how I feel, and ask someone else.', he: 'אני יכול/ה לומר מה כואב לי ואיך אני מרגיש/ה, ולשאול אחרים.' },
+        { en: 'I can call in sick, and ask where there is a pharmacy.', he: 'אני יכול/ה להודיע שאני חולה, ולשאול איפה יש בית מרקחת.' },
+      ],
+      talk: {
+        en: 'You feel ill on a trip in Spain and go into a pharmacy with your son.',
+        he: 'אתם מרגישים לא טוב בטיול בספרד, ונכנסים עם הבן שלכם לבית מרקחת.',
+        q: [
+          { en: "The pharmacist asks what's wrong. Say how you feel.", he: 'הרוקחת שואלת מה קרה. אמרו איך אתם מרגישים.' },
+          { en: 'Say what hurts, and since when.', he: 'אמרו מה כואב לכם, וממתי.' },
+          { en: 'Say what hurts your son.', he: 'אמרו מה כואב לבן שלכם.' },
+        ],
+        model: ['Me siento un poco mal. Creo que tengo fiebre.', 'Me duele mucho la cabeza desde ayer.', 'A mi hijo le duelen los pies y la cabeza.'],
+      },
+      reply: {
+        from: { who: 'Ana', t: '¿Vienes a la playa hoy?', en: 'Are you coming to the beach today?', he: 'אתה בא לים היום?' },
+        task: { en: "Say you can't because you feel ill, and say what hurts.", he: 'כתבו שאתם לא יכולים כי אתם לא מרגישים טוב, וכתבו מה כואב לכם.' },
+        models: [
+          { t: 'Hoy no puedo, lo siento. Me siento mal y me duele la garganta.', en: "I can't today, sorry. I feel unwell and my throat hurts.", he: 'היום אני לא יכול, מצטער. אני מרגיש לא טוב וכואב לי הגרון.' },
+          { t: 'No puedo, creo que tengo fiebre. Me duele mucho la cabeza.', en: "I can't, I think I have a fever. My head really hurts.", he: 'אני לא יכול, נראה לי שיש לי חום. כואב לי מאוד הראש.' },
+        ],
+      },
+      drills: [
+        { id: 'te_duele_cabeza', cue: { en: 'Ask a friend (tú).', he: 'שאלו חבר (tú).' }, from: 'Me duele la cabeza.', to: '¿Te duele la cabeza?' },
+        { id: 'le_duele_garganta', cue: { en: 'Ask a patient politely (usted).', he: 'שאלו מטופל בנימוס (usted).' }, from: '¿Te duele la garganta?', to: '¿Le duele la garganta?' },
+        { id: 'que_le_pasa', cue: { en: 'Ask a patient politely (usted).', he: 'שאלו מטופל בנימוס (usted).' }, from: '¿Qué te pasa?', to: '¿Qué le pasa?' },
+        { id: 'hijo_estomago', cue: { en: 'Say it about your son.', he: 'אמרו את זה על הבן שלכם.' }, from: 'Me duele el estómago.', to: 'A mi hijo le duele el estómago.', alt: ['Le duele el estómago a mi hijo.'] },
+        { id: 'marta_cabeza', cue: { en: 'Say it about Marta.', he: 'אמרו את זה על מרתה.' }, from: 'Me duele mucho la cabeza.', to: 'A Marta le duele mucho la cabeza.', alt: ['Le duele mucho la cabeza a Marta.'] },
+        { id: 'nos_duelen_pies', cue: { en: 'Say it for "we".', he: 'אמרו את זה בגוף "אנחנו".' }, from: 'Me duelen los pies.', to: 'Nos duelen los pies.', alt: ['A nosotros nos duelen los pies.', 'A nosotras nos duelen los pies.'] },
+        { id: 'hijos_les_duele', cue: { en: 'Say it about both your kids.', he: 'אמרו את זה על שני הילדים שלכם.' }, from: 'A mi hijo le duele la garganta.', to: 'A mis hijos les duele la garganta.' },
+        { id: 'que_le_duele_hijo', cue: { en: 'Ask a friend about his son.', he: 'שאלו חבר על הבן שלו.' }, from: '¿Qué te duele?', to: '¿Qué le duele a tu hijo?', alt: ['¿A tu hijo qué le duele?'] },
+        { id: 'hija_enferma', cue: { en: 'Say it about your daughter.', he: 'אמרו את זה על הבת שלכם.' }, from: 'Estoy enferma.', to: 'Mi hija está enferma.' },
+        { id: 'hijo_fiebre', cue: { en: 'Say it about your son.', he: 'אמרו את זה על הבן שלכם.' }, from: 'Creo que tengo fiebre.', to: 'Creo que mi hijo tiene fiebre.' },
+      ],
+      culture: {
+        en: 'A Spanish pharmacy has a green cross, and the pharmacist will often advise you before you see a doctor.\nAt night and on Sundays one pharmacy in each area stays open: the [[farmacia de guardia]], listed on every pharmacy door.',
+        he: 'בית מרקחת בספרד מסומן בצלב ירוק, והרוקח ייעץ לכם לא פעם עוד לפני שתגיעו לרופא.\nבלילות ובימי ראשון בית מרקחת אחד בכל אזור נשאר פתוח: [[farmacia de guardia]], ורשימת התורנויות תלויה על דלת כל בית מרקחת.',
+      },
     },
     {
       id: 'es36',
       title: { en: 'How things used to be', he: 'איך זה היה פעם' },
+      topic: 'the past',
       pattern: {
         en: 'A second past, the imperfect, for how things were and what used to happen: "I used to live…", "it was small".\n[[-ar]] verbs take [[-aba]]: [[trabajaba]], [[estaba]]. [[-er]] / [[-ir]] verbs take [[-ía]]: [[tenía]], [[vivía]], [[sabía]]. [[hay]] becomes [[había]].\nThe "I" and "he / she" forms are the same. Add [[-s]] for "you" ([[vivías]]) and [[-n]] for "they" ([[eran]]).\nOnly three verbs are irregular: [[ser]] → [[era]], [[ir]] → [[iba]] ([[íbamos]] = we used to go), [[ver]] → [[veía]].\n[[antes]] = before, in the past. [[cuando]] without an accent = when: [[Cuando tenía quince años…]]',
         he: 'עבר נוסף, "העבר התיאורי", לתיאור איך דברים היו ומה היה קורה באופן קבוע — מה שבעברית אומרים לפעמים עם "הייתי": "הייתי הולך".\nפועלי [[-ar]] מקבלים [[-aba]]: [[trabajaba]], [[estaba]]. פועלי [[-er]] / [[-ir]] מקבלים [[-ía]]: [[tenía]], [[vivía]], [[sabía]]. [[hay]] הופך ל-[[había]].\nצורת "אני" וצורת "הוא / היא" זהות. ל"אתה / את" מוסיפים [[-s]] ([[vivías]]), ול"הם / הן" מוסיפים [[-n]] ([[eran]]).\nרק שלושה פעלים חריגים: [[ser]] → [[era]], [[ir]] → [[iba]] ([[íbamos]] = היינו הולכים), [[ver]] → [[veía]].\n[[antes]] = פעם, קודם. [[cuando]] בלי סימן הטעמה = כש…: [[Cuando tenía quince años…]]',
@@ -408,10 +999,45 @@ export default {
         ['no_lo_sabia', '¿En serio? No lo sabía.', 'Really? I didn\'t know.', 'ברצינות? לא ידעתי.', { alt: ['¿En serio? No sabía.', '¿De verdad? No lo sabía.'], c: 'sabía', n: { en: 'Knowing is a state, so "I didn\'t know" is [[no lo sabía]], with [[lo]] for "it".', he: 'לדעת זה מצב, ולכן "לא ידעתי" = [[no lo sabía]], עם [[lo]] ("את זה").' } }],
         ['tenia_perro', 'Cuando era pequeña, tenía un perro.', 'When I was little, I had a dog.', 'כשהייתי קטנה, היה לי כלב.', { alt: ['De pequeña tenía un perro.', 'Cuando yo era pequeña, tenía un perro.', 'Cuando era pequeño, tenía un perro.', 'De pequeño tenía un perro.', 'Cuando yo era pequeño, tenía un perro.'], c: 'tenía', n: { en: '[[cuando]] without an accent = when (not a question). [[¿Cuándo?]] asks. A man says [[pequeño]].', he: '[[cuando]] בלי סימן הטעמה = כש… (לא שאלה). [[¿Cuándo?]] = מתי? גבר אומר [[pequeño]].' } }],
       ],
+      cando: [
+        { en: 'I can say where I lived and what I used to do as a child.', he: 'אני יכול/ה לספר איפה גרתי ומה הייתי עושה כשהייתי ילד/ה.' },
+        { en: 'I can describe how things were before, and how they are different now.', he: 'אני יכול/ה לתאר איך היו הדברים פעם, ומה שונה היום.' },
+      ],
+      talk: {
+        en: 'A Spanish friend asks about your childhood.',
+        he: 'חבר ספרדי שואל על הילדות שלכם.',
+        q: [
+          { en: 'Where did you live when you were ten?', he: 'איפה גרתם כשהייתם בני עשר?' },
+          { en: 'What did your family use to do on Saturdays?', he: 'מה המשפחה שלכם הייתה עושה בשבתות?' },
+          { en: 'What was your house like, and what did your father or mother do?', he: 'איך היה הבית שלכם, ובמה עבדו אבא או אמא שלכם?' },
+        ],
+        model: ['Cuando tenía diez años, vivía en Haifa.', 'Los sábados íbamos a la playa con mis padres.', 'La casa era grande. Mi padre trabajaba en una oficina.'],
+      },
+      reply: {
+        from: { who: 'Marta', t: 'Oye, ¿dónde vivías antes de venir aquí? ¿Era bonito?', en: 'Hey, where did you live before you came here? Was it nice?', he: 'תגיד, איפה גרת לפני שבאת לכאן? היה יפה?' },
+        task: { en: 'Tell Marta where you used to live, what it was like and what you used to do there.', he: 'ספרו למרתה איפה גרתם, איך היה שם ומה הייתם עושים שם.' },
+        models: [
+          { t: 'Vivía en Tel Aviv con mis padres. Era muy bonito: íbamos a la playa todos los sábados.', en: 'I lived in Tel Aviv with my parents. It was really nice: we went to the beach every Saturday.', he: 'גרתי בתל אביב עם ההורים שלי. היה מאוד יפה: היינו הולכים לים כל שבת.' },
+          { t: 'Antes vivía en Haifa. Trabajaba en una oficina y iba mucho al cine.', en: 'I used to live in Haifa. I worked in an office and went to the cinema a lot.', he: 'פעם גרתי בחיפה. עבדתי במשרד והייתי הולך הרבה לקולנוע.' },
+        ],
+      },
+      drills: [
+        { id: 'antes_vivia', cue: { en: 'Say it was so before (antes…).', he: 'אמרו שכך היה פעם (antes…).' }, from: 'Vivo en Tel Aviv.', to: 'Antes vivía en Tel Aviv.' },
+        { id: 'antes_trabajaba', cue: { en: 'Say it was so before (antes…).', he: 'אמרו שכך היה פעם (antes…).' }, from: 'Trabajo en una oficina.', to: 'Antes trabajaba en una oficina.' },
+        { id: 'antes_iba', cue: { en: 'Say it was so before (antes…).', he: 'אמרו שכך היה פעם (antes…).' }, from: 'Voy mucho al cine.', to: 'Antes iba mucho al cine.' },
+        { id: 'ibamos_playa', cue: { en: 'Say it was so before (antes…).', he: 'אמרו שכך היה פעם (antes…).' }, from: 'Vamos a la playa los domingos.', to: 'Antes íbamos a la playa los domingos.', alt: ['Antes los domingos íbamos a la playa.'] },
+        { id: 'no_habia_nada', cue: { en: 'Say it was so before (antes…).', he: 'אמרו שכך היה פעם (antes…).' }, from: 'Aquí no hay nada.', to: 'Antes aquí no había nada.', alt: ['Antes no había nada aquí.', 'Aquí antes no había nada.'] },
+        { id: 'casa_era', cue: { en: 'Say how it was.', he: 'אמרו איך זה היה.' }, from: 'La casa es pequeña.', to: 'La casa era pequeña.' },
+        { id: 'padre_era', cue: { en: 'Say how it was.', he: 'אמרו איך זה היה.' }, from: 'Mi padre es ingeniero.', to: 'Mi padre era ingeniero.' },
+        { id: 'tenia_perro', cue: { en: 'Say it was so when you were little.', he: 'אמרו שכך היה כשהייתם קטנים.' }, from: 'Tengo un perro.', to: 'Cuando era pequeño, tenía un perro.', alt: ['Cuando era pequeña, tenía un perro.', 'De pequeño tenía un perro.', 'De pequeña tenía un perro.'] },
+        { id: 'no_lo_sabia', cue: { en: "Say you didn't know until now.", he: 'אמרו שלא ידעתם עד עכשיו.' }, from: 'No lo sé.', to: 'No lo sabía.' },
+        { id: 'donde_vivias', cue: { en: 'Ask about before.', he: 'שאלו על פעם.' }, from: '¿Dónde vives?', to: '¿Dónde vivías antes?', alt: ['¿Antes dónde vivías?'] },
+      ],
     },
     {
       id: 'es37',
       title: { en: 'More, less, and the weather', he: 'יותר, פחות — ומזג האוויר' },
+      topic: 'weather',
       pattern: {
         en: 'Comparing: [[más … que]] = more … than, [[menos … que]] = less … than: [[más caro que ese]]. "Than me" is [[que yo]].\nEqual: [[tan … como]] = as … as: [[No es tan difícil como parece]].\nFour words stand alone, without [[más]]: [[mejor]] (better), [[peor]] (worse), [[mayor]] (older), [[menor]] (younger).\nWeather is [[hace]] + a noun, so "very" is [[mucho]]: [[hace sol]], [[hace mucho viento]], [[hace más calor]]. Rain and snow are one verb each: [[llueve]], [[nieva]].\nSeasons: [[la primavera]], [[el verano]], [[el otoño]], [[el invierno]]. "In winter" is [[en invierno]].',
         he: 'משווים עם [[más … que]] (יותר … מ…) ועם [[menos … que]] (פחות … מ…): [[más caro que ese]]. "ממני" = [[que yo]].\nשוויון: [[tan … como]] = …כמו: [[No es tan difícil como parece]] = זה לא קשה כמו שזה נראה.\nארבע מילים באות בלי [[más]]: [[mejor]] (יותר טוב), [[peor]] (יותר גרוע), [[mayor]] (מבוגר יותר), [[menor]] (צעיר יותר).\nמזג אוויר: [[hace]] + שם עצם, ולכן "מאוד" הוא [[mucho]]: [[hace sol]], [[hace mucho viento]], [[hace más calor]]. גשם ושלג הם פועל אחד: [[llueve]], [[nieva]].\nעונות: [[la primavera]], [[el verano]], [[el otoño]], [[el invierno]]. "בחורף" = [[en invierno]].',
@@ -432,10 +1058,49 @@ export default {
         ['primavera_otono', '¿Cuándo es mejor ir, en primavera o en otoño?', 'When is it better to go, in spring or in autumn?', 'מתי עדיף לנסוע, באביב או בסתיו?', { alt: ['¿Es mejor ir en primavera o en otoño?'], c: 'otoño' }],
         ['invierno_peor', 'Aquí el invierno es peor que en Israel.', 'Winter here is worse than in Israel.', 'החורף כאן גרוע יותר מאשר בישראל.', { alt: ['El invierno aquí es peor que en Israel.'], c: 'peor' }],
       ],
+      cando: [
+        { en: 'I can say what the weather is like, and compare it with home.', he: 'אני יכול/ה לומר מה מזג האוויר, ולהשוות אותו למזג האוויר בבית.' },
+        { en: 'I can compare things and people: older, cheaper, better, as good as.', he: 'אני יכול/ה להשוות בין דברים ובין אנשים: מבוגר יותר, זול יותר, טוב יותר, טוב באותה מידה.' },
+      ],
+      talk: {
+        en: 'A Spanish friend wants to visit Israel and asks you for advice.',
+        he: 'חבר ספרדי רוצה לבקר בישראל ומבקש מכם עצה.',
+        q: [
+          { en: "What's the weather like in Israel in summer, and in winter?", he: 'איך מזג האוויר בישראל בקיץ, ובחורף?' },
+          { en: 'When is it better to go, and why?', he: 'מתי עדיף לנסוע, ולמה?' },
+          { en: 'Compare Israel and Spain: what is cheaper, and where is the weather better?', he: 'השוו בין ישראל לספרד: מה יותר זול, ואיפה מזג האוויר יותר טוב?' },
+        ],
+        model: ['En verano hace mucho calor. En invierno llueve un poco, pero no hace frío.', 'Es mejor ir en primavera o en otoño: hace menos calor.', 'En España todo es más barato que en Israel, pero en Israel hace mejor tiempo.'],
+      },
+      reply: {
+        from: { who: 'Luis', t: '¡Hola! Aquí en Madrid hace mucho frío y llueve. ¿Qué tiempo hace ahí?', en: "Hi! Here in Madrid it's very cold and raining. What's the weather like there?", he: 'היי! כאן במדריד קר מאוד ויורד גשם. איך מזג האוויר אצלכם?' },
+        task: { en: 'Say what the weather is like where you are, and compare it with Madrid.', he: 'כתבו מה מזג האוויר אצלכם, והשוו אותו למדריד.' },
+        models: [
+          { t: 'Aquí hace sol y hace más calor que en Madrid. ¡Ven a Tel Aviv!', en: "Here it's sunny and warmer than in Madrid. Come to Tel Aviv!", he: 'כאן יש שמש, וחם יותר מאשר במדריד. בוא לתל אביב!' },
+          { t: 'Aquí también llueve, pero hace menos frío que ahí.', en: "It's raining here too, but it's less cold than there.", he: 'גם כאן יורד גשם, אבל פחות קר מאשר אצלכם.' },
+        ],
+      },
+      drills: [
+        { id: 'mas_caro', cue: { en: 'Compare it with that one (más … que).', he: 'השוו אותה למכונית ההיא (más … que).' }, from: 'Este coche es caro.', to: 'Este coche es más caro que ese.' },
+        { id: 'mas_calor', cue: { en: 'Compare it with June (más … que).', he: 'השוו את זה ליוני (más … que).' }, from: 'En agosto hace calor.', to: 'En agosto hace más calor que en junio.' },
+        { id: 'menos_frio', cue: { en: 'Compare it with yesterday (menos … que).', he: 'השוו את זה לאתמול (menos … que).' }, from: 'Hoy hace frío.', to: 'Hoy hace menos frío que ayer.' },
+        { id: 'mucho_viento', cue: { en: 'Say it is very windy.', he: 'אמרו שיש הרבה רוח.' }, from: 'Hace viento.', to: 'Hace mucho viento.' },
+        { id: 'gusta_mas', cue: { en: 'Say you like it more than winter.', he: 'אמרו שאתם אוהבים את זה יותר מהחורף.' }, from: 'Me gusta el verano.', to: 'Me gusta más el verano que el invierno.', alt: ['El verano me gusta más que el invierno.'] },
+        { id: 'hermana_mayor', cue: { en: 'Say she is two years older than you (mayor).', he: 'אמרו שהיא מבוגרת מכם בשנתיים (mayor).' }, from: 'Mi hermana tiene treinta años. Yo tengo veintiocho.', to: 'Mi hermana es dos años mayor que yo.', alt: ['Mi hermana tiene dos años más que yo.'] },
+        { id: 'hermano_menor', cue: { en: 'Say he is younger (menor).', he: 'אמרו שהוא צעיר יותר (menor).' }, from: 'Tengo un hermano pequeño.', to: 'Tengo un hermano menor.' },
+        { id: 'mejor_tiempo', cue: { en: 'Say it will be better (mejor).', he: 'אמרו שיהיה יותר טוב (mejor).' }, from: 'Mañana va a hacer buen tiempo.', to: 'Mañana va a hacer mejor tiempo.' },
+        { id: 'invierno_peor', cue: { en: 'Compare it with Israel (peor).', he: 'השוו את זה לישראל (peor).' }, from: 'Aquí el invierno es malo.', to: 'Aquí el invierno es peor que en Israel.' },
+        { id: 'tan_como', cue: { en: 'Say it is not as … as it looks (tan … como).', he: 'אמרו שזה לא … כמו שזה נראה (tan … como).' }, from: 'El español no es difícil.', to: 'El español no es tan difícil como parece.' },
+      ],
+      culture: {
+        en: 'Spain is not all sun: Madrid has cold winters and very hot summers, and the north (Galicia, the Basque Country) is green because it rains a lot.\nTemperatures are in degrees Celsius, as in Israel: [[Hace treinta grados]].',
+        he: 'ספרד היא לא רק שמש: במדריד החורף קר והקיץ חם מאוד, והצפון (גליסיה, חבל הבסקים) ירוק כי יורד שם הרבה גשם.\nאת הטמפרטורה מודדים במעלות צלזיוס, כמו בישראל: [[Hace treinta grados]].',
+      },
     },
     {
       id: 'es38',
       title: { en: 'Telling a story', he: 'לספר סיפור' },
+      topic: 'telling a story',
       pattern: {
         en: 'A story uses both pasts. The background — how things were, what was going on — is in the imperfect: [[hacía sol]], [[estaba trabajando]].\nThe events — what happened, one after another — are in the finished past: [[me llamó]], [[empezó a llover]], [[llegué]].\nHebrew has one past for both; in Spanish the form tells the listener which is the scene and which is the action.\n[[mientras]] (while) opens the background; [[primero]], [[luego]], [[de repente]], [[al final]] move the events on. [[cuando]] can open either: [[Cuando era pequeña…]], [[Cuando llegué…]]\n[[así que]] = so (the result), [[aunque]] = although.',
         he: 'סיפור משתמש בשני זמני העבר. הרקע — איך היה, מה התרחש באותו זמן — בעבר התיאורי: [[hacía sol]], [[estaba trabajando]].\nהאירועים — מה קרה, אחד אחרי השני — בעבר שהסתיים: [[me llamó]], [[empezó a llover]], [[llegué]].\nבעברית יש עבר אחד לשניהם; בספרדית הצורה מראה למאזין מה התפאורה ומה הפעולה.\n[[mientras]] (בזמן ש…) פותח את הרקע; [[primero]], [[luego]], [[de repente]], [[al final]] מקדמים את האירועים. [[cuando]] יכול לפתוח את שניהם: [[Cuando era pequeña…]], [[Cuando llegué…]]\n[[así que]] = אז (התוצאה), [[aunque]] = למרות ש…',
@@ -455,10 +1120,49 @@ export default {
         ['al_final', 'Al final no fuimos.', 'In the end we didn\'t go.', 'בסוף לא הלכנו.', { c: 'final' }],
         ['no_habia_metro', 'No había metro, así que tuve que ir en taxi.', 'There was no metro, so I had to take a taxi.', 'לא היה מטרו, אז הייתי צריך לנסוע במונית.', { alt: ['No había metro, por eso tuve que ir en taxi.', 'No había metro, así que tuve que tomar un taxi.'], c: 'había' }],
       ],
+      cando: [
+        { en: 'I can tell a short story about something that happened to me.', he: 'אני יכול/ה לספר סיפור קצר על משהו שקרה לי.' },
+        { en: 'I can explain why I was late or what went wrong.', he: 'אני יכול/ה להסביר למה איחרתי או מה השתבש.' },
+      ],
+      talk: {
+        en: 'Tell a friend about a day when everything went wrong.',
+        he: 'ספרו לחבר על יום שבו הכול השתבש.',
+        q: [
+          { en: 'Where were you, and what was the weather like?', he: 'איפה הייתם, ואיך היה מזג האוויר?' },
+          { en: 'What happened? Tell it in order: first, then, suddenly.', he: 'מה קרה? ספרו לפי הסדר: קודם, אחר כך, פתאום.' },
+          { en: 'How did it end?', he: 'איך זה נגמר?' },
+        ],
+        model: ['Una vez estaba en Madrid con unos amigos. Hacía mucho frío.', 'Primero perdí el autobús, luego de repente empezó a llover.', 'Al final no había metro, así que tuve que ir en taxi.'],
+      },
+      reply: {
+        from: { who: 'Ana', t: '¿Qué te pasó ayer? Llegaste muy tarde.', en: 'What happened to you yesterday? You got here really late.', he: 'מה קרה לך אתמול? הגעת ממש מאוחר.' },
+        task: { en: 'Explain what happened: what was going on, what went wrong, and how it ended.', he: 'הסבירו מה קרה: מה היה המצב, מה השתבש ואיך זה נגמר.' },
+        models: [
+          { t: 'Llegué tarde porque perdí el autobús. Llovía mucho y no había metro, así que tuve que ir en taxi.', en: 'I was late because I missed the bus. It was raining hard and there was no metro, so I had to take a taxi.', he: 'איחרתי כי פספסתי את האוטובוס. ירד גשם חזק ולא היה מטרו, אז נאלצתי לנסוע במונית.' },
+          { t: 'Estaba trabajando cuando me llamó mi jefe. Primero hablamos una hora, y luego ya era muy tarde.', en: 'I was working when my boss called me. First we talked for an hour, and then it was already very late.', he: 'עבדתי כשהבוס שלי התקשר. קודם דיברנו שעה, ואחר כך כבר היה מאוחר מאוד.' },
+        ],
+      },
+      drills: [
+        { id: 'estaba_trabajando', cue: { en: 'Tell it as a story, in the past (estaba… cuando…).', he: 'ספרו את זה כסיפור, בעבר (estaba… cuando…).' }, from: 'Estoy trabajando. Me llama mi madre.', to: 'Estaba trabajando cuando me llamó mi madre.', alt: ['Estaba trabajando cuando mi madre me llamó.'] },
+        { id: 'estaba_en_casa', cue: { en: 'Tell it as a story, in the past (estaba… cuando…).', he: 'ספרו את זה כסיפור, בעבר (estaba… cuando…).' }, from: 'Estoy en casa. Me llama Ana.', to: 'Estaba en casa cuando me llamó Ana.', alt: ['Estaba en casa cuando Ana me llamó.'] },
+        { id: 'hacia_sol', cue: { en: 'Set the scene, in the past.', he: 'תארו את הרקע, בעבר.' }, from: 'Hace sol.', to: 'Hacía sol.' },
+        { id: 'eran_las_doce', cue: { en: 'Set the scene, in the past.', he: 'תארו את הרקע, בעבר.' }, from: 'Son las doce y no hay metro.', to: 'Eran las doce y no había metro.' },
+        { id: 'llovia_asi_que', cue: { en: 'Tell it as a story, in the past.', he: 'ספרו את זה כסיפור, בעבר.' }, from: 'Llueve mucho, así que nos vamos a casa.', to: 'Llovía mucho, así que nos fuimos a casa.' },
+        { id: 'no_habia_metro', cue: { en: 'Tell it as a story, in the past.', he: 'ספרו את זה כסיפור, בעבר.' }, from: 'No hay metro, así que tengo que ir en taxi.', to: 'No había metro, así que tuve que ir en taxi.' },
+        { id: 'primero_luego', cue: { en: 'Tell it as a story, in the past.', he: 'ספרו את זה כסיפור, בעבר.' }, from: 'Primero vamos al centro, luego comemos.', to: 'Primero fuimos al centro, luego comimos.', alt: ['Primero fuimos al centro, después comimos.'] },
+        { id: 'me_paso_cosa', cue: { en: 'Tell it as a story, in the past.', he: 'ספרו את זה כסיפור, בעבר.' }, from: 'Me pasa una cosa increíble.', to: 'Me pasó una cosa increíble.' },
+        { id: 'no_tenia_movil', cue: { en: 'Say it was so when you got home (cuando llegué…).', he: 'אמרו שכך היה כשהגעתם הביתה (cuando llegué…).' }, from: 'No tengo el móvil.', to: 'Cuando llegué a casa, no tenía el móvil.' },
+        { id: 'aunque_frio', cue: { en: 'Tell it in the past, with aunque.', he: 'ספרו את זה בעבר, עם aunque.' }, from: 'Hace frío, pero vamos a la playa.', to: 'Fuimos a la playa aunque hacía frío.', alt: ['Aunque hacía frío, fuimos a la playa.'] },
+      ],
+      culture: {
+        en: 'Spanish listeners join in while you tell a story: [[¿Y entonces?]], [[¿En serio?]], [[¡No me digas!]] Being interrupted means they are interested, not rude.\nYou can do the same: a quick [[¿Y qué pasó después?]] keeps the story going.',
+        he: 'בספרד המאזינים משתתפים בזמן שמספרים סיפור: [[¿Y entonces?]], [[¿En serio?]], [[¡No me digas!]] — כשקוטעים אתכם, זה סימן לעניין, לא לגסות.\nגם אתם יכולים: מספיק [[¿Y qué pasó después?]] כדי שהסיפור ימשיך.',
+      },
     },
     {
       id: 'es40',
       title: { en: 'Have a good day!', he: 'שיהיה לך יום טוב!' },
+      topic: 'conversation',
       pattern: {
         en: 'A wish starts with [[que]] ("that…"): [[¡Que descanses!]] = "that you rest", [[¡Que tengas un buen día!]]\nAfter [[que]], [[espero que]], [[ojalá]] and an open [[cuando]] / [[como]] / [[lo que]] (whenever, however, whatever), the verb swaps its vowel.\n[[-ar]] verbs take e: [[descansas]] → [[descanses]], [[estás]] → [[estés]]. [[-er]] / [[-ir]] verbs take a: [[quieres]] → [[quieras]], [[puedes]] → [[puedas]]. In [[tienes]] → [[tengas]] the stem changes too.\nLearn them as ready-made phrases — you already know one: [[No te preocupes]]. The full system comes later.',
         he: 'איחול נפתח ב-[[que]], בדיוק כמו "ש…" בעברית: [[¡Que descanses!]] = "שתנוח", [[¡Que tengas un buen día!]] = "שיהיה לך יום טוב".\nאחרי [[que]], [[espero que]] ו-[[ojalá]], ואחרי [[cuando]] / [[como]] / [[lo que]] במובן פתוח (מתי ש…, איך ש…, מה ש…), הפועל מחליף תנועה.\nפועלי [[-ar]] מקבלים e: [[descansas]] → [[descanses]], [[estás]] → [[estés]]. פועלי [[-er]] / [[-ir]] מקבלים a: [[quieres]] → [[quieras]], [[puedes]] → [[puedas]]. ב-[[tienes]] → [[tengas]] משתנה גם הגזע.\nלומדים אותם כביטויים מוכנים — אחד כבר מוכר לכם: [[No te preocupes]]. השיטה המלאה תבוא בהמשך.',
@@ -479,6 +1183,44 @@ export default {
         ['ojala', '¡Ojalá!', 'If only! (I really hope so)', 'הלוואי!', { n: { en: 'From Arabic "if God wills" — used just like Hebrew "halevai".', he: 'מערבית, "אם ירצה האל" — ומשמש בדיוק כמו "הלוואי".' } }],
         ['feliz_cumpleanos', '¡Feliz cumpleaños!', 'Happy birthday!', 'יום הולדת שמח!', { n: { en: '[[feliz]] = happy, as in [[Estoy feliz]].', he: '[[feliz]] = שמח, כמו ב-[[Estoy feliz]].' } }],
       ],
+      cando: [
+        { en: 'I can wish someone a good day, a good party, a good rest or a quick recovery.', he: 'אני יכול/ה לאחל למישהו יום טוב, מסיבה טובה, מנוחה טובה או החלמה מהירה.' },
+        { en: 'I can say I hope so, and leave the choice to someone else: whenever, however, whatever you like.', he: 'אני יכול/ה לומר שאני מקווה, ולהשאיר את הבחירה למישהו אחר: מתי, איך ומה שתרצה.' },
+      ],
+      talk: {
+        en: 'Friday afternoon at work in Madrid: say goodbye to your colleagues before the weekend.',
+        he: 'יום שישי אחר הצהריים בעבודה במדריד: היפרדו מהעמיתים לפני סוף השבוע.',
+        q: [
+          { en: 'Marta has a party tonight. Wish her a good time.', he: 'למרתה יש מסיבה הערב. אחלו לה בילוי טוב.' },
+          { en: 'Luis is ill. Wish him well, and tell him to rest.', he: 'לואיס חולה. אחלו לו החלמה, ואמרו לו לנוח.' },
+          { en: "Ana asks when you'd like to have a coffee next week. Leave it to her, and wish her a good weekend.", he: 'אנה שואלת מתי תרצו לשתות קפה בשבוע הבא. השאירו לה להחליט, ואחלו לה סוף שבוע טוב.' },
+        ],
+        model: ['¡Que lo pases muy bien en la fiesta!', '¡Que te mejores, Luis! Y que descanses.', 'Cuando quieras. ¡Que tengas un buen fin de semana!'],
+      },
+      reply: {
+        from: { who: 'Marta', t: 'Mañana tengo el examen. ¡Tengo mucho miedo!', en: "Tomorrow I have the exam. I'm so scared!", he: 'מחר יש לי את המבחן. אני ממש מפחדת!' },
+        task: { en: "Calm her down, and wish her a good night's rest.", he: 'הרגיעו אותה, ואחלו לה לנוח טוב הלילה.' },
+        models: [
+          { t: '¡No te preocupes! Va a ser fácil. Buenas noches, ¡que descanses!', en: "Don't worry! It's going to be easy. Good night, get some rest!", he: 'אל תדאגי! זה יהיה קל. לילה טוב, תנוחי!' },
+          { t: 'No te preocupes, Marta. Dime algo cuando puedas. ¡Que descanses!', en: "Don't worry, Marta. Let me know when you can. Get some rest!", he: 'אל תדאגי, מרתה. תעדכני אותי כשתוכלי. תנוחי!' },
+        ],
+      },
+      drills: [
+        { id: 'que_descanses', cue: { en: 'Turn it into a wish (que…).', he: 'הפכו את זה לאיחול (que…).' }, from: 'Vas a descansar.', to: '¡Que descanses!' },
+        { id: 'que_tengas_dia', cue: { en: 'Make it a full wish (que tengas…).', he: 'הפכו את זה לאיחול מלא (que tengas…).' }, from: 'Buen día.', to: '¡Que tengas un buen día!', alt: ['¡Que tengas buen día!'] },
+        { id: 'que_tengas_viaje', cue: { en: 'Make it a full wish (que tengas…).', he: 'הפכו את זה לאיחול מלא (que tengas…).' }, from: '¡Buen viaje!', to: '¡Que tengas buen viaje!', alt: ['¡Que tengas un buen viaje!'] },
+        { id: 'que_lo_pases', cue: { en: 'Turn it into a wish (que…).', he: 'הפכו את זה לאיחול (que…).' }, from: 'Lo vas a pasar bien en la fiesta.', to: '¡Que lo pases bien en la fiesta!', alt: ['¡Que te lo pases bien en la fiesta!'] },
+        { id: 'espero_estes', cue: { en: 'Say you hope so (espero que…).', he: 'אמרו שאתם מקווים (espero que…).' }, from: 'Estás bien.', to: 'Espero que estés bien.' },
+        { id: 'espero_puedas', cue: { en: 'Say you hope so (espero que…).', he: 'אמרו שאתם מקווים (espero que…).' }, from: 'Puedes venir.', to: 'Espero que puedas venir.' },
+        { id: 'espero_tengas', cue: { en: 'Say you hope so (espero que…).', he: 'אמרו שאתם מקווים (espero que…).' }, from: 'Tienes tiempo.', to: 'Espero que tengas tiempo.' },
+        { id: 'cuando_quieras', cue: { en: 'Leave it to them: whenever (cuando…).', he: 'השאירו להם להחליט: מתי ש… (cuando…).' }, from: '¿Cuándo quieres?', to: 'Cuando quieras.', alt: ['Cuando tú quieras.'] },
+        { id: 'cuando_puedas', cue: { en: 'Leave it to them: whenever (cuando…).', he: 'השאירו להם להחליט: מתי ש… (cuando…).' }, from: '¿Cuándo puedes?', to: 'Cuando puedas.' },
+        { id: 'como_quieras', cue: { en: 'Leave it to them: however (como…).', he: 'השאירו להם להחליט: איך ש… (como…).' }, from: '¿Cómo quieres?', to: 'Como quieras.', alt: ['Como tú quieras.'] },
+      ],
+      culture: {
+        en: 'In Spain you say [[¡Que aproveche!]] to anyone you see eating — a colleague at lunch, even strangers as you pass their table — and they answer [[Gracias]].\nOn a birthday you will hear [[¡Felicidades!]] as often as [[¡Feliz cumpleaños!]]',
+        he: 'בספרד אומרים [[¡Que aproveche!]] לכל מי שרואים אוכל — לעמית בארוחת צהריים, ואפילו לזרים כשעוברים ליד השולחן שלהם — והם עונים [[Gracias]].\nביום הולדת תשמעו [[¡Felicidades!]] באותה מידה כמו [[¡Feliz cumpleaños!]]',
+      },
     },
 
     // ───────────────────────────────────────────── 61 (taught right after es15: see "order" in data/es.js)

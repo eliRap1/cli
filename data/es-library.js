@@ -2,9 +2,10 @@
 // Schema in data/FORMAT.md ("Library").
 //
 // How these are written:
-// - Spain Spanish, everyday genres (a class chat, a voicemail, a bar's board, a station announcement, a flat
-//   ad, a weather forecast, a note on the fridge), never the situation of another text, and not the
-//   conversation of the unit they follow.
+// - Spain Spanish, everyday genres (a class chat, voicemails from a friend, a mother and a landlady, a bar's
+//   board and a set menu, a station and an airport announcement, a flat ad, a radio forecast and a radio
+//   advice call, a gym's answering machine), never the situation of another text, and not the conversation
+//   of the unit they follow. In Spain the perfect tells what happened today (Hoy he empezado…).
 // - At least 95% of the running words are known at `after` (validator); every word that is not is in `gloss`.
 //   Names count as known. A text grows with the course: about 40 words early on, up to 150 by es60.
 // - Three gist questions where the text is long enough (checkpoints ask up to three); the early ones, which are
@@ -294,7 +295,7 @@ export default [
       { t: 'Todos los zapatos cuestan treinta euros, y las camisas, quince.', en: 'All the shoes cost thirty euros, and the shirts, fifteen.', he: 'כל הנעליים עולות שלושים יורו, והחולצות — חמש־עשרה.' },
       { t: 'Y esas camisas de la derecha son más baratas: cuestan diez euros.', en: 'And those shirts on the right are cheaper: they cost ten euros.', he: 'והחולצות האלה מימין עוד יותר זולות: הן עולות עשרה יורו.' },
       { t: '¿Otra talla? Estamos aquí, a la izquierda.', en: 'Another size? We\'re here, on the left.', he: 'מידה אחרת? אנחנו כאן, משמאל.' },
-      { t: 'Se puede pagar con tarjeta o en efectivo. La bolsa cuesta diez céntimos.', en: 'You can pay by card or in cash. A bag costs ten cents.', he: 'אפשר לשלם בכרטיס או במזומן. שקית עולה עשר אגורות (סנט).' },
+      { t: 'Se puede pagar con tarjeta o en efectivo. La bolsa cuesta diez céntimos.', en: 'You can pay by card or in cash. A bag costs ten cents.', he: 'אפשר לשלם בכרטיס או במזומן. שקית עולה עשרה סנט.' },
       { t: 'Hoy estamos aquí hasta las nueve de la noche. ¡Gracias, y buenas tardes!', en: 'Today we\'re here until nine in the evening. Thank you, and good afternoon!', he: 'היום אנחנו כאן עד תשע בערב. תודה, וצהריים טובים!' },
     ],
     gloss: { 'céntimos': { en: 'cents', he: 'סנטים (אגורות של היורו)' } },
@@ -329,22 +330,27 @@ export default [
     id: 'esL016',
     after: 'es35',
     level: 2,
-    kind: 'message',
-    title: { en: 'How to get to Ana\'s', he: 'איך מגיעים לאנה' },
+    kind: 'dialogue',
+    title: { en: 'At the bus stop', he: 'בתחנת האוטובוס' },
     lines: [
-      { who: 'Ana', t: '¡Hola! Te escribo por la fiesta del sábado. Mira, es muy fácil llegar.', en: 'Hi! I\'m writing about Saturday\'s party. Look, it\'s very easy to get here.', he: 'היי! אני כותבת בגלל המסיבה של שבת. תראה, קל מאוד להגיע.' },
-      { who: 'Ana', t: 'Coge el metro hasta la estación de Sol.', en: 'Take the metro to Sol station.', he: 'סע במטרו עד תחנת סול.' },
-      { who: 'Ana', t: 'En Sol, sigue todo recto por la calle Mayor, y luego a la izquierda.', en: 'At Sol, go straight on along Calle Mayor, and then left.', he: 'בסול, תמשיך ישר ברחוב מאיור, ואחר כך שמאלה.' },
-      { who: 'Ana', t: 'Mi casa está allí, a la derecha. Es una casa pequeña, pero muy bonita.', en: 'My house is there, on the right. It\'s a small house, but very pretty.', he: 'הבית שלי שם, מימין. זה בית קטן, אבל יפה מאוד.' },
-      { who: 'Ana', t: '¿Vas en autobús? El veintisiete va al centro, y está cerca de tu casa.', en: 'Are you going by bus? The 27 goes to the centre, and it\'s near your place.', he: 'אתה נוסע באוטובוס? קו עשרים ושבע נוסע למרכז, והוא קרוב לבית שלך.' },
-      { who: 'Ana', t: 'Oye, una cosa más: Luis no puede venir, está trabajando.', en: 'Hey, one more thing: Luis can\'t come, he\'s working.', he: 'תשמע, עוד דבר: לואיס לא יכול לבוא, הוא עובד.' },
-      { who: 'Ana', t: 'Y Marta me dice que va a llegar tarde. Ven a las nueve, ¿vale? ¡Hasta el sábado!', en: 'And Marta tells me she\'s going to be late. Come at nine, OK? See you on Saturday!', he: 'ומרתה אומרת לי שהיא תאחר. בוא בתשע, בסדר? נתראה בשבת!' },
+      { who: 'Tomer', t: 'Perdone, ¿este autobús va al centro?', en: 'Excuse me, does this bus go to the centre?', he: 'סליחה, האוטובוס הזה נוסע למרכז?' },
+      { who: 'Señora', t: '¿Al centro? No, este no. Este va al aeropuerto.', en: 'To the centre? No, not this one. This one goes to the airport.', he: 'למרכז? לא, לא זה. זה נוסע לשדה התעופה.' },
+      { who: 'Tomer', t: '¿Y cuál va al centro?', en: 'And which one goes to the centre?', he: 'ואיזה נוסע למרכז?' },
+      { who: 'Señora', t: 'El veintisiete. Pero espera: ¿adónde vas en el centro?', en: 'The 27. But wait: where in the centre are you going?', he: 'קו עשרים ושבע. אבל רגע: לאן אתה נוסע במרכז?' },
+      { who: 'Tomer', t: 'A la calle Mayor. Tengo una fiesta en casa de una amiga.', en: 'To Calle Mayor. I have a party at a friend\'s place.', he: 'לרחוב מאיור. יש לי מסיבה אצל חברה.' },
+      { who: 'Señora', t: 'Pues mira, coge el metro: es más fácil. La estación está ahí, a la derecha.', en: 'Well, look, take the metro: it\'s easier. The station is there, on the right.', he: 'אז תראה, סע במטרו: זה יותר קל. התחנה שם, מימין.' },
+      { who: 'Tomer', t: '¿Y luego?', en: 'And then?', he: 'ואחר כך?' },
+      { who: 'Señora', t: 'Coge el metro hasta Sol. Allí, sigue todo recto por la calle Mayor. Está muy cerca.', en: 'Take the metro to Sol. There, go straight on along Calle Mayor. It\'s very close.', he: 'סע במטרו עד סול. שם, תמשיך ישר ברחוב מאיור. זה קרוב מאוד.' },
+      { who: 'Tomer', t: 'Vale. ¿Hay metro ahora? Son las once de la noche.', en: 'OK. Is the metro running now? It\'s eleven at night.', he: 'בסדר. יש מטרו עכשיו? השעה אחת־עשרה בלילה.' },
+      { who: 'Señora', t: 'Sí, claro. Hasta la una y media, más o menos.', en: 'Yes, of course. Until about half past one.', he: 'כן, בטח. עד אחת וחצי, בערך.' },
+      { who: 'Tomer', t: '¡Gracias!', en: 'Thank you!', he: 'תודה!' },
+      { who: 'Señora', t: 'De nada. ¡Buenas noches!', en: 'You\'re welcome. Good night!', he: 'בבקשה. לילה טוב!' },
     ],
     gloss: {},
     questions: [
-      { q: { en: 'How does Ana say to get to Sol?', he: 'איך אנה אומרת להגיע לסול?' }, options: [{ en: 'By taxi', he: 'במונית' }, { en: 'By metro', he: 'במטרו' }, { en: 'On foot', he: 'ברגל' }], answer: 1, lines: [1] },
-      { q: { en: 'Where is Ana\'s house?', he: 'איפה הבית של אנה?' }, options: [{ en: 'Straight on, then left, on the right', he: 'ישר, אחר כך שמאלה, ומימין' }, { en: 'Next to the station', he: 'ליד התחנה' }, { en: 'Far from the centre', he: 'רחוק מהמרכז' }], answer: 0, lines: [2, 3] },
-      { q: { en: 'Who is going to be late?', he: 'מי יאחר?' }, options: [{ en: 'Luis', he: 'לואיס' }, { en: 'Ana', he: 'אנה' }, { en: 'Marta', he: 'מרתה' }], answer: 2, lines: [6] },
+      { q: { en: 'Where does the bus at the stop go?', he: 'לאן נוסע האוטובוס שבתחנה?' }, options: [{ en: 'To the centre', he: 'למרכז' }, { en: 'To the airport', he: 'לשדה התעופה' }, { en: 'To Calle Mayor', he: 'לרחוב מאיור' }], answer: 1, lines: [1] },
+      { q: { en: 'What does the woman say is easier?', he: 'מה האישה אומרת שיותר קל?' }, options: [{ en: 'The metro', he: 'המטרו' }, { en: 'Bus 27', he: 'קו 27' }, { en: 'A taxi', he: 'מונית' }], answer: 0, lines: [5] },
+      { q: { en: 'Until when does the metro run?', he: 'עד מתי נוסע המטרו?' }, options: [{ en: 'Until eleven', he: 'עד אחת־עשרה' }, { en: 'All night', he: 'כל הלילה' }, { en: 'Until about half past one', he: 'עד בערך אחת וחצי' }], answer: 2, lines: [9] },
     ],
   },
   {
@@ -478,7 +484,7 @@ export default [
     title: { en: 'Summer in Galicia', he: 'קיץ בגליסיה' },
     lines: [
       { who: 'Luis', t: '¡Hola, Tomer! ¿Qué tal todo? ¿Qué harás en verano?', en: 'Hi, Tomer! How\'s everything? What will you do in the summer?', he: 'היי, תומר! מה העניינים? מה תעשה בקיץ?' },
-      { who: 'Luis', t: 'Yo en agosto tendré más tiempo, y me voy de Madrid: aquí hace mucho calor.', en: 'In August I\'ll have more time, and I\'m leaving Madrid: it\'s very hot here.', he: 'אני באוגוסט יהיה לי יותר זמן, ואני עוזב את מדריד: חם פה מאוד.' },
+      { who: 'Luis', t: 'Yo en agosto tendré más tiempo, y me voy de Madrid: aquí hace mucho calor.', en: 'In August I\'ll have more time, and I\'m leaving Madrid: it\'s very hot here.', he: 'באוגוסט יהיה לי יותר זמן, ואני עוזב את מדריד: חם פה מאוד.' },
       { who: 'Luis', t: 'Iré a Galicia, a casa de mi hermano. Vive en Santiago, y tiene una casa grande.', en: 'I\'ll go to Galicia, to my brother\'s place. He lives in Santiago, and he has a big house.', he: 'אני אסע לגליסיה, לבית של אח שלי. הוא גר בסנטיאגו, ויש לו בית גדול.' },
       { who: 'Luis', t: 'Allí hará buen tiempo, pero no mucho calor. Y el pescado es increíble.', en: 'The weather will be good there, but not too hot. And the fish is incredible.', he: 'שם יהיה מזג אוויר טוב, אבל לא חם מדי. והדגים מדהימים.' },
       { who: 'Luis', t: 'Saldremos el dos de agosto, en coche, y vamos a estar allí hasta el veinte.', en: 'We\'ll leave on the second of August, by car, and we\'re going to be there until the twentieth.', he: 'ניסע ב־2 באוגוסט, במכונית, ונהיה שם עד ה־20.' },
@@ -545,7 +551,7 @@ export default [
     kind: 'dialogue',
     title: { en: 'Advice on the radio', he: 'עצה ברדיו' },
     lines: [
-      { who: 'Paula', t: 'Hola, buenas noches. ¿Dígame?', en: 'Hello, good evening. Go ahead?', he: 'שלום, ערב טוב. כן?' },
+      { who: 'Paula', t: 'Hola, buenas noches. ¿Dígame?', en: 'Hello, good evening. Go ahead?', he: 'שלום, ערב טוב. כן, בבקשה?' },
       { who: 'Raúl', t: 'Hola, Paula. Me llamo Raúl. Tengo un problema, y no sé qué hacer.', en: 'Hi, Paula. My name is Raúl. I have a problem, and I don\'t know what to do.', he: 'שלום, פאולה. קוראים לי ראול. יש לי בעיה, ואני לא יודע מה לעשות.' },
       { who: 'Paula', t: 'Dime, Raúl.', en: 'Tell me, Raúl.', he: 'ספר לי, ראול.' },
       { who: 'Raúl', t: 'Vivo con un amigo desde hace dos años. Es muy simpático, pero nunca hace nada en casa: yo lo hago todo.', en: 'I\'ve lived with a friend for two years. He\'s very nice, but he never does anything at home: I do everything.', he: 'אני גר עם חבר כבר שנתיים. הוא נחמד מאוד, אבל הוא אף פעם לא עושה כלום בבית: אני עושה הכול.' },
@@ -574,7 +580,7 @@ export default [
     lines: [
       { who: 'Pilar', t: 'Hola, Tomer, soy Pilar, la del piso. He visto tu mensaje.', en: 'Hi, Tomer, it\'s Pilar, from the flat. I\'ve seen your message.', he: 'היי, תומר, זאת פילאר, מהדירה. ראיתי את ההודעה שלך.' },
       { who: 'Pilar', t: 'Lo siento mucho: ¿no hay agua caliente en la ducha desde el lunes?', en: 'I\'m very sorry: there\'s been no hot water in the shower since Monday?', he: 'אני מאוד מצטערת: אין מים חמים במקלחת מיום שני?' },
-      { who: 'Pilar', t: '¿Y la ventana de la cocina no cierra? ¡Qué mal!', en: 'And the kitchen window doesn\'t close? How awful!', he: 'והחלון במטבח לא נסגר? איזה באסה!' },
+      { who: 'Pilar', t: '¿Y la ventana de la cocina no cierra? ¡Qué mal!', en: 'And the kitchen window doesn\'t close? How awful!', he: 'והחלון במטבח לא נסגר? ממש לא נעים!' },
       { who: 'Pilar', t: 'No os preocupéis: mañana, a las nueve, va a ir un técnico.', en: 'Don\'t worry: tomorrow at nine, a repairman is going to come.', he: 'אל תדאגו: מחר בתשע יבוא טכנאי.' },
       { who: 'Pilar', t: 'Si no estáis en casa, no pasa nada: yo tengo otra llave.', en: 'If you\'re not at home, it doesn\'t matter: I have another key.', he: 'אם לא תהיו בבית, לא נורא: יש לי עוד מפתח.' },
       { who: 'Pilar', t: 'Y una cosa más: los vecinos del primero me han dicho que hay mucho ruido por la noche.', en: 'And one more thing: the neighbours on the first floor have told me there\'s a lot of noise at night.', he: 'ועוד דבר: השכנים מהקומה הראשונה אמרו לי שיש הרבה רעש בלילה.' },
@@ -616,22 +622,22 @@ export default [
     after: 'es55',
     level: 4,
     kind: 'message',
-    title: { en: 'A weekend in Lisbon', he: 'סוף שבוע בליסבון' },
+    title: { en: 'First day at the new job', he: 'היום הראשון בעבודה החדשה' },
     lines: [
-      { who: 'Ana', t: '¡Hola, Marta! Ya estoy en casa. ¡Qué fin de semana!', en: 'Hi, Marta! I\'m home now. What a weekend!', he: 'היי, מרתה! אני כבר בבית. איזה סוף שבוע!' },
-      { who: 'Ana', t: 'El viernes llegamos al aeropuerto a las seis y… ¡habían cancelado el vuelo a Lisboa!', en: 'On Friday we got to the airport at six and… they\'d cancelled the flight to Lisbon!', he: 'ביום שישי הגענו לשדה התעופה בשש ו… הטיסה לליסבון בוטלה!' },
-      { who: 'Ana', t: 'Noam pensaba que yo lo sabía, y yo pensaba que él lo sabía.', en: 'Noam thought I knew, and I thought he knew.', he: 'נועם חשב שאני ידעתי, ואני חשבתי שהוא ידע.' },
-      { who: 'Ana', t: 'Al final tuvimos que esperar cinco horas, y salimos a las once de la noche.', en: 'In the end we had to wait five hours, and we left at eleven at night.', he: 'בסוף נאלצנו לחכות חמש שעות, ויצאנו באחת־עשרה בלילה.' },
-      { who: 'Ana', t: 'Cuando llegamos al hotel, eran las tres de la mañana.', en: 'When we got to the hotel, it was three in the morning.', he: 'כשהגענו למלון, השעה הייתה שלוש לפנות בוקר.' },
-      { who: 'Ana', t: 'Y el sábado por la mañana vi que me había dejado el móvil en el aeropuerto.', en: 'And on Saturday morning I saw I\'d left my phone at the airport.', he: 'ובשבת בבוקר ראיתי ששכחתי את הטלפון בשדה התעופה.' },
-      { who: 'Ana', t: 'Pero Lisboa es muy bonita. Comimos pescado todos los días, y la gente es increíble.', en: 'But Lisbon is really lovely. We had fish every day, and the people are amazing.', he: 'אבל ליסבון יפה מאוד. אכלנו דגים כל יום, והאנשים מדהימים.' },
+      { who: 'Ana', t: '¡Hola, Marta! Hoy he empezado en el trabajo nuevo. ¡Qué día!', en: 'Hi, Marta! Today I started at the new job. What a day!', he: 'היי, מרתה! היום התחלתי בעבודה החדשה. איזה יום!' },
+      { who: 'Ana', t: 'He llegado a la oficina a las ocho, pero todavía no había llegado nadie.', en: 'I got to the office at eight, but nobody had arrived yet.', he: 'הגעתי למשרד בשמונה, אבל עוד אף אחד לא הגיע.' },
+      { who: 'Ana', t: 'He estado media hora en la calle, esperando, y hacía mucho frío.', en: 'I spent half an hour in the street, waiting, and it was very cold.', he: 'הייתי חצי שעה ברחוב, חיכיתי, והיה קר מאוד.' },
+      { who: 'Ana', t: 'A las nueve ha llegado el jefe… ¡y pensaba que habíamos quedado el lunes!', en: 'At nine the boss arrived… and he thought we\'d agreed on Monday!', he: 'בתשע הגיע הבוס… והוא חשב שקבענו ליום שני!' },
+      { who: 'Ana', t: 'Al final, todo bien. He comido con Laura, una chica del trabajo, y hemos hablado mucho.', en: 'In the end, all good. I had lunch with Laura, a girl from work, and we talked a lot.', he: 'בסוף, הכול טוב. אכלתי צהריים עם לאורה, בחורה מהעבודה, ודיברנו הרבה.' },
+      { who: 'Ana', t: 'Pero cuando he salido, ya había empezado a llover, y he llegado a casa en taxi.', en: 'But when I left, it had already started to rain, and I got home by taxi.', he: 'אבל כשיצאתי, כבר התחיל לרדת גשם, וחזרתי הביתה במונית.' },
+      { who: 'Ana', t: 'Mañana voy a llegar a las nueve, no a las ocho.', en: 'Tomorrow I\'m going to get there at nine, not at eight.', he: 'מחר אני אגיע בתשע, לא בשמונה.' },
       { who: 'Ana', t: '¿Y tú, qué tal? ¿Fuiste al cine con Luis? Llámame cuando puedas.', en: 'And you, how are things? Did you go to the cinema with Luis? Call me when you can.', he: 'ומה איתך? הלכת לקולנוע עם לואיס? תתקשרי אליי כשתוכלי.' },
     ],
     gloss: {},
     questions: [
-      { q: { en: 'What had happened when they got to the airport?', he: 'מה קרה כשהם הגיעו לשדה התעופה?' }, options: [{ en: 'The flight had been cancelled', he: 'הטיסה בוטלה' }, { en: 'The plane had already left', he: 'המטוס כבר המריא' }, { en: 'Noam had forgotten the passports', he: 'נועם שכח את הדרכונים' }], answer: 0, lines: [1] },
-      { q: { en: 'What had Ana left at the airport?', he: 'מה אנה שכחה בשדה התעופה?' }, options: [{ en: 'Her passport', he: 'את הדרכון שלה' }, { en: 'Her phone', he: 'את הטלפון שלה' }, { en: 'Her keys', he: 'את המפתחות שלה' }], answer: 1, lines: [5] },
-      { q: { en: 'What does Ana think of Lisbon?', he: 'מה אנה חושבת על ליסבון?' }, options: [{ en: 'It is too expensive', he: 'היא יקרה מדי' }, { en: 'She didn\'t see anything', he: 'היא לא ראתה כלום' }, { en: 'It is lovely, and the people are amazing', he: 'היא יפה מאוד, והאנשים מדהימים' }], answer: 2, lines: [6] },
+      { q: { en: 'What happened when Ana got to the office at eight?', he: 'מה קרה כשאנה הגיעה למשרד בשמונה?' }, options: [{ en: 'The boss was waiting for her', he: 'הבוס חיכה לה' }, { en: 'Nobody had arrived yet', he: 'עוד אף אחד לא הגיע' }, { en: 'The office was full of people', he: 'המשרד היה מלא אנשים' }], answer: 1, lines: [1] },
+      { q: { en: 'What did the boss think?', he: 'מה הבוס חשב?' }, options: [{ en: 'That they had agreed on Monday', he: 'שהם קבעו ליום שני' }, { en: 'That Ana was ill', he: 'שאנה חולה' }, { en: 'That Ana was late', he: 'שאנה מאחרת' }], answer: 0, lines: [3] },
+      { q: { en: 'How did Ana get home?', he: 'איך אנה חזרה הביתה?' }, options: [{ en: 'On foot, with Laura', he: 'ברגל, עם לאורה' }, { en: 'By bus', he: 'באוטובוס' }, { en: 'By taxi, because it was raining', he: 'במונית, כי ירד גשם' }], answer: 2, lines: [5] },
     ],
   },
   {
@@ -664,18 +670,18 @@ export default [
     kind: 'notice',
     title: { en: 'Announcements at the airport', he: 'הודעות בשדה התעופה' },
     lines: [
-      { t: 'Buenas tardes. El vuelo de las seis y media a Tel Aviv viene con retraso.', en: 'Good afternoon. The half past six flight to Tel Aviv is delayed.', he: 'צהריים טובים. הטיסה של שש וחצי לתל אביב מתעכבת.' },
-      { t: 'Va a salir a las ocho menos cuarto, de la puerta catorce.', en: 'It will leave at a quarter to eight, from gate fourteen.', he: 'היא תמריא ברבע לשמונה, משער ארבע־עשרה.' },
+      { t: 'Buenas tardes. El vuelo de las seis y media a Tel Aviv no sale de la puerta doce.', en: 'Good afternoon. The half past six flight to Tel Aviv is not leaving from gate twelve.', he: 'צהריים טובים. הטיסה של שש וחצי לתל אביב לא יוצאת משער שתים־עשרה.' },
+      { t: 'Sale de la puerta catorce, a la izquierda. ¡Gracias!', en: 'It leaves from gate fourteen, on the left. Thank you!', he: 'היא יוצאת משער ארבע־עשרה, משמאל. תודה!' },
       { t: 'Y otra cosa: en el baño del primer piso hay una cartera azul. ¿Se le ha perdido?', en: 'And another thing: there\'s a blue wallet in the toilets on the first floor. Have you lost it?', he: 'ועוד דבר: בשירותים בקומה הראשונה יש ארנק כחול. איבדתם אותו?' },
       { t: 'Vaya a la oficina de la policía, en el primer piso, a la derecha. Allí le van a pedir su pasaporte.', en: 'Go to the police office, on the first floor, on the right. There they\'ll ask for your passport.', he: 'לכו למשרד של המשטרה, בקומה הראשונה, מימין. שם יבקשו מכם את הדרכון.' },
       { t: 'También hay unas llaves de coche en la puerta doce.', en: 'There are also some car keys at gate twelve.', he: 'יש גם מפתחות של מכונית בשער שתים־עשרה.' },
-      { t: 'Y una cosa más: Pablo, un chico de seis años, está con nosotros en la oficina de la policía. Se ha perdido. ¿Dónde están sus padres?', en: 'And one more thing: Pablo, a six-year-old boy, is with us at the police office. He got lost. Where are his parents?', he: 'ועוד דבר: פבלו, ילד בן שש, נמצא איתנו במשרד של המשטרה. הוא הלך לאיבוד. איפה ההורים שלו?' },
+      { t: 'Y una cosa más: Pablo, un chico de seis años, está con nosotros en la oficina de la policía. Se ha perdido. ¿Dónde están sus padres?', en: 'And one more thing: Pablo, a six-year-old boy, is with us at the police office. He got lost. Where are his parents?', he: 'ודבר נוסף: פבלו, ילד בן שש, נמצא איתנו במשרד של המשטרה. הוא הלך לאיבוד. איפה ההורים שלו?' },
       { t: 'Si ha habido un accidente, o si necesita ayuda, llame a la policía del aeropuerto.', en: 'If there has been an accident, or if you need help, call the airport police.', he: 'אם קרתה תאונה, או אם אתם צריכים עזרה, התקשרו למשטרת שדה התעופה.' },
       { t: 'Gracias, y buen viaje.', en: 'Thank you, and have a good trip.', he: 'תודה, ונסיעה טובה.' },
     ],
     gloss: { puerta: { en: 'gate (at an airport); door', he: 'שער (בשדה תעופה); דלת' } },
     questions: [
-      { q: { en: 'When will the flight to Tel Aviv leave?', he: 'מתי תמריא הטיסה לתל אביב?' }, options: [{ en: 'At half past six', he: 'בשש וחצי' }, { en: 'At a quarter to eight', he: 'ברבע לשמונה' }, { en: 'At fourteen hundred', he: 'בשתיים בצהריים' }], answer: 1, lines: [0, 1] },
+      { q: { en: 'Which gate does the flight to Tel Aviv leave from?', he: 'מאיזה שער יוצאת הטיסה לתל אביב?' }, options: [{ en: 'Gate twelve', he: 'שער שתים־עשרה' }, { en: 'Gate fourteen', he: 'שער ארבע־עשרה' }, { en: 'Gate six', he: 'שער שש' }], answer: 1, lines: [0, 1] },
       { q: { en: 'What is in the toilets on the first floor?', he: 'מה יש בשירותים בקומה הראשונה?' }, options: [{ en: 'A blue wallet', he: 'ארנק כחול' }, { en: 'Some car keys', he: 'מפתחות של מכונית' }, { en: 'A passport', he: 'דרכון' }], answer: 0, lines: [2] },
       { q: { en: 'What will they ask for at the police office?', he: 'מה יבקשו במשרד של המשטרה?' }, options: [{ en: 'Your ticket', he: 'את הכרטיס' }, { en: 'Your phone number', he: 'את מספר הטלפון' }, { en: 'Your passport', he: 'את הדרכון' }], answer: 2, lines: [3] },
     ],

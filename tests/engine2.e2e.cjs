@@ -159,11 +159,14 @@ const fakes = () => {
   }
 
   // 3. Speaking: a close first try names the contrast; a right first answer keeps its latency; a wrong one its input.
-  await setup({ course: 'es', cards: { 'es03:estoy_cansada|p': { s: 30, reps: 6, last: Date.now() - 30 * DAY } }, intro: 4 });
+  // (s 15: below SOLID, so it is asked as a sentence to say — a solid card of an item with rejoinders, as es03's
+  // statements now have, may come as answer-it instead)
+  await setup({ course: 'es', cards: { 'es03:estoy_cansada|p': { s: 15, reps: 6, last: Date.now() - 30 * DAY } }, intro: 4 });
   await open('session?mode=speak');
   {
     let done = false;
-    for (let i = 0; i < 10 && !done; i++) {
+    // (the early units now bring drills and questions with answers too: more speaking steps come first)
+    for (let i = 0; i < 40 && !done; i++) {
       await page.locator('.s-body > *').first().waitFor();
       if (await page.locator('.summary').count()) break;
       const prompt = await page.locator('.prompt').innerText().catch(() => '');
@@ -182,7 +185,21 @@ const fakes = () => {
         done = true;
       } else {
         // another sentence: say it right at once (its latency is kept)
-        const t = await page.evaluate(async (p) => { const { COURSES } = await import('./js/courses.js'); return COURSES.es.items.filter((i) => p.includes(i.en)).sort((a, b) => b.en.length - a.en.length)[0]?.t || 'hola'; }, prompt);
+        // (a grammar drill shows its cue and the sentence to change: the changed sentence is its target)
+        const t = await page.evaluate(async (p) => {
+          const { COURSES } = await import('./js/courses.js');
+          const body = document.querySelector('.s-body')?.innerText || '';
+          // (answer-it: the question was heard; any of its listed replies is right)
+          if (/Answer in Spanish/.test(p)) {
+            const heard = window.__spoken[window.__spoken.length - 1] || '';
+            const q = COURSES.es.items.find((i) => i.t === heard);
+            const r = q && (COURSES.es.replies[q.id] || [])[0];
+            if (r) return r.t;
+          }
+          const drill = COURSES.es.drillItems.filter((d) => body.includes(d.from)).sort((a, b) => b.from.length - a.from.length)[0];
+          if (drill) return drill.t;
+          return COURSES.es.items.filter((i) => p.includes(i.en)).sort((a, b) => b.en.length - a.en.length)[0]?.t || 'hola';
+        }, prompt);
         await page.evaluate((s) => { window.__say = s; }, t);
         await page.locator('.mic').click();
         await page.locator('.fb').waitFor();

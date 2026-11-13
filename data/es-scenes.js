@@ -850,7 +850,7 @@ export default [
         task: { en: 'Say you would like to change it for a bigger one — or that you would rather have the money back.', he: 'אמרו שאתם רוצים להחליף אותה בגדולה יותר — או שאתם מעדיפים לקבל את הכסף בחזרה.' },
         accept: [
           // (first: "No quiero cambiarla" is not "Quiero cambiarla" with a "no" in front)
-          { t: 'Prefiero el dinero, por favor.', alt: ['Prefiero el dinero.', 'El dinero, por favor.', 'Quiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'Prefiero que me devolváis el dinero.', 'El dinero.', 'Quiero el dinero.', 'Mejor el dinero.', 'No quiero cambiarla. Prefiero el dinero.', 'No, prefiero el dinero.', 'No quiero cambiarla.', 'No, no quiero cambiarla.'] },
+          { t: 'Prefiero el dinero, por favor.', alt: ['Prefiero el dinero.', 'El dinero, por favor.', 'Quiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'Prefiero que me devolváis el dinero.', 'El dinero.', 'Quiero el dinero.', 'Mejor el dinero.', 'No quiero cambiarla. Prefiero el dinero.', 'No, prefiero el dinero.', 'No quiero cambiarla.', 'No, no quiero cambiarla.', 'No quiero cambiarla por una más grande.'] },
           { t: 'La quiero cambiar por una más grande.', alt: ['Quiero cambiarla por una más grande.', 'Prefiero cambiarla por una más grande.', 'Cambiarla por una más grande, por favor.', 'Quiero cambiarla, por favor.', 'Prefiero cambiarla.', 'Cambiarla, por favor.', 'Una más grande, por favor.', '¿Tienes una más grande?', '¿Tienes otra talla?', '¿La tienes en otra talla?', '¿Tienes esta camisa en otra talla?', 'Quiero otra talla, por favor.', 'Prefiero otra talla.', 'Cambiarla por una más grande.', 'Quiero cambiarla.', 'Cambiarla.', 'Una más grande.', 'Quiero otra talla.'] },
           'es29:otra_talla',
         ],
@@ -884,7 +884,7 @@ export default [
         task: { en: 'Say you like it and you will take it — or that you do not like it much, and you would rather have the money back.', he: 'אמרו שהיא מוצאת חן בעיניכם ושתיקחו אותה — או שהיא לא כל כך מוצאת חן בעיניכם, ושאתם מעדיפים את הכסף.' },
         accept: [
           // (first: "No me la llevo" is not "Me la llevo" with a "no" in front)
-          { t: 'No me gusta mucho. Prefiero el dinero.', alt: ['No me gusta. Prefiero el dinero.', 'No me gusta mucho. El dinero, por favor.', 'No, gracias. Prefiero el dinero.', 'No, prefiero el dinero.', 'Prefiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'No me gusta mucho. El dinero.', 'Prefiero el dinero.', 'Mejor el dinero.', 'No me gusta mucho.', 'No me gusta.', 'No me la llevo.', 'No me encanta.'] },
+          { t: 'No me gusta mucho. Prefiero el dinero.', alt: ['No me gusta. Prefiero el dinero.', 'No me gusta mucho. El dinero, por favor.', 'No, gracias. Prefiero el dinero.', 'No, prefiero el dinero.', 'Prefiero el dinero, por favor.', 'Mejor el dinero, por favor.', 'No me gusta mucho. El dinero.', 'Prefiero el dinero.', 'Mejor el dinero.', 'No me gusta mucho.', 'No me gusta.', 'No me la llevo.', 'No me lo llevo.', 'No me encanta.'] },
           { t: 'Me gusta. Me la llevo.', alt: ['Sí, me gusta. Me la llevo.', 'Me gusta mucho. Me la llevo.', 'Me encanta. Me la llevo.', 'Me parece bien. Me la llevo.', 'Es muy bonita. Me la llevo.', 'Sí, me la llevo.', 'Me la llevo.', 'Me gusta, me la llevo.', 'Sí, me gusta. Me la llevo, gracias.'] },
           'es30:me_lo_llevo',
         ],
@@ -980,10 +980,10 @@ export default [
         model: 'Vale. Tengo el pasaporte en el hotel. ¿Lo necesita?',
       },
       {
-        app: ['No hace falta: con el número vale. Aquí tiene su copia. Si sé algo, le llamo.', 'No pasa nada, con el número es suficiente. Si sé algo, le llamo.'],
+        app: ['No pasa nada: venga mañana con el pasaporte. Y si sé algo, le llamo.', 'Vale, no pasa nada. Mañana viene con el pasaporte, ¿de acuerdo? Si sé algo, le llamo.'],
         task: { en: 'Thank the officer and say goodbye.', he: 'הודו לשוטרת ונפרדו.' },
         accept: [
-          { t: 'Gracias por todo. Adiós.', alt: ['Muchas gracias por todo. Adiós.', 'Muchas gracias. Adiós.', 'Muchas gracias. ¡Hasta luego!', 'Gracias. Adiós.', 'Vale, muchas gracias. Adiós.', 'Muchas gracias. Buenas tardes.', 'Gracias. Buenas tardes.'] },
+          { t: 'Gracias por todo. Adiós.', alt: ['Muchas gracias por todo. Adiós.', 'Muchas gracias. Adiós.', 'Muchas gracias. ¡Hasta luego!', 'Gracias. Adiós.', 'Vale, muchas gracias. Adiós.', 'Muchas gracias. Buenas tardes.', 'Gracias. Buenas tardes.', 'Vale, gracias. Hasta mañana.', 'Muchas gracias. Hasta mañana.', 'Gracias por todo. Hasta mañana.'] },
           'es01:gracias',
           'es01:adios',
           'es01:hasta_luego',
