@@ -444,21 +444,25 @@ function near(a, b) {
   return d[a.length][b.length] <= 2;
 }
 // The slot of a listed answer: its first run of capitals that is one of the listed names or places (not "Soy"
-// after "No,"), which may follow an elided "d'" (d'Israël). Capitalised words that open the run and are no slot
-// name are left out of it — the "Di" of "Di Tel Aviv.", the "Aus" of "Aus Israel." — so that the place alone is
-// the slot. → { slot, head, tail } (the text before and after it) or null. (no lookbehind: older Safari cannot
-// parse it)
+// after "No,"), which may follow an elided "d'" (d'Israël). Only where no run is all names are capitalised words
+// that open a run and are no slot name left out of it — the "Di" of "Di Tel Aviv.", the "Aus" of "Aus Israel." —
+// so that the place alone is the slot; a run all of names comes first, wherever it is: in "Aus Israel? Ich komme
+// aus Berlin." the learner's own place is Berlin, the other one is the place just heard. → { slot, head, tail }
+// (the text before and after it) or null. (no lookbehind: older Safari cannot parse it)
 export function slotIn(t) {
+  t = String(t);
   const isName = (w) => SLOT_NAMES.has(w.replace(/[^\p{L}]/gu, ''));
-  for (const x of String(t).matchAll(/(^|\s|['’])(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,2})/gu)) {
+  const runs = [...t.matchAll(/(^|\s|['’])(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,2})/gu)].map((x) => {
     const ws = [...x[2].matchAll(/\S+/g)];
     const a = ws.findIndex((w) => isName(w[0]));
-    if (a < 0 || !ws.slice(a).every((w) => isName(w[0]))) continue;
-    const from = x.index + x[1].length + ws[a].index;
-    const to = x.index + x[0].length;
-    return { slot: t.slice(from, to), head: t.slice(0, from), tail: t.slice(to) };
-  }
-  return null;
+    return a < 0 || !ws.slice(a).every((w) => isName(w[0])) ? null : { x, ws, a };
+  }).filter(Boolean);
+  const run = runs.find((r) => r.a === 0) || runs[0];
+  if (!run) return null;
+  const { x, ws, a } = run;
+  const from = x.index + x[1].length + ws[a].index;
+  const to = x.index + x[0].length;
+  return { slot: t.slice(from, to), head: t.slice(0, from), tail: t.slice(to) };
 }
 function withSlots(list, input, lang, lexicon) {
   const typed = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
@@ -665,12 +669,12 @@ export function checkTyped(input, targets, opts = {}) {
 
 // Elided words that are just as right written out in full, per language: [the elided word as words(…) leaves
 // it, its full form, the words it elides before]. Italian dov'è / dove è, com'è / come è, cos'è / cosa è,
-// quand'è / quando è, anch'io / anche io, mezz'ora / mezza ora — either way round. Only these: c'è is never
-// "ci è", l'acqua never "la acqua", un'amica not "una amica"; and French has none, its full forms are wrong
-// (je ai, le ami, si il).
+// quand'è / quando è, quant'è / quanto è, anch'io / anche io, mezz'ora / mezza ora — either way round. Only
+// these: c'è is never "ci è", l'acqua never "la acqua", un'amica not "una amica"; and French has none, its full
+// forms are wrong (je ai, le ami, si il).
 const ELISION = {
   it: [['dov', 'dove', 'è era eri ero erano eravamo eravate'], ['com', 'come', 'è era eri ero erano eravamo eravate'],
-    ['cos', 'cosa', 'è era hai ha'], ['quand', 'quando', 'è era'], ['anch', 'anche', 'io'], ['mezz', 'mezza', 'ora']],
+    ['cos', 'cosa', 'è era hai ha'], ['quand', 'quando', 'è era'], ['quant', 'quanto', 'è era'], ['anch', 'anche', 'io'], ['mezz', 'mezza', 'ora']],
 };
 const ELISION_OF = Object.fromEntries(Object.entries(ELISION).map(([id, list]) => [id, list.flatMap(([short, full, before]) => {
   const next = new Set(before.split(' ').map((w) => w.normalize('NFC')));

@@ -8,9 +8,13 @@
 //   · the other full screens' bodies (W3b): the story, a scene, a fluency round, a reading round (and the word
 //     ladder), the walk, a numbers round and the numbers list are each a named region (by the step's question or
 //     heading; the list by the screen), a tab stop when it scrolls with nothing to tab to and only then, with the
-//     focus moved to each new step (a scene's turn and model, a numbers trial answered aloud, a result); a story's
+//     focus moved to each new step (a scene's turn and model, a quick-fire cue and the answer after it — the region
+//     named by its status line, never by a card's buttons —, a numbers trial answered aloud, a result); a story's
 //     or a reading round's choice answered from the keyboard hands it on to Continue; what had the focus taken
-//     away gives it back to the step; the "· · ·" of lines not heard yet read at 4.5:1 or more, never faded; with
+//     away, disabled or hidden gives it back to the step (a number answered with the microphone from the
+//     keyboard); the walk's plan drawn again keeps the focus where it was when the device's voices arrive late,
+//     and puts it on the toggle chosen, in its own group, also when a tap did not move it there; the "· · ·" of
+//     lines not heard yet read at 4.5:1 or more, never faded; with
 //     AXE=…/axe.min.js (or axe-core installed) no serious or critical axe finding on any of them; and Settings no
 //     longer patches any screen's body from outside (in light and dark, English and Hebrew);
 //   · a finished course: the session's summary offers the course end, which takes the session's place in the
@@ -38,14 +42,18 @@ const fakes = () => {
   window.__spoken = [];
   class Utt { constructor(text) { this.text = text; } }
   window.SpeechSynthesisUtterance = Utt;
-  const voices = [['Lucia', 'es-ES'], ['Jorge', 'es-ES'], ['Milena', 'ru-RU'], ['Samantha', 'en-US']]
+  let voices = [['Lucia', 'es-ES'], ['Jorge', 'es-ES'], ['Milena', 'ru-RU'], ['Samantha', 'en-US']]
     .map(([name, lang], i) => ({ name, lang, localService: true, default: false, voiceURI: 'v' + i }));
+  // (a voice the device reports late, as on a first load: window.__voiceArrives(name, lang) — a new list, as a
+  // browser gives)
+  const onVoices = [];
+  window.__voiceArrives = (name, lang) => { voices = [...voices, { name, lang, localService: true, default: false, voiceURI: 'v' + voices.length }]; onVoices.forEach((f) => f()); };
   const synth = {
     cur: null, tm: 0,
     getVoices: () => voices,
     cancel() { const u = this.cur; this.cur = null; clearTimeout(this.tm); if (u) u.onend && u.onend(); },
     speak(u) { this.cur = u; window.__spoken.push({ text: u.text, rate: u.rate }); setTimeout(() => u.onstart && u.onstart(), 5); this.tm = setTimeout(() => { if (this.cur === u) { this.cur = null; u.onend && u.onend(); } }, 20); },
-    addEventListener() {}, removeEventListener() {},
+    addEventListener(type, f) { if (type === 'voiceschanged') onVoices.push(f); }, removeEventListener() {},
   };
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
   Object.defineProperty(window, 'SpeechRecognition', { value: undefined, configurable: true, writable: true });
@@ -458,6 +466,13 @@ async function screens(browser, { ui, theme }) {
     check(b.role === 'region' && b.tab === b.want && b.name && b.by, `${L}: ${where}: the body is not a named region with the right tab stop: ${JSON.stringify(b)}`);
     if (by) check(await page.evaluate(() => !!document.querySelector('.s-body').getAttribute('aria-labelledby')), `${L}: ${where}: the body is named by the screen, not by the step on screen (${b.name})`);
     if (name !== null) check(b.name === name, `${L}: ${where}: the body is named "${b.name}", not "${name}"`);
+    // (named by a question or a heading: never by something with buttons in it, their names and all)
+    const holds = await page.evaluate(() => {
+      const by = document.querySelector('.s-body').getAttribute('aria-labelledby');
+      const el = by && document.getElementById(by);
+      return el ? [...el.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex^="-"])')].map((x) => x.tagName).join(' ') : '';
+    });
+    check(!holds, `${L}: ${where}: the body is named by something holding controls (${holds}): "${b.name}"`);
     if (focus) check(b.focus !== 'none' && !/^BODY/.test(b.focus), `${L}: ${where}: the focus is not on the step: ${b.focus}`);
     check(!(await overflow(page)), `${L}: ${where} scrolls sideways at 390 px`);
     return b;
@@ -531,10 +546,22 @@ async function screens(browser, { ui, theme }) {
   await settle();
   await region('the story, revealed');
   await axe('the story, revealed');
-  // What had the focus is taken away within the step: the focus comes back to the step, not <body>.
-  await page.evaluate(() => { const x = document.createElement('button'); x.textContent = 'x'; document.querySelector('.s-body').append(x); x.focus(); x.remove(); });
-  await settle(100);
-  check((await bodyState(page)).focus === 'body', `${L}: focus taken away on the story screen lands on ${(await bodyState(page)).focus}`);
+  // What had the focus is taken away, disabled or hidden within the step: the focus comes back to the step, not
+  // <body> (a disabled one keeps it until after the next frame, then the browser lets it go).
+  for (const how of ['removed', 'disabled', 'hidden']) {
+    await page.evaluate((how) => {
+      const x = document.createElement('button');
+      x.textContent = 'x';
+      x.className = 'gone-test';
+      document.querySelector('.s-body').append(x);
+      x.focus();
+      if (how === 'removed') x.remove(); else if (how === 'disabled') x.disabled = true; else x.hidden = true;
+    }, how);
+    await settle(300);
+    const f = (await bodyState(page)).focus;
+    check(f === 'body', `${L}: focus ${how} on the story screen lands on ${f}`);
+    await page.evaluate(() => document.querySelector('.gone-test')?.remove());
+  }
   await home();
 
   // A scene (from the Talk tab), answered aloud: each turn starts at what to do, a model at the model, the end at
@@ -586,6 +613,14 @@ async function screens(browser, { ui, theme }) {
     await settle();
     check(await page.evaluate(() => document.activeElement?.matches('.fl-cue .label')), `${L}: a quick-fire cue does not take the focus: ${await focusOf()}`);
     await region('a quick-fire cue', { name: (await page.locator('.fl-cue .label').innerText()).trim() });
+    // Passed from the keyboard: the answer's card takes the focus, its region named by its status line only.
+    await page.locator('.s-foot .btn.link').first().focus();
+    await page.keyboard.press('Enter');
+    await page.locator('.fl-after').waitFor();
+    await settle();
+    check(await page.evaluate(() => document.activeElement?.matches('.fl-after')), `${L}: a quick-fire answer does not take the focus: ${await focusOf()}`);
+    await region('a quick-fire answer', { name: (await page.locator('.fl-after [role="status"]').innerText()).trim() });
+    await axe('a quick-fire answer');
     await page.evaluate(() => { window.__recMs = 0; });
   }
   await page.locator('.s-top .icon-btn').first().click();
@@ -597,6 +632,46 @@ async function screens(browser, { ui, theme }) {
   await settle();
   await region('the walk\'s plan', { name: he ? 'תרגול בלי ידיים' : 'Hands-free walk' });
   await axe('the walk\'s plan');
+  // The device's voices arrive after the plan is drawn (a first load, Android): the plan is drawn again, and the
+  // focus stays where it was — on the heading, or on a toggle not chosen — never moved to a chosen toggle.
+  const walkFocus = () => page.evaluate(() => {
+    const a = document.activeElement;
+    return { h1: a?.matches('.wk h1') || false, group: a?.closest('.seg')?.getAttribute('aria-labelledby') || null, text: (a?.textContent || '').trim(), pressed: a?.getAttribute('aria-pressed') || null, fresh: !!a && !a.__old };
+  });
+  const marked = () => page.evaluate(() => { for (const x of document.querySelectorAll('.wk h1, .wk .seg button')) x.__old = true; });
+  await page.locator('.wk h1').first().focus();
+  await marked();
+  await page.evaluate(() => window.__voiceArrives('Carmit', 'he-IL'));
+  await settle(300);
+  let wf = await walkFocus();
+  check(wf.h1 && wf.fresh, `${L}: the walk's plan drawn again when the voices arrive moves the focus from its heading to ${JSON.stringify(wf)}`);
+  const other = page.locator('.seg[aria-labelledby="wk-len"] button[aria-pressed="false"]').first();
+  const otherText = (await other.innerText()).trim();
+  await other.focus();
+  await marked();
+  await page.evaluate(() => window.__voiceArrives('Daniel', 'en-GB'));
+  await settle(300);
+  wf = await walkFocus();
+  check(wf.group === 'wk-len' && wf.text === otherText && wf.pressed === 'false' && wf.fresh, `${L}: the walk's plan drawn again when the voices arrive moves the focus from "${otherText}" to ${JSON.stringify(wf)}`);
+  await region('the walk\'s plan, the voices arrived', { name: he ? 'תרגול בלי ידיים' : 'Hands-free walk' });
+  if (await page.locator('.seg[aria-labelledby="wk-mic"]').count()) {
+    // A toggle chosen with a tap that does not move the focus (Safari, VoiceOver): the focus goes to it, in its
+    // own group; then back from the keyboard, where it stays on the toggle chosen.
+    for (const how of ['tap', 'keyboard']) {
+      const to = page.locator('.seg[aria-labelledby="wk-mic"] button[aria-pressed="false"]').first();
+      const toText = (await to.innerText()).trim();
+      if (how === 'tap') {
+        await page.locator('.wk h1').first().focus();
+        await to.evaluate((x) => x.click());
+      } else {
+        await to.focus();
+        await page.keyboard.press('Enter');
+      }
+      await settle(300);
+      wf = await walkFocus();
+      check(wf.group === 'wk-mic' && wf.text === toText && wf.pressed === 'true', `${L}: the walk's microphone "${toText}" chosen by ${how}: the focus is on ${JSON.stringify(wf)}`);
+    }
+  }
   await page.locator('.wk-start').click();
   await page.locator('.wk-now').waitFor();
   await settle();
@@ -633,8 +708,19 @@ async function screens(browser, { ui, theme }) {
     for (let k = 0; k < 5; k++) {
       await settle(200);
       check(await page.evaluate(() => document.activeElement?.matches('.num-prompt .label')), `${L}: a number read aloud (${k + 1}) does not start at its question: ${await focusOf()}`);
-      if (!k) await region('a number read aloud');
-      await page.locator('.s-foot .num-links .btn.link').first().click(); // "I don't know"
+      if (!k) {
+        await region('a number read aloud');
+        // Said with the microphone, from the keyboard: the microphone is disabled with the verdict, and the focus
+        // comes back to the step, not <body>.
+        await page.evaluate(() => { window.__say = 'zzz'; });
+        await page.locator('.num-mic').focus();
+        await page.keyboard.press('Enter');
+        await page.locator('.s-foot .btn.primary', { hasText: he ? /הבא/ : /Next/ }).waitFor();
+        await settle(500);
+        const f = (await bodyState(page)).focus;
+        check(f === 'body' || /^[A-Z0-9]+$/.test(f), `${L}: a number said with the microphone from the keyboard leaves the focus on ${f}`);
+        await page.evaluate(() => { window.__say = undefined; });
+      } else await page.locator('.s-foot .num-links .btn.link').first().click(); // "I don't know"
       await page.locator('.s-foot .btn.primary').click(); // Next
     }
     await page.locator('.s-foot .num-links .btn.link').last().click(); // Skip: five trials are enough for a result

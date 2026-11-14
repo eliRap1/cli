@@ -593,9 +593,9 @@ export default {
         ['come_va', 'Come va?', "How's it going?", 'מה נשמע?', { c: 'va' }],
         ['cosi_cosi', 'Così così.', 'So-so.', 'ככה ככה.', { n: { en: 'Stress on the end: "ko-SEE ko-SEE" (in the north often "ko-ZEE").', he: 'הטעם בסוף: "קוסי קוסי" (בצפון איטליה לרוב "קוזי").' } }],
         ['non_sto_bene', 'Non sto bene.', "I'm not well.", 'אני לא מרגיש טוב.', { hf: 'אני לא מרגישה טוב.', c: 'sto', alt: ['Io non sto bene.', 'Sto male.', 'Non mi sento bene.'] }],
-        ['sono_stanco', 'Sono stanco.', "I'm tired. (man speaking)", 'אני עייף.', { alt: ['Io sono stanco.'], c: 'stanco' }],
-        ['sono_stanca', 'Sono stanca.', "I'm tired. (woman speaking)", 'אני עייפה.', { alt: ['Io sono stanca.'], c: 'stanca' }],
-        ['sono_contento', 'Sono molto contento.', "I'm very happy.", 'אני מאוד שמח/ה.', { hf: 'אני מאוד שמחה.', c: 'molto', alt: ['Io sono molto contento.', 'Sono molto felice.', 'Sono contentissimo.', 'Sono molto contenta.', 'Io sono molto contenta.', 'Sono contentissima.'], n: { en: 'A woman says [[Sono molto contenta]]. [[felice]] (happy) is the same for both.', he: 'אישה אומרת [[Sono molto contenta]]. [[felice]] (שמח) זהה לשניהם.' } }],
+        ['sono_stanco', 'Sono stanco.', "I'm tired. (man speaking)", 'אני עייף.', { g: 'm', alt: ['Io sono stanco.'], c: 'stanco' }],
+        ['sono_stanca', 'Sono stanca.', "I'm tired. (woman speaking)", 'אני עייפה.', { g: 'f', alt: ['Io sono stanca.'], c: 'stanca' }],
+        ['sono_contento', 'Sono molto contento.', "I'm very happy.", 'אני מאוד שמח/ה.', { c: 'molto', alt: ['Io sono molto contento.', 'Sono molto felice.', 'Sono contentissimo.', 'Sono molto contenta.', 'Io sono molto contenta.', 'Sono contentissima.'], n: { en: 'A woman says [[Sono molto contenta]]. [[felice]] (happy) is the same for both.', he: 'אישה אומרת [[Sono molto contenta]]. [[felice]] (שמח) זהה לשניהם.' } }],
       ],
       cando: [
         { en: 'I can ask how someone is, and say how I am.', he: 'אני יכול/ה לשאול מה שלום מישהו, ולהגיד מה שלומי.' },

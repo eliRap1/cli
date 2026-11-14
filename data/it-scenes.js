@@ -542,14 +542,14 @@ export default [
   {
     id: 'it-trattoria',
     unlock: ['it04', 'it14', 'it21', 'it23', 'it32'],
-    title: { en: 'Lunch at a trattoria', he: 'ארוחה בטרטוריה' },
-    role: { en: 'You are on your own and walk into a small trattoria in Rome, with no booking. The waiter speaks formally (Lei).', he: 'אתם לבד ונכנסים לטרטוריה קטנה ברומא, בלי הזמנה. המלצר מדבר בלשון רשמית (Lei).' },
+    title: { en: 'A meal at a trattoria', he: 'ארוחה בטרטוריה' },
+    role: { en: 'You are on your own and walk into a small trattoria in Rome, with no booking. The waiter speaks formally (Lei).', he: 'אתם לבד ונכנסים לטרטוריה קטנה ברומא, בלי להזמין מקום מראש. המלצר מדבר בלשון רשמית (Lei).' },
     turns: [
       {
         app: ['Buongiorno! Ha prenotato?', 'Buonasera! Ha una prenotazione?'],
         task: { en: 'You have not booked. Say so, and ask whether there is a free table.', he: 'לא הזמנתם מקום. אמרו את זה, ושאלו אם יש שולחן פנוי.' },
         accept: [
-          { t: 'No, non ho prenotato. Avete un tavolo?', alt: ['No, non ho prenotato. C\'è un tavolo libero?', 'No. C\'è un tavolo libero?', 'No, mi dispiace. C\'è un tavolo libero?', 'No, non ho prenotato. Avete un tavolo libero?', 'No. Avete un tavolo libero?', 'No, non ho una prenotazione. C\'è un tavolo libero?', 'No, non ho una prenotazione. Avete un tavolo libero?', 'No, non ho una prenotazione. Avete un tavolo?', 'No. Avete un tavolo?', 'No, non ho prenotato. C\'è un tavolo?', 'No. C\'è un tavolo?', 'C\'è un tavolo libero?', 'Avete un tavolo libero?', 'No, non ho prenotato. C\'è un posto libero?', 'No. C\'è un posto libero?', 'No, non ho prenotato. Ci sono posti liberi?', 'No. Ci sono posti liberi?', 'No, non ho prenotato. Avete un tavolo per una persona?', 'No. Avete un tavolo per una persona?', 'No. Un tavolo per uno, per favore.', 'No, non ho prenotato. Un tavolo per uno?', 'No. Un tavolo per una persona, per favore.', 'No, non ho prenotato. Un tavolo per una persona, per favore.', 'Un tavolo per una persona, per favore.', 'No, sono solo. C\'è un tavolo libero?', 'No, sono sola. C\'è un tavolo libero?', 'No, mi dispiace, non ho prenotato. C\'è un tavolo libero?', 'No, non ho prenotato. Posso mangiare qui?'] },
+          { t: 'No, non ho prenotato. Avete un tavolo?', alt: ['No, non ho prenotato. C\'è un tavolo libero?', 'No. C\'è un tavolo libero?', 'No, mi dispiace. C\'è un tavolo libero?', 'No, non ho prenotato. Avete un tavolo libero?', 'No. Avete un tavolo libero?', 'No, non ho una prenotazione. C\'è un tavolo libero?', 'No, non ho una prenotazione. Avete un tavolo libero?', 'No, non ho una prenotazione. Avete un tavolo?', 'No. Avete un tavolo?', 'No, non ho prenotato. C\'è un tavolo?', 'No. C\'è un tavolo?', 'C\'è un tavolo libero?', 'Avete un tavolo libero?', 'No, non ho prenotato. C\'è un posto libero?', 'No. C\'è un posto libero?', 'No, non ho prenotato. Ci sono posti liberi?', 'No. Ci sono posti liberi?', 'No, non ho prenotato. Avete un tavolo per una persona?', 'No. Avete un tavolo per una persona?', 'No. Un tavolo per uno, per favore.', 'No, non ho prenotato. Un tavolo per uno?', 'No. Un tavolo per una persona, per favore.', 'No, non ho prenotato. Un tavolo per una persona, per favore.', 'Un tavolo per una persona, per favore.', 'No, sono solo. C\'è un tavolo libero?', 'No, sono sola. C\'è un tavolo libero?', 'No, mi dispiace, non ho prenotato. C\'è un tavolo libero?', 'No, non ho prenotato. Posso mangiare qui?', 'No, non ho prenotato. C\'è posto?', 'No. C\'è posto?', 'C\'è posto?', 'No, non ho una prenotazione. C\'è posto?', 'No. Avete un tavolo per uno?', 'No, non ho prenotato. Avete un tavolo per uno?', 'Avete un tavolo per uno?', 'C\'è un tavolo per uno?', 'No, purtroppo. C\'è un tavolo libero?', 'No, mi dispiace. Avete un tavolo libero?'] },
           'it21:ci_sono_posti_liberi',
         ],
         model: 'No, non ho prenotato. Avete un tavolo?',
@@ -559,9 +559,9 @@ export default [
         task: { en: 'Order a pizza — or first ask what there is to eat today.', he: 'הזמינו פיצה — או קודם שאלו מה יש לאכול היום.' },
         accept: [
           'it04:vorrei_una_pizza',
-          { t: 'Una pizza, per favore.', alt: ['Vorrei una pizza.', 'Prendo una pizza.', 'Prendo una pizza, per favore.', 'Per me una pizza, per favore.', 'Una pizza, grazie.', 'Una pizza margherita, per favore.', 'Vorrei una pizza margherita.', 'Una margherita, per favore.', 'Allora, una pizza, per favore.', 'La pizza, per favore.', 'Per me la pizza.', 'Una pizza.'] },
+          { t: 'Una pizza, per favore.', alt: ['Vorrei una pizza.', 'Prendo una pizza.', 'Prendo una pizza, per favore.', 'Per me una pizza, per favore.', 'Una pizza, grazie.', 'Una pizza margherita, per favore.', 'Vorrei una pizza margherita.', 'Una margherita, per favore.', 'Allora, una pizza, per favore.', 'La pizza, per favore.', 'Per me la pizza.', 'Una pizza.', 'Una pizza margherita.', 'Una margherita.', 'Prendo la pizza.', 'Una pizza, per piacere.'] },
           'it21:cosa_ce_da_mangiare',
-          { t: 'Cosa c\'è da mangiare oggi?', alt: ['Che cosa c\'è da mangiare oggi?', 'Che c\'è da mangiare oggi?', 'Oggi cosa c\'è da mangiare?', 'Oggi che cosa c\'è?', 'Cosa c\'è oggi?', 'Che cosa c\'è oggi?', 'Scusi, cosa c\'è da mangiare?', 'Cosa avete oggi?', 'Che cosa avete oggi?', 'Cosa c\'è di buono oggi?', 'Cosa mi consiglia?', 'Che cosa mi consiglia?', 'Cosa consiglia?'] },
+          { t: 'Cosa c\'è da mangiare oggi?', alt: ['Che cosa c\'è da mangiare oggi?', 'Che c\'è da mangiare oggi?', 'Oggi cosa c\'è da mangiare?', 'Oggi che cosa c\'è?', 'Cosa c\'è oggi?', 'Che cosa c\'è oggi?', 'Scusi, cosa c\'è da mangiare?', 'Cosa avete oggi?', 'Che cosa avete oggi?', 'Cosa c\'è di buono oggi?', 'Cosa mi consiglia?', 'Che cosa mi consiglia?', 'Cosa consiglia?', 'Cosa c\'è oggi da mangiare?'] },
         ],
         // the pizza at once: on to the drink; asking first: the dishes of the day, said fast
         next: { 0: 4, 1: 4 },
@@ -578,8 +578,8 @@ export default [
           'it10:non_ho_capito',
           'it10:come_scusi',
           'it10:cosa_vuol_dire',
-          { t: 'Scusi, cosa vuol dire carbonara?', alt: ['Cosa vuol dire carbonara?', 'Che cosa vuol dire carbonara?', 'Carbonara? Cosa vuol dire?', 'Scusi, che cos\'è la carbonara?', 'Che cos\'è la carbonara?', 'Cos\'è la carbonara?', 'Scusi, cos\'è la carbonara?', 'La carbonara? Cos\'è?', 'Cosa significa carbonara?', 'Scusi, cos\'è?', 'Che cos\'è?', 'Cos\'è?', 'Scusi, cosa vuol dire?'] },
-          { t: 'Scusi, può ripetere?', alt: ['Scusi, può ripetere, per favore?', 'Scusi, può ripetere più piano?', 'Può ripetere più piano, per favore?', 'Più piano, per favore.', 'Scusi, più piano, per favore.', 'Scusi, non ho capito.', 'Scusi?'] },
+          { t: 'Scusi, cosa vuol dire carbonara?', alt: ['Cosa vuol dire carbonara?', 'Che cosa vuol dire carbonara?', 'Carbonara? Cosa vuol dire?', 'Scusi, che cos\'è la carbonara?', 'Che cos\'è la carbonara?', 'Cos\'è la carbonara?', 'Scusi, cos\'è la carbonara?', 'La carbonara? Cos\'è?', 'Cosa significa carbonara?', 'Scusi, cos\'è?', 'Che cos\'è?', 'Cos\'è?', 'Scusi, cosa vuol dire?', 'Cosa vuol dire naturalmente?', 'Scusi, cosa vuol dire naturalmente?', 'Naturalmente?'] },
+          { t: 'Scusi, può ripetere?', alt: ['Scusi, può ripetere, per favore?', 'Scusi, può ripetere più piano?', 'Può ripetere più piano, per favore?', 'Più piano, per favore.', 'Scusi, più piano, per favore.', 'Scusi, non ho capito.', 'Scusi?', 'Può ripetere?'] },
         ],
         model: 'Scusi, può ripetere?',
       },
@@ -587,7 +587,7 @@ export default [
         app: ['La carbonara è una pasta di Roma: è molto buona! O c\'è la pizza.', 'C\'è la pizza… o la carbonara: è una pasta di Roma, molto buona.'],
         task: { en: 'Order the carbonara — or a pizza.', he: 'הזמינו את הקרבונרה — או פיצה.' },
         accept: [
-          { t: 'La carbonara, per favore.', alt: ['Allora la carbonara, per favore.', 'Vorrei la carbonara.', 'Vorrei la carbonara, per favore.', 'Prendo la carbonara.', 'Allora prendo la carbonara.', 'Per me la carbonara, per favore.', 'Una carbonara, per favore.', 'Allora una carbonara, per favore.', 'Va bene, la carbonara.', 'La carbonara.', 'Vorrei una carbonara.', 'Prendo una carbonara.'] },
+          { t: 'La carbonara, per favore.', alt: ['Allora la carbonara, per favore.', 'Vorrei la carbonara.', 'Vorrei la carbonara, per favore.', 'Prendo la carbonara.', 'Allora prendo la carbonara.', 'Per me la carbonara, per favore.', 'Una carbonara, per favore.', 'Allora una carbonara, per favore.', 'Va bene, la carbonara.', 'La carbonara.', 'Vorrei una carbonara.', 'Prendo una carbonara.', 'Una carbonara, grazie.', 'Allora la carbonara.', 'Allora la carbonara, grazie.', 'Carbonara, per favore.'] },
           'it04:vorrei_una_pizza',
           { t: 'Allora una pizza, per favore.', alt: ['Una pizza, per favore.', 'La pizza, per favore.', 'Allora la pizza, per favore.', 'Vorrei una pizza.', 'Prendo una pizza.', 'Prendo la pizza.', 'Allora prendo la pizza.', 'Per me una pizza, per favore.', 'Per me la pizza.', 'Una pizza margherita, per favore.', 'La pizza.', 'Una pizza.'] },
         ],
@@ -598,9 +598,9 @@ export default [
         task: { en: 'Ask for still water — or some red wine.', he: 'בקשו מים בלי גז — או קצת יין אדום.' },
         accept: [
           'it23:dell_acqua_naturale',
-          { t: 'Acqua naturale, grazie.', alt: ['Dell\'acqua naturale.', 'Un\'acqua naturale.', 'Acqua naturale.', 'Una bottiglia di acqua naturale, per favore.', 'Una bottiglia d\'acqua naturale, per favore.', 'Dell\'acqua, per favore. Naturale.', 'Vorrei dell\'acqua naturale.', 'Vorrei un\'acqua naturale.', 'Per me acqua naturale, grazie.', 'Per me dell\'acqua naturale, per favore.', 'Dell\'acqua frizzante, per favore.', 'Acqua frizzante, per favore.', 'Un\'acqua frizzante, per favore.', 'Acqua frizzante, grazie.', 'Acqua frizzante.', 'Dell\'acqua frizzante.', 'Un\'acqua frizzante.', 'Una bottiglia di acqua frizzante, per favore.', 'Acqua, per favore.', 'Dell\'acqua, per favore.', 'Un\'acqua, per favore.'] },
+          { t: 'Acqua naturale, grazie.', alt: ['Dell\'acqua naturale.', 'Un\'acqua naturale.', 'Acqua naturale.', 'Una bottiglia di acqua naturale, per favore.', 'Una bottiglia d\'acqua naturale, per favore.', 'Dell\'acqua, per favore. Naturale.', 'Vorrei dell\'acqua naturale.', 'Vorrei un\'acqua naturale.', 'Per me acqua naturale, grazie.', 'Per me dell\'acqua naturale, per favore.', 'Acqua naturale e vino rosso, per favore.', 'Dell\'acqua naturale e del vino rosso, per favore.', 'Acqua, per favore.', 'Dell\'acqua, per favore.', 'Un\'acqua, per favore.'] },
           'it23:una_bottiglia_di_vino_rosso',
-          { t: 'Del vino rosso, per favore.', alt: ['Un vino rosso, per favore.', 'Vino rosso, per favore.', 'Un po\' di vino rosso, per favore.', 'Vorrei del vino rosso.', 'Vorrei un vino rosso.', 'Un vino rosso.', 'Del vino rosso.', 'Per me vino rosso, grazie.', 'Per me del vino rosso, per favore.', 'Un rosso, per favore.', 'Vino rosso, grazie.', 'Un po\' di vino rosso.', 'Mezzo litro di vino rosso, per favore.', 'Un bicchiere di vino rosso, per favore.', 'Un bicchiere di vino rosso.', 'Un bicchiere di rosso, per favore.', 'Vorrei un bicchiere di vino rosso.', 'Mezza bottiglia di vino rosso, per favore.', 'Una birra, per favore.', 'Vorrei una birra.', 'Per me una birra, grazie.'] },
+          { t: 'Del vino rosso, per favore.', alt: ['Un vino rosso, per favore.', 'Vino rosso, per favore.', 'Un po\' di vino rosso, per favore.', 'Vorrei del vino rosso.', 'Vorrei un vino rosso.', 'Un vino rosso.', 'Del vino rosso.', 'Per me vino rosso, grazie.', 'Per me del vino rosso, per favore.', 'Un rosso, per favore.', 'Vino rosso, grazie.', 'Un po\' di vino rosso.', 'Mezzo litro di vino rosso, per favore.', 'Un bicchiere di vino rosso, per favore.', 'Un bicchiere di vino rosso.', 'Un bicchiere di rosso, per favore.', 'Vorrei un bicchiere di vino rosso.', 'Mezza bottiglia di vino rosso, per favore.'] },
         ],
         model: 'Dell\'acqua naturale, per favore.',
       },
@@ -608,10 +608,10 @@ export default [
         app: ['Allora, tutto bene? Le porto qualcos\'altro?', 'Tutto bene? Le porto qualcos\'altro? Un caffè?'],
         task: { en: 'Say it was all delicious, thank you — and ask for the bill.', he: 'אמרו שהכול היה טעים מאוד, תודה — ובקשו את החשבון.' },
         accept: [
-          { t: 'Sì, tutto buonissimo, grazie! Il conto, per favore.', alt: ['Tutto buonissimo, grazie! Il conto, per favore.', 'Sì, è tutto buonissimo, grazie! Il conto, per favore.', 'Sì, buonissimo, grazie! Il conto, per favore.', 'Buonissimo, grazie! Il conto, per favore.', 'Sì, tutto buonissimo! Il conto, per favore.', 'Sì, grazie, tutto buonissimo. Il conto, per favore.', 'Sì, tutto ottimo, grazie! Il conto, per favore.', 'Sì, molto buono, grazie. Il conto, per favore.', 'Sì, era tutto buonissimo. Il conto, per favore.', 'Era tutto buonissimo, grazie. Il conto, per favore.', 'Tutto buonissimo, grazie. Mi porta il conto, per favore?', 'Sì, tutto buonissimo, grazie! Posso avere il conto?', 'Sì, tutto buonissimo, grazie! No, niente. Il conto, per favore.', 'Sì, tutto buonissimo, grazie! Solo il conto, per favore.', 'Tutto buonissimo! Il conto, per favore.', 'Sì, tutto buonissimo. Il conto, per cortesia.'] },
+          { t: 'Sì, tutto buonissimo, grazie! Il conto, per favore.', alt: ['Tutto buonissimo, grazie! Il conto, per favore.', 'Sì, è tutto buonissimo, grazie! Il conto, per favore.', 'Sì, buonissimo, grazie! Il conto, per favore.', 'Buonissimo, grazie! Il conto, per favore.', 'Sì, tutto buonissimo! Il conto, per favore.', 'Sì, grazie, tutto buonissimo. Il conto, per favore.', 'Sì, tutto ottimo, grazie! Il conto, per favore.', 'Sì, molto buono, grazie. Il conto, per favore.', 'Sì, era tutto buonissimo. Il conto, per favore.', 'Era tutto buonissimo, grazie. Il conto, per favore.', 'Tutto buonissimo, grazie. Mi porta il conto, per favore?', 'Sì, tutto buonissimo, grazie! Posso avere il conto?', 'Sì, tutto buonissimo, grazie! No, niente. Il conto, per favore.', 'Sì, tutto buonissimo, grazie! Solo il conto, per favore.', 'Tutto buonissimo! Il conto, per favore.', 'Sì, tutto buonissimo. Il conto, per cortesia.', 'Era tutto buonissimo. Il conto, per favore.', 'Sì, molto buono! Il conto, per favore.', 'Tutto buonissimo! Mi porta il conto?'] },
           'it32:si_tutto_buonissimo',
           'it04:il_conto_per_favore',
-          { t: 'No, grazie. Il conto, per favore.', alt: ['No, grazie, basta così. Il conto, per favore.', 'Basta così, grazie. Il conto, per favore.', 'No, grazie mille. Il conto, per favore.', 'No, niente, grazie. Il conto, per favore.', 'Solo il conto, per favore.', 'No, solo il conto, grazie.', 'Mi porta il conto, per favore?', 'Posso avere il conto, per favore?'] },
+          { t: 'No, grazie. Il conto, per favore.', alt: ['No, grazie, basta così. Il conto, per favore.', 'Basta così, grazie. Il conto, per favore.', 'No, grazie mille. Il conto, per favore.', 'No, niente, grazie. Il conto, per favore.', 'Solo il conto, per favore.', 'No, solo il conto, grazie.', 'Mi porta il conto, per favore?', 'Posso avere il conto, per favore?', 'Sì, tutto bene, grazie. Il conto, per favore.', 'Tutto bene, grazie. Il conto, per favore.'] },
         ],
         model: 'Sì, tutto buonissimo, grazie! Il conto, per favore.',
       },
@@ -621,7 +621,7 @@ export default [
         task: { en: 'That went by fast. Ask them to say it again.', he: 'זה עבר מהר. בקשו שיגידו את זה שוב.' },
         repair: true,
         accept: [
-          { t: 'Scusi, quant\'è?', alt: ['Scusi, quanto fa?', 'Scusi, quanto?', 'Quant\'è, scusi?', 'Scusi, quanto fa in tutto?', 'Scusi, quant\'è in tutto?', 'Scusi, quanto costa?', 'Scusi, può ripetere?', 'Scusi, non ho capito.', 'Più piano, per favore.', 'Scusi, quanto ha detto?'] },
+          { t: 'Scusi, quant\'è?', alt: ['Scusi, quanto fa?', 'Scusi, quanto?', 'Quant\'è, scusi?', 'Scusi, quanto fa in tutto?', 'Scusi, quant\'è in tutto?', 'Scusi, quanto costa?', 'Scusi, può ripetere?', 'Scusi, non ho capito.', 'Più piano, per favore.', 'Scusi, quanto ha detto?', 'Può ripetere?'] },
           'it11:quanto_fa',
           'it10:puo_ripetere',
           'it10:come_scusi',
@@ -634,7 +634,7 @@ export default [
         task: { en: 'Ask whether there is a cover charge.', he: 'שאלו אם משלמים גם דמי שולחן.' },
         accept: [
           'it32:c_e_il_coperto',
-          { t: 'Va bene. C\'è il coperto?', alt: ['Grazie. C\'è il coperto?', 'Ok. C\'è il coperto?', 'E il coperto?', 'C\'è anche il coperto?', 'Il coperto è incluso?', 'Con il coperto?', 'È con il coperto?', 'Scusi, c\'è il coperto?', 'Va bene. E il coperto?', 'Si paga il coperto?', 'Va bene. Si paga il coperto?'] },
+          { t: 'Va bene. C\'è il coperto?', alt: ['Grazie. C\'è il coperto?', 'Ok. C\'è il coperto?', 'E il coperto?', 'C\'è anche il coperto?', 'Il coperto è incluso?', 'Con il coperto?', 'È con il coperto?', 'Scusi, c\'è il coperto?', 'Va bene. E il coperto?', 'Si paga il coperto?', 'Va bene. Si paga il coperto?', 'Il coperto è compreso?', 'Grazie. Il coperto è compreso?'] },
         ],
         model: 'Va bene. C\'è il coperto?',
       },
@@ -642,7 +642,7 @@ export default [
         app: ['Sì, il coperto è due euro: è già nel conto. Paga in contanti o con la carta?', 'Sì, sono due euro, ma è già nel conto. In contanti o con la carta?'],
         task: { en: 'Pay cash and tell them to keep the change — or ask whether you can pay by card.', he: 'שלמו במזומן ואמרו להם לשמור את העודף — או שאלו אם אפשר לשלם בכרטיס.' },
         accept: [
-          { t: 'In contanti. Tenga il resto.', alt: ['In contanti. Ecco, tenga il resto.', 'Pago in contanti. Tenga il resto.', 'In contanti. Ecco a Lei. Tenga il resto.', 'Contanti. Tenga il resto.', 'In contanti, grazie. Tenga il resto.', 'Pago in contanti. Ecco, tenga pure il resto.', 'In contanti. Tenga pure il resto.', 'Ecco. Tenga il resto.', 'Ecco a Lei. Tenga il resto.', 'Ecco venti euro. Tenga il resto.', 'Ecco venticinque euro. Tenga il resto.', 'In contanti. Ecco venti euro: tenga il resto.', 'In contanti.', 'Contanti.', 'In contanti, grazie.'] },
+          { t: 'In contanti. Tenga il resto.', alt: ['In contanti. Ecco, tenga il resto.', 'Pago in contanti. Tenga il resto.', 'In contanti. Ecco a Lei. Tenga il resto.', 'Contanti. Tenga il resto.', 'In contanti, grazie. Tenga il resto.', 'Pago in contanti. Ecco, tenga pure il resto.', 'In contanti. Tenga pure il resto.', 'Ecco. Tenga il resto.', 'Ecco a Lei. Tenga il resto.', 'Ecco venticinque euro. Tenga il resto.', 'In contanti. Ecco venticinque euro: tenga il resto.', 'In contanti.', 'Contanti.', 'In contanti, grazie.', 'Ecco, tenga pure il resto.', 'Ecco a Lei, tenga pure il resto.', 'In contanti, grazie. Tenga pure il resto.', 'Tenga pure il resto, grazie.', 'Il resto è per Lei.'] },
           'it32:pago_in_contanti',
           'it32:tenga_il_resto',
           'it22:posso_pagare_con_la_carta',
@@ -654,7 +654,7 @@ export default [
         app: ['Grazie mille! Ecco lo scontrino. Arrivederci, e buona giornata!', 'Grazie a Lei! Ecco lo scontrino. Buona serata!'],
         task: { en: 'Thank them and say goodbye.', he: 'הודו ואמרו להתראות.' },
         accept: [
-          { t: 'Grazie, arrivederci!', alt: ['Grazie mille, arrivederci!', 'Grazie, buona giornata!', 'Grazie, buona serata!', 'Grazie mille, buona giornata!', 'Grazie mille, buona serata!', 'Grazie, altrettanto!', 'Grazie, altrettanto! Arrivederci.', 'Grazie, anche a Lei!', 'Arrivederci, grazie!', 'Grazie, tutto buonissimo. Arrivederci!', 'Grazie a Lei! Arrivederci!', 'Buona giornata!', 'Buona serata!'] },
+          { t: 'Grazie, arrivederci!', alt: ['Grazie mille, arrivederci!', 'Grazie, buona giornata!', 'Grazie, buona serata!', 'Grazie mille, buona giornata!', 'Grazie mille, buona serata!', 'Grazie, altrettanto!', 'Grazie, altrettanto! Arrivederci.', 'Grazie, anche a Lei!', 'Arrivederci, grazie!', 'Grazie, tutto buonissimo. Arrivederci!', 'Grazie a Lei! Arrivederci!', 'Buona giornata!', 'Buona serata!', 'Grazie, anche a Lei. Arrivederci!'] },
           'it01:arrivederci',
           'it31:grazie_altrettanto',
           'it31:grazie_mille',
@@ -675,13 +675,13 @@ export default [
         task: { en: 'Say the shower in your room does not work — or that it is too noisy.', he: 'אמרו שהמקלחת בחדר לא עובדת — או שיש יותר מדי רעש.' },
         accept: [
           'it34:la_doccia_non_funziona',
-          { t: 'Scusi, la doccia non funziona.', alt: ['Buonasera. La doccia non funziona.', 'Buonasera, scusi: la doccia non funziona.', 'No, la doccia non funziona.', 'Scusi, in camera la doccia non funziona.', 'La doccia in camera non funziona.', 'Scusi, la doccia in camera non funziona.', 'Scusi, c\'è un problema: la doccia non funziona.', 'C\'è un problema: la doccia non funziona.', 'Buonasera. C\'è un problema in camera: la doccia non funziona.', 'Scusi, la doccia non funziona, e non c\'è acqua calda.', 'La doccia non funziona, e non c\'è acqua calda.', 'Scusi, non funziona la doccia.'] },
+          { t: 'Scusi, la doccia non funziona.', alt: ['Buonasera. La doccia non funziona.', 'Buonasera, scusi: la doccia non funziona.', 'No, la doccia non funziona.', 'Scusi, in camera la doccia non funziona.', 'La doccia in camera non funziona.', 'Scusi, la doccia in camera non funziona.', 'Scusi, c\'è un problema: la doccia non funziona.', 'C\'è un problema: la doccia non funziona.', 'Buonasera. C\'è un problema in camera: la doccia non funziona.', 'Scusi, la doccia non funziona, e non c\'è acqua calda.', 'La doccia non funziona, e non c\'è acqua calda.', 'Scusi, non funziona la doccia.', 'Buonasera. Nella mia camera la doccia non funziona.', 'La doccia della mia camera non funziona.', 'Buonasera, ho un problema: la doccia non funziona.'] },
           'it34:non_c_e_acqua_calda',
-          { t: 'Scusi, non c\'è acqua calda.', alt: ['No, non c\'è acqua calda.', 'Buonasera. Non c\'è acqua calda.', 'Scusi, in camera non c\'è acqua calda.', 'C\'è un problema: non c\'è acqua calda.', 'Scusi, non c\'è l\'acqua calda.', 'Scusi, c\'è un problema: non c\'è acqua calda.'] },
+          { t: 'Scusi, non c\'è acqua calda.', alt: ['No, non c\'è acqua calda.', 'Buonasera. Non c\'è acqua calda.', 'Scusi, in camera non c\'è acqua calda.', 'C\'è un problema: non c\'è acqua calda.', 'Scusi, non c\'è l\'acqua calda.', 'Scusi, c\'è un problema: non c\'è acqua calda.', 'Buonasera, ho un problema: non c\'è acqua calda.'] },
           'it34:l_aria_condizionata_non_funziona',
-          { t: 'Scusi, l\'aria condizionata non funziona.', alt: ['No, l\'aria condizionata non funziona.', 'Buonasera. L\'aria condizionata non funziona.', 'Scusi, in camera l\'aria condizionata non funziona.', 'C\'è un problema: l\'aria condizionata non funziona.'] },
+          { t: 'Scusi, l\'aria condizionata non funziona.', alt: ['No, l\'aria condizionata non funziona.', 'Buonasera. L\'aria condizionata non funziona.', 'Scusi, in camera l\'aria condizionata non funziona.', 'C\'è un problema: l\'aria condizionata non funziona.', 'Buonasera, ho un problema: l\'aria condizionata non funziona.'] },
           'it34:c_e_troppo_rumore',
-          { t: 'Scusi, c\'è troppo rumore.', alt: ['No, c\'è troppo rumore.', 'Buonasera. C\'è troppo rumore.', 'Scusi, in camera c\'è troppo rumore.', 'C\'è un problema: c\'è troppo rumore.', 'Scusi, c\'è troppo rumore in camera.', 'C\'è troppo rumore in camera.', 'Buonasera, scusi: in camera c\'è troppo rumore.', 'Scusi, c\'è un problema: c\'è troppo rumore.'] },
+          { t: 'Scusi, c\'è troppo rumore.', alt: ['No, c\'è troppo rumore.', 'Buonasera. C\'è troppo rumore.', 'Scusi, in camera c\'è troppo rumore.', 'C\'è un problema: c\'è troppo rumore.', 'Scusi, c\'è troppo rumore in camera.', 'C\'è troppo rumore in camera.', 'Buonasera, scusi: in camera c\'è troppo rumore.', 'Scusi, c\'è un problema: c\'è troppo rumore.', 'Buonasera. In camera c\'è troppo rumore.', 'No, c\'è troppo rumore in camera.', 'Buonasera, ho un problema: c\'è troppo rumore.'] },
         ],
         // the noise: a room on the street, so another room; anything broken: which room first
         next: { 6: 2, 7: 2 },
@@ -691,7 +691,7 @@ export default [
         app: ['Ah, mi dispiace! Che camera è?', 'Davvero? Mi dispiace tanto. Che camera è?'],
         task: { en: 'Say your room number: 24.', he: 'אמרו את מספר החדר: 24.' },
         accept: [
-          { slot: 'number', t: 'La ventiquattro.', alt: ['Camera ventiquattro.', 'La camera ventiquattro.', 'È la ventiquattro.', 'È la camera ventiquattro.', 'La numero ventiquattro.', 'Numero ventiquattro.', 'Ventiquattro.'] },
+          { slot: 'number', t: 'La ventiquattro.', alt: ['Camera ventiquattro.', 'La camera ventiquattro.', 'È la ventiquattro.', 'È la camera ventiquattro.', 'La numero ventiquattro.', 'Numero ventiquattro.', 'Ventiquattro.', 'La mia camera è la ventiquattro.', 'Sono nella camera ventiquattro.', 'La mia è la ventiquattro.'] },
         ],
         next: { 0: 3 },
         model: 'La ventiquattro.',
@@ -700,7 +700,7 @@ export default [
         app: ['Eh, sì: la camera è sulla strada, mi dispiace.', 'Il rumore? Eh, sì, è la strada… mi dispiace tanto.'],
         task: { en: 'Ask whether you can change rooms.', he: 'שאלו אם אפשר להחליף חדר.' },
         accept: [
-          { t: 'Posso cambiare camera?', alt: ['Scusi, posso cambiare camera?', 'Posso cambiare la camera?', 'Si può cambiare camera?', 'È possibile cambiare camera?', 'Sarebbe possibile cambiare camera?', 'Potrei cambiare camera?', 'Posso avere un\'altra camera?', 'C\'è un\'altra camera?', 'C\'è un\'altra camera libera?', 'Avete un\'altra camera?', 'Avete un\'altra camera libera?', 'Allora posso cambiare camera?', 'Va bene. Posso cambiare camera?', 'Mi dispiace, ma posso cambiare camera?', 'Ci sono altre camere libere?', 'Vorrei cambiare camera.', 'Vorrei cambiare camera, per favore.'] },
+          { t: 'Posso cambiare camera?', alt: ['Scusi, posso cambiare camera?', 'Posso cambiare la camera?', 'Si può cambiare camera?', 'È possibile cambiare camera?', 'Sarebbe possibile cambiare camera?', 'Potrei cambiare camera?', 'Posso avere un\'altra camera?', 'C\'è un\'altra camera?', 'C\'è un\'altra camera libera?', 'Avete un\'altra camera?', 'Avete un\'altra camera libera?', 'Allora posso cambiare camera?', 'Va bene. Posso cambiare camera?', 'Mi dispiace, ma posso cambiare camera?', 'Ci sono altre camere libere?', 'Vorrei cambiare camera.', 'Vorrei cambiare camera, per favore.', 'Vorrei un\'altra camera.', 'Vorrei un\'altra camera, per favore.'] },
         ],
         model: 'Posso cambiare camera?',
       },
@@ -708,7 +708,7 @@ export default [
         app: ['Allora… c\'è un\'altra camera libera, al quarto piano. Va bene?', 'Un momento… Ecco: c\'è una camera libera al quarto piano. Le va bene?'],
         task: { en: 'Say yes, that is fine — thank you.', he: 'אמרו שכן, זה בסדר — תודה.' },
         accept: [
-          { t: 'Sì, va bene, grazie.', alt: ['Va bene, grazie.', 'Sì, grazie.', 'Sì, va benissimo, grazie.', 'Sì, perfetto. Grazie mille!', 'Perfetto, grazie!', 'Sì, certo. Grazie!', 'Va bene, grazie mille.', 'Sì, grazie mille.', 'Sì, va bene. Grazie, è molto gentile.', 'Sì, sì, va bene!', 'Benissimo, grazie!', 'Ok, grazie.', 'Sì, mi va bene, grazie.', 'Certo, va bene.', 'Sì, mi va bene.', 'Va bene.', 'Sì, va bene.'] },
+          { t: 'Sì, va bene, grazie.', alt: ['Va bene, grazie.', 'Sì, grazie.', 'Sì, va benissimo, grazie.', 'Sì, perfetto. Grazie mille!', 'Perfetto, grazie!', 'Sì, certo. Grazie!', 'Va bene, grazie mille.', 'Sì, grazie mille.', 'Sì, va bene. Grazie, è molto gentile.', 'Sì, sì, va bene!', 'Benissimo, grazie!', 'Ok, grazie.', 'Sì, mi va bene, grazie.', 'Certo, va bene.', 'Sì, mi va bene.', 'Va bene.', 'Sì, va bene.', 'Va benissimo, grazie mille!', 'Sì, perfetto!'] },
           'it09:e_molto_gentile',
           'it31:grazie_mille',
         ],
@@ -726,24 +726,24 @@ export default [
           'it10:come_scusi',
           'it10:cosa_vuol_dire',
           { t: 'Scusi, cosa vuol dire ascensore?', alt: ['Cosa vuol dire ascensore?', 'Che cosa vuol dire ascensore?', 'Ascensore? Cosa vuol dire?', 'Scusi, che cos\'è l\'ascensore?', 'Che cos\'è l\'ascensore?', 'Cos\'è l\'ascensore?', 'L\'ascensore? Cos\'è?', 'Cosa significa ascensore?', 'Ascensore?', 'Scusi, cosa vuol dire?'] },
-          { t: 'Scusi, può ripetere?', alt: ['Scusi, può ripetere, per favore?', 'Scusi, può ripetere più piano?', 'Può ripetere più piano, per favore?', 'Più piano, per favore.', 'Scusi, più piano, per favore.', 'Scusi, non ho capito.', 'Scusi?'] },
+          { t: 'Scusi, può ripetere?', alt: ['Scusi, può ripetere, per favore?', 'Scusi, può ripetere più piano?', 'Può ripetere più piano, per favore?', 'Più piano, per favore.', 'Scusi, più piano, per favore.', 'Scusi, non ho capito.', 'Scusi?', 'Può ripetere?'] },
         ],
         model: 'Scusi, può ripetere?',
       },
       {
         app: ['L\'ascensore non funziona: per il quarto piano, oggi si va a piedi. Mi dispiace!', 'Per andare al quarto piano… l\'ascensore oggi non funziona. Deve andare a piedi.'],
-        task: { en: 'Say no problem — and ask whether you can leave your suitcase here for now.', he: 'אמרו שאין בעיה — ושאלו אם אפשר להשאיר כאן את המזוודה בינתיים.' },
+        task: { en: 'Say no problem — and ask what time you have to check out.', he: 'אמרו שאין בעיה — ושאלו עד איזו שעה צריך לפנות את החדר.' },
         accept: [
-          'it34:posso_lasciare_la_valigia_qui',
-          { t: 'Non c\'è problema. Posso lasciare la valigia qui?', alt: ['Nessun problema. Posso lasciare la valigia qui?', 'Va bene. Posso lasciare la valigia qui?', 'Non c\'è problema. Posso lasciare qui la valigia?', 'Ok, non c\'è problema. Posso lasciare la valigia qui?', 'Ah, ho capito! Posso lasciare la valigia qui?', 'Non c\'è problema. Ma posso lasciare la valigia qui?', 'Allora posso lasciare la valigia qui?', 'Va bene. Ma posso lasciare qui la valigia?', 'Nessun problema. Posso lasciare qui la valigia?', 'Non c\'è problema. Posso lasciare la valigia qua?', 'Non c\'è problema. Posso lasciare qua la valigia?', 'Non c\'è problema, grazie. Posso lasciare la valigia qui?', 'Va bene. Posso lasciare qui la valigia, per favore?', 'Non c\'è problema. Posso lasciare la valigia qui, per adesso?'] },
+          'it34:a_che_ora_devo_lasciare_la_camera',
+          { t: 'Non c\'è problema. A che ora devo lasciare la camera?', alt: ['Nessun problema. A che ora devo lasciare la camera?', 'Va bene. A che ora devo lasciare la camera?', 'Ok, non c\'è problema. A che ora devo lasciare la camera?', 'Non c\'è problema, grazie. A che ora devo lasciare la camera?', 'Va bene, grazie. A che ora devo lasciare la camera?', 'Ah, ho capito! A che ora devo lasciare la camera?', 'Non c\'è problema. E a che ora devo lasciare la camera?', 'Va bene. E a che ora devo lasciare la camera?', 'Allora a che ora devo lasciare la camera?', 'Non c\'è problema. Entro che ora devo lasciare la camera?', 'Non c\'è problema. A che ora bisogna lasciare la camera?', 'Non c\'è problema. Quando devo lasciare la camera?', 'Non c\'è problema. A che ora è il check-out?', 'A che ora è il check-out?'] },
         ],
-        model: 'Non c\'è problema. Posso lasciare la valigia qui?',
+        model: 'Non c\'è problema. A che ora devo lasciare la camera?',
       },
       {
-        app: ['Certo, la lasci pure qui. Buona serata!', 'Sì, certo, nessun problema. Buona serata!'],
+        app: ['Domenica, alle dieci. Buona serata!', 'Alle dieci e mezza. Buona serata!'],
         task: { en: 'Thank them, and wish them a good evening too.', he: 'הודו, ואחלו גם להם ערב טוב.' },
         accept: [
-          { t: 'Grazie mille, buona serata!', alt: ['Grazie, buona serata!', 'Grazie mille! Buona serata!', 'Grazie, è molto gentile. Buona serata!', 'Grazie, anche a Lei!', 'Grazie, altrettanto!', 'Grazie mille, altrettanto!', 'Buona serata, grazie!', 'Grazie! Buona serata anche a Lei.', 'Grazie mille. Buona serata anche a Lei!', 'Grazie, buonanotte!', 'Grazie mille, buonanotte!', 'Buona serata anche a Lei!', 'Buona serata!'] },
+          { t: 'Grazie mille, buona serata!', alt: ['Grazie, buona serata!', 'Grazie mille! Buona serata!', 'Grazie, è molto gentile. Buona serata!', 'Grazie, anche a Lei!', 'Grazie, altrettanto!', 'Grazie mille, altrettanto!', 'Buona serata, grazie!', 'Grazie! Buona serata anche a Lei.', 'Grazie mille. Buona serata anche a Lei!', 'Grazie, buonanotte!', 'Grazie mille, buonanotte!', 'Buona serata anche a Lei!', 'Buona serata!', 'Grazie mille. Anche a Lei!', 'Grazie, anche a Lei. Buona serata!'] },
           'it31:grazie_altrettanto',
           'it31:buona_serata',
           'it09:e_molto_gentile',
@@ -763,7 +763,7 @@ export default [
         task: { en: 'You do not know this number. Answer, and ask who is speaking.', he: 'אתם לא מכירים את המספר. ענו, ושאלו מי מדבר.' },
         accept: [
           'it35:pronto_chi_parla',
-          { t: 'Ciao… scusa, chi parla?', alt: ['Scusa, chi parla?', 'Chi parla?', 'Scusa, chi è?', 'Ciao, chi è?', 'Ciao! Chi parla?', 'Ciao, chi parla?', 'Scusa, chi sei?', 'Chi sei?', 'Ciao… chi sei?', 'Pronto, chi parla?', 'Scusi, chi parla?', 'Scusi, chi è?', 'Sì, pronto? Chi parla?', 'Pronto? Scusa, chi parla?', 'Pronto? Chi sei?', 'Ciao, scusa, chi sei?'] },
+          { t: 'Ciao… scusa, chi parla?', alt: ['Scusa, chi parla?', 'Chi parla?', 'Scusa, chi è?', 'Ciao, chi è?', 'Ciao! Chi parla?', 'Ciao, chi parla?', 'Scusa, chi sei?', 'Chi sei?', 'Ciao… chi sei?', 'Pronto, chi parla?', 'Scusi, chi parla?', 'Scusi, chi è?', 'Sì, pronto? Chi parla?', 'Pronto? Scusa, chi parla?', 'Pronto? Chi sei?', 'Ciao, scusa, chi sei?', 'Pronto? Scusa, chi sei?', 'Scusa, ma chi sei?', 'Scusa, ma chi parla?'] },
           'it02:chi_e',
         ],
         model: 'Pronto? Chi parla?',
@@ -772,10 +772,10 @@ export default [
         app: ['Sono Luca! Ti chiamo dal treno. Hai un minuto?', 'Sono io, Luca! Sono sul treno. Hai un minuto?'],
         task: { en: 'Say hi to Luca: yes, you have a minute — or say sorry, you cannot talk right now.', he: 'אמרו שלום ללוקה: כן, יש לכם דקה — או אמרו שסליחה, אתם לא יכולים לדבר עכשיו.' },
         accept: [
-          { t: 'Ciao, Luca! Sì, certo.', alt: ['Ciao, Luca! Sì.', 'Ciao! Sì, certo.', 'Sì, certo! Ciao, Luca.', 'Ciao, Luca! Certo!', 'Sì, ho un minuto.', 'Ciao, Luca! Sì, ho un minuto.', 'Ciao, Luca! Sì, dimmi.', 'Sì, dimmi.', 'Ciao, Luca! Sì, va bene.', 'Ciao! Sì, ho tempo.', 'Ciao, Luca! Sì, ho tempo.', 'Ciao, Luca! Sì, certo. Dove sei?', 'Ciao, Luca! Come stai?', 'Ciao, Luca! Sì, certo. Come stai?', 'Sì, certo.'] },
+          { t: 'Ciao, Luca! Sì, certo.', alt: ['Ciao, Luca! Sì.', 'Ciao! Sì, certo.', 'Sì, certo! Ciao, Luca.', 'Ciao, Luca! Certo!', 'Sì, ho un minuto.', 'Ciao, Luca! Sì, ho un minuto.', 'Ciao, Luca! Sì, dimmi.', 'Sì, dimmi.', 'Ciao, Luca! Sì, va bene.', 'Ciao! Sì, ho tempo.', 'Ciao, Luca! Sì, ho tempo.', 'Ciao, Luca! Sì, certo. Dove sei?', 'Ciao, Luca! Come stai?', 'Ciao, Luca! Sì, certo. Come stai?', 'Sì, certo.', 'Certo! Dimmi.', 'Ciao, Luca! Dimmi.'] },
           'it10:certo',
           'it35:scusa_adesso_non_posso_parlare',
-          { t: 'Ciao, Luca! Scusa, adesso non posso parlare.', alt: ['Ciao, Luca! Scusa, ora non posso parlare.', 'Scusa, Luca, adesso non posso parlare.', 'Ciao! Scusa, adesso non posso parlare.', 'Ciao, Luca! Mi dispiace, adesso non posso parlare.', 'Mi dispiace, adesso non posso parlare.', 'Scusa, adesso non ho tempo.', 'Ciao, Luca! Scusa, adesso non ho tempo.', 'Ciao, Luca! Scusa, adesso non posso.', 'Scusa, adesso non posso.', 'No, scusa, adesso non posso parlare.', 'Ciao, Luca! Scusa, sono al lavoro. Adesso non posso parlare.'] },
+          { t: 'Ciao, Luca! Scusa, adesso non posso parlare.', alt: ['Ciao, Luca! Scusa, ora non posso parlare.', 'Scusa, Luca, adesso non posso parlare.', 'Ciao! Scusa, adesso non posso parlare.', 'Ciao, Luca! Mi dispiace, adesso non posso parlare.', 'Mi dispiace, adesso non posso parlare.', 'Scusa, adesso non ho tempo.', 'Ciao, Luca! Scusa, adesso non ho tempo.', 'Ciao, Luca! Scusa, adesso non posso.', 'Scusa, adesso non posso.', 'No, scusa, adesso non posso parlare.', 'Ciao, Luca! Scusa, sono al lavoro. Adesso non posso parlare.', 'Ciao, Luca! Adesso non posso parlare.', 'Scusa, Luca, adesso non posso.'] },
         ],
         // busy: he asks you to call back
         next: { 2: 4, 3: 4 },
@@ -788,7 +788,7 @@ export default [
         repair: true,
         accept: [
           'it35:non_ti_sento_bene',
-          { t: 'Luca, non ti sento bene.', alt: ['Scusa, non ti sento bene.', 'Non ti sento.', 'Luca, non ti sento.', 'Pronto? Non ti sento bene.', 'Non ti sento bene. Puoi ripetere?', 'Scusa, non ti sento. Puoi ripetere?', 'Non ti sento bene: qui c\'è poco campo.', 'Pronto? Luca? Non ti sento.', 'No, non ti sento bene.', 'Come? Non ti sento.', 'Scusa, puoi ripetere?', 'Pronto? Pronto?'] },
+          { t: 'Luca, non ti sento bene.', alt: ['Scusa, non ti sento bene.', 'Non ti sento.', 'Luca, non ti sento.', 'Pronto? Non ti sento bene.', 'Non ti sento bene. Puoi ripetere?', 'Scusa, non ti sento. Puoi ripetere?', 'Non ti sento bene: qui c\'è poco campo.', 'Pronto? Luca? Non ti sento.', 'No, non ti sento bene.', 'Come? Non ti sento.', 'Scusa, puoi ripetere?', 'Pronto? Pronto?', 'Pronto? Non ti sento!', 'C\'è poco campo.', 'Luca, non ti sento! Puoi ripetere?'] },
           'it35:qui_c_e_poco_campo',
           'it10:puoi_ripetere',
           'it10:puoi_parlare_piu_piano',
@@ -800,7 +800,7 @@ export default [
         app: ['Mi senti adesso? Il treno arriva a Bologna alle otto. Mi vieni a prendere alla stazione?', 'Adesso mi senti? Stasera arrivo a Bologna, alle nove. Mi vieni a prendere alla stazione?'],
         task: { en: 'Say yes, gladly — see you at the station.', he: 'אמרו שכן, בשמחה — נתראה בתחנה.' },
         accept: [
-          { t: 'Sì, volentieri! Ci vediamo alla stazione.', alt: ['Sì, certo! Ci vediamo alla stazione.', 'Volentieri! Ci vediamo alla stazione.', 'Certo! Ci vediamo alla stazione.', 'Sì, ti sento. Volentieri!', 'Sì, vengo volentieri.', 'Sì, certo, vengo!', 'Certo, vengo alla stazione.', 'Sì, vengo alla stazione.', 'Va bene, ci vediamo alla stazione!', 'Ci vediamo alla stazione!', 'Sì, ti sento. Certo, vengo!', 'Sì, vengo. A stasera!', 'Volentieri! A stasera!', 'Sì, certo! A stasera!', 'Sì, ci sto!', 'Certo! Vengo volentieri.', 'Sì, vengo!'] },
+          { t: 'Sì, volentieri! Ci vediamo alla stazione.', alt: ['Sì, certo! Ci vediamo alla stazione.', 'Volentieri! Ci vediamo alla stazione.', 'Certo! Ci vediamo alla stazione.', 'Sì, ti sento. Volentieri!', 'Sì, vengo volentieri.', 'Sì, certo, vengo!', 'Certo, vengo alla stazione.', 'Sì, vengo alla stazione.', 'Va bene, ci vediamo alla stazione!', 'Ci vediamo alla stazione!', 'Sì, ti sento. Certo, vengo!', 'Sì, vengo. A stasera!', 'Volentieri! A stasera!', 'Sì, certo! A stasera!', 'Sì, ci sto!', 'Certo! Vengo volentieri.', 'Sì, vengo!', 'Sì, ti vengo a prendere!', 'Certo, ti vengo a prendere.', 'Sì, ti vengo a prendere alla stazione.', 'Sì, adesso ti sento. Volentieri!', 'Sì, ti sento. Vengo volentieri!', 'Va bene, vengo alla stazione.', 'Certo! Ci vediamo stasera alla stazione.'] },
           'it27:volentieri',
           'it27:ci_sto',
           'it10:certo',
@@ -815,7 +815,7 @@ export default [
           'it35:ti_richiamo_tra_cinque_minuti',
           { t: 'Sì, ti richiamo tra cinque minuti.', alt: ['Sì, certo. Ti richiamo tra cinque minuti.', 'Certo, ti richiamo tra cinque minuti.', 'Sì, sì, ti richiamo tra cinque minuti.', 'Sì, ti richiamo fra cinque minuti.', 'Va bene, ti richiamo tra cinque minuti.', 'Sì, tra cinque minuti ti richiamo.', 'Certo! Tra cinque minuti, va bene?', 'Sì, tra cinque minuti.', 'Sì, ti richiamo tra dieci minuti.', 'Sì, ti richiamo dopo.', 'Sì, ti richiamo più tardi.', 'Certo, ti richiamo dopo.', 'Sì, ti richiamo tra cinque minuti. Ciao!'] },
           'it35:ti_mando_un_messaggio_su_whatsapp',
-          { t: 'No, ti mando un messaggio su WhatsApp.', alt: ['Sì, o ti mando un messaggio su WhatsApp.', 'Ti scrivo su WhatsApp.', 'Va bene, ti scrivo su WhatsApp.', 'Sì, ti mando un WhatsApp.', 'Ti mando un messaggio, va bene?', 'Ti mando un messaggio su WhatsApp, va bene?'] },
+          { t: 'No, ti mando un messaggio su WhatsApp.', alt: ['Sì, oppure ti mando un messaggio su WhatsApp.', 'Ti scrivo su WhatsApp.', 'Va bene, ti scrivo su WhatsApp.', 'Sì, ti mando un WhatsApp.', 'Ti mando un messaggio, va bene?', 'Ti mando un messaggio su WhatsApp, va bene?', 'Sì, ti mando un messaggio.'] },
         ],
         model: 'Sì, ti richiamo tra cinque minuti.',
       },
@@ -824,7 +824,7 @@ export default [
         task: { en: 'Say goodbye: see you later.', he: 'אמרו להתראות: נתראה אחר כך.' },
         accept: [
           'it31:ci_vediamo_dopo',
-          { t: 'Ciao, a dopo!', alt: ['Ciao, ci vediamo dopo!', 'Va bene, a dopo!', 'Ciao, Luca! A dopo!', 'Ciao, a più tardi!', 'Ciao ciao!', 'Ciao, a presto!', 'A stasera!', 'Ciao, a stasera!', 'Ok, ciao!', 'Ciao, Luca!'] },
+          { t: 'Ciao, a dopo!', alt: ['Ciao, ci vediamo dopo!', 'Va bene, a dopo!', 'Ciao, Luca! A dopo!', 'Ciao, a più tardi!', 'Ciao ciao!', 'Ciao, a presto!', 'A stasera!', 'Ciao, a stasera!', 'Ok, ciao!', 'Ciao, Luca!', 'Ciao, ci vediamo stasera!', 'Ci vediamo stasera!'] },
           'it31:ci_vediamo',
           'it31:a_presto',
           'it01:ciao',
@@ -844,7 +844,7 @@ export default [
         task: { en: 'Say someone has stolen your wallet — or that you have lost your passport.', he: 'אמרו שגנבו לכם את הארנק — או שאיבדתם את הדרכון.' },
         accept: [
           'it36:mi_hanno_rubato_il_portafoglio',
-          { t: 'Buongiorno. Mi hanno rubato il portafoglio.', alt: ['Mi hanno rubato il portafoglio. Devo fare una denuncia.', 'Buongiorno. Mi hanno rubato il portafoglio. Devo fare una denuncia.', 'Buongiorno, devo fare una denuncia: mi hanno rubato il portafoglio.', 'Devo fare una denuncia. Mi hanno rubato il portafoglio.', 'Vorrei fare una denuncia. Mi hanno rubato il portafoglio.', 'Buongiorno. Vorrei fare una denuncia: mi hanno rubato il portafoglio.', 'Buongiorno, mi hanno rubato il portafoglio.', 'Scusi, mi hanno rubato il portafoglio.', 'Mi hanno rubato il portafoglio, stamattina.'] },
+          { t: 'Buongiorno. Mi hanno rubato il portafoglio.', alt: ['Mi hanno rubato il portafoglio. Devo fare una denuncia.', 'Buongiorno. Mi hanno rubato il portafoglio. Devo fare una denuncia.', 'Buongiorno, devo fare una denuncia: mi hanno rubato il portafoglio.', 'Devo fare una denuncia. Mi hanno rubato il portafoglio.', 'Vorrei fare una denuncia. Mi hanno rubato il portafoglio.', 'Buongiorno. Vorrei fare una denuncia: mi hanno rubato il portafoglio.', 'Buongiorno, mi hanno rubato il portafoglio.', 'Scusi, mi hanno rubato il portafoglio.', 'Mi hanno rubato il portafoglio, stamattina.', 'Buongiorno, mi hanno rubato il portafoglio in autobus.', 'Mi hanno rubato il portafoglio in autobus.', 'Mi hanno rubato il portafoglio sull\'autobus.'] },
           'it36:ho_perso_il_passaporto',
           { t: 'Buongiorno. Ho perso il passaporto.', alt: ['Buongiorno, ho perso il passaporto.', 'Buongiorno. Ho perso il mio passaporto.', 'Scusi, ho perso il passaporto.', 'Ho perso il passaporto. Mi può aiutare?', 'Buongiorno. Ho perso il passaporto. Mi può aiutare?', 'Buongiorno, ho perso il passaporto. Devo fare una denuncia.', 'Ho perso il passaporto. Devo fare una denuncia.'] },
         ],
@@ -856,7 +856,7 @@ export default [
         app: ['Mi dispiace. E dove è successo?', 'Mi dispiace molto. Dove è successo? E quando?'],
         task: { en: 'Say it happened on the bus, this morning.', he: 'אמרו שזה קרה באוטובוס, הבוקר.' },
         accept: [
-          { t: 'In autobus, stamattina.', alt: ['Stamattina, in autobus.', 'Sull\'autobus, stamattina.', 'Stamattina, sull\'autobus.', 'In autobus.', 'Sull\'autobus.', 'È successo in autobus, stamattina.', 'È successo stamattina, in autobus.', 'È successo sull\'autobus, stamattina.', 'Stamattina in autobus.', 'In autobus, questa mattina.', 'Sull\'autobus, questa mattina.', 'Questa mattina, in autobus.', 'In autobus, stamattina, vicino alla stazione.', 'Sull\'autobus per la stazione, stamattina.'] },
+          { t: 'In autobus, stamattina.', alt: ['Stamattina, in autobus.', 'Sull\'autobus, stamattina.', 'Stamattina, sull\'autobus.', 'In autobus.', 'Sull\'autobus.', 'È successo in autobus, stamattina.', 'È successo stamattina, in autobus.', 'È successo sull\'autobus, stamattina.', 'Stamattina in autobus.', 'In autobus, questa mattina.', 'Sull\'autobus, questa mattina.', 'Questa mattina, in autobus.', 'In autobus, stamattina, vicino alla stazione.', 'Sull\'autobus per la stazione, stamattina.', 'È successo stamattina sull\'autobus.', 'È successo stamattina in autobus.'] },
         ],
         model: 'In autobus, stamattina.',
       },
@@ -864,7 +864,7 @@ export default [
         app: ['Com\'era il portafoglio?', 'E il portafoglio, com\'era?'],
         task: { en: 'Say it is red, with fifty euros in it.', he: 'אמרו שהוא אדום, ויש בו חמישים אירו.' },
         accept: [
-          { t: 'Rosso, con cinquanta euro.', alt: ['È rosso, con cinquanta euro.', 'Era rosso, con cinquanta euro.', 'Rosso. Con cinquanta euro.', 'Un portafoglio rosso, con cinquanta euro.', 'È un portafoglio rosso, con cinquanta euro.', 'Era rosso. E c\'erano cinquanta euro.', 'Rosso, e c\'erano cinquanta euro.', 'È rosso, e ci sono cinquanta euro.', 'Rosso, con cinquanta euro dentro.', 'Era rosso, con cinquanta euro dentro.', 'Rosso, con dentro cinquanta euro.', 'È rosso. Con cinquanta euro.'] },
+          { t: 'Rosso, con cinquanta euro.', alt: ['È rosso, con cinquanta euro.', 'Era rosso, con cinquanta euro.', 'Rosso. Con cinquanta euro.', 'Un portafoglio rosso, con cinquanta euro.', 'È un portafoglio rosso, con cinquanta euro.', 'Era rosso. E c\'erano cinquanta euro.', 'Rosso, e c\'erano cinquanta euro.', 'È rosso, e ci sono cinquanta euro.', 'Rosso, con cinquanta euro dentro.', 'Era rosso, con cinquanta euro dentro.', 'Rosso, con dentro cinquanta euro.', 'È rosso. Con cinquanta euro.', 'Rosso. Dentro c\'erano cinquanta euro.', 'È rosso, e dentro ci sono cinquanta euro.', 'È rosso e ci sono cinquanta euro dentro.'] },
         ],
         next: { 0: 4 },
         model: 'Rosso, con cinquanta euro.',
@@ -873,7 +873,7 @@ export default [
         app: ['Il passaporto? E dove l\'ha perso?', 'Mi dispiace. Dove l\'ha perso, il passaporto?'],
         task: { en: 'Say you do not know — maybe on the train.', he: 'אמרו שאתם לא יודעים — אולי ברכבת.' },
         accept: [
-          { t: 'Non lo so. Forse sul treno.', alt: ['Non lo so… forse sul treno.', 'Forse sul treno.', 'Non lo so. Magari sul treno.', 'Boh… forse sul treno.', 'Sul treno, forse.', 'Non lo so. Forse sul treno, ieri.', 'Non lo so, forse in treno.', 'Forse in treno.', 'Non so. Forse sul treno.', 'Non lo so. Credo sul treno.', 'Non lo so. Penso sul treno.', 'Non ne ho idea. Forse sul treno.', 'Non lo so. Forse l\'ho lasciato sul treno.', 'Forse l\'ho lasciato sul treno.', 'Non lo so. Forse l\'ho perso sul treno.', 'Forse l\'ho perso sul treno.'] },
+          { t: 'Non lo so. Forse sul treno.', alt: ['Non lo so… forse sul treno.', 'Forse sul treno.', 'Non lo so. Magari sul treno.', 'Sul treno, forse.', 'Non lo so. Forse sul treno, ieri.', 'Non lo so, forse in treno.', 'Forse in treno.', 'Non so. Forse sul treno.', 'Non lo so. Credo sul treno.', 'Non lo so. Penso sul treno.', 'Non ne ho idea. Forse sul treno.', 'Non lo so. Forse l\'ho lasciato sul treno.', 'Forse l\'ho lasciato sul treno.', 'Non lo so. Forse l\'ho perso sul treno.', 'Forse l\'ho perso sul treno.'] },
           'it10:non_lo_so',
         ],
         model: 'Non lo so. Forse sul treno.',
@@ -882,7 +882,7 @@ export default [
         app: ['Va bene. Come si chiama?', 'Bene. Il Suo nome, per favore?'],
         task: { en: 'Give your name.', he: 'אמרו את שמכם.' },
         accept: [
-          { slot: 'name', t: 'Mi chiamo Dani.', alt: ['Sono Dani.', 'Dani.', 'Il mio nome è Dani.', 'Mi chiamo Dani, D, A, N, I.'] },
+          { slot: 'name', t: 'Mi chiamo Dani.', alt: ['Sono Dani.', 'Dani.', 'Il mio nome è Dani.', 'Mi chiamo Dani, D, A, N, I.', 'Mi chiamo Dani Levi.', 'Dani Levi.', 'Sono Dani Levi.', 'Il mio nome è Dani Levi.'] },
         ],
         model: 'Mi chiamo Dani.',
       },
@@ -892,7 +892,7 @@ export default [
         task: { en: 'That went by fast. Ask her to say it again.', he: 'זה עבר מהר. בקשו שתגיד את זה שוב.' },
         repair: true,
         accept: [
-          { t: 'Scusi, può ripetere?', alt: ['Scusi, può ripetere, per favore?', 'Può ripetere più piano, per favore?', 'Scusi, non ho capito.', 'Scusi, può parlare più piano?', 'Più piano, per favore.', 'Scusi?', 'Scusi, può ripetere più piano?', 'Scusi, non ho capito. Può ripetere?'] },
+          { t: 'Scusi, può ripetere?', alt: ['Scusi, può ripetere, per favore?', 'Può ripetere più piano, per favore?', 'Scusi, non ho capito.', 'Scusi, può parlare più piano?', 'Più piano, per favore.', 'Scusi?', 'Scusi, può ripetere più piano?', 'Scusi, non ho capito. Può ripetere?', 'Può ripetere?'] },
           'it10:puo_ripetere',
           'it10:puo_parlare_piu_piano',
           'it10:non_ho_capito',
@@ -907,7 +907,7 @@ export default [
         accept: [
           'it11:ecco_il_mio_numero',
           { t: 'Sì, certo. Ecco il mio numero.', alt: ['Certo, ecco il mio numero.', 'Sì, ecco il mio numero.', 'Ecco il mio numero di telefono.', 'Sì, ecco il mio numero di telefono.', 'Certo. Ecco il mio numero di telefono.', 'Certo! Ecco il numero.', 'Ecco il numero.', 'Sì, certo. Ecco.', 'Certo, ecco.'] },
-          { slot: 'number', t: 'Il mio numero è tre quattro sette, ventidue, quindici, ottantotto.', alt: ['È tre quattro sette, ventidue, quindici, ottantotto.', 'Tre quattro sette, ventidue, quindici, ottantotto.'] },
+          { slot: 'number', t: 'Il mio numero è tre quattro sette, ventidue, quindici, ottantotto.', alt: ['È tre quattro sette, ventidue, quindici, ottantotto.', 'Tre quattro sette, ventidue, quindici, ottantotto.', 'Sì, è tre quattro sette, ventidue, quindici, ottantotto.', 'Certo, è tre quattro sette, ventidue, quindici, ottantotto.', 'Certo, il mio numero è tre quattro sette, ventidue, quindici, ottantotto.', 'Sì, il mio numero è tre quattro sette, ventidue, quindici, ottantotto.', 'Il mio numero è tre quattro sette.', 'È tre quattro sette.', 'Sì, è tre quattro sette.', 'Certo, è tre quattro sette.', 'Certo, il mio numero è tre quattro sette.', 'Sì, il mio numero è tre quattro sette.', 'Il mio numero è tre, quattro, sette, due, due, cinque, cinque, otto, otto, sei.', 'È tre, quattro, sette, due, due, cinque, cinque, otto, otto, sei.', 'Tre, quattro, sette, due, due, cinque, cinque, otto, otto, sei.', 'Sì, è tre, quattro, sette, due, due, cinque, cinque, otto, otto, sei.', 'Certo, è tre, quattro, sette, due, due, cinque, cinque, otto, otto, sei.', 'Certo, il mio numero è tre, quattro, sette, due, due, cinque, cinque, otto, otto, sei.', 'Ecco il mio numero: tre quattro sette.', 'Certo, ecco il mio numero: tre quattro sette.', 'Sì, ecco il mio numero: tre quattro sette.', 'Ecco il mio numero: tre quattro sette, ventidue, quindici, ottantotto.', 'Certo, ecco il mio numero: tre quattro sette, ventidue, quindici, ottantotto.', 'Ecco il mio numero: tre, quattro, sette, due, due, cinque, cinque, otto, otto, sei.', 'Certo, ecco il mio numero: tre, quattro, sette, due, due, cinque, cinque, otto, otto, sei.'] },
         ],
         model: 'Sì, certo. Ecco il mio numero.',
       },
@@ -916,7 +916,7 @@ export default [
         task: { en: 'Thank her — she has been very kind — and say goodbye.', he: 'הודו לה — היא הייתה נחמדה מאוד — ואמרו להתראות.' },
         accept: [
           'it09:e_molto_gentile',
-          { t: 'Grazie, è molto gentile. Arrivederci!', alt: ['Grazie mille, arrivederci!', 'Grazie, arrivederci.', 'Grazie mille, è molto gentile.', 'Molto gentile, grazie. Arrivederci!', 'Grazie, buona giornata!', 'Grazie mille. Buona giornata!', 'Grazie mille, è molto gentile. Arrivederci!', 'Grazie, è molto gentile. Buona giornata!', 'Grazie di tutto. Arrivederci!', 'Grazie per tutto, arrivederci.', 'Grazie, anche a Lei. Arrivederci!', 'Grazie, altrettanto. Arrivederci!'] },
+          { t: 'Grazie, è molto gentile. Arrivederci!', alt: ['Grazie mille, arrivederci!', 'Grazie, arrivederci.', 'Grazie mille, è molto gentile.', 'Molto gentile, grazie. Arrivederci!', 'Grazie, buona giornata!', 'Grazie mille. Buona giornata!', 'Grazie mille, è molto gentile. Arrivederci!', 'Grazie, è molto gentile. Buona giornata!', 'Grazie di tutto. Arrivederci!', 'Grazie per tutto, arrivederci.', 'Grazie, anche a Lei. Arrivederci!', 'Grazie, altrettanto. Arrivederci!', 'Lei è molto gentile, grazie. Arrivederci!'] },
           'it01:arrivederci',
           'it31:grazie_mille',
           'it01:grazie',

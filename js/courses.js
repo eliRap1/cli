@@ -192,20 +192,24 @@ function neDropped(text) {
 // before a person, a name, a verb, a number, casa or a question word (para ela → pra ela).
 const PT_SPOKEN = [['para os', ['pros']], ['para as', ['pras']], ['para o', ['pro']], ['para a', ['pra']], ['pros', ['para os']], ['pras', ['para as']],
   ['pro', ['para o']], ['pra', ['para a']], ['para', ['pra']], ['estou', ['tô']], ['tô', ['estou']], ['está', ['tá']], ['tá', ['está']]];
-// Words that take no article after pra / para: persons and object pronouns, words of place and time, words of
-// amount, determiners, question words, numbers.
-const PT_BARE = new Set(('ela ele elas eles mim ti você vocês nós eu tu me te se nos lhe lhes casa cá lá onde aonde quem que quê quando como ' +
-  'isso isto aquilo aqui ali frente trás baixo cima dentro fora longe perto sempre hoje amanhã ontem depois já agora não nada tudo alguém ' +
-  'ninguém cada qualquer outro outra outros outras algum alguma alguns algumas nenhum nenhuma todo toda todos todas mais muito muita muitos ' +
-  'muitas pouco pouca poucos poucas quanto quanta quantos quantas qual quais um uma uns umas este esta estes estas esse essa esses essas ' +
-  'aquele aquela aqueles aquelas meu minha meus minhas seu sua seus suas teu tua dois duas três quatro cinco seis sete oito nove dez onze ' +
-  'doze vinte trinta cem mil').split(' '));
+// Words that take no article after pra / para: persons and object pronouns (si too), words of place and time,
+// the months, sábado and domingo, words of amount, determiners, question words, numbers — and the viagem of
+// "pra viagem" (to take away; "para a viagem" is for the trip).
+const PT_BARE = new Set(('ela ele elas eles mim ti si você vocês nós eu tu me te se nos lhe lhes casa cá lá onde aonde quem que quê quando como ' +
+  'isso isto aquilo aqui ali frente trás baixo cima dentro fora longe perto sempre hoje amanhã ontem depois já agora logo breve não nada ' +
+  'tudo alguém ninguém cada qualquer outro outra outros outras algum alguma alguns algumas nenhum nenhuma todo toda todos todas ambos ambas ' +
+  'vários várias tanto tanta tantos tantas mais muito muita muitos muitas pouco pouca poucos poucas quanto quanta quantos quantas qual quais ' +
+  'um uma uns umas este esta estes estas esse essa esses essas aquele aquela aqueles aquelas meu minha meus minhas seu sua seus suas teu tua ' +
+  'zero dois duas três quatro cinco seis sete oito nove dez onze doze treze catorze quatorze quinze dezesseis dezessete dezoito dezenove ' +
+  'vinte trinta quarenta cinquenta sessenta setenta oitenta noventa cem cento duzentos duzentas trezentos trezentas quatrocentos ' +
+  'quatrocentas quinhentos quinhentas seiscentos seiscentas setecentos setecentas oitocentos oitocentas novecentos novecentas mil ' +
+  'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro sábado domingo viagem').split(' '));
 // (para alone becomes pra only before one of these, a name, a verb or a number: "O ônibus para aqui" is the verb)
 const PT_PARA = new Set('mim ti você vocês ele ela eles elas nós eu me te se nos lhe lhes casa onde aonde quem que quê não'.split(' '));
 // (para after its subject is the verb parar: "Ele para o carro", never "Ele pro carro")
 const PT_SUBJECT = new Set('eu ele ela você isso isto ninguém'.split(' '));
 // (verbs with no letters before their ending to spare, and words in -ar / -er that are no verb)
-const PT_SHORT_VERB = new Set('ver ler ter dar ir vir rir pôr'.split(' '));
+const PT_SHORT_VERB = new Set('ser ver ler ter dar ir vir rir pôr'.split(' '));
 const PT_NOT_VERB = new Set('mulher colher talher familiar particular popular regular lugar devagar'.split(' '));
 const ptVerb = (w) => PT_SHORT_VERB.has(w) || (/^\p{L}{2,}[aeiô]r$/u.test(w) && !PT_NOT_VERB.has(w));
 function ptSpoken(text) {
@@ -219,6 +223,8 @@ function ptSpoken(text) {
       const prev = ((/([\p{L}]+)[^\p{L}]*$/u.exec(text.slice(0, at)) || [])[1] || '').toLowerCase();
       if (/^para/.test(from) && PT_SUBJECT.has(prev)) continue;
       const low = next.toLowerCase();
+      // (the a of "a cada" is no article: "O ônibus para a cada hora" is the verb, never "pra cada hora")
+      if (from === 'para a' && low === 'cada') continue;
       const named = /^\p{Lu}/u.test(next) || /^\p{N}/u.test(next) || ptVerb(low);
       let opts = to;
       if (from === 'pra') opts = !next || named || PT_BARE.has(low) ? ['para'] : ['para a'];

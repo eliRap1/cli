@@ -119,8 +119,8 @@ function walkView() {
     body, foot);
   // (named by the screen's heading; a tab stop while it scrolls with nothing to tab to)
   const region = stepRegion(root, body, foot, t('wkTitle'));
-  // A new screen starts at its heading; the same screen drawn again (a choice changed, the voices arrived) keeps
-  // its scroll position and the focus on the choice.
+  // A new screen starts at its heading; the same screen drawn again (a choice changed, the voices arrived) leaves
+  // the scroll position and the focus to ready().
   const show = (kids, footKids = [], keep = false) => {
     body.replaceChildren(...[kids].flat().filter(Boolean));
     foot.replaceChildren(...[footKids].flat().filter(Boolean));
@@ -167,8 +167,27 @@ function walkView() {
   });
   const countLine = (n, key) => (n === 1 ? t(key + '1') : t(key, { n }));
 
-  function ready(keep = false) {
-    const group = keep ? document.activeElement?.closest?.('[aria-labelledby]')?.getAttribute('aria-labelledby') : null;
+  // Where the focus is on the plan, as a way to find the same place once the plan is drawn again: its heading, a
+  // toggle (by its group and its place in it), Start. null: anywhere else (the step's container, the top bar),
+  // which a redraw does not take away.
+  const focusSpot = () => {
+    const a = document.activeElement;
+    if (!a || a === body || !(body.contains(a) || foot.contains(a))) return null;
+    if (a.matches('h1')) return () => body.querySelector('h1');
+    if (a.matches('.wk-start')) return () => foot.querySelector('.wk-start');
+    const seg = a.closest('.seg[aria-labelledby]');
+    if (!seg) return null;
+    const g = seg.getAttribute('aria-labelledby'), k = [...seg.children].indexOf(a);
+    return () => body.querySelector(`.seg[aria-labelledby="${g}"]`)?.children[k] || null;
+  };
+
+  // keep: the same plan drawn again, at the same scroll position. After a choice (group: the id that names its
+  // toggles), the focus goes to the toggle now pressed, also when a tap did not move it there (Safari, VoiceOver);
+  // when the voices arrive, it stays where it was.
+  function ready(keep = false, group = null) {
+    const back = !keep ? null
+      : group ? () => body.querySelector(`.seg[aria-labelledby="${group}"] [aria-pressed="true"]`)
+        : focusSpot();
     const top = body.scrollTop;
     phase = 'ready';
     setBar(0, 1);
@@ -192,11 +211,11 @@ function walkView() {
       list.ms < 0.8 * choices().min * 60000 ? h('p.hint', t('wkPlanShort')) : null,
       h('p.hint', t('wkSpeedRule')))
       : h('section.card.wk-card', h('p', t('wkEmpty')));
-    const lengths = segmented(W.MINUTES.map((m) => [m, t('wkMinN', { n: m })]), choices().min, (v) => { choose({ min: v }); ready(true); }, '.wide');
+    const lengths = segmented(W.MINUTES.map((m) => [m, t('wkMinN', { n: m })]), choices().min, (v) => { choose({ min: v }); ready(true, 'wk-len'); }, '.wide');
     lengths.setAttribute('aria-labelledby', 'wk-len');
     let micPart;
     if (canRecognize) {
-      const seg = segmented([[true, t('on')], [false, t('off')]], choices().mic, (v) => { choose({ mic: v }); ready(true); }, '.wide');
+      const seg = segmented([[true, t('on')], [false, t('off')]], choices().mic, (v) => { choose({ mic: v }); ready(true, 'wk-mic'); }, '.wide');
       seg.setAttribute('aria-labelledby', 'wk-mic');
       micPart = [h('h2.ch', { id: 'wk-mic' }, t('wkMic')), seg, h('p.hint', t(choices().mic ? 'wkMicOnSub' : 'wkMicOffSub'))];
     } else micPart = [h('h2.ch', { id: 'wk-mic' }, t('wkMic')), h('p.hint', t('wkNoRec'))];
@@ -217,7 +236,11 @@ function walkView() {
     ], h('button.btn.primary.wk-start', { type: 'button', disabled: silent || !list.entries.length, onclick: () => start() }, glyph('walk', 20), ' ', t('wkStart')), keep);
     if (keep) {
       body.scrollTop = top;
-      if (group) body.querySelector(`[aria-labelledby="${group}"] [aria-pressed="true"]`)?.focus({ preventScroll: true });
+      const el = back?.();
+      if (el) {
+        if (el.matches('h1')) el.tabIndex = -1;
+        el.focus({ preventScroll: true });
+      }
     }
   }
 

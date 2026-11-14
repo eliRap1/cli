@@ -33,8 +33,8 @@ export const STORY_ROLES = true;
 // list rather than steps). It is a tab stop while it scrolls with nothing in it the keyboard can reach (axe
 // scrollable-region-focusable), and only then. Steps that draw their own phases replace its content without
 // telling it, so its name and its tab stop are checked again on every change of what it holds, and of its size.
-// And when what had the focus is taken away or disabled (a choice answered, a phase replaced, the button that
-// was pressed), the focus comes back to the step rather than being left on <body>. Used by the full screens of
+// And when what had the focus is taken away, disabled or hidden (a choice answered, a phase replaced, the button
+// that was pressed), the focus comes back to the step rather than being left on <body>. Used by the full screens of
 // the story, a scene, a fluency round, a reading round, the walk and the numbers (each moves the focus to its
 // new step itself: stepFocus). stop() lets it go; it also lets itself go once the screen is gone.
 export const STEP_NAME = '[data-focus], .prompt .label, .card h2, .big-tl, h1, h2';
@@ -47,7 +47,14 @@ export function stepRegion(root, body, foot, label, { named = true } = {}) {
   let queued = false, lastFocus = null, seen = false, gone = false;
   const name = () => {
     if (!named) return;
-    const target = body.querySelector(STEP_NAME);
+    // (a whole card marked as the step, with controls in it — a quick-fire answer's card — is named by its own
+    // status line or label, not by everything it holds, the names of its buttons included)
+    const plain = (el) => !el.querySelector(TABBABLE);
+    let target = body.querySelector(STEP_NAME);
+    if (target && !plain(target)) {
+      target = [...target.querySelectorAll('[role="status"], .label, h1, h2, h3')].find(plain)
+        || [...body.querySelectorAll(STEP_NAME)].find((el) => plain(el) && !target.contains(el)) || null;
+    }
     if (target) {
       target.id ||= `step-name-${++nameSeq}`;
       body.setAttribute('aria-labelledby', target.id);
@@ -64,8 +71,10 @@ export function stepRegion(root, body, foot, label, { named = true } = {}) {
     const reachable = scrolls && [...body.querySelectorAll(TABBABLE)].some((el) => el.getClientRects().length > 0);
     const tab = scrolls && !reachable ? 0 : -1;
     if (body.tabIndex !== tab) body.tabIndex = tab;
+    // (a control disabled or hidden while it has the focus keeps it until the browser lets it go, after this
+    // frame, to <body>: it is taken back now)
     const a = document.activeElement;
-    if (lastFocus && (!a || a === document.body) && (!lastFocus.isConnected || lastFocus.disabled || !lastFocus.getClientRects().length)) {
+    if (lastFocus && (!a || a === document.body || a === lastFocus) && (!lastFocus.isConnected || lastFocus.disabled || !lastFocus.getClientRects().length)) {
       lastFocus = null;
       body.focus({ preventScroll: true });
     }
@@ -78,6 +87,8 @@ export function stepRegion(root, body, foot, label, { named = true } = {}) {
   // (a step's content rises into place: its height is final once that is over)
   body.addEventListener('animationend', queue);
   root.addEventListener('focusin', (e) => { lastFocus = body.contains(e.target) || foot?.contains(e.target) ? e.target : null; });
+  // (and a focus let go to nowhere is looked at once more, should the browser let it go later than that)
+  root.addEventListener('focusout', (e) => { if (!e.relatedTarget) queue(); });
   function stop() {
     gone = true;
     watch.disconnect();

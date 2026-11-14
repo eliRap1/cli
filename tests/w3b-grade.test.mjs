@@ -36,6 +36,8 @@ test('pt spoken: pra is "para a" before a thing and "para" only where no article
     ['Uma mesa pra dois.', 'Pede pra ela me ligar.', 'Pra onde você vai?', 'É pra mim?', 'Vou pras montanhas.'],
     ['Vou pro hotel agora.', 'Vou para a praia hoje.', 'Liga para mim!', 'Vou para os jogos.', 'Dá para pagar com cartão?'],
     ['O ônibus para aqui.', 'Ele para o carro.', 'Ela para a moto na esquina.', 'Isso é para você.', 'A gente vai para casa.'],
+    ['Pra ser sincero, não gostei.', 'Uma mesa pra quinze pessoas.', 'Pra viagem, por favor.', 'Isso é pra si mesmo.', 'O bolo é pra quarenta pessoas.'],
+    ['Fica pra sábado.', 'Fica pra março.', 'Uma mesa pra duzentas pessoas.', 'O ônibus para a cada hora.', 'Para ser sincero, gostei.'],
   ]);
   const has = (line, alt) => assert.ok(w[line]?.includes(alt), `${line} → ${alt}: ${w[line]?.join(' | ')}`);
   const not = (line, re) => assert.ok(w[line] && !w[line].some((a) => re.test(a)), `${line}: ${re} — ${w[line]?.join(' | ')}`);
@@ -48,7 +50,13 @@ test('pt spoken: pra is "para a" before a thing and "para" only where no article
   // no article: a person, a name, a verb, casa, a word of time, a number, a question word
   for (const [line, alt] of [['Vou pra casa.', 'Vou para casa.'], ['Liga pra ela!', 'Liga para ela!'], ['Vou viajar pra São Paulo.', 'Vou viajar para São Paulo.'],
     ['Tem pra comer aqui?', 'Tem para comer aqui?'], ['Fica pra amanhã.', 'Fica para amanhã.'], ['Uma mesa pra dois.', 'Uma mesa para dois.'],
-    ['Pede pra ela me ligar.', 'Pede para ela me ligar.'], ['Pra onde você vai?', 'Para onde você vai?'], ['É pra mim?', 'É para mim?']]) {
+    ['Pede pra ela me ligar.', 'Pede para ela me ligar.'], ['Pra onde você vai?', 'Para onde você vai?'], ['É pra mim?', 'É para mim?'],
+    // (ser, which has no letters before its ending to spare; the numbers past twelve; si; "pra viagem", to take away;
+    // the masculine days and the months)
+    ['Pra ser sincero, não gostei.', 'Para ser sincero, não gostei.'], ['Uma mesa pra quinze pessoas.', 'Uma mesa para quinze pessoas.'],
+    ['Pra viagem, por favor.', 'Para viagem, por favor.'], ['Isso é pra si mesmo.', 'Isso é para si mesmo.'],
+    ['O bolo é pra quarenta pessoas.', 'O bolo é para quarenta pessoas.'], ['Fica pra sábado.', 'Fica para sábado.'],
+    ['Fica pra março.', 'Fica para março.'], ['Uma mesa pra duzentas pessoas.', 'Uma mesa para duzentas pessoas.']]) {
     has(line, alt);
     not(line, /para a /);
   }
@@ -61,10 +69,13 @@ test('pt spoken: pra is "para a" before a thing and "para" only where no article
   has('Dá para pagar com cartão?', 'Dá pra pagar com cartão?');
   has('Isso é para você.', 'Isso é pra você.');
   has('A gente vai para casa.', 'A gente vai pra casa.');
+  has('Para ser sincero, gostei.', 'Pra ser sincero, gostei.');
   // para the verb (parar) is never pra
   not('O ônibus para aqui.', /\bpra\b/);
   not('Ele para o carro.', /\bpro\b/);
   not('Ela para a moto na esquina.', /\bpra\b/);
+  // (nor where the a is that of "a cada": every hour)
+  not('O ônibus para a cada hora.', /\bpra\b/);
 });
 
 test('pt spoken, in the course: the conversation lines keep the article of pra', () => {
@@ -176,7 +187,7 @@ test('Italian elision: dov\'è / dove è, com\'è / come è, cos\'è / cosa è, 
   for (const [input, target] of [
     ['Saprebbe dirmi dove è la fermata?', "Saprebbe dirmi dov'è la fermata?"], ["Dov'è il bagno?", 'Dove è il bagno?'], ['Come è la camera?', "Com'è la camera?"],
     ['Cosa è questo?', "Cos'è questo?"], ['Anche io.', "Anch'io."], ['Quando è il concerto?', "Quand'è il concerto?"], ["Com'era il film?", 'Come era il film?'],
-    ['Aspetto mezza ora.', "Aspetto mezz'ora."], ["Dov'eri ieri?", 'Dove eri ieri?'],
+    ['Aspetto mezza ora.', "Aspetto mezz'ora."], ["Dov'eri ieri?", 'Dove eri ieri?'], ['Quanto è?', "Quant'è?"], ["Quant'è in tutto?", 'Quanto è in tutto?'],
   ]) assert.equal(typed('it', input, target).result, 'ok', `${input} for ${target}`);
   assert.equal(typed('it', 'Saprebbe dirmi dove e la fermata?', "Saprebbe dirmi dov'è la fermata?").result, 'accent', 'the accent still counts');
   // (spoken: the recogniser writes either, read aloud too; a dictation is written as it was said)
@@ -199,6 +210,16 @@ test('Italian elision: dov\'è / dove è, com\'è / come è, cos\'è / cosa è, 
     assert.equal(typed('it', full, it.t).result, 'ok', `${it.id}: ${full}`);
   }
   assert.ok(n >= 2, `${n} items with dov'è`);
+  // the course's items with Quant'è as an alternative (it06 quanto_costa, it11 quanto_fa): "Quanto è" is right too
+  let q = 0;
+  for (const it of C('it').items) {
+    for (const a of it.alt.filter((x) => /^Quant['’]è(?!\p{L})/u.test(x))) {
+      q++;
+      const full = a.replace(/^Quant['’]è/u, 'Quanto è');
+      assert.equal(checkTyped(full, [it.t, ...it.alt], { lang: C('it').lang, lexicon: C('it').lexicon }).result, 'ok', `${it.id}: ${full}`);
+    }
+  }
+  assert.ok(q >= 2, `${q} alternatives with Quant'è`);
 });
 
 // ── 4. The Italian double consonant ──────────────────────────────────────────────────────────────────────
@@ -246,7 +267,10 @@ test('scene time slot: "at" joins the article — alle otto, all\'una, a mezzogi
   for (const s of ['le otto', 'alle otto', 'alle otto e mezza', "l'una", "all'una", 'mezzogiorno', 'a mezzogiorno', 'alle tredici']) assert.ok(it.includes(s), `it: ${s}`);
   assert.ok(!it.some((s) => /\balle le\b|\ba le\b|\balle l['’]|\ba l['’]|\balle mezzo/.test(s)), it.join(' | '));
   for (const s of ['às oito', 'às oito horas', 'às oito e meia', 'à uma', 'à uma hora', 'ao meio-dia']) assert.ok(pt.includes(s), `pt: ${s}`);
-  assert.ok(!pt.some((s) => /\bà (?!uma|meia-noite|zero)|\bàs uma\b|\bàs meio|\bàs quinze para\b/.test(s)), pt.join(' | '));
+  // (\b is ASCII only in JS, and à is no word character: the start of a word is the start or a space)
+  const ptWrong = /(^|\s)à (?!uma|meia-noite|zero)|(^|\s)às (uma|meio)|(^|\s)às quinze para/;
+  for (const bad of ['à oito horas', 'às uma hora', 'às meio-dia', 'às quinze para as oito', 'Chego à oito.']) assert.ok(ptWrong.test(bad), `the guard sees ${bad}`);
+  assert.ok(!pt.some((s) => ptWrong.test(s)), pt.join(' | '));
   for (const s of ['a las ocho', 'a la una', 'al mediodía']) assert.ok(es.includes(s), `es: ${s}`);
   for (const s of ['à huit heures', 'à midi']) assert.ok(frames('fr').includes(s), `fr: ${s}`);
   for (const s of ['um acht Uhr', 'um halb neun']) assert.ok(frames('de').includes(s), `de: ${s}`);
@@ -261,11 +285,14 @@ test('scene time slot: "at" joins the article — alle otto, all\'una, a mezzogi
 });
 
 // ── 6. A place after a capitalised word in a listed answer ───────────────────────────────────────────────
-test('slots: a capitalised word before the place is no part of the slot — "Di Haifa." for "Di Tel Aviv.", "Aus Haifa." for "Aus Israel."', () => {
+test('slots: a capitalised word before the place is no part of the slot — "Di Haifa." for "Di Tel Aviv.", "Aus Haifa." for "Aus Israel." — and a run all of names comes first', () => {
   assert.deepEqual(slotIn('Di Tel Aviv.'), { slot: 'Tel Aviv', head: 'Di ', tail: '.' });
   assert.deepEqual(slotIn('Sono di Israele.'), { slot: 'Israele', head: 'Sono di ', tail: '.' });
   assert.deepEqual(slotIn("Je suis d'Israël."), { slot: 'Israël', head: "Je suis d'", tail: '.' });
-  assert.deepEqual(slotIn('Aus Israel? Ich komme aus Berlin.'), { slot: 'Israel', head: 'Aus ', tail: '? Ich komme aus Berlin.' });
+  // (two runs: the one all of names is the slot — Berlin, the learner's own place, not the Israel just heard)
+  assert.deepEqual(slotIn('Aus Israel? Ich komme aus Berlin.'), { slot: 'Berlin', head: 'Aus Israel? Ich komme aus ', tail: '.' });
+  assert.deepEqual(slotIn('A Roma, con Marco.'), { slot: 'Marco', head: 'A Roma, con ', tail: '.' });
+  assert.deepEqual(slotIn('Aus Israel? Toll!'), { slot: 'Israel', head: 'Aus ', tail: '? Toll!' });
   assert.equal(slotIn('No, Soy de aquí.'), null, 'no listed name or place');
   assert.equal(slotIn('Israel Dani Cohen.'), null, 'a run that ends in a word that is no slot name');
   const slot = (c, input, answer) => checkTyped(input, answerForms([answer], C(c).lang), { lang: C(c).lang, lexicon: C(c).lexicon, anyNumber: true, slots: true }).result;
@@ -284,6 +311,14 @@ test('slots: a capitalised word before the place is no part of the slot — "Di 
   if (C('it').replies['it02:di_dove_sei']) assert.equal(said('it', 'it02:di_dove_sei', 'Di Haifa.'), 'ok');
   if (C('de').replies['de02:woher_kommst_du']) assert.equal(said('de', 'de02:woher_kommst_du', 'Aus Haifa.'), 'ok');
   if (C('es').replies['es02:de_donde_eres']) assert.equal(said('es', 'es02:de_donde_eres', 'De Haifa.'), 'ok');
+  // a reply with two places or names: the learner's own is the one all of names
+  if (C('de').replies['de02:ich_komme_aus_israel']?.some((r) => r.t === 'Aus Israel? Ich komme aus Berlin.')) {
+    for (const input of ['Aus Israel? Ich komme aus Haifa.', 'Aus Israel? Ich bin aus Haifa.', 'Aus Israel? Ich komme aus München.', 'Aus Israel? Ich komme aus Berlin.']) {
+      assert.equal(said('de', 'de02:ich_komme_aus_israel', input), 'ok', input);
+    }
+  }
+  if (C('it').replies['it19:dove_sei_andato']?.some((r) => r.t === 'A Roma, con Marco.')) assert.equal(said('it', 'it19:dove_sei_andato', 'A Roma, con Yoav.'), 'ok');
   // heard too
   assert.ok(checkSpoken(['di haifa'], answerForms(['Di Tel Aviv.'], 'it-IT'), 'it-IT', C('it').lexicon, { slots: true }).ok);
+  assert.ok(checkSpoken(['aus israel ich komme aus haifa'], answerForms(['Aus Israel? Ich komme aus Berlin.'], 'de-DE'), 'de-DE', C('de').lexicon, { slots: true }).ok);
 });

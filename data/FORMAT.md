@@ -179,10 +179,11 @@ A line practised that way is also right in other wordings, which the app finds i
 - French without the *ne* of a negation ("Ça va pas", "J'ai pas de voiture"), and Brazilian *pro / pra / pros /
   pras* for *para o / para a / para os / para as* and back, and *tô / tá* for *estou / está* — accepted, never
   required. *pra* keeps its article: before a thing it is *para a* ("Liga pra polícia" → "Liga para a polícia",
-  never "para polícia"); only before a person, a name, a verb, a number, *casa* or a word of place or time it is
-  *para* alone ("pra ela", "pra São Paulo", "pra comer", "pra casa", "pra amanhã"), and *para* alone is *pra* before
-  a person, a name, a verb, a number, *casa* or a question word — never *para* the verb ("O ônibus para aqui", "Ele
-  para o carro").
+  never "para polícia"); only before a person, a name, a verb, a number, *casa* or a word of place or time (a
+  month, *sábado*, *domingo*) it is *para* alone ("pra ela", "pra São Paulo", "pra ser", "pra comer", "pra quinze",
+  "pra casa", "pra amanhã", "pra si", and "pra viagem", to take away), and *para* alone is *pra* before a person, a
+  name, a verb, a number, *casa* or a question word — never *para* the verb ("O ônibus para aqui", "Ele para o
+  carro", "O ônibus para a cada hora").
 
 What the app cannot find, list on the line: `alt: ['Chi è lei?']` — other wordings of the line itself (a word
 order, a second way to say it), each different from `t`; never on an `nx` line. They come first and are always kept.
@@ -262,7 +263,8 @@ export default [
   "Me llamo Dani" sentences, a time alone or with its "at": *a las ocho, al mediodía; à huit heures; um acht Uhr;
   alle otto, all'una, a mezzogiorno; às oito, à uma, ao meio-dia*). A number or time in them may be any, a name or
   place the learner's own — also after a capitalised word that is no name: in "Di Tel Aviv." or "Aus Israel." the
-  place alone is the slot ("Di Haifa.").
+  place alone is the slot ("Di Haifa."). Where an answer has two, the one that is all names is the learner's own:
+  in "Aus Israel? Ich komme aus Berlin." it is Berlin ("Aus Israel? Ich komme aus Haifa.").
 - App lines are audio only and may hold one or two unknown words; the task cue is in the interface language.
 - **One variant per run.** A run picks one variant number and uses it on every turn: the k-th line of each turn's
   `app` belongs with the k-th line of the others (a price said fast in one turn is the same price said slowly in
