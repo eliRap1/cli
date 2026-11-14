@@ -29,7 +29,8 @@ export default {
     "who": "Hugo",
     "t": "Non, non. Merci beaucoup, Léa.",
     "en": "No, no. Thank you very much, Léa.",
-    "he": "לא, לא. תודה רבה, לאה."
+    "he": "לא, לא. תודה רבה, לאה.",
+    "use": true
    },
    {
     "who": "Léa",
@@ -41,7 +42,8 @@ export default {
     "who": "Hugo",
     "t": "Léa ! Pardon... Oui, pizza, s'il te plaît !",
     "en": "Léa! Sorry... Yes, pizza, please!",
-    "he": "לאה! סליחה... כן, פיצה, בבקשה!"
+    "he": "לאה! סליחה... כן, פיצה, בבקשה!",
+    "use": true
    }
   ],
   "questions": [
@@ -104,14 +106,16 @@ export default {
    {
     "who": "Léa",
     "t": "Bonjour ! Vous êtes Dani ? Vous êtes d'Israël ?",
-    "en": "Hello! Are you Dani? Are you from Israel?",
-    "he": "שלום! אתה דני? אתה מישראל?"
+    "en": "Hello! Are you Dani? Are you from Israel? (formal)",
+    "he": "שלום! אתה דני? אתה מישראל? (רשמי)",
+    "use": true
    },
    {
     "who": "Hugo",
     "t": "Non, je m'appelle Hugo. Je suis d'ici.",
     "en": "No, my name is Hugo. I'm from here.",
-    "he": "לא, קוראים לי הוגו. אני מכאן."
+    "he": "לא, קוראים לי הוגו. אני מכאן.",
+    "use": true
    },
    {
     "who": "Léa",
@@ -129,7 +133,8 @@ export default {
     "who": "Dani",
     "t": "Bonjour ! Tu es Léa ? Enchanté !",
     "en": "Hello! Are you Léa? Nice to meet you!",
-    "he": "שלום! את לאה? נעים מאוד!"
+    "he": "שלום! את לאה? נעים מאוד!",
+    "use": true
    },
    {
     "who": "Léa",
@@ -205,7 +210,8 @@ export default {
     "who": "Dani",
     "t": "Oui, ça va très bien, merci !",
     "en": "Yes, very well, thanks!",
-    "he": "כן, מצוין, תודה!"
+    "he": "כן, מצוין, תודה!",
+    "use": true
    },
    {
     "who": "Léa",
@@ -217,13 +223,15 @@ export default {
     "who": "Dani",
     "t": "Non, non... Oui. Je suis très fatigué.",
     "en": "No, no... Yes. I'm very tired.",
-    "he": "לא, לא... כן. אני עייף מאוד."
+    "he": "לא, לא... כן. אני עייף מאוד.",
+    "use": true
    },
    {
     "who": "Léa",
     "t": "Et Hugo ? Il va bien ?",
     "en": "And Hugo? Is he doing well?",
-    "he": "והוגו? הוא בסדר?"
+    "he": "והוגו? הוא בסדר?",
+    "use": true
    },
    {
     "who": "Dani",
@@ -323,13 +331,15 @@ export default {
     "who": "Dani",
     "t": "Non, merci. Je suis fatigué. Je voudrais un café.",
     "en": "No, thanks. I'm tired. I'd like a coffee.",
-    "he": "לא, תודה. אני עייף. הייתי רוצה קפה."
+    "he": "לא, תודה. אני עייף. הייתי רוצה קפה.",
+    "use": true
    },
    {
     "who": "Léa",
     "t": "Une bière et un café, s'il vous plaît !",
     "en": "A beer and a coffee, please!",
-    "he": "בירה וקפה, בבקשה!"
+    "he": "בירה וקפה, בבקשה!",
+    "use": true
    },
    {
     "who": "Dani",
@@ -341,7 +351,8 @@ export default {
     "who": "Léa",
     "t": "La bière est très bonne ! Et le café ?",
     "en": "The beer is very good! And the coffee?",
-    "he": "הבירה טובה מאוד! ומה עם הקפה?"
+    "he": "הבירה טובה מאוד! ומה עם הקפה?",
+    "use": true
    },
    {
     "who": "Dani",
@@ -454,13 +465,15 @@ export default {
     "who": "Hugo",
     "t": "Non, ça ne va pas.",
     "en": "No, not great.",
-    "he": "לא, לא משהו."
+    "he": "לא, לא משהו.",
+    "use": true
    },
    {
     "who": "Léa",
     "t": "Tu es fatigué ? Tu as faim ?",
     "en": "Are you tired? Are you hungry?",
-    "he": "אתה עייף? אתה רעב?"
+    "he": "אתה עייף? אתה רעב?",
+    "use": true
    },
    {
     "who": "Hugo",
@@ -472,7 +485,8 @@ export default {
     "who": "Léa",
     "t": "Je n'ai pas de voiture, et je suis contente.",
     "en": "I don't have a car, and I'm happy.",
-    "he": "לי אין מכונית, ואני שמחה."
+    "he": "לי אין מכונית, ואני שמחה.",
+    "use": true
    },
    {
     "who": "Hugo",
@@ -490,7 +504,8 @@ export default {
     "who": "Hugo",
     "t": "Dani est mon ami ! Je suis content !",
     "en": "Dani's my friend! Now I'm happy!",
-    "he": "דני חבר שלי! עכשיו אני שמח!"
+    "he": "דני חבר שלי! עכשיו אני שמח!",
+    "use": true
    }
   ],
   "questions": [
@@ -591,7 +606,8 @@ export default {
     "who": "Léa",
     "t": "Huit heures ? J'ai un taxi à huit heures !",
     "en": "Eight? I've got a taxi at eight!",
-    "he": "שמונה? יש לי מונית בשמונה!"
+    "he": "שמונה? יש לי מונית בשמונה!",
+    "use": true
    },
    {
     "who": "Madame Martin",
@@ -609,7 +625,8 @@ export default {
     "who": "Léa",
     "t": "Pas de problème. Deux cafés, s'il vous plaît !",
     "en": "No problem. Two coffees, please!",
-    "he": "אין בעיה. שני קפה, בבקשה!"
+    "he": "אין בעיה. שני קפה, בבקשה!",
+    "use": true
    },
    {
     "who": "Madame Martin",
@@ -621,7 +638,8 @@ export default {
     "who": "Dani",
     "t": "Six euros ? Léa, tu as six euros ?",
     "en": "Six euros? Léa, do you have six euros?",
-    "he": "שישה אירו? לאה, יש לך שישה אירו?"
+    "he": "שישה אירו? לאה, יש לך שישה אירו?",
+    "use": true
    }
   ],
   "questions": [
@@ -716,7 +734,8 @@ export default {
     "who": "Dani",
     "t": "Non, je suis d'Israël. J'habite à Paris.",
     "en": "No, I'm from Israel. I live in Paris.",
-    "he": "לא, אני מישראל. אני גר בפריז."
+    "he": "לא, אני מישראל. אני גר בפריז.",
+    "use": true
    },
    {
     "who": "Hugo",
@@ -740,7 +759,8 @@ export default {
     "who": "Dani",
     "t": "Tu ne comprends pas ? Tu parles hébreu, non ?",
     "en": "You don't understand? You speak Hebrew, don't you?",
-    "he": "אתה לא מבין? אתה מדבר עברית, לא?"
+    "he": "אתה לא מבין? אתה מדבר עברית, לא?",
+    "use": true
    },
    {
     "who": "Hugo",
@@ -752,7 +772,8 @@ export default {
     "who": "Dani",
     "t": "Pas de problème. Moi, je parle un peu français !",
     "en": "No problem. I speak a little French!",
-    "he": "אין בעיה. אני מדבר קצת צרפתית!"
+    "he": "אין בעיה. אני מדבר קצת צרפתית!",
+    "use": true
    }
   ],
   "questions": [
@@ -840,7 +861,8 @@ export default {
     "who": "Dani",
     "t": "Excusez-moi, où est la gare ?",
     "en": "Excuse me, where's the train station?",
-    "he": "סליחה, איפה תחנת הרכבת?"
+    "he": "סליחה, איפה תחנת הרכבת?",
+    "use": true
    },
    {
     "who": "Madame Martin",
@@ -857,14 +879,16 @@ export default {
    {
     "who": "Madame Martin",
     "t": "Non, tout droit ! Vous allez prendre le train ?",
-    "en": "No, straight ahead! Are you going to take the train?",
-    "he": "לא, ישר! אתה נוסע ברכבת?"
+    "en": "No, straight ahead! Are you going to take the train? (formal)",
+    "he": "לא, ישר! אתה נוסע ברכבת? (רשמי)",
+    "use": true
    },
    {
     "who": "Dani",
     "t": "Non, je vais prendre un café à la gare.",
     "en": "No, I'm going to have a coffee at the station.",
-    "he": "לא, אני הולך לשתות קפה בתחנה."
+    "he": "לא, אני הולך לשתות קפה בתחנה.",
+    "use": true
    },
    {
     "who": "Madame Martin",

@@ -11,7 +11,8 @@ export default {
     "who": "Dani",
     "t": "Buongiorno, Giulia!",
     "en": "Good morning, Giulia!",
-    "he": "בוקר טוב, ג׳וליה!"
+    "he": "בוקר טוב, ג׳וליה!",
+    "nx": true
    },
    {
     "who": "Giulia",
@@ -23,7 +24,8 @@ export default {
     "who": "Dani",
     "t": "No, grazie… Sì, sì, per favore!",
     "en": "No, thanks… Yes, yes, please!",
-    "he": "לא, תודה... כן, כן, בבקשה!"
+    "he": "לא, תודה... כן, כן, בבקשה!",
+    "use": true
    },
    {
     "who": "Giulia",
@@ -35,13 +37,15 @@ export default {
     "who": "Dani",
     "t": "Grazie, Giulia! Arrivederci… buongiorno!",
     "en": "Thanks, Giulia! Goodbye… good morning!",
-    "he": "תודה, ג׳וליה! להתראות... בוקר טוב!"
+    "he": "תודה, ג׳וליה! להתראות... בוקר טוב!",
+    "nx": true
    },
    {
     "who": "Giulia",
     "t": "Buonasera, Dani. Buonasera!",
     "en": "Good evening, Dani. Good EVENING!",
-    "he": "ערב טוב, דני. ערב טוב!"
+    "he": "ערב טוב, דני. ערב טוב!",
+    "use": true
    }
   ],
   "questions": [
@@ -111,13 +115,15 @@ export default {
     "who": "Giulia",
     "t": "È Marco. Non è di qui, è di Roma.",
     "en": "That's Marco. He's not from here, he's from Rome.",
-    "he": "זה מרקו. הוא לא מכאן, הוא מרומא."
+    "he": "זה מרקו. הוא לא מכאן, הוא מרומא.",
+    "use": true
    },
    {
     "who": "Dani",
     "t": "Lei chi è?",
-    "en": "And who's she?",
-    "he": "ומי זאת?"
+    "en": "Who's she?",
+    "he": "מי זאת?",
+    "use": true
    },
    {
     "who": "Giulia",
@@ -135,7 +141,8 @@ export default {
     "who": "Giulia",
     "t": "Piacere! Mi chiamo Giulia.",
     "en": "Nice to meet you! My name's Giulia.",
-    "he": "נעים מאוד! קוראים לי ג׳וליה."
+    "he": "נעים מאוד! קוראים לי ג׳וליה.",
+    "use": true
    }
   ],
   "questions": [
@@ -199,19 +206,22 @@ export default {
     "who": "Giulia",
     "t": "Ciao, Marco! Come stai?",
     "en": "Hi, Marco! How are you?",
-    "he": "היי, מרקו! מה שלומך?"
+    "he": "היי, מרקו! מה שלומך?",
+    "use": true
    },
    {
     "who": "Marco",
     "t": "Bene, grazie. E tu?",
     "en": "Fine, thanks. And you?",
-    "he": "בסדר, תודה. ואת?"
+    "he": "בסדר, תודה. ואת?",
+    "use": true
    },
    {
     "who": "Giulia",
     "t": "Io? Non sto bene. Sono molto stanca.",
     "en": "Me? I'm not well. I'm very tired.",
-    "he": "אני? אני לא מרגישה טוב. אני מאוד עייפה."
+    "he": "אני? אני לא מרגישה טוב. אני מאוד עייפה.",
+    "use": true
    },
    {
     "who": "Marco",
@@ -318,7 +328,8 @@ export default {
     "who": "Dani",
     "t": "Giulia, cosa vuoi? Un caffè? Una birra?",
     "en": "Giulia, what do you want? A coffee? A beer?",
-    "he": "ג׳וליה, מה את רוצה? קפה? בירה?"
+    "he": "ג׳וליה, מה את רוצה? קפה? בירה?",
+    "use": true
    },
    {
     "who": "Giulia",
@@ -330,7 +341,8 @@ export default {
     "who": "Dani",
     "t": "Buonasera! Vorrei una pizza e una birra, per favore.",
     "en": "Good evening! I'd like a pizza and a beer, please.",
-    "he": "ערב טוב! הייתי רוצה פיצה ובירה, בבקשה."
+    "he": "ערב טוב! הייתי רוצה פיצה ובירה, בבקשה.",
+    "use": true
    },
    {
     "who": "Signora Rossi",
@@ -360,7 +372,8 @@ export default {
     "who": "Dani",
     "t": "E io vorrei il conto, per favore!",
     "en": "And I'd like the bill, please!",
-    "he": "ואני הייתי רוצה את החשבון, בבקשה!"
+    "he": "ואני הייתי רוצה את החשבון, בבקשה!",
+    "use": true
    }
   ],
   "questions": [
@@ -455,7 +468,8 @@ export default {
     "who": "Marco",
     "t": "No, scusa. Non ho tempo.",
     "en": "No, sorry. I don't have time.",
-    "he": "לא, סליחה. אין לי זמן."
+    "he": "לא, סליחה. אין לי זמן.",
+    "use": true
    },
    {
     "who": "Giulia",
@@ -473,7 +487,8 @@ export default {
     "who": "Giulia",
     "t": "Bene! Ho un cane... e lui ha fame.",
     "en": "Great! I have a dog... and he's hungry.",
-    "he": "יופי! יש לי כלב... והוא רעב."
+    "he": "יופי! יש לי כלב... והוא רעב.",
+    "use": true
    },
    {
     "who": "Marco",
@@ -491,7 +506,8 @@ export default {
     "who": "Marco",
     "t": "Per lui? Non ho fame... e non ho tempo.",
     "en": "For him? I'm not hungry... and I don't have time.",
-    "he": "בשבילו? אני לא רעב... ואין לי זמן."
+    "he": "בשבילו? אני לא רעב... ואין לי זמן.",
+    "use": true
    }
   ],
   "questions": [
@@ -581,7 +597,8 @@ export default {
     "who": "Dani",
     "t": "Buongiorno! Due caffè e una birra, per favore.",
     "en": "Good morning! Two coffees and a beer, please.",
-    "he": "בוקר טוב! פעמיים קפה ובירה, בבקשה."
+    "he": "בוקר טוב! פעמיים קפה ובירה, בבקשה.",
+    "use": true
    },
    {
     "who": "Signora Rossi",
@@ -599,7 +616,8 @@ export default {
     "who": "Giulia",
     "t": "Sì, ho sete! Quanto costa?",
     "en": "Yes, I'm thirsty! How much is it?",
-    "he": "כן, אני צמאה! כמה זה עולה?"
+    "he": "כן, אני צמאה! כמה זה עולה?",
+    "use": true
    },
    {
     "who": "Signora Rossi",
@@ -623,7 +641,8 @@ export default {
     "who": "Dani",
     "t": "Due caffè, per favore. Niente birra!",
     "en": "Two coffees, please. No beer!",
-    "he": "פעמיים קפה, בבקשה. בלי בירה!"
+    "he": "פעמיים קפה, בבקשה. בלי בירה!",
+    "use": true
    }
   ],
   "questions": [
@@ -718,7 +737,8 @@ export default {
     "who": "Dani",
     "t": "Grazie, Marco. Studio italiano e capisco molto bene.",
     "en": "Thanks, Marco. I'm studying Italian, and I understand very well.",
-    "he": "תודה, מרקו. אני לומד איטלקית ואני מבין טוב מאוד."
+    "he": "תודה, מרקו. אני לומד איטלקית ואני מבין טוב מאוד.",
+    "use": true
    },
    {
     "who": "Marco",
@@ -730,7 +750,8 @@ export default {
     "who": "Dani",
     "t": "Scusa? Non capisco. Non parlo italiano.",
     "en": "Sorry? I don't understand. I don't speak Italian.",
-    "he": "סליחה? אני לא מבין. אני לא מדבר איטלקית."
+    "he": "סליחה? אני לא מבין. אני לא מדבר איטלקית.",
+    "use": true
    },
    {
     "who": "Marco",
@@ -748,11 +769,12 @@ export default {
     "who": "Marco",
     "t": "Sì. E parlo un po' di ebraico.",
     "en": "Yes. And I speak a little Hebrew.",
-    "he": "כן. ואני מדבר קצת עברית."
+    "he": "כן. ואני מדבר קצת עברית.",
+    "use": true
    },
    {
     "who": "Dani",
-    "t": "Ok, ok... dieci euro.",
+    "t": "Va bene, va bene... dieci euro.",
     "en": "Okay, okay... ten euros.",
     "he": "טוב, טוב... עשרה אירו."
    }
@@ -849,7 +871,8 @@ export default {
     "who": "Dani",
     "t": "Vado alla stazione. Dov'è?",
     "en": "I'm going to the station. Where is it?",
-    "he": "אני הולך לתחנת הרכבת. איפה היא?"
+    "he": "אני הולך לתחנת הרכבת. איפה היא?",
+    "use": true
    },
    {
     "who": "Marco",
@@ -873,13 +896,15 @@ export default {
     "who": "Dani",
     "t": "Buongiorno, signora Rossi! Dov'è la stazione?",
     "en": "Good morning, Mrs Rossi! Where's the station?",
-    "he": "בוקר טוב, גברת רוסי! איפה תחנת הרכבת?"
+    "he": "בוקר טוב, גברת רוסי! איפה תחנת הרכבת?",
+    "use": true
    },
    {
     "who": "Signora Rossi",
     "t": "La stazione? A sinistra e sempre dritto.",
     "en": "The station? Left, then straight ahead.",
-    "he": "התחנה? שמאלה, ואז ישר."
+    "he": "התחנה? שמאלה, ואז ישר.",
+    "use": true
    },
    {
     "who": "Marco",

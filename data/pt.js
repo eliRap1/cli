@@ -75,6 +75,39 @@ export default {
     'pt08:onde_fica_banheiro': ['pt08:a_direita', 'pt08:a_esquerda', 'pt08:segue_em_frente', 'pt02:nao_sou_daqui', { t: 'Fica à direita.', en: "It's on the right.", he: 'זה מימין.' }, { t: 'Fica à esquerda.', en: "It's on the left.", he: 'זה משמאל.' }, { t: 'Fica perto.', en: "It's near.", he: 'זה קרוב.', alt: ['É perto.', 'Fica perto daqui.', 'É perto daqui.'] }],
     'pt08:voce_vai_hotel': ['pt08:vou_para_praia', { t: 'Vou para o hotel.', en: "I'm going to the hotel.", he: 'אני הולך/ת למלון.', alt: ['Eu vou para o hotel.', 'Vou pro hotel.', 'Eu vou pro hotel.', 'Vou.', 'Eu vou.'] }, { t: 'Não vou.', en: "I'm not going.", he: 'אני לא הולך/ת.', alt: ['Eu não vou.'] }],
     'pt08:fica_perto': ['pt08:segue_em_frente', 'pt08:a_direita', 'pt08:a_esquerda', { t: 'Fica perto.', en: "It's near.", he: 'זה קרוב.', alt: ['É perto.', 'Fica perto daqui.', 'É perto daqui.', 'Fica.'] }, { t: 'Não fica perto.', en: "It's not near.", he: 'זה לא קרוב.', alt: ['Não é perto.', 'Não fica perto daqui.', 'Não é perto daqui.', 'Não fica.'] }],
+    // pt01–pt08, statements: their rejoinders (what the other person really says back), only with items and
+    // words taught by the statement's unit.
+    'pt01:oi': ['pt01:oi', 'pt01:bom_dia', 'pt01:boa_noite'],
+    'pt01:bom_dia': ['pt01:bom_dia', 'pt01:oi', { t: 'Oi, bom dia!', en: 'Hi, good morning!', he: 'היי, בוקר טוב!' }],
+    'pt01:boa_noite': ['pt01:boa_noite', 'pt01:tchau', { t: 'Oi, boa noite!', en: 'Hi, good evening!', he: 'היי, ערב טוב!' }, { t: 'Tchau, boa noite!', en: 'Bye, good night!', he: 'ביי, לילה טוב!' }],
+    'pt01:obrigado': ['pt01:de_nada'],
+    'pt01:obrigada': ['pt01:de_nada'],
+    'pt01:tchau': ['pt01:tchau', 'pt01:boa_noite', { t: 'Tchau, boa noite!', en: 'Bye, good night!', he: 'ביי, לילה טוב!' }],
+    'pt02:eu_sou': ['pt02:prazer', 'pt02:eu_sou', 'pt02:meu_nome', { t: 'Prazer! Eu sou o Pedro.', en: "Nice to meet you! I'm Pedro.", he: 'נעים מאוד! אני פדרו.', alt: ['Prazer! Eu sou a Ana.'] }],
+    'pt02:meu_nome': ['pt02:prazer', 'pt02:meu_nome', 'pt02:eu_sou', { t: 'Prazer! Eu sou o Pedro.', en: "Nice to meet you! I'm Pedro.", he: 'נעים מאוד! אני פדרו.', alt: ['Prazer! Eu sou a Ana.'] }],
+    'pt02:prazer': ['pt02:prazer', 'pt02:de_onde'],
+    'pt02:sou_de_israel': ['pt02:sos_fala_ingles', { t: 'De Israel? Eu sou daqui.', en: "From Israel? I'm from here.", he: 'מישראל? אני מכאן.' }],
+    'pt02:nao_sou_daqui': ['pt02:de_onde'],
+    'pt02:ele_e_meu_amigo': ['pt02:prazer', { t: 'Oi! Prazer!', en: 'Hi! Nice to meet you!', he: 'היי! נעים מאוד!' }],
+    'pt03:estou_cansado': ['pt01:boa_noite', { t: 'Tchau, boa noite!', en: 'Bye, good night!', he: 'ביי, לילה טוב!' }],
+    'pt03:estou_cansada': ['pt01:boa_noite', { t: 'Tchau, boa noite!', en: 'Bye, good night!', he: 'ביי, לילה טוב!' }],
+    'pt04:quero_cafe': ['pt04:quero_cerveja', 'pt04:sem_acucar', { t: 'Com leite?', en: 'With milk?', he: 'עם חלב?' }, { t: 'E eu, uma cerveja.', en: "And I'll have a beer.", he: 'ואני — בירה.' }],
+    'pt04:quero_cerveja': ['pt04:quero_cafe', { t: 'Cerveja? Não! Um café!', en: 'Beer? No! A coffee!', he: 'בירה? לא! קפה!' }],
+    'pt04:cafe_com_leite': ['pt04:sem_acucar', { t: 'Com açúcar?', en: 'With sugar?', he: 'עם סוכר?' }],
+    'pt05:estou_com_fome': ['pt04:o_que_voce_quer', { t: 'Uma pizza?', en: 'A pizza?', he: 'פיצה?', alt: ['Pizza?'] }],
+    'pt05:estou_com_sede': ['pt04:voce_quer_agua', { t: 'Uma cerveja?', en: 'A beer?', he: 'בירה?', alt: ['Cerveja?'] }],
+    'pt05:nao_tenho_carro': ['pt05:tenho_carro', { t: 'Tudo bem, eu tenho carro.', en: "That's OK, I have a car.", he: 'זה בסדר, לי יש מכונית.', alt: ['Tudo bem, eu tenho.', 'Eu tenho.'] }],
+    'pt06:custa_dez_reais': ['pt01:obrigado', 'pt01:obrigada', { t: 'Dez reais? Tudo bem.', en: 'Ten reais? OK.', he: 'עשרה ריאל? בסדר.' }],
+    'pt06:dois_cafes': ['pt04:sem_acucar', { t: 'Com leite?', en: 'With milk?', he: 'עם חלב?' }],
+    'pt06:sao_tres_horas': ['pt01:obrigado', 'pt01:obrigada'],
+    'pt06:as_oito': ['pt01:sim', { t: 'Às oito? Tudo bem!', en: 'At eight? OK!', he: 'בשמונה? בסדר!' }],
+    'pt07:falo_ingles': ['pt07:um_pouco', { t: 'Eu falo um pouco.', en: 'I speak a little.', he: 'אני מדבר קצת.', alt: ['Eu falo um pouquinho.'] }, { t: 'Eu não falo inglês.', en: "I don't speak English.", he: 'אני לא מדבר אנגלית.', alt: ['Não falo inglês.'] }],
+    'pt07:nao_falo_portugues': ['pt02:sos_fala_ingles', { t: 'Fala, sim!', en: 'Oh yes you do!', he: 'אתה כן מדבר!' }],
+    'pt07:falo_um_pouco': ['pt02:de_onde', { t: 'Você fala muito bem!', en: 'You speak very well!', he: 'אתה מדבר טוב מאוד!' }],
+    'pt08:vou_para_praia': ['pt08:fica_perto', { t: 'Pra praia? Eu vou!', en: "To the beach? I'm coming!", he: 'לחוף? אני בא!' }],
+    'pt08:a_direita': ['pt01:obrigado', 'pt01:obrigada', { t: 'À direita? Obrigado!', en: 'On the right? Thanks!', he: 'ימינה? תודה!', alt: ['À direita? Obrigada!'] }],
+    'pt08:a_esquerda': ['pt01:obrigado', 'pt01:obrigada', { t: 'À esquerda? Obrigado!', en: 'On the left? Thanks!', he: 'שמאלה? תודה!', alt: ['À esquerda? Obrigada!'] }],
+    'pt08:segue_em_frente': ['pt01:obrigado', 'pt01:obrigada', 'pt08:fica_perto'],
     // pt09 onward: every question has its replies (repair phrases excepted), and situational statements
     // have their rejoinders — what people really say back.
     'pt09:pode_me_ajudar': ['pt09:claro', 'pt01:sim', 'pt09:um_momento', { t: 'Claro, pode falar.', en: 'Of course, go ahead.', he: 'בטח, דבר.' }],
@@ -277,6 +310,7 @@ export default {
     {
       id: 'pt01',
       title: { en: 'Hello', he: 'שלום' },
+      topic: 'conversation',
       pattern: {
         en: 'Brazilian Portuguese sounds softer than it looks.\n[[ã]] and [[õ]] are nasal — the air goes through the nose: [[não]] is roughly "nowng", without really closing on the n.\nAn unstressed final [[-e]] sounds like "ee" and a final [[-o]] like "oo": [[noite]] = "NOY-chee", [[obrigado]] = "obri-GA-doo".\n[[r]] at the start of a word and [[rr]] sound like an English h: [[Rio]] = "HEE-oo", [[carro]] = "KA-hoo". A single [[r]] between vowels or in a cluster like [[br]], [[pr]], [[tr]] is a quick tap: [[obrigado]].\nTwo lifesavers, learnt as whole phrases for now: [[Não entendo]] (I don\'t understand) and [[Fala mais devagar, por favor]] (speak more slowly, please).',
         he: 'פורטוגזית ברזילאית נשמעת רכה יותר ממה שהיא נראית.\n[[ã]] ו-[[õ]] הן תנועות אפיות — האוויר יוצא דרך האף: [[não]] נשמע בערך "נָאוּן", בלי לסגור באמת על ה-נ.\n[[-e]] לא מוטעמת בסוף מילה נשמעת "אי", ו-[[-o]] בסוף מילה נשמעת "אוּ" (כמו ב"הוא"): [[noite]] = "נויצ׳י", [[obrigado]] = "אובריגאדוּ".\n[[r]] בתחילת מילה ו-[[rr]] נשמעות כמו ה: [[Rio]] = "הִיאוּ", [[carro]] = "קָאהוּ". [[r]] בודדת בין תנועות או בצירוף כמו [[br]], [[pr]], [[tr]] היא נקישה אחת של קצה הלשון: [[obrigado]].\nשני ביטויים מצילי חיים, שלומדים בינתיים כמו שהם: [[Não entendo]] (אני לא מבין) ו-[[Fala mais devagar, por favor]] (דבר לאט יותר, בבקשה).',
@@ -295,10 +329,38 @@ export default {
         ['sos_nao_entendo', 'Não entendo.', "I don't understand.", 'אני לא מבין.', { hf: 'אני לא מבינה.', c: 'entendo', alt: ['Não estou entendendo.', 'Eu não entendo.'], n: { en: 'A lifesaver, learnt whole for now: [[não]] (not) + [[entendo]] (I understand).', he: 'ביטוי מציל חיים, שלומדים בינתיים כמו שהוא: [[não]] (לא) + [[entendo]] (אני מבין).' } }],
         ['sos_fala_devagar', 'Fala mais devagar, por favor.', 'Speak more slowly, please.', 'דבר לאט יותר, בבקשה.', { c: 'devagar', alt: ['Fale mais devagar, por favor.', 'Mais devagar, por favor.'], n: { en: 'Fale is the textbook form; in speech most Brazilians say Fala.', he: 'Fale היא הצורה התקנית; בדיבור רוב הברזילאים אומרים Fala.' } }],
       ],
+      cando: [
+        { en: 'I can say hello and goodbye, in the morning and in the evening.', he: 'אני יכול/ה להגיד שלום ולהיפרד, בבוקר ובערב.' },
+        { en: "I can say please, thank you and you're welcome.", he: 'אני יכול/ה להגיד בבקשה, תודה ועל לא דבר.' },
+        { en: "I can say I don't understand, and ask someone to speak more slowly.", he: 'אני יכול/ה להגיד שאני לא מבין/ה, ולבקש שידברו לאט יותר.' },
+      ],
+      talk: {
+        en: 'One evening you walk into a little bar in Rio.',
+        he: 'ערב אחד אתם נכנסים לבר קטן בריו.',
+        q: [
+          { en: 'Greet the man behind the counter.', he: 'ברכו את האיש שמאחורי הדלפק.' },
+          { en: "He says something fast. Say you don't understand, and ask him to speak more slowly.", he: 'הוא אומר משהו מהר. אמרו שאתם לא מבינים, ובקשו שידבר לאט יותר.' },
+          { en: 'He brings your drink. Thank him, and say goodbye as you leave.', he: 'הוא מביא לכם את המשקה. הודו לו, והיפרדו כשאתם יוצאים.' },
+        ],
+        model: ['Oi, boa noite!', 'Não entendo. Fala mais devagar, por favor.', 'Obrigado! Tchau, boa noite!'],
+      },
+      reply: {
+        from: { who: 'Ana', t: 'Oi, Dani! Boa noite! Pizza?', en: 'Hi Dani! Good evening! Pizza?', he: 'היי דני! ערב טוב! פיצה?' },
+        task: { en: 'Ana asks if you want pizza. Answer her: yes please, or no thanks.', he: 'אנה שואלת אם בא לכם פיצה. ענו לה: כן, בבקשה, או לא, תודה.' },
+        models: [
+          { t: 'Oi, Ana! Sim, por favor! Obrigado!', en: 'Hi Ana! Yes, please! Thanks!', he: 'היי אנה! כן, בבקשה! תודה!' },
+          { t: 'Não, obrigada, Ana. Boa noite!', en: 'No, thanks, Ana. Good night!', he: 'לא, תודה, אנה. לילה טוב!' },
+        ],
+      },
+      culture: {
+        en: '[[Oi]] is the everyday hello in Brazil, fine almost anywhere, even in a shop. [[Bom dia]] runs until about noon, [[Boa tarde]] until dark, then [[Boa noite]] — for hello and for goodbye.\nTo a thank-you, many Brazilians answer [[Imagina!]] (literally "imagine!"), warmer than [[De nada]].',
+        he: '[[Oi]] הוא ה"היי" היומיומי בברזיל, ומתאים כמעט בכל מקום, גם בחנות. [[Bom dia]] עד בערך הצהריים, [[Boa tarde]] עד שמחשיך, ואז [[Boa noite]] — גם כשנפגשים וגם כשנפרדים.\nכשמודים להם, ברזילאים רבים עונים [[Imagina!]] (מילולית "תדמיין!", בערך "מה פתאום!"), חם יותר מ-[[De nada]].',
+      },
     },
     {
       id: 'pt02',
       title: { en: 'Who I am', he: 'מי אני' },
+      topic: 'meeting people',
       pattern: {
         en: '[[eu sou]] = I am, [[você é]] = you are, [[ele é]] / [[ela é]] = he / she is. [[você]] takes the same verb form as he and she.\nBrazilians usually keep the pronoun: [[Eu sou de Israel]]. Dropping it ([[Sou de Israel]]) is also correct.\n[[de]] = from. [[de]] + [[aqui]] melts into [[daqui]] (from here).\n[[meu]] / [[minha]] = my, for a masculine / feminine noun: [[meu nome]], [[minha amiga]].\nA third lifesaver: [[Você fala inglês?]] (do you speak English?).',
         he: '[[eu]] = אני, [[você]] = אתה / את, [[ele]] / [[ela]] = הוא / היא. בעברית אומרים "אני דני" בלי פועל; בפורטוגזית חייבים את הפועל "להיות": [[eu sou]], [[você é]], [[ele é]] / [[ela é]]. אחרי [[você]] באה אותה צורת פועל כמו אחרי הוא והיא.\nבברזיל בדרך כלל משאירים את הכינוי: [[Eu sou de Israel]]. גם בלי הכינוי ([[Sou de Israel]]) זה נכון.\n[[de]] = מ־. [[de]] + [[aqui]] מתמזגים ל-[[daqui]] (מכאן).\n[[meu]] / [[minha]] = שלי, לפני שם עצם זכר / נקבה: [[meu nome]], [[minha amiga]].\nביטוי מציל חיים שלישי: [[Você fala inglês?]] (אתה מדבר אנגלית?).',
@@ -316,10 +378,50 @@ export default {
         ['ele_e_meu_amigo', 'Ele é meu amigo.', 'He is my friend.', 'הוא חבר שלי.', { c: 'é', alt: ['Ele é um amigo meu.', 'Ele é o meu amigo.'] }],
         ['sos_fala_ingles', 'Você fala inglês?', 'Do you speak English?', 'אתה מדבר אנגלית?', { c: 'fala', n: { en: 'A lifesaver. After [[você]] comes the he / she form: [[fala]].', he: 'ביטוי מציל חיים. אחרי [[você]] באה צורת הוא / היא: [[fala]].' } }],
       ],
+      cando: [
+        { en: "I can say my name and where I'm from.", he: 'אני יכול/ה להגיד איך קוראים לי ומאיפה אני.' },
+        { en: "I can ask someone's name, where they are from and whether they speak English.", he: 'אני יכול/ה לשאול מישהו איך קוראים לו, מאיפה הוא ואם הוא מדבר אנגלית.' },
+        { en: 'I can introduce a friend.', he: 'אני יכול/ה להציג חבר.' },
+      ],
+      talk: {
+        en: 'At a party in São Paulo, someone your age starts talking to you.',
+        he: 'במסיבה בסאו פאולו מישהו בגילכם מתחיל לדבר איתכם.',
+        q: [
+          { en: 'Say hello, and tell them your name and where you are from.', he: 'אמרו שלום, ואמרו איך קוראים לכם ומאיפה אתם.' },
+          { en: 'Ask their name, and whether they are from here.', he: 'שאלו איך קוראים לו, ואם הוא מכאן.' },
+          { en: "Your friend Pedro joins you. Introduce him, and say he isn't from here.", he: 'החבר שלכם פדרו מצטרף. הציגו אותו, ואמרו שהוא לא מכאן.' },
+        ],
+        model: ['Oi! Eu sou Dani. Sou de Israel.', 'Qual é o seu nome? Você é daqui?', 'Ele é o Pedro, meu amigo. Ele não é daqui.'],
+      },
+      reply: {
+        from: { who: 'Ana', t: 'Oi! Eu sou a Ana. O Pedro é meu amigo. E você? Você é daqui?', en: "Hi! I'm Ana. Pedro is a friend of mine. And you? Are you from here?", he: 'היי! אני אנה. פדרו חבר שלי. ואתה? אתה מכאן?' },
+        task: { en: 'Pedro gave Ana your number, and she writes to you. Tell her who you are and where you are from.', he: 'פדרו נתן לאנה את המספר שלכם, והיא כותבת לכם. כתבו לה מי אתם ומאיפה אתם.' },
+        models: [
+          { t: 'Oi, Ana! Eu sou Dani. Não sou daqui, sou de Israel. Prazer!', en: "Hi Ana! I'm Dani. I'm not from here, I'm from Israel. Nice to meet you!", he: 'היי אנה! אני דני. אני לא מכאן, אני מישראל. נעים מאוד!' },
+          { t: 'Oi! Meu nome é Dani. O Pedro é meu amigo. Eu sou de Israel.', en: "Hi! My name's Dani. Pedro is my friend. I'm from Israel.", he: 'היי! השם שלי דני. פדרו חבר שלי. אני מישראל.' },
+        ],
+      },
+      drills: [
+        { id: 'voce_e_daqui', cue: { en: 'Ask a friend', he: 'שאלו חבר' }, from: 'Eu sou daqui.', to: 'Você é daqui?', alt: ['É daqui?'] },
+        { id: 'ele_e_de_israel', cue: { en: 'Say it about him', he: 'אמרו את זה עליו' }, from: 'Eu sou de Israel.', to: 'Ele é de Israel.', alt: ['É de Israel.'] },
+        { id: 'sou_daqui', cue: { en: 'Say it about yourself', he: 'אמרו את זה על עצמכם' }, from: 'Ele é daqui.', to: 'Eu sou daqui.', alt: ['Sou daqui.'] },
+        { id: 'nao_sou_brasileiro', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Eu sou brasileiro.', to: 'Eu não sou brasileiro.', alt: ['Não sou brasileiro.'] },
+        { id: 'ana_nao_e_daqui', cue: { en: 'Say it about Ana', he: 'אמרו את זה על אנה' }, from: 'Eu não sou daqui.', to: 'A Ana não é daqui.', alt: ['Ana não é daqui.'] },
+        { id: 'de_onde_ele_e', cue: { en: 'Ask about him', he: 'שאלו עליו' }, from: 'De onde você é?', to: 'De onde ele é?', alt: ['Ele é de onde?'] },
+        { id: 'ele_fala_ingles', cue: { en: 'Ask about him', he: 'שאלו עליו' }, from: 'Você fala inglês?', to: 'Ele fala inglês?' },
+        { id: 'voce_e_brasileiro', cue: { en: 'Ask him directly', he: 'שאלו אותו ישירות' }, from: 'Ele é brasileiro.', to: 'Você é brasileiro?', alt: ['É brasileiro?'] },
+        { id: 'nao_e_meu_amigo', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Ele é meu amigo.', to: 'Ele não é meu amigo.', alt: ['Não é meu amigo.'] },
+        { id: 'eu_sou_a_ana', cue: { en: 'Say it with sou', he: 'אמרו את זה עם sou' }, from: 'Meu nome é Ana.', to: 'Eu sou a Ana.', alt: ['Sou a Ana.', 'Eu sou Ana.', 'Sou Ana.'] },
+      ],
+      culture: {
+        en: '[[Você]] is the everyday "you" in Brazil, to friends and strangers alike. Spanish speakers: it is not formal like [[usted]].\nIn the South, in Rio and in parts of the North-East you will also hear [[tu]], often with the same verb form: [[Tu é daqui?]]\nMeeting someone, people say [[Prazer!]] with a handshake — or a kiss on the cheek, between women and between a man and a woman.',
+        he: '[[Você]] הוא ה"אתה / את" של היומיום בברזיל, לחברים ולזרים כאחד. למי שיודע ספרדית: הוא לא רשמי כמו [[usted]].\nבדרום, בריו ובחלקים מהצפון-מזרח תשמעו גם [[tu]], לרוב עם אותה צורת פועל: [[Tu é daqui?]]\nכשמכירים מישהו אומרים [[Prazer!]] ולוחצים יד — או נשיקה על הלחי, בין נשים ובין גבר לאישה.',
+      },
     },
     {
       id: 'pt03',
       title: { en: 'How are you?', he: 'מה שלומך?' },
+      topic: 'small talk',
       pattern: {
         en: 'Portuguese has two verbs for "to be".\n[[estou]], [[está]] — how you feel and where you are right now: [[Estou bem]], [[Estou em casa]].\n[[sou]], [[é]] — who or what you are: [[Eu sou Dani]].\nIn everyday speech [[estou]] shrinks to [[tô]] and [[está]] to [[tá]].\nMen say [[cansado]], women say [[cansada]].',
         he: 'בפורטוגזית יש שני פעלים ל"להיות".\n[[estou]], [[está]] — איך מרגישים ואיפה נמצאים עכשיו: [[Estou bem]], [[Estou em casa]].\n[[sou]], [[é]] — מי או מה אתם: [[Eu sou Dani]].\nבדיבור יומיומי [[estou]] מתקצר ל-[[tô]] ו-[[está]] ל-[[tá]].\nגבר אומר [[cansado]], אישה אומרת [[cansada]].',
@@ -336,10 +438,49 @@ export default {
         ['voce_esta_feliz', 'Você está feliz?', 'Are you happy? (right now)', 'אתה שמח? (עכשיו)', { c: 'feliz', alt: ['Você tá feliz?'], n: { en: 'feliz is the same for men and women.', he: 'feliz זהה לגבר ולאישה.' } }],
         ['estou_em_casa', 'Estou em casa.', "I'm at home.", 'אני בבית.', { c: 'casa', alt: ['Eu tô em casa.', 'Eu estou em casa.', 'Tô em casa.'] }],
       ],
+      cando: [
+        { en: 'I can ask how someone is, and say how I am.', he: 'אני יכול/ה לשאול מה שלום מישהו, ולהגיד מה שלומי.' },
+        { en: "I can say I'm tired or happy, and where I am right now.", he: 'אני יכול/ה להגיד שאני עייף/ה או שמח/ה, ואיפה אני עכשיו.' },
+      ],
+      talk: {
+        en: 'Pedro calls you in the evening.',
+        he: 'פדרו מתקשר אליכם בערב.',
+        q: [
+          { en: 'Answer: say hi, and ask how he is.', he: 'ענו: אמרו היי, ושאלו מה שלומו.' },
+          { en: "He asks how you are. Say you're tired — very tired.", he: 'הוא שואל מה שלומכם. אמרו שאתם עייפים — עייפים מאוד.' },
+          { en: "He asks where you are. Say you're at home, and ask him back.", he: 'הוא שואל איפה אתם. אמרו שאתם בבית, ושאלו אותו בחזרה.' },
+        ],
+        model: ['Oi, Pedro! Tudo bem?', 'Tô cansado. Muito cansado!', 'Estou em casa. E você?'],
+      },
+      reply: {
+        from: { who: 'Ana', t: 'Oi, Dani! Tudo bem? Você está em casa?', en: 'Hi Dani! How are you? Are you at home?', he: 'היי דני! מה נשמע? אתה בבית?' },
+        task: { en: 'Tell Ana how you are and where you are, and ask her back.', he: 'כתבו לאנה מה שלומכם ואיפה אתם, ושאלו אותה בחזרה.' },
+        models: [
+          { t: 'Oi, Ana! Tudo ótimo! Estou em casa. E você?', en: "Hi Ana! Everything's great! I'm at home. And you?", he: 'היי אנה! הכול מצוין! אני בבית. ואת?' },
+          { t: 'Oi! Tô em casa... Tô muito cansada. E você, tudo bem?', en: "Hi! I'm at home... I'm really tired. And you, all good?", he: 'היי! אני בבית... אני מאוד עייפה. ואת, הכול טוב?' },
+        ],
+      },
+      drills: [
+        { id: 'voce_esta_bem', cue: { en: 'Ask a friend', he: 'שאלו חבר' }, from: 'Estou bem.', to: 'Você está bem?', alt: ['Você tá bem?', 'Tá bem?', 'Está bem?'] },
+        { id: 'muito_cansada', cue: { en: 'Say it as a woman', he: 'אמרו את זה כאישה' }, from: 'Estou muito cansado.', to: 'Estou muito cansada.', alt: ['Eu estou muito cansada.', 'Tô muito cansada.', 'Eu tô muito cansada.'] },
+        { id: 'to_cansado', cue: { en: 'Say it as a man', he: 'אמרו את זה כגבר' }, from: 'Tô cansada.', to: 'Tô cansado.', alt: ['Eu tô cansado.', 'Estou cansado.', 'Eu estou cansado.'] },
+        { id: 'ana_esta_cansada', cue: { en: 'Say it about Ana', he: 'אמרו את זה על אנה' }, from: 'O Pedro está cansado.', to: 'A Ana está cansada.', alt: ['Ana está cansada.', 'A Ana tá cansada.', 'Ana tá cansada.'] },
+        { id: 'ele_esta_em_casa', cue: { en: 'Say it about him', he: 'אמרו את זה עליו' }, from: 'Estou em casa.', to: 'Ele está em casa.', alt: ['Ele tá em casa.', 'Está em casa.', 'Tá em casa.'] },
+        { id: 'nao_estou_em_casa', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Estou em casa.', to: 'Não estou em casa.', alt: ['Eu não estou em casa.', 'Não tô em casa.', 'Eu não tô em casa.'] },
+        { id: 'to_bem', cue: { en: 'Say it the everyday way (tô)', he: 'אמרו את זה כמו בדיבור (tô)' }, from: 'Estou bem.', to: 'Tô bem.', alt: ['Eu tô bem.'] },
+        { id: 'ta_feliz', cue: { en: 'Say it the everyday way (tá)', he: 'אמרו את זה כמו בדיבור (tá)' }, from: 'Você está feliz?', to: 'Você tá feliz?', alt: ['Tá feliz?'] },
+        { id: 'estou_em_israel', cue: { en: 'Say where you are now (estar), not where you are from', he: 'אמרו איפה אתם עכשיו (estar), לא מאיפה אתם' }, from: 'Eu sou de Israel.', to: 'Eu estou em Israel.', alt: ['Estou em Israel.', 'Eu tô em Israel.', 'Tô em Israel.'] },
+        { id: 'como_ele_esta', cue: { en: 'Ask about him', he: 'שאלו עליו' }, from: 'Como você está?', to: 'Como ele está?', alt: ['Como ele tá?'] },
+      ],
+      culture: {
+        en: '[[Tudo bem?]] is a greeting more than a question: the answer is [[Tudo bem!]] or [[Tudo ótimo!]], even on a bad day.\nIn speech almost everyone says [[tô]] and [[tá]]; [[estou]] and [[está]] are for writing and for careful speech.',
+        he: '[[Tudo bem?]] הוא יותר ברכה משאלה: עונים [[Tudo bem!]] או [[Tudo ótimo!]], גם ביום רע.\nבדיבור כמעט כולם אומרים [[tô]] ו-[[tá]]; [[estou]] ו-[[está]] הם לכתיבה ולדיבור מוקפד.',
+      },
     },
     {
       id: 'pt04',
       title: { en: 'I want…', he: 'אני רוצה…' },
+      topic: 'ordering',
       pattern: {
         en: '[[eu quero]] = I want, [[você quer]] = you want. [[qu]] before e sounds like k: "KEH-roo".\n[[um]] / [[uma]] = a (masculine / feminine): [[um café]], [[uma cerveja]].\n[[o]] / [[a]] = the (masculine / feminine): [[o café]], [[a conta]].\nNouns ending in [[-o]] are usually masculine, in [[-a]] usually feminine.\nTo a waiter, a bare [[quero]] can sound blunt: Brazilians order with [[Eu queria…]] (I\'d like) or [[Vou querer…]] (I\'ll have) — unit 10.',
         he: '[[eu quero]] = אני רוצה, [[você quer]] = אתה רוצה. [[qu]] לפני e נשמע כמו ק: "קֶרוּ".\n[[um]] / [[uma]] = "אחד / אחת" לפני שם עצם (זכר / נקבה): [[um café]], [[uma cerveja]].\n[[o]] / [[a]] = ה־ (זכר / נקבה): [[o café]], [[a conta]].\nשמות עצם שנגמרים ב-[[-o]] הם בדרך כלל זכר, וב-[[-a]] בדרך כלל נקבה.\nלמלצר, [[quero]] לבד עלול להישמע בוטה: ברזילאים מזמינים ב-[[Eu queria…]] (הייתי רוצה) או ב-[[Vou querer…]] (אני אקח) — ביחידה 10.',
@@ -356,10 +497,49 @@ export default {
         ['a_conta', 'A conta, por favor.', 'The bill, please.', 'את החשבון, בבקשה.', { c: 'conta' }],
         ['o_que_voce_quer', 'O que você quer?', 'What do you want?', 'מה אתה רוצה?', { c: 'quer', alt: ['Você quer o quê?', 'Que você quer?', 'O que é que você quer?'], n: { en: 'o que = what.', he: 'o que = מה.' } }],
       ],
+      cando: [
+        { en: 'I can say what I want, and ask a friend what they want.', he: 'אני יכול/ה להגיד מה אני רוצה, ולשאול חבר מה הוא רוצה.' },
+        { en: 'I can order a coffee or a beer, and ask for the bill.', he: 'אני יכול/ה להזמין קפה או בירה, ולבקש את החשבון.' },
+      ],
+      talk: {
+        en: 'You are at a café in Rio with Ana.',
+        he: 'אתם בבית קפה בריו עם אנה.',
+        q: [
+          { en: 'Ask Ana what she wants: a coffee? A beer?', he: 'שאלו את אנה מה היא רוצה: קפה? בירה?' },
+          { en: 'Order a coffee with milk and no sugar for yourself.', he: 'הזמינו לעצמכם קפה עם חלב ובלי סוכר.' },
+          { en: "You're done. Ask for the bill, and thank the waiter.", he: 'סיימתם. בקשו את החשבון, והודו למלצר.' },
+        ],
+        model: ['Ana, o que você quer? Um café? Uma cerveja?', 'Um café com leite, sem açúcar, por favor.', 'A conta, por favor. Obrigado!'],
+      },
+      reply: {
+        from: { who: 'Pedro', t: 'Oi, Dani! Estou em casa com a Ana. Você quer um café?', en: "Hi Dani! I'm at home with Ana. Do you want a coffee?", he: 'היי דני! אני בבית עם אנה. אתה רוצה קפה?' },
+        task: { en: 'Pedro invites you over. Answer yes or no, and say what you want.', he: 'פדרו מזמין אתכם אליו. ענו כן או לא, וכתבו מה אתם רוצים.' },
+        models: [
+          { t: 'Quero, sim! Um café com leite, sem açúcar, por favor!', en: 'Yes, I do! A coffee with milk, no sugar, please!', he: 'כן, בטח! קפה עם חלב, בלי סוכר, בבקשה!' },
+          { t: 'Não, obrigada, Pedro. Tô muito cansada... Tchau!', en: "No, thanks, Pedro. I'm really tired... Bye!", he: 'לא, תודה, פדרו. אני מאוד עייפה... ביי!' },
+        ],
+      },
+      drills: [
+        { id: 'voce_quer_um_cafe', cue: { en: 'Ask a friend', he: 'שאלו חבר' }, from: 'Eu quero um café.', to: 'Você quer um café?', alt: ['Quer um café?'] },
+        { id: 'nao_quero_cerveja', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Eu quero cerveja.', to: 'Eu não quero cerveja.', alt: ['Não quero cerveja.'] },
+        { id: 'uma_cerveja', cue: { en: 'Ask for a beer instead', he: 'בקשו בירה במקום' }, from: 'Eu quero um café.', to: 'Eu quero uma cerveja.', alt: ['Quero uma cerveja.'] },
+        { id: 'um_cafe', cue: { en: 'Ask for a coffee instead', he: 'בקשו קפה במקום' }, from: 'Eu quero uma água.', to: 'Eu quero um café.', alt: ['Quero um café.'] },
+        { id: 'ele_quer_agua', cue: { en: 'Say it about him', he: 'אמרו את זה עליו' }, from: 'Eu quero água.', to: 'Ele quer água.' },
+        { id: 'a_ana_quer', cue: { en: 'Say it about Ana', he: 'אמרו את זה על אנה' }, from: 'Eu quero um café com leite.', to: 'A Ana quer um café com leite.', alt: ['Ana quer um café com leite.'] },
+        { id: 'sem_leite', cue: { en: 'Ask for it without milk', he: 'בקשו אותו בלי חלב' }, from: 'Um café com leite, por favor.', to: 'Um café sem leite, por favor.' },
+        { id: 'com_acucar', cue: { en: 'Ask for it with sugar', he: 'בקשו אותו עם סוכר' }, from: 'Um café sem açúcar, por favor.', to: 'Um café com açúcar, por favor.' },
+        { id: 'o_que_ele_quer', cue: { en: 'Ask about him', he: 'שאלו עליו' }, from: 'O que você quer?', to: 'O que ele quer?', alt: ['Ele quer o quê?'] },
+        { id: 'voce_nao_quer_agua', cue: { en: 'Ask a friend, surprised', he: 'שאלו חבר, בהפתעה' }, from: 'Eu não quero água.', to: 'Você não quer água?', alt: ['Não quer água?'] },
+      ],
+      culture: {
+        en: 'Brazilians drink [[cafezinho]] all day: a small, strong black coffee, often offered free in shops and offices — sometimes already sweetened, so say [[sem açúcar]] if you take it plain.\nBeer comes very cold ([[estupidamente gelada]], "stupidly cold"), often as one big bottle shared by the table in small glasses.',
+        he: 'ברזילאים שותים [[cafezinho]] כל היום: קפה שחור קטן וחזק, שלא פעם מציעים בחינם בחנויות ובמשרדים — לפעמים כבר ממותק, אז אמרו [[sem açúcar]] אם אתם שותים אותו בלי.\nבירה מגישים קרה מאוד ([[estupidamente gelada]], "קרה עד טיפשות"), ולרוב בקבוק גדול אחד לכל השולחן, שמוזגים ממנו לכוסות קטנות.',
+      },
     },
     {
       id: 'pt05',
       title: { en: 'I have', he: 'יש לי' },
+      topic: 'feelings',
       pattern: {
         en: '[[eu tenho]] = I have, [[você tem]] = you have. [[nh]] sounds like "ny": "TEN-yoo".\nThere is no separate word for "I don\'t have" — just put [[não]] before the verb: [[Eu não tenho]].\nHungry and thirsty are "with hunger" and "with thirst": [[Estou com fome]], [[Estou com sede]].',
         he: '[[eu tenho]] = יש לי, [[você tem]] = יש לך. [[nh]] נשמע "ני": "טניו".\nאין מילה נפרדת כמו "אין" — פשוט שמים [[não]] לפני הפועל: [[Eu não tenho]].\nבמקום "אני רעב" ו"אני צמא" אומרים "אני עם רעב" ו"אני עם צמא": [[Estou com fome]], [[Estou com sede]].',
@@ -376,10 +556,45 @@ export default {
         ['estou_com_sede', 'Estou com sede.', "I'm thirsty.", 'אני צמא.', { hf: 'אני צמאה.', c: 'sede', alt: ['Eu tô com sede.', 'Eu estou com sede.', 'Tô com sede.'] }],
         ['voce_esta_com_fome', 'Você está com fome?', 'Are you hungry?', 'אתה רעב?', { c: 'com', alt: ['Tá com fome?', 'Você tá com fome?'] }],
       ],
+      cando: [
+        { en: "I can say I'm hungry or thirsty, and ask a friend if they are.", he: 'אני יכול/ה להגיד שאני רעב/ה או צמא/ה, ולשאול חבר אם גם הוא.' },
+        { en: "I can say what I have and what I don't have: a car, money, time.", he: 'אני יכול/ה להגיד מה יש לי ומה אין לי: מכונית, כסף, זמן.' },
+      ],
+      talk: {
+        en: 'After a long day, you meet Pedro in town.',
+        he: 'אחרי יום ארוך אתם נפגשים עם פדרו בעיר.',
+        q: [
+          { en: "Say you're hungry and thirsty.", he: 'אמרו שאתם רעבים וצמאים.' },
+          { en: "Ask Pedro if he's hungry too, and if he has time.", he: 'שאלו את פדרו אם גם הוא רעב, ואם יש לו זמן.' },
+          { en: "He doesn't have a car. Say that's fine — you have one. Then ask if he has money.", he: 'אין לו מכונית. אמרו שזה בסדר — לכם יש. ואז שאלו אם יש לו כסף.' },
+        ],
+        model: ['Estou com fome e com sede!', 'E você, Pedro? Está com fome? Tem tempo?', 'Tudo bem, eu tenho carro! E dinheiro, você tem?'],
+      },
+      reply: {
+        from: { who: 'Ana', t: 'Oi, Dani! Estou com fome! Você tem tempo? Pizza?', en: "Hi Dani! I'm hungry! Do you have time? Pizza?", he: 'היי דני! אני רעבה! יש לך זמן? פיצה?' },
+        task: { en: "Ana is hungry and wants pizza. Say whether you have time — and whether you're hungry.", he: 'אנה רעבה ורוצה פיצה. כתבו אם יש לכם זמן — ואם אתם רעבים.' },
+        models: [
+          { t: 'Tenho, sim! Estou com fome e com sede!', en: "Yes, I do! I'm hungry and thirsty!", he: 'כן, יש לי! אני רעב וצמא!' },
+          { t: 'Ana, eu não tenho tempo... E não tenho dinheiro!', en: "Ana, I don't have time... And I don't have any money!", he: 'אנה, אין לי זמן... וגם אין לי כסף!' },
+        ],
+      },
+      drills: [
+        { id: 'voce_tem_carro', cue: { en: 'Ask a friend', he: 'שאלו חבר' }, from: 'Eu tenho carro.', to: 'Você tem carro?', alt: ['Tem carro?', 'Você tem um carro?'] },
+        { id: 'nao_tenho_tempo', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Eu tenho tempo.', to: 'Eu não tenho tempo.', alt: ['Não tenho tempo.'] },
+        { id: 'ele_tem_dinheiro', cue: { en: 'Say it about him', he: 'אמרו את זה עליו' }, from: 'Eu tenho dinheiro.', to: 'Ele tem dinheiro.' },
+        { id: 'ana_nao_tem_carro', cue: { en: 'Say it about Ana', he: 'אמרו את זה על אנה' }, from: 'Eu não tenho carro.', to: 'A Ana não tem carro.', alt: ['Ana não tem carro.'] },
+        { id: 'tenho_tempo', cue: { en: 'Say it about yourself', he: 'אמרו את זה על עצמכם' }, from: 'Ele tem tempo.', to: 'Eu tenho tempo.', alt: ['Tenho tempo.'] },
+        { id: 'voce_nao_tem_carro', cue: { en: 'Ask a friend, surprised', he: 'שאלו חבר, בהפתעה' }, from: 'Eu não tenho carro.', to: 'Você não tem carro?', alt: ['Não tem carro?'] },
+        { id: 'estou_com_sede', cue: { en: "Say you're thirsty", he: 'אמרו שאתם צמאים' }, from: 'Estou com fome.', to: 'Estou com sede.', alt: ['Eu estou com sede.', 'Tô com sede.', 'Eu tô com sede.'] },
+        { id: 'ele_esta_com_fome', cue: { en: 'Say it about him', he: 'אמרו את זה עליו' }, from: 'Estou com fome.', to: 'Ele está com fome.', alt: ['Ele tá com fome.'] },
+        { id: 'nao_estou_com_sede', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Estou com sede.', to: 'Não estou com sede.', alt: ['Eu não estou com sede.', 'Não tô com sede.', 'Eu não tô com sede.'] },
+        { id: 'voce_esta_com_sede', cue: { en: 'Ask a friend', he: 'שאלו חבר' }, from: 'Estou com sede.', to: 'Você está com sede?', alt: ['Você tá com sede?', 'Tá com sede?', 'Está com sede?'] },
+      ],
     },
     {
       id: 'pt06',
       title: { en: 'Numbers, prices, time', he: 'מספרים, מחירים, שעות' },
+      topic: 'numbers',
       pattern: {
         en: 'One to ten: [[um, dois, três, quatro, cinco, seis, sete, oito, nove, dez]].\n[[um]] and [[dois]] have feminine forms: [[uma]], [[duas]] — [[duas cervejas]].\nPlural usually just adds [[-s]]: [[café]] → [[cafés]]. The Brazilian currency [[real]] becomes [[reais]] ("hay-ICE").\nTime: [[São três horas]] — literally "they are three hours". "At" a time is [[às]]: [[às oito]].',
         he: 'אחת עד עשר: [[um, dois, três, quatro, cinco, seis, sete, oito, nove, dez]].\nל-[[um]] ול-[[dois]] יש צורת נקבה: [[uma]], [[duas]] — [[duas cervejas]].\nברבים בדרך כלל רק מוסיפים [[-s]]: [[café]] ← [[cafés]]. המטבע הברזילאי [[real]] הופך ל-[[reais]] ("הייאיס").\nשעה: [[São três horas]] — מילולית "הן שלוש שעות". "ב־" לפני שעה הוא [[às]]: [[às oito]].',
@@ -396,10 +611,38 @@ export default {
         ['sao_tres_horas', 'São três horas.', "It's three o'clock.", 'השעה שלוש.', { c: 'São', alt: ['São três.', 'São 3 horas.'], n: { en: 'One o\'clock and noon are singular: [[É uma hora]], [[É meio-dia]].', he: 'אחת וצהריים ביחיד: [[É uma hora]], [[É meio-dia]].' } }],
         ['as_oito', 'às oito', "at eight (o'clock)", 'בשעה שמונה', { c: 'às', alt: ['às oito horas', 'às 8'] }],
       ],
+      cando: [
+        { en: 'I can count to ten, and order two of something.', he: 'אני יכול/ה לספור עד עשר, ולהזמין שניים ממשהו.' },
+        { en: 'I can ask how much something costs and understand a simple price.', he: 'אני יכול/ה לשאול כמה משהו עולה ולהבין מחיר פשוט.' },
+        { en: 'I can ask the time and say it in whole hours.', he: 'אני יכול/ה לשאול מה השעה ולהגיד שעה עגולה.' },
+      ],
+      talk: {
+        en: 'You stop for a coffee with Ana.',
+        he: 'אתם עוצרים לקפה עם אנה.',
+        q: [
+          { en: 'Order two coffees with milk, and ask how much it is.', he: 'הזמינו שני קפה עם חלב, ושאלו כמה זה עולה.' },
+          { en: "It's ten reais, but you only have eight. Tell the waiter.", he: 'זה עשרה ריאל, אבל יש לכם רק שמונה. אמרו את זה למלצר.' },
+          { en: "Ask Ana what time it is. When she says three, tell her you have time.", he: 'שאלו את אנה מה השעה. כשהיא אומרת שלוש, אמרו לה שיש לכם זמן.' },
+        ],
+        model: ['Dois cafés com leite, por favor. Quanto custa?', 'Dez reais? Eu tenho oito reais...', 'Que horas são, Ana? Três horas? Tudo bem, eu tenho tempo.'],
+      },
+      reply: {
+        from: { who: 'Pedro', t: 'Oi, Dani! Um café às três? Você tem tempo?', en: 'Hi Dani! Coffee at three? Do you have time?', he: 'היי דני! קפה בשלוש? יש לך זמן?' },
+        task: { en: 'Pedro asks you out for a coffee. Say yes — or suggest another time.', he: 'פדרו מזמין אתכם לקפה. אמרו כן — או הציעו שעה אחרת.' },
+        models: [
+          { t: 'Tenho, sim! Às três, tudo bem.', en: 'Yes, I do! Three is fine.', he: 'כן, יש לי! בשלוש, בסדר.' },
+          { t: 'Oi, Pedro! Às três não tenho tempo. Às cinco?', en: "Hi Pedro! I don't have time at three. At five?", he: 'היי פדרו! בשלוש אין לי זמן. בחמש?' },
+        ],
+      },
+      culture: {
+        en: 'Prices are written with [[R$]] and a comma before the cents: [[R$ 10,50]] is ten reais fifty. The cents are [[centavos]].\nThe "OK" sign — thumb and index finger in a ring — is rude in Brazil. To say "fine", give a thumbs up ([[joinha]]).',
+        he: 'מחירים כותבים עם [[R$]] ופסיק לפני הסנטים: [[R$ 10,50]] הם עשרה ריאל וחמישים. הסנטים נקראים [[centavos]].\nסימן ה-OK — אגודל ואצבע בעיגול — נחשב בברזיל גס. כדי להגיד "בסדר" מרימים אגודל ([[joinha]]).',
+      },
     },
     {
       id: 'pt07',
       title: { en: 'I speak, I understand', he: 'אני מדבר, אני מבין' },
+      topic: 'getting to know someone',
       pattern: {
         en: 'Most verbs ending in [[-ar]] work alike: drop [[-ar]], add [[-o]] for I and [[-a]] for you / he / she ([[estar]] → [[estou]] is an exception).\n[[falar]] (to speak) → [[eu falo]], [[você fala]]. [[morar]] (to live) → [[eu moro]], [[você mora]].\n[[entender]] is an [[-er]] verb: [[eu entendo]], [[você entende]] — as in the lifesaver [[Não entendo]].\nA question keeps the same word order — only the melody rises: [[Você fala inglês?]]',
         he: 'רוב הפעלים שנגמרים ב-[[-ar]] מתנהגים אותו דבר: מורידים [[-ar]], מוסיפים [[-o]] ל"אני" ו-[[-a]] ל"אתה / הוא / היא" ([[estar]] ← [[estou]] הוא יוצא דופן).\n[[falar]] (לדבר) ← [[eu falo]], [[você fala]]. [[morar]] (לגור) ← [[eu moro]], [[você mora]].\n[[entender]] הוא פועל [[-er]]: [[eu entendo]], [[você entende]] — כמו בביטוי מציל החיים [[Não entendo]].\nבשאלה סדר המילים לא משתנה — רק המנגינה עולה: [[Você fala inglês?]]',
@@ -413,10 +656,50 @@ export default {
         ['mais_devagar', 'mais devagar', 'more slowly', 'לאט יותר', { n: { en: 'mais = more, devagar = slowly.', he: 'mais = יותר, devagar = לאט.' } }],
         ['moro_em_israel', 'Eu moro em Israel.', 'I live in Israel.', 'אני גר בישראל.', { hf: 'אני גרה בישראל.', c: 'moro', alt: ['Moro em Israel.'] }],
       ],
+      cando: [
+        { en: 'I can say which languages I speak, and how well.', he: 'אני יכול/ה להגיד אילו שפות אני מדבר/ת, ועד כמה טוב.' },
+        { en: 'I can ask someone if they understand, or if they speak English.', he: 'אני יכול/ה לשאול מישהו אם הוא מבין, או אם הוא מדבר אנגלית.' },
+        { en: 'I can say where I live.', he: 'אני יכול/ה להגיד איפה אני גר/ה.' },
+      ],
+      talk: {
+        en: 'On the beach in Rio, a Brazilian starts chatting to you.',
+        he: 'על החוף בריו ברזילאי מתחיל לדבר איתכם.',
+        q: [
+          { en: 'Say you speak a little Portuguese, and ask if he speaks English.', he: 'אמרו שאתם מדברים קצת פורטוגזית, ושאלו אם הוא מדבר אנגלית.' },
+          { en: 'Say where you are from, and where you live.', he: 'אמרו מאיפה אתם, ואיפה אתם גרים.' },
+          { en: "He asks about your friend Tomer. Say where Tomer is from, and that he doesn't speak Portuguese.", he: 'הוא שואל על תומר, החבר שלכם. אמרו מאיפה תומר, ושהוא לא מדבר פורטוגזית.' },
+        ],
+        model: ['Eu falo um pouco de português. Você fala inglês?', 'Eu sou de Israel. Moro em Tel Aviv.', 'O Tomer é de Israel. Ele não fala português.'],
+      },
+      reply: {
+        from: { who: 'Ana', t: 'Oi, Dani! Você entende português? Eu não falo inglês...', en: "Hi Dani! Do you understand Portuguese? I don't speak English...", he: 'היי דני! אתה מבין פורטוגזית? אני לא מדברת אנגלית...' },
+        task: { en: "Ana doesn't speak English. Tell her how much Portuguese you understand and speak.", he: 'אנה לא מדברת אנגלית. כתבו לה כמה פורטוגזית אתם מבינים ומדברים.' },
+        models: [
+          { t: 'Oi, Ana! Entendo um pouco. E falo um pouco de português!', en: 'Hi Ana! I understand a little. And I speak a little Portuguese!', he: 'היי אנה! אני מבין קצת. ואני מדבר קצת פורטוגזית!' },
+          { t: 'Entendo, sim! Fala devagar, por favor.', en: 'Yes, I do! Speak slowly, please.', he: 'כן, אני מבינה! דברי לאט, בבקשה.' },
+        ],
+      },
+      drills: [
+        { id: 'voce_fala_portugues', cue: { en: 'Ask a friend', he: 'שאלו חבר' }, from: 'Eu falo português.', to: 'Você fala português?', alt: ['Fala português?'] },
+        { id: 'ele_fala_ingles', cue: { en: 'Say it about him', he: 'אמרו את זה עליו' }, from: 'Eu falo inglês.', to: 'Ele fala inglês.' },
+        { id: 'falo_portugues', cue: { en: 'Say it about yourself', he: 'אמרו את זה על עצמכם' }, from: 'Ele fala português.', to: 'Eu falo português.', alt: ['Falo português.'] },
+        { id: 'nao_falo_ingles', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Eu falo inglês.', to: 'Eu não falo inglês.', alt: ['Não falo inglês.'] },
+        { id: 'ana_nao_fala', cue: { en: 'Say it about Ana', he: 'אמרו את זה על אנה' }, from: 'Eu não falo inglês.', to: 'A Ana não fala inglês.', alt: ['Ana não fala inglês.'] },
+        { id: 'voce_entende_portugues', cue: { en: 'Ask a friend', he: 'שאלו חבר' }, from: 'Eu entendo português.', to: 'Você entende português?', alt: ['Entende português?'] },
+        { id: 'ele_entende', cue: { en: 'Say it about him', he: 'אמרו את זה עליו' }, from: 'Eu entendo um pouco.', to: 'Ele entende um pouco.' },
+        { id: 'nao_entendo_ingles', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Eu entendo inglês.', to: 'Eu não entendo inglês.', alt: ['Não entendo inglês.'] },
+        { id: 'falo_um_pouco', cue: { en: 'Say you speak only a little', he: 'אמרו שאתם מדברים רק קצת' }, from: 'Eu falo português.', to: 'Eu falo um pouco de português.', alt: ['Falo um pouco de português.', 'Eu falo um pouquinho de português.', 'Falo um pouquinho de português.'] },
+        { id: 'moro_em_tel_aviv', cue: { en: 'Say you live there (morar)', he: 'אמרו שאתם גרים שם (morar)' }, from: 'Eu sou de Tel Aviv.', to: 'Eu moro em Tel Aviv.', alt: ['Moro em Tel Aviv.'] },
+      ],
+      culture: {
+        en: 'Outside hotels and tourist spots, few Brazilians speak much English, and a foreigner who tries Portuguese, however little, gets a warm welcome — often a [[Você fala muito bem!]]\nSpanish speakers: where Spanish has ie or ue, Portuguese usually keeps a plain e or o — [[entendo]], [[quero]], [[tempo]], [[boa]], not "entiendo", "quiero", "tiempo", "buena".',
+        he: 'מחוץ למלונות ולמקומות תיירותיים מעטים בברזיל מדברים הרבה אנגלית, וזר שמנסה לדבר פורטוגזית, ולו מעט, מתקבל בחום — ולא פעם שומע [[Você fala muito bem!]]\nלמי שיודע ספרדית: איפה שבספרדית יש ie או ue, בפורטוגזית יש לרוב e או o פשוטות — [[entendo]], [[quero]], [[tempo]], [[boa]], ולא "entiendo", "quiero", "tiempo", "buena".',
+      },
     },
     {
       id: 'pt08',
       title: { en: 'Going places', he: 'הולכים למקומות' },
+      topic: 'directions',
       pattern: {
         en: '[[eu vou]] = I go / I am going, [[você vai]] = you go. Add [[para]] (to): [[Eu vou para a praia]].\nIn speech [[para a]] shrinks to [[pra]] and [[para o]] to [[pro]].\n[[Onde fica…?]] asks where a place is — [[ficar]] is used for things that do not move.\n[[à direita]] = to the right, [[à esquerda]] = to the left, [[em frente]] = straight ahead, [[perto]] = near.',
         he: '[[eu vou]] = אני הולך, [[você vai]] = אתה הולך. מוסיפים [[para]] (ל־): [[Eu vou para a praia]].\nבדיבור [[para a]] מתקצר ל-[[pra]] ו-[[para o]] ל-[[pro]].\n[[Onde fica…?]] שואל איפה נמצא מקום — [[ficar]] משמש לדברים שלא זזים.\n[[à direita]] = ימינה, [[à esquerda]] = שמאלה, [[em frente]] = ישר, [[perto]] = קרוב.',
@@ -433,6 +716,45 @@ export default {
         ['segue_em_frente', 'Segue em frente.', 'Go straight ahead.', 'לך ישר.', { c: 'frente', alt: ['Siga em frente.', 'Vai em frente.', 'Segue reto.', 'Siga reto.', 'Vai reto.'] }],
         ['fica_perto', 'Fica perto daqui?', 'Is it near here?', 'זה קרוב לכאן?', { c: 'perto', alt: ['É perto daqui?', 'Fica perto?'] }],
       ],
+      cando: [
+        { en: "I can ask where a place is, and whether it's near.", he: 'אני יכול/ה לשאול איפה נמצא מקום, ואם הוא קרוב.' },
+        { en: 'I can understand "right, left, straight ahead", and give simple directions.', he: 'אני יכול/ה להבין "ימינה, שמאלה, ישר", ולהסביר את הדרך במילים פשוטות.' },
+        { en: "I can say where I'm going.", he: 'אני יכול/ה להגיד לאן אני הולך/ת.' },
+      ],
+      talk: {
+        en: 'You have just arrived in Rio, and you are walking around on your own.',
+        he: 'הרגע הגעתם לריו, ואתם מסתובבים לבד.',
+        q: [
+          { en: 'Stop someone, and ask where the beach is and whether it is near.', he: 'עצרו מישהו, ושאלו איפה החוף ואם הוא קרוב.' },
+          { en: 'A friend calls. Say where you are going.', he: 'חבר מתקשר. אמרו לאן אתם הולכים.' },
+          { en: 'Someone asks you the way to the hotel. Tell them: straight ahead, then left.', he: 'מישהו שואל אתכם איך מגיעים למלון. אמרו לו: ישר, ואז שמאלה.' },
+        ],
+        model: ['Por favor, onde fica a praia? Fica perto daqui?', 'Oi! Eu vou pra praia. E você?', 'O hotel? Segue em frente e à esquerda.'],
+      },
+      reply: {
+        from: { who: 'Pedro', t: 'Oi, Dani! Eu vou pra praia. Você vai?', en: "Hi Dani! I'm going to the beach. Are you coming?", he: 'היי דני! אני הולך לחוף. אתה בא?' },
+        task: { en: "Pedro is going to the beach. Say whether you're going, and where you are now.", he: 'פדרו הולך לחוף. כתבו אם אתם באים, ואיפה אתם עכשיו.' },
+        models: [
+          { t: 'Oi, Pedro! Vou, sim! Estou em casa.', en: "Hi Pedro! Yes, I'm coming! I'm at home.", he: 'היי פדרו! כן, אני בא! אני בבית.' },
+          { t: 'Não vou, Pedro. Tô muito cansada... Vou para o hotel.', en: "I'm not going, Pedro. I'm really tired... I'm going to the hotel.", he: 'אני לא באה, פדרו. אני מאוד עייפה... אני הולכת למלון.' },
+        ],
+      },
+      drills: [
+        { id: 'voce_vai_pra_praia', cue: { en: 'Ask a friend', he: 'שאלו חבר' }, from: 'Eu vou para a praia.', to: 'Você vai para a praia?', alt: ['Você vai pra praia?', 'Vai pra praia?', 'Vai para a praia?', 'Você vai à praia?'] },
+        { id: 'vou_pra_praia', cue: { en: 'Say it the everyday way (pra)', he: 'אמרו את זה כמו בדיבור (pra)' }, from: 'Eu vou para a praia.', to: 'Eu vou pra praia.', alt: ['Vou pra praia.'] },
+        { id: 'vou_pro_hotel', cue: { en: 'Say it the everyday way (pro)', he: 'אמרו את זה כמו בדיבור (pro)' }, from: 'Eu vou para o hotel.', to: 'Eu vou pro hotel.', alt: ['Vou pro hotel.'] },
+        { id: 'ele_vai_pro_hotel', cue: { en: 'Say it about him', he: 'אמרו את זה עליו' }, from: 'Eu vou para o hotel.', to: 'Ele vai para o hotel.', alt: ['Ele vai pro hotel.', 'Ele vai ao hotel.'] },
+        { id: 'nao_vou_pra_praia', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Eu vou para a praia.', to: 'Eu não vou para a praia.', alt: ['Não vou para a praia.', 'Eu não vou pra praia.', 'Não vou pra praia.', 'Eu não vou à praia.', 'Não vou à praia.'] },
+        { id: 'ana_vai_pro_hotel', cue: { en: 'Say it about Ana', he: 'אמרו את זה על אנה' }, from: 'Eu vou pro hotel.', to: 'A Ana vai pro hotel.', alt: ['Ana vai pro hotel.', 'A Ana vai para o hotel.', 'Ana vai para o hotel.'] },
+        { id: 'vou_pra_casa', cue: { en: "Say you're going home", he: 'אמרו שאתם הולכים הביתה' }, from: 'Eu vou para o hotel.', to: 'Eu vou para casa.', alt: ['Vou para casa.', 'Eu vou pra casa.', 'Vou pra casa.'] },
+        { id: 'onde_fica_a_praia', cue: { en: 'Ask about the beach', he: 'שאלו על החוף' }, from: 'Onde fica o hotel?', to: 'Onde fica a praia?', alt: ['Onde é a praia?'] },
+        { id: 'a_praia_fica_perto', cue: { en: "Ask if it's near", he: 'שאלו אם זה קרוב' }, from: 'Onde fica a praia?', to: 'A praia fica perto daqui?', alt: ['A praia fica perto?', 'A praia é perto daqui?', 'A praia é perto?', 'Fica perto daqui?'] },
+        { id: 'fica_a_esquerda', cue: { en: 'Say the opposite', he: 'אמרו את ההפך' }, from: 'Fica à direita.', to: 'Fica à esquerda.', alt: ['É à esquerda.'] },
+      ],
+      culture: {
+        en: 'In speech and in messages, Brazilians say [[pra]] and [[pro]] almost every time; [[para]] is for careful writing.\nSpanish speakers: where Spanish says "voy a la playa", Brazilians say [[vou pra praia]]; [[vou à praia]] is correct too, but sounds careful.',
+        he: 'בדיבור ובהודעות ברזילאים אומרים כמעט תמיד [[pra]] ו-[[pro]]; [[para]] שמור לכתיבה מוקפדת.\nלמי שיודע ספרדית: איפה שבספרדית אומרים "voy a la playa", ברזילאים אומרים [[vou pra praia]]; גם [[vou à praia]] נכון, אבל נשמע מוקפד.',
+      },
     },
   ],
 };

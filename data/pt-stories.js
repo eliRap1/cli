@@ -17,7 +17,8 @@ export default {
     "who": "Ana",
     "t": "Bom dia? Não, Dani, boa noite! Pizza?",
     "en": "Good morning? No, Dani, good evening! Pizza?",
-    "he": "בוקר טוב? לא, דני, ערב טוב! פיצה?"
+    "he": "בוקר טוב? לא, דני, ערב טוב! פיצה?",
+    "use": true
    },
    {
     "who": "Dani",
@@ -36,13 +37,15 @@ export default {
     "who": "Dani",
     "t": "Obrigado, obrigado! Tchau, Ana... bom dia!",
     "en": "Thanks, thanks! Bye, Ana... good morning!",
-    "he": "תודה, תודה! ביי, אנה... בוקר טוב!"
+    "he": "תודה, תודה! ביי, אנה... בוקר טוב!",
+    "nx": true
    },
    {
     "who": "Ana",
     "t": "Boa noite, Dani... boa noite!",
     "en": "Good night, Dani... good NIGHT!",
-    "he": "לילה טוב, דני... לילה טוב!"
+    "he": "לילה טוב, דני... לילה טוב!",
+    "use": true
    }
   ],
   "questions": [
@@ -108,13 +111,15 @@ export default {
     "who": "Pedro",
     "t": "Oi! Você é brasileiro?",
     "en": "Hi! Are you Brazilian?",
-    "he": "היי! אתה ברזילאי?"
+    "he": "היי! אתה ברזילאי?",
+    "use": true
    },
    {
     "who": "Dani",
     "t": "Não, não sou daqui. Sou de Israel.",
     "en": "No, I'm not from here. I'm from Israel.",
-    "he": "לא, אני לא מכאן. אני מישראל."
+    "he": "לא, אני לא מכאן. אני מישראל.",
+    "use": true
    },
    {
     "who": "Pedro",
@@ -132,7 +137,8 @@ export default {
     "who": "Pedro",
     "t": "Não! Eu sou o Pedro. Prazer!",
     "en": "No! I'm Pedro. Nice to meet you!",
-    "he": "לא! אני פדרו. נעים מאוד!"
+    "he": "לא! אני פדרו. נעים מאוד!",
+    "use": true
    },
    {
     "who": "Ana",
@@ -203,7 +209,8 @@ export default {
     "who": "Ana",
     "t": "Oi, Pedro! Tudo bem?",
     "en": "Hi, Pedro! All good?",
-    "he": "היי, פדרו! הכול טוב?"
+    "he": "היי, פדרו! הכול טוב?",
+    "use": true
    },
    {
     "who": "Pedro",
@@ -215,13 +222,15 @@ export default {
     "who": "Ana",
     "t": "Tudo bem? Você não tá muito feliz...",
     "en": "All good? You're not very happy...",
-    "he": "הכול טוב? אתה לא כל כך שמח..."
+    "he": "הכול טוב? אתה לא כל כך שמח...",
+    "use": true
    },
    {
     "who": "Pedro",
     "t": "Tô cansado, Ana. Muito cansado.",
     "en": "I'm tired, Ana. Really tired.",
-    "he": "אני עייף, אנה. עייף מאוד."
+    "he": "אני עייף, אנה. עייף מאוד.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -321,7 +330,8 @@ export default {
     "who": "dona Lúcia",
     "t": "Bom dia, Dani! O que você quer?",
     "en": "Good morning, Dani! What would you like?",
-    "he": "בוקר טוב, דני! מה תרצה?"
+    "he": "בוקר טוב, דני! מה תרצה?",
+    "use": true
    },
    {
     "who": "Dani",
@@ -339,7 +349,8 @@ export default {
     "who": "Dani",
     "t": "Tá bom... um café com leite, sem açúcar.",
     "en": "OK... a coffee with milk, no sugar.",
-    "he": "טוב... קפה עם חלב, בלי סוכר."
+    "he": "טוב... קפה עם חלב, בלי סוכר.",
+    "use": true
    },
    {
     "who": "dona Lúcia",
@@ -351,7 +362,8 @@ export default {
     "who": "Ana",
     "t": "Eu quero uma cerveja. Não tô cansada!",
     "en": "I want a beer. I'm not tired!",
-    "he": "אני רוצה בירה. אני לא עייפה!"
+    "he": "אני רוצה בירה. אני לא עייפה!",
+    "use": true
    }
   ],
   "questions": [
@@ -445,7 +457,8 @@ export default {
     "who": "Ana",
     "t": "Estou, sim! Com fome e com sede.",
     "en": "Yes, I am! Hungry and thirsty.",
-    "he": "כן! רעבה וצמאה."
+    "he": "כן! רעבה וצמאה.",
+    "use": true
    },
    {
     "who": "Pedro",
@@ -457,7 +470,8 @@ export default {
     "who": "Ana",
     "t": "Tenho, sim. Você tem carro?",
     "en": "Yes, I do. Do you have a car?",
-    "he": "כן, יש לי. יש לך מכונית?"
+    "he": "כן, יש לי. יש לך מכונית?",
+    "use": true
    },
    {
     "who": "Pedro",
@@ -475,7 +489,8 @@ export default {
     "who": "Pedro",
     "t": "Dinheiro? Não tenho, não.",
     "en": "Money? No, I don't.",
-    "he": "כסף? לא, אין לי."
+    "he": "כסף? לא, אין לי.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -570,7 +585,8 @@ export default {
     "who": "Dani",
     "t": "Bom dia! Quanto custa um café?",
     "en": "Good morning! How much is a coffee?",
-    "he": "בוקר טוב! כמה עולה קפה?"
+    "he": "בוקר טוב! כמה עולה קפה?",
+    "use": true
    },
    {
     "who": "dona Lúcia",
@@ -594,7 +610,8 @@ export default {
     "who": "Dani",
     "t": "Ótimo. Dois cafés com leite, por favor.",
     "en": "Great. Two coffees with milk, please.",
-    "he": "מצוין. פעמיים קפה עם חלב, בבקשה."
+    "he": "מצוין. פעמיים קפה עם חלב, בבקשה.",
+    "use": true
    },
    {
     "who": "dona Lúcia",
@@ -612,7 +629,8 @@ export default {
     "who": "dona Lúcia",
     "t": "Tudo bem. Um com leite e um sem.",
     "en": "No problem. One with milk and one without.",
-    "he": "אין בעיה. אחד עם חלב ואחד בלי."
+    "he": "אין בעיה. אחד עם חלב ואחד בלי.",
+    "use": true
    }
   ],
   "questions": [
@@ -706,7 +724,8 @@ export default {
     "who": "Dani",
     "t": "Não entendo. Fala mais devagar, por favor.",
     "en": "I don't understand. Speak more slowly, please.",
-    "he": "אני לא מבין. דבר לאט יותר, בבקשה."
+    "he": "אני לא מבין. דבר לאט יותר, בבקשה.",
+    "use": true
    },
    {
     "who": "Pedro",
@@ -718,7 +737,8 @@ export default {
     "who": "Dani",
     "t": "Entendo! Não, não sou. Eu moro em Israel.",
     "en": "I understand! No, I'm not. I live in Israel.",
-    "he": "הבנתי! לא, אני לא. אני גר בישראל."
+    "he": "הבנתי! לא, אני לא. אני גר בישראל.",
+    "use": true
    },
    {
     "who": "Pedro",
@@ -730,7 +750,8 @@ export default {
     "who": "Dani",
     "t": "Falo, sim! E você?",
     "en": "Yes, I do! And you?",
-    "he": "כן, מדבר! ואתה?"
+    "he": "כן, מדבר! ואתה?",
+    "use": true
    },
    {
     "who": "Pedro",
@@ -742,7 +763,8 @@ export default {
     "who": "Dani",
     "t": "Tudo bem. Eu falo um pouco de português.",
     "en": "That's OK. I speak a little Portuguese.",
-    "he": "זה בסדר. אני מדבר קצת פורטוגזית."
+    "he": "זה בסדר. אני מדבר קצת פורטוגזית.",
+    "use": true
    }
   ],
   "questions": [
@@ -831,13 +853,15 @@ export default {
     "who": "Ana",
     "t": "Oi! Onde fica a praia, por favor?",
     "en": "Hi! Where's the beach, please?",
-    "he": "היי! איפה החוף, בבקשה?"
+    "he": "היי! איפה החוף, בבקשה?",
+    "use": true
    },
    {
     "who": "Pedro",
     "t": "A praia? Segue em frente e à direita.",
     "en": "The beach? Go straight ahead and then right.",
-    "he": "החוף? תמשיכי ישר ואז ימינה."
+    "he": "החוף? תמשיכי ישר ואז ימינה.",
+    "use": true
    },
    {
     "who": "Ana",
@@ -867,13 +891,15 @@ export default {
     "who": "Ana",
     "t": "Tudo bem, obrigada. Eu vou para o hotel.",
     "en": "OK, thanks. I'm going to the hotel.",
-    "he": "בסדר, תודה. אני הולכת למלון."
+    "he": "בסדר, תודה. אני הולכת למלון.",
+    "use": true
    },
    {
     "who": "Pedro",
     "t": "Você vai pro hotel? Fica à direita!",
     "en": "You're going to the hotel? It's on the right!",
-    "he": "את הולכת למלון? זה ימינה!"
+    "he": "את הולכת למלון? זה ימינה!",
+    "use": true
    }
   ],
   "questions": [
