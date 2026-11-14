@@ -160,14 +160,29 @@ used for practice (`use` and `nx` never go together); nor is a line that quotes 
 
 A line practised that way is also right in other wordings, which the app finds itself:
 - the other wordings of a taught item the line says (its target and every alternative stand for each other:
-  "A sinistra e dritto" ↔ "…e diritto"). Where the item's words are a clause of their own, any of them; inside a
-  longer construction only a word for a word, or a wording that keeps the words that meet the rest of the line —
-  never one that would break it ("Es geht ihm…" never becomes "Geht so ihm…", "Ich weiß nicht, ob…" never
-  "Keine Ahnung, ob…"), and never one that only adds or drops words at its edge, unless the item's words are the
-  whole sentence;
+  "A sinistra e dritto" ↔ "…e diritto"). Where the item's words are a whole clause — bounded by the line's
+  punctuation, or by "and" / "but" — any of them. Inside a longer clause an item that is a sentence of its own
+  ("Quem é?", "Me gusta.") never has the word that meets the rest of the clause swapped ("Quem é ela?" never
+  becomes "Quem fala ela?", "Me gusta que vengas" keeps its *gusta*): only a wording that keeps those words fits
+  ("Estudio español aquí" → "Estoy aprendiendo español aquí"), and never one that would break the line ("Es geht
+  ihm…" never becomes "Geht so ihm…", "Ich weiß nicht, ob…" never "Keine Ahnung, ob…"). An item that is a phrase
+  in lower case (*todo recto*, *sempre dritto*, *mi madre*) slots into a sentence: there a word for a word fits
+  anywhere. A word alone stands only for its other spelling (*dritto / diritto*, *Tschüs / Tschüss*), never for
+  another ending (*Excusez-moi / Excuse-moi*, *perdona / perdone*). Nothing that only adds or drops words at its
+  edge, unless the item's words are the whole sentence;
+- never a wording that speaks to someone both formally and as a friend where the line keeps to one register:
+  "Pardon, madame… Excusez-moi, …" is never "…Excuse-moi, …", "Tu es fatigué ? Tu as faim ?" never "Vous êtes
+  fatigué ? Tu as faim ?" (*vous, votre, monsieur, madame*, a verb in *-ez*; *usted, señor, perdone*; *Lei,
+  signora, scusi*; *Sie, Ihnen*; *o senhor*; and the friendly forms: *tu, toi, Excuse-moi; tú, perdona; tu,
+  scusa; du; tu, teu*). `node tools/validate.mjs` notes a line's own `alt` that does;
 - the speaker's other gender where the speaker talks about themselves ("Tô cansada, Ana. Muito cansada.");
-- French without the *ne* of a negation ("Ça va pas", "J'ai pas de voiture"), and Brazilian *pra / pro / tô /
-  tá* for *para a / para o / estou / está* and back — accepted, never required.
+- French without the *ne* of a negation ("Ça va pas", "J'ai pas de voiture"), and Brazilian *pro / pra / pros /
+  pras* for *para o / para a / para os / para as* and back, and *tô / tá* for *estou / está* — accepted, never
+  required. *pra* keeps its article: before a thing it is *para a* ("Liga pra polícia" → "Liga para a polícia",
+  never "para polícia"); only before a person, a name, a verb, a number, *casa* or a word of place or time it is
+  *para* alone ("pra ela", "pra São Paulo", "pra comer", "pra casa", "pra amanhã"), and *para* alone is *pra* before
+  a person, a name, a verb, a number, *casa* or a question word — never *para* the verb ("O ônibus para aqui", "Ele
+  para o carro").
 
 What the app cannot find, list on the line: `alt: ['Chi è lei?']` — other wordings of the line itself (a word
 order, a second way to say it), each different from `t`; never on an `nx` line. They come first and are always kept.
@@ -244,7 +259,10 @@ export default [
   'place' | 'time' }`. The group that matches picks the branch.
 - A slot group may carry its own answers too — `{ slot: 'number', t: 'Tres noches.', alt: ['Para tres noches.'] }` —
   besides the bare ones every slot takes (a number alone, the learner's name or place alone or in the course's
-  "Me llamo Dani" sentences, a time). A number or time in them may be any, a name or place the learner's own.
+  "Me llamo Dani" sentences, a time alone or with its "at": *a las ocho, al mediodía; à huit heures; um acht Uhr;
+  alle otto, all'una, a mezzogiorno; às oito, à uma, ao meio-dia*). A number or time in them may be any, a name or
+  place the learner's own — also after a capitalised word that is no name: in "Di Tel Aviv." or "Aus Israel." the
+  place alone is the slot ("Di Haifa.").
 - App lines are audio only and may hold one or two unknown words; the task cue is in the interface language.
 - **One variant per run.** A run picks one variant number and uses it on every turn: the k-th line of each turn's
   `app` belongs with the k-th line of the others (a price said fast in one turn is the same price said slowly in

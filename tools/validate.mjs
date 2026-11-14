@@ -53,6 +53,16 @@ export function lineAltProblems(l, where = 'line') {
   return out;
 }
 
+// A story line's alt speaks to the listener as the line does: never formally and as a friend in one breath ("Pardon,
+// madame… Excuse-moi, …", "Perdona, señor") where the line keeps one register. registersOf: js/courses.js. → [notes]
+export function lineAltRegisterNotes(l, lang, registersOf, where = 'line') {
+  const lid = String(lang || '').slice(0, 2).toLowerCase();
+  const mixed = (x) => { const r = registersOf(lid, x); return r.has('f') && r.has('i'); };
+  if (!Array.isArray(l?.alt) || typeof l.t !== 'string' || mixed(l.t)) return [];
+  return l.alt.filter((a) => typeof a === 'string' && mixed(a))
+    .map((a) => `${where}: alt "${a}" speaks to someone both formally and as a friend, where the line keeps to one register`);
+}
+
 // Library texts a checkpoint could play without a line to dictate (dictationLine, js/checkpoint.js: 3–9 words, or
 // 2–12, with no glossed word). → [notes]
 export function dictationProblems(course, dictationLine) {
@@ -321,6 +331,9 @@ for (const id of ids) {
         // with none gives a checkpoint without its dictation.
         const { dictationLine } = await import('../js/checkpoint.js');
         warns.push(...dictationProblems(built, dictationLine));
+        // A line's own wordings keep to its register (the wordings the app finds for it do: js/courses.js altsOf).
+        const { registersOf } = await import('../js/courses.js');
+        for (const u of built.units) for (const [i, l] of (u.story?.lines || []).entries()) warns.push(...lineAltRegisterNotes(l, built.lang, registersOf, `stories ${u.id} line ${i}`));
       }
     } catch (e) {
       errs.push(`cannot build the course: ${e.message}`);

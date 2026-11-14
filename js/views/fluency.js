@@ -30,6 +30,7 @@ import { aiReady, sayCorrections, aiProblem } from '../ai.js';
 import { chunkMarks } from '../scenes.js';
 import { sourceById, timesHeard, lastHeard } from '../listen.js';
 import * as F from '../fluency.js';
+import { stepRegion } from './story.js';
 
 F.registerFluency();
 
@@ -734,6 +735,8 @@ function runView({ run = '', retell = '' } = {}) {
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('fluency') }, icon('x')),
       h('h1.fl-top-title', t('flTitle'))),
     body, foot);
+  // (named by the cue or round on screen, which takes the focus: show())
+  const region = stepRegion(root, body, foot, t('flTitle'));
   const src = retell ? sourceById(course, retell) : null;
   if (!F.fits(course) || (run !== 'quick' && !src)) { queueMicrotask(() => location.replace('#/fluency')); return root; }
   const keys = enterKey();
@@ -742,7 +745,7 @@ function runView({ run = '', retell = '' } = {}) {
   const ctl = run === 'quick'
     ? runQuick({ ...opts, onDone: () => { time.book(); save(); leave('fluency'); } })
     : runRetell({ ...opts, src, onDone: ({ xp = 0 } = {}) => { time.book(); if (xp) cs.xp = (cs.xp || 0) + xp; save(); leave('fluency'); } });
-  root._cleanup = () => { keys.off(); ctl.stop(); time.stop(); };
+  root._cleanup = () => { keys.off(); ctl.stop(); time.stop(); region.stop(); };
   return root;
 }
 

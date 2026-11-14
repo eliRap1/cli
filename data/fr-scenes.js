@@ -481,4 +481,384 @@ export default [
       },
     ],
   },
+  {
+    id: 'fr-restaurant',
+    unlock: ['fr17', 'fr21', 'fr32'],
+    title: { en: 'Dinner at a restaurant', he: 'ארוחת ערב במסעדה' },
+    role: { en: 'You are having dinner with a friend at a small restaurant in Toulouse. The waiter speaks formally (vous).', he: 'אתם בארוחת ערב עם חבר במסעדה קטנה בטולוז. המלצר מדבר בלשון רשמית (vous).' },
+    turns: [
+      {
+        app: ['Bonsoir ! Vous avez réservé ?', 'Bonsoir ! Vous avez une réservation ?'],
+        task: { en: 'Say you booked a table for two — or, if you did not book, ask whether they have a table for two.', he: 'אמרו שהזמנתם שולחן לשניים — או, אם לא הזמנתם, שאלו אם יש להם שולחן לשניים.' },
+        accept: [
+          'fr17:j_ai_reserve_une_table',
+          { t: 'Oui, j\'ai réservé une table pour deux.', alt: ['Bonsoir, j\'ai réservé une table pour deux.', 'Oui, on a réservé une table pour deux.', 'Oui, nous avons réservé une table pour deux.', 'Oui, on a réservé pour deux.', 'Oui, une table pour deux.', 'Oui, pour deux personnes.', 'Oui, pour deux.', 'Oui, j\'ai réservé.', 'J\'ai réservé.', 'Oui, on a réservé.', 'Oui, nous avons réservé.', 'On a réservé une table pour deux.', 'Nous avons réservé une table pour deux.', 'Bonsoir, on a réservé une table pour deux.'] },
+          { t: 'Non. Vous avez une table pour deux ?', alt: ['Non, je n\'ai pas réservé. Vous avez une table pour deux ?', 'Non, on n\'a pas réservé. Vous avez une table pour deux ?', 'Non. Vous avez une table pour deux, s\'il vous plaît ?', 'Non, désolé. Vous avez une table pour deux ?', 'Non, désolée. Vous avez une table pour deux ?', 'Vous avez une table pour deux ?', 'Vous avez une table pour deux, s\'il vous plaît ?', 'Est-ce que vous avez une table pour deux ?', 'Non, est-ce que vous avez une table pour deux ?', 'Non. Il y a une table pour deux ?', 'Il y a une table pour deux ?', 'Non. On est deux.', 'Non, nous sommes deux.'] },
+        ],
+        // not booked: a table outside
+        next: { 2: 2 },
+        model: 'Oui, j\'ai réservé une table pour deux.',
+      },
+      {
+        app: ['C\'est à quel nom ?', 'Très bien. À quel nom ?'],
+        task: { en: 'Give the name the table is booked under: yours.', he: 'אמרו על איזה שם השולחן מוזמן: השם שלכם.' },
+        accept: [
+          { slot: 'name', t: 'Au nom de Dani.', alt: ['C\'est au nom de Dani.', 'Dani.', 'C\'est Dani.', 'Dani, s\'il vous plaît.'] },
+        ],
+        next: { 0: 3 },
+        model: 'Dani.',
+      },
+      {
+        // (terrasse, dehors: the gist is enough)
+        app: ['Pour deux ? Alors… il y a une table en terrasse. Ça vous va ?', 'Pas de problème. Il reste une table dehors, ça vous va ?'],
+        task: { en: 'There is a table outside. Say that is fine, thank you.', he: 'יש שולחן בחוץ. אמרו שזה בסדר, תודה.' },
+        accept: [
+          { t: 'Oui, très bien, merci.', alt: ['Oui, ça me va, merci.', 'Oui, ça me va.', 'Ça me va, merci.', 'Oui, merci.', 'Oui, parfait, merci.', 'Parfait, merci.', 'Oui, super, merci.', 'Super, merci !', 'D\'accord, merci.', 'Oui, d\'accord.', 'Oui, pas de problème.', 'Pas de problème, merci.', 'Très bien, merci.', 'Oui, très bien.', 'Oui, ça va.', 'Ça va, merci.', 'Oui, c\'est bien.', 'C\'est parfait, merci.', 'Oui, avec plaisir.'] },
+          'fr26:ca_marche',
+          'fr16:d_accord',
+        ],
+        model: 'Oui, très bien, merci.',
+      },
+      {
+        // said fast, with words the learner has not met (plat du jour, poulet rôti, bœuf bourguignon, carottes, pommes de terre)
+        app: ['Voici la carte. Et ce soir, le plat du jour, c\'est un poulet rôti avec des petits légumes du marché.', 'Alors, voilà la carte. Ce soir, comme plat du jour, on a un bœuf bourguignon, avec des carottes et des pommes de terre.'],
+        task: { en: 'The waiter tells you the dish of the day, fast. Ask him to say it again, more slowly.', he: 'המלצר אומר לכם מהי מנת היום, מהר. בקשו שיגיד את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Pardon, vous pouvez répéter plus lentement ?', alt: ['Pardon, vous pouvez répéter ?', 'Vous pouvez répéter ?', 'Vous pouvez répéter plus lentement ?', 'Vous pouvez répéter, s\'il vous plaît ?', 'Vous pouvez répéter plus lentement, s\'il vous plaît ?', 'Plus lentement, s\'il vous plaît.', 'Pardon, plus lentement, s\'il vous plaît.', 'Pardon ? Le plat du jour ?', 'Pardon, je n\'ai pas compris.', 'Vous parlez trop vite pour moi.', 'Encore une fois, s\'il vous plaît.', 'Pardon ?'] },
+          'fr09:vous_pouvez_repeter',
+          'fr09:vous_parlez_trop_vite',
+        ],
+        model: 'Pardon, vous pouvez répéter plus lentement ?',
+      },
+      {
+        app: ['Le plat du jour, c\'est du poulet, avec des légumes. Vous avez choisi ?', 'Le plat du jour, c\'est du bœuf, avec des légumes. Vous avez choisi ?'],
+        task: { en: 'Order the dish of the day — or, if you do not eat meat, say so.', he: 'הזמינו את מנת היום — או, אם אתם לא אוכלים בשר, אמרו את זה.' },
+        accept: [
+          { t: 'Je vais prendre ça, s\'il vous plaît.', alt: ['Oui, je vais prendre ça.', 'Je vais prendre ça.', 'Je prends ça.', 'Pour moi, le plat du jour, s\'il vous plaît.', 'Pour moi, le plat du jour.', 'Le plat du jour, s\'il vous plaît.', 'Le plat du jour.', 'Le plat du jour, pour moi, s\'il vous plaît.', 'Je vais prendre le plat du jour.', 'Je vais prendre le plat du jour, s\'il vous plaît.', 'Je voudrais le plat du jour, s\'il vous plaît.', 'Je prends le plat du jour.', 'Oui, le plat du jour, s\'il vous plaît.', 'Oui. Pour moi, le plat du jour.', 'Deux plats du jour, s\'il vous plaît.', 'Pour moi, le poulet, s\'il vous plaît.', 'Le poulet, s\'il vous plaît.', 'Je vais prendre le poulet.', 'Pour moi, le bœuf, s\'il vous plaît.', 'Le bœuf, s\'il vous plaît.', 'Je vais prendre le bœuf.', 'Je voudrais le poulet, s\'il vous plaît.', 'Je voudrais le bœuf, s\'il vous plaît.'] },
+          'fr21:je_ne_mange_pas_de_viande',
+          { t: 'Je ne mange pas de viande. Vous avez quelque chose sans viande ?', alt: ['Désolé, je ne mange pas de viande.', 'Désolée, je ne mange pas de viande.', 'Je ne mange pas de viande. Il y a quelque chose sans viande ?', 'Je ne mange pas de viande. Vous avez autre chose ?', 'Vous avez quelque chose sans viande ?', 'Il y a quelque chose sans viande ?', 'Je ne mange pas de viande, désolé.', 'Je ne mange pas de viande, désolée.', 'Pour moi, quelque chose sans viande, s\'il vous plaît.', 'Désolé, je ne mange pas de viande. Vous avez quelque chose sans viande ?', 'Désolée, je ne mange pas de viande. Vous avez quelque chose sans viande ?', 'Je ne mange pas de viande. Vous avez quelque chose avec des légumes ?', 'Je suis végétarien.', 'Je suis végétarienne.'] },
+        ],
+        // the dish of the day: on to the end of the meal
+        next: { 0: 6 },
+        model: 'Je vais prendre ça, s\'il vous plaît.',
+      },
+      {
+        app: ['Pas de viande ? Alors, il y a une omelette au fromage.', 'Sans viande ? Pas de problème : on a une pizza aux légumes.'],
+        task: { en: 'Say yes, you will have that.', he: 'אמרו שכן, תיקחו את זה.' },
+        accept: [
+          { t: 'Oui, je la prends.', alt: ['Oui, très bien. Je la prends.', 'D\'accord, je la prends.', 'Oui, je vais la prendre.', 'Je la prends.', 'Oui, je vais prendre ça.', 'Oui, je prends ça.', 'Oui, très bien, merci.', 'Oui, merci.', 'D\'accord, merci.', 'Parfait, merci.', 'Super, merci !', 'Oui, ça me va.', 'Ça me va.', 'Oui, une omelette, s\'il vous plaît.', 'Une omelette, s\'il vous plaît.', 'Oui, une pizza aux légumes, s\'il vous plaît.', 'Une pizza aux légumes, s\'il vous plaît.', 'Une pizza, s\'il vous plaît.', 'Oui, la pizza, s\'il vous plaît.', 'Oui, une omelette.', 'Oui, la pizza.', 'D\'accord, une pizza aux légumes.', 'D\'accord, une omelette au fromage.', 'Oui, je veux bien.'] },
+          'fr26:ca_marche',
+          'fr16:d_accord',
+        ],
+        model: 'Oui, je la prends.',
+      },
+      {
+        // after the meal
+        app: ['Ça a été ? Vous voulez un dessert ? Un café ?', 'Alors, ça a été ? Un petit dessert, un café ?'],
+        task: { en: 'Say it was very good — but no dessert, thank you: ask for the bill.', he: 'אמרו שהיה טעים מאוד — אבל בלי קינוח, תודה: בקשו את החשבון.' },
+        accept: [
+          { t: 'C\'était très bon, merci. L\'addition, s\'il vous plaît.', alt: ['C\'était très bon. L\'addition, s\'il vous plaît.', 'Oui, c\'était très bon. L\'addition, s\'il vous plaît.', 'Oui, c\'était très bon, merci. L\'addition, s\'il vous plaît.', 'C\'était super, merci. L\'addition, s\'il vous plaît.', 'Oui, c\'était super ! L\'addition, s\'il vous plaît.', 'Très bon, merci. L\'addition, s\'il vous plaît.', 'Non, merci. C\'était très bon. L\'addition, s\'il vous plaît.', 'C\'était très bon ! Non merci, l\'addition, s\'il vous plaît.', 'Non, merci. L\'addition, s\'il vous plaît.', 'Non, merci, ça va. L\'addition, s\'il vous plaît.', 'Oui, très bien, merci. L\'addition, s\'il vous plaît.', 'Oui, merci. L\'addition, s\'il vous plaît.', 'C\'était délicieux. L\'addition, s\'il vous plaît.', 'C\'était super bon. L\'addition, s\'il vous plaît.', 'C\'était bon, merci. L\'addition, s\'il vous plaît.', 'Oui, c\'était bon. L\'addition, s\'il vous plaît.', 'Oui, très bon. L\'addition, s\'il vous plaît.', 'Très bon ! Non merci. L\'addition, s\'il vous plaît.', 'C\'était très bon. Non, merci. L\'addition, s\'il vous plaît.'] },
+          'fr04:l_addition',
+        ],
+        model: 'C\'était très bon, merci. L\'addition, s\'il vous plaît.',
+      },
+      {
+        app: ['Voilà l\'addition. Vous payez comment ?', 'Ça vous fait quarante-deux euros. Vous réglez comment ?'],
+        task: { en: 'Say you are paying by card — or in cash.', he: 'אמרו שאתם משלמים בכרטיס — או במזומן.' },
+        accept: [
+          'fr32:par_carte',
+          { t: 'Par carte, s\'il vous plaît.', alt: ['Par carte, merci.', 'Je paie par carte.', 'Je paye par carte.', 'Je vais payer par carte.', 'Avec la carte, s\'il vous plaît.', 'Avec la carte.', 'Par carte bancaire, s\'il vous plaît.'] },
+          'fr22:je_peux_payer_par_carte',
+          'fr32:en_especes',
+          { t: 'En espèces, s\'il vous plaît.', alt: ['En espèces, merci.', 'Je paie en espèces.', 'Je paye en espèces.', 'Je vais payer en espèces.', 'En liquide, s\'il vous plaît.', 'En liquide.'] },
+        ],
+        // in cash: the change, not the code
+        next: { 3: 9, 4: 9 },
+        model: 'Par carte, s\'il vous plaît.',
+      },
+      {
+        app: ['Tapez votre code, s\'il vous plaît… Voilà, c\'est bon. Vous voulez le ticket ?', 'Vous pouvez taper votre code… Merci. Vous voulez le ticket ?'],
+        task: { en: 'Say no thank you, you do not need it.', he: 'אמרו לא תודה, אתם לא צריכים.' },
+        accept: [
+          'fr32:non_merci_ca_va',
+          { t: 'Non, merci.', alt: ['Non, merci beaucoup.', 'Non, c\'est bon.', 'Non, c\'est bon, merci.', 'Non, ça va.', 'Non, ça va, merci.', 'Non, merci, ce n\'est pas la peine.'] },
+        ],
+        next: { 0: 10, 1: 10 },
+        model: 'Non, merci, ça va.',
+      },
+      {
+        // (monnaie: the change; the gist is enough)
+        app: ['Merci. Et voilà votre monnaie. Vous voulez le ticket ?', 'Merci beaucoup. Voilà la monnaie… Vous voulez le ticket ?'],
+        task: { en: 'Say no thank you, you do not need it.', he: 'אמרו לא תודה, אתם לא צריכים.' },
+        accept: [
+          'fr32:non_merci_ca_va',
+          { t: 'Non, merci.', alt: ['Non, merci beaucoup.', 'Non, c\'est bon.', 'Non, c\'est bon, merci.', 'Non, ça va.', 'Non, ça va, merci.', 'Non, merci, ce n\'est pas la peine.'] },
+        ],
+        model: 'Non, merci, ça va.',
+      },
+      {
+        app: ['Merci à vous ! Bonne soirée !', 'Merci, et bonne soirée !'],
+        task: { en: 'Thank him, wish him a good evening too, and say goodbye.', he: 'הודו לו, אחלו גם לו ערב טוב, ונפרדו.' },
+        accept: [
+          'fr31:merci_vous_aussi',
+          { t: 'Merci, vous aussi ! Au revoir !', alt: ['Merci, vous aussi. Au revoir !', 'Merci, à vous aussi ! Au revoir !', 'Vous aussi, merci ! Au revoir !', 'Merci, vous aussi ! Bonne soirée !', 'Merci, bonne soirée ! Au revoir !', 'Merci beaucoup, bonne soirée !', 'Merci, bonne soirée !', 'Bonne soirée ! Au revoir !', 'Merci beaucoup. Au revoir !', 'Merci beaucoup, vous aussi ! Au revoir !'] },
+          'fr31:bonne_soiree',
+          'fr01:au_revoir',
+        ],
+        model: 'Merci, vous aussi ! Au revoir !',
+      },
+    ],
+  },
+  {
+    id: 'fr-hotel',
+    unlock: ['fr20', 'fr31', 'fr34'],
+    title: { en: 'A problem in the room', he: 'בעיה בחדר' },
+    role: { en: 'You are staying at a small hotel in Marseille. Something is wrong in your room, so you go down to the reception desk. The receptionist speaks formally (vous).', he: 'אתם במלון קטן במרסיי. משהו לא בסדר בחדר, אז ירדתם לדלפק הקבלה. פקיד הקבלה מדבר בלשון רשמית (vous).' },
+    turns: [
+      {
+        app: ['Bonsoir ! Je peux vous aider ?', 'Bonsoir. Il y a un problème ?'],
+        task: { en: 'Say there is a problem in your room: the air conditioning does not work — or there is no hot water.', he: 'אמרו שיש בעיה בחדר: המזגן לא עובד — או שאין מים חמים.' },
+        accept: [
+          'fr34:la_clim_ne_marche_pas',
+          { t: 'Il y a un problème dans ma chambre : la clim ne marche pas.', alt: ['Bonsoir, il y a un problème dans ma chambre : la clim ne marche pas.', 'Bonsoir. Il y a un problème : la clim ne marche pas.', 'Oui, il y a un problème : la clim ne marche pas.', 'Bonsoir, la clim ne marche pas.', 'Oui, la clim ne marche pas.', 'Dans ma chambre, la clim ne marche pas.', 'La clim ne marche pas dans ma chambre.', 'Excusez-moi, la clim ne marche pas.', 'Il y a un problème avec la clim.', 'Oui, il y a un problème avec la clim.', 'Excusez-moi, il y a un problème : la clim ne marche pas.', 'Oui, dans ma chambre, la clim ne marche pas.', 'La climatisation ne marche pas.', 'La clim ne fonctionne pas.'] },
+          'fr34:il_n_y_a_pas_d_eau_chaude',
+          { t: 'Il n\'y a pas d\'eau chaude dans ma chambre.', alt: ['Il y a un problème dans ma chambre : il n\'y a pas d\'eau chaude.', 'Bonsoir, il y a un problème dans ma chambre : il n\'y a pas d\'eau chaude.', 'Bonsoir. Il y a un problème : il n\'y a pas d\'eau chaude.', 'Oui, il y a un problème : il n\'y a pas d\'eau chaude.', 'Bonsoir, il n\'y a pas d\'eau chaude.', 'Oui, il n\'y a pas d\'eau chaude.', 'Dans ma chambre, il n\'y a pas d\'eau chaude.', 'Excusez-moi, il n\'y a pas d\'eau chaude.', 'Il y a un problème avec l\'eau chaude.', 'Oui, il y a un problème avec l\'eau chaude.', 'Excusez-moi, il y a un problème : il n\'y a pas d\'eau chaude.', 'Oui, dans ma chambre, il n\'y a pas d\'eau chaude.', 'Il y a pas d\'eau chaude.'] },
+        ],
+        // no hot water: asked whether you waited
+        next: { 2: 2, 3: 2 },
+        model: 'Il y a un problème dans ma chambre : la clim ne marche pas.',
+      },
+      {
+        // (bouton, fenêtre, porte: the gist is enough)
+        app: ['Ah, la clim… Il y a un bouton, à côté de la fenêtre. Ça ne marche pas ?', 'La clim ? C\'est le bouton, là, à côté de la porte. Ça ne marche pas ?'],
+        task: { en: 'Say no, it really does not work: you tried.', he: 'אמרו שלא, זה באמת לא עובד: ניסיתם.' },
+        accept: [
+          { t: 'Non, ça ne marche pas.', alt: ['Non, ça marche pas.', 'Non, ça ne marche pas. J\'ai essayé.', 'Non, j\'ai essayé, mais ça ne marche pas.', 'Non, non, ça ne marche pas.', 'Non, elle ne marche pas.', 'Non, la clim ne marche pas.', 'Non, ça ne fonctionne pas.', 'Oui, mais ça ne marche pas.', 'Oui, j\'ai essayé, mais ça ne marche pas.', 'Oui, oui, mais ça ne marche pas.', 'Non, rien. Ça ne marche pas.', 'Non, j\'ai essayé.', 'Non, ça ne marche pas du tout.', 'Non, désolé, ça ne marche pas.', 'Non, désolée, ça ne marche pas.'] },
+          'fr34:ca_ne_marche_pas',
+        ],
+        next: { 0: 3, 1: 3 },
+        model: 'Non, ça ne marche pas.',
+      },
+      {
+        app: ['Pas d\'eau chaude ? Le soir, il faut cinq minutes. Vous avez attendu ?', 'Ah… Le soir, pour l\'eau chaude, il faut cinq minutes. Vous avez attendu ?'],
+        task: { en: 'Say yes, you waited — ten minutes! — but there is still no hot water.', he: 'אמרו שכן, חיכיתם — עשר דקות! — אבל עדיין אין מים חמים.' },
+        accept: [
+          { t: 'Oui, mais il n\'y a pas d\'eau chaude.', alt: ['Oui, dix minutes ! Mais il n\'y a pas d\'eau chaude.', 'Oui, dix minutes, mais il n\'y a pas d\'eau chaude.', 'Oui, j\'ai attendu dix minutes, mais il n\'y a pas d\'eau chaude.', 'Oui, j\'ai attendu, mais il n\'y a pas d\'eau chaude.', 'Oui, vingt minutes, mais il n\'y a pas d\'eau chaude.', 'Oui, quinze minutes, mais il n\'y a pas d\'eau chaude.', 'Oui, mais il y a pas d\'eau chaude.', 'Oui, mais il n\'y a toujours pas d\'eau chaude.', 'Oui, dix minutes. Il n\'y a pas d\'eau chaude.', 'Oui, mais ça ne marche pas.', 'Oui, dix minutes, mais ça ne marche pas.', 'Oui, j\'ai attendu dix minutes, mais rien.', 'Oui, dix minutes ! Et il n\'y a pas d\'eau chaude.'] },
+        ],
+        model: 'Oui, dix minutes ! Mais il n\'y a pas d\'eau chaude.',
+      },
+      {
+        app: ['Je suis vraiment désolé. Quelqu\'un vient demain matin.', 'Ah, je suis désolé… Quelqu\'un vient demain, à neuf heures.'],
+        task: { en: 'Ask whether you can have another room tonight.', he: 'שאלו אם אפשר לקבל חדר אחר הלילה.' },
+        accept: [
+          { t: 'Je peux avoir une autre chambre ?', alt: ['Je peux avoir une autre chambre, s\'il vous plaît ?', 'Je peux avoir une autre chambre ce soir ?', 'Je peux avoir une autre chambre pour ce soir ?', 'Est-ce que je peux avoir une autre chambre ?', 'Est-ce que je peux avoir une autre chambre ce soir ?', 'Est-ce que je peux avoir une autre chambre, s\'il vous plaît ?', 'Puis-je avoir une autre chambre ?', 'Je pourrais avoir une autre chambre ?', 'Vous avez une autre chambre ?', 'Vous avez une autre chambre pour ce soir ?', 'Est-ce que vous avez une autre chambre ?', 'Est-ce que vous avez une autre chambre pour ce soir ?', 'Il y a une autre chambre ?', 'Il y a une autre chambre pour ce soir ?', 'Je peux changer de chambre ?', 'Ce serait possible de changer de chambre ?', 'D\'accord. Je peux avoir une autre chambre ?', 'Et ce soir ? Je peux avoir une autre chambre ?', 'Une autre chambre, s\'il vous plaît.', 'Une autre chambre, c\'est possible ?', 'Je voudrais une autre chambre.', 'Je voudrais une autre chambre, s\'il vous plaît.', 'J\'aimerais une autre chambre, s\'il vous plaît.', 'Je voudrais changer de chambre.', 'Est-ce que je peux changer de chambre ?'] },
+        ],
+        model: 'Je peux avoir une autre chambre ?',
+      },
+      {
+        // said fast, with words the learner has not met (cinquième, ascenseur, fond, couloir)
+        app: ['Oui, bien sûr ! Alors, je vous donne la chambre quarante-sept, au cinquième étage. L\'ascenseur est au fond du couloir, à droite.', 'Oui, attendez… Voilà : la quarante-sept, au cinquième étage, au fond du couloir. Elle est très bien, vous allez voir.'],
+        task: { en: 'That was fast. Ask the receptionist to say it again, more slowly.', he: 'זה היה מהר. בקשו מפקיד הקבלה שיגיד את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Pardon, vous pouvez répéter plus lentement ?', alt: ['Pardon, vous pouvez répéter ?', 'Vous pouvez répéter ?', 'Vous pouvez répéter plus lentement ?', 'Vous pouvez répéter, s\'il vous plaît ?', 'Vous pouvez répéter plus lentement, s\'il vous plaît ?', 'Plus lentement, s\'il vous plaît.', 'Pardon, plus lentement, s\'il vous plaît.', 'Pardon, la chambre ?', 'Pardon, je n\'ai pas compris.', 'Vous parlez trop vite pour moi.', 'Encore une fois, s\'il vous plaît.', 'Pardon ?'] },
+          'fr09:vous_pouvez_repeter',
+          'fr09:vous_parlez_trop_vite',
+        ],
+        model: 'Pardon, vous pouvez répéter plus lentement ?',
+      },
+      {
+        app: ['La chambre quarante-sept. Au cinquième étage.', 'La quarante-sept… au cinquième étage.'],
+        task: { en: 'Say the room number back, to check.', he: 'חזרו על מספר החדר, כדי לוודא.' },
+        accept: [
+          { t: 'La chambre quarante-sept ?', alt: ['La chambre quarante-sept.', 'Quarante-sept ?', 'Chambre quarante-sept ?', 'La quarante-sept ?', 'D\'accord, la chambre quarante-sept.', 'D\'accord, quarante-sept.', 'La chambre quarante-sept, au cinquième étage ?', 'Quarante-sept, au cinquième étage ?', 'Quarante-sept, au cinquième ?'] },
+        ],
+        model: 'La chambre quarante-sept ?',
+      },
+      {
+        app: ['C\'est ça. Voici votre clé. Et encore pardon !', 'Exactement. Voilà la clé. Et je suis vraiment désolé !'],
+        task: { en: 'Say it is all right, thank him and wish him a good evening.', he: 'אמרו שזה לא נורא, הודו לו ואחלו לו ערב טוב.' },
+        accept: [
+          { t: 'Ce n\'est pas grave. Merci, bonne soirée !', alt: ['Ce n\'est pas grave. Merci beaucoup, bonne soirée !', 'C\'est pas grave. Merci, bonne soirée !', 'Pas grave ! Merci, bonne soirée !', 'Ce n\'est rien. Merci, bonne soirée !', 'Ce n\'est pas grave, merci. Bonne soirée !', 'Merci beaucoup ! Ce n\'est pas grave. Bonne soirée !', 'Merci, ce n\'est pas grave. Bonne soirée !', 'Merci beaucoup, bonne soirée !', 'Merci, bonne soirée !', 'Ce n\'est pas grave. Merci !', 'Pas de problème. Merci, bonne soirée !', 'Ce n\'est rien, merci. Bonne soirée !', 'Ce n\'est pas grave. Bonne soirée !'] },
+          'fr31:ce_n_est_pas_grave',
+          'fr31:bonne_soiree',
+          'fr01:merci_beaucoup',
+        ],
+        model: 'Ce n\'est pas grave. Merci, bonne soirée !',
+      },
+    ],
+  },
+  {
+    id: 'fr-telephone',
+    unlock: ['fr14', 'fr26', 'fr35'],
+    title: { en: 'A phone call', he: 'שיחת טלפון' },
+    role: { en: 'You call your friend Julie at home. Her father answers and speaks formally (vous). With Julie, you say tu.', he: 'אתם מתקשרים הביתה לחברה שלכם ז׳ולי. אבא שלה עונה ומדבר בלשון רשמית (vous). עם ז׳ולי מדברים ב-tu.' },
+    turns: [
+      {
+        app: ['Allô ?', 'Allô, oui ?'],
+        task: { en: 'Say hello, say who you are, and ask to speak to Julie.', he: 'אמרו שלום, אמרו מי אתם, ובקשו לדבר עם ז׳ולי.' },
+        accept: [
+          { t: 'Bonjour, c\'est Dani. Je voudrais parler à Julie, s\'il vous plaît.', alt: ['Allô, bonjour, c\'est Dani. Je voudrais parler à Julie, s\'il vous plaît.', 'Bonjour, monsieur, c\'est Dani. Je voudrais parler à Julie, s\'il vous plaît.', 'Allô ? C\'est Dani. Je voudrais parler à Julie, s\'il vous plaît.', 'Bonjour, ici Dani. Je voudrais parler à Julie, s\'il vous plaît.', 'Bonjour, je m\'appelle Dani. Je voudrais parler à Julie, s\'il vous plaît.', 'Bonjour, je suis Dani. Je voudrais parler à Julie, s\'il vous plaît.', 'Bonjour, c\'est Dani. Est-ce que je peux parler à Julie, s\'il vous plaît ?', 'Bonjour, c\'est Dani. Je peux parler à Julie, s\'il vous plaît ?', 'Bonjour, c\'est Dani. J\'aimerais parler à Julie, s\'il vous plaît.', 'Bonjour, c\'est Dani. Julie est là, s\'il vous plaît ?', 'Bonjour, c\'est Dani, un ami de Julie. Elle est là ?', 'Bonjour, c\'est Dani, une amie de Julie. Elle est là ?', 'Bonjour, c\'est Dani. Je voudrais parler à Julie.', 'Allô ? C\'est Dani. Je voudrais parler à Julie.', 'C\'est Dani. Je voudrais parler à Julie.', 'C\'est Dani. Je voudrais parler à Julie, s\'il vous plaît.', 'Bonjour, c\'est Dani. Je peux parler à Julie ?', 'Bonjour, c\'est Dani. Julie est là ?', 'Bonjour, monsieur, c\'est Dani. Julie est là ?'] },
+          { t: 'Bonjour, je voudrais parler à Julie, s\'il vous plaît.', alt: ['Bonjour, monsieur. Je voudrais parler à Julie, s\'il vous plaît.', 'Allô, bonjour. Je voudrais parler à Julie, s\'il vous plaît.', 'Je voudrais parler à Julie, s\'il vous plaît.', 'Bonjour, est-ce que je peux parler à Julie, s\'il vous plaît ?', 'Bonjour, je peux parler à Julie, s\'il vous plaît ?', 'Est-ce que je peux parler à Julie, s\'il vous plaît ?', 'Je peux parler à Julie, s\'il vous plaît ?', 'Bonjour, j\'aimerais parler à Julie, s\'il vous plaît.', 'J\'aimerais parler à Julie, s\'il vous plaît.', 'Bonjour, Julie est là, s\'il vous plaît ?', 'Julie est là, s\'il vous plaît ?', 'Bonjour, je voudrais parler à Julie.', 'Je voudrais parler à Julie.', 'Allô, bonjour. Je voudrais parler à Julie.', 'Bonjour, je peux parler à Julie ?', 'Je peux parler à Julie ?', 'Bonjour, Julie est là ?', 'Julie est là ?'] },
+        ],
+        // the name said already: put through at once
+        next: { 0: 2 },
+        model: 'Bonjour, c\'est Dani. Je voudrais parler à Julie, s\'il vous plaît.',
+      },
+      {
+        app: ['C\'est de la part de qui ?', 'Oui… C\'est de la part de qui ?'],
+        task: { en: 'Say who is calling: your name.', he: 'אמרו מי מדבר: השם שלכם.' },
+        accept: [
+          { slot: 'name', t: 'C\'est Dani.', alt: ['De la part de Dani.', 'C\'est de la part de Dani.', 'C\'est Dani, un ami de Julie.', 'C\'est Dani, une amie de Julie.', 'Dani, un ami de Julie.', 'Dani, une amie de Julie.', 'Ici Dani.', 'Oui, c\'est Dani.', 'Pardon ! C\'est Dani.'] },
+        ],
+        model: 'C\'est Dani.',
+      },
+      {
+        app: ['Ne quittez pas, je vous la passe.', 'Très bien. Ne quittez pas, je vous la passe… Julie ! Téléphone !'],
+        task: { en: 'He is putting you through to her. Thank him.', he: 'הוא מעביר אתכם אליה. הודו לו.' },
+        accept: [
+          { t: 'Merci, monsieur.', alt: ['Merci beaucoup, monsieur.', 'Merci beaucoup.', 'Merci !', 'Merci bien.', 'D\'accord, merci.', 'Oui, merci.', 'Très bien, merci.'] },
+          'fr01:merci',
+          'fr01:merci_beaucoup',
+        ],
+        model: 'Merci, monsieur.',
+      },
+      {
+        app: ['Allô ? Salut ! Ça va ?', 'Allô, oui ? Ah, salut ! Comment ça va ?'],
+        task: { en: 'Say hi, and ask whether she is free on Saturday — to go to the cinema.', he: 'אמרו היי, ושאלו אם היא פנויה בשבת — ללכת לקולנוע.' },
+        accept: [
+          { t: 'Salut, Julie ! Tu es libre samedi ?', alt: ['Salut ! Tu es libre samedi ?', 'Salut, Julie ! Ça va bien. Tu es libre samedi ?', 'Salut ! Ça va bien, merci. Tu es libre samedi ?', 'Salut, Julie ! Ça va. Tu es libre samedi ?', 'Ça va bien, merci. Tu es libre samedi ?', 'Ça va. Est-ce que tu es libre samedi ?', 'Salut, Julie ! Est-ce que tu es libre samedi ?', 'Salut ! Samedi, tu es libre ?', 'Salut, Julie ! Ça te dit d\'aller au cinéma samedi ?', 'Salut ! Ça te dit d\'aller au cinéma samedi ?', 'Salut, Julie ! Tu veux aller au cinéma samedi ?', 'Salut ! Tu veux aller au cinéma samedi ?', 'Salut ! Tu es libre samedi ? Ça te dit d\'aller au cinéma ?', 'Salut, Julie ! Tu es libre samedi ? On va au cinéma ?', 'Ça te dit d\'aller au cinéma samedi ?', 'Tu veux aller au cinéma samedi ?', 'Salut ! Tu peux venir au cinéma samedi ?', 'Salut, Julie ! Ça va bien, et toi ? Tu es libre samedi ?', 'Salut ! Ça va bien, et toi ? Tu es libre samedi ?', 'Ça va bien, et toi ? Tu es libre samedi ?', 'Salut, ça va ! Tu es libre samedi ?', 'Salut ! Ça va. Tu es libre samedi ?', 'Salut, Julie ! Ça va très bien. Tu es libre samedi ?', 'Salut ! Tu es libre samedi pour aller au cinéma ?', 'Tu es libre samedi pour aller au cinéma ?'] },
+          'fr14:tu_es_libre_samedi',
+          'fr26:ca_te_dit_d_aller_au_cinema',
+        ],
+        model: 'Salut, Julie ! Tu es libre samedi ?',
+      },
+      {
+        // said fast, on a bad line, with words the learner has not met (regarde, vers, après-midi, à partir de)
+        app: ['Samedi ? Attends, je regarde… Alors, samedi, je travaille jusqu\'à six heures, mais après, je suis libre. On se retrouve vers sept heures et demie ?', 'Ah, samedi… Attends, ça coupe un peu… Samedi matin, je ne peux pas, mais l\'après-midi, je suis libre, à partir de trois heures.'],
+        task: { en: 'She speaks fast, and the line is bad. Ask her to say it again — or to speak louder.', he: 'היא מדברת מהר, והקו לא טוב. בקשו שתגיד את זה שוב — או שתדבר חזק יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Pardon, je t\'entends mal. Tu peux répéter ?', alt: ['Pardon ? Tu peux répéter ?', 'Tu peux répéter, s\'il te plaît ?', 'Tu peux répéter ?', 'Je t\'entends mal. Tu peux répéter ?', 'Ça coupe ! Tu peux répéter ?', 'Tu peux parler plus fort ?', 'Tu peux parler plus fort, s\'il te plaît ?', 'Pardon, tu peux parler plus fort ?', 'Je t\'entends mal. Tu peux parler plus fort ?', 'Pardon, je n\'ai pas compris.', 'Tu peux parler plus lentement ?', 'Plus lentement, s\'il te plaît.', 'Pardon ?'] },
+          'fr35:je_t_entends_mal_ca_coupe',
+          'fr35:vous_pouvez_parler_plus_fort',
+          'fr09:tu_peux_parler_lentement',
+        ],
+        model: 'Pardon, je t\'entends mal. Tu peux répéter ?',
+      },
+      {
+        app: ['Samedi, je travaille jusqu\'à six heures. Après, je suis libre. Sept heures et demie, ça te va ?', 'Samedi matin, je ne peux pas. L\'après-midi, je suis libre. Trois heures, ça te va ?'],
+        task: { en: 'Say that time works for you, and suggest meeting in front of the cinema.', he: 'אמרו שהשעה מתאימה לכם, והציעו להיפגש מול הקולנוע.' },
+        accept: [
+          { t: 'Ça marche ! On se retrouve devant le cinéma ?', alt: ['Ça marche. On se retrouve devant le cinéma ?', 'Ça me va ! On se retrouve devant le cinéma ?', 'Oui, ça me va. On se retrouve devant le cinéma ?', 'D\'accord ! On se retrouve devant le cinéma ?', 'Oui, d\'accord. On se retrouve devant le cinéma ?', 'Super ! On se retrouve devant le cinéma ?', 'Oui, ça marche ! On se retrouve devant le cinéma.', 'Ça marche ! Devant le cinéma ?', 'D\'accord. Devant le cinéma ?', 'Ça marche ! On se voit devant le cinéma ?', 'On se retrouve devant le cinéma ?', 'Ça marche ! Rendez-vous devant le cinéma ?', 'Oui, ça me va. Devant le cinéma ?', 'Super ! Devant le cinéma ?', 'Oui, ça marche. On se retrouve devant le cinéma ?'] },
+          { slot: 'time', t: 'Ça marche ! On se retrouve devant le cinéma à sept heures et demie.', alt: ['On se retrouve devant le cinéma à sept heures et demie ?', 'D\'accord, on se retrouve devant le cinéma à sept heures et demie.', 'Ça me va ! Devant le cinéma, à sept heures et demie ?', 'Ça marche ! On se retrouve à sept heures et demie devant le cinéma ?', 'Ça marche ! On se retrouve devant le cinéma à trois heures.', 'On se retrouve devant le cinéma à trois heures ?', 'D\'accord, on se retrouve devant le cinéma à trois heures.', 'Ça me va ! Devant le cinéma, à trois heures ?', 'Ça marche ! À trois heures devant le cinéma ?', 'Ça marche ! À sept heures et demie devant le cinéma ?'] },
+          'fr26:on_se_retrouve_devant_le_cinema',
+        ],
+        model: 'Ça marche ! On se retrouve devant le cinéma ?',
+      },
+      {
+        app: ['Super ! Oh, pardon, il y a quelqu\'un à la porte… Je ne peux pas parler maintenant !', 'Parfait ! Ah, attends… mon frère m\'appelle. Je dois y aller !'],
+        task: { en: 'Say no problem: you will call her back tonight. Then say bye.', he: 'אמרו שאין בעיה: תחזרו אליה הערב. ואז אמרו ביי.' },
+        accept: [
+          { t: 'Pas de problème, je te rappelle ce soir. Salut !', alt: ['Pas de problème ! Je te rappelle ce soir.', 'Pas de problème, je te rappelle ce soir. À ce soir !', 'Pas de problème, je te rappelle ce soir. Bisous !', 'D\'accord, je te rappelle ce soir. Salut !', 'D\'accord, je te rappelle ce soir.', 'Ce n\'est pas grave, je te rappelle ce soir. Salut !', 'Je te rappelle ce soir. Salut !', 'Je te rappelle ce soir.', 'Pas de problème ! Je vais te rappeler ce soir. Salut !', 'Pas de problème, je t\'appelle ce soir. Salut !', 'Je t\'appelle ce soir. Salut !', 'Pas de problème, je te rappelle plus tard. Salut !', 'Je te rappelle plus tard. Salut !', 'Pas de problème, je te rappelle demain. Salut !'] },
+          'fr25:je_t_appelle_ce_soir',
+          'fr35:je_te_rappelle_dans_cinq_minutes',
+        ],
+        model: 'Pas de problème, je te rappelle ce soir. Salut !',
+      },
+    ],
+  },
+  {
+    id: 'fr-commissariat',
+    unlock: ['fr10', 'fr30', 'fr36'],
+    title: { en: 'At the police station', he: 'בתחנת המשטרה' },
+    role: { en: 'You are at a police station in Paris: your wallet was stolen on the metro — or you have lost your passport. The officer speaks formally (vous).', he: 'אתם בתחנת משטרה בפריז: גנבו לכם את הארנק במטרו — או שאיבדתם את הדרכון. השוטרת מדברת בלשון רשמית (vous).' },
+    turns: [
+      {
+        app: ['Bonjour. Je vous écoute.', 'Bonjour. Qu\'est-ce qui s\'est passé ?'],
+        task: { en: 'Say you would like to report a theft: your wallet has been stolen — or say you have lost your passport.', he: 'אמרו שאתם רוצים להגיש תלונה: גנבו לכם את הארנק — או אמרו שאיבדתם את הדרכון.' },
+        accept: [
+          { t: 'Je voudrais porter plainte. On m\'a volé mon portefeuille.', alt: ['Bonjour. Je voudrais porter plainte. On m\'a volé mon portefeuille.', 'Bonjour, je voudrais porter plainte : on m\'a volé mon portefeuille.', 'On m\'a volé mon portefeuille. Je voudrais porter plainte.', 'Bonjour. On m\'a volé mon portefeuille. Je voudrais porter plainte.', 'Bonjour, on m\'a volé mon portefeuille.', 'On m\'a volé mon portefeuille dans le métro.', 'On m\'a volé mon portefeuille dans le métro. Je voudrais porter plainte.', 'J\'aimerais porter plainte. On m\'a volé mon portefeuille.', 'Je voudrais porter plainte. On a volé mon portefeuille.', 'On a volé mon portefeuille !', 'On m\'a volé mon portefeuille dans le métro, ce matin.', 'Ce matin, on m\'a volé mon portefeuille dans le métro.'] },
+          'fr36:on_m_a_vole_mon_portefeuille',
+          'fr36:je_voudrais_porter_plainte',
+          'fr36:j_ai_perdu_mon_passeport',
+          { t: 'Bonjour. J\'ai perdu mon passeport.', alt: ['Bonjour, j\'ai perdu mon passeport.', 'J\'ai perdu mon passeport, je crois.', 'Bonjour. J\'ai perdu mon passeport. C\'est urgent !', 'J\'ai perdu mon passeport. C\'est urgent !', 'Bonjour, je ne trouve pas mon passeport.', 'Mon passeport ? Je ne le trouve pas !'] },
+        ],
+        // the wallet said: where and when; a complaint alone: what was stolen; the passport: where it was lost
+        next: { 0: 2, 1: 2, 3: 4, 4: 4 },
+        model: 'Je voudrais porter plainte. On m\'a volé mon portefeuille.',
+      },
+      {
+        app: ['Très bien. Qu\'est-ce qu\'on vous a volé ?', 'D\'accord. On vous a volé quoi ?'],
+        task: { en: 'Say what was stolen: your wallet.', he: 'אמרו מה נגנב: הארנק שלכם.' },
+        accept: [
+          { t: 'On m\'a volé mon portefeuille.', alt: ['Mon portefeuille.', 'Mon portefeuille, dans le métro.', 'On m\'a volé mon portefeuille dans le métro.', 'Mon portefeuille. Dans le métro, ce matin.', 'On a volé mon portefeuille.', 'On m\'a volé mon portefeuille ce matin.', 'On m\'a volé mon portefeuille dans le métro, ce matin.'] },
+          'fr36:on_m_a_vole_mon_portefeuille',
+        ],
+        model: 'On m\'a volé mon portefeuille.',
+      },
+      {
+        app: ['Ça s\'est passé où ? Et quand ?', 'D\'accord. C\'était où, et à quelle heure ?'],
+        task: { en: 'Say it was on the metro, this morning — at about nine, if you like.', he: 'אמרו שזה היה במטרו, הבוקר — בסביבות תשע, אם תרצו.' },
+        accept: [
+          { t: 'Dans le métro, ce matin.', alt: ['C\'était dans le métro, ce matin.', 'Ce matin, dans le métro.', 'Ça s\'est passé dans le métro, ce matin.', 'Dans le métro, ce matin. Il y avait beaucoup de monde.', 'Ce matin, dans le métro. Il y avait beaucoup de monde.', 'Dans le métro, ligne quatre, ce matin.', 'Dans le métro.', 'C\'était dans le métro.'] },
+          { slot: 'time', t: 'Dans le métro, ce matin, à neuf heures.', alt: ['C\'était dans le métro, à neuf heures.', 'Dans le métro, à neuf heures.', 'Ce matin, à neuf heures, dans le métro.', 'À neuf heures, dans le métro.', 'Dans le métro, vers neuf heures.', 'Dans le métro, ce matin, vers neuf heures.', 'C\'était ce matin, à neuf heures, dans le métro.', 'Dans le métro, ce matin, à neuf heures et demie.', 'Dans le métro, à neuf heures et demie.', 'C\'était dans le métro, à neuf heures et demie.', 'Dans le métro, à neuf heures et quart.', 'Dans le métro, ce matin, à neuf heures et quart.', 'Dans le métro, à neuf heures moins le quart.'] },
+        ],
+        model: 'Dans le métro, ce matin.',
+      },
+      {
+        app: ['Il y avait quoi, dans votre portefeuille ?', 'Et qu\'est-ce qu\'il y avait dans le portefeuille ?'],
+        task: { en: 'Say what was in it: your card, twenty euros — and your passport.', he: 'אמרו מה היה בו: הכרטיס שלכם, עשרים אירו — והדרכון.' },
+        accept: [
+          { slot: 'number', t: 'Ma carte, vingt euros et mon passeport.', alt: ['Ma carte, vingt euros, et mon passeport.', 'Il y avait ma carte, vingt euros et mon passeport.', 'Ma carte, mon passeport et vingt euros.', 'Il y avait ma carte, mon passeport et vingt euros.', 'Ma carte bancaire, vingt euros et mon passeport.', 'Ma carte et mon passeport. Et vingt euros.', 'Ma carte, de l\'argent et mon passeport.', 'Il y avait de l\'argent, ma carte et mon passeport.', 'Ma carte et vingt euros. Et mon passeport !', 'Il y avait ma carte, vingt euros… et mon passeport !'] },
+        ],
+        // the passport question is for the other branch
+        next: { 0: 5 },
+        model: 'Ma carte, vingt euros et mon passeport.',
+      },
+      {
+        app: ['Votre passeport ? Vous l\'avez perdu où ?', 'Ah, le passeport… Vous l\'avez perdu où, et quand ?'],
+        task: { en: 'Say you do not know — maybe on the metro, yesterday.', he: 'אמרו שאתם לא יודעים — אולי במטרו, אתמול.' },
+        accept: [
+          { t: 'Je ne sais pas. Dans le métro, peut-être, hier.', alt: ['Je ne sais pas. Peut-être dans le métro, hier.', 'Je ne sais pas. Hier, dans le métro, peut-être.', 'Je ne sais pas… Dans le métro, peut-être.', 'Je ne sais pas. Peut-être dans le métro.', 'Je sais pas. Dans le métro, peut-être, hier.', 'Euh… je ne sais pas. Dans le métro, peut-être.', 'Je ne sais pas. Hier, peut-être dans le métro.', 'Dans le métro, peut-être. Hier.', 'Hier, dans le métro, peut-être.', 'Peut-être dans le métro, hier soir.', 'Je ne sais pas. Hier soir, dans le métro, peut-être.'] },
+          'fr09:je_ne_sais_pas',
+          'fr16:euh_je_ne_sais_pas',
+        ],
+        model: 'Je ne sais pas. Dans le métro, peut-être, hier.',
+      },
+      {
+        // said fast, with words the learner has not met (remplir, formulaire, prénom, adresse, joindre)
+        app: ['Bon. Alors, il faut remplir ce formulaire : nom, prénom, adresse en France, et un numéro de téléphone où on peut vous joindre.', 'Très bien. Je vais avoir besoin de votre nom, de votre prénom, de votre adresse ici, à Paris, et d\'un numéro de téléphone.'],
+        task: { en: 'That was fast, with words you do not know. Ask the officer to say it again, more slowly.', he: 'זה היה מהר, עם מילים שאתם לא מכירים. בקשו מהשוטרת שתגיד את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Pardon, vous pouvez répéter plus lentement ?', alt: ['Pardon, vous pouvez répéter ?', 'Vous pouvez répéter ?', 'Vous pouvez répéter plus lentement ?', 'Vous pouvez répéter, s\'il vous plaît ?', 'Vous pouvez répéter plus lentement, s\'il vous plaît ?', 'Plus lentement, s\'il vous plaît.', 'Pardon, plus lentement, s\'il vous plaît.', 'Vous pouvez parler plus lentement, s\'il vous plaît ?', 'Pardon, je n\'ai pas compris.', 'Je n\'ai rien compris.', 'Vous parlez trop vite pour moi.', 'Encore une fois, s\'il vous plaît.', 'Pardon ?'] },
+          'fr09:vous_pouvez_repeter',
+          'fr09:vous_parlez_trop_vite',
+        ],
+        model: 'Pardon, vous pouvez répéter plus lentement ?',
+      },
+      {
+        app: ['Votre nom, et votre numéro de téléphone, s\'il vous plaît.', 'Il me faut votre nom et votre numéro de téléphone.'],
+        task: { en: 'Give your name and your phone number.', he: 'תנו את השם ואת מספר הטלפון שלכם.' },
+        accept: [
+          { slot: 'number', t: 'Je m\'appelle Dani. Mon numéro, c\'est le zéro six, douze, quarante, soixante-dix, quatre-vingts.', alt: ['Je m\'appelle Dani, et mon numéro, c\'est le zéro six, douze, quarante, soixante-dix, quatre-vingts.', 'Je m\'appelle Dani. Mon numéro est le zéro six, douze, quarante, soixante-dix, quatre-vingts.', 'Je suis Dani. Mon numéro, c\'est le zéro six, douze, quarante, soixante-dix, quatre-vingts.', 'Dani. Mon numéro, c\'est le zéro six, douze, quarante, soixante-dix, quatre-vingts.', 'Dani. Le zéro six, douze, quarante, soixante-dix, quatre-vingts.', 'Dani, zéro six, douze, quarante, soixante-dix, quatre-vingts.'] },
+        ],
+        model: 'Je m\'appelle Dani. Mon numéro, c\'est le zéro six, douze, quarante, soixante-dix, quatre-vingts.',
+      },
+      {
+        app: ['Merci. Si on le retrouve, on vous appelle. Bonne journée !', 'C\'est noté. Si on le retrouve, on vous appelle. Au revoir !'],
+        task: { en: 'Thank the officer and say goodbye.', he: 'הודו לשוטרת ונפרדו.' },
+        accept: [
+          'fr31:merci_vous_aussi',
+          { t: 'Merci beaucoup. Au revoir !', alt: ['Merci, au revoir !', 'Merci beaucoup, madame. Au revoir !', 'Merci, madame. Au revoir !', 'Merci beaucoup, bonne journée !', 'Merci, bonne journée !', 'Merci beaucoup, madame. Bonne journée !', 'Merci beaucoup, vous aussi ! Au revoir !', 'Merci, vous aussi. Au revoir !', 'D\'accord, merci beaucoup. Au revoir !'] },
+          'fr01:merci_beaucoup',
+          'fr01:merci',
+          'fr01:au_revoir',
+        ],
+        model: 'Merci beaucoup. Au revoir !',
+      },
+    ],
+  },
 ];

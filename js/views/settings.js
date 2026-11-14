@@ -22,24 +22,10 @@ export function applyTextSize(st = state) {
   if (globalThis.document) document.documentElement.style.fontSize = pct === 100 ? '' : pct + '%';
 }
 applyTextSize();
-// A scrolling area must be reachable from the keyboard (axe: scrollable-region-focusable). A full-screen body
-// (div.s-body) scrolls under its footer and may then hold nothing focusable. The practice session sets its own
-// (js/views/session.js: a region that takes the focus on each step, and a tab stop while the answer sheet is
-// up or while it scrolls with nothing focusable in it), as do the listening, sounds and "Say it your way"
-// players and the checkpoint. The other full screens do not set theirs yet: the story (js/views/story.js), a
-// scene (scene.js), the walk (walk.js), a fluency round (fluency.js), a numbers round (numbers.js) and a
-// reading round (reading.js). Until they do (one attribute set each, as js/views/listen.js playView does), a
-// body that has no tabindex of its own is given a tab stop and a name when it appears; a body that has one is
-// left alone.
-if (globalThis.document && globalThis.MutationObserver) {
-  const mark = (root) => root.querySelectorAll?.('.s-body:not([tabindex])').forEach((el) => {
-    el.tabIndex = 0;
-    if (!el.hasAttribute('role')) el.setAttribute('role', 'region');
-    if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', t('a11yExercise'));
-  });
-  const app = document.getElementById('app');
-  if (app) new MutationObserver(() => mark(app)).observe(app, { childList: true, subtree: true });
-}
+// (A scrolling area must be reachable from the keyboard: axe scrollable-region-focusable. Every full screen's
+// body, div.s-body, now sets its own name and tab stop — the practice session (js/views/session.js), the story,
+// scene, fluency, reading, walk and numbers screens (stepRegion in js/views/story.js), the listening, sounds and
+// "Say it your way" players and the checkpoint — so nothing here patches them from outside any more.)
 
 // Saves a backup file and remembers when, so Home can remind the learner now and then.
 export function downloadBackup() {

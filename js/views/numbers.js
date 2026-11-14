@@ -20,6 +20,7 @@ import { dayStart, DAY } from '../srs.js';
 import { words as wordsOf } from '../grade.js';
 import { explainSlips } from '../slips.js';
 import { keyRow } from './parts.js';
+import { stepRegion, stepFocus } from './story.js';
 import * as N from '../numdrill.js';
 
 const RANGE = { n20: '0–20', n100: '0–100', big: '100–9,999' };
@@ -117,6 +118,9 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     foot.replaceChildren(...[footKids].flat().filter(Boolean));
     body.scrollTop = 0;
   };
+  // Whether the learner is already in the trial on screen: on something in it, not on the step's container (where
+  // the focus goes back to when what had it is taken away — the button of the trial before).
+  const inStep = () => { const a = document.activeElement; return !!a && a !== body && body.contains(a); };
   const keysOff = () => { unkey?.(); unkey = null; };
   const stopListening = () => { listening?.stop(); listening = null; };
   const stop = () => { token++; clearTimeout(auto); stopSpeaking(); stopListening(); keysOff(); };
@@ -200,7 +204,7 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     };
     document.addEventListener('keydown', onKey);
     unkey = () => document.removeEventListener('keydown', onKey);
-    requestAnimationFrame(() => { if (mine === token && !body.contains(document.activeElement)) label.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { if (mine === token && !inStep()) label.focus({ preventScroll: true }); });
     // (a moment after the screen, so the first word is not lost to the change of screen)
     setTimeout(() => { if (mine === token) hear(); }, 200);
 
@@ -249,6 +253,7 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     // (with no recogniser, or the microphone off, it is written: the wording says so)
     const speakIt = speechIn(course, mic());
     const ask = t(speakIt ? 'numReadQ' : 'numReadQType');
+    const askLabel = h('div.label', { 'data-focus': '' }, ask);
     const input = h('input.answer.num-input', {
       type: 'text', lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false,
       enterKeyHint: 'done', 'aria-label': ask,
@@ -260,13 +265,15 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
     const keys = keyRow(input, course, (sys) => { draft = input.value; state.settings.sysKb = sys; save(); readTrial(); });
     show(h('div.card.num-card.num-trial',
       eyebrow(),
-      h('div.prompt.num-prompt', h('div.label', ask), h('div.num-big', digits(tr.shown))),
+      h('div.prompt.num-prompt', askLabel, h('div.num-big', digits(tr.shown))),
       micBtn ? h('div.num-microw', micBtn, heard) : null,
       h('div.answer-wrap', input, keys),
       status),
     [links(() => giveUp()), primary(t('check'), () => submitTyped())]);
-    // (a phone's own keyboard is wanted here, unless a microphone is the easier way in)
+    // (a phone's own keyboard is wanted here, unless a microphone is the easier way in: then the trial starts at
+    // its question, as a heard one does)
     if (!speakIt) setTimeout(() => { if (mine === token && !answered) input.focus(); }, 50);
+    else requestAnimationFrame(() => { if (mine === token && !inStep()) stepFocus(body, askLabel); });
 
     async function listen() {
       if (answered) return;
@@ -369,7 +376,9 @@ export function runRound({ level, dir = 'hear', course, cs, body, foot, setEnter
         h('ul', again.map((tr) => h('li', digits(tr.shown), h('bdi', tl(tr.core[0] || '', course)),
           h('button.icon-btn.num-say', { type: 'button', 'aria-label': `${t('aPlay')}: ${tr.core[0] || ''}`, onclick: () => sayWords(tr.core[0] || '') }, icon('play', 20)))))) : null),
     buttons);
-    if (res.up) foot.querySelector('.btn.primary')?.focus({ preventScroll: true });
+    // (the result starts at its score; moved up a level, at the button that goes on to the next one)
+    if (res.up && foot.querySelector('.btn.primary')) foot.querySelector('.btn.primary').focus({ preventScroll: true });
+    else stepFocus(body);
   }
 
   if (!trials.length) { queueMicrotask(() => end({ xp: 0, n: 0, ok: 0 })); return { stop, mute: () => {} }; }
@@ -432,6 +441,8 @@ function playView(course, cs, level, dir) {
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('numbers') }, icon('x')),
       h('h1.num-top', t('numTitle'))),
     body, foot);
+  // (named by the trial's question, which takes the focus; the result by its score)
+  const region = stepRegion(root, body, foot, t('numTitle'));
   const keys = enterKey();
   const time = clock(course.id, 2 * N.estimateMs(level, dir));
   // Points and time are booked when the result is recorded; the result's buttons go on from there, and a round
@@ -467,7 +478,7 @@ function playView(course, cs, level, dir) {
     onResult: credit,
     onDone: finish,
   });
-  root._cleanup = () => { keys.off(); ctl.stop(); time.stop(); };
+  root._cleanup = () => { keys.off(); ctl.stop(); time.stop(); region.stop(); };
   return root;
 }
 
@@ -501,15 +512,19 @@ function listView(course, cs) {
   };
   const anyOpen = list.some((l) => l.open);
   const firstUnit = firstOpening(course, cs);
+  const body = h('div.s-body.num-body',
+    h('p.lead', t(course.script ? 'numLeadWrite' : 'numLead')),
+    !list.some((l) => l.unit) ? h('div.card.num-empty', h('p', t('numNoneHere')))
+      : !anyOpen && firstUnit ? h('div.card.num-empty', h('p', t('numNoneOpen', { n: unitNo(firstUnit), title: unitTitle(firstUnit) }))) : null,
+    h('ul.num-levels', list.map(item)),
+    h('p.hint.num-how', t('numHow')));
   const root = h('div.session.num-screen',
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('') }, icon('x')),
       h('h1.num-top', t('numTitle'))),
-    h('div.s-body.num-body',
-      h('p.lead', t(course.script ? 'numLeadWrite' : 'numLead')),
-      !list.some((l) => l.unit) ? h('div.card.num-empty', h('p', t('numNoneHere')))
-        : !anyOpen && firstUnit ? h('div.card.num-empty', h('p', t('numNoneOpen', { n: unitNo(firstUnit), title: unitTitle(firstUnit) }))) : null,
-      h('ul.num-levels', list.map(item)),
-      h('p.hint.num-how', t('numHow'))));
+    body);
+  // (a list, not steps: named by the screen; it starts at the screen's heading, as a page does)
+  const region = stepRegion(root, body, null, t('numTitle'), { named: false });
+  root._cleanup = () => region.stop();
   return root;
 }
 

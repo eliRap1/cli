@@ -15,6 +15,7 @@ import { checkSpoken, diffWords } from '../grade.js';
 import { withName, learner } from '../engine.js';
 import { recordButton } from '../record.js';
 import { keyRow } from './parts.js';
+import { stepRegion, stepFocus } from './story.js';
 import * as S from '../scenes.js';
 
 const pick = (o) => (o ? o[state.ui] || o.en : '');
@@ -109,6 +110,7 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
       !audioOn() ? h('p.hint', t('scHowNoSound')) : null,
       !(canRecognize && micOn()) ? h('p.hint', t('scHowType')) : null));
     put(foot, primary(t('scStart'), begin));
+    stepFocus(body);
   }
   function begin() {
     body.replaceChildren(h('div.card.sc-card.sc-run', h('div.sc-head', h('span.sc-title', pick(scene.title))), log, task, ans, status));
@@ -122,10 +124,13 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
       bubble = theirBubble(line);
       play(line, S.paceOf(scene, st));
     }
-    task.replaceChildren(h('div.label', t('scYourTurn')), h('div.sc-cue', { 'data-focus': '' }, pick(tu.task)));
+    const cue = h('div.sc-cue', { 'data-focus': '' }, pick(tu.task));
+    task.replaceChildren(h('div.label', t('scYourTurn')), cue);
     status.className = 'heard';
     if (fresh) status.textContent = '';
     controls();
+    // Each new turn starts at what to do (a turn answered by typing: at its answer box, which takes the focus).
+    if (fresh && useMic()) stepFocus(body, cue);
   }
   const useMic = () => canRecognize && micOn() && !micRefused && !typing;
   function controls() {
@@ -231,7 +236,7 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
     const model = named(tu.model);
     const hear = h('button.icon-btn', { type: 'button', 'aria-label': t('aPlay'), onclick: () => play(model, 1) }, icon('play', 20));
     task.replaceChildren(h('div.label', t('scYourTurn')), h('div.sc-cue', pick(tu.task)),
-      h('div.sc-model', h('div.label', t('scModel')), h('div.row', h('bdi', tl(model, course, 'b')), hear)));
+      h('div.sc-model', h('div.label', { 'data-focus': '' }, t('scModel')), h('div.row', h('bdi', tl(model, course, 'b')), hear)));
     status.className = 'heard';
     status.textContent = t('scSayModel');
     const done = (said = '') => {
@@ -251,6 +256,7 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
       put(ans);
     }
     put(foot, primary(t('scSaidIt'), () => done('')));
+    stepFocus(body, task.querySelector('[data-focus]'));
     play(model, 1);
   }
 
@@ -297,6 +303,7 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
     put(foot,
       again ? h('button.btn.ghost', { type: 'button', onclick: () => again() }, t('scRunAgain')) : null,
       primary(t('continue'), () => onDone?.({ xp, rating: res.rating })));
+    stepFocus(body);
   }
 
   function halt() {
@@ -341,6 +348,7 @@ function sceneScreen({ id = '' } = {}) {
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('talk') }, icon('x')),
       h('h1.sc-top-title', scene ? pick(scene.title) : t('scTitle'))),
     body, foot);
+  const region = stepRegion(root, body, foot, t('scTitle'));
   // Open once its units are learned — also when the address is typed by hand.
   if (!scene || !S.sceneOpen(course, cs, scene)) { toast(t('scMissing')); go('talk'); return root; }
   let enter = null;
@@ -367,7 +375,7 @@ function sceneScreen({ id = '' } = {}) {
     });
   };
   run();
-  root._cleanup = () => { document.removeEventListener('keydown', onKey); ctl?.stop(); book(); };
+  root._cleanup = () => { document.removeEventListener('keydown', onKey); ctl?.stop(); region.stop(); book(); };
   return root;
 }
 

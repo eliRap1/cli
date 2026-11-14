@@ -184,11 +184,30 @@ function neDropped(text) {
   }
   return variants(text, sites);
 }
-// Brazilian Portuguese contracts para o / para a to pro / pra, and says tô and tá for estou and está — both ways.
+// Brazilian Portuguese contracts para with the article — para o / para a / para os / para as to pro / pra / pros /
+// pras — and says tô and tá for estou and está, both ways. pra is also para alone, before a word that takes no
+// article: a person, a name, a verb, a number, casa (pra ela, pra São Paulo, pra comer, pra casa). So pra is
+// "para a" before a thing (pra praia → para a praia, pra polícia → para a polícia, pra próxima → para a próxima)
+// and "para" only where no article follows — never both, never "para polícia" — and para alone is pra only
+// before a person, a name, a verb, a number, casa or a question word (para ela → pra ela).
 const PT_SPOKEN = [['para os', ['pros']], ['para as', ['pras']], ['para o', ['pro']], ['para a', ['pra']], ['pros', ['para os']], ['pras', ['para as']],
-  ['pro', ['para o']], ['pra', ['para a', 'para']], ['estou', ['tô']], ['tô', ['estou']], ['está', ['tá']], ['tá', ['está']]];
-const PT_BARE = new Set(('ela ele elas eles mim ti você vocês nós casa cá lá onde quem que isso isto aquilo aqui ali frente trás baixo cima dentro fora ' +
-  'longe perto todo toda todos todas mais um uma uns umas este esta esse essa aquele aquela meu minha meus minhas seu sua seus suas teu tua').split(' '));
+  ['pro', ['para o']], ['pra', ['para a']], ['para', ['pra']], ['estou', ['tô']], ['tô', ['estou']], ['está', ['tá']], ['tá', ['está']]];
+// Words that take no article after pra / para: persons and object pronouns, words of place and time, words of
+// amount, determiners, question words, numbers.
+const PT_BARE = new Set(('ela ele elas eles mim ti você vocês nós eu tu me te se nos lhe lhes casa cá lá onde aonde quem que quê quando como ' +
+  'isso isto aquilo aqui ali frente trás baixo cima dentro fora longe perto sempre hoje amanhã ontem depois já agora não nada tudo alguém ' +
+  'ninguém cada qualquer outro outra outros outras algum alguma alguns algumas nenhum nenhuma todo toda todos todas mais muito muita muitos ' +
+  'muitas pouco pouca poucos poucas quanto quanta quantos quantas qual quais um uma uns umas este esta estes estas esse essa esses essas ' +
+  'aquele aquela aqueles aquelas meu minha meus minhas seu sua seus suas teu tua dois duas três quatro cinco seis sete oito nove dez onze ' +
+  'doze vinte trinta cem mil').split(' '));
+// (para alone becomes pra only before one of these, a name, a verb or a number: "O ônibus para aqui" is the verb)
+const PT_PARA = new Set('mim ti você vocês ele ela eles elas nós eu me te se nos lhe lhes casa onde aonde quem que quê não'.split(' '));
+// (para after its subject is the verb parar: "Ele para o carro", never "Ele pro carro")
+const PT_SUBJECT = new Set('eu ele ela você isso isto ninguém'.split(' '));
+// (verbs with no letters before their ending to spare, and words in -ar / -er that are no verb)
+const PT_SHORT_VERB = new Set('ver ler ter dar ir vir rir pôr'.split(' '));
+const PT_NOT_VERB = new Set('mulher colher talher familiar particular popular regular lugar devagar'.split(' '));
+const ptVerb = (w) => PT_SHORT_VERB.has(w) || (/^\p{L}{2,}[aeiô]r$/u.test(w) && !PT_NOT_VERB.has(w));
 function ptSpoken(text) {
   const sites = [];
   for (const [from, to] of PT_SPOKEN) {
@@ -196,17 +215,61 @@ function ptSpoken(text) {
       const at = m.index + m[1].length, len = m[2].length;
       if (sites.some((s) => at < s.at + s.len && s.at < at + len)) continue;
       const capital = m[2][0] !== m[2][0].toLowerCase();
-      // (pra is para a before a thing — pra praia — and para before a person, a name, a verb or a word such as
-      // casa: pra ela, pra São Paulo, pra comer, pra casa)
-      const next = (/^\s*([\p{L}]+)/u.exec(text.slice(at + len)) || [])[1] || '';
-      const bare = PT_BARE.has(next.toLowerCase()) || /^\p{Lu}/u.test(next) || /^\p{L}{2,}[aeiô]r$/u.test(next);
-      const opts = from === 'pra' ? (bare ? ['para'] : ['para a', 'para']) : to;
+      const next = (/^\s*([\p{L}\p{N}]+)/u.exec(text.slice(at + len)) || [])[1] || '';
+      const prev = ((/([\p{L}]+)[^\p{L}]*$/u.exec(text.slice(0, at)) || [])[1] || '').toLowerCase();
+      if (/^para/.test(from) && PT_SUBJECT.has(prev)) continue;
+      const low = next.toLowerCase();
+      const named = /^\p{Lu}/u.test(next) || /^\p{N}/u.test(next) || ptVerb(low);
+      let opts = to;
+      if (from === 'pra') opts = !next || named || PT_BARE.has(low) ? ['para'] : ['para a'];
+      else if (from === 'para' && !(named || PT_PARA.has(low))) continue;
       sites.push({ at, len, to: opts.map((x) => (capital ? x[0].toUpperCase() + x.slice(1) : x)) });
     }
   }
   return variants(text, sites);
 }
 const SPOKEN = { fr: neDropped, pt: ptSpoken };
+
+// Words that speak to someone formally (f) or as a friend (i). A conversation line that speaks one way never
+// takes a wording that speaks the other way in the same breath: "Pardon, madame… Excusez-moi, c'est ma place." is
+// never "…Excuse-moi, c'est ma place.", "Perdone, señor" never "Perdona, señor" — while "Excusez-moi, où est la
+// gare ?", which says nothing else of the register, may be "Excuse-moi, où est la gare ?". (A capitalised "Sie",
+// "Ihr…" or "Lei" after the first word of a sentence is formal; at its start it may be "she".)
+const REGISTER = Object.fromEntries(Object.entries({
+  fr: ['vous votre vos monsieur madame mademoiselle messieurs mesdames', 'tu te toi ton ta tes'],
+  es: ['usted ustedes señor señora señorita perdone disculpe oiga perdóneme discúlpeme dígame', 'tú ti contigo te tu tus perdona disculpa oye perdóname discúlpame dime'],
+  it: ['signore signora signorina scusi senta dica', 'tu ti te tuo tua tuoi tue scusa scusami senti dimmi'],
+  pt: ['senhor senhora senhorita senhores senhoras', 'tu teu tua teus tuas contigo'],
+  de: ['', 'du dich dir dein deine deinen deinem deiner deines entschuldige'],
+}).map(([id, [f, i]]) => [id, { f: new Set(f.split(' ').filter(Boolean)), i: new Set(i.split(' ')) }]));
+// (French also tells it by the verb: an imperative in -ez speaks to "vous" — Excusez-moi, Parlez plus lentement —
+// and one joined to -moi or -toi without it to "tu": Excuse-moi, Dis-moi, Assieds-toi. Not chez, assez, nez.)
+const FR_EZ_NOT = new Set(['chez', 'assez', 'nez', 'rez']);
+const FR_VOUS_IMPERATIVE = new Set(['dites', 'faites']);
+export function registersOf(lid, text) {
+  const reg = REGISTER[lid];
+  const out = new Set();
+  if (!reg) return out;
+  let opens = true;
+  for (const tok of String(text).split(/\s+/).filter(Boolean)) {
+    const core = tok.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+    const parts = core.split(/[-‐‑'’]/).filter(Boolean);
+    const low = parts.map((p) => p.toLowerCase());
+    for (const p of low) { if (reg.f.has(p)) out.add('f'); if (reg.i.has(p)) out.add('i'); }
+    if ((lid === 'de' && (core === 'Ihnen' || (!opens && /^(Sie|Ihr\p{L}*)$/u.test(core)))) || (lid === 'it' && !opens && core === 'Lei')) out.add('f');
+    if (lid === 'fr' && low.length) {
+      if (/^t['’]\p{L}/iu.test(core)) out.add('i');
+      const [verb, ...rest] = low;
+      const ez = verb.length >= 4 && verb.endsWith('ez') && !FR_EZ_NOT.has(verb);
+      if (ez || (FR_VOUS_IMPERATIVE.has(verb) && rest.length)) out.add('f');
+      else if (/[-‐‑]/.test(core) && ['moi', 'toi'].includes(rest[0])) out.add('i');
+    }
+    if (core) opens = false;
+    if (/[.!?…:]['"»”’)\]]*$/u.test(tok)) opens = true;
+  }
+  return out;
+}
+const mixesRegister = (lid, text) => { const r = registersOf(lid, text); return r.has('f') && r.has('i'); };
 // The other wordings a story line lists itself (`alt`, data/FORMAT.md): a word order the line also takes.
 const lineAlts = (l) => [...new Set((Array.isArray(l?.alt) ? l.alt : []).filter((a) => typeof a === 'string' && a.trim()).map((a) => a.trim()))]
   .filter((a) => a !== String(l.t).trim());
@@ -503,8 +566,11 @@ export function buildCourse(raw, extra = {}) {
   // (with the item's kind of sentence: a question, "?", or a statement, "." or "!" — "Tudo bem?" asks, the line's
   // "Tudo bem." answers, and "Como você está?" is no answer)
   const kindOf = (t) => (/\?\s*$/.test(t) ? '?' : /[.!]\s*$/.test(t) ? '.' : '');
+  // (phrase: an item in lower case with no stop of its own — todo recto, sempre dritto, mi madre — made to slot into
+  // a sentence; any other item is a sentence of its own: "Quem é?", "Me gusta.", "Excusez-moi, où est le métro ?")
   const withAlts = course.items.filter((it) => it.alt.length && it.k !== 'l' && it.words >= 2)
-    .map((it) => Object.assign([...new Set([it.t, ...it.alt].map(bare).filter(Boolean))], { kind: kindOf(it.t) })).filter((set) => set.length > 1);
+    .map((it) => Object.assign([...new Set([it.t, ...it.alt].map(bare).filter(Boolean))], { kind: kindOf(it.t), phrase: !kindOf(it.t) && /^\p{Ll}/u.test(bare(it.t)) }))
+    .filter((set) => set.length > 1);
   // One-word pairs the course itself accepts for each other — a man's and a woman's form, or two
   // spellings that sound the same (fatigué / fatiguée, contento / contenta, ami / amie): in a conversation
   // line the learner may say either. A pair taught as a one-word item (allí / allá, Tschüs / Tschüss) is
@@ -593,8 +659,15 @@ export function buildCourse(raw, extra = {}) {
     const sentence = /(^|[.!?…:;])\s*[¡¿«"„“(]*$/u.test(pre) && /^\s*([.!?…]|$)/u.test(post);
     return { opens, ends, hangs, sentence, prev: prev.toLowerCase() };
   };
-  // (two spellings of one word: dritto / diritto, not claro / vale)
-  const otherSpelling = (x, y) => x[0] === y[0] && distance(x, y) <= 2;
+  // (two spellings of one word: dritto / diritto, Tschüs / Tschüss — not claro / vale, nor another ending: Excusez-moi /
+  // Excuse-moi, perdona / perdone, Fala / Fale are another person, mood or register)
+  const otherSpelling = (x, y) => {
+    const p = x.split(/[-‐‑'’]/), q = y.split(/[-‐‑'’]/);
+    const d = p.length === q.length ? p.map((_, k) => k).filter((k) => p[k] !== q[k]) : [];
+    if (d.length !== 1) return false;
+    const [u, v] = [p[d[0]], q[d[0]]];
+    return !!u && !!v && u[0] === v[0] && distance(u, v) <= 2 && (u.slice(-2) === v.slice(-2) || u === v + v.slice(-1) || v === u + u.slice(-1));
+  };
   // (the words of one wording at the start or the end of another's: "un café" / "café", "Come si chiama" / "Come
   // si chiama lui")
   const edgeOf = (p, q) => {
@@ -636,22 +709,27 @@ export function buildCourse(raw, extra = {}) {
           if (ca.length === 1 && !(aa.length === 1 && otherSpelling(ca[0], aa[0]))) continue;
           if (asks && aa.some((w) => wh.has(w.replace(/[^\p{L}]/gu, '')) && !ca.includes(w))) continue;
           if (core !== set[0] && ((aa.length > ca.length && edgeOf(ca, aa)) || regendered(ca, aa))) continue;
-          // Another wording fits where the item's words are a clause of their own ("Es geht.", "Studio italiano e
-          // capisco"), and a word for a word anywhere ("Vada sempre dritto per…" → "sempre diritto"). Inside a longer
-          // construction a wording that drops words at its edge never fits ("Ho un cane" → "Ho cane"), and one that
-          // adds or moves words fits only where it keeps the words that meet the rest of the line ("Estudio español
-          // aquí" → "Estoy aprendiendo español aquí") — never before a clause that hangs on it or after "ob", "que",
-          // "si": not "Geht so ihm nicht so gut", "Keine Ahnung, ob Anna kommt", "Me gusta mucho esto más".
-          // (a phrase in lower case — todo recto, sempre dritto — slots into the sentence before it as any of its
-          // wordings does: "Sigue todo recto y…" → "Sigue todo derecho y…")
+          // Another wording fits where the item's words are a whole clause, bounded by the line's punctuation or by
+          // "and" / "but" ("Es geht.", "Studio italiano e capisco"). Inside a longer clause an item that is a sentence
+          // of its own never has a word swapped where it meets the rest of the clause: "Quem é ela?" is never "Quem
+          // fala ela?" (from "Quem é?" / "Quem fala?"), "Quanto custa um café?" not "Quanto é um café?". A wording
+          // fits there only where it keeps the words that meet the rest of the line ("Estudio español aquí" →
+          // "Estoy aprendiendo español aquí", "¿Qué tal estuvo la fiesta de Marta?" → "¿Cómo fue la fiesta de
+          // Marta?") — never before a clause that hangs on it or after "ob", "que", "si": not "Geht so ihm nicht so
+          // gut", "Keine Ahnung, ob Anna kommt", "Me encanta que vengas" for "Me gusta que vengas".
+          // (a phrase in lower case — todo recto, sempre dritto, mi madre — is made to slot into a sentence: there a
+          // word for a word fits anywhere, "Vada sempre dritto per…" → "sempre diritto", and the words before it do
+          // not count: "Sigue todo recto y…" → "Sigue todo derecho y…"; a word's other spelling fits anywhere: "A
+          // sinistra e dritto" → "…e diritto")
           // (one that only adds or drops words at its edge, only where the item's words are a whole sentence:
           // "Un caffè?" → "Caffè?", but not "Vorrei una pizza e birra" nor "Signora, Le va…, signora?")
           const edge = edgeOf(ca, aa);
           const whole = edge ? place.sentence : place.opens && place.ends;
           const word = !!diff && diff.length === 1;
+          const spelling = ca.length === 1 && word;
           const keeps = !place.hangs && !subord.has(place.prev) && !edge
-            && (place.opens || core[0] !== core[0].toUpperCase() || aa[0] === ca[0]) && (place.ends || aa[aa.length - 1] === ca[ca.length - 1]);
-          if (!whole && !word && !keeps) continue;
+            && (place.opens || set.phrase || aa[0] === ca[0]) && (place.ends || aa[aa.length - 1] === ca[ca.length - 1]);
+          if (!whole && !spelling && !(set.phrase && word) && !keeps) continue;
           const strip = (w) => w.replace(/[.,!?¡¿…]/g, '');
           if (word && !allowed(strip(tokens(core)[diff[0]]), strip(tokens(a)[diff[0]]), line, at + core.split(/\s+/).slice(0, diff[0]).join(' ').length, ca.length <= 1)) continue;
           const put = capital ? a[0].toUpperCase() + a.slice(1) : a;
@@ -693,8 +771,11 @@ export function buildCourse(raw, extra = {}) {
     const spoken = SPOKEN[lid];
     const own = spoken ? spoken(line) : [];
     const more = spoken ? [...listed, ...out].flatMap(spoken) : [];
+    // (none that speaks to someone in two registers where the line speaks in one: REGISTER)
+    const oneVoice = !mixesRegister(lid, line);
+    const fits = (x) => !oneVoice || !mixesRegister(lid, x);
     // (the wordings the data lists for the line come first, whatever the cap)
-    return [...new Set([...listed, ...own, ...out, ...more])].filter((x) => x !== line).slice(0, Math.max(12, listed.length));
+    return [...new Set([...listed, ...[...own, ...out, ...more].filter(fits)])].filter((x) => x !== line).slice(0, Math.max(12, listed.length));
   };
   const taken = { t: new Set(course.items.map((i) => normalize(i.t, raw.lang))), en: new Set(course.items.map((i) => i.en)), he: new Set(course.items.map((i) => i.he)) };
   // Everyone who speaks in a conversation of this course: a name in a line is not a word to practise.

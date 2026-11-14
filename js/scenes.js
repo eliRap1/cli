@@ -82,8 +82,21 @@ export function nextLocked(course, cs) {
 }
 
 // ── Grading a turn ───────────────────────────────────────────────────────────
-// Where the slot frames say "at" before a time ("a las ocho", "à huit heures", "um acht Uhr").
-const AT = { es: ['a '], fr: ['à '], it: ['alle ', 'a '], pt: ['às ', 'à '], de: ['um '] };
+// A time with its "at", as each language says it (the slot frames take both): a las ocho, à huit heures, um acht
+// Uhr. In Italian and Portuguese the "at" joins the article of the hour: alle otto, all'una, a mezzogiorno; às
+// oito (also without "horas"), à uma, ao meio-dia, à meia-noite — and "quinze para as oito" takes none.
+const AT = {
+  es: (s) => (/^(mediodía|medianoche)/.test(s) ? [`a ${s}`, ...(s.startsWith('mediodía') ? [`al ${s}`] : [])] : [`a ${s}`]),
+  fr: (s) => [`à ${s}`],
+  de: (s) => [`um ${s}`],
+  it: (s) => (s.startsWith('le ') ? [`alle ${s.slice(3)}`] : /^l['’]/.test(s) ? [`all'${s.slice(2)}`] : /^mezz(ogiorno|anotte)/.test(s) ? [`a ${s}`] : []),
+  pt: (s) => {
+    if (/\bpara\s+(as?|o)\b/.test(s)) return [];
+    if (s.startsWith('meio-dia')) return [`ao ${s}`];
+    if (/^(uma|meia-noite|zero)\b/.test(s)) return [`à ${s}`, ...(s === 'uma hora' ? ['à uma'] : [])];
+    return [`às ${s}`, ...(/^\S+ horas$/.test(s) ? [`às ${s.slice(0, -6)}`] : [])];
+  },
+};
 const PLACE = /(^|[\s'’])(Israel|Israël|Israele|Tel Aviv)\b/u;
 
 // What a slot group accepts besides any answers of its own (t, alt): a bare number; a name, said alone or in the
@@ -99,11 +112,8 @@ export function slotFrames(course, slot) {
   if (slot === 'place') return ['Israel', ...own(PLACE)];
   if (slot === 'time') {
     const out = [];
-    for (const [hh, mm] of [[8, 0], [8, 30], [8, 15], [7, 45], [13, 0], [20, 0]]) {
-      for (const s of clockTime(hh, mm, lang)) {
-        out.push(s);
-        for (const p of AT[id] || []) out.push(p + s);
-      }
+    for (const [hh, mm] of [[8, 0], [8, 30], [8, 15], [7, 45], [12, 0], [13, 0], [20, 0]]) {
+      for (const s of clockTime(hh, mm, lang)) out.push(s, ...(AT[id] ? AT[id](s) : []));
     }
     return [...new Set(out)];
   }

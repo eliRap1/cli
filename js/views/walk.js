@@ -14,6 +14,7 @@ import { registerRoute } from '../registry.js';
 import { speak, stopSpeaking, hasVoice, onVoices, speakerVoice, canRecognize, recognize } from '../tts.js';
 import { learner } from '../engine.js';
 import { segmented } from './parts.js';
+import { stepRegion } from './story.js';
 import * as W from '../walk.js';
 
 W.registerWalk();
@@ -116,6 +117,8 @@ function walkView() {
   const root = h('div.session.wk',
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('') }, icon('x')), bar, speedTag),
     body, foot);
+  // (named by the screen's heading; a tab stop while it scrolls with nothing to tab to)
+  const region = stepRegion(root, body, foot, t('wkTitle'));
   // A new screen starts at its heading; the same screen drawn again (a choice changed, the voices arrived) keeps
   // its scroll position and the focus on the choice.
   const show = (kids, footKids = [], keep = false) => {
@@ -614,6 +617,7 @@ function walkView() {
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', onHide);
     unVoices();
+    region.stop();
   };
   ready();
   return root;

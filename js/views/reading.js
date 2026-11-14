@@ -16,7 +16,7 @@ import { checkSpoken } from '../grade.js';
 import { DAY, dayStart } from '../srs.js';
 import * as L from '../listen.js';
 import * as R from '../reading.js';
-import { castOf } from './story.js';
+import { castOf, stepRegion, stepFocus } from './story.js';
 
 const pick = (o) => (o ? o[state.ui] || o.en : '');
 const KINDS = ['dialogue', 'message', 'voicemail', 'notice', 'menu', 'monologue', 'story', 'news'];
@@ -141,8 +141,8 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
     body.replaceChildren(...[kids].flat().filter(Boolean));
     foot.replaceChildren(...[footKids].flat().filter(Boolean));
     body.scrollTop = 0;
-    const head = body.querySelector('h2, .prompt .label');
-    if (head) { head.tabIndex = -1; requestAnimationFrame(() => head.isConnected && head.focus({ preventScroll: true })); }
+    // (each phase starts at its heading or question; the silent reading, which has neither, at the text: the body)
+    stepFocus(body);
   };
   const primary = (label, fn) => { const b = h('button.btn.primary', { type: 'button', onclick: fn }, label); setEnter(fn); return b; };
   const title = () => [h('div.eyebrow', kindLine(course, src)), h('h2', h('bdi', pick(src.title)))];
@@ -197,6 +197,8 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
         if (k === q.answer) correct++;
         else { b.classList.add('wrong'); (q.lines || []).forEach((n) => missed.add(n)); }
         next.disabled = false;
+        // (the choice that had the focus is disabled now: the keyboard goes on to Continue, not to <body>)
+        next.focus({ preventScroll: true });
       };
       return b;
     });
@@ -266,8 +268,7 @@ function runLadder(root, body, foot, course, cs, setEnter) {
   const show = (kids, footKids) => {
     body.replaceChildren(...[kids].flat().filter(Boolean));
     foot.replaceChildren(...[footKids].flat().filter(Boolean));
-    const head = body.querySelector('.label');
-    if (head) { head.tabIndex = -1; requestAnimationFrame(() => head.isConnected && head.focus({ preventScroll: true })); }
+    stepFocus(body);
   };
   const stopMic = () => { listening?.stop(); listening = null; };
   if (!list.length) {
@@ -303,7 +304,7 @@ function runLadder(root, body, foot, course, cs, setEnter) {
     // (with sound off in Settings there is nothing to hear: no button)
     const hear = state.settings.audio === false ? null
       : h('button.btn.link.small', { type: 'button', onclick: () => speak(x.w, course.lang, { rate: state.settings.rate }) }, icon('play', 18), ' ', t('rdHearIt'));
-    const label = h('div.label', t('rdLadderN', { i: i + 1, n: list.length }));
+    const label = h('div.label', { 'data-focus': '' }, t('rdLadderN', { i: i + 1, n: list.length }));
     if (phase === 'syl') {
       const next = () => step('whole');
       show(h('div.card.rd-card.rd-ladder', label, h('p.hint', t('rdSylHint')),
@@ -322,7 +323,7 @@ function runLadder(root, body, foot, course, cs, setEnter) {
   function finish() {
     R.ladderDone(cs);
     save();
-    show(h('div.card.rd-card.rd-ladder', h('div.label', t('rdLadderDone')), h('p', t('rdLadderScore', { ok: smooth, n: list.length })), h('p.hint', t('rdLadderAfter'))),
+    show(h('div.card.rd-card.rd-ladder', h('div.label', { 'data-focus': '' }, t('rdLadderDone')), h('p', t('rdLadderScore', { ok: smooth, n: list.length })), h('p.hint', t('rdLadderAfter'))),
       primary(t('done'), () => { cleanup(); leave('reading'); }));
   }
   function cleanup() { stopMic(); stopSpeaking(); time.stop(); }
@@ -337,6 +338,9 @@ function runView({ id = '', ladder = '' } = {}) {
   const root = h('div.session.rd-run',
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('reading') }, icon('x'))),
     body, foot);
+  // (named by the phase on screen, which starts at its heading or question: show() in runRead and runLadder; the
+  // silent reading has neither, and starts at the text: the body, a tab stop while it scrolls)
+  const region = stepRegion(root, body, foot, t('rdTitle'));
   if (!course.script) { queueMicrotask(() => location.replace('#/reading')); return root; }
   const cs = courseState(course.id, course.defaultProfile);
   L.syncCards(course, cs);
@@ -357,7 +361,7 @@ function runView({ id = '', ladder = '' } = {}) {
     runRead(root, body, foot, course, cs, src, setEnter);
   }
   const inner = root._cleanup;
-  root._cleanup = () => { document.removeEventListener('keydown', onKey); inner?.(); };
+  root._cleanup = () => { document.removeEventListener('keydown', onKey); inner?.(); region.stop(); };
   return root;
 }
 

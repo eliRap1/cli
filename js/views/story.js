@@ -26,6 +26,82 @@ const MIC_GAP = 250;
 // buttons only while this is so (js/views/talk.js).
 export const STORY_ROLES = true;
 
+// ── The body of a full screen of steps (B22) ─────────────────────────────────────────────────────────────
+// As in the practice session (js/views/session.js nameStep, syncBody): the step's container (div.s-body) is a
+// region named by the question or heading of the step on screen (STEP_NAME: what is marked data-focus, a
+// prompt's label, a heading), or by the screen's name (label) when it has none — or always (named: false: a
+// list rather than steps). It is a tab stop while it scrolls with nothing in it the keyboard can reach (axe
+// scrollable-region-focusable), and only then. Steps that draw their own phases replace its content without
+// telling it, so its name and its tab stop are checked again on every change of what it holds, and of its size.
+// And when what had the focus is taken away or disabled (a choice answered, a phase replaced, the button that
+// was pressed), the focus comes back to the step rather than being left on <body>. Used by the full screens of
+// the story, a scene, a fluency round, a reading round, the walk and the numbers (each moves the focus to its
+// new step itself: stepFocus). stop() lets it go; it also lets itself go once the screen is gone.
+export const STEP_NAME = '[data-focus], .prompt .label, .card h2, .big-tl, h1, h2';
+const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex^="-"])';
+let nameSeq = 0;
+export function stepRegion(root, body, foot, label, { named = true } = {}) {
+  body.setAttribute('role', 'region');
+  body.setAttribute('aria-label', label);
+  body.tabIndex = -1;
+  let queued = false, lastFocus = null, seen = false, gone = false;
+  const name = () => {
+    if (!named) return;
+    const target = body.querySelector(STEP_NAME);
+    if (target) {
+      target.id ||= `step-name-${++nameSeq}`;
+      body.setAttribute('aria-labelledby', target.id);
+    } else body.removeAttribute('aria-labelledby');
+  };
+  function sync() {
+    queued = false;
+    if (gone) return;
+    if (!body.isConnected) { if (seen) stop(); return; }
+    seen = true;
+    const id = body.getAttribute('aria-labelledby');
+    if (!id || !body.querySelector('#' + CSS.escape(id))) name();
+    const scrolls = body.scrollHeight > body.clientHeight + 1;
+    const reachable = scrolls && [...body.querySelectorAll(TABBABLE)].some((el) => el.getClientRects().length > 0);
+    const tab = scrolls && !reachable ? 0 : -1;
+    if (body.tabIndex !== tab) body.tabIndex = tab;
+    const a = document.activeElement;
+    if (lastFocus && (!a || a === document.body) && (!lastFocus.isConnected || lastFocus.disabled || !lastFocus.getClientRects().length)) {
+      lastFocus = null;
+      body.focus({ preventScroll: true });
+    }
+  }
+  const queue = () => { if (!queued && !gone) { queued = true; requestAnimationFrame(sync); } };
+  const watch = new MutationObserver(queue);
+  for (const el of [body, foot].filter(Boolean)) watch.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+  const sized = globalThis.ResizeObserver ? new ResizeObserver(queue) : null;
+  sized?.observe(body);
+  // (a step's content rises into place: its height is final once that is over)
+  body.addEventListener('animationend', queue);
+  root.addEventListener('focusin', (e) => { lastFocus = body.contains(e.target) || foot?.contains(e.target) ? e.target : null; });
+  function stop() {
+    gone = true;
+    watch.disconnect();
+    sized?.disconnect();
+  }
+  name();
+  queue();
+  return { stop };
+}
+
+// Moves the focus to the step now on screen: to target, or to its question or heading (as STEP_NAME finds it),
+// or to the step's container when it has neither — once the screen is in the page (a first step is drawn before
+// it is), and only while that is still on screen.
+export function stepFocus(body, target = null) {
+  const go = () => {
+    const el = target || body.querySelector(STEP_NAME) || body;
+    if (!el.isConnected || !body.contains(el)) return;
+    if (!el.hasAttribute('tabindex') && !el.matches(TABBABLE)) el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+  };
+  if (body.isConnected) go();
+  else requestAnimationFrame(go);
+}
+
 // The parts worth playing in a conversation: the speakers with two lines or more, when there are two such
 // at least (someone to talk to). The reveal, the address and the Talk tab all offer these.
 export function partsOf(lines = []) {
@@ -159,6 +235,8 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
         if (k === q.answer) correct++;
         else { b.classList.add('wrong'); (q.lines || []).forEach((n) => missed.add(n)); }
         next.disabled = false;
+        // (the choice that had the focus is disabled now: the keyboard goes on to Continue, not to <body>)
+        next.focus({ preventScroll: true });
       };
       grid.append(b);
     });
@@ -372,6 +450,8 @@ export function storyView({ unit: unitId, role = null, from = null }) {
   const root = h('div.session',
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave(back) }, icon('x'))),
     body, foot);
+  // (named by the phase on screen; each phase starts at its heading or question: renderStory show())
+  const region = stepRegion(root, body, foot, t(course.script ? 'storyText' : 'storyTalk'));
   // A story opens only once its unit has been learned — also when the address is typed by hand.
   if (!unit || !unit.story || !storyUnlocked(unit, cs)) { go('course'); return root; }
   let enter = null;
@@ -414,6 +494,6 @@ export function storyView({ unit: unitId, role = null, from = null }) {
       go('tutor?reply=' + unit.id);
     } : null,
   });
-  root._cleanup = () => { document.removeEventListener('keydown', onKey); ctl.stop(); book(); };
+  root._cleanup = () => { document.removeEventListener('keydown', onKey); ctl.stop(); region.stop(); book(); };
   return root;
 }

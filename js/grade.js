@@ -220,10 +220,14 @@ function soundSlip(a, b, lang) {
     if (long.slice(i + 1) !== short.slice(i)) return '';
     const x = long[i];
     // (the letter added or left out, and whether it doubles its neighbour where a double consonant is
-    // heard: after a vowel, before a vowel — or, in Italian, before l or r: doppio, sopra. Elsewhere,
-    // "Grrazie" or "Buonngiorno", a doubled letter is a finger slip.)
+    // heard: after a vowel, before a vowel — or, in Italian, before l or r (doppio, sopra), and a cc or gg
+    // before the h of chi, che, ghi, ghe (occhiali, vecchio): the double is heard there as in pala / palla,
+    // whether or not the word with one letter is a word too. Elsewhere, "Grrazie" or "Buonngiorno", a doubled
+    // letter is a finger slip.)
     const at = long[i - 1] === x ? i - 1 : i;
-    const doubled = CONSONANT.test(x) && long[at + 1] === x && isVowel(long[at - 1]) && (isVowel(long[at + 2]) || (id === 'it' && /^[lr]$/.test(long[at + 2] || '')));
+    const after = long[at + 2] || '';
+    const doubled = CONSONANT.test(x) && long[at + 1] === x && isVowel(long[at - 1])
+      && (isVowel(after) || (id === 'it' && (/^[lr]$/.test(after) || (after === 'h' && /^[cg]$/.test(x)))));
     if (id === 'it') {
       // (but not z: between vowels it is always said long, written once or twice — grazie, pizza —
       // so "grazzie" sounds right and is a spelling slip, below)
@@ -439,6 +443,23 @@ function near(a, b) {
   }
   return d[a.length][b.length] <= 2;
 }
+// The slot of a listed answer: its first run of capitals that is one of the listed names or places (not "Soy"
+// after "No,"), which may follow an elided "d'" (d'Israël). Capitalised words that open the run and are no slot
+// name are left out of it — the "Di" of "Di Tel Aviv.", the "Aus" of "Aus Israel." — so that the place alone is
+// the slot. → { slot, head, tail } (the text before and after it) or null. (no lookbehind: older Safari cannot
+// parse it)
+export function slotIn(t) {
+  const isName = (w) => SLOT_NAMES.has(w.replace(/[^\p{L}]/gu, ''));
+  for (const x of String(t).matchAll(/(^|\s|['’])(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,2})/gu)) {
+    const ws = [...x[2].matchAll(/\S+/g)];
+    const a = ws.findIndex((w) => isName(w[0]));
+    if (a < 0 || !ws.slice(a).every((w) => isName(w[0]))) continue;
+    const from = x.index + x[1].length + ws[a].index;
+    const to = x.index + x[0].length;
+    return { slot: t.slice(from, to), head: t.slice(0, from), tail: t.slice(to) };
+  }
+  return null;
+}
 function withSlots(list, input, lang, lexicon) {
   const typed = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
   const answerWords = new Set(list.flatMap((t) => words(t, lang).split(' ')).filter((w) => w.length >= 3));
@@ -457,15 +478,11 @@ function withSlots(list, input, lang, lexicon) {
   if (!runs.length) return list;
   const out = [];
   for (const t of list) {
-    // The first run of capitals that is one of the listed names or places (not "Soy" after "No,"); it may
-    // follow an elided "d'" (d'Israël). (no lookbehind: older Safari cannot parse it)
-    const m = [...t.matchAll(/(^|\s|['’])(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,2})/gu)]
-      .find((x) => x[2].split(/\s+/).every((w) => SLOT_NAMES.has(w.replace(/[^\p{L}]/gu, ''))));
+    const m = slotIn(t);
     if (!m) continue;
-    const slot = m[2];
+    const { slot, head, tail } = m;
     for (const r of runs.slice(0, 6)) {
       if (near(r, slot)) continue;
-      const head = t.slice(0, m.index) + m[1], tail = t.slice(m.index + m[0].length);
       out.push(head + r + tail);
       // French: "d'Israël" but "de Haïfa" (or "d'Haïfa") — both forms of the learner's place.
       if (/d['’]$/.test(head)) out.push(head.slice(0, -2) + 'de ' + r + tail);
@@ -646,6 +663,37 @@ export function checkTyped(input, targets, opts = {}) {
   return r;
 }
 
+// Elided words that are just as right written out in full, per language: [the elided word as words(…) leaves
+// it, its full form, the words it elides before]. Italian dov'è / dove è, com'è / come è, cos'è / cosa è,
+// quand'è / quando è, anch'io / anche io, mezz'ora / mezza ora — either way round. Only these: c'è is never
+// "ci è", l'acqua never "la acqua", un'amica not "una amica"; and French has none, its full forms are wrong
+// (je ai, le ami, si il).
+const ELISION = {
+  it: [['dov', 'dove', 'è era eri ero erano eravamo eravate'], ['com', 'come', 'è era eri ero erano eravamo eravate'],
+    ['cos', 'cosa', 'è era hai ha'], ['quand', 'quando', 'è era'], ['anch', 'anche', 'io'], ['mezz', 'mezza', 'ora']],
+};
+const ELISION_OF = Object.fromEntries(Object.entries(ELISION).map(([id, list]) => [id, list.flatMap(([short, full, before]) => {
+  const next = new Set(before.split(' ').map((w) => w.normalize('NFC')));
+  return [[short, full, next], [full, short, next]];
+})]));
+// A text of words(…) with each such elision written the other way (every one at once, and each alone).
+function elisionForms(s, lang) {
+  const pairs = ELISION_OF[lang.slice(0, 2)];
+  if (!pairs) return [];
+  const w = s.split(' ');
+  const sites = [];
+  w.forEach((x, k) => {
+    const p = pairs.find(([from, , next]) => x === from && next.has(w[k + 1]));
+    if (p && sites.length < 3) sites.push([k, p[1]]);
+  });
+  if (!sites.length) return [];
+  const out = new Set();
+  for (let mask = 1; mask < 1 << sites.length; mask++) {
+    out.add(w.map((x, k) => sites.find(([j], i) => j === k && mask & (1 << i))?.[1] ?? x).join(' '));
+  }
+  return [...out];
+}
+
 // ownName: the stand-in name (Dani) may be the learner's own — only in sentences about the learner, not
 // in a conversation line where Dani is a character, and not in dictation, where it is what was said.
 // hyphens: a hyphen inside a Russian word is spelling (кто-то, что-нибудь, по-русски), taught as a rule:
@@ -684,8 +732,14 @@ function grade(input, targets, { lang = '', strict = false, lexicon = null, typo
   const exact = spaced.findIndex((t, i) => t === us || exactForms[i] === u);
   if (exact >= 0) return out('ok', exact);
 
-  // Each target with its acceptable shorter forms.
-  const forms = list.map((t, i) => [spaced[i], ...(pronouns ? pronounVariants(t, lang) : [])]);
+  // Each target with its acceptable shorter forms, and each of those with an elision written out in full or
+  // the other way round (dov'è / dove è: ELISION) — not in a dictation, where what was said is to be written
+  // (pronouns: false with typos: a recogniser, typos: false, writes either).
+  const elide = pronouns || !typos;
+  const forms = list.map((t, i) => {
+    const own = [spaced[i], ...(pronouns ? pronounVariants(t, lang) : [])];
+    return elide ? [...new Set([...own, ...own.flatMap((x) => elisionForms(x, lang))])] : own;
+  });
   // What was typed against the target with its own pronouns left out, or — with a pronoun added — against
   // the whole target: never both at once, which would turn "мы" into "ты".
   const optional = forms.findIndex((f, i) => f.includes(us) || added.includes(spaced[i]));
@@ -1243,8 +1297,9 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
     const diff = w.map((x, k) => k).filter((k) => f(w[k]) !== f(u[k]) && !slot(w[k]));
     if (!diff.length || diff.length > 2) continue;
     // (an -o / -a ending is a gender only where the word describes someone — "Estou cansada" — not on a
-    // verb, where it is another person: "Eu gosta", "Mora em Haifa" for "Moro em…")
-    if (diff.every((k) => stem(f(u[k]), f(w[k])) && !(genderSwap(f(u[k]), f(w[k])) && !verbAt(w, k, id, f)))) return t;
+    // verb, where it is another person: "Eu gosta", "Mora em Haifa" for "Moro em…"; a sound the language
+    // tells apart is a near miss wherever it falls: "Porta gli ochiali", "Ho una pala" for "…palla")
+    if (diff.every((k) => (stem(f(u[k]), f(w[k])) && !(genderSwap(f(u[k]), f(w[k])) && !verbAt(w, k, id, f))) || !!soundSlip(f(u[k]), f(w[k]), lang))) return t;
   }
   // A small word of a listed answer left out: "Preciso ajuda" for "Preciso de ajuda", "Gosto dançar" for
   // "Gosto de dançar", "Moro Haifa" — never a shorter answer of the learner's own, which drops a verb or a

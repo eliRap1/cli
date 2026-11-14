@@ -133,7 +133,9 @@ test('other wordings: a wording swapped in only where the item\'s words are a cl
   const es2 = transferOf(ES2, 'xs01');
   assert.deepEqual(es2['No sé si viene mañana.'].alt, []);
   assert.deepEqual(es2['No sé dónde está Luis.'].alt, []);
-  assert.ok(es2['Me gusta que vengas.'].alt.includes('Me encanta que vengas.'), 'a word for a word, anywhere');
+  // (round 2, W3b: an item that is a sentence of its own never swaps a word where it meets the rest of a longer
+  // clause — "Me gusta que vengas" keeps its "gusta" — while a wording that keeps those words still fits)
+  assert.deepEqual(es2['Me gusta que vengas.'].alt, [], 'no word for a word inside a longer clause');
   assert.ok(es2['Quiero un café para llevar.'].alt.includes('Me gustaría un café para llevar.'), es2['Quiero un café para llevar.'].alt.join(' | '));
   const IT2 = buildCourse(raw('xi', 'it-IT', [['xi01', [['non_lo_so', 'Non lo so.', "I don't know.", 'אני לא יודע/ת.', { alt: ['Non so.', 'Io non lo so.'] }]]]]),
     { words: [], stories: { xi01: story(['Non so dove abita Marco.', 'Non so se viene domani.']) } });

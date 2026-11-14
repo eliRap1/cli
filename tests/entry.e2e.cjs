@@ -5,7 +5,14 @@
 //     tab to, and only then; a step that draws its own phases (a story heard again, read with the sound off, at
 //     150 % text) keeps it so, and named by the phase on screen; a choice answered hands the keyboard on to
 //     Continue, and what had the focus taken away gives it back to the step; the summary starts at its heading;
-//     Settings no longer gives the session's body a tab stop of its own;
+//   · the other full screens' bodies (W3b): the story, a scene, a fluency round, a reading round (and the word
+//     ladder), the walk, a numbers round and the numbers list are each a named region (by the step's question or
+//     heading; the list by the screen), a tab stop when it scrolls with nothing to tab to and only then, with the
+//     focus moved to each new step (a scene's turn and model, a numbers trial answered aloud, a result); a story's
+//     or a reading round's choice answered from the keyboard hands it on to Continue; what had the focus taken
+//     away gives it back to the step; the "· · ·" of lines not heard yet read at 4.5:1 or more, never faded; with
+//     AXE=…/axe.min.js (or axe-core installed) no serious or critical axe finding on any of them; and Settings no
+//     longer patches any screen's body from outside (in light and dark, English and Hebrew);
 //   · a finished course: the session's summary offers the course end, which takes the session's place in the
 //     history (Back leads Home, not into another session);
 //   · the course map: a checkpoint after every tenth unit, a link once that many units are met (a taken one marked
@@ -20,6 +27,7 @@
 //     nor for a learner whose speaking is strong, nor when it was read this time instead of heard.
 //   BASE=http://localhost:8093/ node tests/entry.e2e.cjs [screenshot-folder]
 const { chromium } = require('playwright');
+const fs = require('fs');
 const OUT = process.argv[2] || null;
 const base = process.env.BASE || 'http://localhost:8093/';
 const DAY = 86400000;
@@ -87,6 +95,29 @@ async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 2
   await page.reload();
   await page.locator('.page, .session').first().waitFor();
 }
+// A recogniser that hears window.__say (null: nothing) after window.__recMs (60 ms), for the screens answered
+// aloud (a scene's turn, a numbers trial read aloud, a quick-fire cue).
+const fakeRec = () => {
+  class Rec {
+    start() {
+      setTimeout(() => {
+        const say = window.__say;
+        if (say == null) { this.onerror && this.onerror({ error: 'no-speech' }); this.onend && this.onend(); return; }
+        const f = [{ transcript: say }]; f.isFinal = true;
+        this.onresult && this.onresult({ results: [f] });
+        this.onend && this.onend();
+      }, window.__recMs || 60);
+    }
+    stop() {} abort() {}
+  }
+  Object.defineProperty(window, 'SpeechRecognition', { value: Rec, configurable: true, writable: true });
+  Object.defineProperty(window, 'webkitSpeechRecognition', { value: Rec, configurable: true, writable: true });
+};
+// axe-core: AXE=/path/to/axe.min.js, or the axe-core package when it is installed; none: the axe checks are skipped.
+const AXE = (() => {
+  if (process.env.AXE && fs.existsSync(process.env.AXE)) return fs.readFileSync(process.env.AXE, 'utf8');
+  try { return fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { return null; }
+})();
 const shot = (page, n) => (OUT ? page.screenshot({ path: `${OUT}/${n}.png`, animations: 'disabled', fullPage: true }) : null);
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
 const nav = async (page, hash) => { await page.evaluate((x) => { location.hash = x; }, hash); await page.waitForTimeout(150); };
@@ -387,19 +418,291 @@ async function run(browser, { ui, theme }) {
     check(!(await page.locator('.session').count()) && await page.locator('.hero').count() === 1, `${L}: Back from the course end goes to ${page.url()}, not Home`);
   } else errors.push(`${L}: the summary of a finished course does not offer the course end`);
 
-  // ── Settings no longer patches the session's body, and still names the other full screens' ──
+  // ── Settings no longer patches a screen's body from outside: every full screen sets its own (screens() below) ──
   const kept = await page.evaluate(async () => {
     const box = document.createElement('div');
     box.innerHTML = '<div class="s-body" tabindex="-1" role="region"></div><div class="s-body"></div>';
     document.getElementById('app').append(box);
     await new Promise((r) => setTimeout(r, 50));
     const [own, bare] = box.querySelectorAll('.s-body');
-    const out = [own.getAttribute('tabindex'), bare.getAttribute('tabindex'), !!bare.getAttribute('aria-label')];
+    const out = [own.getAttribute('tabindex'), bare.getAttribute('tabindex'), bare.getAttribute('role'), bare.getAttribute('aria-label')];
     box.remove();
     return out;
   });
-  check(kept[0] === '-1' && kept[1] === '0' && kept[2], `${L}: a body with its own tabindex was changed, or one without was not named: ${kept}`);
+  check(kept[0] === '-1' && kept.slice(1).every((x) => x === null), `${L}: a body was patched from outside: ${kept}`);
 
+  await ctx.close();
+}
+
+// ── The other full screens' bodies (W3b): the story, a scene, a fluency round, a reading round, the walk, the numbers ──
+// Each body is a region named by the step on screen (the numbers list: by the screen), a tab stop only while it
+// scrolls with nothing to tab to, and each new step takes the focus. With a recogniser, so the steps answered
+// aloud (a scene's turn, a number read aloud) are the ones met.
+async function screens(browser, { ui, theme }) {
+  const L = `${ui}-${theme} screens`;
+  const he = ui === 'he';
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`${L}: page error: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`${L}: console: ${m.text()}`); });
+  await page.addInitScript(fakes);
+  await page.addInitScript(fakeRec);
+  await page.goto(base);
+  await seed(page, { ui, theme });
+  const settle = (ms = 150) => page.waitForTimeout(ms);
+  const focusOf = () => page.evaluate(() => { const a = document.activeElement; return a ? a.tagName + '.' + a.className : 'none'; });
+  // The body as bodyState sees it, checked: a named region (by what is on screen when `by`, else by the screen),
+  // with the tab stop it should have, and the focus in it (or on it).
+  const region = async (where, { by = true, focus = true, name = null } = {}) => {
+    const b = await bodyState(page);
+    check(b.role === 'region' && b.tab === b.want && b.name && b.by, `${L}: ${where}: the body is not a named region with the right tab stop: ${JSON.stringify(b)}`);
+    if (by) check(await page.evaluate(() => !!document.querySelector('.s-body').getAttribute('aria-labelledby')), `${L}: ${where}: the body is named by the screen, not by the step on screen (${b.name})`);
+    if (name !== null) check(b.name === name, `${L}: ${where}: the body is named "${b.name}", not "${name}"`);
+    if (focus) check(b.focus !== 'none' && !/^BODY/.test(b.focus), `${L}: ${where}: the focus is not on the step: ${b.focus}`);
+    check(!(await overflow(page)), `${L}: ${where} scrolls sideways at 390 px`);
+    return b;
+  };
+  // axe (when there is one): no serious or critical finding, once the screen's content has risen into place.
+  const axe = async (where) => {
+    if (!AXE) return;
+    await settle(700);
+    if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ content: AXE });
+    const r = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
+    for (const v of r.violations.filter((x) => ['serious', 'critical'].includes(x.impact))) {
+      errors.push(`${L}: axe ${where}: ${v.id} (${v.impact}, ${v.nodes.length}) ${v.nodes[0]?.target} ${v.nodes[0]?.any?.[0]?.message || ''}`);
+    }
+  };
+  // The "· · ·" of lines not heard yet: 4.5:1 against what is behind them, and never faded (the line being said
+  // included), in this theme.
+  const dots = async (where, { need = true } = {}) => {
+    const list = await page.evaluate(() => {
+      const rgb = (x) => (x.match(/[\d.]+/g) || []).map(Number);
+      const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const behind = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c[3] ?? 1) > 0.5) return c; } return [255, 255, 255]; };
+      return [...document.querySelectorAll('.story-dots')].filter((d) => d.getClientRects().length).map((d) => {
+        const a = lum(rgb(getComputedStyle(d).color)), b = lum(behind(d));
+        let op = 1;
+        for (let e = d; e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
+        return { ratio: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100, op, on: !!d.closest('.on') };
+      });
+    });
+    if (need) check(list.length > 0, `${L}: ${where}: no "· · ·" to check`);
+    for (const d of list) check(d.ratio >= 4.5 && d.op > 0.99, `${L}: ${where}: a "· · ·" reads at ${d.ratio}:1, opacity ${d.op}${d.on ? ' (the line being said)' : ''}`);
+    return list;
+  };
+  const home = async () => { await page.evaluate(() => { location.hash = '#/'; }); await page.locator('.hero').waitFor(); };
+  const ids = await page.evaluate(async () => {
+    const { COURSES } = await import('./js/courses.js');
+    const S = await import('./js/scenes.js');
+    const N = await import('./js/numdrill.js');
+    const st = JSON.parse(localStorage.getItem('daber.v1'));
+    const c = COURSES.es, cs = st.courses.es;
+    return {
+      unit: c.units.find((u, i) => i > 1 && u.story && u.story.lines.length > 6 && u.story.questions.length).id,
+      scene: S.openScenes(c, cs)[0]?.id || null,
+      level: N.levels(c, cs).find((l) => l.open)?.id || null,
+    };
+  });
+
+  // The story (from the course map): heard, its questions, the text.
+  await nav(page, '#/story?unit=' + ids.unit);
+  await page.locator('.card.story .story-dots').first().waitFor();
+  await settle();
+  await region('the story, heard');
+  await settle(500);
+  const said = await dots('the story, heard');
+  check(said.some((d) => d.on), `${L}: the story, heard: no line marked as being said`);
+  await axe('the story, heard');
+  await page.locator('.s-foot .btn.primary:not([disabled])').waitFor({ timeout: 15000 });
+  await page.locator('.s-foot .btn.primary').click();
+  for (let q = 0; q < 6 && await page.locator('.s-body .choices .choice').count(); q++) {
+    await settle();
+    const b = await region(`the story's question ${q + 1}`);
+    check(b.name !== (he ? 'שיחה' : 'Conversation'), `${L}: the story's question ${q + 1} does not name the body`);
+    // Answered from the keyboard: the keyboard goes on to Continue, not to the disabled choice or <body>.
+    await page.locator('.s-body .choices .choice').first().focus();
+    await page.keyboard.press('Enter');
+    await settle(80);
+    check(await page.evaluate(() => { const a = document.activeElement; return !!a?.closest('.s-foot') && a.matches('.btn.primary:not([disabled])'); }),
+      `${L}: after a story's choice the focus is on ${await focusOf()}, not Continue`);
+    await page.keyboard.press('Enter');
+  }
+  await page.locator('.s-body .story-row.full').first().waitFor();
+  await settle();
+  await region('the story, revealed');
+  await axe('the story, revealed');
+  // What had the focus is taken away within the step: the focus comes back to the step, not <body>.
+  await page.evaluate(() => { const x = document.createElement('button'); x.textContent = 'x'; document.querySelector('.s-body').append(x); x.focus(); x.remove(); });
+  await settle(100);
+  check((await bodyState(page)).focus === 'body', `${L}: focus taken away on the story screen lands on ${(await bodyState(page)).focus}`);
+  await home();
+
+  // A scene (from the Talk tab), answered aloud: each turn starts at what to do, a model at the model, the end at
+  // its heading.
+  if (ids.scene) {
+    await nav(page, '#/scene?id=' + ids.scene);
+    await page.locator('.sc-card h2').waitFor();
+    await settle();
+    await region('a scene\'s start');
+    await axe('a scene\'s start');
+    await page.locator('.s-foot .btn.primary').click();
+    let turns = 0;
+    for (let k = 0; k < 12 && !(await page.locator('.sc-sum').count()); k++) {
+      await page.locator('.sc-cue, .sc-sum').first().waitFor();
+      if (await page.locator('.sc-sum').count()) break;
+      await settle();
+      check(await page.evaluate(() => document.activeElement?.matches('.sc-cue')), `${L}: a scene's turn ${turns + 1} does not start at what to do: ${await focusOf()}`);
+      await region(`a scene's turn ${turns + 1}`, { name: (await page.locator('.sc-cue').innerText()).trim() });
+      if (!turns) await axe('a scene\'s turn');
+      turns++;
+      await page.locator('.s-foot .btn.ghost').click(); // "Show an answer"
+      await page.locator('.sc-model').waitFor();
+      await settle();
+      check(await page.evaluate(() => !!document.activeElement?.closest('.sc-model')), `${L}: a scene's model does not take the focus: ${await focusOf()}`);
+      await region(`a scene's model ${turns}`);
+      await page.locator('.s-foot .btn.primary').click(); // "I said it"
+      await page.waitForFunction(() => !document.querySelector('.sc-model'));
+    }
+    check(turns > 0, `${L}: the scene had no turn`);
+    await page.locator('.sc-sum').waitFor();
+    await settle();
+    check(await page.evaluate(() => document.activeElement?.matches('.sc-sum h2')), `${L}: a scene's end does not start at its heading: ${await focusOf()}`);
+    await region('a scene\'s end');
+    await axe('a scene\'s end');
+    await home();
+  } else errors.push(`${L}: no scene open to check`);
+
+  // A quick-fire round (from the Fluency screen): the start, then a cue.
+  await nav(page, '#/fluency-run?run=quick');
+  await page.locator('.fl-screen .s-body h2').waitFor();
+  await settle();
+  await region('a quick-fire round\'s start');
+  await axe('a quick-fire round\'s start');
+  if (await page.locator('.fl-intro').count()) {
+    // (the cue stays on screen while the recogniser is still listening)
+    await page.evaluate(() => { window.__recMs = 6000; });
+    await page.locator('.s-foot .btn.primary').click();
+    await page.locator('.fl-cue').waitFor();
+    await settle();
+    check(await page.evaluate(() => document.activeElement?.matches('.fl-cue .label')), `${L}: a quick-fire cue does not take the focus: ${await focusOf()}`);
+    await region('a quick-fire cue', { name: (await page.locator('.fl-cue .label').innerText()).trim() });
+    await page.evaluate(() => { window.__recMs = 0; });
+  }
+  await page.locator('.s-top .icon-btn').first().click();
+  await page.waitForFunction(() => !location.hash.startsWith('#/fluency-run'));
+
+  // The walk: its plan, then playing.
+  await nav(page, '#/walk');
+  await page.locator('.wk h1').first().waitFor();
+  await settle();
+  await region('the walk\'s plan', { name: he ? 'תרגול בלי ידיים' : 'Hands-free walk' });
+  await axe('the walk\'s plan');
+  await page.locator('.wk-start').click();
+  await page.locator('.wk-now').waitFor();
+  await settle();
+  await region('the walk, playing');
+  // (the phrase to say, before it is said, and a conversation's lines before they are heard: when on screen)
+  await dots('the walk, playing', { need: false });
+  await axe('the walk, playing');
+  await page.locator('.s-top .icon-btn').first().click();
+  await page.locator('.hero').waitFor();
+
+  // The numbers: the list (named by the screen), a round heard, a round read aloud, its result.
+  await nav(page, '#/numbers');
+  await page.locator('.num-body .num-level').first().waitFor();
+  await settle();
+  await region('the numbers list', { by: false, focus: false, name: he ? 'מספרים' : 'Numbers' });
+  await axe('the numbers list');
+  if (ids.level) {
+    await nav(page, `#/numbers?level=${ids.level}&dir=hear`);
+    await page.locator('.num-trial').waitFor();
+    for (let k = 0; k < 2; k++) {
+      await settle(300);
+      check(await page.evaluate(() => document.activeElement?.matches('.num-prompt .label')), `${L}: a number heard (${k + 1}) does not start at its question: ${await focusOf()}`);
+      await region(`a number heard (${k + 1})`);
+      if (!k) await axe('a number heard');
+      // Keyed in and answered from the keyboard; then Next, from the keyboard too.
+      await page.keyboard.press('9');
+      await page.keyboard.press('Enter');
+      await page.locator('.s-foot .btn.primary', { hasText: he ? /הבא/ : /Next/ }).waitFor();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction((n) => new RegExp(`(^|\\D)${n + 2}(\\D|$)`).test(document.querySelector('.num-eyebrow')?.textContent.split('·').pop() || ''), k);
+    }
+    await nav(page, `#/numbers?level=${ids.level}&dir=read`);
+    await page.locator('.num-trial .num-mic').waitFor();
+    for (let k = 0; k < 5; k++) {
+      await settle(200);
+      check(await page.evaluate(() => document.activeElement?.matches('.num-prompt .label')), `${L}: a number read aloud (${k + 1}) does not start at its question: ${await focusOf()}`);
+      if (!k) await region('a number read aloud');
+      await page.locator('.s-foot .num-links .btn.link').first().click(); // "I don't know"
+      await page.locator('.s-foot .btn.primary').click(); // Next
+    }
+    await page.locator('.s-foot .num-links .btn.link').last().click(); // Skip: five trials are enough for a result
+    await page.locator('.num-sum').waitFor();
+    await settle();
+    check(await page.evaluate(() => document.activeElement?.matches('.num-sum h2')), `${L}: a numbers result does not start at its score: ${await focusOf()}`);
+    await region('a numbers result');
+    await axe('a numbers result');
+  } else errors.push(`${L}: no numbers level open to check`);
+  await home();
+
+  // A reading round (the literacy course), in a low window at 150 % text, so the silent reading scrolls with
+  // nothing in it to tab to: the body is then the tab stop, with the focus; then its questions and result.
+  await seed(page, { ui, theme, course: 'ru', units: 12 });
+  await page.evaluate(() => { const st = JSON.parse(localStorage.getItem('daber.v1')); st.ext.display = { text: 150 }; localStorage.setItem('daber.v1', JSON.stringify(st)); });
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.reload();
+  await page.locator('.page').first().waitFor();
+  const text = await page.evaluate(async () => {
+    const Lm = await import('./js/listen.js');
+    const { COURSES } = await import('./js/courses.js');
+    const st = JSON.parse(localStorage.getItem('daber.v1'));
+    return Lm.openSources(COURSES.ru, st.courses.ru).filter((x) => x.kind === 'text' && x.questions.length).sort((a, b) => b.lines.length - a.lines.length)[0]?.id;
+  });
+  await nav(page, '#/reading-run?id=' + text);
+  await page.locator('.rd-card h2').waitFor();
+  await settle();
+  await region('a reading round\'s start');
+  await axe('a reading round\'s start');
+  await page.locator('.s-foot .btn.primary').click();
+  await page.locator('.rd-text').waitFor();
+  await settle(500);
+  let b = await region('the silent reading', { by: false });
+  check(b.scrolls && b.tab === '0' && b.focus === 'body', `${L}: ${text}, read at 150 %: the body is not the tab stop with the focus: ${JSON.stringify(b)}`);
+  // The keyboard scrolls it, and Tab goes on to "Done" and back.
+  await page.keyboard.press('PageDown');
+  await settle();
+  check(await page.evaluate(() => document.querySelector('.s-body').scrollTop > 0), `${L}: ${text}, read at 150 %: the keyboard does not scroll the text`);
+  await page.keyboard.press('Tab');
+  check(await page.evaluate(() => !!document.activeElement?.matches('.s-foot .btn.primary')), `${L}: ${text}: Tab from the text goes to ${await focusOf()}, not "Done"`);
+  await page.keyboard.press('Shift+Tab');
+  check((await bodyState(page)).focus === 'body', `${L}: ${text}: Shift+Tab from "Done" goes to ${await focusOf()}, not the text`);
+  await axe('the silent reading');
+  await page.locator('.s-foot .btn.primary').click();
+  for (let q = 0; q < 6 && await page.locator('.s-body .choices .choice').count(); q++) {
+    await settle();
+    await region(`a reading round's question ${q + 1}`);
+    await page.locator('.s-body .choices .choice').first().focus();
+    await page.keyboard.press('Enter');
+    await settle(80);
+    check(await page.evaluate(() => { const a = document.activeElement; return !!a?.closest('.s-foot') && a.matches('.btn.primary:not([disabled])'); }),
+      `${L}: after a reading round's choice the focus is on ${await focusOf()}, not Continue`);
+    await page.keyboard.press('Enter');
+  }
+  await page.locator('.rd-result').waitFor();
+  await settle();
+  await region('a reading round\'s result');
+  await axe('a reading round\'s result');
+  await page.locator('.s-foot .btn.primary').click();
+  await page.waitForFunction(() => !location.hash.startsWith('#/reading-run'));
+  // The word ladder: each word starts at its label.
+  await nav(page, '#/reading-run?ladder=1');
+  await page.locator('.rd-ladder').waitFor();
+  await settle();
+  if (await page.locator('.rd-ladder .label').count()) {
+    check(await page.evaluate(() => document.activeElement?.matches('.rd-ladder .label')), `${L}: the word ladder does not start at its label: ${await focusOf()}`);
+    await region('the word ladder');
+  }
   await ctx.close();
 }
 
@@ -432,6 +735,7 @@ async function literacy(browser) {
     await run(browser, { ui: 'en', theme: 'light' });
     await run(browser, { ui: 'he', theme: 'dark' });
     await literacy(browser);
+    for (const [ui, theme] of [['en', 'light'], ['he', 'dark'], ['en', 'dark'], ['he', 'light']]) await screens(browser, { ui, theme });
   } catch (e) {
     errors.push('crashed: ' + (e.stack || e.message));
   }
