@@ -31,6 +31,32 @@
 .cp-end h2.ch { margin-bottom: 2px; }
 .cp-end .btn.link.small { margin-inline-start: -12px; }
 
+/* ── The course map: a checkpoint every 10 units, the course end after the last unit ─────────────────── */
+/* A row of the unit list (css/app.css .units), on the same rail as the unit numbers. */
+.cp-marker {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px var(--s4);
+  border-top: 1px solid var(--line); background: color-mix(in srgb, var(--sunken) 55%, transparent);
+  color: var(--ink); text-decoration: none;
+}
+.cp-marker + details.unit { border-top: 1px solid var(--line); }
+.cp-marker::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--s4) + 17px); width: 2px; background: var(--line); }
+details.unit[open] + .cp-marker::before { inset-block-start: 50%; }
+.cp-marker:last-child::before { inset-block-end: 50%; }
+.cp-marker-ico {
+  position: relative; z-index: 1; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: var(--sunken); color: var(--muted);
+}
+.cp-marker.open .cp-marker-ico { background: var(--accent-soft); color: var(--accent); }
+.cp-marker.taken .cp-marker-ico { background: var(--good-soft); color: var(--good); }
+.cp-marker-end .cp-marker-ico { background: var(--gold-soft); color: var(--gold-ink); }
+.cp-marker-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.3; }
+.cp-marker-t b { font-weight: 700; }
+.cp-marker-t .sub { font-size: var(--t-sm); }
+.cp-marker > .ico { color: var(--faint); flex: none; }
+.cp-marker.locked { color: var(--muted); }
+a.cp-marker:active { background: var(--sunken); }
+a.cp-marker:focus-visible { outline-offset: -3px; }
+
 /* ── The course-end screen ─────────────────────────────────────────────────── */
 .cp-page .card { margin-top: 0; }
 .cp-check { display: flex; gap: var(--s2); align-items: flex-start; font-size: var(--t-sm); color: var(--warn); background: var(--warn-soft); padding: var(--s2) var(--s3); border-radius: var(--r-sm); }

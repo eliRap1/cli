@@ -70,7 +70,7 @@
 /* ── on Home and Progress ───────────────────────────────────── */
 /* (the Home tile is a .drill of app.css, like the other drills) */
 .snd-progress { display: flex; flex-direction: column; gap: var(--s3); }
-.snd-progress h3 { margin: 0; }
+.snd-progress h2 { margin: 0; }
 .snd-plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
 .snd-plist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--s3); align-items: baseline; }
 .snd-pname { font-weight: 650; overflow-wrap: anywhere; }

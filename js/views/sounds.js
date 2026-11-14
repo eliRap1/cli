@@ -251,7 +251,8 @@ function enterKey() {
 function playView({ id = '' } = {}) {
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
-  const body = h('div.s-body');
+  // (a full screen's body scrolls under its footer: it is a named tab stop)
+  const body = h('div.s-body', { tabIndex: 0, role: 'region', 'aria-label': t('sndTitle') });
   const foot = h('div.s-foot');
   const root = h('div.session.snd-play',
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('sounds') }, icon('x'))),
@@ -369,7 +370,8 @@ export function soundsCard(course, cs) {
   const rows = S.contrasts(course).map((c) => ({ c, st: S.statsOf(cs, c.id, now) })).filter((x) => x.st.n > 0);
   if (!rows.length) return null;
   return h('section.card.snd-progress',
-    h('h3', t('sndTitle')),
+    // (a card of the Progress screen: an h2 under its h1, styled as the cards' headings are)
+    h('h2.ch', t('sndTitle')),
     h('ul.snd-plist', rows.map(({ c, st }) => {
       const span = st.month.n ? st.month : st.last;
       return h('li',

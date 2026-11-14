@@ -47,7 +47,7 @@ import deForms from '../data/forms/de.js';
 import frForms from '../data/forms/fr.js';
 import itForms from '../data/forms/it.js';
 import ptForms from '../data/forms/pt.js';
-import { normalize, words as wordsOf, distance } from './grade.js';
+import { normalize, words as wordsOf, distance, STAND_IN, knownName } from './grade.js';
 
 const MORE_UNITS = { es: [es2], de: [de2], fr: [fr2], it: [it2], pt: [pt2], ru: [ru2] };
 // "I am" + an adjective (with an optional "very"), per language, and the adjective's feminine.
@@ -84,11 +84,18 @@ const RU_GENDER = new Map([['занят', 'занята'], ['рад', 'рада'
 // petite" → "j'étais petit", "Désolé, …" → "Désolée, …"), or the line itself. real(word): the form is a word of
 // the language (not "sono io" → "ia"). Each pattern's matches are replaced from the last, so earlier offsets hold.
 const patternsCache = {};
+// The same word said again about the speaker — "Tô cansada, Ana. Muito cansada.", "Je suis fatigué, très
+// fatigué" — takes the same form: every repeat that opens its clause, or follows only these words there.
+const INTENSIFIERS = new Set(['muy', 'tan', 'bastante', 'demasiado', 'un', 'poco', 'muito', 'tão', 'bem', 'um', 'pouco', 'meio', 'molto', 'così', 'po',
+  'troppo', 'très', 'si', 'tellement', 'assez', 'peu', 'trop', 'bien', 'vraiment', 'super', 'очень', 'так', 'совсем', 'ужасно', 'sí', 'oui', 'sì', 'sim',
+  'да', 'ya', 'todavía', 'já', 'ainda', 'déjà', 'encore', 'già', 'ancora', 'уже', 'ещё', 'еще']);
+const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function otherGender(courseId, text, real = () => true) {
   const me = FIRST_PERSON[courseId];
   if (!me) return text;
   const pats = (patternsCache[courseId] ||= [{ re: me.re }, ...(me.more || [])].map((p) => ({ re: new RegExp(p.re.source, 'gu'), cap: !!p.cap })));
   let out = String(text);
+  const swapped = new Map();
   for (const { re, cap } of pats) {
     for (const m of [...out.matchAll(re)].reverse()) {
       const w = m[2], low = w.toLowerCase();
@@ -96,10 +103,103 @@ export function otherGender(courseId, text, real = () => true) {
       if (!fem || w.length < 3 || (!cap && w[0] !== low[0]) || me.keep?.has(low) || !real(fem)) continue;
       const at = m.index + m[1].length;
       out = out.slice(0, at) + (w[0] !== low[0] ? fem[0].toUpperCase() + fem.slice(1) : fem) + out.slice(at + w.length);
+      swapped.set(low, fem);
     }
+  }
+  for (const [w, fem] of swapped) {
+    const before = out;
+    out = before.replace(new RegExp(`(^|[^\\p{L}])(${escRe(w)})(?!\\p{L})`, 'giu'), (all, pre, word, at) => {
+      const clause = before.slice(0, at + pre.length).split(/[.!?…,;:—–]/).pop();
+      if (!clause.split(/\s+/).map((x) => x.toLowerCase().replace(/[^\p{L}]/gu, '')).filter(Boolean).every((x) => INTENSIFIERS.has(x))) return all;
+      return pre + (word[0] !== word[0].toLowerCase() ? fem[0].toUpperCase() + fem.slice(1) : fem);
+    });
   }
   return out;
 }
+
+// Clauses that hang on the words before them open with one of these: "Ich weiß nicht, ob…", "No sé, si…".
+const SUBORD = Object.fromEntries(Object.entries({
+  es: 'que si porque cuando como donde quien quienes cual cuales cuál cuáles qué dónde cómo cuándo quién quiénes aunque mientras para',
+  de: 'ob dass wenn weil wie wo was wer wen wem warum wann wohin woher welche welcher welches welchen welchem damit als obwohl bevor nachdem bis seit seitdem sodass um falls während',
+  fr: 'que qu si quand comme où qui parce pourquoi comment lorsque puisque quoi ce combien quel quelle quels quelles',
+  it: 'che se quando come dove chi perché mentre cosa quanto quanta quanti quante quale quali',
+  pt: 'que se quando como onde quem porque por enquanto embora qual quais quanto quanta',
+  ru: 'что ли если когда как где кто почему потому чтобы который которая которое которые куда откуда зачем чем сколько',
+}).map(([id, list]) => [id, new Set(list.split(' '))]));
+
+// Question words: a wording with one asks, and is no answer.
+const WH_WORDS = Object.fromEntries(Object.entries({
+  es: 'qué cómo dónde adónde cuándo quién quiénes cuál cuáles cuánto cuánta cuántos cuántas', pt: 'como que quê onde aonde quando quem qual quais quanto quanta',
+  it: 'come com cosa che dove quando chi quale quali quanto quanta perché', fr: 'comment quoi que qu où quand qui quel quelle combien pourquoi',
+  de: 'wie was wo wann wer wen wem welche welcher welches warum woher wohin', ru: 'как что где когда кто какой какая какое почему сколько',
+}).map(([id, list]) => [id, new Set(list.split(' '))]));
+// …and "and", "or", "but", which join two clauses that each stand on their own.
+const COORD = Object.fromEntries(Object.entries({
+  es: 'y e o u pero ni', de: 'und oder aber sondern denn', fr: 'et ou mais puis donc', it: 'e ed o ma poi oppure', pt: 'e ou mas', ru: 'и а но или',
+}).map(([id, list]) => [id, new Set(list.split(' '))]));
+
+// Spoken forms a conversation line may take (accepted, never required). Each returns the other wordings of a
+// text: every change at once, and each one alone when there are several.
+function variants(text, sites) {
+  if (!sites.length) return [];
+  const apply = (chosen) => chosen.slice().sort((a, b) => b.at - a.at).reduce((t, s) => t.slice(0, s.at) + s.to + t.slice(s.at + s.len), text);
+  const out = [apply(sites.map((s) => ({ ...s, to: s.to[0] })))];
+  if (sites.length > 1 || sites[0].to.length > 1) for (const s of sites) for (const to of s.to) out.push(apply([{ ...s, to }]));
+  return [...new Set(out)].filter((x) => x !== text);
+}
+// French drops the "ne" of a negation when it speaks: "Ça va pas", "J'ai pas de voiture", "T'inquiète pas" — a
+// "ne" with its pas, plus, jamais, rien… later in the clause (not "n'importe quoi"). Je n'ai → j'ai, ce n'est →
+// c'est.
+const NE_PARTNER = new Set(['pas', 'plus', 'jamais', 'rien', 'personne', 'aucun', 'aucune', 'guère', 'ni', 'point']);
+function neDropped(text) {
+  const sites = [];
+  for (const m of String(text).matchAll(/(^|[^\p{L}'’])(ne\s+|n(['’])(?=\p{L}))/giu)) {
+    let at = m.index + m[1].length, len = m[2].length;
+    const after = text.slice(at + len);
+    if (/^importe(?!\p{L})/iu.test(after)) continue;
+    const clause = after.split(/[.!?…;:,]/)[0].split(/[\s'’]+/).map((w) => w.toLowerCase().replace(/[^\p{L}]/gu, ''));
+    if (!clause.some((w) => NE_PARTNER.has(w))) continue;
+    // (a capital "Ne" / "N'" opens the sentence: the next word takes the capital)
+    let to = '';
+    if (/^N/.test(m[2])) { to = after.charAt(0).toUpperCase(); len += 1; }
+    // (je n'ai → j'ai: the word before takes the apostrophe)
+    const head = m[3] ? /(^|[^\p{L}])(je|ce|que)\s+$/iu.exec(text.slice(0, at)) : null;
+    if (head) {
+      const start = head.index + head[1].length;
+      len += at - start;
+      at = start;
+      to = head[2].slice(0, -1) + m[3] + to;
+    }
+    sites.push({ at, len, to: [to] });
+  }
+  return variants(text, sites);
+}
+// Brazilian Portuguese contracts para o / para a to pro / pra, and says tô and tá for estou and está — both ways.
+const PT_SPOKEN = [['para os', ['pros']], ['para as', ['pras']], ['para o', ['pro']], ['para a', ['pra']], ['pros', ['para os']], ['pras', ['para as']],
+  ['pro', ['para o']], ['pra', ['para a', 'para']], ['estou', ['tô']], ['tô', ['estou']], ['está', ['tá']], ['tá', ['está']]];
+const PT_BARE = new Set(('ela ele elas eles mim ti você vocês nós casa cá lá onde quem que isso isto aquilo aqui ali frente trás baixo cima dentro fora ' +
+  'longe perto todo toda todos todas mais um uma uns umas este esta esse essa aquele aquela meu minha meus minhas seu sua seus suas teu tua').split(' '));
+function ptSpoken(text) {
+  const sites = [];
+  for (const [from, to] of PT_SPOKEN) {
+    for (const m of String(text).matchAll(new RegExp(`(^|[^\\p{L}])(${from.replace(' ', '\\s+')})(?!\\p{L})`, 'giu'))) {
+      const at = m.index + m[1].length, len = m[2].length;
+      if (sites.some((s) => at < s.at + s.len && s.at < at + len)) continue;
+      const capital = m[2][0] !== m[2][0].toLowerCase();
+      // (pra is para a before a thing — pra praia — and para before a person, a name, a verb or a word such as
+      // casa: pra ela, pra São Paulo, pra comer, pra casa)
+      const next = (/^\s*([\p{L}]+)/u.exec(text.slice(at + len)) || [])[1] || '';
+      const bare = PT_BARE.has(next.toLowerCase()) || /^\p{Lu}/u.test(next) || /^\p{L}{2,}[aeiô]r$/u.test(next);
+      const opts = from === 'pra' ? (bare ? ['para'] : ['para a', 'para']) : to;
+      sites.push({ at, len, to: opts.map((x) => (capital ? x[0].toUpperCase() + x.slice(1) : x)) });
+    }
+  }
+  return variants(text, sites);
+}
+const SPOKEN = { fr: neDropped, pt: ptSpoken };
+// The other wordings a story line lists itself (`alt`, data/FORMAT.md): a word order the line also takes.
+const lineAlts = (l) => [...new Set((Array.isArray(l?.alt) ? l.alt : []).filter((a) => typeof a === 'string' && a.trim()).map((a) => a.trim()))]
+  .filter((a) => a !== String(l.t).trim());
 // Words that carry no content of their own in a story line.
 const INTERJECTIONS = new Set(['ok', 'okay', 'oh', 'ah', 'eh', 'euh', 'hm', 'hmm', 'mmm', 'ay', 'uf', 'uff', 'oi', 'ops', 'ой', 'ах', 'ну']);
 const STORIES = { es: esStories, de: deStories, ru: ruStories, fr: frStories, it: itStories, pt: ptStories };
@@ -115,6 +215,120 @@ const WORDS = { es: esWords, de: deWords, ru: ruWords, fr: frWords, it: itWords,
 // Subject pronouns: a line that is only one of them asked back ("¿Yo?", "Moi ?") means nothing on its own.
 const PRONOUN_Q = new Set(['yo', 'tú', 'él', 'ella', 'usted', 'moi', 'toi', 'lui', 'elle', 'vous', 'io', 'tu', 'lei', 'eu', 'você', 'ele', 'ela',
   'ich', 'du', 'er', 'sie', 'я', 'ты', 'он', 'она', 'вы', 'мы']);
+
+// ── Names and places in a course's texts ─────────────────────────────────────────────────────────────────
+// A name is never the word blanked out of a conversation line (de24 blanked "Berlin", de36 "Potsdam"). Titles
+// that stand before a name in a speaker's `who` ("Frau Weber", "Madame Martin") are words, not names.
+const TITLES = new Set(['frau', 'herr', 'dr', 'doktor', 'professor', 'professorin', 'señor', 'señora', 'señorita', 'don', 'doña', 'profesor', 'profesora',
+  'madame', 'monsieur', 'mademoiselle', 'signor', 'signora', 'signore', 'signorina', 'senhor', 'senhora', 'dona', 'seu', 'professora']);
+// German nouns have capitals too: a capitalised word after one of these (der Bahnhof, ein großes Bier, kein Geld,
+// im Kino, zwei Biere) is a noun, not a name.
+const DE_DET = new Set(('der die das den dem des ein eine einen einem einer eines kein keine keinen keinem keiner keines mein meine meinen meinem ' +
+  'meiner meines dein deine deinen deinem deiner deines sein seine seinen seinem seiner seines ihr ihre ihren ihrem ihrer ihres unser unsere ' +
+  'unseren unserem unserer unseres euer eure euren eurem eurer eures dieser diese dieses diesen diesem jeder jede jedes jeden jedem welcher ' +
+  'welche welches welchen welchem alle allen im am zum zur vom beim ins ans aufs fürs ums viel viele vielen wenig wenige etwas zwei drei vier ' +
+  'fünf sechs sieben acht neun zehn elf zwölf hundert tausend').split(' '));
+const stripEdge = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+// Each word of a text as written (hyphenated and elided words in their parts: U-Bahn, d'Israël), with whether
+// it opens its sentence and the words before it in that sentence.
+function wordsIn(text) {
+  const out = [];
+  let opens = true, prev = [];
+  for (const tok of String(text).split(/\s+/).filter(Boolean)) {
+    const parts = tok.split(/[-‐‑'’]/).map(stripEdge).filter(Boolean);
+    parts.forEach((w, k) => { out.push({ w, initial: opens && k === 0, prev: prev.slice(-3) }); prev.push(w); });
+    if (parts.length) opens = false;
+    if (/[.!?…:]['"»”’)\]]*$/u.test(tok)) { opens = true; prev = []; }
+    else if (/[,;—–]['"»”’)\]]*$/u.test(tok)) prev = [];
+  }
+  return out;
+}
+const isCap = (w) => /^\p{Lu}/u.test(w);
+// The names and places of a course (lower case), from what its texts show — a word written with a capital and
+// never in lower case anywhere in the course, that is also:
+//   · a speaker (a `who`, without its title: Frau Weber → Weber; Бабушка, said "бабушка" in the lines, is a word),
+//     the stand-in Dani, or a common given name or place (grade.js knownName);
+//   · written with its capital in the English of the same line, after the first word (Berlin, Potsdam, Julia);
+//   · or a word that only ever appears with a capital after the first of its sentence, in the conversations and
+//     texts only — no item teaches it (Londres, Potsdam).
+// German writes every noun with a capital, so there a word that follows an article (der Bahnhof, ein großes Bier,
+// kein Geld) or is taught as a word of its own ("das Taxi", "Deutsch") is a noun, whatever else holds.
+export function namesOf(course, stories = {}) {
+  const de = String(course.lang || course.id || '').startsWith('de');
+  const cap = new Set(), low = new Set(), det = new Set(), taught = new Set(), inItems = new Set(), english = new Set();
+  const who = new Set([STAND_IN.toLowerCase()]);
+  for (const st of Object.values(stories || {})) {
+    for (const l of st?.lines || []) {
+      for (const w of String(l.who || '').split(/[\s.\-]+/).map(stripEdge).filter(Boolean)) if (!TITLES.has(w.toLowerCase())) who.add(w.toLowerCase());
+    }
+  }
+  const texts = [];   // [text, its English, from an item]
+  for (const it of [...(course.items || []), ...(course.wordItems || [])]) {
+    if (it.k === 'l') continue;
+    for (const t of [it.t, ...(it.alt || [])]) texts.push([t, it.en, true]);
+    // (taught as a word of its own: "das Taxi", "Deutsch")
+    const ws = String(it.t).split(/\s+/).map(stripEdge).filter(Boolean);
+    if (ws.length === 1 || (ws.length === 2 && DE_DET.has(ws[0].toLowerCase()))) taught.add(ws[ws.length - 1].toLowerCase());
+  }
+  // (a glossed word of a text or conversation is a word to learn: Kellner, Yoga)
+  const glossed = new Set();
+  for (const st of Object.values(stories || {})) {
+    for (const l of st?.lines || []) for (const t of [l.t, ...(Array.isArray(l.alt) ? l.alt : [])]) texts.push([t, l.en, 'story']);
+    Object.keys(st?.gloss || {}).forEach((g) => glossed.add(g.toLowerCase()));
+  }
+  for (const tx of course.library || []) {
+    for (const l of tx?.lines || []) texts.push([l.t, l.en, false]);
+    Object.keys(tx?.gloss || {}).forEach((g) => glossed.add(g.toLowerCase()));
+  }
+  const inStory = new Set();
+  for (const [text, en, item] of texts) {
+    // (the English words with a capital after the first of their sentence: Berlin, Julia — not I)
+    const capsEn = new Set(wordsIn(en || '').filter((x) => !x.initial && isCap(x.w) && x.w !== 'I').map((x) => x.w));
+    const own = wordsIn(text);
+    // (…and whether one of them is not in the line itself: a place the English calls otherwise, München → Munich)
+    const other = [...capsEn].some((e) => !own.some((x) => x.w === e));
+    for (const { w, initial, prev } of own) {
+      const k = w.toLowerCase();
+      if (item === true) inItems.add(k);
+      if (!isCap(w)) { low.add(k); continue; }
+      if (!initial) { cap.add(k); if (item === 'story' && (!de || other)) inStory.add(k); }
+      if (capsEn.has(w)) english.add(k);
+      // (an article before it, perhaps with an adjective or two between: ein großes Bier — but not "Das ist Berlin")
+      let j = prev.length - 1;
+      while (j > 0 && !isCap(prev[j]) && !DE_DET.has(prev[j].toLowerCase()) && /..(e|en|er|es|em)$/.test(prev[j]) && prev.length - 1 - j < 2) j--;
+      if (j >= 0 && DE_DET.has(prev[j].toLowerCase())) det.add(k);
+    }
+  }
+  const names = new Set();
+  for (const k of new Set([...who, ...cap, ...english])) {
+    if (low.has(k) || k.length < 2 || /^\p{N}/u.test(k) || TITLES.has(k) || glossed.has(k) || (de && (det.has(k) || taught.has(k)))) continue;
+    // (German nouns without an article — Ich bin Ingenieurin, Ich höre Radio — are no names: there only a word of
+    // the conversations whose line the English writes with another name in it)
+    if (who.has(k) || knownName(k) || english.has(k) || (!inItems.has(k) && (de ? inStory : cap).has(k))) names.add(k);
+  }
+  return names;
+}
+// The word of a conversation line to blank out: its longest word that is not a name or a place, nor an
+// interjection — a whole word (Excusez or moi, not the hyphenated pair). Where the language does not capitalise
+// its nouns, a capitalised word after the first of its sentence is a name too. Only a line of names and nothing
+// else would give its longest word (pickLines never takes one).
+export function gapWord(line, names = new Set(), lang = '') {
+  const caps = !String(lang).startsWith('de');
+  const cands = [];
+  let opens = true;
+  for (const tok of String(line).trim().split(/\s+/).filter(Boolean)) {
+    const pieces = tok.split(/-/).map(stripEdge).filter(Boolean);
+    pieces.forEach((w, k) => {
+      const parts = wordsIn(w).map((p, j) => ({ ...p, initial: opens && k === 0 && j === 0 }));
+      const name = parts.some((p) => names.has(p.w.toLowerCase()) || (caps && !p.initial && isCap(p.w)));
+      cands.push({ w, ok: !name && !INTERJECTIONS.has(w.toLowerCase()) });
+    });
+    if (pieces.length) opens = false;
+    if (/[.!?…:]['"»”’)\]]*$/u.test(tok)) opens = true;
+  }
+  const longest = (list) => list.reduce((a, b) => (b.w.length >= a.w.length ? b : a), { w: '' }).w;
+  return longest(cands.filter((x) => x.ok)) || longest(cands);
+}
 
 // The words on either side of the word at [at, at + len) of a line, in lower case — or null where a sentence
 // edge, a comma or a dash comes first: in "Não entendo. Fala mais devagar" Fala has { prev: null, next: 'mais' }.
@@ -260,10 +474,17 @@ export function buildCourse(raw, extra = {}) {
   // sentences the learner was never taught as items — known words in new combinations — which is where
   // knowing a list turns into using a language. Not part of unit.items: they are never "introduced".
   course.transfer = [];
-  // A story line that contains a whole taught item is also right with that item's own alternatives
-  // ("Tengo que irme" ↔ "Me tengo que ir"). Only an item's alts — never "similar" groups, which can differ.
+  // A story line that contains a whole taught item is also right with that item's other wordings ("Tengo que
+  // irme" ↔ "Me tengo que ir"). Every wording the item accepts — its target and each alternative — stands for
+  // each of the others, so a line that says an alternative is right with the target and the other alternatives
+  // too ("A sinistra e dritto" ↔ "…e diritto": sempre dritto lists both). Only an item's own wordings — never
+  // "similar" groups, which can differ.
+  const bare = (s) => s.replace(/[.!?¡¿…]+$/u, '').replace(/^[¡¿]/u, '').trim();
+  // (with the item's kind of sentence: a question, "?", or a statement, "." or "!" — "Tudo bem?" asks, the line's
+  // "Tudo bem." answers, and "Como você está?" is no answer)
+  const kindOf = (t) => (/\?\s*$/.test(t) ? '?' : /[.!]\s*$/.test(t) ? '.' : '');
   const withAlts = course.items.filter((it) => it.alt.length && it.k !== 'l' && it.words >= 2)
-    .map((it) => ({ core: it.t.replace(/[.!?¡¿…]+$/u, '').replace(/^[¡¿]/u, ''), alts: it.alt.map((a) => a.replace(/[.!?¡¿…]+$/u, '').replace(/^[¡¿]/u, '')) }));
+    .map((it) => Object.assign([...new Set([it.t, ...it.alt].map(bare).filter(Boolean))], { kind: kindOf(it.t) })).filter((set) => set.length > 1);
   // One-word pairs the course itself accepts for each other — a man's and a woman's form, or two
   // spellings that sound the same (fatigué / fatiguée, contento / contenta, ami / amie): in a conversation
   // line the learner may say either. A pair taught as a one-word item (allí / allá, Tschüs / Tschüss) is
@@ -337,31 +558,85 @@ export function buildCourse(raw, extra = {}) {
   };
   // Real word forms of the language the course does not teach (ótima, занята): a gender swap may land on one.
   const formsSet = new Set(wordsOf(FORMS[raw.id] || '', raw.lang).split(' ').filter(Boolean));
-  const altsOf = (line) => {
+  // Where an item's wording sits in a line, at [at, at + len): whether it opens a clause (the line's start, a stop,
+  // a comma or a dash, or "and" / "but" before it) and whether it ends one (a stop, the line's end, "and" / "but",
+  // or a comma or dash after which no clause hangs on it); `hangs`: a clause that does follow ("Ich weiß nicht,
+  // ob…"); `prev`: the word before it.
+  const subord = SUBORD[raw.id] || new Set(), coord = COORD[raw.id] || new Set(), wh = WH_WORDS[raw.id] || new Set();
+  const placeOf = (line, at, len) => {
+    const pre = line.slice(0, at), post = line.slice(at + len);
+    const prev = (/([\p{L}]+)[^\p{L}]*$/u.exec(pre) || [])[1] || '';
+    const opens = /(^|[.!?…:;,—–])\s*[¡¿«"„“(]*$/u.test(pre) || (coord.has(prev.toLowerCase()) && /^[\p{L}]+\s+$/u.test(pre.slice(pre.lastIndexOf(prev))));
+    const next = /^\s*([,;:—–])?\s*[¿¡«"„“(]*([\p{L}]+)?/u.exec(post);
+    const hangs = !!(next[1] && next[2] && subord.has(next[2].toLowerCase()));
+    const ends = /^\s*([.!?…]|$)/u.test(post) || (!!next[1] && !hangs) || (!next[1] && !!next[2] && coord.has(next[2].toLowerCase()));
+    const sentence = /(^|[.!?…:;])\s*[¡¿«"„“(]*$/u.test(pre) && /^\s*([.!?…]|$)/u.test(post);
+    return { opens, ends, hangs, sentence, prev: prev.toLowerCase() };
+  };
+  // (two spellings of one word: dritto / diritto, not claro / vale)
+  const otherSpelling = (x, y) => x[0] === y[0] && distance(x, y) <= 2;
+  // (the words of one wording at the start or the end of another's: "un café" / "café", "Come si chiama" / "Come
+  // si chiama lui")
+  const edgeOf = (p, q) => {
+    const [long, short] = p.length > q.length ? [p, q] : [q, p];
+    return long.length !== short.length && (short.every((w, k) => long[k] === w) || short.every((w, k) => long[long.length - short.length + k] === w));
+  };
+  // (a word of the line in its other gender — "Tu es allée où" → "Où tu es allé" — is not another wording of it)
+  const regendered = (p, q) => q.some((y) => !p.includes(y) && p.some((x) => x !== y && gender(x.replace(/[^\p{L}]/gu, ''), y.replace(/[^\p{L}]/gu, ''))));
+  const altsOf = (line, listed = []) => {
     const out = [];
-    for (const { core, alts } of withAlts) {
-      // The item's words as whole words of the line ("Me gusta" is not inside "Me gustaría").
-      const m = new RegExp(`(^|[^\\p{L}])${esc(core)}(?=$|[^\\p{L}])`, 'u').exec(line);
-      if (!m) continue;
-      const at = m.index + m[1].length;
-      // Unless the item's words are a whole sentence of the line, an alternative that only adds or drops
-      // words at their edges does not fit the line ("Me gusta esto más esta", "Ho cane"); one that says
-      // the same in other words does ("Estoy aprendiendo español").
-      const whole = /(^|[.!?…:;]\s*[¡¿]?)$/u.test(line.slice(0, at)) && /^([.!?…]+(\s|$)|$)/u.test(line.slice(at + core.length));
-      const ca = tokens(core).map((w) => w.toLowerCase());
-      for (const a of alts) {
-        const aa = tokens(a).map((w) => w.toLowerCase());
-        if (!whole && ca.length !== aa.length) {
-          const starts = (p, q) => q.every((w, k) => p[k] === w), ends = (p, q) => q.every((w, k) => p[p.length - q.length + k] === w);
-          const [long, short] = ca.length > aa.length ? [ca, aa] : [aa, ca];
-          if (starts(long, short) || ends(long, short)) continue;
-        }
-        if (ca.length === aa.length) {
-          const diff = ca.map((w, k) => k).filter((k) => ca[k] !== aa[k]);
+    for (const set of withAlts) {
+      for (const core of set) {
+        // The item's words as whole words of the line ("Me gusta" is not inside "Me gustaría"), as written or with
+        // the capital that opens a sentence ("todo recto" in "Todo recto y a la derecha").
+        const big = core[0] !== core[0].toUpperCase() ? core[0].toUpperCase() + core.slice(1) : null;
+        let m = new RegExp(`(^|[^\\p{L}])${esc(core)}(?=$|[^\\p{L}])`, 'u').exec(line), capital = false;
+        if (!m && big) { m = new RegExp(`(^|[.!?…]\\s+[¡¿]?|^[¡¿])${esc(big)}(?=$|[^\\p{L}])`, 'u').exec(line); capital = !!m; }
+        if (!m) continue;
+        const at = m.index + m[1].length;
+        // (part of a longer wording of the same item that the line says — "dritto" of "sempre dritto", "C'est quoi"
+        // of "C'est quoi, ça": that one is the line's)
+        const within = set.some((o) => o.length > core.length && [...line.matchAll(new RegExp(`(^|[^\\p{L}])(${esc(o)})(?=$|[^\\p{L}])`, 'giu'))]
+          .some((x) => x.index + x[1].length <= at && at + core.length <= x.index + x[1].length + x[2].length));
+        if (within) continue;
+        // (a question said as a statement — "Tudo bem." for "Tudo bem?", "Alles gut!" — takes the wordings that
+        // say both, "Tudo bom", "Alles in Ordnung", never one that asks: "Como você está?")
+        const stop = /[.!?…]/u.exec(line.slice(at + core.length));
+        const asks = !!set.kind && !!stop && (stop[0] === '?' ? '?' : '.') !== set.kind;
+        const place = placeOf(line, at, core.length);
+        const ca = tokens(core).map((w) => w.toLowerCase());
+        for (const a of set) {
+          if (a === core) continue;
+          const aa = tokens(a).map((w) => w.toLowerCase());
+          const diff = ca.length === aa.length ? ca.map((w, k) => k).filter((k) => ca[k] !== aa[k]) : null;
+          // A word alone stands only for its other spelling (dritto / diritto): café, Voy or Bitte are in too many
+          // other lines. An alternative never grows into a longer wording — "Come si chiama?" is said of her too, so
+          // it never takes the "lui" of "Come si chiama lui?" — nor its word in the other gender ("Tu es allée où"
+          // is never "Où tu es allé").
+          if (ca.length === 1 && !(aa.length === 1 && otherSpelling(ca[0], aa[0]))) continue;
+          if (asks && aa.some((w) => wh.has(w.replace(/[^\p{L}]/gu, '')) && !ca.includes(w))) continue;
+          if (core !== set[0] && ((aa.length > ca.length && edgeOf(ca, aa)) || regendered(ca, aa))) continue;
+          // Another wording fits where the item's words are a clause of their own ("Es geht.", "Studio italiano e
+          // capisco"), and a word for a word anywhere ("Vada sempre dritto per…" → "sempre diritto"). Inside a longer
+          // construction a wording that drops words at its edge never fits ("Ho un cane" → "Ho cane"), and one that
+          // adds or moves words fits only where it keeps the words that meet the rest of the line ("Estudio español
+          // aquí" → "Estoy aprendiendo español aquí") — never before a clause that hangs on it or after "ob", "que",
+          // "si": not "Geht so ihm nicht so gut", "Keine Ahnung, ob Anna kommt", "Me gusta mucho esto más".
+          // (a phrase in lower case — todo recto, sempre dritto — slots into the sentence before it as any of its
+          // wordings does: "Sigue todo recto y…" → "Sigue todo derecho y…")
+          // (one that only adds or drops words at its edge, only where the item's words are a whole sentence:
+          // "Un caffè?" → "Caffè?", but not "Vorrei una pizza e birra" nor "Signora, Le va…, signora?")
+          const edge = edgeOf(ca, aa);
+          const whole = edge ? place.sentence : place.opens && place.ends;
+          const word = !!diff && diff.length === 1;
+          const keeps = !place.hangs && !subord.has(place.prev) && !edge
+            && (place.opens || core[0] !== core[0].toUpperCase() || aa[0] === ca[0]) && (place.ends || aa[aa.length - 1] === ca[ca.length - 1]);
+          if (!whole && !word && !keeps) continue;
           const strip = (w) => w.replace(/[.,!?¡¿…]/g, '');
-          if (diff.length === 1 && !allowed(strip(tokens(core)[diff[0]]), strip(tokens(a)[diff[0]]), line, at + core.split(/\s+/).slice(0, diff[0]).join(' ').length, ca.length <= 1)) continue;
+          if (word && !allowed(strip(tokens(core)[diff[0]]), strip(tokens(a)[diff[0]]), line, at + core.split(/\s+/).slice(0, diff[0]).join(' ').length, ca.length <= 1)) continue;
+          const put = capital ? a[0].toUpperCase() + a.slice(1) : a;
+          out.push(line.slice(0, at) + put + line.slice(at + core.length));
         }
-        out.push(line.slice(0, at) + a + line.slice(at + core.length));
       }
     }
     // Every occurrence where the pair fits at once, keeping each one's capital ("Obrigada, obrigada!",
@@ -391,15 +666,23 @@ export function buildCourse(raw, extra = {}) {
       const real = (w) => course.lexicon.has(normalize(w, raw.lang)) || formsSet.has(normalize(w, raw.lang)) || (raw.id === 'ru' && RU_GENDER.has(w));
       const swap = (text) => otherGender(raw.id, text, real);
       // (the line itself, and each other wording of it: "Je suis fatiguée. J'aimerais un café.")
-      for (const text of [line, ...out]) { const x = swap(text); if (x !== text) out.push(x); }
+      for (const text of [line, ...listed, ...out]) { const x = swap(text); if (x !== text) out.push(x); }
     }
-    return [...new Set(out)].filter((x) => x !== line).slice(0, 12);
+    // How the language is spoken, accepted and never required: French without its "ne" ("Ça va pas"),
+    // Brazilian pra / pro / tô / tá. The line's own first, so that the cap keeps them.
+    const spoken = SPOKEN[raw.id];
+    const own = spoken ? spoken(line) : [];
+    const more = spoken ? [...listed, ...out].flatMap(spoken) : [];
+    // (the wordings the data lists for the line come first, whatever the cap)
+    return [...new Set([...listed, ...own, ...out, ...more])].filter((x) => x !== line).slice(0, Math.max(12, listed.length));
   };
   const taken = { t: new Set(course.items.map((i) => normalize(i.t, raw.lang))), en: new Set(course.items.map((i) => i.en)), he: new Set(course.items.map((i) => i.he)) };
   // Everyone who speaks in a conversation of this course: a name in a line is not a word to practise.
   const people = new Set(Object.values(stories).flatMap((st) => st.lines.map((l) => normalize(l.who || '', raw.lang))).filter(Boolean));
   // (kept: the contrast card tells a name the learner swapped for their own from a word they got wrong)
   course.people = people;
+  // …and every name and place of its texts, word by word (namesOf): never the gap of a line.
+  course.names = namesOf(course, stories);
   for (const unit of course.units) {
     unit.transfer = [];
     if (!unit.story) continue;
@@ -407,10 +690,12 @@ export function buildCourse(raw, extra = {}) {
     for (const { l, i, n } of picked) {
       if (taken.t.has(normalize(l.t, raw.lang))) continue;
       taken.t.add(normalize(l.t, raw.lang)); taken.en.add(l.en); taken.he.add(l.he);
-      const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: altsOf(l.t), hom: [], say: null, st: l.st || null, k: 's', words: n, x: true };
-      // The gap word is a whole word of the line: Excusez or moi, not the hyphenated pair.
-      item.c = l.t.trim().split(/[\s-]+/).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).reduce((a, b) => (b.length >= a.length ? b : a), '');
-      wordsOf(l.t, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
+      // (other wordings the data lists for the line, `alt`, come first: data/FORMAT.md)
+      const listed = lineAlts(l);
+      const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: altsOf(l.t, listed), hom: [], say: null, st: l.st || null, k: 's', words: n, x: true };
+      // The gap word: the longest word that is no name or place (gapWord).
+      item.c = gapWord(l.t, course.names, raw.lang);
+      for (const s of [l.t, ...listed]) wordsOf(s, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
       unit.transfer.push(item);
       course.transfer.push(item);
       course.byId[item.id] = item;

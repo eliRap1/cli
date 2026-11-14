@@ -1,8 +1,8 @@
 // The Talk tab (W1-T, ROADMAP B2), in place of the Tutor tab: everything for speaking, with or without a key,
 // each one tap away — scenes, the conversations learned so far (heard again, or one part played), the Listen
-// screen (connected listening has no tab of its own), quick questions (the engine's `qa` mode), "Say it your
-// way" (#/say?unit=…: a minute of free speaking on a unit's topic), and the AI tutor's card. Without a key the
-// tutor is one honest line and a way to Settings.
+// screen (connected listening has no tab of its own), quick questions (the engine's `qa` mode), quick-fire and
+// retelling (#/fluency, js/views/fluency.js), "Say it your way" (#/say?unit=…: a minute of free speaking on a
+// unit's topic), and the AI tutor's card. Without a key the tutor is one honest line and a way to Settings.
 
 import { h, icon, tl, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
@@ -20,6 +20,7 @@ import { connectedMinutes, weekLine } from './listen.js';
 import { kitCard } from './kit.js';
 // (the story view, for whether it takes a part to play: #/story?unit=…&role=…)
 import * as storyView from './story.js';
+import { fluencyTalkCard } from './fluency.js';
 
 const pick = (o) => (o ? o[state.ui] || o.en : '');
 const DAYMS = 86400000;
@@ -171,6 +172,8 @@ function talkView() {
     convCard(course, cs),
     listenCard(course, cs, now),
     quickCard(course, cs, me),
+    // (quick-fire and retelling: #/fluency — js/views/fluency.js; none in the literacy course)
+    fluencyTalkCard(course, cs, now),
     sayCard(course, cs),
     kitCard(course),
     aiCard());
@@ -227,7 +230,8 @@ function sayView({ unit: unitId = '' } = {}) {
   const cs = courseState(course.id, course.defaultProfile);
   const me = learner();
   const unit = course.unitById[unitId];
-  const body = h('div.s-body');
+  // (a full screen's body scrolls under its footer: it is a named tab stop)
+  const body = h('div.s-body', { tabIndex: 0, role: 'region', 'aria-label': t('sayTitle') });
   const foot = h('div.s-foot');
   const root = h('div.session.say-screen',
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('talk') }, icon('x')),

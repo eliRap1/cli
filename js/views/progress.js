@@ -11,6 +11,7 @@ import { DAY, dayKey, dayStart, addDays } from '../srs.js';
 import { streakInfo } from '../motivation.js';
 import { levelBox, weekStrip, badge, milestoneFromId, dayFormat } from './motiv.js';
 import { soundsCard } from './sounds.js';
+import { fluencyCard } from './fluency.js';
 import { connectedMinutes, weekLine } from './listen.js';
 import { levelCard, candoCard, endCard, hoursText } from './checkpoint.js';
 import * as CP from '../checkpoint.js';
@@ -158,5 +159,6 @@ export function progressView() {
     h('header.top', h('h1', t('navProgress')), h('div.sub', course.name[ui])),
     // What you know and where you stand first, then what to work on and where the time goes, then the habit.
     stats, levelCard(course, cs, now), endCard(course, cs), candoCard(course, cs),
-    skills, timeCard(course, now), soundsCard(course, cs), weakCard, forecast, outlook, motiv);
+    // (the fluency trend: quick-fire starts and retelling speed by week, once there is a week to show — js/views/fluency.js)
+    skills, timeCard(course, now), soundsCard(course, cs), fluencyCard(course, cs, now), weakCard, forecast, outlook, motiv);
 }

@@ -1,4 +1,6 @@
 // Course map: every unit, its pattern and its items — a reference to browse and a way to skip what you know.
+// Among the units, a marker for each checkpoint (one every 10 units: js/checkpoint.js), open once that many
+// units are met; at the end, the course-end screen (what the whole course lets you do, where to go next).
 // Above it, the reference (js/views/reference.js, B17): a search over what was met, and the Phrasebook and
 // Grammar views beside the units.
 
@@ -10,6 +12,7 @@ import { markKnown, storyUnlocked, placementRows } from '../engine.js';
 import { itemStrength } from './progress.js';
 import { readingLink } from './reading.js';
 import { referenceView } from './reference.js';
+import * as CP from '../checkpoint.js';
 
 // unit: the unit to open (and bring into view); tab, q, topic: the reference's view, search and topic.
 export function courseView({ unit: focus, tab = 'units', q = '', topic = '' } = {}) {
@@ -29,6 +32,30 @@ export function courseView({ unit: focus, tab = 'units', q = '', topic = '' } = 
     const next = course.units.find((u) => u.items.some((i) => !cs.intro[i.id]));
     location.replace('#/course' + (next ? '?unit=' + next.id : ''));
   }
+
+  // A checkpoint's place in the map: after its tenth unit. Open (a link to it) once the learner has met that
+  // many units, in whatever order (js/checkpoint.js reached); before that, what it waits for.
+  const metUnits = CP.unitsMetIn(course, cs).length;
+  const fmtDate = (ts) => new Date(ts).toLocaleDateString(ui, { day: 'numeric', month: 'short' });
+  const marker = (n) => {
+    const need = n * CP.EVERY;
+    const last = CP.runsOf(cs, n).reduce((a, r) => Math.max(a, r?.ts || 0), 0);
+    const title = h('b', t('cpMarker', { n }));
+    if (CP.reached(course, cs) < n) {
+      return h('div.cp-marker.locked', { 'data-checkpoint': n },
+        h('span.cp-marker-ico', icon('lock', 18)),
+        h('span.cp-marker-t', title, h('span.sub', t('cpMarkerLocked', { u: need, m: metUnits }))));
+    }
+    return h('a.cp-marker.open' + (last ? '.taken' : ''), { href: '#/checkpoint?n=' + n, 'data-checkpoint': n },
+      h('span.cp-marker-ico', icon(last ? 'check' : 'target', 18)),
+      h('span.cp-marker-t', title, h('span.sub', last ? t('cpMarkerDone', { date: fmtDate(last) }) : t('cpMarkerOpen', { u: need }))),
+      icon('chev', 16));
+  };
+  const stage = CP.endStage(course, cs);
+  const endLink = h('a.cp-marker.cp-marker-end', { href: '#/course-end' },
+    h('span.cp-marker-ico', icon('award', 18)),
+    h('span.cp-marker-t', h('b', t(stage === 'done' ? 'ceDoneTitle' : 'ceTitle')), h('span.sub', t('ceMarkerSub'))),
+    icon('chev', 16));
 
   // The map itself: the Units view of the reference.
   const map = () => [
@@ -61,7 +88,8 @@ export function courseView({ unit: focus, tab = 'units', q = '', topic = '' } = 
             ? h('button.btn.ghost', { type: 'button', onclick: () => go('story?unit=' + unit.id) }, t(course.script ? 'storyOpenText' : 'storyOpen')) : null,
           seen < unit.items.length
             ? h('button.btn.link', { type: 'button', onclick: () => skipUnit(unit) }, t('skipUnit')) : null));
-    })),
+    }).flatMap((row, i) => ((i + 1) % CP.EVERY === 0 && (i + 1) / CP.EVERY <= CP.checkpointCount(course) ? [row, marker((i + 1) / CP.EVERY)] : [row])),
+    endLink),
     h('p.hint', t(course.units.length <= 10 ? 'courseEndsStarter' : 'courseEnds')),
   ];
 

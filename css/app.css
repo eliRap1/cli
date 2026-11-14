@@ -559,6 +559,8 @@ html[dir="rtl"] .pick-native[dir="ltr"] { text-align: right; }
   padding: 8px var(--page-x) 16px; display: flex; flex-direction: column; gap: var(--s4);
 }
 .s-body > * { animation: rise var(--d3) var(--ease) both; }
+/* The body is a tab stop while the answer sheet is up (it may scroll): a ring inside it, not cut off by its edge. */
+.s-body[tabindex="0"]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .s-body > :nth-child(2) { animation-delay: .05s; }
 .s-body > :nth-child(3) { animation-delay: .1s; }
 .s-foot {

@@ -22,10 +22,14 @@ export function applyTextSize(st = state) {
   if (globalThis.document) document.documentElement.style.fontSize = pct === 100 ? '' : pct + '%';
 }
 applyTextSize();
-// A scrolling area must be reachable from the keyboard (axe: scrollable-region-focusable). The session's body
-// scrolls once the answer sheet with its rule takes the lower half of the screen, and may then hold nothing
-// focusable: it is given a tab stop and a name when it appears. (Owned by js/views/session.js: this keeps the
-// rule in one place until that file sets them itself.)
+// A scrolling area must be reachable from the keyboard (axe: scrollable-region-focusable). A full-screen body
+// (div.s-body) scrolls under its footer and may then hold nothing focusable. The practice session sets its own
+// (js/views/session.js: a region that takes the focus on each step, and a tab stop while the answer sheet is
+// up), as do the listening, sounds and "Say it your way" players and the checkpoint. The other full screens do
+// not set theirs yet: the story (js/views/story.js), a scene (scene.js), the walk (walk.js), a fluency round
+// (fluency.js), a numbers round (numbers.js) and a reading round (reading.js). Until they do (one attribute set
+// each, as js/views/listen.js playView does), a body that has no tabindex of its own is given a tab stop and a
+// name when it appears; a body that has one is left alone.
 if (globalThis.document && globalThis.MutationObserver) {
   const mark = (root) => root.querySelectorAll?.('.s-body:not([tabindex])').forEach((el) => {
     el.tabIndex = 0;

@@ -300,7 +300,8 @@ export function meSettingsCard() {
   const bits = [me.name, me.gender && me.gender !== 'x' ? t('meGender_' + me.gender) : null, me.city].filter(Boolean);
   return h('section.card.me-entry',
     h('div.me-goal',
-      h('div', h('h3', t('meTitle')), h('div.sub', bits.length ? bits.join(' · ') : t('meSettingsSub'))),
+      // (a card of the Settings screen: an h2 under its h1, styled as the cards' headings are)
+      h('div', h('h2.ch', t('meTitle')), h('div.sub', bits.length ? bits.join(' · ') : t('meSettingsSub'))),
       h('button.btn.ghost.small', { type: 'button', onclick: () => go('me') }, t('meEdit'))));
 }
 

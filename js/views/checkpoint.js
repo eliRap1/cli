@@ -6,7 +6,9 @@
 //                      questions → a dictation → three timed minutes of speaking (writing, in the literacy
 //                      course), each self-rated → the CEFR self-assessment → the result, kept in cs.ext.checkpoint.
 //   #/course-end       the next stage (from 80% of the course met) or the course complete (100%): the can-do
-//                      list, a 5-minute maintenance mode, what is coming, and places to go on to.
+//                      list, a 5-minute maintenance mode, what is coming, and places to go on to. Opened earlier
+//                      (the course map's last row links here), the whole course ahead: its can-do list and
+//                      places to go on to.
 //   for other screens: levelCard, candoCard, endCard (Progress) and homeCards (Home).
 
 import { h, icon, tl, toast, go, leave } from '../ui.js';
@@ -70,9 +72,11 @@ export function levelCard(course, cs, now = Date.now()) {
 }
 
 // "What you can do": the units met that list their situations (ticked once solid), the units met that list none
-// yet by title, then the ones ahead behind a disclosure. Only the newer units carry `cando` so far, so the count
-// of situations says how much of the course it covers. With `all` (the course end): every unit in order, those
-// without a list by their title, so the list is never presented as complete when it is not.
+// yet by title, then the ones ahead behind a disclosure. Since the back-fill every Spanish, German, French,
+// Italian and Portuguese unit lists its situations (`cando`); in the Russian course only ru19 on do, so where a
+// course has units without a list the count of situations says how much of the course it covers. With `all`
+// (the course end): every unit in order, those without a list by their title, so the list is never presented as
+// complete when it is not.
 export function candoCard(course, cs, { all = false } = {}) {
   const rows = CP.candoRows(course, cs, unitOrder(course, cs), { titles: true });
   const listed = rows.filter((r) => r.cando.length);
@@ -154,12 +158,13 @@ function courseEndView() {
   const due = CP.dueCheckpoint(course, cs);
   return h('div.page.cp-page',
     h('header.top', h('button.icon-btn', { type: 'button', 'aria-label': t('back'), onclick: () => leave('progress') }, icon('back', 20)),
-      h('h1', t(stage === 'done' ? 'ceDoneTitle' : 'ceNextTitle'))),
-    h('p.lead', stage === 'done' ? t('ceDone') : t('ceNext', { p: pct(CP.courseShare(course, cs)) })),
+      h('h1', t(stage === 'done' ? 'ceDoneTitle' : stage ? 'ceNextTitle' : 'ceTitle'))),
+    // (before the next stage — opened from the course map's last row — the whole course ahead)
+    h('p.lead', stage === 'done' ? t('ceDone') : stage ? t('ceNext', { p: pct(CP.courseShare(course, cs)) }) : t('ceAhead', { p: pct(CP.courseShare(course, cs)) })),
     due ? h('button.btn.primary', { type: 'button', onclick: () => go('checkpoint?n=' + due) }, t('cpTake')) : null,
     candoCard(course, cs, { all: true }),
     stage === 'done' ? keep : null,
-    h('section.card.cp-card', h('h2.ch', t('ceComing')), h('p', t('ceComingBody'))),
+    stage ? h('section.card.cp-card', h('h2.ch', t('ceComing')), h('p', t('ceComingBody'))) : null,
     outside);
 }
 

@@ -3,12 +3,21 @@
 A language-learning web app built for ten focused minutes a day. It installs on a phone like an app, works
 offline, keeps all progress on the device, and has an English and a Hebrew (right-to-left) interface.
 
-| Course | For | Where it takes you (judgement) | Size now |
+| Course | For | Where it takes you (judgement) | Size now (November 2026) |
 | --- | --- | --- | --- |
-| Spanish | starting from zero | from zero to A1, with most A2 grammar (about 600 words); growing | 61 units, 852 items, 61 conversations, 3 scenes |
-| German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1); growing | 40 units, 536 items, 40 conversations |
-| French, Italian, Portuguese (Brazil) | starting from zero | from zero toward A2 (about 340–380 words now: short of A1); growing | 30 units, 390–403 items, 30 conversations each; French also 2 scenes |
-| Russian | people who understand spoken Russian but can't read or write it | reading Cyrillic, the main spelling rules, short messages and texts (literacy: no CEFR level is claimed) | 36 units, 464 items, 30 texts to read and 6 graded texts |
+| Spanish | starting from zero | from zero to A1, with most A2 grammar (about 600 words) | 61 units, 852 items, 61 conversations, 12 scenes, 30 texts |
+| German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1) | 40 units, 536 items, 40 conversations, 8 scenes, 30 texts |
+| French | starting from zero | from zero toward A2 (about 380 words now: short of A1) | 30 units, 395 items, 30 conversations, 6 scenes, 30 texts |
+| Italian | starting from zero | from zero toward A2 (about 360 words now: short of A1) | 30 units, 403 items, 30 conversations, 6 scenes, 30 texts |
+| Portuguese (Brazil) | starting from zero | from zero toward A2 (about 340 words now: short of A1) | 30 units, 390 items, 30 conversations, 6 scenes, 30 texts |
+| Russian | people who understand spoken Russian but can't read or write it | reading Cyrillic, the main spelling rules, short messages and texts (literacy: no CEFR level is claimed) | 36 units, 464 items, 30 unit texts to read, 40 graded texts |
+
+The content is still growing: units, scenes (short spoken situations answered in your own words) and texts
+(the graded library heard or read beside the units) are being added to every course, so these sizes are a
+snapshot. Every Spanish, German, French, Italian and Portuguese unit lists what it lets you do and has its
+conversation, a free-speaking task, a message to answer and (all but a few) its pattern drills. In Russian, a
+reading course whose units come with texts rather than conversations to speak, the units from ru19 on list
+what they let you do and have a message to answer and drills.
 
 The levels are estimates from vocabulary and grammar covered, not from a test: the word counts are lemmas in the
 item targets (`node tools/validate.mjs <id> --coverage`), and no course reaches the roughly 700–1,000 words of a
@@ -60,11 +69,26 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
 - **Checkpoints, not exams.** Every 10 units: a text at normal speed with gist and detail questions; a
   dictation; three timed minutes of speaking (writing, in Russian), rated by yourself; and the CEFR
   self-assessment (in Russian, for reading and writing, with no level named). The text is one you have not heard
-  where there is one (a library text, or a conversation you have not had yet); most courses have no library
-  texts yet, so it is often the conversation of the tenth unit, heard before, and the checkpoint says so. At the
-  end of a course: what it lets you do (only the newer units list their situations so far, and the screen says
-  so), a 5-minute maintenance mode, and places to go on to (marked as unchecked: we cannot verify that they are
-  still available).
+  where there is one (a library text, or a conversation you have not had yet); otherwise the conversation of the
+  tenth unit, heard before, and the checkpoint says so. The course map marks each checkpoint after its tenth unit,
+  open once you have finished that many units. At the end of a course (and from the course map's last row at any
+  time): what it lets you do, unit by unit (every unit of the Spanish, German, French, Italian and Portuguese
+  courses lists its situations; in Russian the units from ru19 on, and the screen says so), a 5-minute
+  maintenance mode, and places to go on to (marked as unchecked: we cannot verify that they are still
+  available).
+- **Hands-free walk.** For the way somewhere, with headphones: only what you already know — the meaning, a
+  pause to say the phrase, then the phrase (due ones first); questions to answer aloud; a conversation heard
+  straight through. It speeds up a little with each week you walk. An answer changes a review only with the
+  microphone on, for a due phrase the recogniser could judge; otherwise the time counts as extra listening.
+  Three big buttons (repeat, pause, skip) and the headset keys; Home and the Listen screen link to it. Not in
+  the Russian reading course.
+- **Fluency.** Speed is practised apart from accuracy, each about once a week: quick-fire (sentences known for
+  three weeks or more, cued by a question you hear or by the meaning in your own language; the aim is to start
+  speaking within three seconds) and retelling a conversation you have heard at least twice, three times in
+  shorter and shorter rounds (60, 45 and 30 seconds) with words a minute, pauses and the story's phrases
+  counted. The daily session fits one in now and then; the Talk tab and Progress (a weekly trend) lead to both,
+  and a conversation heard again from the Listen screen offers its retelling. A self-check, never a
+  pronunciation score.
 
 ## What it will not do on its own
 
@@ -107,8 +131,8 @@ use the browser's speech recognition where available and fall back to checking y
 ### Talking, with or without a key
 
 The *Talk* tab holds everything for speaking: short spoken scenes answered in your own words, the conversations
-you have learned (heard again, or one part played yourself), quick questions you hear and answer aloud, and a
-free minute on a unit's topic. None of it needs a key.
+you have learned (heard again, or one part played yourself), quick questions you hear and answer aloud,
+quick-fire and retelling (Fluency), and a free minute on a unit's topic. None of it needs a key.
 
 The optional AI tutor is opened from the Talk tab: paste an Anthropic API key in *Settings* to use it (a
 conversation partner that builds mainly on what you have studied, with corrections, in writing or by voice) and
@@ -138,21 +162,25 @@ js/record.js       record and compare, and shadowing (a take stays in memory, ne
 js/kit.js          talk kit: "before you talk" and "after you talked", About me, goals and tracks
 js/reading.js, js/punct.js   Russian reading track and punctuation checks
 js/checkpoint.js   checkpoints, can-do lists, the course end, the honest level line, time by kind, reset of a course
-js/walk.js, js/fluency.js, js/search.js   hands-free walk, fluency, search (being built)
+js/walk.js         the hands-free walk: what is played, the pauses, the speed, what an answer may change
+js/fluency.js      quick-fire and retelling: the cues, the timing, the weekly plan and trend
+js/search.js       search over what was met (the reference on the Course screen)
 js/motivation.js   points, levels, streak, milestones, reminder file
 js/store.js        state (self-repairing), statistics, time by kind, backup
 js/tts.js          speech synthesis (a voice per speaker where the phone has several) and recognition
 js/ai.js           optional tutor (Claude Messages API), cost estimates
 js/i18n.js         interface strings, English and Hebrew; each feature adds its own in js/strings/
 js/views/          screens: home, session, story, course, progress, checkpoint (and course end), talk, scene,
-                   listen, sounds, numbers, reading, kit, me, tutor, settings, onboarding, placement
+                   listen, sounds, numbers, reading, kit, me, walk, fluency, reference, mistakes, tutor,
+                   settings, onboarding, placement
 data/              course content and stories — see data/FORMAT.md
 data/<id>-library.js, -scenes.js, -sounds.js, -words.js
                    graded texts, spoken scenes, sound contrasts and the words lane (filled as content grows)
 data/forms/        real word forms per language, so a wrong form is never taken for a typo
 tests/run.mjs      logic tests, including simulated learners; tests/*.test.mjs, one file per feature
-tests/*.e2e.cjs    browser walkthroughs (need Playwright and a local server): e2e.cjs and speech.cjs for the core,
-                   one per feature, integration.e2e.cjs for how the screens link up
+tests/*.e2e.cjs    browser walkthroughs (need Playwright and a local server): e2e.cjs and speech.cjs for the core;
+                   one per feature: engine2, listen, talk, sounds, numbers, kit, reading, reference, progress2,
+                   walk, fluency; integration.e2e.cjs and entry.e2e.cjs for how the screens link up
 tools/             course validator and coverage report, known-words checker, proofreading-fix applier, icon generator
 tools/freq/        subtitle word-frequency lists for the coverage report (CC BY-SA 4.0; see its README)
 ```
@@ -164,6 +192,8 @@ npm test              # logic tests
 npm run validate      # checks the course data files
 node tools/validate.mjs es --coverage   # …and measures a course: words, coverage of everyday speech, gaps
 BASE=http://localhost:8080/ node tests/e2e.cjs    # browser walkthrough (likewise tests/speech.cjs, tests/*.e2e.cjs)
+# the browser suites: e2e, speech, engine2.e2e, listen.e2e, talk.e2e, sounds.e2e, numbers.e2e, integration.e2e,
+# kit.e2e, reading.e2e, reference.e2e, progress2.e2e, walk.e2e, fluency.e2e, entry.e2e
 ```
 
 When any file changes, bump `VERSION` in `sw.js` so installed copies pick up the update.

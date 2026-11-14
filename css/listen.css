@@ -12,6 +12,13 @@
 }
 .ls-week .ico { color: var(--accent); }
 .ls-allbtn { width: 100%; }
+/* beside "Play all in a row": the hands-free walk, one line and a button */
+.ls-walk { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s3); margin-top: calc(-1 * var(--s1)); }
+.ls-walk-t { flex: 1 1 14rem; min-width: 0; color: var(--muted); font-size: var(--t-md); line-height: 1.4; }
+.ls-walk .btn { flex: none; }
+/* at the end of something heard again: its retelling */
+.ls-retell { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); padding: var(--s3); border-radius: var(--r-md); background: var(--accent-soft); }
+.ls-retell p { font-size: var(--t-md); line-height: 1.45; }
 .ls-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
 .ls-item {
   display: flex; flex-direction: column; gap: var(--s2);

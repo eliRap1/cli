@@ -75,7 +75,12 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
 
   const fill = h('div.bar-fill');
   const bar = h('div.bar', { role: 'progressbar', 'aria-label': t('sessionProgress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, fill);
-  const body = h('div.s-body');
+  // The step's container is a named region that takes the focus on each step, as a screen's heading does
+  // (focusStep), so a screen reader hears the new question and the keyboard is never left on <body>. It is
+  // named by the step's question where it has one. While the answer sheet is up (sheetOpen) the body can
+  // scroll with nothing focusable in it, so it is a tab stop then, and only then (B22; axe
+  // scrollable-region-focusable).
+  const body = h('div.s-body', { tabIndex: -1, role: 'region', 'aria-label': t('a11yExercise') });
   const foot = h('div.s-foot');
   // Sound and speaking are switched in a small labelled panel, not with two bare icons that look like
   // the play and record buttons of the exercise itself.
@@ -214,6 +219,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     foot.replaceChildren();
     body.replaceChildren();
     body.scrollTop = 0;
+    sheetOpen(false);
     try {
       if (step.kind === 'pattern') pattern();
       else if (step.kind === 'story') storyStep();
@@ -236,13 +242,22 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
   }
   let skips = 0;
 
-  // Focus goes to the step's question (an answer box takes it itself: its name is the question).
+  // Focus goes to the step's container, named by the step's question (its eyebrow, label or heading; "Exercise"
+  // when it has none). An answer box takes the focus itself (its name is the question), and a verdict already
+  // on screen keeps it.
+  let nameSeq = 0;
   function focusStep() {
-    if (body.querySelector('input.answer') || foot.querySelector('.fb')) return;
     const target = body.querySelector('[data-focus], .prompt .label, .card h2, .big-tl, h2');
-    if (!target) return;
-    target.tabIndex = -1;
-    target.focus({ preventScroll: true });
+    if (target) {
+      target.id ||= `s-name-${++nameSeq}`;
+      body.setAttribute('aria-labelledby', target.id);
+    } else body.removeAttribute('aria-labelledby');
+    if (body.querySelector('input.answer') || foot.querySelector('.fb')) return;
+    body.focus({ preventScroll: true });
+  }
+  // The answer sheet up (or the summary on screen): the body may scroll with nothing to focus in it.
+  function sheetOpen(on) {
+    body.tabIndex = on ? 0 : -1;
   }
 
   const primary = (label, fn) => h('button.btn.primary', { type: 'button', onclick: fn }, label);
@@ -463,6 +478,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
       }
       const box = h('div.fb.neutral', h('div.fb-head', h('span.fb-ico', { 'aria-hidden': 'true' }), title), ...rows.filter(Boolean), extra, h('div.fb-actions', ...actions));
       foot.replaceChildren(box);
+      sheetOpen(true);
       title.focus({ preventScroll: true });
     };
     foot.append(primary(t('replyCompare'), compare));
@@ -970,6 +986,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     // The buttons stay at the bottom of the sheet, reachable however long the explanation above them is.
     box.append(h('div.fb-head', h('span.fb-ico', { 'aria-hidden': 'true' }), title), ...rows, rule, extra, h('div.fb-actions', ...actions));
     foot.replaceChildren(box);
+    sheetOpen(true);
     title.focus({ preventScroll: true });
     if (tog.audio) say(item, course);
   }
@@ -999,6 +1016,9 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
         h('div.medal' + (any ? '' : '.quiet'), icon(any ? 'check' : 'moon', 44)),
         h('h2', t(!any ? (mode === 'daily' ? 'emptyDaily' : 'emptyFocus') : ranOut ? 'sessionAllDone' : 'sessionDone'))),
       finished ? h('p.lead', t('courseFinished', { n: course.units.length })) : null,
+      // The course-end screen (js/views/checkpoint.js): what the course lets you do, how to keep it, where to go
+      // next. It takes the session's place in the history, so that Back from it does not start another session.
+      finished ? h('button.btn.ghost.s-course-end', { type: 'button', onclick: () => location.replace('#/course-end') }, t('ceOpen')) : null,
       // With nothing new left, the conversations are the best thing to go back to.
       finished && course.units.some((u) => u.story) ? h('button.btn.ghost', { type: 'button', onclick: () => go('course?unit=' + [...course.units].reverse().find((u) => u.story).id) }, t('replayStory')) : null,
       finished && aiReady() ? h('button.btn.ghost', { type: 'button', onclick: () => go('tutor') }, t('talkTutor')) : null,
@@ -1032,6 +1052,9 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
         },
       }, t('keepGoing')),
       primary(t('done'), () => leave('')));
+    // The summary starts at its heading, like any screen (the button that led here is gone).
+    sheetOpen(true);
+    requestAnimationFrame(() => { if (!step && body.isConnected) focusStep(); });
     save();
   }
 

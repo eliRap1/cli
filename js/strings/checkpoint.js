@@ -7,8 +7,8 @@ export default {
   cpTitle: ['Checkpoint', 'נקודת בדיקה'],
   cpAfter: ['After {n} units', 'אחרי {n} יחידות'],
   // {what}: one of the cpWhat… lines below, chosen by what the checkpoint found to check with: a text not heard
-  // before where there is one, else the conversation of a unit met, heard before (most courses have no
-  // library texts yet), and the screen says which.
+  // before where there is one (a library text, or a conversation not had yet), else the conversation of a unit
+  // met, heard before, and the screen says which.
   cpLead: ['About 8 minutes: {what}, with five questions; one sentence to write down; three minutes of speaking; and how you rate yourself. It is a self-check, not an exam: nothing depends on it.', 'בערך 8 דקות: {what}, עם חמש שאלות; משפט אחד לכתוב; שלוש דקות של דיבור; ואיך אתם מעריכים את עצמכם. זו בדיקה עצמית, לא מבחן: שום דבר לא תלוי בה.'],
   cpLeadScript: ['About 8 minutes: {what}, with five questions; one sentence to write from dictation; three minutes of writing; and how you rate yourself. It is a self-check, not an exam: nothing depends on it.', 'בערך 8 דקות: {what}, עם חמש שאלות; משפט אחד לכתוב מהכתבה; שלוש דקות של כתיבה; ואיך אתם מעריכים את עצמכם. זו בדיקה עצמית, לא מבחן: שום דבר לא תלוי בה.'],
   cpWhatText: ['a text you have not heard, at normal speed', 'טקסט שעוד לא שמעתם, במהירות רגילה'],
@@ -83,6 +83,11 @@ export default {
   cpNone: ['A checkpoint opens after every 10 units you finish.', 'נקודת בדיקה נפתחת אחרי כל 10 יחידות שסיימתם.'],
   cpNoText: ['There is no text to check with yet. It opens once a conversation or text is ready for you.', 'עוד אין טקסט לבדיקה. היא תיפתח כשתהיה שיחה או טקסט מוכנים בשבילכם.'],
   cpLast: ['Last checkpoint, {date}: understood {r} of {n}, dictation {d}%.', 'נקודת הבדיקה האחרונה, {date}: הבנה {r} מתוך {n}, הכתבה {d}%.'],
+  // In the course map, after every tenth unit ({u}: the units it needs; {m}: the units finished so far)
+  cpMarker: ['Checkpoint {n}', 'נקודת בדיקה {n}'],
+  cpMarkerOpen: ['After {u} units · about 8 minutes', 'אחרי {u} יחידות · בערך 8 דקות'],
+  cpMarkerDone: ['Done on {date} · take it again', 'נעשתה ב-{date} · אפשר לעשות שוב'],
+  cpMarkerLocked: ['Opens once you have finished {u} units ({m} so far)', 'תיפתח כשתסיימו {u} יחידות (עד עכשיו {m})'],
 
   // Where you stand: the honest level line
   lvTitle: ['Where you stand', 'איפה אתם עומדים'],
@@ -98,7 +103,8 @@ export default {
   // What you can do
   cdTitle: ['What you can do', 'מה אתם יודעים לעשות'],
   cdSituations: ['Situations covered: {n} of {of}', 'מצבים שכיסיתם: {n} מתוך {of}'],
-  // (only the newer units list their situations so far: the count says it leaves the others out)
+  // (shown only while some units of a course list no situations: the count says it leaves them out. Since the
+  // back-fill every Spanish, German, French, Italian and Portuguese unit lists its own; in Russian, ru19 on.)
   cdPartial: ['Only {u} of the {all} units list their situations so far, so this count leaves out what the others teach.', 'בינתיים רק {u} מתוך {all} היחידות מפרטות את המצבים שלהן, כך שהספירה לא כוללת את מה שהיחידות האחרות מלמדות.'],
   cdUnlisted: ['Units you have met that do not list their situations yet ({n})', 'יחידות שפגשתם ועוד לא מפרטות את המצבים שלהן ({n})'],
   cdByTitle: ['Units that do not list their situations yet are shown by their title.', 'יחידות שעוד לא מפרטות את המצבים שלהן מופיעות לפי השם.'],
@@ -116,6 +122,9 @@ export default {
   ceDoneTitle: ['Course complete', 'הקורס הושלם'],
   ceDone: ['You have met everything in this course. Here is what it lets you do, how to keep it, and where to go next.', 'פגשתם את כל מה שיש בקורס הזה. הנה מה שהוא מאפשר לכם לעשות, איך לשמור על זה, ולאן להמשיך.'],
   ceOpen: ['See what comes next', 'מה הלאה'],
+  // The course map's last row, and the course-end screen opened from it before the course nears its end
+  ceMarkerSub: ['What the whole course lets you do, and where to go after it', 'מה כל הקורס מאפשר לעשות, ולאן ממשיכים אחריו'],
+  ceAhead: ['You have met {p}% of this course so far. Here is what all of it lets you do, unit by unit, and where to go after it.', 'פגשתם עד עכשיו {p}% מהקורס הזה. הנה מה שכל הקורס מאפשר לעשות, יחידה אחר יחידה, ולאן ממשיכים אחריו.'],
   // (a share of the course, never of the language)
   ceHomeNext: ['You have met {p}% of the {lang} course: see the next stage.', 'פגשתם {p}% מקורס ה{lang}: הנה השלב הבא.'],
   ceHomeDone: ['You have met everything in the {lang} course. Five minutes a day keeps it.', 'פגשתם את כל מה שיש בקורס ה{lang}. חמש דקות ביום שומרות על זה.'],

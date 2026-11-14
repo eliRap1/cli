@@ -31,12 +31,48 @@ const DAY = 86400000;
   // A11: the verdict is announced and focused; the step's question is focused when there is no answer box.
   const focusName = () => page.evaluate(() => { const a = document.activeElement; return a ? a.tagName + '.' + a.className + (a.getAttribute('role') ? '[' + a.getAttribute('role') + ']' : '') : 'none'; });
 
+  // A text step (a library text's first round: "New text") or a story or text heard again (js/views/listen.js):
+  // heard (or read, in the literacy course or with "Read it instead") → its questions → read along, or the
+  // re-listen's result → Continue. Its phases are told apart by what is on screen, not by its words, so it
+  // reads the same in Hebrew. Records 'text' (a first round, read along at the end) or 'relisten'.
+  async function readText() {
+    const foot = page.locator('.s-foot');
+    if (!seen.has('text-shot')) { seen.add('text-shot'); await shot('s-text'); }
+    for (let k = 0; k < 16; k++) {
+      await page.waitForTimeout(80);
+      const card = page.locator('.s-body .ls-card');
+      if (await card.count()) {
+        // The last phase: read along (a first round) or the re-listen's result; its Continue ends the step.
+        if (await card.locator('.ls-line').count()) { seen.add('text'); await foot.locator('.btn.primary').click(); return true; }
+        if (await card.locator('.ls-next').count()) { seen.add('relisten'); await foot.locator('.btn.primary').click(); return true; }
+        // Heard with no text: "Read it instead" (the fake-less browser may never finish speaking); then on.
+        const go = foot.locator('.btn.primary');
+        if (await go.isDisabled()) { await foot.locator('.btn.link').first().click(); continue; }
+        await go.click();
+        continue;
+      }
+      // A question about it: an answer, then Continue (enabled once answered).
+      if (await page.locator('.s-body .choices .choice').count()) {
+        await page.locator('.s-body .choice').first().click();
+        await foot.locator('.btn.primary:not([disabled])').click();
+        continue;
+      }
+      // A text without questions: "Did you follow it?"
+      if (await foot.locator('.btn.good').count()) { await foot.locator('.btn.good').click(); continue; }
+      break;
+    }
+    errors.push('a text step could not be read through: ' + (await page.locator('.session').innerText()).slice(0, 300));
+    return false;
+  }
+
   // One pass through whatever step is on screen. Answers right about 3 times out of 4.
   async function playStep(i) {
     const foot = page.locator('.s-foot');
     await page.locator('.s-body > *').first().waitFor();
     if (await page.locator('.summary').count()) return false;
     if (await page.locator('.card.pattern').count()) { seen.add('pattern'); if (i < 3) await shot('s-pattern'); await foot.locator('.btn.primary').click(); return true; }
+    // (before the checks below: a text step has a hint, and its questions are choices, but no answer sheet)
+    if (await page.locator('.s-body .ls-card').count()) return readText();
     if (await page.locator('.card.intro').count()) { if (!seen.has('intro')) await shot('s-intro'); seen.add('intro'); await foot.locator('.btn.primary').click(); return true; }
     if (await page.locator('.choices').count()) {
       if (!seen.has('mc')) await shot('s-choice');
@@ -74,6 +110,9 @@ const DAY = 86400000;
       seen.add('fb-focus');
       const f = await focusName();
       if (!/fb-title\[status\]/.test(f)) errors.push('A11: the verdict does not take the focus: ' + f);
+      // B22: with the answer sheet up the body may scroll under it: it is a tab stop then.
+      const tab = await page.locator('.s-body').getAttribute('tabindex');
+      if (tab !== '0') errors.push('B22: the session body is not a tab stop while the answer sheet is up: tabindex ' + tab);
     }
     const cls = await page.locator('.fb').getAttribute('class');
     if (!seen.has(cls)) { seen.add(cls); await shot('s-' + cls.replace(/\s+/g, '-')); }
@@ -106,6 +145,15 @@ const DAY = 86400000;
   if (await page.locator('.bar[role="progressbar"][aria-valuenow]').count() !== 1) errors.push('A11: the session bar is not a progress bar');
   await page.waitForTimeout(100);
   if (!/^(H2|DIV)\./.test(await focusName())) errors.push('A11: the first step is not focused: ' + await focusName());
+  // The step's container is a region named by its question, with the focus (or its answer box has it).
+  {
+    const b = await page.evaluate(() => {
+      const el = document.querySelector('.s-body');
+      const by = el.getAttribute('aria-labelledby');
+      return { role: el.getAttribute('role'), tab: el.getAttribute('tabindex'), name: ((by && document.getElementById(by)?.textContent) || el.getAttribute('aria-label') || '').trim(), here: document.activeElement === el || el.contains(document.activeElement) };
+    });
+    if (b.role !== 'region' || b.tab !== '-1' || !b.name || !b.here) errors.push('A11: the session body is not a named region with the focus: ' + JSON.stringify(b));
+  }
   await axe('session');
   for (let i = 0; i < 45 && await playStep(i); i++);
   await page.locator('.s-top .icon-btn').first().click();

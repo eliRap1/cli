@@ -12,7 +12,8 @@
 //   · Settings: the pace (with its honest line), the text size (kept after a reload, no sideways scroll at
 //     150%), starting a language again and removing it — each confirmed, a backup offered first;
 //   · onboarding: one line for each daily time; the method page's "What 10 minutes can do", and its Russian
-//     and German variants; the headings go h1 → h2 without a gap, and the session body is reachable by keyboard;
+//     and German variants; the headings go h1 → h2 without a gap, and the session body is a named region that
+//     takes the focus on each step;
 //   · honest copy: a checkpoint says whether its text was heard before; Home speaks of a share of the course;
 //     the situations count says only some units list theirs; the course end lists every unit and promises no
 //     new ones; the literacy course's self-assessment names no level and counts its unit texts as read.
@@ -327,10 +328,18 @@ async function run(browser, { ui, theme }) {
   await page.locator('.cp-page .btn.primary', { hasText: he ? 'לתרגל 5 דקות' : 'Practise 5 minutes' }).click();
   await page.locator('.session').waitFor();
   check(/min=5/.test(page.url()), `${L}: maintenance practice is not 5 minutes`);
-  // B22: the session's body is a named, focusable region (it scrolls under the answer sheet).
-  await page.locator('.s-body').waitFor();
-  await page.waitForTimeout(100);
-  check(await page.locator('.s-body').getAttribute('tabindex') === '0' && !!(await page.locator('.s-body').getAttribute('aria-label')), `${L}: the session body is not reachable by keyboard`);
+  // B22: the session's body is a named region that takes the focus on each step (an answer box takes it
+  // itself), and a tab stop while the answer sheet is up (it scrolls under the sheet): js/views/session.js.
+  await page.locator('.s-body > *').first().waitFor();
+  await page.waitForTimeout(150);
+  const sb = await page.evaluate(() => {
+    const b = document.querySelector('.s-body');
+    const by = b.getAttribute('aria-labelledby');
+    return { role: b.getAttribute('role'), tab: b.getAttribute('tabindex'), sheet: !!document.querySelector('.s-foot .fb'),
+      name: ((by && document.getElementById(by)?.textContent) || b.getAttribute('aria-label') || '').trim(),
+      focus: document.activeElement === b || (b.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) };
+  });
+  check(sb.role === 'region' && sb.name && sb.tab === (sb.sheet ? '0' : '-1') && (sb.sheet || sb.focus), `${L}: the session body is not a named region with the focus: ${JSON.stringify(sb)}`);
   await page.locator('.s-top .icon-btn').first().click();
   await page.locator('.cp-page, .hero').first().waitFor();
   await nav(page, '#/');

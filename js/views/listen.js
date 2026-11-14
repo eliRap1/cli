@@ -2,6 +2,10 @@
 // `text` step (a library text's first round), the listen screen (#/listen) and its player (#/listen-play).
 // Everything plugs in through js/registry.js; what to hear and when is decided in js/listen.js.
 //
+// From the listen screen two more things are one tap away: beside "Play all in a row", the hands-free walk
+// (#/walk, js/views/walk.js); and at the end of a story or text heard again from here, its retelling
+// (#/fluency-run?retell=…, js/views/fluency.js), where js/fluency.js would offer one (retellOffered).
+//
 // Order matters, as in a story: hear it with no text → answer gist questions → only then the text (with
 // the answer lines marked after a miss). A library text is then heard once more while it is read, with
 // the current line marked and its few new words a tap away.
@@ -15,6 +19,8 @@ import { speak, stopSpeaking, reviewVoice, regionName } from '../tts.js';
 import { words } from '../grade.js';
 import { DAY, dayStart } from '../srs.js';
 import * as L from '../listen.js';
+import * as F from '../fluency.js';
+import { walkReady } from '../walk.js';
 import { outsideMinutes } from '../kit.js';
 import { castOf, textRows, shadowBlock } from './story.js';
 
@@ -69,12 +75,24 @@ function pauseIcon(size = 34) {
   return span;
 }
 
+// A retelling offered after a story (or text) heard again, where js/fluency.js would offer one: a course that
+// speaks (not the literacy course), a learner whose speaking still needs work, not passed over with "Not now"
+// today, at most once a week (F.dailyOffer, the daily plan's own rules; the session's length does not matter
+// here), and something heard at least twice with words to retell (F.retellSources).
+export function retellOffered(course, cs, src, now = Date.now()) {
+  if (!F.fits(course) || !src) return false;
+  const { why, next } = F.dailyOffer('retell', cs, { minutes: F.minMinutes(F.RETELL_MS), audio: true, now });
+  return !why && next <= dayStart(now) && F.retellSources(course, cs).some((s) => s.id === src.id);
+}
+
 // ── The flow: hear → questions → text ────────────────────────────────────────
 // kind: 'listen' (heard again: two gist questions, rated), 'text' (a library text's first round: up to three
 // questions, then heard while read, then on the schedule) or 'read' (the text to read along, nothing rated).
 // onDone({ xp, correct, total }). onRead(): the learner reads it instead of hearing it (outside the literacy
-// course), so its time is reading, not listening. Returns { stop, mute }.
-export function runListen({ src, course, cs, body, foot, audio, setEnter, kind = 'listen', onDone, onRead = () => {} }) {
+// course), so its time is reading, not listening. retell: a re-listen's result may offer the retelling
+// (onDone({ …, retell: true }) when it is taken); not in a session, whose plan has its own retell step.
+// Returns { stop, mute }.
+export function runListen({ src, course, cs, body, foot, audio, setEnter, kind = 'listen', onDone, onRead = () => {}, retell = false }) {
   const audioOn = () => (typeof audio === 'function' ? audio() : audio) !== false;
   // The literacy course reads its texts: the voice is a help there, never the test.
   const reads = !!course.script;
@@ -217,10 +235,16 @@ export function runListen({ src, course, cs, body, foot, audio, setEnter, kind =
     const allRight = correct >= total;
     if (allRight) text.hidden = true;
     const showText = allRight ? h('button.btn.link.small', { type: 'button', onclick: (e) => { text.hidden = false; e.currentTarget.remove(); } }, t('lsShowText')) : null;
+    // Heard twice or more now: told again in the learner's own words, three short rounds (B15).
+    const retellBox = retell && retellOffered(course, cs, src) ? h('div.ls-retell',
+      h('p', t('lsRetellLead', { lang: course.name[state.ui] })),
+      h('button.btn.ghost', { type: 'button', onclick: () => end({ xp: finished.xp, correct, total, retell: true }) }, icon('mic', 18), ' ', t('lsRetellGo'))) : null;
     show(h('div.card.story.ls-card', head(),
       total ? h('div.story-score', t('storyScore', { ok: correct, n: total })) : null,
       h('p.ls-next', icon('calendar', 18), h('span', t(reads ? 'lsNextRead' : 'lsNext', { when: inDays(days) }))),
       h('p.hint', t(allRight ? (reads ? 'lsAllRightRead' : 'lsAllRight') : 'lsMissed')),
+      // (above the text, so it is seen without scrolling)
+      retellBox,
       showText, text,
       shadowBlock({ lines: src.lines, course, missed })),
     primary(t('continue'), () => end({ xp: finished.xp, correct, total })));
@@ -389,7 +413,8 @@ function playView({ id = '', read = '', all = '' } = {}) {
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
   L.syncCards(course, cs);
-  const body = h('div.s-body');
+  // (a full screen's body scrolls under its footer: it is a named tab stop, as in a session with the answer up)
+  const body = h('div.s-body', { tabIndex: 0, role: 'region', 'aria-label': t(String(TITLE)) });
   const foot = h('div.s-foot');
   const root = h('div.session.ls-play',
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => leave('listen') }, icon('x'))),
@@ -404,13 +429,15 @@ function playView({ id = '', read = '', all = '' } = {}) {
   // Capped as the same step is in a session: time left idle on the screen is not listening.
   const time = clock(course.id, course.script ? 'reading' : 'listen', L.stepFor(course, cs, src).maxMs);
   const ctl = runListen({
-    src, course, cs, body, foot, audio: () => state.settings.audio, setEnter: keys.set, kind,
+    src, course, cs, body, foot, audio: () => state.settings.audio, setEnter: keys.set, kind, retell: true,
     onRead: () => time.setKind('reading'),
-    onDone: ({ xp = 0 } = {}) => {
+    onDone: ({ xp = 0, retell = false } = {}) => {
       time.book();
       if (xp) cs.xp = (cs.xp || 0) + xp;
       save();
-      leave('listen');
+      // The retelling takes this player's place in the history: when it ends, Back leads to the listen screen.
+      if (retell) location.replace('#/fluency-run?retell=' + encodeURIComponent(src.id));
+      else leave('listen');
     },
   });
   root._cleanup = () => { keys.off(); ctl.stop(); time.stop(); };
@@ -525,7 +552,12 @@ function listenView() {
     h('header.top', h('h1', t(String(TITLE))), h('div.sub', course.name[ui])),
     h('p.lead', t(course.script ? 'lsLeadRead' : 'lsLead')),
     h('div.ls-week', icon(course.script ? 'eye' : 'ear', 20), h('span', weekLine(course, week))),
+    // Everything heard so far in a row; beside it, the hands-free walk (phrases heard and answered aloud, on the
+    // way: js/views/walk.js), once something has been reviewed to play. Neither in the literacy course.
     anyHeard && !course.script ? h('button.btn.primary.ls-allbtn', { type: 'button', onclick: () => go('listen-play?all=1') }, icon('play', 20), ' ', t('lsPlayAll')) : null,
+    walkReady(course, cs) ? h('div.ls-walk',
+      h('span.ls-walk-t', t('lsWalkLead')),
+      h('button.btn.ghost.small', { type: 'button', onclick: () => go('walk') }, icon('ear', 18), ' ', t('lsWalkGo'))) : null,
     open.length ? h('ul.ls-list', open.map(item)) : h('div.card.ls-empty', h('p', t(course.script ? 'lsEmptyRead' : 'lsEmpty'))),
     locked > 0 && open.length ? h('p.hint', locked === 1 ? t('lsLocked1') : t('lsLocked', { n: locked })) : null);
 }

@@ -14,6 +14,7 @@ import { weekStrip, weakestSkill } from './motiv.js';
 import { soundsDrill } from './sounds.js';
 import { numbersDrill } from './numbers.js';
 import { readingDrill } from './reading.js';
+import { walkDrill } from './walk.js';
 import { goalLine } from './me.js';
 import { homeCards } from './checkpoint.js';
 import { phrasesYouCanSay, slowWeeks } from '../checkpoint.js';
@@ -94,10 +95,11 @@ export function homeView() {
     h('div.sub', mode === 'listen' && mute && n ? t('soundIsOff')
       : n && mode === weakest ? t(weak.why === 'unused' ? 'recUnused' : 'recDrill') : n ? t('nItems', { n }) : t('drillEmpty')));
   // The skills, then the Sounds, Numbers and (in the literacy course) Reading screens (none where a course has
-  // no contrasts, number levels or texts), and Weak spots last: an odd tile at the end takes the whole row.
+  // no contrasts, number levels or texts), the hands-free walk (not in the literacy course: js/views/walk.js),
+  // and Weak spots last: an odd tile at the end takes the whole row.
   const drillGrid = h('div.drills',
     drills.filter(([m]) => m !== 'weak').map(tile),
-    soundsDrill(course, cs), numbersDrill(course, cs), readingDrill(course, cs),
+    soundsDrill(course, cs), numbersDrill(course, cs), readingDrill(course, cs), walkDrill(course, cs),
     drills.filter(([m]) => m === 'weak').map(tile));
   // Everything lives on this phone: say so when saving fails, and suggest a backup once a month.
   const unsaved = !storage.ok || storage.failed ? h('section.card.warn', h('p', t('unsaved')),

@@ -4,9 +4,9 @@
 //   · five tabs at phone width (Listen has none: it is linked from Course and Talk), and Talk marked on #/tutor;
 //   · Listen reached from the Course screen's header and from a card on the Talk tab; the Course header of
 //     every course fits a 360 px phone;
-//   · the Sounds and Numbers tiles of Home open their screens, and Home's tiles keep their own look (the
-//     transformation drill's div.drill rules of css/engine.css stay inside a session, and the tiles' icon
-//     style stays out of it);
+//   · the Sounds and Numbers tiles of Home open their screens (the hands-free walk's tile comes after them),
+//     and Home's tiles keep their own look (the transformation drill's div.drill rules of css/engine.css stay
+//     inside a session, and the tiles' icon style stays out of it);
 //   · "Be <name>" on the Talk tab starts the role-play at once (no listening first), shows each line before
 //     the learner judges it (no recogniser; a recogniser that fails: the line with the reason), books no
 //     listening time, leaves the story's score alone, and returns to Talk; a part played for a story never
@@ -190,13 +190,13 @@ async function run(browser, { ui, theme }) {
   check(await page.locator('#nav a.on').getAttribute('href') === '#/talk', `${L}: on #/tutor the marked tab is ${await page.locator('#nav a.on').getAttribute('href')}`);
   check(await page.locator('#nav a[href="#/talk"]').getAttribute('aria-current') === 'page', `${L}: Talk is not aria-current on #/tutor`);
 
-  // ── 2. Home tiles: Sounds and Numbers, in the grid, looking like the others ──
+  // ── 2. Home tiles: Sounds, Numbers and the hands-free walk, in the grid, looking like the others ──
   await nav(page, '#/');
   await page.locator('.drills').waitFor();
   const tiles = await page.locator('.drills > .drill').evaluateAll((els) => els.map((e) => ({ cls: e.className, display: getComputedStyle(e).display, border: getComputedStyle(e).borderTopStyle, h: e.getBoundingClientRect().height })));
-  check(tiles.length === 7, `${L}: ${tiles.length} Home tiles`);
+  check(tiles.length === 8, `${L}: ${tiles.length} Home tiles`);
   check(tiles.every((x) => x.display === 'grid' && x.border !== 'none' && x.h >= 60 && x.h < 110), `${L}: a Home tile lost its look: ${JSON.stringify(tiles)}`);
-  check(/snd-drill/.test(tiles[4]?.cls) && /num-drill/.test(tiles[5]?.cls) && !/snd|num/.test(tiles[6]?.cls), `${L}: tile order ${tiles.map((x) => x.cls).join(' | ')}`);
+  check(/snd-drill/.test(tiles[4]?.cls) && /num-drill/.test(tiles[5]?.cls) && /wk-drill/.test(tiles[6]?.cls) && !/snd|num|wk/.test(tiles[7]?.cls), `${L}: tile order ${tiles.map((x) => x.cls).join(' | ')}`);
   // ...and the other way round: a tile's icon square is not put on the play button of a session's
   // transformation prompt (a div.drill, css/engine.css)
   const prompt = await page.evaluate(() => {
