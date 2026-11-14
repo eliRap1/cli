@@ -774,4 +774,11 @@ provarli provarle provarmi provarti trovarlo trovarla trovarli trovarle aspettar
 mangiarlo mangiarla mangiarli mangiarle comprarlo comprarla comprarli comprarle pagarlo pagarla pagarli pagarle usarlo
 usarla aiutarlo aiutarla aiutarli aiutarle provalo provala prendilo prendila chiamalo eccovi pioveva piovuto nevica
 nevicava neve medica mediche duole camerino impegni migliorare estivo invernale festeggiare
+permessi permesse brioche accomodi accomoda accomodate accomodarsi accomodo contanti contante coperti cancellato
+cancellata cancellati cancellate cancellare soppresso convalidare convalido convalida convalidi convalidato
+convalidata convalidati tabaccaio tabaccai tabaccheria durano durare durato inclusa incluso inclusi incluse compresa
+compreso compresi comprese funziona funzionano funziono funzionare funzionava funzionato condizionata condizionato
+condizionatore richiamo richiami richiama richiamiamo richiamate richiamano richiamare richiamato richiamata scarico
+scarica scarichi scariche batteria batterie caricare vocale vocali rubato rubata rubati rubate rubare rubo denuncia
+denunce assomigli assomiglio assomiglia assomigliano somigli somiglio somiglia dipende dipendo dipendono
 `;

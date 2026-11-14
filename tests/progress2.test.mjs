@@ -72,7 +72,9 @@ test('can-do lists: ticked once the unit is solid, not once it is met; situation
   assert.deepEqual(all.slice(0, 3).map((r) => [r.unit.id, r.cando.length, r.state]), [['xx01', 0, 'solid'], ['xx02', 2, 'solid'], ['xx03', 0, 'met']]);
   assert.deepEqual(CP.situations(all), { n: 2, of: 4 }, 'the count is the same');
   assert.deepEqual(CP.candoListed(c), { listed: 2, of: 22 });
-  // Only the newer units of the real courses list theirs so far: the screen must say how many (cdPartial).
+  // Every unit of the Spanish, German, French, Italian and Portuguese courses lists its situations since the
+  // back-fill; the Russian course only from ru19 on. Where some units list none, the screen says how many do
+  // (cdPartial).
   for (const course of Object.values(COURSES)) {
     const { listed, of } = CP.candoListed(course);
     assert.ok(listed > 0 && listed <= of, course.id);

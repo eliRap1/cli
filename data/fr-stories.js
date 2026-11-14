@@ -4463,5 +4463,1604 @@ export default {
     ]
    }
   ]
+ },
+ "fr31": {
+  "title": {
+   "en": "Salut or bonjour?",
+   "he": "היי או שלום?"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Salut, madame !",
+    "en": "Hi, madam!",
+    "he": "היי, גברת!",
+    "nx": true
+   },
+   {
+    "who": "Une dame",
+    "t": "Bonjour…",
+    "en": "Hello…",
+    "he": "שלום…"
+   },
+   {
+    "who": "Hugo",
+    "t": "Dani ! Pas « salut » : « Bonjour, madame » !",
+    "en": "Dani! Not \"salut\": \"Bonjour, madame\"!",
+    "he": "דני! לא \"salut\": \"Bonjour, madame\"!"
+   },
+   {
+    "who": "Dani",
+    "t": "Pardon ! Bonjour, madame ! Je suis désolé.",
+    "en": "Sorry! Hello, madam! I'm sorry.",
+    "he": "סליחה! שלום, גברתי! אני מצטער.",
+    "use": true
+   },
+   {
+    "who": "Une dame",
+    "t": "Ce n'est pas grave. Bonne journée !",
+    "en": "It's all right. Have a nice day!",
+    "he": "לא נורא. יום טוב!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Merci, vous aussi !",
+    "en": "Thank you, you too!",
+    "he": "תודה, גם לך!"
+   },
+   {
+    "who": "Hugo",
+    "t": "Et moi ? « Bonjour, monsieur » ?",
+    "en": "And me? \"Bonjour, monsieur\"?",
+    "he": "ואני? \"Bonjour, monsieur\"?"
+   },
+   {
+    "who": "Dani",
+    "t": "Non ! Toi, c'est « Salut, Hugo » !",
+    "en": "No! For you, it's \"Salut, Hugo\"!",
+    "he": "לא! לך אומרים \"Salut, Hugo\"!"
+   },
+   {
+    "who": "Hugo",
+    "t": "Très bien ! Salut, Dani ! Pizza ?",
+    "en": "Very good! Hi, Dani! Pizza?",
+    "he": "יופי! היי, דני! פיצה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Oui, merci ! Bon appétit, Hugo !",
+    "en": "Yes, thanks! Enjoy your meal, Hugo!",
+    "he": "כן, תודה! בתיאבון, הוגו!",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Au revoir, madame ! Bonne journée !",
+    "en": "Goodbye, madam! Have a nice day!",
+    "he": "להתראות, גברתי! יום טוב!",
+    "use": true
+   },
+   {
+    "who": "Une dame",
+    "t": "Merci, à vous aussi !",
+    "en": "Thanks, and to you too!",
+    "he": "תודה, וגם לך!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What is Dani's mistake at first?",
+     "he": "מה הטעות של דני בהתחלה?"
+    },
+    "options": [
+     {
+      "en": "He says \"salut\" to a woman he doesn't know",
+      "he": "הוא אומר \"salut\" לאישה שהוא לא מכיר"
+     },
+     {
+      "en": "He forgets to say hello",
+      "he": "הוא שוכח להגיד שלום"
+     },
+     {
+      "en": "He speaks English to her",
+      "he": "הוא מדבר איתה אנגלית"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     0,
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "How does the woman answer Dani's apology?",
+     "he": "איך האישה עונה להתנצלות של דני?"
+    },
+    "options": [
+     {
+      "en": "She is angry and leaves",
+      "he": "היא כועסת והולכת"
+     },
+     {
+      "en": "She says it's all right, and wishes him a nice day",
+      "he": "היא אומרת שזה לא נורא, ומאחלת לו יום טוב"
+     },
+     {
+      "en": "She laughs at him",
+      "he": "היא צוחקת עליו"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Why may Dani say \"salut\" to Hugo?",
+     "he": "למה לדני מותר להגיד \"salut\" להוגו?"
+    },
+    "options": [
+     {
+      "en": "Because it is evening",
+      "he": "כי עכשיו ערב"
+     },
+     {
+      "en": "Because Hugo sells pizza",
+      "he": "כי הוגו מוכר פיצה"
+     },
+     {
+      "en": "Because Hugo is his friend",
+      "he": "כי הוגו חבר שלו"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     7
+    ]
+   }
+  ]
+ },
+ "fr32": {
+  "title": {
+   "en": "Breakfast to go",
+   "he": "ארוחת בוקר לדרך"
+  },
+  "lines": [
+   {
+    "who": "La boulangère",
+    "t": "Bonjour ! C'est à qui ?",
+    "en": "Hello! Who's next?",
+    "he": "שלום! מי הבא בתור?"
+   },
+   {
+    "who": "Léa",
+    "t": "C'est à moi ! Dani, tu as choisi ?",
+    "en": "It's my turn! Dani, have you decided?",
+    "he": "זה התור שלי! דני, החלטת?"
+   },
+   {
+    "who": "Dani",
+    "t": "Euh… pas encore. Un moment !",
+    "en": "Um… not yet. Just a moment!",
+    "he": "אה… עוד לא. רק רגע!"
+   },
+   {
+    "who": "Léa",
+    "t": "Pour moi, une baguette et deux croissants, s'il vous plaît.",
+    "en": "A baguette and two croissants for me, please.",
+    "he": "בשבילי באגט ושני קרואסונים, בבקשה.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Et pour moi, un croissant et un café, s'il vous plaît.",
+    "en": "And a croissant and a coffee for me, please.",
+    "he": "ובשבילי קרואסון וקפה, בבקשה.",
+    "use": true
+   },
+   {
+    "who": "La boulangère",
+    "t": "Sur place ou à emporter ?",
+    "en": "For here or to take away?",
+    "he": "לשבת או לקחת?"
+   },
+   {
+    "who": "Léa",
+    "t": "À emporter. On a un train à dix heures !",
+    "en": "To take away. We have a train at ten!",
+    "he": "לקחת. יש לנו רכבת בעשר!",
+    "use": true
+   },
+   {
+    "who": "La boulangère",
+    "t": "Très bien. Vous payez comment ?",
+    "en": "Very good. How are you paying?",
+    "he": "בסדר גמור. איך משלמים?"
+   },
+   {
+    "who": "Léa",
+    "t": "Par carte… Ah non ! Je n'ai pas ma carte !",
+    "en": "By card… Oh no! I haven't got my card!",
+    "he": "בכרטיס… אוי, לא! אין לי את הכרטיס!"
+   },
+   {
+    "who": "Dani",
+    "t": "Ce n'est pas grave, je t'invite ! En espèces, s'il vous plaît.",
+    "en": "Never mind, it's my treat! In cash, please.",
+    "he": "לא נורא, אני מזמין! במזומן, בבקשה.",
+    "use": true
+   },
+   {
+    "who": "La boulangère",
+    "t": "Merci. Vous voulez le ticket ?",
+    "en": "Thank you. Do you want the receipt?",
+    "he": "תודה. אתם רוצים קבלה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Non, merci, ça va. Bonne journée, madame !",
+    "en": "No thanks, no need. Have a nice day, madam!",
+    "he": "לא, תודה, אין צורך. יום טוב, גברתי!",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Léa order?",
+     "he": "מה לאה מזמינה?"
+    },
+    "options": [
+     {
+      "en": "A croissant and a coffee",
+      "he": "קרואסון וקפה"
+     },
+     {
+      "en": "A baguette and two croissants",
+      "he": "באגט ושני קרואסונים"
+     },
+     {
+      "en": "Two coffees",
+      "he": "שני קפה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Why do they take everything away?",
+     "he": "למה הם לוקחים הכול איתם?"
+    },
+    "options": [
+     {
+      "en": "There are no free tables",
+      "he": "אין שולחנות פנויים"
+     },
+     {
+      "en": "It's cheaper",
+      "he": "זה יותר זול"
+     },
+     {
+      "en": "They have a train at ten",
+      "he": "יש להם רכבת בעשר"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Dani pay?",
+     "he": "למה דני משלם?"
+    },
+    "options": [
+     {
+      "en": "Léa hasn't got her card",
+      "he": "אין ללאה את הכרטיס שלה"
+     },
+     {
+      "en": "Léa has no cash",
+      "he": "אין ללאה מזומן"
+     },
+     {
+      "en": "The card reader doesn't work",
+      "he": "מכשיר הכרטיסים לא עובד"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     8,
+     9
+    ]
+   }
+  ]
+ },
+ "fr33": {
+  "title": {
+   "en": "The wrong day",
+   "he": "היום הלא נכון"
+  },
+  "lines": [
+   {
+    "who": "Une voix",
+    "t": "Le train de dix heures pour Lyon a vingt minutes de retard.",
+    "en": "The ten o'clock train to Lyon is twenty minutes late.",
+    "he": "הרכבת של עשר לליון מאחרת בעשרים דקות."
+   },
+   {
+    "who": "Léa",
+    "t": "Vingt minutes ? Ce n'est pas grave. On a les croissants !",
+    "en": "Twenty minutes? Never mind. We've got the croissants!",
+    "he": "עשרים דקות? לא נורא. יש לנו את הקרואסונים!"
+   },
+   {
+    "who": "Dani",
+    "t": "Pardon, monsieur, le train pour Lyon part de quel quai ?",
+    "en": "Excuse me, sir, which platform does the train to Lyon leave from?",
+    "he": "סליחה, אדוני, מאיזה רציף יוצאת הרכבת לליון?",
+    "use": true
+   },
+   {
+    "who": "Un employé",
+    "t": "De la voie six, là-bas.",
+    "en": "From platform six, over there.",
+    "he": "מרציף שש, שם."
+   },
+   {
+    "who": "Dani",
+    "t": "Merci ! Et il arrive à quelle heure à Lyon ?",
+    "en": "Thanks! And what time does it get to Lyon?",
+    "he": "תודה! ובאיזו שעה היא מגיעה לליון?",
+    "use": true
+   },
+   {
+    "who": "Un employé",
+    "t": "À une heure et quart.",
+    "en": "At a quarter past one.",
+    "he": "באחת ורבע."
+   },
+   {
+    "who": "Léa",
+    "t": "Dani, voiture trois, place vingt. C'est ici !",
+    "en": "Dani, coach three, seat twenty. It's here!",
+    "he": "דני, קרון שלוש, מקום עשרים. זה כאן!"
+   },
+   {
+    "who": "Dani",
+    "t": "Pardon, madame… Excusez-moi, c'est ma place.",
+    "en": "Sorry, madam… Excuse me, that's my seat.",
+    "he": "סליחה, גברתי… סליחה, זה המקום שלי."
+   },
+   {
+    "who": "Une dame",
+    "t": "Votre place ? Mais non ! Mon billet, c'est voiture trois, place vingt.",
+    "en": "Your seat? No! My ticket says coach three, seat twenty.",
+    "he": "המקום שלך? ממש לא! בכרטיס שלי כתוב קרון שלוש, מקום עשרים."
+   },
+   {
+    "who": "Dani",
+    "t": "Et mon billet… Léa ! Mon billet, c'est pour demain !",
+    "en": "And my ticket… Léa! My ticket is for tomorrow!",
+    "he": "והכרטיס שלי… לאה! הכרטיס שלי הוא למחר!",
+    "use": true
+   },
+   {
+    "who": "Une dame",
+    "t": "Ce n'est pas grave. Cette place, à côté de moi, est libre.",
+    "en": "Never mind. This seat, next to me, is free.",
+    "he": "לא נורא. המקום הזה, לידי, פנוי.",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Merci, madame ! Dani… maintenant, c'est moi qui prends les billets !",
+    "en": "Thank you, madam! Dani… from now on, I'm the one who buys the tickets!",
+    "he": "תודה, גברתי! דני… מעכשיו, אני קונה את הכרטיסים!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "How late is the ten o'clock train?",
+     "he": "בכמה מאחרת הרכבת של עשר?"
+    },
+    "options": [
+     {
+      "en": "Ten minutes",
+      "he": "עשר דקות"
+     },
+     {
+      "en": "Twenty minutes",
+      "he": "עשרים דקות"
+     },
+     {
+      "en": "An hour",
+      "he": "שעה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     0
+    ]
+   },
+   {
+    "q": {
+     "en": "What is wrong with Dani's ticket?",
+     "he": "מה הבעיה עם הכרטיס של דני?"
+    },
+    "options": [
+     {
+      "en": "It's for another city",
+      "he": "הוא לעיר אחרת"
+     },
+     {
+      "en": "It's for coach six",
+      "he": "הוא לקרון שש"
+     },
+     {
+      "en": "It's for tomorrow",
+      "he": "הוא למחר"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9
+    ]
+   },
+   {
+    "q": {
+     "en": "Where does Dani sit in the end?",
+     "he": "איפה דני יושב בסוף?"
+    },
+    "options": [
+     {
+      "en": "Next to the woman",
+      "he": "ליד האישה"
+     },
+     {
+      "en": "In Léa's seat",
+      "he": "במקום של לאה"
+     },
+     {
+      "en": "Nowhere: he stands",
+      "he": "בשום מקום: הוא עומד"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     10
+    ]
+   }
+  ]
+ },
+ "fr34": {
+  "title": {
+   "en": "The wifi password",
+   "he": "הסיסמה של הוויי-פיי"
+  },
+  "lines": [
+   {
+    "who": "Le réceptionniste",
+    "t": "Bonsoir ! Vous avez une réservation ?",
+    "en": "Good evening! Do you have a booking?",
+    "he": "ערב טוב! יש לכם הזמנה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Oui, j'ai réservé au nom de Dani : une chambre pour Léa, et une pour moi.",
+    "en": "Yes, I booked under the name Dani: a room for Léa, and one for me.",
+    "he": "כן, הזמנתי על השם דני: חדר אחד ללאה, ואחד בשבילי.",
+    "use": true
+   },
+   {
+    "who": "Le réceptionniste",
+    "t": "Voici les clés. C'est au premier étage.",
+    "en": "Here are the keys. It's on the first floor.",
+    "he": "הנה המפתחות. זה בקומה הראשונה.",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Merci. Le petit-déjeuner est compris ?",
+    "en": "Thanks. Is breakfast included?",
+    "he": "תודה. ארוחת הבוקר כלולה?"
+   },
+   {
+    "who": "Le réceptionniste",
+    "t": "Oui, de sept heures à dix heures.",
+    "en": "Yes, from seven to ten.",
+    "he": "כן, משבע עד עשר."
+   },
+   {
+    "who": "Dani",
+    "t": "Et c'est quoi, le code wifi ?",
+    "en": "And what's the wifi password?",
+    "he": "ומה הסיסמה של הוויי-פיי?"
+   },
+   {
+    "who": "Le réceptionniste",
+    "t": "C'est « bonjour », en un mot.",
+    "en": "It's \"bonjour\", one word.",
+    "he": "זה \"bonjour\", במילה אחת."
+   },
+   {
+    "who": "Dani",
+    "t": "Léa, le wifi ne marche pas ! Et il n'y a pas d'eau chaude !",
+    "en": "Léa, the wifi isn't working! And there's no hot water!",
+    "he": "לאה, הוויי-פיי לא עובד! ואין מים חמים!",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Le code, c'est « bonjour ». Tu as écrit quoi ?",
+    "en": "The password is \"bonjour\". What did you type?",
+    "he": "הסיסמה היא \"bonjour\". מה כתבת?"
+   },
+   {
+    "who": "Dani",
+    "t": "Euh… « bonsoir ». C'est le soir !",
+    "en": "Um… \"bonsoir\". It's evening!",
+    "he": "אה… \"bonsoir\". עכשיו ערב!"
+   },
+   {
+    "who": "Léa",
+    "t": "Dani !… Bon. Et l'eau chaude ?",
+    "en": "Dani!… Right. And the hot water?",
+    "he": "דני!… טוב. ומה עם המים החמים?"
+   },
+   {
+    "who": "Dani",
+    "t": "Ça, je ne sais pas. Je peux avoir une autre chambre, peut-être ?",
+    "en": "That I don't know. Maybe I can have another room?",
+    "he": "את זה אני לא יודע. אולי אפשר לקבל חדר אחר?",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Is breakfast included?",
+     "he": "ארוחת הבוקר כלולה?"
+    },
+    "options": [
+     {
+      "en": "Yes, from seven to ten",
+      "he": "כן, משבע עד עשר"
+     },
+     {
+      "en": "No, it costs ten euros",
+      "he": "לא, היא עולה עשרה אירו"
+     },
+     {
+      "en": "Only on Sundays",
+      "he": "רק בימי ראשון"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Why doesn't the wifi work?",
+     "he": "למה הוויי-פיי לא עובד?"
+    },
+    "options": [
+     {
+      "en": "The hotel has no wifi",
+      "he": "אין במלון וויי-פיי"
+     },
+     {
+      "en": "Dani typed \"bonsoir\" instead of \"bonjour\"",
+      "he": "דני הקליד \"bonsoir\" במקום \"bonjour\""
+     },
+     {
+      "en": "The password has changed",
+      "he": "הסיסמה השתנתה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     6,
+     8,
+     9
+    ]
+   },
+   {
+    "q": {
+     "en": "What other problem is there in the room?",
+     "he": "איזו בעיה נוספת יש בחדר?"
+    },
+    "options": [
+     {
+      "en": "The key doesn't work",
+      "he": "המפתח לא עובד"
+     },
+     {
+      "en": "There are no towels",
+      "he": "אין מגבות"
+     },
+     {
+      "en": "There's no hot water",
+      "he": "אין מים חמים"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     7
+    ]
+   }
+  ]
+ },
+ "fr35": {
+  "title": {
+   "en": "A bad line",
+   "he": "קו גרוע"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Allô ?",
+    "en": "Hello?",
+    "he": "הלו?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Allô, Dani ? C'est Hugo ! Tu es où ?",
+    "en": "Hello, Dani? It's Hugo! Where are you?",
+    "he": "הלו, דני? זה הוגו! איפה אתה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Je suis à Lyon, avec Léa. Pardon, je t'entends mal !",
+    "en": "I'm in Lyon, with Léa. Sorry, I can't hear you well!",
+    "he": "אני בליון, עם לאה. סליחה, אני לא שומע אותך טוב!",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Et là, tu m'entends ? Je suis chez Monique.",
+    "en": "And now, can you hear me? I'm at Monique's.",
+    "he": "ועכשיו, אתה שומע אותי? אני אצל מוניק."
+   },
+   {
+    "who": "Dani",
+    "t": "Oui, oui ! Qu'est-ce qu'il y a ?",
+    "en": "Yes, yes! What's up?",
+    "he": "כן, כן! מה יש?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Tu as eu mon message ? Samedi, Monique nous invite à dîner !",
+    "en": "Did you get my message? On Saturday, Monique is inviting us to dinner!",
+    "he": "קיבלת את ההודעה שלי? בשבת מוניק מזמינה אותנו לארוחת ערב!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Samedi ? Ça coupe, Hugo… Je n'ai plus de batterie ! Je te rappelle !",
+    "en": "Saturday? You're breaking up, Hugo… I'm out of battery! I'll call you back!",
+    "he": "בשבת? זה נקטע, הוגו… נגמרה לי הסוללה! אני חוזר אליך!",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Dani ? Allô ? Allô ?",
+    "en": "Dani? Hello? Hello?",
+    "he": "דני? הלו? הלו?"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Alors ? Il vient samedi ?",
+    "en": "So? Is he coming on Saturday?",
+    "he": "נו? הוא בא בשבת?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Je ne sais pas : il n'a plus de batterie ! Je lui envoie un message.",
+    "en": "I don't know: his battery's dead! I'll send him a message.",
+    "he": "אני לא יודע: נגמרה לו הסוללה! אני אשלח לו הודעה.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Hugo, désolé, plus de batterie ! Samedi, avec plaisir. Tu peux le dire à Monique ?",
+    "en": "Hugo, sorry, no battery left! Saturday — I'd love to. Can you tell Monique?",
+    "he": "הוגו, סליחה, נגמרה הסוללה! בשבת — בשמחה. אתה יכול להגיד את זה למוניק?"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Super ! Et Léa ? Elle vient aussi ?",
+    "en": "Great! And Léa? Is she coming too?",
+    "he": "מעולה! ולאה? גם היא באה?"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where is Dani when Hugo calls?",
+     "he": "איפה דני כשהוגו מתקשר?"
+    },
+    "options": [
+     {
+      "en": "At Monique's café",
+      "he": "בבית הקפה של מוניק"
+     },
+     {
+      "en": "In Lyon, with Léa",
+      "he": "בליון, עם לאה"
+     },
+     {
+      "en": "At home",
+      "he": "בבית"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "What was Hugo's message about?",
+     "he": "על מה הייתה ההודעה של הוגו?"
+    },
+    "options": [
+     {
+      "en": "Monique is inviting them to dinner on Saturday",
+      "he": "מוניק מזמינה אותם לארוחת ערב בשבת"
+     },
+     {
+      "en": "Hugo has lost his phone",
+      "he": "הוגו איבד את הטלפון"
+     },
+     {
+      "en": "The café is closed on Saturday",
+      "he": "בית הקפה סגור בשבת"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does the call end?",
+     "he": "למה השיחה נגמרת?"
+    },
+    "options": [
+     {
+      "en": "Hugo has to go",
+      "he": "הוגו צריך ללכת"
+     },
+     {
+      "en": "Léa takes the phone",
+      "he": "לאה לוקחת את הטלפון"
+     },
+     {
+      "en": "Dani's battery dies",
+      "he": "נגמרת לדני הסוללה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6,
+     9
+    ]
+   }
+  ]
+ },
+ "fr36": {
+  "title": {
+   "en": "Stolen?",
+   "he": "גנבו?"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Hugo ? Ça va ? Qu'est-ce qu'il y a ?",
+    "en": "Hugo? Are you OK? What's the matter?",
+    "he": "הוגו? אתה בסדר? מה קרה?"
+   },
+   {
+    "who": "Hugo",
+    "t": "On m'a volé mon portefeuille ! Dans le métro, ce matin.",
+    "en": "My wallet has been stolen! On the metro, this morning.",
+    "he": "גנבו לי את הארנק! במטרו, הבוקר.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Encore ? Tu ne l'as pas perdu ?",
+    "en": "Again? You didn't lose it?",
+    "he": "שוב? לא איבדת אותו?",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Non ! Il y avait beaucoup de monde, et tout à coup, il n'était plus là !",
+    "en": "No! There were lots of people, and suddenly it wasn't there any more!",
+    "he": "לא! היו המון אנשים, ופתאום הוא כבר לא היה שם!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Il y avait quoi, dans ton portefeuille ?",
+    "en": "What was in your wallet?",
+    "he": "מה היה בארנק שלך?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Ma carte, vingt euros… et mon passeport !",
+    "en": "My card, twenty euros… and my passport!",
+    "he": "הכרטיס שלי, עשרים אירו… והדרכון שלי!"
+   },
+   {
+    "who": "Dani",
+    "t": "Ton passeport ? C'est urgent ! Il faut aller au commissariat.",
+    "en": "Your passport? It's urgent! We have to go to the police station.",
+    "he": "הדרכון שלך? זה דחוף! צריך ללכת לתחנת המשטרה.",
+    "use": true
+   },
+   {
+    "who": "Un policier",
+    "t": "Bonjour, monsieur. Qu'est-ce qu'on vous a volé ?",
+    "en": "Hello, sir. What was stolen from you?",
+    "he": "שלום, אדוני. מה גנבו לך?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Mon portefeuille, avec mon passeport. Je voudrais porter plainte.",
+    "en": "My wallet, with my passport. I'd like to report it.",
+    "he": "את הארנק שלי, עם הדרכון. הייתי רוצה להגיש תלונה."
+   },
+   {
+    "who": "Un policier",
+    "t": "Très bien. Votre nom, s'il vous plaît ?",
+    "en": "Very well. Your name, please?",
+    "he": "בסדר. השם שלך, בבקשה?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Hugo… Pardon, un moment. Allô, Léa ? … Quoi ? Mon portefeuille est chez toi ?",
+    "en": "Hugo… Sorry, one moment. Hello, Léa? … What? My wallet is at your place?",
+    "he": "הוגו… סליחה, רגע. הלו, לאה? … מה? הארנק שלי אצלך?"
+   },
+   {
+    "who": "Dani",
+    "t": "Hugo ! Encore !",
+    "en": "Hugo! Again!",
+    "he": "הוגו! שוב!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where does Hugo think his wallet was stolen?",
+     "he": "איפה הוגו חושב שגנבו לו את הארנק?"
+    },
+    "options": [
+     {
+      "en": "At the station",
+      "he": "בתחנת הרכבת"
+     },
+     {
+      "en": "On the metro",
+      "he": "במטרו"
+     },
+     {
+      "en": "At Léa's",
+      "he": "אצל לאה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "Why is it urgent?",
+     "he": "למה זה דחוף?"
+    },
+    "options": [
+     {
+      "en": "His passport was in the wallet",
+      "he": "הדרכון שלו היה בארנק"
+     },
+     {
+      "en": "There was a lot of money in it",
+      "he": "היה בו הרבה כסף"
+     },
+     {
+      "en": "His keys were in it",
+      "he": "המפתחות שלו היו בו"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Where is the wallet in the end?",
+     "he": "איפה הארנק בסוף?"
+    },
+    "options": [
+     {
+      "en": "At the police station",
+      "he": "בתחנת המשטרה"
+     },
+     {
+      "en": "On the metro",
+      "he": "במטרו"
+     },
+     {
+      "en": "At Léa's",
+      "he": "אצל לאה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     10
+    ]
+   }
+  ]
+ },
+ "fr37": {
+  "title": {
+   "en": "The man in the black jacket",
+   "he": "האיש עם הז׳קט השחור"
+  },
+  "lines": [
+   {
+    "who": "Madame Martin",
+    "t": "Dani, tu vois l'homme avec la veste noire, là-bas ?",
+    "en": "Dani, do you see the man in the black jacket, over there?",
+    "he": "דני, אתה רואה את האיש עם הז׳קט השחור, שם?"
+   },
+   {
+    "who": "Dani",
+    "t": "Le grand, avec la barbe ? Oui. Pourquoi ?",
+    "en": "The tall one, with the beard? Yes. Why?",
+    "he": "הגבוה, עם הזקן? כן. למה?"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Il vient ici depuis lundi. Il prend un café, et il attend.",
+    "en": "He's been coming here since Monday. He has a coffee, and he waits.",
+    "he": "הוא בא לכאן מיום שני. הוא לוקח קפה, ומחכה.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Il est comment ? Il est sympa ?",
+    "en": "What's he like? Is he nice?",
+    "he": "איך הוא? הוא נחמד?"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Très sympa ! Il a environ soixante ans, il a les yeux bleus, et il porte des lunettes.",
+    "en": "Very nice! He's about sixty, he has blue eyes, and he wears glasses.",
+    "he": "נחמד מאוד! הוא בערך בן שישים, יש לו עיניים כחולות, והוא מרכיב משקפיים.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Un moment… Il ressemble à Hugo !",
+    "en": "Wait a moment… He looks like Hugo!",
+    "he": "רגע… הוא דומה להוגו!",
+    "use": true
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Hugo n'a pas de barbe !",
+    "en": "Hugo hasn't got a beard!",
+    "he": "להוגו אין זקן!"
+   },
+   {
+    "who": "Dani",
+    "t": "Non, mais il a les yeux bleus, et il est grand aussi.",
+    "en": "No, but he has blue eyes, and he's tall too.",
+    "he": "לא, אבל יש לו עיניים כחולות, והוא גם גבוה.",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Salut, Dani ! Bonjour, Monique !… Mais… c'est mon père !",
+    "en": "Hi, Dani! Hello, Monique!… But… it's my father!",
+    "he": "היי, דני! שלום, מוניק!… אבל… זה אבא שלי!"
+   },
+   {
+    "who": "L'homme",
+    "t": "Bonjour, Hugo ! Je t'appelle depuis lundi ! Tu as perdu ton téléphone ?",
+    "en": "Hello, Hugo! I've been calling you since Monday! Have you lost your phone?",
+    "he": "שלום, הוגו! אני מתקשר אליך מיום שני! איבדת את הטלפון?",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Euh… oui. Dani, Monique : c'est mon père !",
+    "en": "Um… yes. Dani, Monique: this is my father!",
+    "he": "אה… כן. דני, מוניק: זה אבא שלי!"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Enchantée, monsieur ! Hugo vous ressemble beaucoup !",
+    "en": "Nice to meet you! Hugo looks a lot like you!",
+    "he": "נעים מאוד, אדוני! הוגו מאוד דומה לך!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What is the man in the black jacket like, according to Monique?",
+     "he": "איך האיש עם הז׳קט השחור, לפי מוניק?"
+    },
+    "options": [
+     {
+      "en": "Young and shy",
+      "he": "צעיר וביישן"
+     },
+     {
+      "en": "Very nice, and about sixty",
+      "he": "נחמד מאוד, ובערך בן שישים"
+     },
+     {
+      "en": "Unfriendly",
+      "he": "לא נחמד"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Who does Dani think the man looks like?",
+     "he": "למי דני חושב שהאיש דומה?"
+    },
+    "options": [
+     {
+      "en": "Hugo",
+      "he": "להוגו"
+     },
+     {
+      "en": "Thomas",
+      "he": "לתומא"
+     },
+     {
+      "en": "Dani's father",
+      "he": "לאבא של דני"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Why has Hugo's father been waiting at the café?",
+     "he": "למה אבא של הוגו מחכה בבית הקפה?"
+    },
+    "options": [
+     {
+      "en": "He likes the coffee",
+      "he": "הוא אוהב את הקפה"
+     },
+     {
+      "en": "He is waiting for Monique",
+      "he": "הוא מחכה למוניק"
+     },
+     {
+      "en": "Hugo has lost his phone and does not answer",
+      "he": "הוגו איבד את הטלפון ולא עונה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fr38": {
+  "title": {
+   "en": "Dinner at Léa's",
+   "he": "ארוחת ערב אצל לאה"
+  },
+  "lines": [
+   {
+    "who": "Léa",
+    "t": "Dani, encore du fromage ? Tu en veux ?",
+    "en": "Dani, more cheese? Do you want some?",
+    "he": "דני, עוד גבינה? אתה רוצה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Merci, je n'en veux plus. J'ai trop mangé !",
+    "en": "Thanks, I don't want any more. I've eaten too much!",
+    "he": "תודה, אני לא רוצה עוד. אכלתי יותר מדי!",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Et toi, Hugo ? Un café ?",
+    "en": "And you, Hugo? A coffee?",
+    "he": "ואתה, הוגו? קפה?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Non, merci. Je ne bois jamais de café après huit heures.",
+    "en": "No, thanks. I never drink coffee after eight.",
+    "he": "לא, תודה. אני אף פעם לא שותה קפה אחרי שמונה.",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Du vin, alors ? Ah… il n'y en a plus !",
+    "en": "Some wine, then? Oh… there's none left!",
+    "he": "יין, אז? אה… לא נשאר!"
+   },
+   {
+    "who": "Hugo",
+    "t": "Ce n'est pas grave. Tu vas à Lyon samedi ?",
+    "en": "Never mind. Are you going to Lyon on Saturday?",
+    "he": "לא נורא. את נוסעת לליון בשבת?"
+   },
+   {
+    "who": "Léa",
+    "t": "Oui, j'y vais avec Thomas. Hugo, tu connais Lyon ?",
+    "en": "Yes, I'm going with Thomas. Hugo, do you know Lyon?",
+    "he": "כן, אני נוסעת לשם עם תומא. הוגו, אתה מכיר את ליון?",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "À Lyon ? Non, je n'y suis jamais allé.",
+    "en": "Lyon? No, I've never been there.",
+    "he": "ליון? לא, אף פעם לא הייתי שם.",
+    "use": true,
+    "alt": [
+     "À Lyon ? Non, je n'y suis jamais allée."
+    ]
+   },
+   {
+    "who": "Dani",
+    "t": "Moi, j'y suis allé avec Léa… et je ne prends plus le train sans elle !",
+    "en": "I went there with Léa… and I don't take the train without her any more!",
+    "he": "אני הייתי שם עם לאה… ואני כבר לא נוסע ברכבת בלעדיה!",
+    "alt": [
+     "Moi, j'y suis allée avec Léa… et je ne prends plus le train sans elle !"
+    ]
+   },
+   {
+    "who": "Léa",
+    "t": "C'est vrai ! Il avait un billet… pour un autre jour !",
+    "en": "That's true! He had a ticket… for another day!",
+    "he": "נכון! היה לו כרטיס… ליום אחר!"
+   },
+   {
+    "who": "Hugo",
+    "t": "Et il n'y a plus de pain ? J'ai encore faim !",
+    "en": "And is there no more bread? I'm still hungry!",
+    "he": "ואין כבר לחם? אני עוד רעב!"
+   },
+   {
+    "who": "Léa",
+    "t": "Oui, il y en a encore. Voilà !",
+    "en": "Yes, there's still some. Here you go!",
+    "he": "כן, יש עוד. בבקשה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why doesn't Hugo want a coffee?",
+     "he": "למה הוגו לא רוצה קפה?"
+    },
+    "options": [
+     {
+      "en": "He never drinks coffee after eight",
+      "he": "הוא אף פעם לא שותה קפה אחרי שמונה"
+     },
+     {
+      "en": "He doesn't like coffee",
+      "he": "הוא לא אוהב קפה"
+     },
+     {
+      "en": "There's no coffee left",
+      "he": "לא נשאר קפה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Who has never been to Lyon?",
+     "he": "מי אף פעם לא היה בליון?"
+    },
+    "options": [
+     {
+      "en": "Dani",
+      "he": "דני"
+     },
+     {
+      "en": "Hugo",
+      "he": "הוגו"
+     },
+     {
+      "en": "Thomas",
+      "he": "תומא"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "Why doesn't Dani take the train without Léa any more?",
+     "he": "למה דני כבר לא נוסע ברכבת בלי לאה?"
+    },
+    "options": [
+     {
+      "en": "He always gets lost",
+      "he": "הוא תמיד הולך לאיבוד"
+     },
+     {
+      "en": "The train is too expensive",
+      "he": "הרכבת יקרה מדי"
+     },
+     {
+      "en": "Once he had a ticket for another day",
+      "he": "פעם היה לו כרטיס ליום אחר"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     8,
+     9
+    ]
+   }
+  ]
+ },
+ "fr39": {
+  "title": {
+   "en": "Noa at the hotel",
+   "he": "נועה במלון"
+  },
+  "lines": [
+   {
+    "who": "Noa",
+    "t": "Bonsoir, monsieur. Excusez-moi, ce serait possible de changer de chambre ?",
+    "en": "Good evening. Excuse me, would it be possible to change rooms?",
+    "he": "ערב טוב, אדוני. סליחה, יהיה אפשר להחליף חדר?"
+   },
+   {
+    "who": "Le réceptionniste",
+    "t": "Il y a un problème avec la chambre ?",
+    "en": "Is there a problem with the room?",
+    "he": "יש בעיה עם החדר?"
+   },
+   {
+    "who": "Noa",
+    "t": "Oui, la clim ne marche pas, et il fait très chaud.",
+    "en": "Yes, the air conditioning doesn't work, and it's very hot.",
+    "he": "כן, המזגן לא עובד, וחם מאוד.",
+    "use": true
+   },
+   {
+    "who": "Le réceptionniste",
+    "t": "Je suis désolé. Vous pouvez prendre la chambre douze. Voici la clé.",
+    "en": "I'm sorry. You can take room twelve. Here's the key.",
+    "he": "אני מצטער. את יכולה לקחת את חדר שתים-עשרה. הנה המפתח.",
+    "use": true
+   },
+   {
+    "who": "Noa",
+    "t": "Merci ! Et vous auriez un verre d'eau, s'il vous plaît ?",
+    "en": "Thank you! And would you have a glass of water, please?",
+    "he": "תודה! ויש לך אולי כוס מים, בבקשה?"
+   },
+   {
+    "who": "Le réceptionniste",
+    "t": "Bien sûr ! Voilà.",
+    "en": "Of course! Here you are.",
+    "he": "בטח! בבקשה."
+   },
+   {
+    "who": "Noa",
+    "t": "Vous êtes très gentil. Demain, pourriez-vous m'appeler un taxi pour huit heures ?",
+    "en": "You're very kind. Tomorrow, could you call me a taxi for eight?",
+    "he": "אתה נחמד מאוד. מחר, תוכל להזמין לי מונית לשמונה?",
+    "use": true
+   },
+   {
+    "who": "Le réceptionniste",
+    "t": "Bien sûr, madame. Pour aller où ?",
+    "en": "Of course, madam. Where to?",
+    "he": "בטח, גברתי. לאן?"
+   },
+   {
+    "who": "Noa",
+    "t": "À la gare du Nord. Je vais à Londres.",
+    "en": "To the Gare du Nord. I'm going to London.",
+    "he": "לגאר דו נור. אני נוסעת ללונדון."
+   },
+   {
+    "who": "Noa",
+    "t": "Dani ? C'est Noa. Tu pourrais venir à l'hôtel demain à sept heures ? J'ai beaucoup de bagages…",
+    "en": "Dani? It's Noa. Could you come to the hotel tomorrow at seven? I've got a lot of luggage…",
+    "he": "דני? זאת נועה. תוכל לבוא למלון מחר בשבע? יש לי הרבה מזוודות…",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Sept heures ? C'est tôt ! Huit heures, ce serait mieux…",
+    "en": "Seven? That's early! Eight would be better…",
+    "he": "שבע? זה מוקדם! שמונה יהיה יותר טוב…"
+   },
+   {
+    "who": "Noa",
+    "t": "Mon taxi est à huit heures ! S'il te plaît, Dani… ce serait très gentil !",
+    "en": "My taxi is at eight! Please, Dani… that would be very kind!",
+    "he": "המונית שלי בשמונה! בבקשה, דני… זה יהיה נחמד מאוד!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does Noa want another room?",
+     "he": "למה נועה רוצה חדר אחר?"
+    },
+    "options": [
+     {
+      "en": "It's noisy",
+      "he": "יש רעש"
+     },
+     {
+      "en": "There's no hot water",
+      "he": "אין מים חמים"
+     },
+     {
+      "en": "The air conditioning doesn't work",
+      "he": "המזגן לא עובד"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Noa ask for tomorrow morning?",
+     "he": "מה נועה מבקשת למחר בבוקר?"
+    },
+    "options": [
+     {
+      "en": "A taxi at eight",
+      "he": "מונית בשמונה"
+     },
+     {
+      "en": "Breakfast at eight",
+      "he": "ארוחת בוקר בשמונה"
+     },
+     {
+      "en": "A glass of water",
+      "he": "כוס מים"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Noa call Dani?",
+     "he": "למה נועה מתקשרת לדני?"
+    },
+    "options": [
+     {
+      "en": "To have dinner together",
+      "he": "כדי לאכול יחד ארוחת ערב"
+     },
+     {
+      "en": "To ask him to come and help with her luggage",
+      "he": "כדי לבקש שיבוא לעזור לה עם המזוודות"
+     },
+     {
+      "en": "To say goodbye",
+      "he": "כדי להיפרד"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     9
+    ]
+   }
+  ]
+ },
+ "fr40": {
+  "title": {
+   "en": "Lyon or the sea?",
+   "he": "ליון או הים?"
+  },
+  "lines": [
+   {
+    "who": "Léa",
+    "t": "Ce week-end, on va à Lyon ou à la mer ? Hugo, qu'est-ce que tu en penses ?",
+    "en": "This weekend, shall we go to Lyon or to the sea? Hugo, what do you think?",
+    "he": "בסוף השבוע, נוסעים לליון או לים? הוגו, מה אתה חושב?"
+   },
+   {
+    "who": "Hugo",
+    "t": "À mon avis, la mer. Il va faire très beau !",
+    "en": "If you ask me, the sea. The weather's going to be lovely!",
+    "he": "לדעתי, הים. יהיה מזג אוויר נהדר!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Je ne suis pas d'accord. La mer, c'est loin, et le train est cher.",
+    "en": "I don't agree. The sea is far, and the train is expensive.",
+    "he": "אני לא מסכים. הים רחוק, והרכבת יקרה.",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Pourquoi tu dis ça ? Ce n'est pas loin : il faut deux heures en train.",
+    "en": "Why do you say that? It's not far: it's two hours by train.",
+    "he": "למה אתה אומר את זה? זה לא רחוק: זה שעתיים ברכבת.",
+    "use": true
+   },
+   {
+    "who": "Léa",
+    "t": "Lyon, c'est moins cher. Par contre, on y est déjà allés.",
+    "en": "Lyon is cheaper. On the other hand, we've already been there.",
+    "he": "ליון יותר זולה. מצד שני, כבר היינו שם.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Moi, j'adore Lyon : le fromage, le vin… et ta mère est très sympa !",
+    "en": "I love Lyon: the cheese, the wine… and your mother is really nice!",
+    "he": "אני מת על ליון: הגבינה, היין… ואמא שלך ממש נחמדה!"
+   },
+   {
+    "who": "Léa",
+    "t": "Merci ! Mais franchement, je pense que Hugo a raison. Il fait chaud, donc la mer, c'est une bonne idée.",
+    "en": "Thanks! But honestly, I think Hugo's right. It's hot, so the sea is a good idea.",
+    "he": "תודה! אבל בכנות, אני חושבת שהוגו צודק. חם, אז הים זה רעיון טוב."
+   },
+   {
+    "who": "Dani",
+    "t": "Bon, d'accord, vous avez raison. Donc on va à la mer !",
+    "en": "OK, fine, you're right. So we're going to the sea!",
+    "he": "טוב, בסדר, אתם צודקים. אז נוסעים לים!",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Super ! Je prends les billets.",
+    "en": "Great! I'll get the tickets.",
+    "he": "מעולה! אני אקנה את הכרטיסים."
+   },
+   {
+    "who": "Léa",
+    "t": "Toi ? Tu es sûr ? Et ton téléphone ? Et ton portefeuille ?",
+    "en": "You? Are you sure? What about your phone? And your wallet?",
+    "he": "אתה? אתה בטוח? ומה עם הטלפון שלך? והארנק?"
+   },
+   {
+    "who": "Hugo",
+    "t": "Mais je n'ai jamais rien perdu, moi !",
+    "en": "But I've never lost anything!",
+    "he": "אבל אני אף פעם לא איבדתי כלום!"
+   },
+   {
+    "who": "Dani",
+    "t": "Ah bon ? Léa… à mon avis, c'est toi qui prends les billets !",
+    "en": "Really? Léa… if you ask me, you're getting the tickets!",
+    "he": "באמת? לאה… לדעתי, את קונה את הכרטיסים!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does Hugo want to go to the sea?",
+     "he": "למה הוגו רוצה לנסוע לים?"
+    },
+    "options": [
+     {
+      "en": "It's cheaper",
+      "he": "זה יותר זול"
+     },
+     {
+      "en": "The weather is going to be very nice",
+      "he": "יהיה מזג אוויר נהדר"
+     },
+     {
+      "en": "He has never been there",
+      "he": "הוא אף פעם לא היה שם"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What is Lyon's drawback, according to Léa?",
+     "he": "מה החיסרון של ליון, לפי לאה?"
+    },
+    "options": [
+     {
+      "en": "They've already been there",
+      "he": "הם כבר היו שם"
+     },
+     {
+      "en": "It's too far",
+      "he": "היא רחוקה מדי"
+     },
+     {
+      "en": "It's expensive",
+      "he": "היא יקרה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Who should get the tickets, according to Dani?",
+     "he": "מי צריך לקנות את הכרטיסים, לפי דני?"
+    },
+    "options": [
+     {
+      "en": "Hugo",
+      "he": "הוגו"
+     },
+     {
+      "en": "Dani",
+      "he": "דני"
+     },
+     {
+      "en": "Léa",
+      "he": "לאה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     11
+    ]
+   }
+  ]
  }
 };

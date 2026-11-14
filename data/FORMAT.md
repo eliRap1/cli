@@ -143,6 +143,11 @@ export default {
 };
 ```
 
+`node tools/known.mjs <id> --stories` lists each story's words that its unit has not taught. Numbers, the course's
+`intl` words and the story's speakers pass, and a word with a capital after the first of its sentence passes as a
+name — except in German, where nouns have capitals too: there the speakers of all the course's conversations pass
+(a character may be named in another's story), and every other word, Berlin as much as Bahnhof, must be taught.
+
 `lines` (0-based) names the line(s) that answer a question: after a wrong answer those lines are highlighted
 in the text. A story is offered the day after its unit is finished. Up to three of its lines (3–9 words, not already an
 item) then return as transfer practice — chosen by `js/courses.js` `pickLines`: lines that say whole taught
@@ -168,8 +173,10 @@ order, a second way to say it), each different from `t`; never on an `nx` line. 
 
 The word blanked out of such a line (when it is filled in) is its longest word that is not a name or a place: not a
 speaker (`who`), not the stand-in Dani, not a common name or place, and not a word written with its capital after
-the first word of a sentence (in German, where nouns have capitals too: not a word that never follows an article,
-is not taught as a word of its own, and is written the same in the line's English, such as Berlin or Potsdam).
+the first word of a sentence. In German, where nouns have capitals too, not a word that no item teaches and that only
+ever appears with its capital after the first word of a sentence in the conversations and texts (Berlin, Potsdam,
+Goethestraße — and so no untaught noun either), nor one the line's English writes the same with its capital, unless
+an item teaches it with another English word ("Ich bin Ingenieurin." / "I'm an engineer.": a word, not a name).
 
 ## Graded library — `data/<id>-library.js`
 

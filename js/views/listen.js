@@ -78,10 +78,11 @@ function pauseIcon(size = 34) {
 // A retelling offered after a story (or text) heard again, where js/fluency.js would offer one: a course that
 // speaks (not the literacy course), a learner whose speaking still needs work, not passed over with "Not now"
 // today, at most once a week (F.dailyOffer, the daily plan's own rules; the session's length does not matter
-// here), and something heard at least twice with words to retell (F.retellSources).
-export function retellOffered(course, cs, src, now = Date.now()) {
+// here), and something heard at least twice with words to retell (F.retellSources). heard: this time it was
+// heard, not read (sound off, or "Read it instead") — as in the daily plan, no retelling follows a reading.
+export function retellOffered(course, cs, src, { now = Date.now(), heard = true } = {}) {
   if (!F.fits(course) || !src) return false;
-  const { why, next } = F.dailyOffer('retell', cs, { minutes: F.minMinutes(F.RETELL_MS), audio: true, now });
+  const { why, next } = F.dailyOffer('retell', cs, { minutes: F.minMinutes(F.RETELL_MS), audio: heard, now });
   return !why && next <= dayStart(now) && F.retellSources(course, cs).some((s) => s.id === src.id);
 }
 
@@ -236,7 +237,7 @@ export function runListen({ src, course, cs, body, foot, audio, setEnter, kind =
     if (allRight) text.hidden = true;
     const showText = allRight ? h('button.btn.link.small', { type: 'button', onclick: (e) => { text.hidden = false; e.currentTarget.remove(); } }, t('lsShowText')) : null;
     // Heard twice or more now: told again in the learner's own words, three short rounds (B15).
-    const retellBox = retell && retellOffered(course, cs, src) ? h('div.ls-retell',
+    const retellBox = retell && retellOffered(course, cs, src, { heard: audioOn() && !readInstead }) ? h('div.ls-retell',
       h('p', t('lsRetellLead', { lang: course.name[state.ui] })),
       h('button.btn.ghost', { type: 'button', onclick: () => end({ xp: finished.xp, correct, total, retell: true }) }, icon('mic', 18), ' ', t('lsRetellGo'))) : null;
     show(h('div.card.story.ls-card', head(),

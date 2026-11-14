@@ -90,10 +90,15 @@ const INTENSIFIERS = new Set(['muy', 'tan', 'bastante', 'demasiado', 'un', 'poco
   'troppo', 'très', 'si', 'tellement', 'assez', 'peu', 'trop', 'bien', 'vraiment', 'super', 'очень', 'так', 'совсем', 'ужасно', 'sí', 'oui', 'sì', 'sim',
   'да', 'ya', 'todavía', 'já', 'ainda', 'déjà', 'encore', 'già', 'ancora', 'уже', 'ещё', 'еще']);
 const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// The language of a course, as the tables of this file key it: es, de, fr… (a course's id is its language; a
+// test's course may have an id of its own and say its language in `lang`).
+const langOf = (course) => String(course?.lang || course?.id || '').slice(0, 2).toLowerCase();
+// (courseId: a course id or a language, es or es-ES)
 export function otherGender(courseId, text, real = () => true) {
-  const me = FIRST_PERSON[courseId];
+  const id = String(courseId).slice(0, 2).toLowerCase();
+  const me = FIRST_PERSON[id];
   if (!me) return text;
-  const pats = (patternsCache[courseId] ||= [{ re: me.re }, ...(me.more || [])].map((p) => ({ re: new RegExp(p.re.source, 'gu'), cap: !!p.cap })));
+  const pats = (patternsCache[id] ||= [{ re: me.re }, ...(me.more || [])].map((p) => ({ re: new RegExp(p.re.source, 'gu'), cap: !!p.cap })));
   let out = String(text);
   const swapped = new Map();
   for (const { re, cap } of pats) {
@@ -245,17 +250,20 @@ function wordsIn(text) {
 }
 const isCap = (w) => /^\p{Lu}/u.test(w);
 // The names and places of a course (lower case), from what its texts show — a word written with a capital and
-// never in lower case anywhere in the course, that is also:
+// never in lower case anywhere in the course (nor glossed: a glossed word is one to learn), that is also:
 //   · a speaker (a `who`, without its title: Frau Weber → Weber; Бабушка, said "бабушка" in the lines, is a word),
 //     the stand-in Dani, or a common given name or place (grade.js knownName);
-//   · written with its capital in the English of the same line, after the first word (Berlin, Potsdam, Julia);
+//   · written with its capital in the English of the same line, after the first word (Berlin, Julia) — in German
+//     not a word an item teaches with another English word for it ("Ich bin Ingenieurin." / "I'm an engineer.");
 //   · or a word that only ever appears with a capital after the first of its sentence, in the conversations and
-//     texts only — no item teaches it (Londres, Potsdam).
+//     texts only — no item teaches it (Londres, Potsdam, Goethestraße). In German that is also a noun no item
+//     teaches: never the gap of a line either, as a word the learner was never taught.
 // German writes every noun with a capital, so there a word that follows an article (der Bahnhof, ein großes Bier,
-// kein Geld) or is taught as a word of its own ("das Taxi", "Deutsch") is a noun, whatever else holds.
+// kein Geld, das Tal) or is taught as a word of its own ("das Taxi", "Deutsch") is no speaker's or common name
+// (Tal, Bar) and no name by its English alone.
 export function namesOf(course, stories = {}) {
-  const de = String(course.lang || course.id || '').startsWith('de');
-  const cap = new Set(), low = new Set(), det = new Set(), taught = new Set(), inItems = new Set(), english = new Set();
+  const de = langOf(course) === 'de';
+  const seen = new Set(), cap = new Set(), low = new Set(), det = new Set(), taught = new Set(), inItems = new Set(), english = new Set(), translated = new Set();
   const who = new Set([STAND_IN.toLowerCase()]);
   for (const st of Object.values(stories || {})) {
     for (const l of st?.lines || []) {
@@ -280,18 +288,17 @@ export function namesOf(course, stories = {}) {
     for (const l of tx?.lines || []) texts.push([l.t, l.en, false]);
     Object.keys(tx?.gloss || {}).forEach((g) => glossed.add(g.toLowerCase()));
   }
-  const inStory = new Set();
   for (const [text, en, item] of texts) {
     // (the English words with a capital after the first of their sentence: Berlin, Julia — not I)
     const capsEn = new Set(wordsIn(en || '').filter((x) => !x.initial && isCap(x.w) && x.w !== 'I').map((x) => x.w));
-    const own = wordsIn(text);
-    // (…and whether one of them is not in the line itself: a place the English calls otherwise, München → Munich)
-    const other = [...capsEn].some((e) => !own.some((x) => x.w === e));
-    for (const { w, initial, prev } of own) {
+    // (every English word of an item, to tell a word it translates, engineer, from one it keeps, Berlin)
+    const allEn = item === true ? new Set(wordsIn(en || '').map((x) => x.w)) : null;
+    for (const { w, initial, prev } of wordsIn(text)) {
       const k = w.toLowerCase();
-      if (item === true) inItems.add(k);
+      if (item === true) { inItems.add(k); if (isCap(w) && !allEn.has(w)) translated.add(k); }
       if (!isCap(w)) { low.add(k); continue; }
-      if (!initial) { cap.add(k); if (item === 'story' && (!de || other)) inStory.add(k); }
+      seen.add(k);
+      if (!initial && item !== true) cap.add(k);
       if (capsEn.has(w)) english.add(k);
       // (an article before it, perhaps with an adjective or two between: ein großes Bier — but not "Das ist Berlin")
       let j = prev.length - 1;
@@ -300,14 +307,18 @@ export function namesOf(course, stories = {}) {
     }
   }
   const names = new Set();
-  for (const k of new Set([...who, ...cap, ...english])) {
-    if (low.has(k) || k.length < 2 || /^\p{N}/u.test(k) || TITLES.has(k) || glossed.has(k) || (de && (det.has(k) || taught.has(k)))) continue;
-    // (German nouns without an article — Ich bin Ingenieurin, Ich höre Radio — are no names: there only a word of
-    // the conversations whose line the English writes with another name in it)
-    if (who.has(k) || knownName(k) || english.has(k) || (!inItems.has(k) && (de ? inStory : cap).has(k))) names.add(k);
+  for (const k of new Set([...who, ...seen])) {
+    if (low.has(k) || k.length < 2 || /^\p{N}/u.test(k) || TITLES.has(k) || glossed.has(k)) continue;
+    const noun = de && (det.has(k) || taught.has(k));
+    const byEnglish = english.has(k) && !(de && translated.has(k));
+    if ((!noun && (who.has(k) || knownName(k) || byEnglish)) || (!inItems.has(k) && cap.has(k))) names.add(k);
   }
   return names;
 }
+// The word of an item to blank out where its data names none: its longest word — an elided word in its parts, so a
+// word and not an elision ("C'est à moi." → moi, "J'habite ici." → habite; the gap may still be the part after
+// the apostrophe, js/views/session.js clozeLine).
+export const clozeOf = (t) => String(t).split(/[\s'’]+/).map(stripEdge).reduce((a, b) => (b.length >= a.length ? b : a), '');
 // The word of a conversation line to blank out: its longest word that is not a name or a place, nor an
 // interjection — a whole word (Excusez or moi, not the hyphenated pair). Where the language does not capitalise
 // its nouns, a capitalised word after the first of its sentence is a name too. Only a line of names and nothing
@@ -375,6 +386,8 @@ export function buildCourse(raw, extra = {}) {
     drillItems: [], ownItems: [],
   };
   const stories = extra.stories || STORIES[raw.id] || {};
+  // (the language, for the tables of this file: es, de, fr…)
+  const lid = langOf(raw);
   let all = raw.units.concat(...(MORE_UNITS[raw.id] || []).map((part) => part.units));
   // order: the teaching order, when it differs from the order of the file (ids never change, so
   // progress is kept when units move).
@@ -403,10 +416,7 @@ export function buildCourse(raw, extra = {}) {
         g: x.g || null, hf: x.hf || null, me: x.me || null,
         words: words.length,
       };
-      if (item.k !== 'l' && words.length >= 3) {
-        item.c = x.c || words.map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
-          .reduce((a, b) => (b.length >= a.length ? b : a), '');
-      }
+      if (item.k !== 'l' && words.length >= 3) item.c = x.c || clozeOf(t);
       if (item.k !== 'l') {
         for (const s of [t, ...item.alt, ...item.hom]) wordsOf(s, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
       }
@@ -530,7 +540,7 @@ export function buildCourse(raw, extra = {}) {
     if (x.length < 3) return false;
     if (/o$/.test(x) && y === x.slice(0, -1) + 'a') return true;
     if (/os$/.test(x) && y === x.slice(0, -2) + 'as') return true;
-    return raw.id === 'fr' && y === x + 'e' && /[éitdn]$/.test(x);
+    return lid === 'fr' && y === x + 'e' && /[éitdn]$/.test(x);
   });
   const plural = (a, b) => {
     const [x, y] = [a.toLowerCase(), b.toLowerCase()].sort((p, q) => p.length - q.length);
@@ -564,7 +574,7 @@ export function buildCourse(raw, extra = {}) {
   // a comma or a dash, or "and" / "but" before it) and whether it ends one (a stop, the line's end, "and" / "but",
   // or a comma or dash after which no clause hangs on it); `hangs`: a clause that does follow ("Ich weiß nicht,
   // ob…"); `prev`: the word before it.
-  const subord = SUBORD[raw.id] || new Set(), coord = COORD[raw.id] || new Set(), wh = WH_WORDS[raw.id] || new Set();
+  const subord = SUBORD[lid] || new Set(), coord = COORD[lid] || new Set(), wh = WH_WORDS[lid] || new Set();
   const placeOf = (line, at, len) => {
     const pre = line.slice(0, at), post = line.slice(at + len);
     const prev = (/([\p{L}]+)[^\p{L}]*$/u.exec(pre) || [])[1] || '';
@@ -663,16 +673,16 @@ export function buildCourse(raw, extra = {}) {
     // After "I am" the learner speaks of themselves: a woman's ending is right too (Je suis contente).
     // Only an adjective: a lowercase word of four letters or more whose feminine is itself a real word
     // (not "sono io" → "ia", "sou o Pedro" → "a Pedro", "sono otto" → "otta").
-    const me = FIRST_PERSON[raw.id];
+    const me = FIRST_PERSON[lid];
     if (me) {
-      const real = (w) => course.lexicon.has(normalize(w, raw.lang)) || formsSet.has(normalize(w, raw.lang)) || (raw.id === 'ru' && RU_GENDER.has(w));
-      const swap = (text) => otherGender(raw.id, text, real);
+      const real = (w) => course.lexicon.has(normalize(w, raw.lang)) || formsSet.has(normalize(w, raw.lang)) || (lid === 'ru' && RU_GENDER.has(w));
+      const swap = (text) => otherGender(lid, text, real);
       // (the line itself, and each other wording of it: "Je suis fatiguée. J'aimerais un café.")
       for (const text of [line, ...listed, ...out]) { const x = swap(text); if (x !== text) out.push(x); }
     }
     // How the language is spoken, accepted and never required: French without its "ne" ("Ça va pas"),
     // Brazilian pra / pro / tô / tá. The line's own first, so that the cap keeps them.
-    const spoken = SPOKEN[raw.id];
+    const spoken = SPOKEN[lid];
     const own = spoken ? spoken(line) : [];
     const more = spoken ? [...listed, ...out].flatMap(spoken) : [];
     // (the wordings the data lists for the line come first, whatever the cap)
@@ -757,7 +767,7 @@ export function pickLines(unit, course, lang, people = new Set(), taken = { t: n
     const oneWordQ = sentences.filter((x) => x.q && x.ws.length === 1).length;
     const odd = names * 3 >= n;
     // (a line where the speaker says how they are is one the learner can say of themselves)
-    const aboutMe = FIRST_PERSON[course.id] && FIRST_PERSON[course.id].re.test(l.t) ? 2 : 0;
+    const aboutMe = FIRST_PERSON[langOf(course)]?.re.test(l.t) ? 2 : 0;
     const score = chunks + content + aboutMe - 2 * filler - 2 * oneWordQ - (askedBack ? 4 : 0) - (echo ? sentences[0].ws.length : 0);
     return { l, i, n, score, odd, use: l.use === true };
   }).filter(({ l, n, use }) => !l.nx && !/[“”«»"„]/.test(l.t) && n >= (use ? 2 : 3) && (use || n <= 9)
@@ -795,7 +805,7 @@ export function registerOwn(course, items = []) {
       id, unit, t, en, he, n: null, alt: [], hom: [], say: null, st: null, g: null, hf: null, me: null,
       k: words.length <= 2 ? 'w' : 's', words: words.length, own: true, from: typeof o.from === 'string' ? o.from : '',
     };
-    if (words.length >= 3) item.c = words.map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).reduce((a, b) => (b.length >= a.length ? b : a), '');
+    if (words.length >= 3) item.c = clozeOf(t);
     course.byId[id] = item;
     course.ownItems.push(item);
   }

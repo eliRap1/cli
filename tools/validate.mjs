@@ -9,10 +9,12 @@ import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 
-const args = process.argv.slice(2);
+// (run as a command; imported — tests/w3data.test.mjs — it only lends the checks it exports)
+const main = !!process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const args = main ? process.argv.slice(2) : [];
 const coverage = args.includes('--coverage');
 const named = args.filter((a) => !a.startsWith('--'));
-const ids = named.length ? named : ['es', 'de', 'ru', 'fr', 'it', 'pt'];
+const ids = !main ? [] : named.length ? named : ['es', 'de', 'ru', 'fr', 'it', 'pt'];
 let failed = false;
 const strip = (s) => s.toLowerCase().replace(/[¿¡?!.,;:"'«»—–()…]/g, ' ').replace(/\s+/g, ' ').trim();
 const load = async (file) => (await import(pathToFileURL(path.resolve('data', file)).href)).default;
@@ -30,6 +32,26 @@ const SLOTS = ['number', 'name', 'place', 'time'];
 // Units that existed before every question item had to come with its replies: questions in later units
 // need them (the answer-it step and Quick questions are built from replies). Russian has none yet (P3).
 const REPLIES_FROM = { es: 41, de: 16, fr: 9, it: 9, pt: 9 };
+
+// intl: international words a learner knows untaught (pizza, taxi), known from the first unit by tools/known.mjs.
+// → [problems], [notes]
+export function intlProblems(intl) {
+  const ok = Array.isArray(intl) && intl.every((w) => typeof w === 'string' && /^\p{Ll}[\p{Ll}'’-]*$/u.test(w)) && new Set(intl).size === intl.length;
+  return [ok ? [] : ['intl must be a list of distinct words in lower case, one word each (pizza, taxi)'],
+    Array.isArray(intl) && intl.length > 30 ? [`intl lists ${intl.length} words: keep it to the few every learner knows`] : []];
+}
+// A story line's alt: other wordings of the line, right when it comes back as a sentence to say (a word order:
+// "Chi è lei?" for "Lei chi è?"), each different from the line and from each other; never on a line wrong on
+// purpose (nx). → [problems]
+export function lineAltProblems(l, where = 'line') {
+  if (l?.alt === undefined) return [];
+  const out = [];
+  if (!(strings(l.alt) && l.alt.length > 0 && new Set(l.alt.map((a) => strip(a))).size === l.alt.length && l.alt.every((a) => strip(a) !== strip(l.t || '')))) {
+    out.push(`${where}: alt must be a list of other wordings of the line, each different from it`);
+  }
+  if (l.nx) out.push(`${where}: a line wrong on purpose (nx) has no alt`);
+  return out;
+}
 
 // A conversation's or text's comprehension questions (also used by stories).
 function checkQuestions(qs, nLines, where, need) {
@@ -156,11 +178,10 @@ for (const id of ids) {
     }
   }
   if (c.look !== undefined) need(Array.isArray(c.look) && c.look.every((p) => strings(p) && p.length === 2 && p[0] !== p[1]), 'look must be [[a, b], …] pairs of two different words');
-  // intl: international words a learner knows untaught (pizza, taxi), known from the first unit by tools/known.mjs
   if (c.intl !== undefined) {
-    need(Array.isArray(c.intl) && c.intl.every((w) => typeof w === 'string' && /^\p{Ll}[\p{Ll}'’-]*$/u.test(w)) && new Set(c.intl).size === c.intl.length,
-      'intl must be a list of distinct words in lower case, one word each (pizza, taxi)');
-    if (Array.isArray(c.intl) && c.intl.length > 30) warns.push(`intl lists ${c.intl.length} words: keep it to the few every learner knows`);
+    const [problems, notes] = intlProblems(c.intl);
+    errs.push(...problems);
+    warns.push(...notes);
   }
   if (c.verbs !== undefined) {
     for (const [verb, tenses] of Object.entries(c.verbs || {})) {
@@ -184,12 +205,7 @@ for (const id of ids) {
     need(unitIds.has(u), `stories: ${u} is not a unit`);
     for (const [i, l] of (st?.lines || []).entries()) {
       if (l.use !== undefined) need(l.use === true && !l.nx, `stories ${u} line ${i}: use must be true, and never with nx`);
-      // alt: other wordings of the line, right when it comes back as a sentence to say (a word order: "Chi è lei?")
-      if (l.alt !== undefined) {
-        need(strings(l.alt) && l.alt.length > 0 && new Set(l.alt.map((a) => a.trim())).size === l.alt.length && l.alt.every((a) => strip(a) !== strip(l.t || '')),
-          `stories ${u} line ${i}: alt must be a list of other wordings of the line, each different from it`);
-        need(!l.nx, `stories ${u} line ${i}: a line wrong on purpose (nx) has no alt`);
-      }
+      errs.push(...lineAltProblems(l, `stories ${u} line ${i}`));
     }
   }
 
@@ -312,4 +328,4 @@ for (const id of ids) {
     if (COURSES[id]) { console.log(''); printReport(COURSES[id]); console.log(''); }
   }
 }
-process.exit(failed ? 1 : 0);
+if (main) process.exit(failed ? 1 : 0);

@@ -767,4 +767,12 @@ comprit agent caste contrer dot dose frit onde bise
 ratons invitations doucher douchez douchons douchent douché douchée reposer reposes reposez reposons reposé reposée reposés
 reposées tutoies tutoyez tutoyons tutoient tutoyé vouvoyer vouvoie vouvoyez vouvoyé dépêcher dépêches dépêchez dépêchons
 dépêchent dépêché dépêchée chair abords soudaine avent nui plut croix perte idéal beauté
+saluts saluer salue salué saluez gravement pries prient prions priez prier prié appétits emporte emportes emportez
+emportons emportent emporté emportée espèce liquides tape tapes tapons tapent tapé codes achat achats guichets quais
+valide valides validez validé composte compostez composté supprimée supprimés supprimées supprimer supprime
+réservations incluse serviettes libère libères libérez libéré libérée rappel coupes couper coupez coupé batteries
+ambulances urgente urgents urgentes urgence urgences accidents volée volés volées voler vole voles volez volent
+portefeuilles commissariats barbes lunette ressembles ressemblez ressemblent ressembler ressemblé fument tort
+franche franc serre serres serrer épice épices coude coudes climat climats étagère étagères port ports massage
+massages envoi envois secourir secourt secoure prune prunes barre barres vaste vastes environs panse panses gravé gravée
 `;

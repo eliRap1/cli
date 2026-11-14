@@ -7,7 +7,7 @@ offline, keeps all progress on the device, and has an English and a Hebrew (righ
 | --- | --- | --- | --- |
 | Spanish | starting from zero | from zero to A1, with most A2 grammar (about 600 words) | 61 units, 852 items, 61 conversations, 12 scenes, 30 texts |
 | German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1) | 40 units, 536 items, 40 conversations, 8 scenes, 30 texts |
-| French | starting from zero | from zero toward A2 (about 380 words now: short of A1) | 30 units, 395 items, 30 conversations, 6 scenes, 30 texts |
+| French | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 539 items, 40 conversations, 6 scenes, 30 texts |
 | Italian | starting from zero | from zero toward A2 (about 360 words now: short of A1) | 30 units, 403 items, 30 conversations, 6 scenes, 30 texts |
 | Portuguese (Brazil) | starting from zero | from zero toward A2 (about 340 words now: short of A1) | 30 units, 390 items, 30 conversations, 6 scenes, 30 texts |
 | Russian | people who understand spoken Russian but can't read or write it | reading Cyrillic, the main spelling rules, short messages and texts (literacy: no CEFR level is claimed) | 36 units, 464 items, 30 unit texts to read, 40 graded texts |

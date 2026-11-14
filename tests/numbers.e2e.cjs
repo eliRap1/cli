@@ -55,7 +55,7 @@ const fakes = (opts) => {
 async function seed(page, { ui = 'en', theme = 'light', course = 'es', upTo = 'es27', ext = {}, mic = true } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, course, upTo, ext, mic }) => {
     const { COURSES } = await import('./js/courses.js');
-    const { dayKey } = await import('./js/srs.js');
+    const { dayKey, dayStart } = await import('./js/srs.js');
     const { sources } = await import('./js/listen.js');
     const now = Date.now();
     const c = COURSES[course];
@@ -81,7 +81,9 @@ async function seed(page, { ui = 'en', theme = 'light', course = 'es', upTo = 'e
     const cards = {};
     for (const s of sources(c)) cards[s.id] = { s: 10, d: 5, due: now + 10 * DAY, last: now - 3600e3, reps: 1, lapses: 0 };
     cs.ext.listen = { cards, meta: {} };
-    cs.ext.scenes = { cards: {}, meta: {}, last: now - 3600e3 };
+    // (today's scene done: an hour ago, or at the start of the app's day when that is later — a day starts at
+    // 04:00, so in the hour after it "an hour ago" would be yesterday's and the day's scene would be offered)
+    cs.ext.scenes = { cards: {}, meta: {}, last: Math.max(now - 3600e3, dayStart(now)) };
     // (this week's quick-fire round done an hour ago: the plan offers no other this week)
     if (!cs.ext.fluency) cs.ext.fluency = { quick: [{ ts: now - 3600e3, n: 15, ok: 15, fast: 15, lat: [] }], retell: [] };
     cs.ext.sounds = Object.fromEntries((c.sounds || []).map((x) => [x.id, { days: [{ d: dayKey(now), n: 20, ok: 20 }] }]));

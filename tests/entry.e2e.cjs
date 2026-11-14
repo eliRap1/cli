@@ -13,7 +13,7 @@
 //     in the literacy course);
 //   · Listen: beside "Play all in a row", the hands-free walk; a story heard again for the second time ends with
 //     its retelling offered (taking the player's place in the history), but not in the week after a retelling,
-//     nor for a learner whose speaking is strong.
+//     nor for a learner whose speaking is strong, nor when it was read this time instead of heard.
 //   BASE=http://localhost:8093/ node tests/entry.e2e.cjs [screenshot-folder]
 const { chromium } = require('playwright');
 const OUT = process.argv[2] || null;
@@ -233,11 +233,17 @@ async function run(browser, { ui, theme }) {
   await page.locator('.fl-screen .s-top .icon-btn').first().click();
   await page.waitForFunction(() => !location.hash.startsWith('#/fluency-run'));
   check(page.url().endsWith('#/listen'), `${L}: closing the retelling leads to ${page.url()}, not back to Listen`);
-  // …not in the week after a retelling, nor for a learner whose speaking is strong.
-  for (const [why, opts] of [['a retelling yesterday', { fluency: { quick: [], retell: [{ ts: Date.now() - DAY, id: U[1], self: 2, rounds: [] }] } }], ['strong speaking', { profile: { speak: 2 } }]]) {
+  // …not in the week after a retelling, nor for a learner whose speaking is strong, nor when it was read this
+  // time instead of heard ("Read it instead": no retelling follows a reading, as in the daily plan).
+  for (const [why, opts, read] of [['a retelling yesterday', { fluency: { quick: [], retell: [{ ts: Date.now() - DAY, id: U[1], self: 2, rounds: [] }] } }],
+    ['strong speaking', { profile: { speak: 2 } }], ['reading it instead', {}, true]]) {
     await seed(page, { ui, theme, ...opts });
     await nav(page, '#/listen');
     await nav(page, '#/listen-play?id=' + U[0]);
+    if (read) {
+      await page.locator('.ls-play .s-foot .btn.link').first().click();
+      await page.locator('.ls-play .story-row.text').first().waitFor();
+    }
     check(await relisten(), `${L}: the re-listen did not reach its result (${why})`);
     check(await page.locator('.ls-play .ls-retell').count() === 0, `${L}: a retelling is offered after ${why}`);
   }

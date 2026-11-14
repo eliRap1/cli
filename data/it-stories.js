@@ -4487,5 +4487,1727 @@ export default {
     ]
    }
   ]
+ },
+ "it31": {
+  "title": {
+   "en": "Good night, Marco!",
+   "he": "לילה טוב, מרקו!"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Permesso?",
+    "en": "May I come in?",
+    "he": "אפשר?"
+   },
+   {
+    "who": "Giulia",
+    "t": "Prego, prego! Ciao, Dani!",
+    "en": "Come in, come in! Hi, Dani!",
+    "he": "בוא, תיכנס! היי, דני!"
+   },
+   {
+    "who": "Dani",
+    "t": "Buonasera a tutti! Come va?",
+    "en": "Good evening, everyone! How's it going?",
+    "he": "ערב טוב לכולם! מה נשמע?",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Ciao, Dani! Pizza? Buon appetito!",
+    "en": "Hi, Dani! Pizza? Enjoy!",
+    "he": "היי, דני! פיצה? בתיאבון!"
+   },
+   {
+    "who": "Dani",
+    "t": "Sì, grazie mille! Buon appetito a tutti!",
+    "en": "Yes, thanks a lot! Enjoy your meal, everyone!",
+    "he": "כן, תודה רבה! בתיאבון לכולם!",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Grazie, altrettanto!",
+    "en": "Thanks, you too!",
+    "he": "תודה, גם לך!"
+   },
+   {
+    "who": "Marco",
+    "t": "Scusa, Giulia, sono molto stanco. Buonanotte a tutti!",
+    "en": "Sorry, Giulia, I'm very tired. Good night, everyone!",
+    "he": "סליחה, ג׳וליה, אני מאוד עייף. לילה טוב לכולם!",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Buonanotte, Marco! A presto!",
+    "en": "Good night, Marco! See you soon!",
+    "he": "לילה טוב, מרקו! נתראה בקרוב!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Ciao, Marco! Ci vediamo!",
+    "en": "Bye, Marco! See you!",
+    "he": "ביי, מרקו! נתראה!"
+   },
+   {
+    "who": "Dani",
+    "t": "Giulia… pizza? Per favore?",
+    "en": "Giulia… pizza? Please?",
+    "he": "ג׳וליה… פיצה? בבקשה?"
+   },
+   {
+    "who": "Giulia",
+    "t": "Prego, Dani! Buon appetito!",
+    "en": "Here you are, Dani! Enjoy!",
+    "he": "בבקשה, דני! בתיאבון!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Dani say as he comes in?",
+     "he": "מה דני אומר כשהוא נכנס?"
+    },
+    "options": [
+     {
+      "en": "\"Good night, everyone!\"",
+      "he": "\"לילה טוב לכולם!\""
+     },
+     {
+      "en": "\"May I come in? Good evening, everyone!\"",
+      "he": "\"אפשר? ערב טוב לכולם!\""
+     },
+     {
+      "en": "\"Have a good trip!\"",
+      "he": "\"נסיעה טובה!\""
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     0,
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Marco leave?",
+     "he": "למה מרקו הולך?"
+    },
+    "options": [
+     {
+      "en": "He doesn't like pizza",
+      "he": "הוא לא אוהב פיצה"
+     },
+     {
+      "en": "He's going on a trip",
+      "he": "הוא נוסע לטיול"
+     },
+     {
+      "en": "He's very tired",
+      "he": "הוא מאוד עייף"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Dani ask Giulia for at the end?",
+     "he": "מה דני מבקש מג׳וליה בסוף?"
+    },
+    "options": [
+     {
+      "en": "Pizza",
+      "he": "פיצה"
+     },
+     {
+      "en": "A coffee",
+      "he": "קפה"
+     },
+     {
+      "en": "A taxi",
+      "he": "מונית"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "it32": {
+  "title": {
+   "en": "Three coffees",
+   "he": "שלושה קפה"
+  },
+  "lines": [
+   {
+    "who": "Barista",
+    "t": "Buongiorno! Prego, mi dica.",
+    "en": "Good morning! What can I get you?",
+    "he": "בוקר טוב! מה בשבילכם?"
+   },
+   {
+    "who": "Dani",
+    "t": "Tre caffè e un cornetto, per favore.",
+    "en": "Three coffees and a croissant, please.",
+    "he": "שלושה קפה וקרואסון, בבקשה.",
+    "use": true
+   },
+   {
+    "who": "Barista",
+    "t": "Al banco o al tavolo?",
+    "en": "At the counter or at a table?",
+    "he": "ליד הדלפק או בשולחן?"
+   },
+   {
+    "who": "Marco",
+    "t": "Al tavolo, al tavolo! Sono stanco.",
+    "en": "At a table, at a table! I'm tired.",
+    "he": "בשולחן, בשולחן! אני עייף."
+   },
+   {
+    "who": "Giulia",
+    "t": "Ma no, Marco: al tavolo costa di più!",
+    "en": "Oh no, Marco: at a table it costs more!",
+    "he": "מה פתאום, מרקו: בשולחן זה עולה יותר!",
+    "use": true
+   },
+   {
+    "who": "Barista",
+    "t": "Allora, al banco. Avete lo scontrino?",
+    "en": "Right, at the counter. Have you got the receipt?",
+    "he": "אז ליד הדלפק. יש לכם קבלה?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Lo scontrino? No…",
+    "en": "The receipt? No…",
+    "he": "קבלה? לא…"
+   },
+   {
+    "who": "Barista",
+    "t": "Prima si paga alla cassa.",
+    "en": "You pay at the till first.",
+    "he": "קודם משלמים בקופה.",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Oggi offro io!",
+    "en": "Today it's on me!",
+    "he": "היום עליי!"
+   },
+   {
+    "who": "Giulia",
+    "t": "Davvero? Marco paga? Che bello!",
+    "en": "Really? Marco's paying? How lovely!",
+    "he": "באמת? מרקו משלם? איזה יופי!"
+   },
+   {
+    "who": "Cassiera",
+    "t": "Paga in contanti o con la carta?",
+    "en": "Are you paying cash or by card?",
+    "he": "במזומן או בכרטיס?"
+   },
+   {
+    "who": "Marco",
+    "t": "Con la carta. Ecco… ah, no: è la carta di Dani!",
+    "en": "By card. Here… oh, no: it's Dani's card!",
+    "he": "בכרטיס. הנה… אה, לא: זה הכרטיס של דני!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "La mia carta? Marco… sempre così!",
+    "en": "My card? Marco… always the same!",
+    "he": "הכרטיס שלי? מרקו… תמיד אותו דבר!"
+   },
+   {
+    "who": "Giulia",
+    "t": "Grazie, Dani! Buon appetito!",
+    "en": "Thanks, Dani! Enjoy!",
+    "he": "תודה, דני! בתיאבון!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does Giulia want to stand at the counter?",
+     "he": "למה ג׳וליה רוצה לעמוד ליד הדלפק?"
+    },
+    "options": [
+     {
+      "en": "It costs less than at a table",
+      "he": "זה זול יותר מאשר בשולחן"
+     },
+     {
+      "en": "There are no free tables",
+      "he": "אין שולחנות פנויים"
+     },
+     {
+      "en": "Marco is tired",
+      "he": "מרקו עייף"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "What do they have to do before the barman serves them?",
+     "he": "מה הם צריכים לעשות לפני שהברמן מגיש להם?"
+    },
+    "options": [
+     {
+      "en": "Sit at a table",
+      "he": "לשבת בשולחן"
+     },
+     {
+      "en": "Pay at the till",
+      "he": "לשלם בקופה"
+     },
+     {
+      "en": "Order a croissant",
+      "he": "להזמין קרואסון"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     5,
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "Who really pays?",
+     "he": "מי משלם באמת?"
+    },
+    "options": [
+     {
+      "en": "Marco, with his own card",
+      "he": "מרקו, בכרטיס שלו"
+     },
+     {
+      "en": "Giulia",
+      "he": "ג׳וליה"
+     },
+     {
+      "en": "Dani: Marco has Dani's card",
+      "he": "דני: הכרטיס של דני אצל מרקו"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     11,
+     12
+    ]
+   }
+  ]
+ },
+ "it33": {
+  "title": {
+   "en": "The strike",
+   "he": "השביתה"
+  },
+  "lines": [
+   {
+    "who": "Giulia",
+    "t": "Dani, Marco: domani c'è sciopero!",
+    "en": "Dani, Marco: there's a strike tomorrow!",
+    "he": "דני, מרקו: מחר יש שביתה!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Sciopero? E il treno per Firenze?",
+    "en": "A strike? And the train to Florence?",
+    "he": "שביתה? והרכבת לפירנצה?"
+   },
+   {
+    "who": "Giulia",
+    "t": "È stato cancellato. Prendiamo l'autobus!",
+    "en": "It's been cancelled. Let's take the bus!",
+    "he": "היא בוטלה. ניקח אוטובוס!",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "L'autobus? E quanto dura il viaggio?",
+    "en": "The bus? And how long is the journey?",
+    "he": "אוטובוס? וכמה זמן לוקחת הנסיעה?"
+   },
+   {
+    "who": "Giulia",
+    "t": "Circa tre ore.",
+    "en": "About three hours.",
+    "he": "בערך שלוש שעות."
+   },
+   {
+    "who": "Marco",
+    "t": "Tre ore? Ma dai!",
+    "en": "Three hours? Come on!",
+    "he": "שלוש שעות? נו באמת!"
+   },
+   {
+    "who": "Dani",
+    "t": "Scusi, dove si compra il biglietto dell'autobus?",
+    "en": "Excuse me, where do you buy a bus ticket?",
+    "he": "סליחה, איפה קונים כרטיס לאוטובוס?"
+   },
+   {
+    "who": "Una signora",
+    "t": "Dal tabaccaio, a destra.",
+    "en": "At the tobacconist's, on the right.",
+    "he": "אצל מוכר הטבק, מימין."
+   },
+   {
+    "who": "Giulia",
+    "t": "Ecco i biglietti. L'autobus parte tra dieci minuti!",
+    "en": "Here are the tickets. The bus leaves in ten minutes!",
+    "he": "הנה הכרטיסים. האוטובוס יוצא בעוד עשר דקות!",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Scusi, è libero questo posto?",
+    "en": "Excuse me, is this seat free?",
+    "he": "סליחה, המקום הזה פנוי?"
+   },
+   {
+    "who": "Un signore",
+    "t": "No, mi dispiace, è occupato.",
+    "en": "No, I'm sorry, it's taken.",
+    "he": "לא, אני מצטער, הוא תפוס."
+   },
+   {
+    "who": "Controllore",
+    "t": "Biglietti, prego! Signore, questo biglietto non è convalidato.",
+    "en": "Tickets, please! Sir, this ticket hasn't been validated.",
+    "he": "כרטיסים, בבקשה! אדוני, הכרטיס הזה לא תוקף."
+   },
+   {
+    "who": "Marco",
+    "t": "Convalidato? Devo convalidare il biglietto?",
+    "en": "Validated? Do I have to validate the ticket?",
+    "he": "תוקף? אני צריך לתקף את הכרטיס?"
+   },
+   {
+    "who": "Controllore",
+    "t": "Sì, signore. Sono cinquanta euro.",
+    "en": "Yes, sir. That's fifty euros.",
+    "he": "כן, אדוני. זה חמישים אירו.",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Cinquanta euro? Dani… hai la tua carta?",
+    "en": "Fifty euros? Dani… have you got your card?",
+    "he": "חמישים אירו? דני… יש לך את הכרטיס שלך?"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why do they take the bus?",
+     "he": "למה הם נוסעים באוטובוס?"
+    },
+    "options": [
+     {
+      "en": "Their train has been cancelled: there is a strike",
+      "he": "הרכבת שלהם בוטלה: יש שביתה"
+     },
+     {
+      "en": "The bus is cheaper",
+      "he": "האוטובוס זול יותר"
+     },
+     {
+      "en": "Marco likes buses",
+      "he": "מרקו אוהב אוטובוסים"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     0,
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "How long is the journey by bus?",
+     "he": "כמה זמן לוקחת הנסיעה באוטובוס?"
+    },
+    "options": [
+     {
+      "en": "About an hour",
+      "he": "בערך שעה"
+     },
+     {
+      "en": "About three hours",
+      "he": "בערך שלוש שעות"
+     },
+     {
+      "en": "Ten minutes",
+      "he": "עשר דקות"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Marco have to pay fifty euros?",
+     "he": "למה מרקו צריך לשלם חמישים אירו?"
+    },
+    "options": [
+     {
+      "en": "He has no ticket",
+      "he": "אין לו כרטיס"
+     },
+     {
+      "en": "He sat in a taken seat",
+      "he": "הוא ישב במקום תפוס"
+     },
+     {
+      "en": "He didn't validate his ticket",
+      "he": "הוא לא תיקף את הכרטיס"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     11,
+     12,
+     13
+    ]
+   }
+  ]
+ },
+ "it34": {
+  "title": {
+   "en": "The shower",
+   "he": "המקלחת"
+  },
+  "lines": [
+   {
+    "who": "Paola",
+    "t": "Buonasera! Voi siete Dani, Giulia e Marco?",
+    "en": "Good evening! Are you Dani, Giulia and Marco?",
+    "he": "ערב טוב! אתם דני, ג׳וליה ומרקו?"
+   },
+   {
+    "who": "Dani",
+    "t": "Sì! Abbiamo una prenotazione a nome Levi.",
+    "en": "Yes! We have a booking in the name of Levi.",
+    "he": "כן! יש לנו הזמנה על שם לוי.",
+    "use": true
+   },
+   {
+    "who": "Paola",
+    "t": "Benissimo: per tre notti, fino a domenica. Mi dà un documento, per favore?",
+    "en": "Very good: for three nights, until Sunday. Could I have some ID, please?",
+    "he": "מצוין: לשלושה לילות, עד יום ראשון. אפשר תעודה מזהה, בבקשה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Certo, ecco il passaporto.",
+    "en": "Of course, here's my passport.",
+    "he": "בטח, הנה הדרכון.",
+    "use": true
+   },
+   {
+    "who": "Paola",
+    "t": "Grazie. La camera è al terzo piano, e la password del wifi è sul tavolo.",
+    "en": "Thank you. The room is on the third floor, and the wifi password is on the table.",
+    "he": "תודה. החדר בקומה השלישית, והסיסמה של הוויי־פיי על השולחן."
+   },
+   {
+    "who": "Giulia",
+    "t": "La colazione è inclusa?",
+    "en": "Is breakfast included?",
+    "he": "ארוחת הבוקר כלולה?"
+   },
+   {
+    "who": "Paola",
+    "t": "Sì, al bar qui vicino, dalle sette alle dieci.",
+    "en": "Yes, at the café nearby, from seven to ten.",
+    "he": "כן, בבית הקפה פה קרוב, משבע עד עשר."
+   },
+   {
+    "who": "Marco",
+    "t": "Giulia! La doccia non funziona!",
+    "en": "Giulia! The shower doesn't work!",
+    "he": "ג׳וליה! המקלחת לא עובדת!",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Davvero? Io ho fatto la doccia alle sette.",
+    "en": "Really? I had a shower at seven.",
+    "he": "באמת? אני התקלחתי בשבע."
+   },
+   {
+    "who": "Marco",
+    "t": "Non c'è acqua calda! E c'è troppo rumore: non ho dormito niente!",
+    "en": "There's no hot water! And it's too noisy: I didn't sleep at all!",
+    "he": "אין מים חמים! ויש יותר מדי רעש: לא ישנתי בכלל!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Il rumore? Marco, hai parlato al telefono tutta la notte!",
+    "en": "The noise? Marco, you were on the phone all night!",
+    "he": "הרעש? מרקו, דיברת בטלפון כל הלילה!",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Io? Beh… Scusi, Paola, a che ora dobbiamo lasciare la camera?",
+    "en": "Me? Well… Excuse me, Paola, what time do we have to check out?",
+    "he": "אני? טוב… סליחה, פאולה, עד איזו שעה אנחנו צריכים לפנות את החדר?"
+   },
+   {
+    "who": "Paola",
+    "t": "Domenica alle dieci. E la doccia… adesso funziona!",
+    "en": "On Sunday at ten. And the shower… it's working now!",
+    "he": "ביום ראשון בעשר. והמקלחת… עכשיו היא עובדת!"
+   },
+   {
+    "who": "Marco",
+    "t": "Meno male!",
+    "en": "Thank goodness!",
+    "he": "איזה מזל!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Paola ask Dani for?",
+     "he": "מה פאולה מבקשת מדני?"
+    },
+    "options": [
+     {
+      "en": "Some ID: he gives her his passport",
+      "he": "תעודה מזהה: הוא נותן לה את הדרכון"
+     },
+     {
+      "en": "The wifi password",
+      "he": "את הסיסמה של הוויי־פיי"
+     },
+     {
+      "en": "Money for breakfast",
+      "he": "כסף לארוחת הבוקר"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "What is wrong in the morning?",
+     "he": "מה לא בסדר בבוקר?"
+    },
+    "options": [
+     {
+      "en": "The wifi",
+      "he": "הוויי־פיי"
+     },
+     {
+      "en": "There is no hot water in the shower",
+      "he": "אין מים חמים במקלחת"
+     },
+     {
+      "en": "Breakfast is late",
+      "he": "ארוחת הבוקר מאחרת"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7,
+     9
+    ]
+   },
+   {
+    "q": {
+     "en": "According to Dani, why didn't Marco sleep?",
+     "he": "לפי דני, למה מרקו לא ישן?"
+    },
+    "options": [
+     {
+      "en": "The street was noisy",
+      "he": "הרחוב היה רועש"
+     },
+     {
+      "en": "He was cold",
+      "he": "היה לו קר"
+     },
+     {
+      "en": "He was on the phone all night",
+      "he": "הוא דיבר בטלפון כל הלילה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "it35": {
+  "title": {
+   "en": "Where are you, Marco?",
+   "he": "איפה אתה, מרקו?"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Pronto? Chi parla?",
+    "en": "Hello? Who's speaking?",
+    "he": "הלו? מי מדבר?"
+   },
+   {
+    "who": "Marco",
+    "t": "Dani, sono io, Marco! Mi senti?",
+    "en": "Dani, it's me, Marco! Can you hear me?",
+    "he": "דני, זה אני, מרקו! אתה שומע אותי?"
+   },
+   {
+    "who": "Dani",
+    "t": "Marco? Non ti sento bene. Dove sei?",
+    "en": "Marco? I can't hear you well. Where are you?",
+    "he": "מרקו? אני לא שומע אותך טוב. איפה אתה?",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Non lo so! E qui c'è poco campo.",
+    "en": "I don't know! And there's hardly any signal here.",
+    "he": "אני לא יודע! ואין פה כמעט קליטה.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Scusa, adesso non posso parlare: sono al museo con Giulia.",
+    "en": "Sorry, I can't talk now: I'm at the museum with Giulia.",
+    "he": "סליחה, אני לא יכול לדבר עכשיו: אני במוזיאון עם ג׳וליה.",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Ma ho il telefono scarico! Ti chiamo dal telefono di un bar.",
+    "en": "But my phone's dead! I'm calling you from a bar's phone.",
+    "he": "אבל נגמרה לי הסוללה! אני מתקשר אליך מהטלפון של בר.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Va bene, ti richiamo tra cinque minuti.",
+    "en": "OK, I'll call you back in five minutes.",
+    "he": "בסדר, אני אחזור אליך בעוד חמש דקות.",
+    "use": true
+   },
+   {
+    "who": "Barista",
+    "t": "Pronto, Bar Roma!",
+    "en": "Hello, Bar Roma!",
+    "he": "הלו, בר רומא!"
+   },
+   {
+    "who": "Dani",
+    "t": "Buongiorno, scusi… c'è Marco?",
+    "en": "Good morning, sorry… is Marco there?",
+    "he": "בוקר טוב, סליחה… מרקו נמצא?"
+   },
+   {
+    "who": "Barista",
+    "t": "Marco? Un attimo, te lo passo.",
+    "en": "Marco? One moment, I'll put him on.",
+    "he": "מרקו? רגע, אני מעביר לך אותו."
+   },
+   {
+    "who": "Marco",
+    "t": "Dani! Sono al Bar Roma, in una piazza… ma quale piazza? Boh!",
+    "en": "Dani! I'm at the Bar Roma, in a square… but which square? No idea!",
+    "he": "דני! אני בבר רומא, בכיכר כלשהי… אבל איזו כיכר? אין לי מושג!"
+   },
+   {
+    "who": "Dani",
+    "t": "Va bene, Marco. Vengo io.",
+    "en": "OK, Marco. I'll come to you.",
+    "he": "בסדר, מרקו. אני בא אליך."
+   },
+   {
+    "who": "Giulia",
+    "t": "Dani… il Bar Roma? Ma è qui, davanti al museo!",
+    "en": "Dani… the Bar Roma? But it's right here, in front of the museum!",
+    "he": "דני… בר רומא? אבל הוא כאן, מול המוזיאון!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why can't Dani hear Marco well?",
+     "he": "למה דני לא שומע את מרקו טוב?"
+    },
+    "options": [
+     {
+      "en": "There is hardly any signal where Marco is",
+      "he": "אין כמעט קליטה איפה שמרקו נמצא"
+     },
+     {
+      "en": "Dani is at the museum",
+      "he": "דני במוזיאון"
+     },
+     {
+      "en": "Marco is speaking too fast",
+      "he": "מרקו מדבר מהר מדי"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Whose phone does Marco call from?",
+     "he": "מאיזה טלפון מרקו מתקשר?"
+    },
+    "options": [
+     {
+      "en": "Giulia's",
+      "he": "של ג׳וליה"
+     },
+     {
+      "en": "A bar's: his own phone is dead",
+      "he": "של בר: נגמרה לו הסוללה"
+     },
+     {
+      "en": "Signora Rossi's",
+      "he": "של הגברת רוסי"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     5,
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "Where is Marco?",
+     "he": "איפה מרקו?"
+    },
+    "options": [
+     {
+      "en": "At home",
+      "he": "בבית"
+     },
+     {
+      "en": "At the station",
+      "he": "בתחנת הרכבת"
+     },
+     {
+      "en": "Right in front of the museum",
+      "he": "ממש מול המוזיאון"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     10,
+     12
+    ]
+   }
+  ]
+ },
+ "it36": {
+  "title": {
+   "en": "Marco's wallet",
+   "he": "הארנק של מרקו"
+  },
+  "lines": [
+   {
+    "who": "Marco",
+    "t": "Aiuto! Mi hanno rubato il portafoglio!",
+    "en": "Help! Someone's stolen my wallet!",
+    "he": "הצילו! גנבו לי את הארנק!",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Il portafoglio? Dove? Quando?",
+    "en": "Your wallet? Where? When?",
+    "he": "הארנק? איפה? מתי?"
+   },
+   {
+    "who": "Marco",
+    "t": "Sul treno, mentre dormivo.",
+    "en": "On the train, while I was asleep.",
+    "he": "ברכבת, בזמן שישנתי.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "E il passaporto?",
+    "en": "And your passport?",
+    "he": "והדרכון?"
+   },
+   {
+    "who": "Marco",
+    "t": "Era nel portafoglio! Ho perso tutto!",
+    "en": "It was in the wallet! I've lost everything!",
+    "he": "הוא היה בארנק! איבדתי הכול!",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Allora devi fare una denuncia. Andiamo alla polizia!",
+    "en": "Then you have to report it. Let's go to the police!",
+    "he": "אז אתה חייב להגיש תלונה. בואו נלך למשטרה!",
+    "use": true
+   },
+   {
+    "who": "Poliziotta",
+    "t": "Buongiorno. Che cosa è successo?",
+    "en": "Good morning. What happened?",
+    "he": "בוקר טוב. מה קרה?"
+   },
+   {
+    "who": "Marco",
+    "t": "Mi hanno rubato il portafoglio sul treno, con il passaporto.",
+    "en": "My wallet was stolen on the train, with my passport.",
+    "he": "גנבו לי את הארנק ברכבת, עם הדרכון."
+   },
+   {
+    "who": "Poliziotta",
+    "t": "Com'era il portafoglio?",
+    "en": "What was the wallet like?",
+    "he": "איך נראה הארנק?"
+   },
+   {
+    "who": "Marco",
+    "t": "Rosso. Con cento euro.",
+    "en": "Red. With a hundred euros in it.",
+    "he": "אדום. עם מאה אירו."
+   },
+   {
+    "who": "Poliziotta",
+    "t": "Rosso? Un momento… È questo? Era sul treno, al posto dodici.",
+    "en": "Red? One moment… Is this it? It was on the train, at seat twelve.",
+    "he": "אדום? רגע… זה הוא? הוא היה ברכבת, במקום שתים־עשרה."
+   },
+   {
+    "who": "Marco",
+    "t": "Il posto dodici? Ma… era il mio posto!",
+    "en": "Seat twelve? But… that was my seat!",
+    "he": "מקום שתים־עשרה? אבל… זה היה המקום שלי!"
+   },
+   {
+    "who": "Dani",
+    "t": "Marco… non te l'hanno rubato: l'hai perso!",
+    "en": "Marco… nobody stole it: you lost it!",
+    "he": "מרקו… אף אחד לא גנב לך אותו: איבדת אותו!",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Beh… grazie mille, signora!",
+    "en": "Well… thank you so much, madam!",
+    "he": "טוב… תודה רבה, גברתי!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Where does Marco think his wallet was stolen?",
+     "he": "איפה מרקו חושב שגנבו לו את הארנק?"
+    },
+    "options": [
+     {
+      "en": "On the train, while he was asleep",
+      "he": "ברכבת, בזמן שישן"
+     },
+     {
+      "en": "At the police station",
+      "he": "בתחנת המשטרה"
+     },
+     {
+      "en": "At the café",
+      "he": "בבית הקפה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "What was in the wallet?",
+     "he": "מה היה בארנק?"
+    },
+    "options": [
+     {
+      "en": "Only his ticket",
+      "he": "רק הכרטיס שלו"
+     },
+     {
+      "en": "A hundred euros and his passport",
+      "he": "מאה אירו והדרכון שלו"
+     },
+     {
+      "en": "Dani's card",
+      "he": "הכרטיס של דני"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     4,
+     7,
+     9
+    ]
+   },
+   {
+    "q": {
+     "en": "What really happened?",
+     "he": "מה קרה באמת?"
+    },
+    "options": [
+     {
+      "en": "A lady stole it",
+      "he": "גברת גנבה אותו"
+     },
+     {
+      "en": "Giulia took it",
+      "he": "ג׳וליה לקחה אותו"
+     },
+     {
+      "en": "He lost it at his own seat",
+      "he": "הוא איבד אותו במקום שלו"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     10,
+     11,
+     12
+    ]
+   }
+  ]
+ },
+ "it37": {
+  "title": {
+   "en": "Which one is Luca?",
+   "he": "מי מהם לוקה?"
+  },
+  "lines": [
+   {
+    "who": "Signora Rossi",
+    "t": "Giulia, mio figlio Luca arriva alle tre. Puoi andare tu alla stazione?",
+    "en": "Giulia, my son Luca arrives at three. Can you go to the station?",
+    "he": "ג׳וליה, הבן שלי לוקה מגיע בשלוש. את יכולה ללכת לתחנה?"
+   },
+   {
+    "who": "Giulia",
+    "t": "Va bene, signora. Ma com'è Luca? Non lo conosco.",
+    "en": "All right, signora. But what's Luca like? I don't know him.",
+    "he": "בסדר, גברתי. אבל איך לוקה נראה? אני לא מכירה אותו.",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "È alto e molto simpatico. Ha più o meno trent'anni.",
+    "en": "He's tall and very nice. He's about thirty.",
+    "he": "הוא גבוה ונחמד מאוד. הוא בערך בן שלושים."
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Ha i capelli neri e porta gli occhiali.",
+    "en": "He has black hair and wears glasses.",
+    "he": "יש לו שיער שחור והוא מרכיב משקפיים.",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Alto, capelli neri, occhiali… va bene!",
+    "en": "Tall, black hair, glasses… fine!",
+    "he": "גבוה, שיער שחור, משקפיים… בסדר!"
+   },
+   {
+    "who": "Giulia",
+    "t": "Dani, è lui? È alto e porta gli occhiali…",
+    "en": "Dani, is that him? He's tall and wears glasses…",
+    "he": "דני, זה הוא? הוא גבוה ומרכיב משקפיים…",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Ma ha i capelli biondi! E quello con la giacca blu?",
+    "en": "But he has blond hair! What about the one in the blue jacket?",
+    "he": "אבל יש לו שיער בלונדיני! ומה עם ההוא עם הז׳קט הכחול?",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Ha i capelli neri e gli occhiali… ma ha la barba!",
+    "en": "He has black hair and glasses… but he has a beard!",
+    "he": "יש לו שיער שחור ומשקפיים… אבל יש לו זקן!"
+   },
+   {
+    "who": "Dani",
+    "t": "La signora Rossi non ha detto niente della barba.",
+    "en": "Signora Rossi didn't say anything about a beard.",
+    "he": "הגברת רוסי לא אמרה שום דבר על זקן."
+   },
+   {
+    "who": "Luca",
+    "t": "Scusi… lei è Giulia? Sono Luca, il figlio della signora Rossi.",
+    "en": "Excuse me… are you Giulia? I'm Luca, Signora Rossi's son.",
+    "he": "סליחה… את ג׳וליה? אני לוקה, הבן של הגברת רוסי."
+   },
+   {
+    "who": "Giulia",
+    "t": "Sì, piacere! Assomigli a tua madre!",
+    "en": "Yes, nice to meet you! You look like your mother!",
+    "he": "כן, נעים מאוד! אתה דומה לאמא שלך!",
+    "use": true
+   },
+   {
+    "who": "Luca",
+    "t": "Davvero? Mia madre dice di no!",
+    "en": "Really? My mother says I don't!",
+    "he": "באמת? אמא שלי אומרת שלא!"
+   },
+   {
+    "who": "Dani",
+    "t": "Giulia… sembra molto simpatico.",
+    "en": "Giulia… he seems very nice.",
+    "he": "ג׳וליה… הוא נראה נחמד מאוד."
+   },
+   {
+    "who": "Giulia",
+    "t": "Sì… e ha gli occhi azzurri!",
+    "en": "Yes… and he has blue eyes!",
+    "he": "כן… ויש לו עיניים כחולות!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Luca look like, according to his mother?",
+     "he": "איך לוקה נראה, לפי אמא שלו?"
+    },
+    "options": [
+     {
+      "en": "Short, with blond hair",
+      "he": "נמוך, עם שיער בלונדיני"
+     },
+     {
+      "en": "Tall, with black hair and glasses",
+      "he": "גבוה, עם שיער שחור ומשקפיים"
+     },
+     {
+      "en": "Tall, with a beard and a red jacket",
+      "he": "גבוה, עם זקן וז׳קט אדום"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "What didn't Signora Rossi mention?",
+     "he": "על מה הגברת רוסי לא סיפרה?"
+    },
+    "options": [
+     {
+      "en": "His beard",
+      "he": "הזקן שלו"
+     },
+     {
+      "en": "His glasses",
+      "he": "המשקפיים שלו"
+     },
+     {
+      "en": "His age",
+      "he": "הגיל שלו"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7,
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Giulia notice at the end?",
+     "he": "מה ג׳וליה שמה לב אליו בסוף?"
+    },
+    "options": [
+     {
+      "en": "His red jacket",
+      "he": "הז׳קט האדום שלו"
+     },
+     {
+      "en": "He looks like his father",
+      "he": "הוא דומה לאבא שלו"
+     },
+     {
+      "en": "His blue eyes",
+      "he": "העיניים הכחולות שלו"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     13
+    ]
+   }
+  ]
+ },
+ "it38": {
+  "title": {
+   "en": "A day in Siena",
+   "he": "יום בסיינה"
+  },
+  "lines": [
+   {
+    "who": "Giulia",
+    "t": "Luca, sei mai stato a Siena?",
+    "en": "Luca, have you ever been to Siena?",
+    "he": "לוקה, היית פעם בסיינה?"
+   },
+   {
+    "who": "Luca",
+    "t": "No, non ci sono mai stato. Quanto ci vuole da qui?",
+    "en": "No, I've never been there. How long does it take from here?",
+    "he": "לא, אף פעם לא הייתי שם. כמה זמן זה לוקח מכאן?",
+    "use": true,
+    "alt": [
+     "No, non ci sono mai stata. Quanto ci vuole da qui?"
+    ]
+   },
+   {
+    "who": "Giulia",
+    "t": "Ci vuole un'ora in autobus. Ci andiamo domani?",
+    "en": "It takes an hour by bus. Shall we go there tomorrow?",
+    "he": "זה לוקח שעה באוטובוס. ניסע לשם מחר?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Sì! Mi sembra una bella idea.",
+    "en": "Yes! Sounds like a lovely idea to me.",
+    "he": "כן! נשמע לי רעיון יפה."
+   },
+   {
+    "who": "Marco",
+    "t": "I biglietti? Ci penso io!",
+    "en": "The tickets? I'll take care of it!",
+    "he": "הכרטיסים? אני אטפל בזה!",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Tu? Non ci credo!",
+    "en": "You? I don't believe it!",
+    "he": "אתה? אני לא מאמינה!"
+   },
+   {
+    "who": "Fruttivendolo",
+    "t": "Buongiorno! Mi dica.",
+    "en": "Good morning! What can I get you?",
+    "he": "בוקר טוב! מה בשבילך?"
+   },
+   {
+    "who": "Luca",
+    "t": "Vorrei delle mele.",
+    "en": "I'd like some apples.",
+    "he": "הייתי רוצה תפוחים."
+   },
+   {
+    "who": "Fruttivendolo",
+    "t": "Quante ne vuole?",
+    "en": "How many would you like?",
+    "he": "כמה אתה רוצה?"
+   },
+   {
+    "who": "Luca",
+    "t": "Ne prendo quattro, grazie.",
+    "en": "I'll take four, thanks.",
+    "he": "אקח ארבעה, תודה.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Marco, e i biglietti per il ritorno? Ce li hai?",
+    "en": "Marco, what about the tickets home? Have you got them?",
+    "he": "מרקו, ומה עם הכרטיסים לחזור? יש לך אותם?",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Per il ritorno? Ah… ne parliamo domani!",
+    "en": "For the way back? Ah… let's talk about it tomorrow!",
+    "he": "לחזור? אה… נדבר על זה מחר!"
+   },
+   {
+    "who": "Giulia",
+    "t": "Marco! Non ne posso più!",
+    "en": "Marco! I can't take it any more!",
+    "he": "מרקו! נמאס לי!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Has Luca been to Siena before?",
+     "he": "לוקה היה פעם בסיינה?"
+    },
+    "options": [
+     {
+      "en": "Yes, many times",
+      "he": "כן, הרבה פעמים"
+     },
+     {
+      "en": "No, never",
+      "he": "לא, אף פעם"
+     },
+     {
+      "en": "Yes, once",
+      "he": "כן, פעם אחת"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "How long does it take by bus?",
+     "he": "כמה זמן לוקחת הנסיעה באוטובוס?"
+    },
+    "options": [
+     {
+      "en": "An hour",
+      "he": "שעה"
+     },
+     {
+      "en": "Three hours",
+      "he": "שלוש שעות"
+     },
+     {
+      "en": "Ten minutes",
+      "he": "עשר דקות"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "What has Marco forgotten?",
+     "he": "מה מרקו שכח?"
+    },
+    "options": [
+     {
+      "en": "The apples",
+      "he": "את התפוחים"
+     },
+     {
+      "en": "Luca's ticket",
+      "he": "את הכרטיס של לוקה"
+     },
+     {
+      "en": "The tickets home",
+      "he": "את הכרטיסים לחזור"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "it39": {
+  "title": {
+   "en": "A table for four",
+   "he": "שולחן לארבעה"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Scusi, signore, potrebbe farci una foto?",
+    "en": "Excuse me, sir, could you take a photo of us?",
+    "he": "סליחה, אדוני, תוכל לצלם אותנו?",
+    "use": true
+   },
+   {
+    "who": "Un signore",
+    "t": "Certo! Ma siete in tre? E il quarto?",
+    "en": "Of course! But are there three of you? What about the fourth?",
+    "he": "בטח! אבל אתם שלושה? ואיפה הרביעי?"
+   },
+   {
+    "who": "Giulia",
+    "t": "Marco! Vieni, la foto!",
+    "en": "Marco! Come on, the photo!",
+    "he": "מרקו! בוא, התמונה!"
+   },
+   {
+    "who": "Marco",
+    "t": "Un attimo! Vengo!",
+    "en": "One moment! I'm coming!",
+    "he": "רגע! אני בא!"
+   },
+   {
+    "who": "Giulia",
+    "t": "Grazie mille, è molto gentile!",
+    "en": "Thank you so much, that's very kind of you!",
+    "he": "תודה רבה, זה מאוד נחמד מצדך!"
+   },
+   {
+    "who": "Cameriere",
+    "t": "Buonasera. Avete prenotato?",
+    "en": "Good evening. Have you booked?",
+    "he": "ערב טוב. הזמנתם מקום?"
+   },
+   {
+    "who": "Dani",
+    "t": "No… sarebbe possibile avere un tavolo per quattro?",
+    "en": "No… would it be possible to have a table for four?",
+    "he": "לא… אפשר אולי לקבל שולחן לארבעה?",
+    "use": true
+   },
+   {
+    "who": "Cameriere",
+    "t": "Mi dispiace, stasera non ci sono posti liberi. Sarebbe meglio prenotare.",
+    "en": "I'm sorry, there are no free tables tonight. It would be better to book.",
+    "he": "מצטער, הערב אין מקומות פנויים. עדיף להזמין מקום מראש.",
+    "use": true
+   },
+   {
+    "who": "Luca",
+    "t": "Ma io ho prenotato! A nome Rossi, per quattro.",
+    "en": "But I booked! In the name of Rossi, for four.",
+    "he": "אבל אני הזמנתי! על שם רוסי, לארבעה."
+   },
+   {
+    "who": "Cameriere",
+    "t": "Rossi… sì, va bene. Prego!",
+    "en": "Rossi… yes, that's fine. This way!",
+    "he": "רוסי… כן, בסדר. בבקשה!"
+   },
+   {
+    "who": "Giulia",
+    "t": "Grazie, Luca! Sei molto gentile.",
+    "en": "Thank you, Luca! You're very kind.",
+    "he": "תודה, לוקה! אתה מאוד נחמד."
+   },
+   {
+    "who": "Marco",
+    "t": "Luca, potresti passarmi il sale?",
+    "en": "Luca, could you pass me the salt?",
+    "he": "לוקה, תוכל להעביר לי את המלח?"
+   },
+   {
+    "who": "Luca",
+    "t": "Certo. Ma prima dovresti provare il vino di Siena!",
+    "en": "Of course. But first you should try the wine from Siena!",
+    "he": "בטח. אבל קודם כדאי לך לטעום את היין של סיינה!",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Il vino? Volentieri! E chi paga?",
+    "en": "The wine? Gladly! And who is paying?",
+    "he": "יין? בשמחה! ומי משלם?"
+   },
+   {
+    "who": "Luca",
+    "t": "Ci penso io!",
+    "en": "I'll take care of it!",
+    "he": "אני אדאג לזה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does the man ask \"E il quarto?\"",
+     "he": "למה האיש שואל \"E il quarto?\""
+    },
+    "options": [
+     {
+      "en": "Marco is not in the photo yet",
+      "he": "מרקו עוד לא בתמונה"
+     },
+     {
+      "en": "He wants to take four photos",
+      "he": "הוא רוצה לצלם ארבע תמונות"
+     },
+     {
+      "en": "He is counting the tables",
+      "he": "הוא סופר את השולחנות"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does the waiter say it would be better to book?",
+     "he": "למה המלצר אומר שעדיף להזמין מקום?"
+    },
+    "options": [
+     {
+      "en": "The restaurant is closed",
+      "he": "המסעדה סגורה"
+     },
+     {
+      "en": "There are no free tables tonight",
+      "he": "הערב אין מקומות פנויים"
+     },
+     {
+      "en": "The kitchen is closed",
+      "he": "המטבח סגור"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "Who booked the table?",
+     "he": "מי הזמין את השולחן?"
+    },
+    "options": [
+     {
+      "en": "Dani",
+      "he": "דני"
+     },
+     {
+      "en": "Marco",
+      "he": "מרקו"
+     },
+     {
+      "en": "Luca",
+      "he": "לוקה"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     8
+    ]
+   }
+  ]
+ },
+ "it40": {
+  "title": {
+   "en": "Who's paying?",
+   "he": "מי משלם?"
+  },
+  "lines": [
+   {
+    "who": "Signora Rossi",
+    "t": "Allora, com'era Siena?",
+    "en": "So, how was Siena?",
+    "he": "נו, איך הייתה סיינה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Molto bella! Secondo me, è più bella di Firenze.",
+    "en": "Really beautiful! In my opinion, it's more beautiful than Florence.",
+    "he": "יפה מאוד! לדעתי, היא יפה יותר מפירנצה.",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Non sono d'accordo. Firenze è più grande, quindi è più bella!",
+    "en": "I don't agree. Florence is bigger, so it's more beautiful!",
+    "he": "אני לא מסכים. פירנצה גדולה יותר, אז היא יפה יותר!",
+    "use": true
+   },
+   {
+    "who": "Giulia",
+    "t": "Ma dai, Marco! Più grande non vuol dire più bella.",
+    "en": "Oh, come on, Marco! Bigger doesn't mean more beautiful.",
+    "he": "נו באמת, מרקו! גדולה יותר לא אומר יפה יותר.",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "E Roma? Che ne pensi, Marco?",
+    "en": "And Rome? What do you think, Marco?",
+    "he": "ורומא? מה אתה חושב, מרקו?"
+   },
+   {
+    "who": "Marco",
+    "t": "Roma è la più bella, perché io sono di Roma!",
+    "en": "Rome is the most beautiful, because I'm from Rome!",
+    "he": "רומא הכי יפה, כי אני מרומא!",
+    "use": true
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "E tu, Giulia, che ne dici?",
+    "en": "And you, Giulia, what do you say?",
+    "he": "ואת, ג׳וליה, מה את אומרת?"
+   },
+   {
+    "who": "Giulia",
+    "t": "Per me… Siena è molto bella. E Luca è molto simpatico.",
+    "en": "For me… Siena is very beautiful. And Luca is very nice.",
+    "he": "בשבילי… סיינה מאוד יפה. ולוקה מאוד נחמד."
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Davvero? Anche Luca dice che sei molto simpatica.",
+    "en": "Really? Luca says you're very nice too.",
+    "he": "באמת? גם לוקה אומר שאת מאוד נחמדה.",
+    "use": true
+   },
+   {
+    "who": "Marco",
+    "t": "Secondo me, Giulia e Luca…",
+    "en": "If you ask me, Giulia and Luca…",
+    "he": "לדעתי, ג׳וליה ולוקה…"
+   },
+   {
+    "who": "Giulia",
+    "t": "Marco! E oggi chi paga il caffè? Tu?",
+    "en": "Marco! And who's paying for the coffee today? You?",
+    "he": "מרקו! ומי משלם היום על הקפה? אתה?"
+   },
+   {
+    "who": "Marco",
+    "t": "Io? Ma… non ho il portafoglio!",
+    "en": "Me? But… I haven't got my wallet!",
+    "he": "אני? אבל… אין לי את הארנק!"
+   },
+   {
+    "who": "Dani",
+    "t": "Credo che abbia la mia carta…",
+    "en": "I think he has my card…",
+    "he": "נראה לי שהכרטיס שלי אצלו…"
+   },
+   {
+    "who": "Signora Rossi",
+    "t": "Va bene, va bene: oggi offro io!",
+    "en": "All right, all right: today it's on me!",
+    "he": "בסדר, בסדר: היום עליי!"
+   },
+   {
+    "who": "Giulia",
+    "t": "Grazie, signora! Lei ha sempre ragione!",
+    "en": "Thank you, signora! You're always right!",
+    "he": "תודה, גברתי! את תמיד צודקת!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Dani think of Siena?",
+     "he": "מה דני חושב על סיינה?"
+    },
+    "options": [
+     {
+      "en": "It's more beautiful than Florence",
+      "he": "שהיא יפה יותר מפירנצה"
+     },
+     {
+      "en": "It's too small",
+      "he": "שהיא קטנה מדי"
+     },
+     {
+      "en": "It's too expensive",
+      "he": "שהיא יקרה מדי"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Marco say Rome is the most beautiful?",
+     "he": "למה מרקו אומר שרומא הכי יפה?"
+    },
+    "options": [
+     {
+      "en": "It has the best pizza",
+      "he": "יש בה את הפיצה הכי טובה"
+     },
+     {
+      "en": "He's from Rome",
+      "he": "הוא מרומא"
+     },
+     {
+      "en": "It's the biggest",
+      "he": "היא הכי גדולה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Who pays for the coffee in the end?",
+     "he": "מי משלם על הקפה בסוף?"
+    },
+    "options": [
+     {
+      "en": "Marco, with Dani's card",
+      "he": "מרקו, בכרטיס של דני"
+     },
+     {
+      "en": "Giulia",
+      "he": "ג׳וליה"
+     },
+     {
+      "en": "Signora Rossi",
+      "he": "הגברת רוסי"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     10,
+     11,
+     12,
+     13
+    ]
+   }
+  ]
  }
 };
