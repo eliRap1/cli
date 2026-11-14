@@ -113,6 +113,14 @@ export default {
         ['kto', 'кто', 'who', 'מי', { n: { en: 'The same three letters as [[кот]], in a different order.', he: 'אותן שלוש אותיות כמו ב-[[кот]], בסדר אחר.' } }],
         ['kto_tam', 'Кто там?', "Who's there?", 'מי שם?', { k: 's', c: 'Кто' }],
       ],
+      reply: {
+        from: { who: 'Мама', t: 'Кто там?', en: "Who's there?", he: 'מי שם?' },
+        task: { en: 'Mom is in the next room and hears a noise in the kitchen. Answer her: it is the cat.', he: 'אמא בחדר השני ושומעת רעש מהמטבח. ענו לה: זה החתול.' },
+        models: [
+          { t: 'Там кот.', en: "It's the cat.", he: 'זה החתול.' },
+          { t: 'Мама, там кот!', st: 'Ма́ма, там кот!', en: "Mom, it's the cat!", he: 'אמא, זה החתול!' },
+        ],
+      },
     },
     {
       id: 'ru02',
@@ -138,6 +146,14 @@ export default {
         ['sahar', 'сахар', 'sugar', 'סוכר', { st: 'са́хар', n: { en: '[[Х]] is "kh", like Hebrew ח — not the English x.', he: '[[Х]] היא ח — לא x האנגלית.' } }],
         ['restoran', 'ресторан', 'restaurant', 'מסעדה', { st: 'рестора́н', n: { en: 'A Latin eye sees "pectopah". Read it the Russian way: r-e-s-t-o-r-a-n.', he: 'עין לטינית רואה "pectopah". קוראים בדרך הרוסית: r-e-s-t-o-r-a-n.' } }],
       ],
+      reply: {
+        from: { who: 'Мама', t: 'Сок там? А сахар?', st: 'Сок там? А са́хар?', en: 'Is there juice at home? And sugar?', he: 'יש מיץ בבית? וסוכר?' },
+        task: { en: 'Mom is at the shop and asks what there is at home. Answer: the juice is here, but there is no sugar.', he: 'אמא בסופר ושואלת מה יש בבית. ענו: המיץ פה, אבל סוכר אין.' },
+        models: [
+          { t: 'Сок тут. Сахара нет.', st: 'Сок тут. Са́хара нет.', en: "The juice is here. There's no sugar.", he: 'המיץ פה. סוכר אין.' },
+          { t: 'Мама, сахара нет! Сок тут.', st: 'Ма́ма, са́хара нет! Сок тут.', en: "Mom, we're out of sugar! The juice is here.", he: 'אמא, אין סוכר! המיץ פה.' },
+        ],
+      },
     },
     {
       id: 'ru03',
@@ -164,6 +180,14 @@ export default {
         ['magazin', 'магазин', 'store, shop', 'חנות', { st: 'магази́н', n: { en: '[[З]] looks like the digit 3 and sounds z. It means a shop, not a magazine!', he: '[[З]] נראית כמו הספרה 3 ונשמעת z. הכוונה לחנות, לא למגזין!' } }],
         ['muzey', 'музей', 'museum', 'מוזיאון', { st: 'музе́й', n: { en: 'Ends in [[Й]], not [[И]]: "mu-ZEY", two syllables.', he: 'נגמר ב-[[Й]], לא ב-[[И]]: "mu-ZEY", שתי הברות.' } }],
       ],
+      reply: {
+        from: { who: 'Мама', t: 'Где папа?', st: 'Где па́па?', en: "Where's Dad?", he: 'איפה אבא?' },
+        task: { en: 'Answer Mom: Dad is at home, asleep.', he: 'ענו לאמא: אבא בבית, הוא ישן.' },
+        models: [
+          { t: 'Папа дома, он спит.', st: 'Па́па до́ма, он спит.', en: "Dad's at home, he's asleep.", he: 'אבא בבית, הוא ישן.' },
+          { t: 'Он дома. Спит!', st: 'Он до́ма. Спит!', en: "He's at home. Asleep!", he: 'הוא בבית. ישן!' },
+        ],
+      },
     },
     {
       id: 'ru04',
@@ -189,6 +213,14 @@ export default {
         ['menyu', 'меню', 'menu', 'תפריט', { st: 'меню́', n: { en: 'Sounds "mi-NYU", but it is written [[е]], as in "menu". After [[н]], [[ю]] is "u" with a soft n.', he: 'נשמע "mi-NYU", אבל כותבים [[е]], כמו ב-"menu". אחרי [[н]] האות [[ю]] היא u עם n רכה.' } }],
         ['lyublyu_kofe', 'Я люблю кофе.', 'I love coffee.', 'אני אוהב/ת קפה.', { c: 'люблю', st: 'Я люблю́ ко́фе.', n: { en: 'Two [[ю]] in [[люблю]], each softening the [[л]] before it.', he: 'שתי [[ю]] ב-[[люблю]], וכל אחת מרככת את ה-[[л]] שלפניה.' } }],
       ],
+      reply: {
+        from: { who: 'Даня', t: 'Аня, я тут! Какой этаж?', st: 'А́ня, я тут! Како́й эта́ж?', en: "Anya, I'm here! Which floor?", he: 'אניה, אני פה! איזו קומה?' },
+        task: { en: 'Your brother has come to visit and is outside your building. Tell him the floor (the third), and that you are waiting.', he: 'אחיכם בא לבקר ומחכה ליד הבניין. כתבו לו באיזו קומה (השלישית), ושאתם מחכים.' },
+        models: [
+          { t: 'Третий этаж! Я жду.', st: 'Тре́тий эта́ж! Я жду.', en: "Third floor! I'm waiting.", he: 'קומה שלישית! אני מחכה.' },
+          { t: 'Даня, третий этаж!', st: 'Да́ня, тре́тий эта́ж!', en: 'Danya, third floor!', he: 'דניה, קומה שלישית!' },
+        ],
+      },
     },
     {
       id: 'ru05',
@@ -212,6 +244,14 @@ export default {
         ['borshch', 'борщ', 'borscht', 'בורשט (מרק סלק)', { n: { en: 'Only four letters: [[Щ]] alone gives the whole "shch" at the end.', he: 'רק ארבע אותיות: [[Щ]] לבדה נותנת את כל ה-"shch" שבסוף.' } }],
         ['ulitsa', 'улица', 'street', 'רחוב', { st: 'у́лица', n: { en: '[[Ц]] is one letter for "ts", like Hebrew צ. Here [[и]] comes before it, after a soft [[л]]: "U-li-tsa".', he: '[[Ц]] היא אות אחת לצליל ts, כמו צ. כאן [[и]] באה לפניה, אחרי [[л]] רכה: "U-li-tsa".' } }],
       ],
+      reply: {
+        from: { who: 'Бабушка', t: 'На ужин борщ или рыба?', st: 'На у́жин борщ и́ли ры́ба?', en: 'Borscht or fish for dinner?', he: 'לארוחת ערב בורשט או דג?' },
+        task: { en: 'Grandma asks what you would like for dinner. Choose one, and ask for tea as well.', he: 'סבתא שואלת מה תרצו לארוחת ערב. בחרו אחד, ובקשו גם תה.' },
+        models: [
+          { t: 'Мне борщ и чай!', en: 'Borscht and tea for me!', he: 'בשבילי בורשט ותה!' },
+          { t: 'Бабушка, мне рыбу и чай.', st: 'Ба́бушка, мне ры́бу и чай.', en: 'Grandma, fish and tea for me.', he: 'סבתא, בשבילי דג ותה.' },
+        ],
+      },
     },
     {
       id: 'ru06',
@@ -233,6 +273,14 @@ export default {
         ['syel_yabloko', 'Он съел яблоко.', 'He ate an apple.', 'הוא אכל תפוח.', { c: 'съел', st: 'Он съел я́блоко.', n: { en: 'Prefix [[с]] + [[ел]]. [[Ъ]] keeps them apart: "s-YEL".', he: 'התחילית [[с]] + [[ел]]. [[Ъ]] מפריד ביניהם: "s-YEL".' } }],
         ['idu_domoy', 'Я иду домой.', "I'm walking home.", 'אני הולך/ת הביתה (ברגל).', { alt: ['Иду домой.'], c: 'домой', st: 'Я иду́ домо́й.', n: { en: 'Sounds "damoy", but the first vowel is [[о]] — check: [[дом]]. Ends in [[й]].', he: 'נשמע "damoy", אבל התנועה הראשונה היא [[о]] — בדיקה: [[дом]]. נגמר ב-[[й]].' } }],
       ],
+      reply: {
+        from: { who: 'Мама', t: 'Ты где? Мы пьём чай!', en: "Where are you? We're having tea!", he: 'איפה את/ה? אנחנו שותים תה!' },
+        task: { en: 'Answer Mom: you are on your way home, five minutes away.', he: 'ענו לאמא: אתם בדרך הביתה, עוד חמש דקות.' },
+        models: [
+          { t: 'Я иду домой! Пять минут.', st: 'Я иду́ домо́й! Пять мину́т.', en: "I'm on my way home! Five minutes.", he: 'אני בדרך הביתה! חמש דקות.' },
+          { t: 'Иду, мама! Я у подъезда.', st: 'Иду́, ма́ма! Я у подъе́зда.', en: "Coming, Mom! I'm at the front door of the building.", he: 'בא/ה, אמא! אני כבר בכניסה לבניין.' },
+        ],
+      },
     },
 
     // ───────────────────── Part B — spelling you can't hear ─────────────────────
@@ -256,6 +304,14 @@ export default {
         ['spokoynoy_nochi', 'Спокойной ночи!', 'Good night!', 'לילה טוב!', { k: 's', c: 'Спокойной', st: 'Споко́йной но́чи!', alt: ['Доброй ночи!'], n: { en: 'Sounds "spakoynay": three [[о]], only the middle one stressed. Related: [[поко́й]] (calm).', he: 'נשמע "spakoynay": שלוש [[о]], רק האמצעית מוטעמת. מילה קרובה: [[поко́й]] (שלווה).' } }],
         ['do_svidaniya', 'До свидания!', 'Goodbye! (formal)', 'להתראות! (רשמי)', { k: 's', c: 'До', st: 'До свида́ния!', n: { en: 'Two words. [[До]] has no stress of its own, so you hear "da svidaniya".', he: 'שתי מילים. ל-[[До]] אין הטעמה משלה, ולכן שומעים "da svidaniya".' } }],
       ],
+      reply: {
+        from: { who: 'Мама', t: 'Даня, тебе не холодно? Окно закрыто?', st: 'Да́ня, тебе́ не хо́лодно? Окно́ закры́то?', en: 'Danya, are you cold? Is the window shut?', he: 'דניה, קר לך? החלון סגור?' },
+        task: { en: 'Answer Mom: you are not cold, the window is shut, and thank her.', he: 'ענו לאמא: לא קר לכם, החלון סגור — והודו לה.' },
+        models: [
+          { t: 'Нет, мне хорошо. Окно закрыто, спасибо!', st: 'Нет, мне хорошо́. Окно́ закры́то, спаси́бо!', en: "No, I'm fine. The window's shut, thanks!", he: 'לא, טוב לי. החלון סגור, תודה!' },
+          { t: 'Нет, мама! Окно закрыто. Спасибо!', st: 'Нет, ма́ма! Окно́ закры́то. Спаси́бо!', en: "No, Mom! The window's shut. Thanks!", he: 'לא, אמא! החלון סגור. תודה!' },
+        ],
+      },
     },
     {
       id: 'ru08',
@@ -276,6 +332,14 @@ export default {
         ['ne_znayu', 'Не знаю.', "I don't know.", 'אני לא יודע/ת.', { k: 's', c: 'Не', st: 'Не зна́ю.', alt: ['Я не знаю.'], n: { en: '[[Не]] is unstressed, so you hear "ni znayu". Always written [[не]], as a separate word.', he: '[[Не]] לא מוטעמת, ולכן שומעים "ni znayu". תמיד כותבים [[не]], כמילה נפרדת.' } }],
         ['tebe_pozvonyu', 'Я тебе позвоню.', "I'll call you. (informal)", 'אני אתקשר אליך. (לא רשמי)', { c: 'тебе', st: 'Я тебе́ позвоню́.', alt: ['Я позвоню тебе.'], n: { en: '[[тебе]] sounds "tibe", written [[е]] as in [[тебя́]]. [[позвоню]] sounds "pazvanyu": prefix [[по-]], then [[о]] as in [[звон]].', he: '[[тебе]] נשמע "tibe" ונכתב [[е]], כמו [[тебя́]]. [[позвоню]] נשמע "pazvanyu": התחילית [[по-]], ואז [[о]] כמו ב-[[звон]].' } }],
       ],
+      reply: {
+        from: { who: 'Бабушка', t: 'Даня, ты где? Я тебе звонила четыре раза!', st: 'Да́ня, ты где? Я тебе́ звони́ла четы́ре ра́за!', en: "Danya, where are you? I've called you four times!", he: 'דניה, איפה אתה? התקשרתי אליך ארבע פעמים!' },
+        task: { en: 'Answer Grandma: you have no time just now, but you will call her this evening.', he: 'ענו לסבתא: אין לכם זמן עכשיו, אבל תתקשרו אליה בערב.' },
+        models: [
+          { t: 'Бабушка, у меня нет времени. Я тебе позвоню вечером!', st: 'Ба́бушка, у меня́ нет вре́мени. Я тебе́ позвоню́ ве́чером!', en: "Grandma, I don't have time. I'll call you this evening!", he: 'סבתא, אין לי זמן. אתקשר אלייך בערב!' },
+          { t: 'Не могу, бабушка. Я тебе позвоню вечером.', st: 'Не могу́, ба́бушка. Я тебе́ позвоню́ ве́чером.', en: "I can't, Grandma. I'll call you this evening.", he: 'לא יכול/ה, סבתא. אתקשר אלייך בערב.' },
+        ],
+      },
     },
     {
       id: 'ru09',
@@ -297,6 +361,14 @@ export default {
         ['lyubov', 'любовь', 'love (noun)', 'אהבה', { st: 'любо́вь', n: { en: 'Sounds "lyubof" with a soft f. Check: [[любви́]] — there you hear "v".', he: 'נשמע "lyubof" עם f רכה. בדיקה: [[любви́]] — שם שומעים v.' } }],
         ['on_v_shkole', 'Он в школе.', 'He is at school.', 'הוא בבית הספר.', { c: 'в', st: 'Он в шко́ле.', n: { en: 'The preposition [[в]] glues to the next word: "fshkole". Still written [[в]], separately.', he: 'מילת היחס [[в]] נדבקת למילה הבאה: "fshkole". ובכל זאת כותבים [[в]], בנפרד.' } }],
       ],
+      reply: {
+        from: { who: 'Мама', t: 'Аня, завтра у нас бабушка. Хлеб есть?', st: 'А́ня, за́втра у нас ба́бушка. Хлеб есть?', en: "Anya, Grandma's coming to us tomorrow. Is there any bread?", he: 'אניה, מחר סבתא אצלנו. יש לחם?' },
+        task: { en: 'Answer Mom: there is no bread, but you will buy everything this evening.', he: 'ענו לאמא: אין לחם, אבל בערב תקנו הכול.' },
+        models: [
+          { t: 'Хлеба нет. Вечером всё куплю!', st: 'Хле́ба нет. Ве́чером всё куплю́!', en: "There's no bread. I'll buy everything this evening!", he: 'אין לחם. בערב אקנה הכול!' },
+          { t: 'Нет. Куплю хлеб вечером, мама!', st: 'Нет. Куплю́ хлеб ве́чером, ма́ма!', en: "No. I'll buy bread this evening, Mom!", he: 'לא. אקנה לחם בערב, אמא!' },
+        ],
+      },
     },
     {
       id: 'ru10',
@@ -317,6 +389,14 @@ export default {
         ['napishi_mne', 'Напиши мне.', 'Write to me. (informal)', 'תכתוב/תכתבי לי. (לא רשמי)', { alt: ['Пиши мне.'], k: 's', c: 'Напиши', st: 'Напиши́ мне.', n: { en: 'Sounds "napishy". After [[ш]] write [[и]].', he: 'נשמע "napishy". אחרי [[ш]] כותבים [[и]].' } }],
         ['zhivu_v_izraile', 'Я живу в Израиле.', 'I live in Israel.', 'אני גר/ה בישראל.', { c: 'живу', st: 'Я живу́ в Изра́иле.', n: { en: 'Sounds "zhyvu" — [[жи]] with [[и]]. Country names take a capital: [[Израиль]].', he: 'נשמע "zhyvu" — [[жи]] עם [[и]]. שמות מדינות נכתבים באות גדולה: [[Израиль]].' } }],
       ],
+      reply: {
+        from: { who: 'Аня', t: 'Даня, ты где? Бабушка ждёт!', st: 'Да́ня, ты где? Ба́бушка ждёт!', en: "Danya, where are you? Grandma's waiting!", he: 'דניה, איפה אתה? סבתא מחכה!' },
+        task: { en: 'Answer Anya: you are still at home, looking for the car keys.', he: 'ענו לאניה: אתם עדיין בבית ומחפשים את המפתחות של האוטו.' },
+        models: [
+          { t: 'Я ещё дома. Ищу ключи от машины!', st: 'Я ещё до́ма. Ищу́ ключи́ от маши́ны!', en: "I'm still at home. I'm looking for the car keys!", he: 'אני עדיין בבית. מחפש/ת את המפתחות של האוטו!' },
+          { t: 'Ищу ключи, я ещё дома! Скоро буду.', st: 'Ищу́ ключи́, я ещё до́ма! Ско́ро бу́ду.', en: "Looking for the keys, I'm still at home! I'll be there soon.", he: 'מחפש/ת את המפתחות, אני עדיין בבית! אגיע בקרוב.' },
+        ],
+      },
     },
     {
       id: 'ru11',
@@ -338,6 +418,14 @@ export default {
         ['nuzhna_pomoshch', 'Мне нужна помощь.', 'I need help.', 'אני צריך/ה עזרה.', { c: 'помощь', st: 'Мне нужна́ по́мощь.', n: { en: 'A feminine noun ending in [[щ]] takes [[ь]]. Sounds "pomashch", but has [[о]] — check: [[помо́чь]].', he: 'שם עצם בנקבה שנגמר ב-[[щ]] מקבל [[ь]]. נשמע "pomashch", אבל נכתב עם [[о]] — בדיקה: [[помо́чь]].' } }],
         ['bud_zdorov', 'Будь здоров!', 'Bless you! (informal, to a man who sneezed)', 'לבריאות! (לא רשמי, לגבר שהתעטש)', { k: 's', c: 'Будь', st: 'Будь здоро́в!', n: { en: 'Commands often end in [[ь]]: [[будь]]. [[дь]] stays voiced before [[з]]. "zdarof" is written [[здоров]] — check: [[здоро́вье]].', he: 'ציווי נגמר לעיתים קרובות ב-[[ь]]: [[будь]]. [[дь]] נשארת קולית לפני [[з]]. את "zdarof" כותבים [[здоров]] — בדיקה: [[здоро́вье]].' } }],
       ],
+      reply: {
+        from: { who: 'Мама', t: 'Дети, вы всё купили? Деньги взяли?', st: 'Де́ти, вы всё купи́ли? Де́ньги взя́ли?', en: 'Kids, did you buy everything? Did you take the money?', he: 'ילדים, קניתם הכול? לקחתם את הכסף?' },
+        task: { en: 'Answer Mom: you bought everything (say what), and you took the money from her coat.', he: 'ענו לאמא: קניתם הכול (כתבו מה), ולקחתם את הכסף מהמעיל שלה.' },
+        models: [
+          { t: 'Да, всё купили: соль, морковь и печенье.', st: 'Да, всё купи́ли: соль, морко́вь и пече́нье.', en: 'Yes, we bought everything: salt, carrots and cookies.', he: 'כן, קנינו הכול: מלח, גזר ועוגיות.' },
+          { t: 'Купили всё! Деньги взяли из пальто.', st: 'Купи́ли всё! Де́ньги взя́ли из пальто́.', en: 'We bought everything! We took the money from your coat.', he: 'קנינו הכול! את הכסף לקחנו מהמעיל.' },
+        ],
+      },
     },
     {
       id: 'ru12',
@@ -358,6 +446,14 @@ export default {
         ['mne_kazhetsya', 'Мне кажется.', 'It seems to me.', 'נראה לי.', { k: 's', c: 'кажется', st: 'Мне ка́жется.', n: { en: 'Sounds "kazhytsa". [[что де́лает?]] — so [[-тся]] without [[ь]].', he: 'נשמע "kazhytsa". השאלה [[что де́лает?]] — ולכן [[-тся]] בלי [[ь]].' } }],
         ['ty_slyshish', 'Ты меня слышишь?', 'Can you hear me? (informal)', 'את/ה שומע/ת אותי? (לא רשמי)', { c: 'слышишь', st: 'Ты меня́ слы́шишь?', alt: ['Слышишь меня?', 'Ты слышишь меня?'], n: { en: '[[ы]] after [[л]], then [[ши]] with [[и]], then [[-шь]]: [[слы-ши-шь]].', he: 'קודם [[ы]] אחרי [[л]], אחר כך [[ши]] עם [[и]], ובסוף [[-шь]]: [[слы-ши-шь]].' } }],
       ],
+      reply: {
+        from: { who: 'Аня', t: 'Ну что, как ты себя чувствуешь? Экзамен уже скоро!', st: 'Ну что, как ты себя́ чу́вствуешь? Экза́мен уже́ ско́ро!', en: 'So, how are you feeling? The exam is soon!', he: 'נו, איך אתה מרגיש? המבחן כבר עוד מעט!' },
+        task: { en: 'Answer Anya: you feel fine, and you think it will all work out.', he: 'ענו לאניה: אתם מרגישים טוב, ונראה לכם שהכול יצליח.' },
+        models: [
+          { t: 'Хорошо! Мне кажется, всё получится.', st: 'Хорошо́! Мне ка́жется, всё полу́чится.', en: "Fine! I think it'll all work out.", he: 'טוב! נראה לי שהכול יצליח.' },
+          { t: 'Спасибо, нормально. Всё получится!', st: 'Спаси́бо, норма́льно. Всё полу́чится!', en: "Thanks, I'm OK. It'll all work out!", he: 'תודה, בסדר. הכול יצליח!' },
+        ],
+      },
     },
     {
       id: 'ru13',
@@ -378,6 +474,14 @@ export default {
         ['priyatnogo_appetita', 'Приятного аппетита!', 'Bon appétit!', 'בתיאבון!', { k: 's', c: 'Приятного', st: 'Прия́тного аппети́та!', n: { en: 'Sounds "priyatnava". Bonus: [[аппетит]] has a double [[п]].', he: 'נשמע "priyatnava". בונוס: ב-[[аппетит]] יש [[п]] כפולה.' } }],
         ['mnogo', 'много', 'a lot, many', 'הרבה', { st: 'мно́го', n: { en: 'Careful: here [[г]] is a real "g" — "mnoga". This is not an adjective ending.', he: 'זהירות: כאן [[г]] היא g אמיתית — "mnoga". זו לא סיומת של שם תואר.' } }],
       ],
+      reply: {
+        from: { who: 'Бабушка', t: 'Даня, спасибо за зайца! Что нового?', st: 'Да́ня, спаси́бо за за́йца! Что но́вого?', en: "Danya, thank you for the bunny! What's new?", he: 'דניה, תודה על הארנב! מה חדש?' },
+        task: { en: 'Answer Grandma: nothing new, and you will come and see her today.', he: 'ענו לסבתא: אין שום דבר חדש, והיום תבואו אליה.' },
+        models: [
+          { t: 'Ничего нового, бабушка. Сегодня приду!', st: 'Ничего́ но́вого, ба́бушка. Сего́дня приду́!', en: "Nothing new, Grandma. I'll come today!", he: 'שום דבר חדש, סבתא. היום אבוא!' },
+          { t: 'Ничего нового! Приду сегодня вечером.', st: 'Ничего́ но́вого! Приду́ сего́дня ве́чером.', en: "Nothing new! I'll come this evening.", he: 'שום דבר חדש! אבוא היום בערב.' },
+        ],
+      },
     },
     {
       id: 'ru14',
@@ -400,6 +504,14 @@ export default {
         ['uzhe_pozdno', 'Уже поздно.', "It's already late.", 'כבר מאוחר.', { k: 's', c: 'поздно', st: 'Уже́ по́здно.', n: { en: 'The [[д]] is silent: "pozna". Check: [[опозда́ть]] — there you hear it.', he: 'ה-[[д]] שקטה: "pozna". בדיקה: [[опозда́ть]] — שם שומעים אותה.' } }],
         ['muzhchina', 'мужчина', 'man (adult male)', 'גבר', { st: 'мужчи́на', n: { en: '[[жч]] sounds like [[щ]]: "mushchina". It starts with [[муж]].', he: '[[жч]] נשמע כמו [[щ]]: "mushchina". המילה מתחילה ב-[[муж]].' } }],
       ],
+      reply: {
+        from: { who: 'Бабушка', t: 'Анечка, с праздником! Приходи на пирог.', st: 'А́нечка, с пра́здником! Приходи́ на пиро́г.', en: 'Anechka, happy holiday! Come over for pie.', he: 'אניצ׳קה, חג שמח! בואי לאכול פאי.' },
+        task: { en: 'Answer Grandma: thank her, wish her a happy holiday too, and say you are coming right now.', he: 'ענו לסבתא: הודו לה, אחלו גם לה חג שמח, וכתבו שאתם באים עכשיו.' },
+        models: [
+          { t: 'Спасибо, бабушка! И тебя с праздником! Сейчас приду.', st: 'Спаси́бо, ба́бушка! И тебя́ с пра́здником! Сейча́с приду́.', en: "Thank you, Grandma! Happy holiday to you too! I'm coming right now.", he: 'תודה, סבתא! חג שמח גם לך! תכף אבוא.' },
+          { t: 'Конечно, приду! С праздником, бабушка!', st: 'Коне́чно, приду́! С пра́здником, ба́бушка!', en: "Of course I'll come! Happy holiday, Grandma!", he: 'ברור שאבוא! חג שמח, סבתא!' },
+        ],
+      },
     },
     {
       id: 'ru15',
@@ -420,6 +532,14 @@ export default {
         ['eto', 'это', 'this is…; this (neuter)', 'זה (כמו ב"זה אני")', { st: 'э́то', n: { en: 'Starts with [[э]] — a plain "e", no "y". The final [[о]] is unstressed: "eta".', he: 'מתחיל ב-[[э]] — e פשוטה, בלי y. ה-[[о]] בסוף לא מוטעמת: "eta".' } }],
         ['kto_etot_chelovek', 'Кто этот человек?', 'Who is this person?', 'מי האדם הזה?', { c: 'этот', st: 'Кто э́тот челове́к?', n: { en: '[[этот]] starts with [[э]]. [[человек]] sounds "chilavek" — written [[е]], [[о]], [[е]].', he: '[[этот]] מתחיל ב-[[э]]. [[человек]] נשמע "chilavek" — כותבים [[е]], [[о]], [[е]].' } }],
       ],
+      reply: {
+        from: { who: 'Мама', t: 'Аня, как прошла суббота?', st: 'А́ня, как прошла́ суббо́та?', en: 'Anya, how was your Saturday?', he: 'אניה, איך עברה השבת?' },
+        task: { en: 'Answer Mom: say what you did, a Russian lesson in the morning and then the circus with Danya.', he: 'ענו לאמא: ספרו מה עשיתם — בבוקר שיעור רוסית, ואחר כך קרקס עם דניה.' },
+        models: [
+          { t: 'Утром был урок русского, а днём — цирк!', st: 'У́тром был уро́к ру́сского, а днём — цирк!', en: 'In the morning there was a Russian lesson, and in the afternoon, the circus!', he: 'בבוקר היה שיעור רוסית, ואחר הצהריים — קרקס!' },
+          { t: 'Это был длинный день: русский, потом цирк с Даней!', st: 'Э́то был дли́нный день: ру́сский, пото́м цирк с Да́ней!', en: 'It was a long day: Russian, then the circus with Danya!', he: 'זה היה יום ארוך: רוסית, ואחר כך קרקס עם דניה!' },
+        ],
+      },
     },
     {
       id: 'ru16',
@@ -444,6 +564,14 @@ export default {
         ['kto_to_zvonil', 'Тебе кто-то звонил.', 'Someone called you. (informal)', 'מישהו התקשר אליך. (לא רשמי)', { c: 'кто-то', st: 'Тебе́ кто́-то звони́л.', alt: ['Кто-то тебе звонил.', 'Кто-то звонил тебе.'], n: { en: '[[-то]] and [[-нибудь]] always take a hyphen: [[кто-то]], [[что-нибудь]]. [[звонил]] sounds "zvanil", written [[о]] — check: [[звон]].', he: '[[-то]] ו-[[-нибудь]] תמיד באים עם מקף: [[кто-то]], [[что-нибудь]]. [[звонил]] נשמע "zvanil" ונכתב עם [[о]] — בדיקה: [[звон]].' } }],
         ['ne_mogu_govorit', 'Я не могу сейчас говорить.', "I can't talk right now.", 'אני לא יכול/ה לדבר עכשיו.', { c: 'сейчас', st: 'Я не могу́ сейча́с говори́ть.', alt: ['Сейчас не могу говорить.', 'Не могу сейчас говорить.', 'Я сейчас не могу говорить.'], n: { en: '[[не]] is a separate word. [[могу]] sounds "magu", but has [[о]] — check: [[мо́жет]]. [[говорить]] ends in [[-ть]].', he: '[[не]] היא מילה נפרדת. [[могу]] נשמע "magu", אבל נכתב עם [[о]] — בדיקה: [[мо́жет]]. [[говорить]] נגמר ב-[[-ть]].' } }],
       ],
+      reply: {
+        from: { who: 'Мама', t: 'Аня, ты где? Мы ждём тебя на ужин!', st: 'А́ня, ты где? Мы ждём тебя́ на у́жин!', en: "Anya, where are you? We're waiting for you for dinner!", he: 'אניה, איפה את? אנחנו מחכים לך לארוחת ערב!' },
+        task: { en: 'Answer Mom: say sorry, you are running late, and you will text when you leave.', he: 'ענו לאמא: התנצלו, אתם מאחרים, ותכתבו כשתצאו.' },
+        models: [
+          { t: 'Извини, я опаздываю! Напишу, когда выйду.', st: 'Извини́, я опа́здываю! Напишу́, когда́ вы́йду.', en: "Sorry, I'm running late! I'll text when I leave.", he: 'סליחה, אני מאחר/ת! אכתוב כשאצא.' },
+          { t: 'Мама, я опаздываю, извини. Скоро буду!', st: 'Ма́ма, я опа́здываю, извини́. Ско́ро бу́ду!', en: "Mom, I'm running late, sorry. I'll be there soon!", he: 'אמא, אני מאחר/ת, סליחה. אגיע בקרוב!' },
+        ],
+      },
     },
 
     // Taught before ru16 (see `order` above): the endings come up in every message.
@@ -463,6 +591,14 @@ export default {
         ['v_mashine', 'Я в машине.', "I'm in the car.", 'אני באוטו.', { c: 'машине', st: 'Я в маши́не.', n: { en: 'Sounds "v mashyni", but the ending is [[-е]] — check: [[в стране́]].', he: 'נשמע "v mashyni", אבל הסיומת היא [[-е]] — בדיקה: [[в стране́]].' } }],
         ['s_sobakoy', 'Я гуляю с собакой.', "I'm walking the dog.", 'אני מוציא/ה את הכלב לטיול.', { alt: ['Я выгуливаю собаку.'], c: 'собакой', st: 'Я гуля́ю с соба́кой.', n: { en: 'Sounds "s sabakay", but the ending is [[-ой]] — check: [[с сестро́й]].', he: 'נשמע "s sabakay", אבל הסיומת היא [[-ой]] — בדיקה: [[с сестро́й]].' } }],
       ],
+      reply: {
+        from: { who: 'Бабушка', t: 'Даня, ты где? Ужин на столе!', st: 'Да́ня, ты где? У́жин на столе́!', en: "Danya, where are you? Dinner's on the table!", he: 'דניה, איפה אתה? ארוחת הערב על השולחן!' },
+        task: { en: 'Answer Grandma: you are still at work, and you will be there in an hour.', he: 'ענו לסבתא: אתם עדיין בעבודה, ותגיעו בעוד שעה.' },
+        models: [
+          { t: 'Бабушка, я ещё на работе. Буду через час!', st: 'Ба́бушка, я ещё на рабо́те. Бу́ду че́рез час!', en: "Grandma, I'm still at work. I'll be there in an hour!", he: 'סבתא, אני עדיין בעבודה. אגיע בעוד שעה!' },
+          { t: 'Я уже в машине! Буду через час.', st: 'Я уже́ в маши́не! Бу́ду че́рез час.', en: "I'm already in the car! I'll be there in an hour.", he: 'אני כבר באוטו! אגיע בעוד שעה.' },
+        ],
+      },
     },
     {
       id: 'ru18',
@@ -480,6 +616,14 @@ export default {
         ['mama_gotovit', 'Мама готовит ужин.', "Mom is making dinner.", 'אמא מכינה ארוחת ערב.', { c: 'готовит', st: 'Ма́ма гото́вит у́жин.', n: { en: 'Sounds "gatovit": [[гото́вить]] ends in [[-ить]], so [[-ит]] — and "they" is [[гото́вят]].', he: 'נשמע "gatovit": [[гото́вить]] נגמר ב-[[-ить]], ולכן [[-ит]] — ו"הם" זה [[гото́вят]].' } }],
         ['babushka_pishet', 'Бабушка мне пишет.', 'Grandma is texting me.', 'סבתא כותבת לי.', { alt: ['Бабушка пишет мне.', 'Мне пишет бабушка.'], c: 'пишет', st: 'Ба́бушка мне пи́шет.', n: { en: 'Sounds "pishit", but [[писа́ть]] is not an [[-ить]] verb, so the ending is [[-ет]]: [[пи́шет]], [[пи́шешь]].', he: 'נשמע "pishit", אבל [[писа́ть]] הוא לא פועל ב-[[-ить]], ולכן הסיומת היא [[-ет]]: [[пи́шет]], [[пи́шешь]].' } }],
       ],
+      reply: {
+        from: { who: 'Бабушка', t: 'Даня, что подарить дедушке? Он говорит, что ничего не хочет!', st: 'Да́ня, что подари́ть де́душке? Он говори́т, что ничего́ не хо́чет!', en: "Danya, what shall we give Grandpa? He says he doesn't want anything!", he: 'דניה, מה לתת לסבא? הוא אומר שהוא לא רוצה כלום!' },
+        task: { en: 'Answer Grandma: remind her that Grandpa loves books, and say you will buy him one.', he: 'ענו לסבתא: הזכירו לה שסבא אוהב ספרים, וכתבו שתקנו לו ספר.' },
+        models: [
+          { t: 'Бабушка, он любит книги! Я куплю ему книгу.', st: 'Ба́бушка, он лю́бит кни́ги! Я куплю́ ему́ кни́гу.', en: "Grandma, he loves books! I'll buy him a book.", he: 'סבתא, הוא אוהב ספרים! אקנה לו ספר.' },
+          { t: 'Ты помнишь? Он любит книги. Подарим книгу!', st: 'Ты по́мнишь? Он лю́бит кни́ги. Пода́рим кни́гу!', en: "Remember? He loves books. Let's give him a book!", he: 'זוכרת? הוא אוהב ספרים. ניתן לו ספר!' },
+        ],
+      },
     },
   ],
 };
