@@ -136,10 +136,10 @@ function rngFrom(seed) {
   return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 }
 
-// What a step of the simulated session costs. perEx: one exercise at the learner's pace (exercises a minute,
-// measured from their own sessions by store.pace, 5 until there is enough to measure). An introduction is
-// shorter, an explanation and a conversation longer; a package's step (listening, a scene…) costs what its
-// slot planned for it.
+// What a step of the simulated session costs. perEx: one exercise at the learner's item pace (exercises a
+// minute of the time spent on items, store.itemPace: the packages' time, which has a step of its own here, is
+// left out of it). An introduction is shorter, an explanation and a conversation longer; a package's step
+// (listening, a scene…) costs what its slot planned for it.
 function stepMs(st, perEx) {
   if (st.kind === 'ex' || st.kind === 'contrast') return perEx;
   if (st.kind === 'intro') return perEx * 0.6;
@@ -162,10 +162,12 @@ const STEP_GUARD = 600; // steps in one simulated day at most: a plan that never
 // Forward simulation of the real engine (Session: reviews first, the day's ceiling on new items, the
 // packages' slots), one session a day of `minutes`, on a copy of the learner's course state. Answers are right
 // with probability `accuracy`. Day 0 is today, with `usedMs` of it already practised and `newToday` items
-// already met. Returns { doneAt: the day every item of `units` has been met (day start), or null within `days`;
-// by: units met in full at the end; of }.
+// already met. pace: what the session screen gives the engine (store.pace: exercises a minute of all the time
+// practised); itemPace: what one exercise costs (store.itemPace), the same by default. Returns { doneAt: the
+// day every item of `units` has been met (day start), or null within `days`; by: units met in full at the end;
+// of }.
 // (a generator that pauses after each simulated day, so that tripPlanLater can let the screen breathe)
-function* trackRun({ course, cs, units, minutes = 10, days = 90, now = Date.now(), pace = 5, accuracy = 0.85, me = {}, usedMs = 0, newToday = 0, seed = 7 }) {
+function* trackRun({ course, cs, units, minutes = 10, days = 90, now = Date.now(), pace = 5, itemPace = pace, accuracy = 0.85, me = {}, usedMs = 0, newToday = 0, seed = 7 }) {
   const of = units.length;
   const sim = JSON.parse(JSON.stringify(cs));
   sim.ext ||= {};
@@ -174,7 +176,7 @@ function* trackRun({ course, cs, units, minutes = 10, days = 90, now = Date.now(
   const by = () => units.filter((id) => unitMet(course, sim, id)).length;
   if (done()) return { doneAt: dayStart(now), by: of, of };
   const rng = rngFrom(seed);
-  const perEx = 60000 / Math.min(6, Math.max(2, pace));
+  const perEx = 60000 / Math.min(6, Math.max(2, itemPace));
   const acc = Math.min(0.97, Math.max(0.5, accuracy));
   let day = dayStart(now);
   const served = {}; // slot name → the simulated day its last step was counted
@@ -218,7 +220,7 @@ export const simulateTrack = (args) => drain(trackRun(args));
 // → null (no track) | { units, of, doneNow, past?, until, days, rows: [{ min, doneAt, by }], need, mine }
 //   need: the smallest daily time that covers the track in time (null: none of them does); mine: the row of
 //   the learner's own minutes.
-function* planRun({ course, cs, minutes = 10, now = Date.now(), pace = 5, accuracy = 0.85, me = {}, usedMs = 0, newToday = 0, options = PLAN_MINUTES }) {
+function* planRun({ course, cs, minutes = 10, now = Date.now(), pace = 5, itemPace = pace, accuracy = 0.85, me = {}, usedMs = 0, newToday = 0, options = PLAN_MINUTES }) {
   const goal = cs.ext?.goal;
   const units = goalUnits(course, cs);
   if (!goal || !units.length) return null;
@@ -233,7 +235,7 @@ function* planRun({ course, cs, minutes = 10, now = Date.now(), pace = 5, accura
   const mins = [...new Set([...options, minutes])].filter((m) => Number.isFinite(m) && m > 0).sort((a, b) => a - b);
   // (the course state as it is now: worked out a slice at a time, the learner may go on meanwhile)
   const frozen = JSON.parse(JSON.stringify(cs));
-  for (const min of mins) base.rows.push({ min, ...(yield* trackRun({ course, cs: frozen, units, minutes: min, days: span, now, pace, accuracy, me, usedMs, newToday })) });
+  for (const min of mins) base.rows.push({ min, ...(yield* trackRun({ course, cs: frozen, units, minutes: min, days: span, now, pace, itemPace, accuracy, me, usedMs, newToday })) });
   base.need = base.rows.find((r) => r.doneAt != null) || null;
   base.mine = base.rows.find((r) => r.min === minutes) || null;
   return base;
@@ -258,14 +260,18 @@ export async function tripPlanLater(args, { slice = 12, alive = () => true, paus
   }
 }
 
-// The answers' success rate the estimate assumes for weeks ahead: the learner's own over their last 200
-// graded answers (not 40, which one poor session can swing), drawn toward a usual 0.85 while there are few
-// (as if 40 such answers came first), then kept within 0.75–0.95 and rounded to 0.05. Why the band: the engine
-// keeps the load where most answers are right (below 0.7 it halves the new items), so a run of poor sessions
-// does not last for months — taken as the rate for the whole trip it moved the date by months (0.7 → 98 days,
-// 0.65 → 257, the Spanish track at 10 minutes). Rounded, so that the cached estimate is not worked out again
-// for a change that makes no difference. Conversation lines and drills are left out, as in store.recentAccuracy.
-export const ACC_PRIOR = 0.85, ACC_WINDOW = 200, ACC_WEIGHT = 40, ACC_MIN = 0.75, ACC_MAX = 0.95;
+// The answers' success rate the estimate assumes for weeks ahead: the learner's own over their last 600
+// graded answers (about three weeks at ten minutes a day; not 40, which one poor session can swing), drawn
+// toward a usual 0.85 while there are few (as if 40 such answers came first), then kept within 0.75–0.95 and
+// rounded to 0.05. Why the band: the engine keeps the load where most answers are right (below 0.7 it halves
+// the new items), so a run of poor sessions does not last for months — taken as the rate for the whole trip it
+// moved the date by months (0.7 → 98 days, 0.65 → 257, the Spanish track at 10 minutes). Rounded, so that the
+// cached estimate is not worked out again for a change that makes no difference. Why 600: one step of 0.05 moves
+// a date by about a fifth, and over 200 answers a learner who gets 85% right reads 0.8 or 0.9 about a third of
+// the time by chance; over 600, about a tenth (forward runs of the five travel tracks, estimates made on nine days
+// of the first three months: within ±15% of the run 33 of 45 times with 200, 38 of 45 with 600). Conversation
+// lines and drills are left out, as in store.recentAccuracy.
+export const ACC_PRIOR = 0.85, ACC_WINDOW = 600, ACC_WEIGHT = 40, ACC_MIN = 0.75, ACC_MAX = 0.95;
 export function planAccuracy(courseId, log = state.log) {
   const rows = (Array.isArray(log) ? log : []).filter((r) => Array.isArray(r) && r[1] === courseId && !/:~|:d:/.test(String(r[2]))).slice(-ACC_WINDOW);
   const ok = rows.filter((r) => r[4] > 1).length;
@@ -274,13 +280,18 @@ export function planAccuracy(courseId, log = state.log) {
 }
 // The measured pace, to the half exercise a minute (store.pace moves a little with every session).
 export const planPace = (p) => Math.round(Math.min(6, Math.max(2, Number(p) || 5)) * 2) / 2;
+// The pace the estimate gives the engine until the learner's own is measured (store.pace(id, now, PLAN_PACE)):
+// the 2.8–3.1 a learner who answers in about 12 seconds settles at (forward runs, every course), not the 5 the
+// engine starts a first session with — a plan of months at 5 met new items a quarter faster than the learner
+// then does. One exercise meanwhile costs store.ITEM_PACE.
+export const PLAN_PACE = 3;
 
 // What the estimate depends on: the same key means the same answer, so it is worked out again only when one
 // of these has changed (another day, items met, the daily time, the date, the pace).
-export function planKey(course, cs, { minutes, now = Date.now(), pace = 5, accuracy = 0.85, me = {} }) {
+export function planKey(course, cs, { minutes, now = Date.now(), pace = 5, itemPace = pace, accuracy = 0.85, me = {} }) {
   const g = cs.ext?.goal || {};
   const met = Object.keys(cs.intro || {}).length;
-  return [course.id, g.kind || '', g.date || '', minutes, met, dayKey(now), pace.toFixed(1), accuracy.toFixed(2), me.gender || ''].join('|');
+  return [course.id, g.kind || '', g.date || '', minutes, met, dayKey(now), pace.toFixed(1), itemPace.toFixed(1), accuracy.toFixed(2), me.gender || ''].join('|');
 }
 // The estimate in the compact form kept in cs.ext.goal.est, and back.
 export const packPlan = (key, plan, now = Date.now()) => ({ key, at: now, of: plan.of, rows: plan.rows.map((r) => [r.min, r.doneAt || 0, r.by]) });

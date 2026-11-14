@@ -107,7 +107,9 @@ export function endStage(course, cs) {
 
 // Places to go on to, per language: names to search for, not links (a link that breaks is worse than a name).
 // Drafted by the app's authors; nobody here could check that each is still available, free or suitable, and
-// the screen says so (ROADMAP §D: a person checks them).
+// the screen says so (ROADMAP §D: a person checks them). name: a proper name, the same in every interface, or
+// { en, he } for a description of a kind of thing (PROD-m3: the Hebrew screen showed "Russian subtitles").
+// The screen shows it with pick().
 const TUTOR = { name: 'italki · Preply · Tandem', en: 'A weekly conversation with a tutor or an exchange partner: these sites are a few of many.', he: 'שיחה שבועית עם מורה או עם שותף להחלפת שפות: האתרים האלה הם רק חלק מהאפשרויות.' };
 export const RESOURCES = {
   es: [
@@ -137,14 +139,14 @@ export const RESOURCES = {
   pt: [
     { name: 'Easy Portuguese', en: 'Street interviews with subtitles; pick the episodes filmed in Brazil.', he: 'ראיונות רחוב עם כתוביות; בחרו את הפרקים שצולמו בברזיל.' },
     { name: 'Tá Falado', en: 'A University of Texas podcast on Brazilian Portuguese sounds and grammar, aimed at people who know some Spanish.', he: 'פודקאסט של אוניברסיטת טקסס על הצלילים והדקדוק של פורטוגזית ברזילאית, למי שיודעים קצת ספרדית.' },
-    { name: 'Brazilian series with Portuguese subtitles', en: 'On the streaming service you already use: Brazilian audio with Portuguese subtitles.', he: 'בשירות הסטרימינג שכבר יש לכם: שמע ברזילאי עם כתוביות בפורטוגזית.' },
+    { name: { en: 'Brazilian series with Portuguese subtitles', he: 'סדרות ברזילאיות עם כתוביות בפורטוגזית' }, en: 'On the streaming service you already use: Brazilian audio with Portuguese subtitles.', he: 'בשירות הסטרימינג שכבר יש לכם: שמע ברזילאי עם כתוביות בפורטוגזית.' },
     TUTOR,
   ],
   ru: [
-    { name: 'Russian subtitles', en: 'Shows and films you already watch in Russian, with Russian subtitles on: reading at the speed of speech.', he: 'סדרות וסרטים שאתם כבר רואים ברוסית, עם כתוביות ברוסית: קריאה במהירות של דיבור.' },
+    { name: { en: 'Russian subtitles', he: 'כתוביות ברוסית' }, en: 'Shows and films you already watch in Russian, with Russian subtitles on: reading at the speed of speech.', he: 'סדרות וסרטים שאתם כבר רואים ברוסית, עם כתוביות ברוסית: קריאה במהירות של דיבור.' },
     { name: 'Чуковский, Носов, Драгунский', en: 'Children\'s books made to be read aloud: short, funny, and in words you already know.', he: 'ספרי ילדים שנכתבו כדי לקרוא אותם בקול: קצרים, מצחיקים, ובמילים שאתם כבר מכירים.' },
-    { name: 'Audiobooks with the text', en: 'Listen and follow the printed text with your finger.', he: 'מקשיבים ועוקבים אחרי הטקסט המודפס עם האצבע.' },
-    { name: 'A weekly message', en: 'Write to a relative or a friend in Russian every week, someone who will write back.', he: 'כתבו כל שבוע לקרוב משפחה או לחבר ברוסית, למישהו שיענה לכם.' },
+    { name: { en: 'Audiobooks with the text', he: 'ספרי שמע עם הטקסט' }, en: 'Listen and follow the printed text with your finger.', he: 'מקשיבים ועוקבים אחרי הטקסט המודפס עם האצבע.' },
+    { name: { en: 'A weekly message', he: 'הודעה שבועית' }, en: 'Write to a relative or a friend in Russian every week, someone who will write back.', he: 'כתבו כל שבוע לקרוב משפחה או לחבר ברוסית, למישהו שיענה לכם.' },
   ],
 };
 
@@ -304,8 +306,10 @@ const GENERIC_WRITE = [
   { en: 'Write what you did yesterday.', he: 'כתבו מה עשיתם אתמול.' },
   { en: 'Write a short note: ask someone to buy three things on the way home.', he: 'כתבו פתק קצר: בקשו ממישהו לקנות שלושה דברים בדרך הביתה.' },
 ];
-// Three prompts: the task and a question of the "Say it your way" card of the latest units met, then general
-// ones. → [{ task: {en, he}, q: {en, he} | null }]
+// Three prompts: the task of the "Say it your way" card of the latest units met with all its questions (ES-m3:
+// one question picked at random made a minute out of a single answer; the card's questions together are what
+// fills it), then general ones. q: one of them, for a screen that shows only one. → [{ task: {en, he},
+// q: {en, he} | null, qs: [{en, he}] }]
 export function openPrompts(course, cs, { order = course.units, n = PROMPTS, rng = Math.random } = {}) {
   const out = [];
   if (!course.script) {
@@ -313,12 +317,12 @@ export function openPrompts(course, cs, { order = course.units, n = PROMPTS, rng
       if (out.length >= n) break;
       if (!u.talk || !(u.talk.en || u.talk.he)) continue;
       const qs = Array.isArray(u.talk.q) ? u.talk.q.filter((q) => q && q.en) : [];
-      out.push({ task: { en: u.talk.en, he: u.talk.he || u.talk.en }, q: qs.length ? qs[Math.floor(rng() * qs.length)] : null });
+      out.push({ task: { en: u.talk.en, he: u.talk.he || u.talk.en }, q: qs.length ? qs[Math.floor(rng() * qs.length)] : null, qs });
     }
   }
   for (const g of shuffle(course.script ? GENERIC_WRITE : GENERIC, rng)) {
     if (out.length >= n) break;
-    out.push({ task: g, q: null });
+    out.push({ task: g, q: null, qs: [] });
   }
   return out;
 }
@@ -427,11 +431,14 @@ export function levelLine({ script = false, lemmas = 0, hours = 0, last = null }
 }
 
 // ── Time: where it goes, and how much (B19) ─────────────────────────────────────────────────────────────
-// Practice time in the app in one course, in the last `span` days (today included; Infinity: all of it).
+// Time with the language in the app in one course, in the last `span` days (today included; Infinity: all of
+// it): the practice time, and the listening of "Play all in a row", which is not practice (no goal, streak or
+// pace: store.addKindTime, CODE-2) but is listening — Progress shows it as such and counts it in the hours.
+const inApp = (d, courseId) => (d?.by?.[courseId] || 0) + (d?.extraBy?.[courseId] || 0);
 export function appMs(days, courseId, { span = Infinity, now = Date.now() } = {}) {
-  if (span === Infinity) return Object.values(days || {}).reduce((a, d) => a + (d?.by?.[courseId] || 0), 0);
+  if (span === Infinity) return Object.values(days || {}).reduce((a, d) => a + inApp(d, courseId), 0);
   let ms = 0;
-  for (let i = 0; i < span; i++) ms += days?.[dayKey(addDays(now, -i))]?.by?.[courseId] || 0;
+  for (let i = 0; i < span; i++) ms += inApp(days?.[dayKey(addDays(now, -i))], courseId);
   return ms;
 }
 export function kindMs(days, courseId, kind, { span = 7, now = Date.now() } = {}) {
@@ -507,6 +514,19 @@ function dropTraces(st, id) {
   st.log = (st.log || []).filter((r) => r[1] !== id);
   for (const m of Object.keys(st.milestones || {})) if (m.startsWith(id + ':')) delete st.milestones[m];
 }
+// Today's counts of the course go too (CODE-m2): the new items met today (the day's ceiling on them), the
+// letters and words met, and "nothing left today" — kept, they made a course started again begin with a day
+// already met (Home: "all done") and a ceiling already used up. Its time today stays, as on every other day.
+function dropToday(st, id, now) {
+  const d = st.days?.[dayKey(now)];
+  if (!d) return;
+  for (const key of ['newBy', 'freeBy', 'wordsBy', 'doneBy']) {
+    if (!d[key] || !(id in d[key])) continue;
+    if (key === 'newBy') d.new = Math.max(0, (d.new || 0) - (d.newBy[id] || 0));
+    delete d[key][id];
+    if (!Object.keys(d[key]).length) delete d[key];
+  }
+}
 // Start a course again from its first unit. The skill profile and the goal (what it is learnt for, and the
 // track that goes with it) are the learner's, not progress: they stay.
 export function resetCourse(st, id, now = Date.now()) {
@@ -517,14 +537,16 @@ export function resetCourse(st, id, now = Date.now()) {
   st.courses[id] = { started: now, profile: { ...old.profile }, cards: {}, intro: {}, units: {}, sk: {}, xp: 0, stories: {}, ext };
   if (Array.isArray(old.track)) st.courses[id].track = old.track.slice();
   dropTraces(st, id);
+  dropToday(st, id, now);
   return true;
 }
 // Remove a course and its progress; the time logged outside the app for it goes too. With no course left,
 // the app opens on the first-run setup.
-export function removeCourse(st, id) {
+export function removeCourse(st, id, now = Date.now()) {
   if (!st.courses?.[id]) return false;
   delete st.courses[id];
   dropTraces(st, id);
+  dropToday(st, id, now);
   if (Array.isArray(st.ext?.outside)) st.ext.outside = st.ext.outside.filter((e) => e.course !== id);
   if (st.course === id) st.course = Object.keys(st.courses)[0] || null;
   if (!st.course) st.onboarded = false;

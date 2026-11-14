@@ -3,7 +3,7 @@
 
 import { h, icon, mark, go, refresh, ring } from '../ui.js';
 import { t, TIPS } from '../i18n.js';
-import { state, save, courseState, streak, todayMs, storage, pace, recentAccuracy } from '../store.js';
+import { state, save, courseState, streak, todayMs, storage, pace, recentAccuracy, newPerDay } from '../store.js';
 import { downloadBackup } from './settings.js';
 import { COURSES } from '../courses.js';
 import { dueCards, drillCount, newBudget, daysAway, offerCatchUp, unitOrder } from '../engine.js';
@@ -134,7 +134,13 @@ export function homeView() {
   const acc = recentAccuracy(course.id), speed = pace(course.id);
   const more = slow && state.settings.minutes < longer ? newBudget(longer, due, acc, speed) : 0;
   // In weeks, not today (ROADMAP §2): when a unit a little way ahead comes at today's time and at the longer one.
-  const weeks = more > 1 ? slowWeeks({ course, cs, order: unitOrder(course, cs), rateNow: newBudget(state.settings.minutes, due, acc, speed), rateLonger: more }) : null;
+  // The rate now is what the learner really met a day over the last week (DF-3), not the engine's budget for
+  // today, which today's reviews move; the longer time adds what its budget adds to today's, on as many of the
+  // days as were practised.
+  const recent = more > 1 ? newPerDay(course.id, { now, started: cs.started }) : null;
+  const rateNow = recent ? recent.perDay : 0;
+  const rateLonger = recent ? rateNow + Math.max(0, more - newBudget(state.settings.minutes, due, acc, speed)) * (recent.practised / Math.max(1, recent.days)) : 0;
+  const weeks = more > 1 ? slowWeeks({ course, cs, order: unitOrder(course, cs), rateNow, rateLonger }) : null;
   const slowText = weeks ? t('slowWeeks', {
     min: state.settings.minutes, longer, n: weeks.unit.index + 1, unit: weeks.unit.title[ui],
     soon: shortDate(now + weeks.daysLonger * DAY), late: shortDate(now + weeks.days * DAY),

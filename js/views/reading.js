@@ -7,7 +7,7 @@
 // your speed, and the text again with each line a tap away from being heard.
 
 import { h, icon, tl, leave, go, toast } from '../ui.js';
-import { t } from '../i18n.js';
+import { t, STRINGS } from '../i18n.js';
 import { state, save, courseState, addTime } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerRoute } from '../registry.js';
@@ -23,6 +23,10 @@ const KINDS = ['dialogue', 'message', 'voicemail', 'notice', 'menu', 'monologue'
 const daysBetween = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY);
 const inDays = (n) => (n <= 1 ? t('lsIn1') : n === 2 ? t('lsIn2') : t('lsInN', { n }));
 const BAND_KEYS = ['rdBand0', 'rdBand1', 'rdBand2', 'rdBand3'];
+// Lines shown once their strings are there (js/strings/reading.js, the strings' owner): what reading again gains
+// (RU-5), and why a read was not kept when its questions went wrong — meanwhile, the bands' note, which says
+// that understanding comes first and the questions check it.
+const GAIN = 'rdRereadGain', NOT_UNDERSTOOD = 'rdNotUnderstood';
 const mmss = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 // What a text is: "Level 1 · Dialogue · after unit 3", or a unit's own text.
@@ -86,13 +90,18 @@ function readingView() {
   L.syncCards(course, cs);
   const now = Date.now();
   const list = R.readingList(course, cs, now);
-  const runs = R.history(cs, 30);
+  // The speed now and its chart are first reads (RU-5): a text read again goes faster because it is known, so
+  // what reading again gains is a line of its own.
+  const runs = R.history(cs, 30, { first: true });
   const current = R.currentWpm(cs);
+  const gain = R.rereadGain(cs);
 
   const speed = h('section.card.rd-card.rd-speed',
     h('h2', t('rdSpeedTitle')),
     runs.length
-      ? [h('div.rd-now', h('span.rd-num', String(current)), h('span.rd-unit', t('rdWpm')), h('span.rd-band-name', t(BAND_KEYS[R.bandOf(current)]))), speedChart(runs), h('p.hint', t('rdBandsHint'))]
+      ? [h('div.rd-now', h('span.rd-num', String(current)), h('span.rd-unit', t('rdWpm')), h('span.rd-band-name', t(BAND_KEYS[R.bandOf(current)]))), speedChart(runs),
+        gain.texts && STRINGS[GAIN] ? h('p.rd-reread', t(GAIN, { n: gain.wpm, k: gain.texts })) : null,
+        h('p.hint', t('rdBandsHint'))]
       : h('p.hint', t('rdSpeedEmpty')));
 
   const due = R.dueToReread(course, cs, now);
@@ -131,10 +140,12 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
   const words = R.wordCount(src.lines, course.lang);
   const meta = L.metaOf(cs, src.id);
   const first = !L.heard(cs, src);
+  // (read before: on this screen, in a session, or timed here already)
+  const again = !first || R.runsOf(cs, src.id).length > 0;
   const qs = L.gistQuestions(src.questions, first ? 0 : meta.q, L.TEXT_QS);
   const voice = castOf(src.lines, course, 1);
   const time = clock(course.id, L.capMs('text', L.estimateMs(course, src, 'text')));
-  let started = 0, hiddenAt = 0, hidden = 0, ticker = 0, run = null, correct = 0;
+  let started = 0, hiddenAt = 0, hidden = 0, ticker = 0, run = null, readMs = 0, correct = 0;
   const missed = new Set();
 
   const show = (kids, footKids) => {
@@ -155,7 +166,7 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
 
   // The app in the background is not reading: that time is left out of the clock.
   const onVis = () => {
-    if (!started || run) return;
+    if (!started || readMs) return;
     if (document.visibilityState === 'hidden') hiddenAt = Date.now();
     else if (hiddenAt) { hidden += Date.now() - hiddenAt; hiddenAt = 0; }
   };
@@ -177,11 +188,10 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
     show(h('div.card.rd-card.rd-read', h('div.rd-read-top', h('div.eyebrow', t('rdReading')), timer), h('div.rd-text', { lang: course.lang, dir: 'ltr' }, textRows())),
       primary(t('rdDoneReading'), stopReading));
   }
+  // The time is taken here; the run is kept only after the questions, if they show the text was understood (RU-5).
   function stopReading() {
     clearInterval(ticker);
-    const ms = Date.now() - started - hidden;
-    run = R.recordRun(cs, src.id, { words, ms });
-    save();
+    readMs = Math.max(1, Date.now() - started - hidden);
     return qs.length ? question(0) : selfCheck();
   }
   // 3. The questions (as the listen screens ask them, in a stable shuffle on a text read again).
@@ -213,8 +223,11 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
   }
   // 4. The speed, the score, and the text to hear line by line. Leaving rates the text on the schedule.
   function result(total) {
+    run = R.recordRun(cs, src.id, { words, ms: readMs, re: again, level: R.levelOf(src), correct, total });
+    save();
     const change = run.kept && run.prev ? run.wpm - run.prev.wpm : null;
-    const speedLine = !run.kept ? h('p.rd-note.warn', t('rdNotCounted'))
+    // Not kept: too quick to be a read (a level-1 text: over 250 words a minute), or not understood.
+    const speedLine = !run.kept ? h('p.rd-note.warn', run.why === 'understood' ? t(STRINGS[NOT_UNDERSTOOD] ? NOT_UNDERSTOOD : 'rdBandsHint') : t('rdNotCounted'))
       : h('div.rd-now', h('span.rd-num', String(run.wpm)), h('span.rd-unit', t('rdWpm')), h('span.rd-band-name', t(BAND_KEYS[run.band])));
     const changeLine = change == null ? (run.kept ? h('p.hint', t('rdFirstTime')) : null)
       : h('p.rd-change' + (change >= 0 ? '.up' : ''), change >= 0 ? t('rdFaster', { n: change }) : t('rdSlower', { n: -change }));

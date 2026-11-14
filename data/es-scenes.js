@@ -13,6 +13,42 @@
 //   Each entry is a group: the first group that takes the answer picks the branch (next: { group: turn }).
 // - A repair turn says its line fast, or with a word the learner cannot know: asking again is the answer.
 // - model: one good answer, built from what the unlock units teach.
+
+// Answers built from parts, for turns where people put the same few pieces together in many ways (a greeting, the
+// answer, a "mucho gusto"): every choice of each part in turn ('' leaves the part out), joined with spaces, each
+// sentence begun with a capital ("Hola, Isabel. Soy Dani. Mucho gusto.").
+const capital = (s) => s.replace(/(^|[.!?…]\s+)([¿¡]?)(\p{Ll})/gu, (_, a, b, c) => a + b + c.toLocaleUpperCase('es'));
+const said = (...parts) => [...new Set(parts.reduce((acc, p) => acc.flatMap((a) => p.map((b) => [a, b].filter(Boolean).join(' '))), ['']).filter(Boolean).map(capital))];
+
+// es-familia: saying hello to Pablo's mother, with your name, where you are from, and a "nice to meet you". (The
+// grader takes a greeting in front — hola, buenas, buenas tardes — and Encantado/Encantada for "Mucho gusto" by
+// itself: only her name and the other orders are listed.)
+const MY_NAME_FAMILIA = [
+  ...said(['', 'Hola, Isabel.'], ['me llamo Dani.', 'soy Dani.', 'soy Dani, amigo de Pablo.', 'soy Dani, amiga de Pablo.', 'soy Dani, el amigo de Pablo.', 'soy Dani, la amiga de Pablo.'], ['', 'Mucho gusto.']),
+  ...said(['Mucho gusto,', 'Mucho gusto, Isabel.', 'Encantado, Isabel.', 'Encantada, Isabel.'], ['me llamo Dani.', 'soy Dani.']),
+  'Dani. Mucho gusto.', 'Hola, ¿qué tal? Soy Dani.', 'Hola, ¿qué tal? Me llamo Dani.', 'Hola, Isabel, ¿qué tal? Soy Dani.',
+];
+// (your name and where you are from at once, as es02 teaches it: she goes straight on, without asking where from)
+const MY_NAME_AND_PLACE = [
+  ...said(['', 'Hola, Isabel.'], ['me llamo Dani.', 'soy Dani.'], ['Soy de Israel.', 'Soy de Tel Aviv.', 'Soy de Israel, de Tel Aviv.', 'No soy de aquí, soy de Israel.'], ['', 'Mucho gusto.']),
+  ...said(['me llamo Dani y soy de Israel.', 'soy Dani y soy de Israel.', 'me llamo Dani y soy de Tel Aviv.', 'soy Dani, de Israel.', 'soy Dani, de Tel Aviv.'], ['', 'Mucho gusto.']),
+];
+const SIBLINGS = ['un hermano.', 'una hermana.', 'dos hermanos.', 'dos hermanas.', 'un hermano y una hermana.', 'una hermana y un hermano.', 'dos hermanos y una hermana.',
+  'dos hermanas y un hermano.', 'un hermano y dos hermanas.', 'una hermana y dos hermanos.', 'dos hermanos y dos hermanas.'];
+
+// es-finde: a weekend out (asked whether you liked it), at home or at work (not asked), or nothing special
+const WHEN = ['', 'el sábado', 'el domingo', 'ayer'];
+const HOW_WAS_IT = ['', 'Muy bien.', 'Bien.', 'Muy bien, gracias.', 'Bien, gracias.'];
+const WEEKEND_OUT = ['fui a la playa', 'vi una película', 'estuve en la playa'].flatMap((a) => ['', ' con mi familia', ' con mis amigos'].map((c) => `${a}${c}.`));
+
+// es-llamada: too busy to go, now or tonight
+const BUSY = [
+  ...said(['', 'Lo siento,'], ['ahora no puedo.', 'hoy no puedo.', 'no puedo.', 'ahora no puedo, estoy ocupado.', 'ahora no puedo, estoy ocupada.', 'no puedo, estoy ocupado.',
+    'no puedo, estoy ocupada.', 'hoy no puedo, estoy muy ocupado.', 'hoy no puedo, estoy muy ocupada.', 'estoy ocupado.', 'estoy ocupada.', 'estoy muy ocupado.',
+    'estoy muy ocupada.', 'ahora estoy ocupado.', 'ahora estoy ocupada.'], ['', 'Te llamo luego.', 'Te llamo después.', 'Luego te llamo.']),
+  ...said(['Ahora no puedo, lo siento.', 'Hoy no puedo, lo siento.', 'No puedo, lo siento.'], ['', 'Te llamo luego.', 'Luego te llamo.']),
+];
+
 export default [
   {
     id: 'es-cafe',
@@ -167,17 +203,21 @@ export default [
         app: ['¡Hola! Soy Isabel, la madre de Pablo. ¿Y tú, cómo te llamas?', 'Hola, buenas. Soy la madre de Pablo. ¿Tú eres…?'],
         task: { en: 'Greet her, and say your name.', he: 'ברכו אותה, ואמרו איך קוראים לכם.' },
         accept: [
-          { slot: 'name', t: 'Hola, me llamo Dani. Mucho gusto.', alt: ['Hola, soy Dani. Mucho gusto.', 'Me llamo Dani. Mucho gusto.', 'Soy Dani. Mucho gusto.', 'Hola, me llamo Dani. Encantado.', 'Hola, me llamo Dani. Encantada.', 'Hola, soy Dani. Encantado.', 'Hola, soy Dani. Encantada.', 'Encantado. Soy Dani.', 'Encantada. Soy Dani.', 'Mucho gusto. Me llamo Dani.', 'Mucho gusto, soy Dani.', 'Hola, me llamo Dani.', 'Hola, soy Dani.'] },
+          { slot: 'name', t: 'Hola, me llamo Dani. Mucho gusto.', alt: MY_NAME_FAMILIA.filter((x) => x !== 'Hola, me llamo Dani. Mucho gusto.') },
           'es02:me_llamo',
           'es02:soy',
+          // (not a place slot: one here would also take a bare "Soy de Israel." for a name)
+          { t: 'Hola, me llamo Dani. Soy de Israel.', alt: MY_NAME_AND_PLACE.filter((x) => x !== 'Hola, me llamo Dani. Soy de Israel.') },
         ],
+        // name and where from at once: no "¿De dónde eres?" after it
+        next: { 3: 2 },
         model: 'Hola, me llamo Dani. Mucho gusto.',
       },
       {
         app: ['Encantada. ¿Y de dónde eres?', 'Mucho gusto. ¿Eres de aquí, de Valencia?'],
         task: { en: 'Say where you are from.', he: 'אמרו מאיפה אתם.' },
         accept: [
-          { slot: 'place', t: 'Soy de Israel.', alt: ['Yo soy de Israel.', 'No, soy de Israel.', 'No, no soy de aquí. Soy de Israel.', 'No soy de aquí. Soy de Israel.', 'De Israel.', 'Soy de Tel Aviv.', 'No, soy de Tel Aviv.', 'Soy de Israel, de Tel Aviv.', 'No, soy de Israel, de Tel Aviv.'] },
+          { slot: 'place', t: 'Soy de Israel.', alt: ['Yo soy de Israel.', 'No, soy de Israel.', 'No, no soy de aquí. Soy de Israel.', 'No soy de aquí. Soy de Israel.', 'De Israel.', 'Soy de Tel Aviv.', 'No, soy de Tel Aviv.', 'Soy de Israel, de Tel Aviv.', 'No, soy de Israel, de Tel Aviv.', 'No, de Israel.', 'No, de Tel Aviv.', 'Soy de Tel Aviv, en Israel.', 'No, soy de Tel Aviv, en Israel.'] },
           'es02:soy_de_israel',
           'es02:no_soy_de_aqui',
         ],
@@ -201,7 +241,10 @@ export default [
         app: ['Este es Jorge, mi marido. Y esta es Nuria, la hermana de Pablo.', 'Jorge, mi marido. Y Nuria, la hermana de Pablo.'],
         task: { en: "Say hello to Pablo's sister, and ask her how she is.", he: 'אמרו שלום לאחות של פבלו, ושאלו מה שלומה.' },
         accept: [
-          { t: 'Hola, Nuria. ¿Qué tal?', alt: ['Hola, Nuria. ¿Cómo estás?', 'Hola, ¿qué tal?', 'Hola, ¿cómo estás?', '¿Qué tal, Nuria?', '¿Cómo estás, Nuria?', 'Hola, Nuria. Mucho gusto. ¿Qué tal?', 'Hola, Nuria. Encantado. ¿Qué tal?', 'Hola, Nuria. Encantada. ¿Qué tal?', 'Hola, Nuria. Mucho gusto. ¿Cómo estás?', 'Hola, Jorge. Hola, Nuria. ¿Qué tal?'] },
+          { t: 'Hola, Nuria. ¿Qué tal?', alt: [...said(['Hola, Nuria.', 'Hola.', 'Hola, Jorge. Hola, Nuria.', 'Hola, Nuria. Mucho gusto.', 'Hola, Nuria. Encantado.', 'Hola, Nuria. Encantada.',
+            'Mucho gusto, Nuria.', 'Encantado, Nuria.', 'Encantada, Nuria.', 'Encantado.', 'Encantada.', 'Mucho gusto.'], ['¿Qué tal?', '¿Cómo estás?', '¿Qué tal estás?']),
+            ...said(['Hola, Nuria.', 'Hola.'], ['¿Qué tal?', '¿Cómo estás?'], ['Encantado.', 'Encantada.', 'Mucho gusto.']),
+            '¿Qué tal, Nuria?', '¿Cómo estás, Nuria?', '¿Qué tal estás, Nuria?'].filter((x) => x !== 'Hola, Nuria. ¿Qué tal?') },
           'es03:que_tal',
           'es03:como_estas',
         ],
@@ -211,7 +254,9 @@ export default [
         app: ['¡Muy bien! ¿Tienes hermanos?', 'Bien, gracias. Y tú, ¿tienes hermanos?'],
         task: { en: 'Say whether you have brothers or sisters, and how many.', he: 'אמרו אם יש לכם אחים או אחיות, וכמה.' },
         accept: [
-          { slot: 'number', t: 'Sí, tengo dos hermanos.', alt: ['Tengo dos hermanos.', 'Sí, dos.', 'Sí, tengo un hermano.', 'Sí, tengo una hermana.', 'Sí, tengo un hermano y una hermana.', 'Tengo un hermano y una hermana.', 'Sí, tengo dos hermanas.', 'Tengo dos hermanas.', 'Tengo una hermana.', 'Tengo un hermano.', 'Sí, uno.', 'Sí, una.'] },
+          // (a number slot: "tres hermanos" is as right as "dos"; es11's own answer is "Tengo dos hermanos y una hermana.")
+          { slot: 'number', t: 'Sí, tengo dos hermanos.', alt: [...said(['', 'Sí,'], ['', 'tengo'], SIBLINGS), 'Sí, tengo dos.', 'Sí, dos.', 'Sí, uno.', 'Sí, una.', 'Sí, solo uno.', 'Sí, solo una.',
+            'Solo un hermano.', 'Solo una hermana.', 'Sí, solo un hermano.', 'Sí, solo una hermana.'].filter((x) => x !== 'Sí, tengo dos hermanos.') },
           'es11:tengo_hermanos',
           { t: 'No, no tengo hermanos.', alt: ['No, no tengo.', 'No tengo hermanos.', 'No.'] },
         ],
@@ -222,7 +267,11 @@ export default [
         // (you came for lunch: no "I have to go" here — a guest who leaves at the table is not a choice to offer)
         task: { en: 'Say yes — you are hungry, or a little — and thank her.', he: 'אמרו שכן — אתם רעבים, או קצת — והודו לה.' },
         accept: [
-          { t: 'Sí, gracias. ¡Tengo hambre!', alt: ['Sí, tengo hambre. Gracias.', 'Sí, tengo hambre.', 'Sí, gracias.', 'Sí, un poco.', 'Sí, un poco. Gracias.', 'Sí, tengo mucha hambre.', 'Sí, tengo mucha hambre. Gracias.', 'Sí, muchas gracias.', 'Sí, tengo hambre. Muchas gracias.', 'Un poco, gracias.', '¡Sí! Gracias.', 'Sí, un poco, gracias.', 'Gracias. Sí, tengo hambre.', 'Gracias, sí, un poco.'] },
+          { t: 'Sí, gracias. ¡Tengo hambre!', alt: [
+            ...said(['Sí, tengo hambre.', 'Sí, tengo mucha hambre.', 'Sí, mucha.', 'Sí, mucha hambre.', 'Sí, un poco.', 'Un poco, sí.', 'Un poco.'], ['', 'Gracias.', 'Muchas gracias.', 'Gracias, Isabel.']),
+            ...said(['Sí, gracias.', 'Sí, muchas gracias.', '¡Sí! Gracias.'], ['', 'Tengo hambre.', 'Tengo mucha hambre.']),
+            ...said(['Gracias.', 'Gracias, Isabel.', 'Muchas gracias.'], ['Sí, tengo hambre.', 'Sí, tengo mucha hambre.', 'Sí, un poco.', 'Sí, mucha.', 'Un poco.']),
+          ].filter((x) => !/^(Gracias|Gracias, Isabel|Muchas gracias)\.$/.test(x)) },
           'es05:tengo_hambre',
         ],
         model: 'Sí, gracias. ¡Tengo hambre!',
@@ -263,7 +312,8 @@ export default [
         task: { en: 'Got it: they close soon. Say OK, and ask whether you can pay by card.', he: 'הבנתם: סוגרים עוד מעט. אמרו בסדר, ושאלו אם אפשר לשלם בכרטיס.' },
         accept: [
           'es12:puedo_tarjeta',
-          { t: 'Vale. ¿Puedo pagar con tarjeta?', alt: ['Vale, vale. ¿Puedo pagar con tarjeta?', 'Vale, gracias. ¿Puedo pagar con tarjeta?', 'Vale. ¿Se puede pagar con tarjeta?', 'Vale. ¿Puedo pagar con la tarjeta?', 'Muy bien. ¿Puedo pagar con tarjeta?', 'Vale. ¿Con tarjeta se puede?', 'Vale. ¿Aceptas tarjeta?'] },
+          { t: 'Vale. ¿Puedo pagar con tarjeta?', alt: said(['Vale.', 'Vale, vale.', 'Vale, gracias.', 'Ah, vale.', 'Muy bien.', 'Vale. Perdón,', 'Vale. Perdona,', 'Vale, perdona.'],
+            ['¿puedo pagar con tarjeta?', '¿se puede pagar con tarjeta?', '¿puedo pagar con la tarjeta?', '¿se puede con tarjeta?', '¿con tarjeta se puede?', '¿aceptas tarjeta?']).filter((x) => x !== 'Vale. ¿Puedo pagar con tarjeta?') },
         ],
         model: 'Vale. ¿Puedo pagar con tarjeta?',
       },
@@ -279,7 +329,8 @@ export default [
         app: ['Aquí tienes. Son tres cincuenta.', 'Aquí tienes. Cuatro veinte.'],
         task: { en: 'Pay, thank them, and say goodbye.', he: 'שלמו, הודו ואמרו להתראות.' },
         accept: [
-          { t: 'Aquí tienes. Gracias, ¡hasta luego!', alt: ['Gracias, hasta luego.', 'Gracias. ¡Adiós!', 'Muchas gracias. ¡Hasta luego!', 'Aquí tienes. Gracias.', 'Aquí tienes. ¡Hasta luego!', 'Aquí tienes. Gracias, adiós.', 'Vale, gracias. ¡Hasta luego!', 'Gracias, ¡buenas tardes!', 'Aquí tienes. ¡Gracias, buenas tardes!'] },
+          { t: 'Aquí tienes. Gracias, ¡hasta luego!', alt: [...said(['', 'Aquí tienes.', 'Vale, aquí tienes.'], ['Gracias.', 'Muchas gracias.'], ['', '¡Hasta luego!', '¡Adiós!', '¡Buenas tardes!']),
+            'Aquí tienes. ¡Hasta luego!', 'Aquí tienes. ¡Adiós!', 'Vale, gracias. ¡Hasta luego!'].filter((x) => !/^(Gracias|Muchas gracias)\.$/.test(x)) },
           'es01:gracias',
           'es01:hasta_luego',
           'es01:adios',
@@ -298,13 +349,16 @@ export default [
         app: ['¡Buenos días! ¿Qué tal el fin de semana?', '¡Hola! ¿Qué tal el finde?'],
         task: { en: 'Say it was good, and one thing you did — or that you did nothing special.', he: 'אמרו שהיה טוב, ודבר אחד שעשיתם — או שלא עשיתם שום דבר מיוחד.' },
         accept: [
-          { t: 'Muy bien. Fui a la playa.', alt: ['Muy bien, gracias. Fui a la playa.', 'Bien. Fui a la playa.', 'Bien, gracias. Fui a la playa.', 'Muy bien. Fui a la playa el sábado.', 'Muy bien. Fui a la playa con mi familia.', 'Muy bien. Estuve en la playa.', 'Muy bien. Vi una película.', 'Muy bien, gracias. Vi una película.', 'Bien. Vi una película.', 'Fue increíble. Fui a la playa.', 'Fui a la playa.'] },
+          { t: 'Muy bien. Fui a la playa.', alt: [...said(HOW_WAS_IT, WHEN, WEEKEND_OUT), ...said(['', 'Muy bien.', 'Bien.'], ['', 'el sábado'], ['fui a la playa.', 'vi una película.'], ['¡Fue increíble!']),
+            'Muy bien. Fui a la playa el sábado.', 'Fue increíble. Fui a la playa.'].filter((x) => x !== 'Muy bien. Fui a la playa.') },
           'es17:fui',
           'es17:vi_pelicula',
-          { t: 'Bien. No hice nada especial.', alt: ['Bien, gracias. No hice nada especial.', 'Más o menos. No hice nada especial.', 'Regular. No hice nada especial.', 'Bien, nada especial.', 'Nada especial.'] },
+          { t: 'Bien. No hice nada especial.', alt: [...said(['', 'Bien.', 'Bien, gracias.', 'Nada.', 'Más o menos.', 'Regular.'], ['No hice nada.', 'No hice nada especial.']), 'Bien, nada especial.', 'Nada especial.']
+            .filter((x) => x !== 'Bien. No hice nada especial.') },
           'es17:no_hice_nada',
           // (a weekend at home with family, or at work: "¿Y te gustó?" would be an odd question)
-          { t: 'Muy bien. Comí con mi familia.', alt: ['Muy bien, gracias. Comí con mi familia.', 'Bien. Comí con mi familia.', 'Muy bien. Hablé con mi madre.', 'Bien. Hablé con mi madre.', 'Más o menos. Trabajé mucho.', 'Regular. Trabajé mucho.', 'Bien, pero trabajé mucho.', 'Trabajé mucho.', 'Más o menos. No dormí bien.'] },
+          { t: 'Muy bien. Comí con mi familia.', alt: [...said(HOW_WAS_IT, WHEN, ['comí con mi familia.', 'hablé con mi madre.', 'estuve en casa.', 'estuve en casa con mi familia.']),
+            ...said(['', 'Más o menos.', 'Regular.', 'Bien, pero'], ['', 'el sábado'], ['trabajé mucho.']), 'Más o menos. No dormí bien.', 'Regular. No dormí bien.'].filter((x) => x !== 'Muy bien. Comí con mi familia.') },
           'es17:hable',
           'es17:trabaje',
         ],
@@ -326,7 +380,10 @@ export default [
         app: ['¿Nada? ¿Y el sábado por la noche?', '¿Nada de nada? ¿Y el sábado?'],
         task: { en: 'Say you were at home and watched a film.', he: 'אמרו שהייתם בבית וראיתם סרט.' },
         accept: [
-          { t: 'Estuve en casa. Vi una película.', alt: ['Estuve en casa y vi una película.', 'Nada. Estuve en casa y vi una película.', 'No, estuve en casa. Vi una película.', 'Estuve en casa, vi una película.', 'Vi una película en casa.', 'Nada, vi una película en casa.', 'El sábado vi una película en casa.', 'Estuve en casa.', 'Vi una película.'] },
+          // (no "No, …": heard without its comma, "No vi una película" says the opposite; typed with it, it is taken)
+          { t: 'Estuve en casa. Vi una película.', alt: said(['', 'Nada.', 'Nada especial.', 'Pues', 'El sábado', 'El sábado por la noche'],
+            ['estuve en casa.', 'vi una película.', 'estuve en casa. Vi una película.', 'estuve en casa y vi una película.', 'estuve en casa, vi una película.', 'vi una película en casa.'])
+            .filter((x) => x !== 'Estuve en casa. Vi una película.') },
           'es17:vi_pelicula',
         ],
         model: 'Estuve en casa. Vi una película.',
@@ -350,7 +407,8 @@ export default [
         app: ['El sábado fui a una boda. Y no dormí nada.', 'El sábado fui a la boda de mi hermano. ¡Y no dormí nada!'],
         task: { en: 'React with surprise, and ask whether he liked it.', he: 'הגיבו בהפתעה, ושאלו אם זה מצא חן בעיניו.' },
         accept: [
-          { t: '¿En serio? ¿Te gustó?', alt: ['¿En serio? ¿Y te gustó?', '¡En serio! ¿Te gustó?', '¿Te gustó?', '¿Y te gustó?', '¿En serio? ¿Qué tal?', '¿En serio? ¿Y qué tal?', '¿Y qué tal? ¿Te gustó?', '¿Te gustó la boda?', '¿En serio? ¿Te gustó la boda?'] },
+          { t: '¿En serio? ¿Te gustó?', alt: [...said(['', '¿En serio?', '¡En serio!', '¿De verdad?', '¡No me digas!', '¿Sí?'], ['¿Te gustó?', '¿Y te gustó?', '¿Te gustó la boda?', '¿Y te gustó la boda?', '¿Y qué tal la boda?', '¿Qué tal la boda?']),
+            ...said(['¿En serio?', '¿De verdad?', '¡No me digas!'], ['¿Qué tal?', '¿Y qué tal?']), '¿Y qué tal? ¿Te gustó?'].filter((x) => x !== '¿En serio? ¿Te gustó?') },
           'es17:te_gusto',
         ],
         model: '¿En serio? ¿Te gustó?',
@@ -359,7 +417,8 @@ export default [
         app: ['¡Sí, fue increíble! Bueno, vamos a trabajar, ¿no?', 'Sí, mucho. Bueno, a trabajar. ¡Luego hablamos!'],
         task: { en: 'Say OK, and see you later.', he: 'אמרו בסדר, ונתראה אחר כך.' },
         accept: [
-          { t: 'Vale. ¡Hasta luego!', alt: ['Vale, hasta luego.', '¡Vale! Hasta luego.', 'Vale, vamos.', 'Vale. ¡Vamos!', 'Bueno, vamos.', 'Venga, hasta luego.', 'Vale, luego hablamos.', 'Hasta luego.'] },
+          { t: 'Vale. ¡Hasta luego!', alt: said(['', 'Vale.', 'Sí,', 'Venga,', 'Bueno,', 'Sí, venga.', 'Sí, vale.', 'Vale, vale.'], ['vamos.', 'hasta luego.', 'luego hablamos.', 'vamos a trabajar.', 'vamos. ¡Hasta luego!'])
+            .filter((x) => x !== 'Vale. Hasta luego.') },
           'es19:vale',
           'es19:bueno_vamos',
           'es01:hasta_luego',
@@ -645,7 +704,10 @@ export default [
         task: { en: 'Say what you are doing right now.', he: 'אמרו מה אתם עושים עכשיו.' },
         accept: [
           'es24:viendo_serie',
-          { t: 'Estoy viendo una serie.', alt: ['Nada, estoy viendo una serie.', 'Nada. Estoy viendo una serie.', 'Estoy en casa, viendo una serie.', 'Estoy en casa. Estoy viendo una serie.', 'Estoy viendo una película.', 'Nada, estoy en casa.', 'Nada especial. Estoy en casa.', 'Estoy en casa.', 'Estoy cenando.', 'Estoy trabajando.', 'Estoy estudiando español.', 'Estoy leyendo.', 'Estoy comiendo.', 'Estoy descansando.', 'Hola, Marta. Estoy viendo una serie.', 'Hola, Marta. Nada, estoy en casa.'] },
+          { t: 'Estoy viendo una serie.', alt: said(['', 'Hola, Marta.', 'Nada,', 'Hola, Marta. Nada,', 'Nada especial.'],
+            ['estoy viendo una serie.', 'estoy viendo una película.', 'estoy en casa.', 'estoy en casa viendo una serie.', 'estoy en casa, viendo una película.', 'estoy en casa. Estoy viendo una serie.',
+              'estoy viendo una serie en casa.', 'estoy cenando.', 'estoy trabajando.', 'estoy estudiando español.', 'estoy leyendo.', 'estoy comiendo.', 'estoy descansando.'])
+            .filter((x) => x !== 'Estoy viendo una serie.') },
         ],
         model: 'Estoy viendo una serie.',
       },
@@ -653,9 +715,11 @@ export default [
         app: ['Vale. ¿Quieres venir a cenar? Estamos en un bar muy cerca de tu casa.', 'Estamos en un bar cerca de tu casa. ¿Quieres venir a cenar?'],
         task: { en: 'Say yes, and ask where they are — or say you are busy right now and will call her later.', he: 'אמרו כן ושאלו איפה הם — או אמרו שאתם עסוקים עכשיו ותתקשרו אליה אחר כך.' },
         accept: [
-          { t: '¡Vale! ¿Dónde estáis?', alt: ['Sí, vale. ¿Dónde estáis?', '¡Sí! ¿Dónde estáis?', 'Vale, ¿dónde estáis?', 'Sí, claro. ¿Dónde estáis?', '¿Dónde estáis?', 'Vale. ¿En qué bar?', '¿En qué bar?', 'Sí. ¿Dónde está el bar?', '¿Dónde está el bar?', 'Vale, ¿dónde está?', 'Vale, voy. ¿Dónde estáis?', 'Sí, quiero. ¿Dónde estáis?'] },
+          { t: '¡Vale! ¿Dónde estáis?', alt: said(['', 'Vale.', 'Sí.', 'Sí, vale.', 'Sí, claro.', 'Claro.', 'Vale, voy.', 'Sí, quiero.'],
+            ['¿Dónde estáis?', '¿Dónde?', '¿En qué bar?', '¿En qué bar estáis?', '¿Dónde está el bar?', '¿Dónde está?']).filter((x) => x !== 'Vale. ¿Dónde estáis?') },
           'es24:ocupado',
-          { t: 'Ahora no puedo, estoy ocupado. Te llamo luego.', alt: ['Ahora no puedo, estoy ocupada. Te llamo luego.', 'Lo siento, ahora estoy ocupado. Te llamo luego.', 'Lo siento, ahora estoy ocupada. Te llamo luego.', 'Hoy no puedo, lo siento. Te llamo luego.', 'Estoy muy ocupado. Te llamo luego.', 'Estoy muy ocupada. Te llamo luego.', 'Lo siento, estoy ocupado.', 'Lo siento, estoy ocupada.'] },
+          // (es24's own answer: "Lo siento, ahora no puedo. Te llamo luego.")
+          { t: 'Ahora no puedo, estoy ocupado. Te llamo luego.', alt: BUSY.filter((x) => x !== 'Ahora no puedo, estoy ocupado. Te llamo luego.') },
           'es12:no_puedo_hoy',
           'es24:ocupada',
         ],
@@ -693,7 +757,9 @@ export default [
         app: ['¡Qué pena! Bueno, ¿hablamos mañana?', 'Vale, no pasa nada. ¿Hablamos mañana?'],
         task: { en: 'Say yes: you will call her tomorrow.', he: 'אמרו שכן: תתקשרו אליה מחר.' },
         accept: [
-          { t: 'Sí, vale. Te llamo mañana.', alt: ['Vale, te llamo mañana.', 'Sí, te llamo mañana.', 'Te llamo mañana.', 'Sí, claro. Te llamo mañana.', 'Vale. Mañana te llamo.', 'Sí, mañana te llamo.', 'Vale, hablamos mañana.', 'Sí, hablamos mañana.', 'Sí, mañana hablamos.', 'Vale. Te mando un mensaje mañana.', 'Sí, mañana te mando un mensaje.'] },
+          { t: 'Sí, vale. Te llamo mañana.', alt: said(['', 'Sí.', 'Vale.', 'Sí, vale.', 'Sí, claro.', 'Vale, sí.', 'Claro.', 'Vale, vale.'],
+            ['Te llamo mañana.', 'Mañana te llamo.', 'Hablamos mañana.', 'Mañana hablamos.', 'Hasta mañana.', 'Te mando un mensaje mañana.', 'Mañana te mando un mensaje.'])
+            .filter((x) => x !== 'Sí, vale. Te llamo mañana.') },
           'es24:te_mando',
         ],
         model: 'Sí, vale. Te llamo mañana.',
@@ -702,7 +768,10 @@ export default [
         app: ['Vale. ¡Hasta luego!', '¡Genial! Hasta luego.'],
         task: { en: 'Say goodbye.', he: 'היפרדו.' },
         accept: [
-          { t: '¡Hasta luego!', alt: ['Vale, hasta luego.', 'Hasta luego, Marta.', 'Adiós, Marta.', 'Vale, adiós.', '¡Hasta ahora!', 'Vale, hasta ahora.', 'Venga, hasta luego.', 'Un beso, hasta luego.', 'Chao.'] },
+          // (the same goodbye ends the call after "I'm coming" and after "we'll talk tomorrow": hasta ahora and hasta mañana are both taken)
+          { t: '¡Hasta luego!', alt: [...said(['', 'Vale,', 'Venga,', 'Bueno,', 'Sí,', 'Un beso,', 'Venga, un beso,'],
+            ['hasta luego', 'hasta ahora', 'hasta mañana', 'adiós', 'chao'].flatMap((b) => [`${b}.`, `${b}, Marta.`])),
+            'Un beso.', 'Venga, un beso.', 'Adiós, un beso.'].filter((x) => x !== 'Hasta luego.') },
           'es01:hasta_luego',
           'es01:adios',
         ],

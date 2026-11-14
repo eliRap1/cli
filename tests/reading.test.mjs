@@ -50,12 +50,21 @@ test('words per minute: counted, kept when believable, compared with the last re
   assert.equal(b.prev.wpm, 60);
   assert.equal(R.bestWpm(cs, 'ruL001'), 90);
   assert.deepEqual(R.history(cs).map((r) => r.wpm), [60, 90]);
-  // the speed now is the median of the last five reads, not the last one alone
+  // the second run of a text is a re-read, whatever the caller said (RU-5): kept apart from the speed now
+  assert.deepEqual(R.runsOf(cs, 'ruL001').map((r) => !!r.re), [false, true]);
+  assert.deepEqual(R.history(cs, 30, { first: true }).map((r) => r.wpm), [60]);
+  // the speed now is the median of the last five first reads — not the last one alone, nor a text read again
   for (const [k, ms] of [[4, 30000], [5, 10500], [6, 12000]]) R.recordRun(cs, 'ruL002', { words: 21, ms }, NOW + k * DAY);
-  assert.equal(R.currentWpm(cs), 90);
+  for (const [k, id, ms] of [[7, 'ruL004', 18000], [8, 'ruL005', 14000]]) R.recordRun(cs, id, { words: 21, ms }, NOW + k * DAY);
+  // first reads: 60, 42, 70, 90 → 70; with the re-reads (90, 120, 105) it would have said 90
+  assert.equal(R.currentWpm(cs), 70);
+  // what reading again gains, apart: ruL001 60 → 90, ruL002 42 → 120 (best re-read)
+  assert.deepEqual(R.rereadGain(cs), { texts: 2, wpm: 78 });
   // only the latest runs of a text are kept
-  for (let k = 0; k < 20; k++) R.recordRun(cs, 'ruL003', { words: 24, ms: 20000 }, NOW + (10 + k) * DAY);
+  for (let k = 0; k < 20; k++) R.recordRun(cs, 'ruL003', { words: 24, ms: 20000 - k * 100 }, NOW + (10 + k) * DAY);
   assert.equal(R.runsOf(cs, 'ruL003').length, R.RUNS_KEPT);
+  // …and its first read among them, the one the speed now is measured on
+  assert.deepEqual([R.runsOf(cs, 'ruL003')[0].ts, !!R.runsOf(cs, 'ruL003')[0].re, !!R.runsOf(cs, 'ruL003')[1].re], [NOW + 10 * DAY, false, true]);
 });
 
 test('a read goes on the listening schedule: first due in two days, then rated from the questions', () => {

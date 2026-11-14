@@ -159,7 +159,8 @@ export default [
           'pt10:so_isso_f',
           { t: 'Sim, só isso.', alt: ['É só isso.', 'Só isso.', 'Sim, só isso, obrigado.', 'Sim, só isso, obrigada.', 'Sim, é só isso.', 'É, só isso.', 'Isso, obrigado.', 'Isso, obrigada.', 'Sim, obrigado.', 'Sim, obrigada.', 'Só isso, por favor.', 'Isso.', 'Sim.', 'É isso.', 'Isso, só isso.', 'Sim, mais nada.'] },
         ],
-        model: 'Sim, só isso.',
+        // (só comes with pt10, after this scene opens)
+        model: 'É isso.',
       },
       {
         app: ['Qual é o seu nome, pra eu chamar?', 'E o nome, pra chamar?'],

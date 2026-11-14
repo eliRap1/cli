@@ -15,11 +15,11 @@
 // clock times, and a pattern the later units ask with (fr12: est-ce que, qu'est-ce que; de13: einen / den).
 // What is left is a word or two that a unit meets in its own sentences (Jacke in de38, a family word such as
 // votre or miei), which its first meetings carry: each travel unit knows at least four in five of the words of
-// its sentences from earlier units of the track, most of them nine in ten. That makes a travel track about
-// twenty units (250–320 items): six to eight weeks at 20 minutes a day, about four months at 10 (a forward run
-// of the engine); the trip estimate on Home says what a date needs. Goals without a track here (family and
-// friends, work, reading and writing) keep the course order, which already starts with talking about yourself
-// and the people around you.
+// its sentences from earlier units of the track, most of them nine in ten. That makes a travel track of twenty-one
+// to twenty-six units (275–345 items): six to nine weeks at 20 minutes a day, four to five months at 10 (the kit's
+// forward run of the engine, November 2026); the trip estimate on Home says what a date needs. Goals without a
+// track here (family and friends, work, reading and writing) keep the course order, which already starts with
+// talking about yourself and the people around you.
 export default {
   // ROADMAP B25, as listed there (es61: the bar; es59: loss, theft and emergencies). Kept as the roadmap lists
   // it (tests/kit.test.mjs and tests/kit.e2e.cjs check this list), though it skips es03 (qué, muy bien, está),
@@ -31,19 +31,19 @@ export default {
   es: { travel: ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46', 'es59'] },
   // Hello, who I am, how are you and the greetings and thanks (fr31: Excusez-moi, Désolé, Bonne journée),
   // ordering and having, numbers and prices, being understood, asking the way, help with understanding, the
-  // numbers to 100 (fr10), questions (fr12), days and times (fr14), what happened (fr17, fr19: the passé composé the
-  // restaurant and the market scenes answer with), "is there a…?", the bakery and the market,
+  // numbers to 100 (fr10), questions (fr12), days and times (fr14), "is there a…?", the bakery and the market,
   // "can I pay by card?", getting around, a doctor; then what staff say and paying (fr32), the train (fr33), the
-  // hotel (fr34), the phone (fr35) and an emergency (fr36).
-  fr: { travel: ['fr01', 'fr02', 'fr03', 'fr31', 'fr04', 'fr05', 'fr06', 'fr07', 'fr08', 'fr09', 'fr10', 'fr12', 'fr14', 'fr17', 'fr19', 'fr20', 'fr21', 'fr22', 'fr23', 'fr24', 'fr32', 'fr33', 'fr34', 'fr35', 'fr36'] },
+  // hotel (fr34), the phone (fr35) and an emergency (fr36). (The market and restaurant scenes open on it: they ask
+  // nothing of fr16, fr17 or fr19, which it skips.)
+  fr: { travel: ['fr01', 'fr02', 'fr03', 'fr31', 'fr04', 'fr05', 'fr06', 'fr07', 'fr08', 'fr09', 'fr10', 'fr12', 'fr14', 'fr20', 'fr21', 'fr22', 'fr23', 'fr24', 'fr32', 'fr33', 'fr34', 'fr35', 'fr36'] },
   // As French, plus the polite Lei used with strangers (it09) and a table for two (it14), conversation glue and what
-  // happened yesterday (it17, it18: the shop scene and the texts of it17–it18 open on the track); the greetings pack
+  // happened yesterday (it17, it18: Davvero? Ma dai!, Ieri ho…; their texts open on the track); the greetings pack
   // (it31: Salve, Buona giornata, Permesso?), and at the end the bar (it32), trains and strikes (it33), the hotel
   // (it34), the phone (it35) and something gone wrong (it36).
   it: { travel: ['it01', 'it02', 'it03', 'it31', 'it04', 'it05', 'it06', 'it07', 'it08', 'it09', 'it10', 'it11', 'it14', 'it15', 'it17', 'it18', 'it21', 'it22', 'it23', 'it24', 'it25', 'it32', 'it33', 'it34', 'it35', 'it36'] },
   // Brazil: the greetings pack (pt31: Com licença, Desculpa, Valeu), "tenho / tem" (pt05), ordering politely
   // (pt10), the numbers to 100 (pt11), o senhor / a senhora (pt14), days and times (pt15), Nossa! Sério? and what
-  // happened yesterday (pt17, pt18: the market and invitation scenes build on them), "tem…?" (pt20),
+  // happened yesterday (pt17, pt18: Que legal!, Ontem eu comi…), "tem…?" (pt20),
   // "can I…?" (pt21), the market, getting around, a doctor; then the till (pt32), bus, metro or Uber (pt33), the
   // hotel (pt34), the phone (pt35) and "stop, thief!" (pt36).
   pt: { travel: ['pt01', 'pt02', 'pt03', 'pt31', 'pt04', 'pt05', 'pt06', 'pt07', 'pt08', 'pt09', 'pt10', 'pt11', 'pt14', 'pt15', 'pt17', 'pt18', 'pt20', 'pt21', 'pt22', 'pt23', 'pt24', 'pt32', 'pt33', 'pt34', 'pt35', 'pt36'] },

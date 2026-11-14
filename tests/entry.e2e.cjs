@@ -28,7 +28,13 @@
 //   · Listen: beside "Play all in a row", the hands-free walk (on its own, with no "Or…", before anything has been
 //     heard to play in a row); a story heard again for the second time ends with
 //     its retelling offered (taking the player's place in the history), but not in the week after a retelling,
-//     nor for a learner whose speaking is strong, nor when it was read this time instead of heard.
+//     nor for a learner whose speaking is strong, nor when it was read this time instead of heard;
+//   · the first run (PKG-3: MEAS-m2, PROD-m2, PROD-m9): the welcome has the app's name as its heading and says
+//     what it is for in English and Hebrew; after each step of the setup — chosen from the keyboard, with the
+//     Back button, with the browser's Back — the keyboard and a screen reader are on the step's heading;
+//   · a checkpoint taken from the course map (PKG-3: ES-m5, ES-m3): each minute's task with every question of its
+//     card; "Back to Progress" lands on Progress, in the checkpoint's place in the history; the course end of
+//     the Russian course in Hebrew names its places to go on to in Hebrew (PROD-m3).
 //   BASE=http://localhost:8093/ node tests/entry.e2e.cjs [screenshot-folder]
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -73,9 +79,12 @@ async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 2
     const cs = { started: now - 60 * DAY, profile: { ...c.defaultProfile, ...(profile || {}) }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: {} };
     const n = all ? c.units.length : units;
     c.units.slice(0, n).forEach((u, i) => {
-      cs.units[u.id] = now - 30 * DAY;
+      // (a unit a day, the last one 30 days ago: a learner past the first steps, whom the daily plan's rules
+      // offer a retelling — js/fluency.js retellOpen: five units and fourteen days of practice)
+      const at = now - (30 + n - 1 - i) * DAY;
+      cs.units[u.id] = at;
       for (const it of u.items) {
-        cs.intro[it.id] = now - 30 * DAY;
+        cs.intro[it.id] = at;
         for (const ty of ['c', 'p']) cs.cards[`${it.id}|${ty}`] = all ? { ...far } : { s: i < n - 4 ? 30 : 5, d: 5, due: now + 6 * DAY, last: now - 2 * DAY, reps: 4, lapses: 0 };
       }
       if (u.story) cs.stories[u.id] = { ts: now - (all ? DAY : 20 * DAY), ok: 2, n: 3 };
@@ -792,6 +801,108 @@ async function screens(browser, { ui, theme }) {
   await ctx.close();
 }
 
+// The first run, from the keyboard: each step starts at its heading (MEAS-m2, PROD-m2); the welcome's heading is
+// the app's name, with what it is for in both languages (PROD-m9).
+async function firstRun(browser, { ui }) {
+  const L = `first run ${ui}`;
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`${L}: page error: ${e.message}`));
+  await page.addInitScript(fakes);
+  await page.goto(base);
+  await page.evaluate(() => { localStorage.clear(); history.replaceState(null, '', '#/'); });
+  await page.reload();
+  await page.locator('.ob-brand').waitFor();
+  const focus = () => page.evaluate(() => { const a = document.activeElement; return { tag: a?.tagName, text: (a?.textContent || '').trim().slice(0, 60), h1: (document.querySelector('.onboard h1')?.textContent || '').trim().slice(0, 60) }; });
+  const atHeading = async (where) => {
+    await page.waitForTimeout(120);
+    const f = await focus();
+    check(f.tag === 'H1' && f.text === f.h1, `${L}: after ${where} the focus is on ${f.tag} "${f.text}", not the step's heading "${f.h1}"`);
+  };
+  // the welcome: the app's name is its heading; what it is for, in English and in Hebrew
+  check(await page.locator('.ob-brand h1.logo').count() === 1, `${L}: the welcome has no h1 (the app's name)`);
+  const promise = await page.locator('.ob-promise p').allInnerTexts();
+  check(promise.length === 2 && /Ten focused minutes a day/.test(promise[0]) && /עשר דקות ממוקדות ביום/.test(promise[1]), `${L}: the welcome's promise: ${promise.join(' | ')}`);
+  check(await page.locator('.ob-promise p[lang="he"][dir="rtl"]').count() === 1, `${L}: the Hebrew line is not marked right to left`);
+  await screen(page, L, 'welcome');
+  // the interface language, chosen from the keyboard
+  await page.locator('.pick').nth(ui === 'he' ? 1 : 0).focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.onboard h1', { hasText: ui === 'he' ? 'מה תרצו ללמוד' : 'What do you want to learn' }).waitFor();
+  await atHeading('choosing the language');
+  await screen(page, L, 'which');
+  // the course, then what you can do already (Spanish from zero: no placement), then the daily time
+  await page.locator('.pick', { hasText: 'Español' }).focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.onboard .ob-bar').waitFor();
+  await atHeading('choosing the course');
+  await page.locator('.ob-foot .btn.primary').focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#ob-minutes').waitFor();
+  await atHeading('"Continue"');
+  // the step's Back button, and the browser's Back
+  await page.locator('.ob-bar .back').click();
+  await page.locator('.onboard .ob-bar').waitFor();
+  check(await page.locator('#ob-minutes').count() === 0, `${L}: Back did not go back a step`);
+  await atHeading('the Back button');
+  await page.locator('.ob-foot .btn.primary').click();
+  await page.locator('#ob-minutes').waitFor();
+  await page.goBack();
+  await page.waitForFunction(() => !document.querySelector('#ob-minutes'));
+  await atHeading("the browser's Back");
+  await ctx.close();
+}
+
+// A checkpoint taken from the course map: the minutes' tasks with all their questions (ES-m3), "Back to Progress"
+// to Progress, in the checkpoint's place (ES-m5).
+async function checkpointBack(browser, { ui }) {
+  const L = `checkpoint ${ui}`;
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`${L}: page error: ${e.message}`));
+  await page.addInitScript(fakes);
+  await page.goto(base);
+  await seed(page, { ui });
+  // (read, not heard: the sound off — no dictation either, which needs it)
+  await page.evaluate(() => { const st = JSON.parse(localStorage.getItem('daber.v1')); st.settings.audio = false; localStorage.setItem('daber.v1', JSON.stringify(st)); });
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  await nav(page, '#/course');
+  await page.locator('.units a[data-checkpoint="2"]').click();
+  await page.locator('.cp-run').waitFor();
+  const qs = await page.evaluate(async () => {
+    const { COURSES } = await import('./js/courses.js');
+    const { state } = await import('./js/store.js');
+    const { unitOrder } = await import('./js/engine.js');
+    const CP = await import('./js/checkpoint.js');
+    return CP.openPrompts(COURSES.es, state.courses.es, { order: unitOrder(COURSES.es, state.courses.es) }).map((p) => p.qs.length);
+  });
+  const seen = [];
+  for (let k = 0; k < 80 && !page.url().includes('#/progress'); k++) {
+    if (await page.locator('.cp-open').count() && !(await page.locator('.cp-open .cp-clock').count() === 0)) {
+      const n = await page.locator('.cp-open .meaning:not(.big)').count();
+      if (!seen.length || seen[seen.length - 1].at !== k - 1) seen.push({ at: k, n });
+    }
+    const choice = page.locator('.cp-run .choice:not([disabled])');
+    if (await choice.count()) { await choice.first().click(); await page.waitForTimeout(60); }
+    const stop = page.locator('.cp-run .s-foot .btn.ghost:visible');
+    const go = page.locator('.cp-run .s-foot .btn.primary:not([disabled]):visible');
+    if (await stop.count()) await stop.first().click();
+    else if (await go.count()) await go.first().click();
+    await page.waitForTimeout(80);
+  }
+  await page.waitForFunction(() => location.hash === '#/progress', null, { timeout: 5000 }).catch(() => {});
+  check(page.url().endsWith('#/progress'), `${L}: "Back to Progress" led to ${page.url()}`);
+  await page.locator('.page h1').first().waitFor();
+  const minutes = seen.map((x) => x.n);
+  check(minutes.length === qs.length && minutes.every((n, i) => n === qs[i]), `${L}: the minutes' questions on screen ${JSON.stringify(minutes)}, their cards have ${JSON.stringify(qs)}`);
+  // the checkpoint is gone from the history: Back leads to the course map, not into the checkpoint again
+  await page.goBack();
+  await page.waitForTimeout(200);
+  check(!page.url().includes('checkpoint'), `${L}: Back from Progress reopened the checkpoint (${page.url()})`);
+  await ctx.close();
+}
+
 // The literacy course: no walk tile, no fluency card or trend, no walk beside the texts.
 async function literacy(browser) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -812,6 +923,13 @@ async function literacy(browser) {
   await page.locator('.units').waitFor();
   const n = await page.evaluate(async () => Math.floor((await import('./js/courses.js')).COURSES.ru.units.length / 10));
   check(await page.locator('.units [data-checkpoint]').count() === n && await page.locator('.units a[data-checkpoint="1"]').count() === 1, 'ru: the course map does not mark its checkpoints');
+  // in Hebrew, the places to go on to that are kinds of things are named in Hebrew (PROD-m3); names stay names
+  await seed(page, { course: 'ru', units: 12, ui: 'he' });
+  await nav(page, '#/course-end');
+  await page.locator('.cp-res').waitFor();
+  const names = await page.locator('.cp-res li b').allInnerTexts();
+  check(names.includes('כתוביות ברוסית') && names.includes('ספרי שמע עם הטקסט') && names.includes('הודעה שבועית') && !names.some((x) => /subtitles|Audiobooks|weekly/.test(x)), 'ru (he): the course end names its places in English: ' + names.join(' | '));
+  check(names.some((x) => /Чуковский/.test(x)), 'ru (he): a proper name was translated: ' + names.join(' | '));
   await ctx.close();
 }
 
@@ -821,6 +939,7 @@ async function literacy(browser) {
     await run(browser, { ui: 'en', theme: 'light' });
     await run(browser, { ui: 'he', theme: 'dark' });
     await literacy(browser);
+    for (const ui of ['en', 'he']) { await firstRun(browser, { ui }); await checkpointBack(browser, { ui }); }
     for (const [ui, theme] of [['en', 'light'], ['he', 'dark'], ['en', 'dark'], ['he', 'light']]) await screens(browser, { ui, theme });
   } catch (e) {
     errors.push('crashed: ' + (e.stack || e.message));

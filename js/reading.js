@@ -10,7 +10,8 @@
 //     pseudo-card per text, rated from the questions), so the daily slot and this screen agree.
 // And a word ladder: eight words of growing length, read in syllables first (пра-ви-тель-ство), then whole.
 //
-// Stored per course: cs.ext.reading = { runs: { textId: [{ ts, wpm, words, ms }] }, ladder: { n, ts } }.
+// Stored per course: cs.ext.reading = { runs: { textId: [{ ts, wpm, words, ms, re? }] }, ladder: { n, ts } } — re: 1
+// on a run of a text read before (a re-read), which says more about the text than about the reader (RU-5).
 
 import { words as wordsOf } from './grade.js';
 import { registerSanitizer, sanitizer } from './registry.js';
@@ -26,9 +27,23 @@ export const BANDS = [60, 120, 180];
 // still building the skill is slower, so faster than 350 is skimming, and kept it would set the chart and the
 // speed now.) Runs kept per text, and words on a ladder.
 export const MIN_MS = 5000, MAX_WPM = 350, RUNS_KEPT = 12, LADDER_N = 8;
+// A level-1 text is short and plain, but read by someone still learning the letters: faster than 250 words a
+// minute it was glanced at, not read (RU-5: a 6.6 s look at a level-1 text counted as 191, and 300 would have
+// counted too). Judgement, below the general bound.
+export const MAX_WPM_L1 = 250;
+// A read is kept only when it was understood: at least 2 of 3 questions right (two thirds of those asked), or
+// "yes" to "Did you follow it?" (RU-5: a glance with 0 of 3 right was kept as the speed now).
+export const understood = (correct, total) => total > 0 && correct * 3 >= total * 2;
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const nat = (x) => (Number.isFinite(x) && x > 0 ? Math.round(x) : 0);
+// The latest RUNS_KEPT runs of a text (oldest first), its first read always among them: the speed now is
+// measured on first reads.
+function trimRuns(list) {
+  if (list.length <= RUNS_KEPT) return list;
+  const first = list.find((r) => !r.re);
+  return first ? [first, ...list.filter((r) => r !== first).slice(-(RUNS_KEPT - 1))] : list.slice(-RUNS_KEPT);
+}
 
 // ── Stored state ─────────────────────────────────────────────────────────────
 export function readingBox(cs) {
@@ -45,9 +60,11 @@ export function cleanReading(raw) {
   const runs = {};
   for (const [id, list] of Object.entries(isObj(raw.runs) ? raw.runs : {})) {
     if (id.length > 120 || !Array.isArray(list)) continue;
-    const ok = list.filter(isObj).map((r) => ({ ts: nat(r.ts), wpm: nat(r.wpm), words: nat(r.words), ms: nat(r.ms) }))
-      .filter((r) => r.ts && r.wpm && r.wpm <= MAX_WPM).sort((a, b) => a.ts - b.ts).slice(-RUNS_KEPT);
-    if (ok.length) runs[id] = ok;
+    const ok = list.filter(isObj).map((r) => ({ ts: nat(r.ts), wpm: nat(r.wpm), words: nat(r.words), ms: nat(r.ms), ...(r.re ? { re: 1 } : {}) }))
+      .filter((r) => r.ts && r.wpm && r.wpm <= MAX_WPM).sort((a, b) => a.ts - b.ts);
+    // (runs kept before re-reads were marked: every run of a text but its first was a re-read)
+    if (ok.length && !ok.some((r) => r.re)) ok.forEach((r, i) => { if (i) r.re = 1; });
+    if (ok.length) runs[id] = trimRuns(ok);
   }
   const lad = isObj(raw.ladder) ? raw.ladder : {};
   return { runs, ladder: { n: nat(lad.n), ts: nat(lad.ts) } };
@@ -60,8 +77,10 @@ export function wordCount(text, lang = 'ru-RU') {
   return lines.reduce((n, l) => n + wordsOf(l, lang).split(' ').filter(Boolean).length, 0);
 }
 export const wpmOf = (words, ms) => (ms > 0 ? Math.round(words / (ms / 60000)) : 0);
-// Is a run believable? (see MIN_MS, MAX_WPM)
-export const believable = (words, ms) => ms >= MIN_MS && wpmOf(words, ms) <= MAX_WPM && words > 0;
+// Is a run believable? (see MIN_MS, MAX_WPM, MAX_WPM_L1; level: the text's, null for a unit's own text)
+export const believable = (words, ms, level = null) => ms >= MIN_MS && wpmOf(words, ms) <= (level === 1 ? MAX_WPM_L1 : MAX_WPM) && words > 0;
+// The level a speed bound goes by: a library text's own (1 when it has none), none for a unit's text.
+export const levelOf = (src) => (src?.kind === 'text' ? src.level || 1 : null);
 // Which band a speed is in: 0 (below 60), 1 (60–119), 2 (120–179), 3 (180 and up).
 export const bandOf = (wpm) => BANDS.filter((b) => wpm >= b).length;
 
@@ -69,29 +88,48 @@ export const runsOf = (cs, id) => (isObj(cs?.ext?.[PKG]?.runs) && Array.isArray(
 export const bestWpm = (cs, id) => runsOf(cs, id).reduce((m, r) => Math.max(m, r.wpm), 0);
 export const lastRun = (cs, id) => runsOf(cs, id).slice(-1)[0] || null;
 
-// A silent read is done: kept when believable. Returns { wpm, kept, prev (the last run before, or null),
-// best (before this one), band }.
-export function recordRun(cs, id, { words, ms }, now = Date.now()) {
+// A silent read is done and its questions answered: kept when believable and understood (RU-5: recorded after
+// the questions, not before them). re: the text was read before (a re-read: kept apart from the speed now);
+// level: the text's (levelOf); correct, total: the questions (or the "Did you follow it?" answer, 1 of 1);
+// without them (null) nothing is checked. Returns { wpm, kept, why ('quick' | 'understood' | null: why it was
+// not kept), prev (the last run before, or null), best (before this one), band }.
+export function recordRun(cs, id, { words, ms, re = false, level = null, correct = null, total = null }, now = Date.now()) {
   const wpm = wpmOf(words, ms);
   const prev = lastRun(cs, id), best = bestWpm(cs, id);
-  const kept = believable(words, ms);
+  const why = !believable(words, ms, level) ? 'quick' : total != null && !understood(correct, total) ? 'understood' : null;
+  const kept = !why;
   if (kept) {
     const box = readingBox(cs);
-    box.runs[id] = [...(box.runs[id] || []), { ts: now, wpm, words, ms: Math.round(ms) }].slice(-RUNS_KEPT);
+    // (a text with a run kept already is read again, whatever the caller thought)
+    const again = re || (box.runs[id] || []).length > 0;
+    box.runs[id] = trimRuns([...(box.runs[id] || []), { ts: now, wpm, words, ms: Math.round(ms), ...(again ? { re: 1 } : {}) }]);
   }
-  return { wpm, kept, prev, best, band: bandOf(wpm) };
+  return { wpm, kept, why, prev, best, band: bandOf(wpm) };
 }
 
-// Every kept run, oldest first, for the chart: [{ ts, wpm, id }]; the last `n` of them.
-export function history(cs, n = 30) {
+// Kept runs, oldest first: [{ ts, wpm, id, re? }]; the last `n` of them. first: the first reads only (a text
+// read for the first time: what the reader's speed is now, and what the chart shows).
+export function history(cs, n = 30, { first = false } = {}) {
   const all = [];
-  for (const [id, list] of Object.entries(isObj(cs?.ext?.[PKG]?.runs) ? cs.ext[PKG].runs : {})) for (const r of list) all.push({ ...r, id });
+  for (const [id, list] of Object.entries(isObj(cs?.ext?.[PKG]?.runs) ? cs.ext[PKG].runs : {})) for (const r of list) if (!first || !r.re) all.push({ ...r, id });
   return all.sort((a, b) => a.ts - b.ts).slice(-n);
 }
-// The learner's typical speed now: the median of the last five runs (one slow text does not set it).
+// The learner's typical speed now: the median of the last five first reads (one slow text does not set it).
+// A text read again goes faster because it is known, not because the reader is: those gains are rereadGain's.
 export function currentWpm(cs) {
-  const last = history(cs, 5).map((r) => r.wpm).sort((a, b) => a - b);
+  const last = history(cs, 5, { first: true }).map((r) => r.wpm).sort((a, b) => a - b);
   return last.length ? last[Math.floor(last.length / 2)] : 0;
+}
+// What reading a text again gains, shown apart from the speed now: over the texts read more than once, the
+// median of (best re-read − first read). → { texts, wpm } (texts 0: nothing read again yet).
+export function rereadGain(cs) {
+  const gains = [];
+  for (const list of Object.values(isObj(cs?.ext?.[PKG]?.runs) ? cs.ext[PKG].runs : {})) {
+    const first = list.find((r) => !r.re), again = list.filter((r) => r.re && (!first || r.ts > first.ts));
+    if (first && again.length) gains.push(Math.max(...again.map((r) => r.wpm)) - first.wpm);
+  }
+  gains.sort((a, b) => a - b);
+  return { texts: gains.length, wpm: gains.length ? gains[Math.floor(gains.length / 2)] : 0 };
 }
 
 // ── What can be read ─────────────────────────────────────────────────────────

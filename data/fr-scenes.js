@@ -126,7 +126,8 @@ export default [
   },
   {
     id: 'fr-marche',
-    unlock: ['fr10', 'fr19', 'fr21', 'fr22'],
+    // (no fr19: nothing of it is asked here, and the travel track, which skips it, opens the scene too)
+    unlock: ['fr10', 'fr21', 'fr22'],
     title: { en: 'At the market', he: 'בשוק' },
     role: { en: 'It is Saturday morning at the market in Lyon. You are at a farmer\'s stall.', he: 'שבת בבוקר בשוק בליון. אתם ליד דוכן של חקלאי.' },
     turns: [
@@ -156,12 +157,13 @@ export default [
       {
         // (goûtez: a word the learner has not met; "fromage" and the gist are enough)
         app: ['Des œufs ? Ah non, désolé, pas aujourd\'hui. Mais j\'ai du très bon fromage !', 'Ah, les œufs, c\'est fini pour aujourd\'hui. Mais goûtez le fromage, il est très bon !'],
-        task: { en: 'No eggs today. Say that is a pity, and ask for a piece of cheese instead.', he: 'אין ביצים היום. אמרו שחבל, ובקשו במקום זה חתיכת גבינה.' },
+        // (not "say that is a pity": Dommage comes with fr16, after this scene on the travel track — it is taken all the same)
+        task: { en: 'No eggs today. Ask for a piece of cheese instead.', he: 'אין ביצים היום. בקשו במקום זה חתיכת גבינה.' },
         accept: [
           { t: 'Dommage. Un morceau de fromage, alors.', alt: ['C\'est dommage. Un morceau de fromage, s\'il vous plaît.', 'Dommage ! Alors, un morceau de fromage, s\'il vous plaît.', 'Dommage. Un morceau de fromage, s\'il vous plaît.', 'C\'est dommage. Alors, un morceau de fromage.', 'Ah, dommage. Un morceau de fromage, alors.', 'D\'accord. Un morceau de fromage, s\'il vous plaît.', 'Alors, un morceau de fromage, s\'il vous plaît.', 'Un morceau de fromage, alors.', 'Dommage. Je voudrais un morceau de fromage, s\'il vous plaît.', 'C\'est dommage. Je voudrais un morceau de fromage, alors.', 'Dommage ! Je voudrais un morceau de fromage, alors.', 'Ah, c\'est dommage. Un morceau de fromage, s\'il vous plaît.', 'D\'accord, un morceau de fromage.'] },
           'fr21:un_morceau_de_fromage',
         ],
-        model: 'Dommage. Un morceau de fromage, alors.',
+        model: 'Un morceau de fromage, s\'il vous plaît.',
       },
       {
         app: ['Voilà ! C\'est tout ?', 'Et voilà, un beau morceau. Ce sera tout ?'],
@@ -483,7 +485,8 @@ export default [
   },
   {
     id: 'fr-restaurant',
-    unlock: ['fr17', 'fr21', 'fr32'],
+    // (no fr17: its passé composé is not asked here, and the travel track, which skips it, opens the scene too)
+    unlock: ['fr21', 'fr32'],
     title: { en: 'Dinner at a restaurant', he: 'ארוחת ערב במסעדה' },
     role: { en: 'You are having dinner with a friend at a small restaurant in Toulouse. The waiter speaks formally (vous).', he: 'אתם בארוחת ערב עם חבר במסעדה קטנה בטולוז. המלצר מדבר בלשון רשמית (vous).' },
     turns: [
@@ -563,7 +566,8 @@ export default [
           { t: 'C\'était très bon, merci. L\'addition, s\'il vous plaît.', alt: ['C\'était très bon. L\'addition, s\'il vous plaît.', 'Oui, c\'était très bon. L\'addition, s\'il vous plaît.', 'Oui, c\'était très bon, merci. L\'addition, s\'il vous plaît.', 'C\'était super, merci. L\'addition, s\'il vous plaît.', 'Oui, c\'était super ! L\'addition, s\'il vous plaît.', 'Très bon, merci. L\'addition, s\'il vous plaît.', 'Non, merci. C\'était très bon. L\'addition, s\'il vous plaît.', 'C\'était très bon ! Non merci, l\'addition, s\'il vous plaît.', 'Non, merci. L\'addition, s\'il vous plaît.', 'Non, merci, ça va. L\'addition, s\'il vous plaît.', 'Oui, très bien, merci. L\'addition, s\'il vous plaît.', 'Oui, merci. L\'addition, s\'il vous plaît.', 'C\'était délicieux. L\'addition, s\'il vous plaît.', 'C\'était super bon. L\'addition, s\'il vous plaît.', 'C\'était bon, merci. L\'addition, s\'il vous plaît.', 'Oui, c\'était bon. L\'addition, s\'il vous plaît.', 'Oui, très bon. L\'addition, s\'il vous plaît.', 'Très bon ! Non merci. L\'addition, s\'il vous plaît.', 'C\'était très bon. Non, merci. L\'addition, s\'il vous plaît.', 'C\'était très bon, merci. Je peux avoir l\'addition, s\'il vous plaît ?', 'C\'était très bon. Je peux avoir l\'addition ?', 'C\'était délicieux, merci. L\'addition, s\'il vous plaît.', 'Très bien, merci ! L\'addition, s\'il vous plaît.', 'Non, merci. Je peux avoir l\'addition, s\'il vous plaît ?'] },
           'fr04:l_addition',
         ],
-        model: 'C\'était très bon, merci. L\'addition, s\'il vous plaît.',
+        // (a model without "c'était", fr29: the scene opens before it on the travel track; "C'était…" is taken)
+        model: 'Très bon, merci. L\'addition, s\'il vous plaît.',
       },
       {
         app: ['Voilà l\'addition. Vous payez comment ?', 'Ça vous fait quarante-deux euros. Vous réglez comment ?'],

@@ -160,7 +160,7 @@ export default [
     turns: [
       {
         app: ['Hallo! Na, wie geht\'s?', 'Hi! Wie geht\'s dir?'],
-        task: { en: 'Say you are fine — and ask her back.', he: 'אמרו שטוב לכם — ושאלו גם אותה.' },
+        task: { en: 'Say you are fine — and ask how she is.', he: 'אמרו שטוב לכם — ושאלו מה שלומה.' },
         accept: [
           { t: 'Gut, danke! Und dir?', alt: FINE_BACK.filter((x) => x !== 'Gut, danke! Und dir?') },
           // (fine, without asking back: she does not answer what was not asked)

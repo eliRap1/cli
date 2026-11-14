@@ -25,6 +25,9 @@ import * as L from '../listen.js';
 import * as CP from '../checkpoint.js';
 
 const pick = (o) => (o ? o[state.ui] || o.en : '');
+// "Back to Progress" goes to Progress (ES-m5): back in history it led wherever the checkpoint was opened from
+// (Home, the course map). In place of the checkpoint, so that Back from Progress does not open it again.
+const toProgress = () => location.replace('#/progress');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const pct = (x) => Math.round(x * 100);
 // "3 h 20 min", "45 min"
@@ -154,7 +157,8 @@ function courseEndView() {
   const outside = res.length ? h('section.card.cp-card',
     h('h2.ch', t('ceOutside')),
     h('p.cp-check', icon('info', 18), h('span', t('ceCheck'))),
-    h('ul.cp-res', res.map((r) => h('li', h('b', { dir: 'auto' }, r.name), h('div.sub', pick(r)))))) : null;
+    // (a proper name as it is; a kind of thing in the interface's language: PROD-m3)
+    h('ul.cp-res', res.map((r) => h('li', h('b', { dir: 'auto' }, typeof r.name === 'string' ? r.name : pick(r.name)), h('div.sub', pick(r)))))) : null;
   const due = CP.dueCheckpoint(course, cs);
   return h('div.page.cp-page',
     h('header.top', h('button.icon-btn', { type: 'button', 'aria-label': t('back'), onclick: () => leave('progress') }, icon('back', 20)),
@@ -229,7 +233,7 @@ function checkpointView({ n: nParam = '' } = {}) {
 
   if (!src) {
     show(h('div.prompt', h('h1', t('cpTitle')), h('p', t(CP.reached(course, cs) ? 'cpNoText' : 'cpNone'))),
-      h('button.btn.primary', { type: 'button', onclick: () => leave('progress') }, t('cpBack')));
+      h('button.btn.primary', { type: 'button', onclick: toProgress }, t('cpBack')));
     return root;
   }
 
@@ -390,7 +394,8 @@ function checkpointView({ n: nParam = '' } = {}) {
     show(h('div.prompt.cp-open', step(reads ? 'cp3Write' : 'cp3'),
       h('div.label', t('cpTask', { i: k + 1, n: prompts.length })),
       k === 0 ? h('p.hint', t(reads ? 'cpWriteLead' : 'cpSpeakLead', { lang: course.name[state.ui] })) : null,
-      h('div.meaning.big', pick(p.task)), p.q ? h('div.meaning', pick(p.q)) : null,
+      // (the task with every question of its card: together they fill the minute — ES-m3)
+      h('div.meaning.big', pick(p.task)), ...(p.qs?.length ? p.qs : p.q ? [p.q] : []).map((q) => h('div.meaning', pick(q))),
       clock, area, area ? keys : null, h('p.hint', t('cpSeconds'))),
     [go1, done]);
   }
@@ -434,7 +439,7 @@ function checkpointView({ n: nParam = '' } = {}) {
         sp == null ? null : h('li', t(reads ? 'cpWrote' : 'cpSpoke'), ' ', t((reads ? 'cpW' : 'cpR') + sp)),
         run.cefr.a.length ? h('li', t(reads ? 'cpSelfScript' : 'cpSelf', { level, yes: run.cefr.a.filter((v) => v === 2).length, n: run.cefr.a.length })) : null),
       h('p.hint', t(fresh ? 'cpHonest' : reads ? 'cpHonestAgainRead' : 'cpHonestAgain')))],
-    primary(t('cpBack'), () => leave('progress')));
+    primary(t('cpBack'), toProgress));
     toast(t('saved'));
   }
 

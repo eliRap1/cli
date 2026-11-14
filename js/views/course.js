@@ -8,18 +8,23 @@ import { h, icon, tl, rich, meaning, playBtn, refresh, toast, go } from '../ui.j
 import { t } from '../i18n.js';
 import { state, save, courseState } from '../store.js';
 import { COURSES } from '../courses.js';
-import { markKnown, storyUnlocked, placementRows } from '../engine.js';
+import { markKnown, storyUnlocked, placementRows, unitOrder } from '../engine.js';
 import { itemStrength } from './progress.js';
 import { readingLink } from './reading.js';
 import { referenceView } from './reference.js';
 import * as CP from '../checkpoint.js';
+
+// The unit the sessions are teaching now: the first one with an item not met yet in the learner's teaching
+// order (engine unitOrder: a goal's track first, IP-3), which is where the engine takes its next new items
+// from. The map still lists the units in the course's order.
+export const currentUnit = (course, cs) => unitOrder(course, cs).find((u) => u.items.some((i) => !cs.intro[i.id])) || null;
 
 // unit: the unit to open (and bring into view); tab, q, topic: the reference's view, search and topic.
 export function courseView({ unit: focus, tab = 'units', q = '', topic = '' } = {}) {
   const ui = state.ui;
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
-  const current = course.units.find((u) => u.items.some((i) => !cs.intro[i.id]));
+  const current = currentUnit(course, cs);
   const open = course.unitById[focus] || current;
 
   function skipUnit(unit) {
@@ -29,7 +34,7 @@ export function courseView({ unit: focus, tab = 'units', q = '', topic = '' } = 
     save();
     toast(t('skipped'));
     // Stay with the course: show the unit that is now current, not the top of the page.
-    const next = course.units.find((u) => u.items.some((i) => !cs.intro[i.id]));
+    const next = currentUnit(course, cs);
     location.replace('#/course' + (next ? '?unit=' + next.id : ''));
   }
 

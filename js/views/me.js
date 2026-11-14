@@ -4,7 +4,7 @@
 
 import { h, icon, go, leave, toast, tl } from '../ui.js';
 import { t } from '../i18n.js';
-import { state, save, courseState, pace, todayMs, newToday } from '../store.js';
+import { state, save, courseState, pace, itemPace, todayMs, newToday } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerRoute } from '../registry.js';
 import { learner, meaningWithName, promptOf } from '../engine.js';
@@ -12,7 +12,7 @@ import { segmented } from './parts.js';
 import { aiReady } from '../ai.js';
 import {
   GENDERS, ME_LEN, AGE_MIN, AGE_MAX, updateMe, nameExample, goalsFor, tracksOf, setGoal, goalUnits, trackProgress,
-  unitMet, tripPlanLater, planKey, packPlan, unpackPlan, planVerdict, planAccuracy, planPace, dateTs, dateOf,
+  unitMet, tripPlanLater, planKey, packPlan, unpackPlan, planVerdict, planAccuracy, planPace, dateTs, dateOf, PLAN_PACE,
 } from '../kit.js';
 
 const pick = (o) => (o ? o[state.ui] || o.en : '');
@@ -173,13 +173,18 @@ function verdictText(v, plan, minutes) {
 
 // What the learner's estimate depends on: their details, the measured pace and a smoothed accuracy (kit.js
 // planPace, planAccuracy: so that one session does not move the trip date by weeks), the day, and today's
-// practice so far (not in the onboarding: that course state is not the learner's yet).
-function planArgs(course, cs, { minutes, now = Date.now(), keep = true }) {
+// practice so far (not in the onboarding: that course state is not the learner's yet). Two paces (MEAS-6): the
+// engine plans with store.pace, exercises a minute of all the time practised, as the session screen gives it;
+// one exercise costs what store.itemPace measures, the time on items alone — the packages' steps are charged at
+// their own length (kit.js stepMs), and taking all the time for one exercise counted them twice. Until either is
+// measured, what a typical learner settles at (kit.js PLAN_PACE, store.ITEM_PACE).
+export function planArgs(course, cs, { minutes, now = Date.now(), keep = true }) {
   const me = learner();
-  const p = planPace(pace(course.id, now));
+  const p = planPace(pace(course.id, now, PLAN_PACE));
+  const ip = planPace(itemPace(course.id, now));
   const accuracy = planAccuracy(course.id);
-  const key = planKey(course, cs, { minutes, now, pace: p, accuracy, me });
-  return { course, cs, minutes, now, pace: p, accuracy, me, key, usedMs: keep ? todayMs(now, course.id) : 0, newToday: keep ? newToday(course.id, now) : 0 };
+  const key = planKey(course, cs, { minutes, now, pace: p, itemPace: ip, accuracy, me });
+  return { course, cs, minutes, now, pace: p, itemPace: ip, accuracy, me, key, usedMs: keep ? todayMs(now, course.id) : 0, newToday: keep ? newToday(course.id, now) : 0 };
 }
 // The kept estimate: { plan, pace } when nothing it depends on has changed (or, `stale`, whatever was kept
 // last: yesterday's estimate is a fair thing to show while today's is worked out), else null.
@@ -187,17 +192,18 @@ function cachedPlan(course, cs, args, { stale = false } = {}) {
   const est = cs.ext?.goal?.est;
   if (!est || (!stale && est.key !== args.key)) return null;
   const plan = unpackPlan(course, cs, est, args.now);
-  return plan ? { plan, pace: args.pace } : null;
+  return plan ? { plan, pace: args.itemPace } : null;
 }
 // Worked out a slice at a time (kit.js tripPlanLater: the screen stays responsive), and kept — unless the goal
 // changed meanwhile, or the course state is not saved yet (the onboarding's). → { plan, pace }, or null when the
 // screen was left first.
 async function workOut(course, cs, args, { keep = true, alive = () => true } = {}) {
   const plan = await tripPlanLater(args, { alive });
-  if (!plan) return alive() ? { plan: null, pace: args.pace } : null;
-  const still = planKey(course, cs, { minutes: args.minutes, now: args.now, pace: args.pace, accuracy: args.accuracy, me: args.me }) === args.key;
+  if (!plan) return alive() ? { plan: null, pace: args.itemPace } : null;
+  const still = planKey(course, cs, { minutes: args.minutes, now: args.now, pace: args.pace, itemPace: args.itemPace, accuracy: args.accuracy, me: args.me }) === args.key;
   if (keep && still && cs.ext.goal && !plan.past) { cs.ext.goal.est = packPlan(args.key, plan, args.now); save(); }
-  return { plan, pace: args.pace };
+  // (the exercises a minute the estimate is shown with: the learner's own speed on an exercise)
+  return { plan, pace: args.itemPace };
 }
 
 // The estimate block: the verdict, a row per daily time, the button to take the time that covers the trip,

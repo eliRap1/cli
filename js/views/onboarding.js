@@ -47,10 +47,18 @@ export function onboardingView({ add = false } = {}) {
   const backBtn = (fn) => h('button.btn.link.back', { type: 'button', onclick: fn }, t('back'));
 
   // A step's main button (its last child) sits in a sticky footer, with an optional line above it.
+  // Each new step starts at its heading (MEAS-m2, PROD-m2): the keyboard and a screen reader are moved there,
+  // as on every other screen, instead of staying on the button that was pressed and is now gone. Not on the
+  // welcome, the first thing the app shows (its heading gets the focus as any first screen's does, js/app.js);
+  // nor before the screen is on the page (the first step of "add a language": js/app.js does it then too).
   const page = (...kids) => {
     const last = kids[kids.length - 1];
     if (last instanceof Element && last.matches('.btn.primary')) kids[kids.length - 1] = h('div.ob-foot', last.__above || null, last);
     root.replaceChildren(h('div.onboard-inner', kids));
+    const head = root.querySelector('h1');
+    if (!head || root.classList.contains('welcome')) return;
+    head.tabIndex = -1;
+    if (root.isConnected) head.focus({ preventScroll: true });
   };
   // Where you are in the short setup: purely a visual cue.
   const steps = (i) => h('div.steps', { 'aria-hidden': 'true' },
@@ -59,10 +67,15 @@ export function onboardingView({ add = false } = {}) {
 
   function stepUi() {
     root.classList.add('welcome');
+    // The app's name is the welcome's heading (an h1, as every screen has one), and under it what the app is
+    // for, in both languages: the interface language is not chosen yet (PROD-m9).
     page(
       h('div.ob-brand',
         mark(64, true),
-        h('div.logo', 'Daber', h('span', ' · דבר')),
+        h('h1.logo', 'Daber', h('span', ' · דבר')),
+        h('div.ob-promise', { style: 'display: grid; justify-items: start; gap: 4px' },
+          h('p', { lang: 'en', dir: 'ltr' }, 'Ten focused minutes a day to understand and speak.'),
+          h('p', { lang: 'he', dir: 'rtl' }, 'עשר דקות ממוקדות ביום כדי להבין ולדבר.')),
         h('div.ob-words', { 'aria-hidden': 'true' },
           [['es', 'Hola'], ['de', 'Hallo'], ['ru', 'Привет']].map(([lang, word]) => h('span.tl', { lang }, word)))),
       h('div.ob-sheet',

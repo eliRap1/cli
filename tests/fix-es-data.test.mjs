@@ -244,6 +244,54 @@ test('scenes accept a learner\'s natural answers in either gender, with or witho
   assert.ok(!ok('es-barrio', 2, 'Quiero una cerveza.'));
 });
 
+// (review of PKG-5: the new scenes refused answers made only of taught words, the units' own talk models among them)
+test('the new scenes take the units\' own answers for the same situation, and the usual ways of saying them, typed and heard', () => {
+  // → the turn that follows; typed and heard must both be right, on the same branch
+  const take = (id, at, said) => {
+    const sc = S.sceneById(es, id);
+    const typed = S.gradeTurn(es, sc, at, said, { typed: true });
+    const heard = S.gradeTurn(es, sc, at, [said.replace(/[¿?¡!.,]/g, '').toLowerCase()]);
+    assert.ok(typed.ok, `${id} turn ${at}, typed: "${said}"`);
+    assert.ok(heard.ok, `${id} turn ${at}, heard: "${said}"`);
+    assert.equal(heard.group, typed.group, `${id} turn ${at}: "${said}" takes the same branch heard`);
+    return sc.turns[at].next?.[typed.group] ?? at + 1;
+  };
+  const model = (u, k) => es.unitById[u].talk.model[k];
+  // es02: name and where from at once — Isabel goes straight on ("¡Ah, qué bien! Pasa, pasa…"), not "¿De dónde eres?"
+  assert.equal(model('es02', 0), 'Hola, me llamo Dani. Soy de Israel.');
+  assert.equal(take('es-familia', 0, model('es02', 0)), 2);
+  assert.equal(take('es-familia', 0, 'Hola, me llamo Noa. Soy de Tel Aviv. Encantada.'), 2);
+  for (const said of ['Hola, soy Dani, amigo de Pablo.', 'Hola, Isabel. Soy Noa.', 'Mucho gusto, Isabel. Me llamo Avi.', 'Hola, ¿qué tal? Soy Dani.']) assert.equal(take('es-familia', 0, said), 1);
+  // …and where you are from is not your name (no place slot on that turn)
+  assert.ok(!S.gradeTurn(es, S.sceneById(es, 'es-familia'), 0, 'Soy de Israel.', { typed: true }).ok);
+  assert.equal(take('es-familia', 3, 'Hola, Nuria. ¿Qué tal estás?'), 4);
+  assert.equal(take('es-familia', 3, 'Encantada, Nuria. ¿Cómo estás?'), 4);
+  // es11 "Tengo dos hermanos y una hermana." (and any number of them)
+  assert.equal(take('es-familia', 4, model('es11', 0)), 5);
+  for (const said of ['Sí, dos hermanos.', 'Sí, una hermana.', 'Sí, tengo tres.', 'Sí, tengo un hermano y tres hermanas.']) assert.equal(take('es-familia', 4, said), 5);
+  for (const said of ['Sí, mucha.', 'Sí, gracias, tengo mucha hambre.']) take('es-familia', 5, said);
+  assert.ok(!S.gradeTurn(es, S.sceneById(es, 'es-familia'), 5, 'Gracias.', { typed: true }).ok, 'thanks alone says nothing of being hungry');
+  take('es-barrio', 2, 'Vale. Perdón, ¿puedo pagar con tarjeta?');
+  take('es-barrio', 4, 'Aquí tienes. Muchas gracias, ¡hasta luego!');
+  // es17 "Fui a la playa con mi familia." → "¿Y te gustó?"; nothing at all → "¿Nada? ¿Y el sábado por la noche?"
+  assert.equal(take('es-finde', 0, model('es17', 0)), 1);
+  for (const said of ['Bien. Ayer fui a la playa.', 'Muy bien. El sábado vi una película. ¡Fue increíble!']) assert.equal(take('es-finde', 0, said), 1);
+  for (const said of ['No hice nada.', 'Bien. No hice nada.']) assert.equal(take('es-finde', 0, said), 2);
+  assert.equal(take('es-finde', 0, 'Bien. Estuve en casa.'), 3, 'a weekend at home: straight on to his');
+  take('es-finde', 2, 'Nada, estuve en casa. Vi una película.');
+  // (heard without its comma, "No vi una película" says the opposite)
+  assert.ok(!S.gradeTurn(es, S.sceneById(es, 'es-finde'), 2, ['no vi una película']).ok);
+  take('es-finde', 4, '¿De verdad? ¿Te gustó?');
+  take('es-finde', 5, 'Sí, vamos.');
+  // es24 "Lo siento, ahora no puedo. Te llamo luego." → "¿Hablamos mañana?"
+  assert.equal(model('es24', 1), 'Lo siento, ahora no puedo. Te llamo luego.');
+  for (const said of [model('es24', 1), 'Lo siento, hoy no puedo.', 'Ahora no puedo, lo siento.', 'No puedo, estoy ocupada.', 'Hoy no puedo.']) assert.equal(take('es-llamada', 1, said), 4);
+  assert.equal(take('es-llamada', 1, 'Vale, ¿dónde?'), 2);
+  take('es-llamada', 0, 'Hola, Marta. Nada, estoy viendo una serie.');
+  take('es-llamada', 4, 'Vale, mañana hablamos.');
+  take('es-llamada', 5, '¡Hasta mañana!');
+});
+
 test('scene branches follow what was said: a weekend at the beach is asked about, one with the family is not', () => {
   const sc = S.sceneById(es, 'es-finde');
   const to = (said) => { const r = S.gradeTurn(es, sc, 0, said, { typed: true }); assert.ok(r.ok, said); return sc.turns[0].next?.[r.group] ?? 1; };

@@ -12,13 +12,14 @@
 
 import { h, icon, tl, toast, go, leave } from '../ui.js';
 import { t, STRINGS } from '../i18n.js';
-import { state, save, courseState, addTime, timeOf } from '../store.js';
+import { state, save, courseState, addTime, addKindTime, timeOf } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerStep, registerRoute } from '../registry.js';
 import { speak, stopSpeaking, reviewVoice, regionName } from '../tts.js';
 import { words } from '../grade.js';
 import { DAY, dayStart } from '../srs.js';
 import * as L from '../listen.js';
+import * as R from '../reading.js';
 import * as F from '../fluency.js';
 import { walkReady } from '../walk.js';
 import { outsideMinutes } from '../kit.js';
@@ -36,10 +37,11 @@ const TITLE = byCourse('lsTitle', 'lsTitleRead');
 
 // Minutes of connected listening in the app in the last `days` days (today included): stories and texts
 // heard in a session or from here, and "Play all in a row" — in the literacy course, texts read. Play all
-// books its time as 'listen-extra', the kind that also holds the listening a learner logs from outside the
-// app (the kit's one tap "listened N min", js/kit.js): those logged minutes are taken out again, so the
-// number is only what was heard here, as the screens that show it say. Shown here, on the Talk tab and in
-// Progress, beside the bar for single taught sentences.
+// books its time as 'listen-extra' (store.addKindTime: extra listening, not practice time — CODE-2), the kind
+// that also holds the listening a learner logs from outside the app (the kit's one tap "listened N min",
+// js/kit.js): those logged minutes are taken out again, so the number is only what was heard here, as the
+// screens that show it say. Shown here, on the Talk tab and in Progress, beside the bar for single taught
+// sentences.
 export function connectedMinutes(course, { days = 7, now = Date.now() } = {}) {
   const ms = (kind) => timeOf(course.id, { kind, days, now });
   if (course.script) return Math.round(ms('reading') / 60000);
@@ -82,7 +84,9 @@ function pauseIcon(size = 34) {
 // heard, not read (sound off, or "Read it instead") — as in the daily plan, no retelling follows a reading.
 export function retellOffered(course, cs, src, { now = Date.now(), heard = true } = {}) {
   if (!F.fits(course) || !src) return false;
-  const { why, next } = F.dailyOffer('retell', cs, { minutes: F.minMinutes(F.RETELL_MS), audio: heard, now });
+  // (the course and the story: the plan's rule for a learner past the first steps counts the units done, and a
+  // story of a later unit is open sooner — js/fluency.js retellOpen)
+  const { why, next } = F.dailyOffer('retell', cs, { minutes: F.minMinutes(F.RETELL_MS), audio: heard, now, course, src });
   return !why && next <= dayStart(now) && F.retellSources(course, cs).some((s) => s.id === src.id);
 }
 
@@ -92,8 +96,11 @@ export function retellOffered(course, cs, src, { now = Date.now(), heard = true 
 // onDone({ xp, correct, total }). onRead(): the learner reads it instead of hearing it (outside the literacy
 // course), so its time is reading, not listening. retell: a re-listen's result may offer the retelling
 // (onDone({ …, retell: true }) when it is taken); not in a session, whose plan has its own retell step.
+// due: a re-listen that was due (or planned by the session); one heard again before it was due, from the listen
+// screen, is not a review (relisten). In the literacy course the silent read before the questions is timed,
+// and kept as a read (js/reading.js) when the questions show it was understood (RU-5).
 // Returns { stop, mute }.
-export function runListen({ src, course, cs, body, foot, audio, setEnter, kind = 'listen', onDone, onRead = () => {}, retell = false }) {
+export function runListen({ src, course, cs, body, foot, audio, setEnter, kind = 'listen', onDone, onRead = () => {}, retell = false, due = true }) {
   const audioOn = () => (typeof audio === 'function' ? audio() : audio) !== false;
   // The literacy course reads its texts: the voice is a help there, never the test.
   const reads = !!course.script;
@@ -107,6 +114,20 @@ export function runListen({ src, course, cs, body, foot, audio, setEnter, kind =
   // Read instead of heard (the learner's choice, sound switched off, or no voice): rated as weaker evidence.
   let readInstead = false;
   const missed = new Set();
+  // The literacy course's silent read, timed (RU-5): from the text on screen to "To the questions", the time the
+  // app was in the background left out; kept after the questions (readRun).
+  const timed = reads && kind !== 'read';
+  const again = kind === 'listen' || L.heard(cs, src) || R.runsOf(cs, src.id).length > 0;
+  let readFrom = 0, readMs = 0, hiddenAt = 0, hiddenMs = 0;
+  const onVis = () => {
+    if (!readFrom || readMs) return;
+    if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+    else if (hiddenAt) { hiddenMs += Date.now() - hiddenAt; hiddenAt = 0; }
+  };
+  if (timed) document.addEventListener('visibilitychange', onVis);
+  const readRun = (total) => {
+    if (timed && readMs) R.recordRun(cs, src.id, { words: R.wordCount(src.lines, course.lang), ms: readMs, re: again, level: R.levelOf(src), correct, total });
+  };
 
   const primary = (label, fn, disabled = false) => {
     const b = h('button.btn.primary', { type: 'button', onclick: () => fn(), disabled }, label);
@@ -179,9 +200,13 @@ export function runListen({ src, course, cs, body, foot, audio, setEnter, kind =
     show(h('div.card.story.ls-card', head(), h('p.hint', t('storyReadHint')),
       h('div.story-rows', src.lines.map((l) => h('div.story-row.text', l.who ? h('span.story-who', l.who) : null, h('bdi', tl(l.st || l.t, course)))))),
     primary(t('storyToQuestions'), toQuestions));
+    if (timed && !readFrom) readFrom = Date.now();
   }
 
-  const toQuestions = () => (qs.length ? question(0) : selfCheck());
+  const toQuestions = () => {
+    if (timed && readFrom && !readMs) readMs = Math.max(1, Date.now() - readFrom - hiddenMs);
+    return qs.length ? question(0) : selfCheck();
+  };
 
   // 2. Gist questions (rotating through the story's questions on every re-listen).
   function question(i) {
@@ -221,11 +246,13 @@ export function runListen({ src, course, cs, body, foot, audio, setEnter, kind =
   // After the questions: a re-listen is rated now (leaving later keeps the rating); a text goes on to be heard while read.
   function afterQuestions(selfTotal = 0) {
     const total = qs.length || selfTotal;
+    readRun(total);
     if (kind === 'listen') {
-      finished = L.finishListen(course, cs, src.id, { correct, total, asked: qs.length, read: readInstead }, Date.now());
+      finished = relisten(course, cs, src.id, { correct, total, asked: qs.length, read: readInstead }, Date.now(), { due });
       save();
       return result(total);
     }
+    save();
     return along(total);
   }
 
@@ -311,6 +338,7 @@ export function runListen({ src, course, cs, body, foot, audio, setEnter, kind =
   function stop() {
     token++;
     stopSpeaking();
+    if (timed) document.removeEventListener('visibilitychange', onVis);
   }
 
   // Sound switched off: what plays stops, and a text that was being heard is read instead.
@@ -370,6 +398,20 @@ export function listenReview(item, course, card) {
   };
 }
 
+// A re-listen is done: rated from its questions (js/listen.js finishListen). One heard again before it was due
+// (due: false — from the listen screen) is not a review (CODE-m5): the card keeps its date and stability, and
+// it earns at most 1 point, where a replay a minute later earned 2 and a point per right answer, again and
+// again. It still counts as heard (when, how often, which questions come next). Returns finishListen's result.
+export function relisten(course, cs, id, opts, now = Date.now(), { due = true } = {}) {
+  const before = due ? null : L.listenBox(cs).cards[id] || null;
+  const res = L.finishListen(course, cs, id, opts, now);
+  if (due) return res;
+  if (before) L.listenBox(cs).cards[id] = before;
+  return { ...res, rating: null, card: before || res.card, xp: Math.min(1, res.xp) };
+}
+// Due now (or never scheduled: a story with no card yet is rated as it always was).
+export const dueNow = (cs, id, now = Date.now()) => (L.dueAt(cs, id) ?? -Infinity) <= now;
+
 // ── In a session ─────────────────────────────────────────────────────────────
 function sessionStep(ctx) {
   const { step, course, cs, body, foot, setEnter, done, audio } = ctx;
@@ -384,18 +426,28 @@ function sessionStep(ctx) {
 
 // ── Time on the listen screens ───────────────────────────────────────────────
 // Booked by kind ('listen', 'reading' in the literacy course or when read instead, 'listen-extra' for playing
-// in a row), capped per stretch like a session step, and not while the app is in the background.
-function clock(courseId, kind, cap) {
-  let since = Date.now();
+// in a row), capped per stretch like a session step, and not while the app is in the background or paused.
+// add: how it is booked — store.addTime (practice time) by default; Play all passes store.addKindTime (extra
+// listening, not practice: CODE-2). pause() books what was heard and stops the clock; resume() starts it again
+// from now, so a pause is never booked; stop() books what is left and nothing after it. now: the clock (tests).
+export function clock(courseId, kind, cap, { add = addTime, now = () => Date.now() } = {}) {
+  let since = now(), paused = false, stopped = false;
   const book = () => {
-    const now = Date.now();
-    const ms = Math.min(cap, Math.max(0, now - since));
-    since = now;
-    if (ms > 0) { addTime(ms, courseId, now, kind); save(); }
+    if (paused || stopped) return;
+    const at = now();
+    const ms = Math.min(cap, Math.max(0, at - since));
+    since = at;
+    if (ms > 0) { add(ms, courseId, at, kind); save(); }
   };
-  const onVis = () => { if (document.visibilityState === 'hidden') book(); else since = Date.now(); };
+  const onVis = () => { if (document.visibilityState === 'hidden') book(); else since = now(); };
   document.addEventListener('visibilitychange', onVis);
-  return { book, stop() { book(); document.removeEventListener('visibilitychange', onVis); }, setKind(k) { kind = k; } };
+  return {
+    book,
+    pause() { book(); paused = true; },
+    resume() { paused = false; since = now(); },
+    stop() { book(); stopped = true; document.removeEventListener('visibilitychange', onVis); },
+    setKind(k) { kind = k; },
+  };
 }
 
 // Enter runs the main action, unless a button or link has the focus (as in a session).
@@ -431,8 +483,10 @@ function playView({ id = '', read = '', all = '' } = {}) {
   const keys = enterKey();
   // Capped as the same step is in a session: time left idle on the screen is not listening.
   const time = clock(course.id, course.script ? 'reading' : 'listen', L.stepFor(course, cs, src).maxMs);
+  // Heard again before it is due: not a review (relisten) — whether it was due when the player opened.
+  const due = dueNow(cs, src.id);
   const ctl = runListen({
-    src, course, cs, body, foot, audio: () => state.settings.audio, setEnter: keys.set, kind, retell: true,
+    src, course, cs, body, foot, audio: () => state.settings.audio, setEnter: keys.set, kind, retell: true, due,
     onRead: () => time.setKind('reading'),
     onDone: ({ xp = 0, retell = false } = {}) => {
       time.book();
@@ -448,11 +502,14 @@ function playView({ id = '', read = '', all = '' } = {}) {
 }
 
 // Everything heard so far, one after another, audio only: the ones due soonest first. Nothing is rated (no
-// questions, no evidence), so the time counts as extra listening (ROADMAP B14, of which this is the start).
+// questions, no evidence), so the time counts as extra listening (ROADMAP B14, of which this is the start):
+// booked under its kind only (store.addKindTime), not as practice — it fills no daily goal, keeps no streak and
+// does not lower the measured pace, and with it the new items of the next sessions (CODE-2). A pause books
+// nothing; the clock stops at the end of the last text, not when the screen is left.
 function playAll(root, body, foot, course, cs) {
   const list = L.openSources(course, cs).filter((s) => L.heard(cs, s))
     .sort((a, b) => (L.dueAt(cs, a.id) ?? Infinity) - (L.dueAt(cs, b.id) ?? Infinity));
-  const time = clock(course.id, 'listen-extra', 240000);
+  let time = null;
   let token = 0, at = 0, paused = false;
   const status = h('div.ls-now', { 'aria-live': 'polite' });
   const rowsBox = h('div.story-rows');
@@ -473,16 +530,19 @@ function playAll(root, body, foot, course, cs) {
         rows.forEach((r, k) => r.classList.toggle('on', k === i));
         const ok = await speak(src.lines[i].t, course.lang, voice(src.lines[i].who));
         if (mine !== token) return;
-        if (!ok && i === 0) { stopSpeaking(); toast(t('noSound')); paused = true; paint(); return; }
+        if (!ok && i === 0) { stopSpeaking(); toast(t('noSound')); paused = true; paint(); time.pause(); return; }
         await wait(350);
         if (mine !== token) return;
       }
-      time.book();
+      // (the last text heard: the clock stops here — the done screen left open is not listening)
+      if (at === list.length - 1) time.stop();
+      else time.book();
       await wait(1500);
       if (mine !== token) return;
       at++;
     }
     if (mine === token) {
+      time.stop(); // (all heard, or the last one skipped: nothing more is listening)
       status.replaceChildren(h('h2', t('lsAllDone')));
       rowsBox.replaceChildren();
       foot.replaceChildren(h('button.btn.primary', { type: 'button', onclick: () => leave('listen') }, t('done')));
@@ -491,15 +551,17 @@ function playAll(root, body, foot, course, cs) {
   pauseBtn.onclick = () => {
     paused = !paused;
     paint();
-    if (paused) { token++; stopSpeaking(); time.book(); } else run();
+    if (paused) { token++; stopSpeaking(); time.pause(); } else { time.resume(); run(); }
   };
-  const skip = h('button.btn.ghost', { type: 'button', onclick: () => { token++; stopSpeaking(); time.book(); at++; paused = false; paint(); run(); } }, t('lsSkip'));
+  // (skipped while paused: the clock starts again from now, the pause is not booked)
+  const skip = h('button.btn.ghost', { type: 'button', onclick: () => { token++; stopSpeaking(); if (paused) time.resume(); else time.book(); at++; paused = false; paint(); run(); } }, t('lsSkip'));
   paint();
   if (!list.length || state.settings.audio === false || course.script) {
     body.append(h('div.card.story.ls-card', h('h2', t(String(TITLE))), h('p.hint', t(course.script ? 'lsAllRead' : list.length ? 'lsAllNoSound' : 'lsEmpty'))));
     foot.append(h('button.btn.primary', { type: 'button', onclick: () => leave('listen') }, t('continue')));
     return root;
   }
+  time = clock(course.id, 'listen-extra', 240000, { add: addKindTime });
   body.append(h('div.card.story.ls-card.ls-all', status, h('div.row.center', pauseBtn), rowsBox, h('p.hint', t('lsAllHint'))));
   foot.append(skip);
   root._cleanup = () => { token++; stopSpeaking(); time.stop(); };

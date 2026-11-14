@@ -119,6 +119,11 @@ if (!sanitizer('reply')) registerSanitizer('reply', cleanReply);
 // Time is also booked by kind, so Progress can say where it went (ROADMAP B19). Other names are accepted
 // as long as they are plain, so a later package does not have to change this file.
 export const TIME_KINDS = ['listen', 'speak-open', 'talk-real', 'listen-extra'];
+// The kinds that are booked on their own (addKindTime, js/kit.js bookOutside, js/walk.js bookExtra), never in
+// the day's or the course's practice time: extra listening (Play all in a row, and what was logged outside the
+// app), real conversations logged, and a walk's time that counted as no review. Every other kind is part of the
+// practice time as well (addTime with a kind).
+export const EXTRA_KINDS = ['listen-extra', 'talk-real', 'walk'];
 
 // A package's data (cs.ext.<name>, state.ext.<name>) is repaired by the sanitizer it registered. Data of a
 // package that has not registered yet (its module loads after the saved state) is kept as stored and
@@ -203,6 +208,7 @@ export function sanitize(raw) {
     if (isObj(d.freeBy)) s.days[k].freeBy = stamps(d.freeBy);
     if (isObj(d.wordsBy)) s.days[k].wordsBy = stamps(d.wordsBy);
     if (isObj(d.doneBy)) s.days[k].doneBy = stamps(d.doneBy);
+    if (isObj(d.extraBy)) s.days[k].extraBy = stamps(d.extraBy);
     if (isObj(d.kinds)) {
       const kinds = {};
       for (const [cid, o] of Object.entries(d.kinds)) {
@@ -290,6 +296,19 @@ export function addTime(ms, courseId, now = Date.now(), kind = null) {
   }
 }
 
+// Time with the language in the app that is not practice: "Play all in a row" (CODE-2) — nothing is asked,
+// rated or scheduled there. Booked under its kind only (days[k].kinds[course][kind]), and in days[k].extraBy
+// (the app's time with the language in that course, js/checkpoint.js appMs: Progress counts it as listening and
+// in the hours), never in the day's or the course's practice time (days[k].ms, .by): the daily goal and Home's
+// ring, the streak and the measured pace stay as they were.
+export function addKindTime(ms, courseId, now = Date.now(), kind = 'listen-extra') {
+  if (!(ms > 0) || !courseId || !SAFE.test(kind || '')) return;
+  const d = (state.days[dayKey(now)] ||= { ms: 0, n: 0, ok: 0, new: 0, by: {} });
+  const box = ((d.kinds ||= {})[courseId] ||= {});
+  box[kind] = (box[kind] || 0) + ms;
+  (d.extraBy ||= {})[courseId] = (d.extraBy[courseId] || 0) + ms;
+}
+
 // Time spent in a course over the last `days` days (today included), all of it or one kind of it.
 export function timeOf(courseId, { kind = null, days = 1, now = Date.now() } = {}) {
   let ms = 0;
@@ -368,14 +387,56 @@ export function todayMs(now = Date.now(), courseId = null) {
 
 // Exercises a minute this learner really does in a course, over the last week of practice: plans built
 // on a fixed 5 a minute overloaded slower learners. 5 until there is enough to measure; kept within 2-6.
-export function pace(courseId, now = Date.now()) {
+// fallback: what to assume until there is enough to measure (the engine's 5; the trip estimate passes the pace
+// a typical learner settles at, js/kit.js PLAN_PACE).
+export function pace(courseId, now = Date.now(), fallback = 5) {
   // (the same seven calendar days as the minutes: from the start of the day six days ago)
   const since = dayStart(now - 6 * DAY);
   const n = state.log.filter((r) => r[1] === courseId && r[0] >= since).length;
   let ms = 0;
   for (let i = 0; i < 7; i++) ms += state.days[dayKey(now - i * DAY)]?.by?.[courseId] || 0;
-  if (n < 30 || ms < 10 * 60000) return 5;
+  if (n < 30 || ms < 10 * 60000) return fallback;
   return Math.min(6, Math.max(2, n / (ms / 60000)));
+}
+
+// Exercises a minute of the time spent on items alone, over the same seven days: the graded answers over the
+// practice time less the time booked by kind (listening, reading, a scene, a retelling: a package's step, which
+// the trip estimate charges at its own length — kit.js stepMs). pace() divides by all of it, and an estimate
+// that took that for one exercise counted the packages' time twice (MEAS-6: day 147 for a track a forward run
+// finishes on day 103). Steps with no kind of their own (introductions, explanations, sound pairs, numbers, the
+// message, quick-fire) still count as item time: the estimate charges them again at their own length, a small
+// overestimate. Until there is enough to measure, ITEM_PACE: what a learner who answers in about 12 seconds
+// measures here (3.4–3.9 over the first ten weeks of a forward run, every course). Kept within 2–6.
+export const ITEM_PACE = 3.5;
+export function itemPace(courseId, now = Date.now(), fallback = ITEM_PACE) {
+  const since = dayStart(now - 6 * DAY);
+  const n = state.log.filter((r) => r[1] === courseId && r[0] >= since).length;
+  let ms = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = state.days[dayKey(now - i * DAY)];
+    let day = d?.by?.[courseId] || 0;
+    for (const [kind, v] of Object.entries(d?.kinds?.[courseId] || {})) if (!EXTRA_KINDS.includes(kind)) day -= v;
+    ms += Math.max(0, day);
+  }
+  if (n < 30 || ms < 10 * 60000) return fallback;
+  return Math.min(6, Math.max(2, n / (ms / 60000)));
+}
+
+// New items met a day in one course, over the `days` whole days before today (since the course was started, at
+// least one): what the learner really meets now, which Home's "in weeks" note works from (DF-3) — not the
+// engine's budget for today, which the day's reviews move. → { perDay, days, practised (days with practice) }.
+export function newPerDay(courseId, { days = 7, now = Date.now(), started = null } = {}) {
+  const from = Number.isFinite(started) ? dayStart(started) : -Infinity;
+  let n = 0, span = 0, practised = 0;
+  for (let i = 1; i <= days; i++) {
+    const t = addDays(now, -i);
+    if (dayStart(t) < from) break;
+    span++;
+    const d = state.days[dayKey(t)];
+    n += d?.newBy?.[courseId] || 0;
+    if ((d?.by?.[courseId] || 0) > 0 || (d?.newBy?.[courseId] || 0) > 0) practised++;
+  }
+  return { perDay: span ? n / span : 0, days: span, practised };
 }
 
 // Conversation lines (transfer, `unit:~n`) and transformation drills (`unit:d:id`) are excluded: they are
