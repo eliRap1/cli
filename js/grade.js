@@ -943,22 +943,33 @@ export const PAUSE_MARK = '\u2063';
 const THANKS = { es: 'gracias muchas por favor', fr: 'merci beaucoup s il vous te plaît', it: 'grazie mille tante per favore', pt: 'obrigado obrigada muito por favor',
   de: 'danke schön sehr vielen dank bitte', ru: 'спасибо большое пожалуйста' };
 const THANKS_SET = Object.fromEntries(Object.entries(THANKS).map(([id, list]) => [id, new Set(list.split(' '))]));
+// (the languages whose "no" also negates the words after it)
+const NEG_LEAD = { es: 'no', pt: 'não' };
 export function answerForms(answers, lang = '') {
   const id = lang.slice(0, 2);
   const yesNo = YES_NO[id] || [], tail = BACK[id] || [];
   const out = new Set();
+  const thanksOnly = (x) => words(x, lang).split(' ').filter(Boolean).every((w) => THANKS_SET[id]?.has(w));
   for (const a of answers) {
-    const core = a.replace(/[.!?¡¿…]+\s*$/u, '').replace(/^[¡¿]/u, '');
-    out.add(a);
+    let core = a.replace(/[.!?¡¿…]+\s*$/u, '').replace(/^[¡¿]/u, '');
     const plain = core.toLocaleLowerCase();
     const first = core.split(/\s+/)[0].replace(/[^\p{L}]/gu, '');
+    // (an answer listed with its own "No," before words that are not negated — "No, prefiero el dinero.", "Não, só
+    // isso." — is marked too where the no also negates, in Spanish and Portuguese: without the comma it says the
+    // opposite, "No prefiero el dinero", "Não só isso")
+    const own = /^(\p{L}+\s*[,.!;:…—–])\s*(.*)$/su.exec(core);
+    if (own && first.toLocaleLowerCase() === NEG_LEAD[id] && own[2] && !NEGATED[id]?.test(own[2].toLocaleLowerCase()) && !thanksOnly(own[2])
+      && !yesNo.includes(own[2].split(/[\s,.!?]+/)[0].toLocaleLowerCase())) {
+      const mark = (x) => { const k = x.indexOf(own[1]) + own[1].length; return x.slice(0, k) + PAUSE_MARK + x.slice(k); };
+      out.add(mark(a));
+      core = mark(core);
+    } else out.add(a);
     // (an answer that is a yes or a no, "No." or "Sí, por favor", already has its lead; "No tengo hambre" does not)
     const opens = yesNo.includes(first.toLocaleLowerCase()) && (!/\s/.test(core.trim()) || /^\p{L}+\s*,/u.test(core));
     const yes = yesNo.filter((y, i) => i === 0 || y === 'si' || y === 'doch'), no = yesNo.filter((y) => !yes.includes(y));
     const agreeing = (AGREEING[id] || []).some((w) => plain === w || plain.startsWith(`${w} `) || plain.startsWith(`${w},`));
     const negated = !!NEGATED[id]?.test(plain);
-    const thanks = words(plain, lang).split(' ').filter(Boolean).every((w) => THANKS_SET[id]?.has(w));
-    const leads = opens ? [] : negated ? no : agreeing || thanks ? yes : yesNo;
+    const leads = opens ? [] : negated ? no : agreeing || thanksOnly(plain) ? yes : yesNo;
     // (after "No," the answer's first word is no longer capitalised — unless it is a name)
     const low = SLOT_NAMES.has(first) ? core : core[0].toLocaleLowerCase() + core.slice(1);
     const lead = (y) => `${y},${no.includes(y) && !negated ? PAUSE_MARK : ''} ${low}`;
@@ -1177,10 +1188,14 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
   if (q.length && (u.join(' ') === q.join(' ') || u.join(' ') === q.slice(1).join(' '))) return targets[0] || null;
   // A yes or no put before a listed answer it contradicts ("Sí, no tengo hambre", "No, sí, por favor"):
   // the answer without it is listed, with it is not — wrong, compared with that answer.
-  if (u.length > 1 && (YES_NO[lang.slice(0, 2)] || []).includes(u[0])) {
+  // (Not a no before an answer that is not negated: "No me gusta mucho" for "Me gusta mucho" is an answer of the
+  // learner's own — or, heard without its comma, either; see answerForms.)
+  const yn = YES_NO[lang.slice(0, 2)] || [];
+  if (u.length > 1 && yn.includes(u[0])) {
     const rest = u.slice(1).join(' ');
+    const no = !yn.slice(0, 1).includes(u[0]) && !['si', 'doch'].includes(u[0]);
     const t = targets.find((x) => norm(x) === rest);
-    if (t) return t;
+    if (t && !(no && !NEGATED[lang.slice(0, 2)]?.test(rest) && !yn.includes(u[1]))) return t;
   }
   const f = (w) => fold(w, lang);
   const id = lang.slice(0, 2);
