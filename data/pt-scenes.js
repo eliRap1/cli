@@ -72,7 +72,9 @@ const HOTEL_PHONE = [`O telefone do hotel é ${HOTEL_DIGITS}.`, `O número do ho
 export default [
   {
     id: 'pt-lanchonete',
-    unlock: ['pt04', 'pt06', 'pt09', 'pt10'],
+    // (open after pt04 and pt06, as fr-cafe is, and the greetings and thanks of pt31: every model is said with what
+    // they teach; the polite orders of pt10 — Eu queria, Me vê, Só isso — are taken when the scene comes again)
+    unlock: ['pt04', 'pt06', 'pt31'],
     title: { en: 'At the snack bar', he: 'במזנון' },
     role: { en: 'You are at a lanchonete — a Brazilian snack bar — in Rio, ordering at the counter.', he: 'אתם בלנשונטה — מזנון ברזילאי — בריו, ומזמינים ליד הדלפק.' },
     turns: [
@@ -100,7 +102,7 @@ export default [
         ],
         // the juice: there is none today, and the coffee is ordered after all
         next: { 0: 2, 1: 2, 2: 2, 3: 1, 4: 1 },
-        model: 'Eu queria um café com leite, por favor.',
+        model: 'Um café com leite, por favor.',
       },
       {
         app: ['Suco de laranja? Ih, não tem, desculpa. Quer um café?', 'Suco de laranja não tem, desculpa… Um café com leite, pode ser?'],
@@ -147,7 +149,7 @@ export default [
         ],
         // that is all: straight to the price
         next: { 2: 5, 3: 5, 4: 5 },
-        model: 'Me vê um pão de queijo, por favor.',
+        model: 'Não, mais nada.',
       },
       {
         app: ['Um pão de queijo… É só isso?', 'E um pão de queijo, beleza. Só isso?'],
@@ -192,7 +194,7 @@ export default [
           'pt01:obrigado',
           'pt01:obrigada',
         ],
-        model: 'Tá aqui. Até logo!',
+        model: 'Valeu! Tchau!',
       },
     ],
   },
@@ -325,7 +327,7 @@ export default [
   },
   {
     id: 'pt-feira',
-    unlock: ['pt09', 'pt11', 'pt17', 'pt21', 'pt22'],
+    unlock: ['pt09', 'pt11', 'pt21', 'pt22'],
     title: { en: 'At the street market', he: 'בשוק' },
     role: { en: 'It is Saturday morning at the feira, the street market, in Belo Horizonte. You are at a fruit and vegetable stall.', he: 'שבת בבוקר בשוק הפתוח (feira) של בלו אוריזונטה. אתם ליד דוכן פירות וירקות.' },
     turns: [

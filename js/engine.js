@@ -1050,6 +1050,12 @@ export const PACKAGE_SHARE = 0.45, LITERACY_SHARE = 0.65;
 export const packageShare = (course) => (course?.script ? LITERACY_SHARE : PACKAGE_SHARE);
 // How far a package's only step may run over its room (a long text: js/listen.js LONG_STEP).
 export const STRETCH = 1.4;
+// A room for the packages smaller than this (a session under ten minutes: 2¼ minutes in five) holds one step a
+// day. There a step marked `giveWay` (the daily listening) makes way for another package's step that does not
+// fit beside it — a scene, the week's quick-fire — and comes back the next day. Without it a five-minute learner
+// got the listening every day and never a scene or a quick-fire round (simulated, es/fr: 0 a year, from about
+// 25 scene days and 50 rounds; with it 23–27 and 50, the listening about 0.7 of 1.0 minute a day).
+export const ONE_STEP_ROOM_MS = 180000;
 
 // Where a step from a package's slot goes in the plan (js/registry.js): after the warm-up (beside the
 // day's story, which comes first), after the first new item, at the end, or at a given index.
@@ -1258,14 +1264,30 @@ export class Session {
   // priority order; a package's second and later steps wait until the next package has planned its first, so a
   // second re-listen never takes the room of the week's quick-fire or retelling (fix plan, step 2). A step over
   // either limit is dropped — except a step marked `stretch` that is its package's only one, which may run over
-  // by up to STRETCH (a long text would otherwise never be heard). A provider is asked even when no room is left
-  // (it may still have work to do on the plan; it then returns nothing that fits). A provider that fails is skipped.
+  // by up to STRETCH (a long text would otherwise never be heard). In a room that holds one step (ONE_STEP_ROOM_MS)
+  // a step marked `giveWay` is taken out again for another package's first step that does not fit beside it —
+  // never one that a later step goes with (a retelling and the story it follows share an id). A provider is asked
+  // even when no room is left (it may still have work to do on the plan; it then returns nothing that fits). A
+  // provider that fails is skipped.
   planSlots(steps, now, story) {
     const total = this.minutes * 60000;
     let shared = packageShare(this.course) * total - steps.reduce((a, st) => a + (st.kind === 'reply' ? (st.ms || REPLY_MS) : st.kind === 'story' ? STORY_MS : 0), 0);
     const put = (name, st, ms) => {
       shared -= ms;
       steps.splice(slotIndex(steps, st.at), 0, { ...st, ms, slot: name });
+    };
+    // (giving way: the planned steps another package's step may take the place of, and taking them out)
+    const owns = {};
+    const oneStep = packageShare(this.course) * total < ONE_STEP_ROOM_MS;
+    const tied = (s) => steps.some((o) => o !== s && o.slot && o.slot !== s.slot && o.id != null && o.id === s.id);
+    const giving = (name) => (oneStep ? steps.filter((s) => s.giveWay && s.slot && s.slot !== name && !tied(s)) : []);
+    const makeRoom = (name, need) => {
+      for (const s of giving(name).reverse()) {
+        if (shared >= need) break;
+        steps.splice(steps.indexOf(s), 1);
+        shared += s.ms;
+        if (owns[s.slot]) owns[s.slot].left += s.ms;
+      }
     };
     let held = [];
     const flush = () => {
@@ -1278,7 +1300,8 @@ export class Session {
     };
     for (const slot of slots()) {
       if (!slot.provide || !slot.modes.includes(this.mode) || (this.catchUp && !slot.catchUp)) continue;
-      const budgetMs = Math.max(0, Math.min(slot.maxShare * total, shared));
+      const spare = giving(slot.name).reduce((a, s) => a + s.ms, 0);
+      const budgetMs = Math.max(0, Math.min(slot.maxShare * total, shared + spare));
       let got;
       try {
         got = slot.provide(this.slotContext(now, { story, steps: steps.slice(), budgetMs }));
@@ -1287,13 +1310,17 @@ export class Session {
         continue;
       }
       const list = slotSteps(got);
-      const own = { name: slot.name, left: slot.maxShare * total };
+      const own = owns[slot.name] = { name: slot.name, left: slot.maxShare * total };
       const later = [];
       list.forEach((st, k) => {
         const ms = Number.isFinite(st.ms) && st.ms > 0 ? st.ms : 60000;
         if (k > 0) { later.push({ own, st, ms }); return; }
         const stretch = st.stretch === true && list.length === 1 ? STRETCH : 1;
-        if (ms > stretch * Math.min(own.left, Math.max(0, shared))) return; // over the slot's share or the shared cap: dropped
+        if (ms > stretch * Math.min(own.left, Math.max(0, shared))) {
+          // over the slot's share or the shared cap: dropped — unless a step that gives way makes the room
+          if (st.giveWay || !spare || ms > Math.min(own.left, Math.max(0, shared) + spare)) return;
+          makeRoom(slot.name, ms);
+        }
         own.left -= ms;
         put(slot.name, st, ms);
       });

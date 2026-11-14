@@ -7,7 +7,9 @@
 export default [
   {
     id: 'it-bar',
-    unlock: ['it04', 'it06', 'it09'],
+    // (open after it04 and it06, as fr-cafe is: the barista's Lei is heard, never asked of the learner, and the
+    // models need nothing later — the repair turn's model is the price asked again, "Scusi" comes with it09)
+    unlock: ['it04', 'it06'],
     title: { en: 'At the bar', he: 'בבר' },
     role: { en: 'You are at a bar in Bologna, ordering at the counter. The barista speaks formally (Lei).', he: 'אתם בבר בבולוניה ומזמינים ליד הדלפק. הבריסטה מדבר בלשון רשמית (Lei).' },
     turns: [
@@ -45,7 +47,7 @@ export default [
           'it01:sos_piu_piano',
           'it01:sos_non_capisco',
         ],
-        model: 'Scusi, quanto costa?',
+        model: 'Quanto costa?',
       },
       {
         app: ['Un euro e venti.', 'Un euro e trenta.'],
@@ -68,7 +70,7 @@ export default [
           'it01:sos_piu_piano',
           'it01:sos_non_capisco',
         ],
-        model: 'Scusi, quanto costa?',
+        model: 'Quanto costa?',
       },
       {
         app: ['Due euro e quaranta.', 'Due euro e sessanta.'],
@@ -199,7 +201,7 @@ export default [
   },
   {
     id: 'it-alimentari',
-    unlock: ['it17', 'it22', 'it23'],
+    unlock: ['it22', 'it23'],
     title: { en: 'At the deli counter', he: 'בדלפק המעדנייה' },
     role: { en: 'You are in a small grocery shop in Bologna, at the deli counter. The shopkeeper speaks formally (Lei).', he: 'אתם במכולת קטנה בבולוניה, ליד דלפק המעדנייה. המוכר מדבר בלשון רשמית (Lei).' },
     turns: [
@@ -754,7 +756,9 @@ export default [
   },
   {
     id: 'it-telefono',
-    unlock: ['it10', 'it13', 'it27', 'it31', 'it35'],
+    // (it35 and what it builds on: open on the travel track too, which has neither it13 nor it27 — "volentieri"
+    // is taken, not asked for)
+    unlock: ['it10', 'it31', 'it35'],
     title: { en: 'A phone call', he: 'שיחת טלפון' },
     role: { en: 'Your phone rings: a number you do not know. Friends say tu to each other.', he: 'הטלפון שלכם מצלצל: מספר שאתם לא מכירים. בין חברים פונים ב-tu.' },
     turns: [
@@ -798,7 +802,7 @@ export default [
       },
       {
         app: ['Mi senti adesso? Il treno arriva a Bologna alle otto. Mi vieni a prendere alla stazione?', 'Adesso mi senti? Stasera arrivo a Bologna, alle nove. Mi vieni a prendere alla stazione?'],
-        task: { en: 'Say yes, gladly — see you at the station.', he: 'אמרו שכן, בשמחה — נתראה בתחנה.' },
+        task: { en: 'Say yes, of course — see you at the station.', he: 'אמרו שכן, בטח — נתראה בתחנה.' },
         accept: [
           { t: 'Sì, volentieri! Ci vediamo alla stazione.', alt: ['Sì, certo! Ci vediamo alla stazione.', 'Volentieri! Ci vediamo alla stazione.', 'Certo! Ci vediamo alla stazione.', 'Sì, ti sento. Volentieri!', 'Sì, vengo volentieri.', 'Sì, certo, vengo!', 'Certo, vengo alla stazione.', 'Sì, vengo alla stazione.', 'Va bene, ci vediamo alla stazione!', 'Ci vediamo alla stazione!', 'Sì, ti sento. Certo, vengo!', 'Sì, vengo. A stasera!', 'Volentieri! A stasera!', 'Sì, certo! A stasera!', 'Sì, ci sto!', 'Certo! Vengo volentieri.', 'Sì, vengo!', 'Sì, ti vengo a prendere!', 'Certo, ti vengo a prendere.', 'Sì, ti vengo a prendere alla stazione.', 'Sì, adesso ti sento. Volentieri!', 'Sì, ti sento. Vengo volentieri!', 'Va bene, vengo alla stazione.', 'Certo! Ci vediamo stasera alla stazione.'] },
           'it27:volentieri',
@@ -806,7 +810,7 @@ export default [
           'it10:certo',
         ],
         next: { 0: 5, 1: 5, 2: 5, 3: 5 },
-        model: 'Sì, volentieri! Ci vediamo alla stazione.',
+        model: 'Sì, certo! Ci vediamo alla stazione.',
       },
       {
         app: ['Ah, va bene. Allora mi richiami più tardi?', 'Ah, scusa! Allora mi puoi richiamare più tardi?'],

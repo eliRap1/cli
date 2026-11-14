@@ -6,6 +6,30 @@
 // the learner's own name and places); a repair turn whose line comes fast or hides a word; a model answer built
 // from what the unlock units teach. Strangers, staff and the doctor say Sie; friends say du.
 
+// Ordering at a table (de-cafe): a coffee and a pizza, either first, with or without "Ich möchte / Ich hätte gern /
+// Ich nehme". Alone, as people order, the coffee may be "ein Kaffee" too; after a verb it is "einen Kaffee".
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const ORDER_VERBS = ['Ich möchte ', 'Ich hätte gern ', 'Ich hätte gerne ', 'Ich nehme ', 'Für mich '];
+const COFFEE_ONLY = [...ORDER_VERBS.map((v) => `${v}einen Kaffee.`), 'Ein Kaffee, bitte.', 'Einen Kaffee.', 'Kaffee, bitte.', 'Erst mal einen Kaffee, bitte.'];
+const PIZZA_ONLY = [...ORDER_VERBS.map((v) => `${v}eine Pizza.`), 'Eine Pizza.', 'Pizza, bitte.', 'Eine Pizza Margherita, bitte.'];
+const COFFEE_AND_PIZZA = [...new Set(['', ...ORDER_VERBS].flatMap((v) => [
+  ...(v ? ['einen Kaffee'] : ['einen Kaffee', 'ein Kaffee']).flatMap((k) => [`${cap(v + k)} und eine Pizza, bitte.`, `${cap(v + k)} und eine Pizza Margherita, bitte.`]),
+  `${cap(v + 'eine Pizza')} und einen Kaffee, bitte.`, `${cap(v + 'eine Pizza Margherita')} und einen Kaffee, bitte.`,
+])), 'Einen Kaffee, bitte. Und eine Pizza.', 'Einen Kaffee, bitte, und eine Pizza.', 'Eine Pizza, bitte. Und einen Kaffee.', 'Kaffee und Pizza, bitte.',
+'Einmal Kaffee und einmal Pizza, bitte.', 'Ich habe Hunger. Einen Kaffee und eine Pizza, bitte.'];
+// After the meal (de-cafe): it was good, and the bill — each part in the ways people say it.
+const WAS_GOOD = ['Sehr gut, danke.', 'Ja, sehr gut, danke.', 'Danke, sehr gut.', 'Ja, danke, sehr gut.', 'Sehr gut!', 'Ja, sehr gut!', 'Ja, danke.', 'Alles gut, danke.',
+  'Ja, alles gut, danke.', 'Ja, alles gut.', 'Super, danke.', 'Ja, super, danke.', 'Es war sehr gut, danke.', 'Ja, es war sehr gut.', 'Es war super.', 'Sehr lecker, danke.', 'Ja, sehr lecker!', 'Lecker, danke!'];
+const THE_BILL = ['Die Rechnung, bitte.', 'Die Rechnung, bitte schön.', 'Zahlen, bitte.', 'Ich möchte zahlen.', 'Ich möchte bitte zahlen.', 'Ich möchte bezahlen.', 'Kann ich bitte zahlen?',
+  'Kann ich zahlen, bitte?', 'Ich hätte gern die Rechnung.', 'Was macht das?', 'Was kostet das?', 'Wie viel kostet das?', 'Wie viel macht das?'];
+// Fine, and asking back (de-kennenlernen); the name and the place, alone or with a "Freut mich!".
+const FINE = ['Gut', 'Gut, danke', 'Danke, gut', 'Sehr gut', 'Sehr gut, danke', 'Danke, sehr gut', 'Mir geht\'s gut', 'Mir geht\'s gut, danke', 'Danke, mir geht\'s gut',
+  'Mir geht\'s sehr gut', 'Mir geht\'s sehr gut, danke', 'Es geht mir gut', 'Es geht mir gut, danke', 'Alles gut', 'Alles gut, danke', 'Super', 'Super, danke'];
+const ASK_BACK = ['Und dir?', 'Und du?', 'Und wie geht\'s dir?', 'Und dir, wie geht\'s?', 'Wie geht\'s dir?'];
+const FINE_BACK = FINE.flatMap((f) => ASK_BACK.map((b) => `${f}! ${b}`));
+const MY_NAME = ['Ich heiße Dani.', 'Ich bin Dani.', 'Mein Name ist Dani.', 'Dani.'];
+const MY_NAME_GLAD = MY_NAME.flatMap((n) => [n, `${n} Freut mich!`, `Freut mich! ${n}`, `${n} Freut mich sehr!`, `Hallo! ${n}`]);
+
 // A day proposed for an appointment, in the everyday ways of saying it (de-termin): Monday to Saturday, as a
 // hairdresser is shut on Sundays.
 const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -26,6 +50,7 @@ const laterTime = NOT_TEN.flatMap((a) => LATER.map((b) => a + b));
 const lead = (cores, heads = ['', 'Schön! ', 'Super! ', 'Toll! ', 'Prima! ', 'Okay. ', 'Gut. ', 'Danke. ', 'Ach so. ', 'Na ja. ', 'Hm. ']) =>
   [...new Set(cores.flatMap((q) => [q, `Und ${q[0].toLowerCase()}${q.slice(1)}`]).flatMap((q) => heads.map((h) => h + q)))];
 // Agreeing, then a thanks and a goodbye, each of them optional (de-termin, on the phone).
+// (Auf Wiederhören is the phone's goodbye, Auf Wiedersehen the face-to-face one; on the phone both are heard.)
 const bye = (oks) => oks.flatMap((a) => ['', ' Danke!', ' Danke schön!', ' Vielen Dank!']
   .flatMap((b) => ['', ' Tschüss!', ' Auf Wiederhören!', ' Auf Wiedersehen!'].map((c) => a + b + c)));
 // Sunday instead, with or without a word of regret first (de-einladung).
@@ -36,6 +61,174 @@ const SUNDAY = ['', 'Schade! ', 'Oh, schade! ', 'Wie schade! ', 'Okay, schade. '
 const FREE_FROM = ['Ab wann ist die Wohnung frei?', 'Ab wann ist sie frei?', 'Wann ist die Wohnung frei?', 'Ab wann kann ich einziehen?'];
 
 export default [
+  {
+    // (the first German scene: open after units 4 and 6, as fr-cafe and es-cafe are; only what de01–de06 teach is
+    // needed — "Wie viel kostet das?" is the repair as well, before the course's own repair phrases in de07)
+    id: 'de-cafe',
+    unlock: ['de04', 'de06'],
+    title: { en: 'At the café', he: 'בבית הקפה' },
+    role: { en: 'You are at a table in an Italian café in Munich, at lunchtime. The waiter speaks formally (Sie).', he: 'אתם יושבים ליד שולחן בבית קפה איטלקי במינכן, בצהריים. המלצר מדבר בלשון רשמית (Sie).' },
+    turns: [
+      {
+        app: ['Hallo! Was möchten Sie?', 'Guten Tag! Was bekommen Sie?'],
+        task: { en: 'Order a coffee and a pizza.', he: 'הזמינו קפה ופיצה.' },
+        accept: [
+          { t: 'Einen Kaffee und eine Pizza, bitte.', alt: COFFEE_AND_PIZZA.filter((x) => x !== 'Einen Kaffee und eine Pizza, bitte.') },
+          'de04:einen_kaffee_bitte',
+          { t: 'Ich möchte einen Kaffee.', alt: COFFEE_ONLY.filter((x) => x !== 'Ich möchte einen Kaffee.') },
+          'de04:ich_moechte_eine_pizza',
+          { t: 'Eine Pizza, bitte.', alt: PIZZA_ONLY },
+        ],
+        // both at once: straight to after the meal; one of them: the waiter asks for the other
+        next: { 0: 3, 3: 2, 4: 2 },
+        model: 'Einen Kaffee und eine Pizza, bitte.',
+      },
+      {
+        app: ['Einen Kaffee, gern. Und zu essen?', 'Gern. Und was möchten Sie essen?'],
+        task: { en: 'Order a pizza too.', he: 'הזמינו גם פיצה.' },
+        accept: [
+          'de04:ich_moechte_eine_pizza',
+          { t: 'Eine Pizza, bitte.', alt: [...PIZZA_ONLY, 'Und eine Pizza, bitte.', 'Ja, eine Pizza, bitte.', 'Ja, ich möchte eine Pizza.', 'Ja, ich hätte gern eine Pizza.',
+            'Eine Pizza, bitte. Ich habe Hunger.', 'Ich habe Hunger. Eine Pizza, bitte.', 'Ja, ich habe Hunger. Eine Pizza, bitte.'] },
+        ],
+        next: { 0: 3, 1: 3 },
+        model: 'Eine Pizza, bitte.',
+      },
+      {
+        app: ['Eine Pizza, gern. Und zu trinken?', 'Gern. Und was möchten Sie trinken?'],
+        task: { en: 'Order a coffee too.', he: 'הזמינו גם קפה.' },
+        accept: [
+          'de04:einen_kaffee_bitte',
+          { t: 'Und einen Kaffee, bitte.', alt: [...COFFEE_ONLY, 'Ja, einen Kaffee, bitte.', 'Einen Kaffee, bitte. Und ein Wasser.', 'Einen Kaffee und ein Wasser, bitte.'] },
+        ],
+        model: 'Einen Kaffee, bitte.',
+      },
+      {
+        app: ['Hat es geschmeckt?', 'Und? War alles gut?'],
+        task: { en: 'Later, after the meal, the waiter comes back. Say it was very good, and ask for the bill.', he: 'אחרי הארוחה המלצר חוזר. אמרו שהיה טוב מאוד, ובקשו את החשבון.' },
+        accept: [
+          { t: 'Sehr gut, danke. Die Rechnung, bitte.', alt: WAS_GOOD.flatMap((g) => THE_BILL.map((b) => `${g} ${b}`)).filter((x) => x !== 'Sehr gut, danke. Die Rechnung, bitte.') },
+          'de04:die_rechnung_bitte',
+          { t: 'Zahlen, bitte.', alt: THE_BILL.filter((x) => x !== 'Zahlen, bitte.') },
+        ],
+        model: 'Sehr gut, danke. Die Rechnung, bitte.',
+      },
+      {
+        // said fast, as in a busy café
+        app: ['Gern. Das macht dann zusammen elf Euro fünfzig, bitte.', 'Gerne. Zusammen sind das dann elf Euro zwanzig.'],
+        task: { en: 'That went by fast. Ask for the price again.', he: 'זה עבר מהר. שאלו שוב כמה זה עולה.' },
+        repair: true,
+        accept: [
+          { t: 'Entschuldigung, wie viel?', alt: ['Wie viel, bitte?', 'Wie viel?', 'Entschuldigung, wie viel kostet das?', 'Entschuldigung, was kostet das?', 'Wie bitte? Wie viel?',
+            'Wie bitte?', 'Was macht das?', 'Entschuldigung, was macht das?', 'Wie viel macht das?', 'Noch einmal, bitte. Wie viel?', 'Entschuldigung, noch einmal, bitte.',
+            'Wie viel ist das?', 'Entschuldigung, wie viel ist das?', 'Entschuldigung, ich verstehe nicht. Wie viel?'] },
+          'de06:wie_viel_kostet_das',
+        ],
+        model: 'Entschuldigung, wie viel kostet das?',
+      },
+      {
+        app: ['Elf Euro fünfzig.', 'Elf Euro zwanzig.'],
+        task: { en: 'Pay, and round it up to twelve euros as a tip: in Germany you tell the waiter the total you are paying.', he: 'שלמו ועגלו לשתים־עשרה יורו, כטיפ: בגרמניה אומרים למלצר כמה משלמים בסך הכול.' },
+        accept: [
+          // (any total: a number slot)
+          { slot: 'number', t: 'Zwölf, bitte.', alt: ['Zwölf Euro, bitte.', 'Zwölf.', 'Zwölf Euro.', 'Machen Sie zwölf.', 'Machen Sie zwölf, bitte.', 'Machen wir zwölf.', 'Zwölf, danke.',
+            'Zwölf, bitte. Danke!', 'Zwölf, stimmt so.', 'Zwölf Euro, stimmt so.', 'Hier sind zwölf Euro.', 'Hier sind zwölf Euro, stimmt so.', 'Das sind zwölf Euro.', 'Stimmt so.', 'Stimmt so, danke.'] },
+        ],
+        model: 'Zwölf, bitte.',
+      },
+      {
+        app: ['Danke schön! Einen schönen Tag noch!', 'Vielen Dank! Schönen Tag noch!'],
+        task: { en: 'Thank him and say goodbye.', he: 'הודו לו ואמרו להתראות.' },
+        accept: [
+          { t: 'Danke, tschüss!', alt: ['Danke schön, tschüss!', 'Vielen Dank, tschüss!', 'Tschüss, danke!', 'Danke, Ihnen auch! Tschüss!', 'Danke, gleichfalls! Tschüss!', 'Danke, Ihnen auch.',
+            'Danke, gleichfalls.', 'Ihnen auch! Tschüss!', 'Danke, auf Wiedersehen!', 'Danke schön, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Danke, Ihnen auch. Auf Wiedersehen!'] },
+          'de01:tschuess',
+          'de16:auf_wiedersehen',
+          'de01:vielen_dank',
+          'de01:danke',
+        ],
+        model: 'Danke, tschüss!',
+      },
+    ],
+  },
+  {
+    // (open after de07: the asking-again phrases of the repair turn are taught there)
+    id: 'de-kennenlernen',
+    unlock: ['de02', 'de03', 'de07'],
+    title: { en: 'Meeting someone at a party', he: 'היכרות במסיבה' },
+    role: { en: 'You are at a party at a friend’s flat in Leipzig. A young woman you have not met starts talking to you. At a party, people your age say du.', he: 'אתם במסיבה בדירה של חבר בלייפציג. בחורה שאתם לא מכירים מתחילה לדבר איתכם. במסיבה, בני אותו גיל פונים זה לזה ב־du.' },
+    turns: [
+      {
+        app: ['Hallo! Na, wie geht\'s?', 'Hi! Wie geht\'s dir?'],
+        task: { en: 'Say you are fine — and ask her back.', he: 'אמרו שטוב לכם — ושאלו גם אותה.' },
+        accept: [
+          { t: 'Gut, danke! Und dir?', alt: FINE_BACK.filter((x) => x !== 'Gut, danke! Und dir?') },
+          // (fine, without asking back: she does not answer what was not asked)
+          'de03:mir_gehts_gut',
+          'de03:sehr_gut_danke',
+          { t: 'Gut, danke.', alt: FINE.filter((x) => x !== 'Gut, danke').map((x) => `${x}.`) },
+        ],
+        next: { 1: 2, 2: 2, 3: 2 },
+        model: 'Gut, danke! Und dir?',
+      },
+      {
+        app: ['Mir geht\'s auch gut, danke! Ich bin Julia. Und wie heißt du?', 'Auch gut, danke! Ich heiße Julia. Und du?'],
+        task: { en: 'Tell her your name.', he: 'אמרו לה איך קוראים לכם.' },
+        accept: [
+          { slot: 'name', t: 'Ich heiße Dani.', alt: MY_NAME_GLAD.filter((x) => x !== 'Ich heiße Dani.') },
+        ],
+        next: { 0: 3 },
+        model: 'Ich heiße Dani.',
+      },
+      {
+        app: ['Schön! Ich bin Julia. Und wie heißt du?', 'Super! Ich heiße Julia. Und du?'],
+        task: { en: 'Tell her your name.', he: 'אמרו לה איך קוראים לכם.' },
+        accept: [
+          { slot: 'name', t: 'Ich heiße Dani.', alt: MY_NAME_GLAD.filter((x) => x !== 'Ich heiße Dani.') },
+        ],
+        model: 'Ich heiße Dani.',
+      },
+      {
+        app: ['Freut mich! Woher kommst du?', 'Schön, dich kennenzulernen! Woher kommst du?'],
+        task: { en: 'Say where you are from.', he: 'אמרו מאיפה אתם.' },
+        accept: [
+          'de02:ich_komme_aus_israel',
+          { slot: 'place', t: 'Ich komme aus Israel.', alt: ['Aus Israel.', 'Ich bin aus Israel.', 'Ich komme aus Tel Aviv.', 'Aus Tel Aviv.', 'Ich komme aus Israel, aus Tel Aviv.',
+            'Aus Israel, aus Tel Aviv.', 'Ich komme aus Israel. Und du?', 'Aus Israel. Und du?', 'Ich bin aus Israel. Und du?', 'Freut mich auch! Ich komme aus Israel.',
+            'Mich auch! Ich komme aus Israel.', 'Ich komme aus Tel Aviv, in Israel.'] },
+        ],
+        model: 'Ich komme aus Israel.',
+      },
+      {
+        // fast, and with words the learner has not met (schon, richtig)
+        app: ['Cool, ich komme aus Berlin. Und du sprichst ja schon richtig gut Deutsch!', 'Echt? Ich bin aus Berlin. Und dein Deutsch ist ja schon richtig gut!'],
+        task: { en: 'That went by fast. Ask her to say it again, more slowly.', he: 'זה עבר מהר. בקשו שתגיד את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Entschuldigung, langsamer, bitte.', alt: ['Langsamer, bitte.', 'Noch einmal, bitte. Langsamer, bitte.', 'Noch einmal, bitte.', 'Entschuldigung, noch einmal, bitte.',
+            'Bitte noch einmal, langsamer.', 'Noch mal, bitte. Langsamer!', 'Entschuldigung, ich verstehe nicht.', 'Ich verstehe nicht. Langsamer, bitte.',
+            'Ich verstehe nicht. Noch einmal, bitte.', 'Sorry, ich verstehe nicht.', 'Sorry, noch einmal, bitte.', 'Sorry, langsamer, bitte.', 'Wie bitte?', 'Wie bitte? Langsamer, bitte.',
+            'Kannst du das noch einmal sagen?', 'Kannst du bitte langsamer sprechen?', 'Kannst du das bitte wiederholen?', 'Kannst du das noch mal sagen?'] },
+        ],
+        model: 'Entschuldigung, langsamer, bitte.',
+      },
+      {
+        app: ['Ich komme aus Berlin. Und du sprichst gut Deutsch!', 'Ich bin aus Berlin. Und dein Deutsch ist sehr gut!'],
+        task: { en: 'Thank her, and say you are learning German.', he: 'הודו לה, ואמרו שאתם לומדים גרמנית.' },
+        accept: [
+          { t: 'Danke! Ich lerne Deutsch.', alt: ['Danke schön! Ich lerne Deutsch.', 'Vielen Dank! Ich lerne Deutsch.', 'Danke! Ich lerne noch Deutsch.', 'Oh, danke! Ich lerne Deutsch.',
+            'Danke! Ich lerne gerade Deutsch.', 'Danke! Ich lerne jetzt Deutsch.', 'Danke! Ich lerne Deutsch. Ich spreche ein bisschen Deutsch.',
+            'Danke! Ich lerne Deutsch, aber ich spreche nur ein bisschen.', 'Danke! Ich spreche ein bisschen Deutsch. Ich lerne Deutsch.',
+            'Danke! Ich lerne Deutsch, aber ich verstehe nicht alles.', 'Danke! Ich lerne Deutsch. Und ich komme aus Israel.'] },
+          'de07:ich_lerne_deutsch',
+          { t: 'Danke! Ich spreche ein bisschen Deutsch.', alt: ['Danke! Ich spreche nur ein bisschen Deutsch.', 'Danke, aber ich spreche nur ein bisschen Deutsch.', 'Danke! Ich spreche ein bisschen.',
+            'Danke! Nur ein bisschen.', 'Danke schön! Ich spreche ein bisschen Deutsch.', 'Danke! Ein bisschen.', 'Danke! Ich spreche ein wenig Deutsch.', 'Danke! Ich spreche etwas Deutsch.'] },
+          'de07:ich_spreche_ein_bisschen_deutsch',
+        ],
+        model: 'Danke! Ich lerne Deutsch.',
+      },
+    ],
+  },
   {
     id: 'de-hotel',
     unlock: ['de06', 'de16'],
@@ -184,8 +377,8 @@ export default [
       },
       {
         app: ['Mit Karte? Nein, das geht hier nicht.', 'Karte? Nein, nur bar.'],
-        // (task and model without "Kein Problem": de14 comes after this scene opens on the travel track, data/tracks.js)
-        task: { en: 'Say that is fine, and hand her the cash.', he: 'אמרו שזה בסדר, ותנו לה מזומן.' },
+        // (de14, "Kein Problem", comes before this scene on the travel track too: data/tracks.js)
+        task: { en: 'Say no problem, and hand her the cash.', he: 'אמרו שאין בעיה, ותנו לה מזומן.' },
         accept: [
           { t: 'Kein Problem. Hier, bitte.', alt: ['Kein Problem, hier, bitte schön.', 'Okay, kein Problem. Hier, bitte.', 'Alles klar. Hier, bitte.', 'Okay. Hier, bitte schön.', 'Bitte schön.', 'Hier, bitte.', 'Kein Problem, ich zahle bar.', 'Dann zahle ich bar.', 'Bitte.', 'Okay, hier, bitte.', 'Kein Problem. Bitte schön.', 'Ach so, kein Problem. Hier, bitte.', 'Okay, dann zahle ich bar.', 'Okay. Hier, bitte.', 'Ach so. Hier, bitte.', 'Ach so. Hier, bitte schön.', 'Ach so, dann zahle ich bar.'] },
           'de14:kein_problem',
@@ -193,14 +386,16 @@ export default [
           // (cash of any amount)
           { slot: 'number', t: 'Kein Problem, hier sind zehn Euro.', alt: ['Hier sind zehn Euro.', 'Okay, hier sind zehn Euro.', 'Kein Problem. Hier sind zehn Euro, bitte.', 'Alles klar, hier sind zehn Euro.', 'Ach so. Hier sind zehn Euro.'] },
         ],
-        model: 'Okay. Hier, bitte.',
+        model: 'Kein Problem. Hier, bitte.',
       },
       {
         app: ['Danke schön! Einen schönen Tag noch!', 'Vielen Dank! Tschüss, schönes Wochenende!'],
         task: { en: 'Thank her and say goodbye.', he: 'הודו לה ואמרו להתראות.' },
         accept: [
-          { t: 'Danke, Ihnen auch! Tschüss!', alt: ['Danke, gleichfalls! Tschüss!', 'Danke, Ihnen auch.', 'Danke schön. Tschüss!', 'Vielen Dank. Tschüss!', 'Danke, tschüss!', 'Tschüss, danke!', 'Danke, gleichfalls.', 'Ihnen auch! Tschüss!', 'Danke, Ihnen auch. Auf Wiedersehen!', 'Danke schön, Ihnen auch!', 'Auf Wiedersehen!', 'Danke, auf Wiedersehen!', 'Danke, gleichfalls. Auf Wiedersehen!'] },
+          { t: 'Danke, Ihnen auch! Tschüss!', alt: ['Danke, gleichfalls! Tschüss!', 'Danke, Ihnen auch.', 'Danke schön. Tschüss!', 'Vielen Dank. Tschüss!', 'Danke, tschüss!', 'Tschüss, danke!', 'Danke, gleichfalls.', 'Ihnen auch! Tschüss!', 'Danke, Ihnen auch. Auf Wiedersehen!', 'Danke schön, Ihnen auch!', 'Auf Wiedersehen!', 'Danke, auf Wiedersehen!', 'Danke, gleichfalls. Auf Wiedersehen!',
+            'Danke schön, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!'] },
           'de01:tschuess',
+          'de16:auf_wiedersehen',
           'de01:vielen_dank',
           'de01:danke',
         ],
@@ -258,12 +453,14 @@ export default [
         app: ['Nein, der Zug fährt direkt. Gute Reise!', 'Nein, Sie müssen nicht umsteigen. Gute Reise!'],
         task: { en: 'Thank her and say goodbye.', he: 'הודו לה ואמרו להתראות.' },
         accept: [
-          { t: 'Vielen Dank! Tschüss!', alt: ['Danke schön. Tschüss!', 'Danke, tschüss!', 'Super, danke!', 'Danke, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Alles klar, danke!', 'Super, vielen Dank!'] },
+          { t: 'Vielen Dank! Auf Wiedersehen!', alt: ['Danke schön, auf Wiedersehen!', 'Danke, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Danke schön. Tschüss!', 'Danke, tschüss!',
+            'Vielen Dank! Tschüss!', 'Super, danke!', 'Alles klar, danke!', 'Super, vielen Dank!', 'Danke! Auf Wiedersehen!', 'Danke schön! Auf Wiedersehen!'] },
+          'de16:auf_wiedersehen',
           'de01:vielen_dank',
           'de01:danke',
           'de01:tschuess',
         ],
-        model: 'Vielen Dank! Tschüss!',
+        model: 'Vielen Dank! Auf Wiedersehen!',
       },
       {
         app: ['Fahren Sie auch nach Berlin? Der Zug hat heute Verspätung, zwanzig Minuten.', 'Sie wollen auch nach Berlin? Der Zug hat Verspätung, zwanzig Minuten, glaube ich.'],
@@ -276,14 +473,14 @@ export default [
       },
       {
         app: ['Um vierzehn Uhr achtundvierzig, glaube ich.', 'Um fünfzehn Uhr zweiunddreißig, glaube ich.'],
-        // (task and model without "Kein Problem": de14 comes after this scene opens on the travel track)
-        task: { en: 'Say that is OK — you have time.', he: 'אמרו שזה בסדר — יש לכם זמן.' },
+        // (de14, "Kein Problem", comes before this scene on the travel track too: data/tracks.js)
+        task: { en: 'Say no problem — you have time.', he: 'אמרו שאין בעיה — יש לכם זמן.' },
         accept: [
           { t: 'Kein Problem, ich habe Zeit.', alt: ['Okay, kein Problem. Ich habe Zeit.', 'Kein Problem. Ich habe heute Zeit.', 'Ach so. Kein Problem, ich habe Zeit.', 'Alles klar. Ich habe Zeit.', 'Kein Problem, wir haben Zeit.', 'Ich habe Zeit.', 'Na ja, ich habe Zeit.', 'Okay, kein Problem.', 'Alles klar, kein Problem.', 'Kein Problem, ich habe viel Zeit.', 'Na ja, kein Problem.', 'Okay, ich habe Zeit.', 'Okay, ich habe viel Zeit.', 'Gut, ich habe Zeit.'] },
           'de14:kein_problem',
           'de05:wir_haben_zeit',
         ],
-        model: 'Okay, ich habe Zeit.',
+        model: 'Kein Problem, ich habe Zeit.',
       },
     ],
   },
@@ -350,10 +547,12 @@ export default [
         app: ['Es ist nicht weit. Fünf Minuten zu Fuß.', 'Nicht weit. Zehn Minuten, vielleicht.'],
         task: { en: 'Thank them and say goodbye.', he: 'הודו ואמרו להתראות.' },
         accept: [
-          { t: 'Super, vielen Dank! Tschüss!', alt: ['Vielen Dank! Tschüss!', 'Danke schön. Tschüss!', 'Danke, tschüss!', 'Super, danke!', 'Alles klar, vielen Dank!', 'Danke, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Super, vielen Dank!', 'Alles klar, danke!'] },
+          { t: 'Super, vielen Dank! Tschüss!', alt: ['Vielen Dank! Tschüss!', 'Danke schön. Tschüss!', 'Danke, tschüss!', 'Super, danke!', 'Alles klar, vielen Dank!', 'Danke, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Super, vielen Dank!', 'Alles klar, danke!',
+            'Danke schön, auf Wiedersehen!', 'Vielen Dank! Auf Wiedersehen!'] },
           'de01:vielen_dank',
           'de01:danke',
           'de01:tschuess',
+          'de16:auf_wiedersehen',
         ],
         // (the model without "Super": de15 comes after this scene opens on the travel track)
         model: 'Vielen Dank! Tschüss!',
@@ -433,12 +632,15 @@ export default [
         app: ['Bleiben Sie bitte bis Freitag zu Hause. Gute Besserung!', 'Zwei, drei Tage bleiben Sie bitte im Bett. Gute Besserung!'],
         task: { en: 'Thank the doctor and say goodbye.', he: 'הודו לרופאה ואמרו להתראות.' },
         accept: [
-          { t: 'Vielen Dank! Tschüss!', alt: ['Danke schön! Tschüss!', 'Vielen Dank, auf Wiedersehen!', 'Danke, auf Wiedersehen!', 'Danke, Frau Doktor. Tschüss!', 'Vielen Dank für Ihre Hilfe!', 'Danke! Auf Wiedersehen!', 'Okay, vielen Dank.', 'Danke, tschüss!', 'Vielen Dank, Frau Doktor!', 'Danke schön, auf Wiedersehen!'] },
+          { t: 'Vielen Dank! Auf Wiedersehen!', alt: ['Danke schön! Auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Danke, auf Wiedersehen!', 'Danke! Auf Wiedersehen!', 'Danke schön, auf Wiedersehen!',
+            'Vielen Dank, Frau Doktor. Auf Wiedersehen!', 'Vielen Dank für Ihre Hilfe! Auf Wiedersehen!', 'Danke schön! Tschüss!', 'Vielen Dank! Tschüss!', 'Danke, Frau Doktor. Tschüss!',
+            'Vielen Dank für Ihre Hilfe!', 'Okay, vielen Dank.', 'Danke, tschüss!', 'Vielen Dank, Frau Doktor!'] },
+          'de16:auf_wiedersehen',
           'de01:vielen_dank',
           'de01:danke',
           'de01:tschuess',
         ],
-        model: 'Vielen Dank! Tschüss!',
+        model: 'Vielen Dank! Auf Wiedersehen!',
       },
     ],
   },
@@ -518,12 +720,17 @@ export default [
         app: ['Wenn Sie nicht kommen können, rufen Sie bitte einen Tag vorher an.', 'Wenn Sie nicht können, rufen Sie bitte vorher an.'],
         task: { en: 'Say of course, no problem — thank them and say goodbye.', he: 'אמרו שכמובן, אין בעיה — הודו ואמרו להתראות.' },
         accept: [
-          { t: 'Ja, kein Problem. Vielen Dank! Tschüss!', alt: [...bye(['Ja, kein Problem.', 'Kein Problem.', 'Okay, kein Problem.', 'Alles klar.', 'Ja, natürlich.', 'Natürlich.', 'Ja, klar.', 'Klar.',
-            'Klar, kein Problem.', 'Okay.', 'Ja, das mache ich.', 'Natürlich, kein Problem.']).filter((x) => x !== 'Ja, kein Problem. Vielen Dank! Tschüss!')] },
+          { t: 'Ja, kein Problem. Vielen Dank! Auf Wiederhören!', alt: [...bye(['Ja, kein Problem.', 'Kein Problem.', 'Okay, kein Problem.', 'Alles klar.', 'Ja, natürlich.', 'Natürlich.', 'Ja, klar.', 'Klar.',
+            'Klar, kein Problem.', 'Okay.', 'Ja, das mache ich.', 'Natürlich, kein Problem.']).filter((x) => x !== 'Ja, kein Problem. Vielen Dank! Auf Wiederhören!')] },
           'de14:kein_problem',
           'de14:alles_klar',
+          // (the thanks and the goodbye alone: on the phone they say "understood" as well)
+          { t: 'Vielen Dank! Auf Wiederhören!', alt: ['Danke! Auf Wiederhören!', 'Danke schön! Auf Wiederhören!', 'Danke schön, auf Wiederhören!', 'Vielen Dank, auf Wiederhören!',
+            'Danke, auf Wiederhören!', 'Danke! Auf Wiedersehen!', 'Danke schön, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Danke, auf Wiedersehen!'] },
+          'de31:auf_wiederhoeren',
+          'de16:auf_wiedersehen',
         ],
-        model: 'Ja, kein Problem. Vielen Dank! Tschüss!',
+        model: 'Ja, kein Problem. Vielen Dank! Auf Wiederhören!',
       },
     ],
   },
@@ -599,7 +806,8 @@ export default [
         task: { en: 'Thank them, and say you will call them tomorrow.', he: 'הודו, ואמרו שתתקשרו אליו מחר.' },
         accept: [
           'de28:ich_rufe_sie_morgen_an',
-          { t: 'Danke! Ich rufe Sie morgen an.', alt: ['Gut, danke. Ich rufe Sie morgen an.', 'Super. Ich rufe Sie morgen an.', 'Okay, ich rufe Sie morgen an.', 'Vielen Dank. Ich rufe morgen an.', 'Danke. Ich rufe Sie morgen an. Auf Wiedersehen!', 'Gut, ich rufe Sie morgen an. Tschüss!', 'Danke schön. Morgen rufe ich Sie an.', 'Vielen Dank. Ich rufe Sie morgen an. Tschüss!', 'Danke. Ich rufe morgen an.', 'Okay, danke. Ich rufe Sie morgen an.', 'Super, danke. Ich rufe Sie morgen an.'] },
+          { t: 'Danke! Ich rufe Sie morgen an.', alt: ['Gut, danke. Ich rufe Sie morgen an.', 'Super. Ich rufe Sie morgen an.', 'Okay, ich rufe Sie morgen an.', 'Vielen Dank. Ich rufe morgen an.', 'Danke. Ich rufe Sie morgen an. Auf Wiedersehen!', 'Gut, ich rufe Sie morgen an. Tschüss!', 'Danke schön. Morgen rufe ich Sie an.', 'Vielen Dank. Ich rufe Sie morgen an. Tschüss!', 'Danke. Ich rufe morgen an.', 'Okay, danke. Ich rufe Sie morgen an.', 'Super, danke. Ich rufe Sie morgen an.',
+            'Vielen Dank. Ich rufe Sie morgen an. Auf Wiedersehen!', 'Danke schön. Ich rufe Sie morgen an. Auf Wiedersehen!', 'Danke! Ich rufe Sie morgen an. Auf Wiedersehen!'] },
         ],
         model: 'Danke! Ich rufe Sie morgen an.',
       },

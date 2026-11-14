@@ -35,6 +35,10 @@ export const SHARE = 0.3;
 // Steps planned in a session: two in ten minutes, one more for every five minutes beyond (a learner who practises
 // twenty minutes got the same two minutes of listening as one who practises ten, and ran out of texts: MEAS-4).
 export const stepsFor = (minutes = 10) => Math.max(2, Math.round((Number(minutes) || 10) / 5));
+// A day with a new story: the story (about two and a half minutes) takes the place of this many steps. In ten
+// minutes it is the day's listening; a longer session hears more besides (at 20 minutes the story days left the
+// connected share in weeks 3–8 at 18%, and their spare minutes ended sessions early once the course was learned).
+export const STORY_STEPS = 2;
 // A text longer than the room a session has for listening would never be heard (Russian ru27–36, ruL033–040):
 // one may run over that room by up to this much when it is the session's only listening step (js/engine.js STRETCH).
 export const LONG_STEP = 1.4;
@@ -414,7 +418,9 @@ export function stepFor(course, cs, src, { rate = 1 } = {}) {
 // again before it is due. An unread text comes first: after the due re-listens it rarely fitted, and half the
 // library was never heard (MEAS-3). A step longer than the room may still come when it is the only one
 // (LONG_STEP: `stretch`), and then nothing else does. The second step goes later in the session, so the
-// listening is not one block.
+// listening is not one block. Every step is marked `giveWay`: listening comes every day, so in a session whose
+// packages have room for one step only, a scene or the week's quick-fire may take its place (js/engine.js
+// ONE_STEP_ROOM_MS).
 export function planListening(course, cs, now, { budgetMs = Infinity, rate = 1, skip = new Set(), early = true, earlyUpto = Infinity, max = 2, at } = {}) {
   const picks = [];
   const seen = new Set(skip);
@@ -443,23 +449,24 @@ export function planListening(course, cs, now, { budgetMs = Infinity, rate = 1, 
       take(src);
     }
   }
-  return picks.map((p, i) => ({ ...p, at: at ?? (i === 0 ? undefined : 'later') }));
+  return picks.map((p, i) => ({ ...p, giveWay: true, at: at ?? (i === 0 ? undefined : 'later') }));
 }
 
 // ── The daily slot and the filler (js/registry.js) ──────────────────────────
 // Slot: after the warm-up, within SHARE of the session (and the engine's shared cap), two steps in ten minutes
 // and one more for every five beyond (stepsFor), never in the three-minute catch-up, and with sound off only in
-// the literacy course (where the texts are read). Never on a day that has a new story — the story is that day's
-// connected listening — except in the literacy course, where a unit's new text is short and reading volume is
-// what the course is for.
+// the literacy course (where the texts are read). On a day that has a new story, the story takes the place of
+// STORY_STEPS steps — in ten minutes it is that day's connected listening — except in the literacy course, where a
+// unit's new text is short and reading volume is what the course is for.
 export function provideListening(ctx) {
   const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, story = null, tog = null, budgetMs = Infinity } = ctx;
   tagStory(ctx);
   if (mode !== 'daily' || catchUp) return null;
-  if (!course.script && (story || storyToday(cs, now))) return null;
   if (!course.script && tog && tog.audio === false) return null;
+  const max = stepsFor(ctx.minutes) - (!course.script && (story || storyToday(cs, now)) ? STORY_STEPS : 0);
+  if (max <= 0) return null;
   syncCards(course, cs);
-  const steps = planListening(course, cs, now, { budgetMs, rate: ctx.rate || 1, early: ctx.early !== false, earlyUpto: EARLY_UPTO * (Number(ctx.minutes) || 10) * 60000, max: stepsFor(ctx.minutes) });
+  const steps = planListening(course, cs, now, { budgetMs, rate: ctx.rate || 1, early: ctx.early !== false, earlyUpto: EARLY_UPTO * (Number(ctx.minutes) || 10) * 60000, max });
   if (!steps.length) return null;
   // The second step goes about 40% of the way through what is planned: apart from the first, and early
   // enough to be reached once retries and new items' first recalls have been slotted in before it.

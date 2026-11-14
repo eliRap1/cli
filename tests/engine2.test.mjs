@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import {
   Session, typesFor, activeCard, pickExercise, dueCards, nextNewItems, nextWords, unitOrder, buildChoices, cid, parseCid,
   creditable, creditCard, recordMiss, needsContrast, contrastOf, retryHint, noteLatency, literacyWriting, freeItem,
-  otherGender, promptOf, exSkills, SOLID, MAX_RETRIES, LEECH, WORDS_CAP,
+  otherGender, promptOf, exSkills, SOLID, MAX_RETRIES, LEECH, WORDS_CAP, WORDS_A_SESSION, WORDS_ACCURACY,
   MODES, DRILLS_A_DAY, DRILL_DONE, REPLY_EVERY, releaseDrills, drillsReady, quickQuestions, quickSteps, drillCount, syncReplies, nextReply,
   addOwnItem, removeOwnItem, syncOwn, withName, meaningWithName, lookAlikes, filledGap, drillUnchanged, drillGrading,
 } from '../js/engine.js';
@@ -461,21 +461,40 @@ test('words lane: receptive items from course.words, most frequent first, once t
   assert.equal(COURSES.es.wordItems.length, COURSES.es.words.length, 'the real files load (empty today)');
 });
 
-test('words lane: three a day on top of the unit items, never in their place', () => {
+test('words lane: one a day in the plan (up to three as it runs), on top of the unit items, never in their place', () => {
   const withWords = buildCourse(esRaw, { words: WORDS }), without = buildCourse(esRaw, { words: [] });
   const make = () => { const cs = blank(withWords); for (const it of withWords.items.slice(0, 30)) { cs.intro[it.id] = NOW - 5 * DAY; cs.units[it.unit] = NOW - 5 * DAY; } return cs; };
   const a = new Session({ course: withWords, cs: make(), minutes: 10, now: NOW, rng: rngFrom(1), me: ME });
   const b = new Session({ course: without, cs: make(), minutes: 10, now: NOW, rng: rngFrom(1), me: ME });
   const intros = (s) => s.queue.filter((x) => x.kind === 'intro');
   const words = intros(a).filter((x) => x.item.lane === 'words');
-  assert.equal(words.length, WORDS_CAP, 'three words');
+  assert.equal(WORDS_A_SESSION, 1);
+  assert.equal(words.length, WORDS_A_SESSION, 'one word in the plan');
   assert.deepEqual(intros(a).filter((x) => !x.item.lane).map((x) => x.item.id), intros(b).map((x) => x.item.id), 'the same unit items');
   const lastUnit = Math.max(...intros(a).map((x, i) => (x.item.lane ? -1 : a.queue.indexOf(x))));
   assert.ok(a.queue.indexOf(words[0]) > lastUnit, 'after them');
   assert.ok(!a.queue.some((x) => x.kind === 'pattern' && !withWords.unitById[x.unit.id]), 'no explanation card for a word');
-  // the day's count: none after three, fewer after one
-  assert.equal(intros(new Session({ course: withWords, cs: make(), minutes: 10, now: NOW, rng: rngFrom(1), me: ME, wordsToday: 3 })).filter((x) => x.item.lane).length, 0);
-  assert.equal(intros(new Session({ course: withWords, cs: make(), minutes: 10, now: NOW, rng: rngFrom(1), me: ME, wordsToday: 2 })).filter((x) => x.item.lane).length, 1);
+  // the day's count: none after three, one while room is left
+  const lane = (o) => intros(new Session({ course: withWords, cs: make(), minutes: 10, now: NOW, rng: rngFrom(1), me: ME, ...o })).filter((x) => x.item.lane).length;
+  assert.equal(lane({ wordsToday: WORDS_CAP }), 0);
+  assert.equal(lane({ wordsToday: WORDS_CAP - 1 }), 1);
+  // MEAS-2: whatever the reviews (a day full of them still gets its word), but not while answers go badly
+  const busy = make();
+  for (const it of withWords.items.slice(0, 30)) for (const t of ['p', 'c']) busy.cards[`${it.id}|${t}`] = card();
+  const full = new Session({ course: withWords, cs: busy, minutes: 10, now: NOW, rng: rngFrom(1), me: ME, recentAccuracy: 0.9 });
+  assert.ok(full.queue.filter((x) => x.kind === 'ex').length >= Math.round(10 * full.pace), 'the reviews fill the day');
+  assert.equal(intros(full).filter((x) => x.item.lane).length, 1, 'and the word still comes');
+  assert.equal(lane({ recentAccuracy: WORDS_ACCURACY }), 1);
+  assert.equal(lane({ recentAccuracy: WORDS_ACCURACY - 0.05 }), 0, 'not while answers go badly');
+  // more as the session runs, once its plan is done and no unit item is left for today: up to the day's three
+  const done = blank(withWords);
+  for (const it of withWords.items) { done.intro[it.id] = NOW - 5 * DAY; done.units[it.unit] = NOW - 5 * DAY; }
+  const more = new Session({ course: withWords, cs: done, minutes: 10, now: NOW, rng: rngFrom(1), me: ME });
+  for (let k = 0; k < 6; k++) {
+    for (const st of more.queue.splice(0)) if (st.kind === 'intro') more.finishIntro(st, {}, NOW);
+    if (!more.extend(NOW, { allowNew: true })) break;
+  }
+  assert.equal(more.stats.newWords, WORDS_CAP, 'three in all');
   // met: one comprehension card, counted as a word, heard first then recalled
   const step = words[0];
   assert.equal(a.finishIntro(step, {}, NOW), 'word');

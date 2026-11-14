@@ -1040,7 +1040,7 @@ export default {
     // ───────────────────────────────────────────── 10
     {
       id: 'de10',
-      title: { en: 'What I like', he: 'מה אני אוהב' },
+      title: { en: 'What I like', he: 'מה אני אוהב/ת' },
       topic: 'likes',
       pattern: {
         en: 'Like doing something: verb + [[gern]] — [[Ich lerne gern Deutsch]] (literally "I learn gladly"). Don\'t like: [[nicht gern]].\nLike a thing or a person: [[mögen]] — [[ich mag]], [[du magst]], [[er mag]].\n[[Das gefällt mir]] = "that pleases me" — built just like Hebrew זה מוצא חן בעיניי.\n[[Lieblings-]] + noun = favourite: [[Lieblingsfilm]].',

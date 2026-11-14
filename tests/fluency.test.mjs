@@ -34,6 +34,12 @@ function learnerOf(course, n, { solid = 30, due = NOW + 9 * DAY } = {}) {
   }
   return cs;
 }
+// …practising on `days` different days (the items met one day after another): past the first steps once five
+// units are done (F.retellOpen: RETELL_UNITS units and RETELL_DAYS days of practice).
+function practised(cs, days = 20) {
+  Object.keys(cs.intro).forEach((id, i) => { cs.intro[id] = NOW - (30 - (i % days)) * DAY; });
+  return cs;
+}
 
 // ── quick-fire: what is asked ────────────────────────────────────────────────
 test('quick-fire asks only solid sentences (s ≥ 21), never letters or what is only heard, one cue per item', () => {
@@ -253,11 +259,16 @@ test('retell: stories heard at least twice, the last heard first; the rounds are
 });
 
 // ── weekly limits and the daily slot ─────────────────────────────────────────
-// A learner with a story heard again today in the plan: the listen card of es03 due now.
+// A learner with a story heard again today in the plan: the listen card of es03 due now — and, since a text not
+// heard yet is planned before the re-listens (fix plan, MEAS-3), the texts open to them already heard. Past the
+// first steps (practised): a retelling is for them. A message was answered yesterday, so none takes today's room
+// (the packages, the story and the message share one cap: js/engine.js PACKAGE_SHARE).
 function withRelisten(n = 10) {
-  const cs = learnerOf(es, n);
+  const cs = practised(learnerOf(es, n));
+  cs.ext.reply = { cards: {}, last: NOW - DAY };
   for (const u of es.units.slice(0, n)) if (u.story) cs.stories[u.id] = { ts: NOW - 20 * DAY, ok: 3, n: 3 };
   L.syncCards(es, cs);
+  for (const src of L.unreadTexts(es, cs)) L.finishText(es, cs, src.id, { correct: 2, total: 2 }, NOW - 6 * DAY, rng0);
   for (const [id, c] of Object.entries(cs.ext.listen.cards)) { c.due = id === 'es03' ? NOW - DAY : NOW + 30 * DAY; c.reps = 1; c.s = 5; c.last = NOW - 6 * DAY; }
   return cs;
 }
@@ -306,13 +317,17 @@ test('the slot: quick-fire about once a week when there is no retelling, never i
   assert.equal(F.provideFluency({ course: es, cs: fresh(), now: NOW, minutes: 10, mode: 'speak' }), null, 'only in the daily session');
 });
 
-test('"Not now": the step is not offered again that day, and is the next', () => {
+test('"Not now": neither step is offered again for a week, then it comes again', () => {
   const cs = learnerOf(es, 12);
   assert.ok(plan(cs).some((s) => s.kind === 'quick'));
   F.noteSkip(cs, NOW);
   assert.ok(!plan(cs).some((s) => s.kind === 'quick'), 'passed over today');
   assert.ok(!plan(cs, { now: NOW + 3600e3 }).some((s) => s.kind === 'quick'), 'later that day too');
-  assert.ok(plan(cs, { now: NOW + DAY }).some((s) => s.kind === 'quick'), 'the next day it comes again (it was never done)');
+  assert.ok(!plan(cs, { now: NOW + DAY }).some((s) => s.kind === 'quick'), 'not the next day (ES-m2: it came back every day)');
+  assert.ok(!plan(cs, { now: NOW + 6 * DAY }).some((s) => s.kind === 'quick'), 'not for six days');
+  assert.ok(plan(cs, { now: NOW + 7 * DAY }).some((s) => s.kind === 'quick'), 'a week later it comes again (it was never done)');
+  assert.equal(F.retellReady(cs, NOW + 6 * DAY), false, 'the retelling waits the same week');
+  assert.equal(F.retellReady(cs, NOW + 7 * DAY), true);
   assert.equal(F.cleanFluency({ quick: [], retell: [], skip: NOW }).skip, NOW, 'kept through a reload');
   assert.equal(F.cleanFluency({ skip: 'x' }).skip, undefined);
 });
@@ -417,11 +432,16 @@ test('sanitizer: a time that cannot be a date (a damaged backup, a clock far ahe
 test('what the Fluency screen says about the daily session follows the plan\'s own rules', () => {
   const steps = [{ kind: 'ex' }, { kind: 'listen', id: 'es03' }, { kind: 'ex' }];
   for (let minutes = 3; minutes <= 20; minutes++) {
-    const cs = learnerOf(es, 2);
-    const got = F.provideFluency({ course: es, cs, now: NOW, minutes, steps, budgetMs: F.SLOT_SHARE * minutes * 60000 });
-    const offer = F.dailyOffer('retell', cs, { minutes, audio: true, now: NOW });
-    assert.equal(got?.kind === 'retell', offer.why === null, `${minutes} minutes: the plan ${got?.kind || 'has none'}, the screen says ${offer.why || 'it can come'}`);
+    for (const cs of [practised(learnerOf(es, 6)), learnerOf(es, 2)]) {
+      const got = F.provideFluency({ course: es, cs, now: NOW, minutes, steps, budgetMs: F.SLOT_SHARE * minutes * 60000 });
+      const offer = F.dailyOffer('retell', cs, { minutes, audio: true, now: NOW, course: es });
+      assert.equal(got?.kind === 'retell', offer.why === null, `${minutes} minutes: the plan ${got?.kind || 'has none'}, the screen says ${offer.why || 'it can come'}`);
+    }
   }
+  // a beginner: not yet, and the screen says from when (the RETELL_DAYS-th day of practice at the earliest)
+  const early = F.dailyOffer('retell', learnerOf(es, 2), { minutes: 10, now: NOW, course: es });
+  assert.equal(early.why, 'early');
+  assert.ok(early.next > dayStart(NOW), 'not today');
   assert.equal(F.minMinutes(F.RETELL_MS), 9);
   assert.equal(F.dailyOffer('retell', learnerOf(es, 2), { minutes: 5, now: NOW }).why, 'short', 'no retelling in a 5-minute session');
   assert.equal(F.dailyOffer('quick', learnerOf(es, 2), { minutes: 5, now: NOW }).why, null, 'quick-fire fits in 5 minutes');
@@ -432,12 +452,17 @@ test('what the Fluency screen says about the daily session follows the plan\'s o
   const strong = learnerOf(es, 2);
   strong.profile.speak = 2;
   assert.equal(F.dailyOffer('quick', strong, { now: NOW }).why, 'strong');
-  // "Not now" today: tomorrow at the earliest; done three days ago: a week after that day
+  // "Not now" today: a week from today; done three days ago: a week after that day
   const later = learnerOf(es, 2);
   F.noteSkip(later, NOW);
-  assert.equal(F.dailyOffer('quick', later, { now: NOW }).next, dayStart(NOW + DAY));
-  F.logQuick(later, { n: 1, ok: 1, fast: 1, lat: [900] }, NOW - 3 * DAY);
-  assert.equal(F.dailyOffer('quick', later, { now: NOW }).next, F.nextDay(NOW - 3 * DAY));
+  assert.equal(F.dailyOffer('quick', later, { now: NOW }).next, F.nextDay(NOW));
+  assert.equal(F.nextDay(NOW), dayStart(NOW + 7 * DAY));
+  assert.equal(F.dailyOffer('quick', later, { now: NOW + 3 * DAY }).next, F.nextDay(NOW), 'still a week from the "Not now"');
+  const done = learnerOf(es, 2);
+  F.logQuick(done, { n: 1, ok: 1, fast: 1, lat: [900] }, NOW - 3 * DAY);
+  assert.equal(F.dailyOffer('quick', done, { now: NOW }).next, F.nextDay(NOW - 3 * DAY));
+  F.noteSkip(done, NOW - 5 * DAY);
+  assert.equal(F.dailyOffer('quick', done, { now: NOW }).next, F.nextDay(NOW - 3 * DAY), 'the later of the two');
 });
 
 test('strings: every fluency string in English and Hebrew', () => {

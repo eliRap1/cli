@@ -399,7 +399,7 @@ test('§2 copy: the method page says what 10 minutes can do (a Russian variant t
   const ten = METHOD.find((m) => m.title.en === 'What 10 minutes can do');
   assert.ok(ten, 'the card is there');
   assert.match(ten.body.en, /about 60 hours a year/);
-  assert.match(ten.body.en, /150–250 hours/);
+  assert.match(ten.body.en, /150–260 hours/);
   assert.match(ten.script.body.en, /You already speak Russian/);
   assert.ok(/[֐-׿]/.test(ten.body.he) && /[֐-׿]/.test(ten.script.body.he));
   const sentences = METHOD.find((m) => m.title.en === 'Sentences, not word lists');

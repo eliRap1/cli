@@ -126,18 +126,19 @@ export function slotFrames(course, slot) {
 // The answers a turn lists are taken in every wording the course itself teaches for them (wordings, below): a
 // taught item's other wordings inside them ("Mir geht's nicht gut. Ich habe Kopfschmerzen."), French without its
 // "ne" ("Ça marche pas"), Brazilian pra / tô, the learner's own gender after "I am" ("Désolée, je suis déjà
-// prise"), and each without its polite word ("y un vaso de agua" for "Y un vaso de agua, por favor."). The
-// groups of a turn are made once and kept (the data itself is never changed); a turn whose answers change is
-// made again.
+// prise"), and each without its polite word ("y un vaso de agua" for "Y un vaso de agua, por favor.") — unless its
+// task asks for that word ("Thank them and say goodbye": politeAsked). The groups of a turn are made once and kept
+// (the data itself is never changed); a turn whose answers or task change is made again.
 const groupsCache = new WeakMap();
 export function groupsOf(course, scene, turn) {
   if (!isObj(turn)) return [];
-  const sig = JSON.stringify([turn.accept || [], !!turn.repair, course.repair || [], course.lang || '']);
+  const sig = JSON.stringify([turn.accept || [], !!turn.repair, course.repair || [], course.lang || '', turn.task?.en || '']);
   let byTurn = groupsCache.get(course);
   if (!byTurn) groupsCache.set(course, (byTurn = new WeakMap()));
   const hit = byTurn.get(turn);
   if (hit && hit.sig === sig) return hit.groups;
-  const all = (list) => wordings(course, list);
+  const keep = politeAsked(turn.task);
+  const all = (list) => wordings(course, list, { keep });
   const out = (turn.accept || []).map((a, index) => {
     if (typeof a === 'string') {
       const it = course.byId?.[a];
@@ -154,7 +155,7 @@ export function groupsOf(course, scene, turn) {
   });
   if (turn.repair) {
     const rep = repairTargets(course, scene, { own: false, again: true });
-    if (rep.length) out.push({ index: out.length, kind: 'repair', targets: all(rep), anyNumber: false });
+    if (rep.length) out.push({ index: out.length, kind: 'repair', targets: wordings(course, rep), anyNumber: false });
   }
   byTurn.set(turn, { sig, groups: out });
   return out;
@@ -162,14 +163,23 @@ export function groupsOf(course, scene, turn) {
 
 // A turn's listed answers in every wording the course teaches for them (groupsOf): the answers themselves first,
 // then their other wordings (js/courses.js lineVariants), then each of those without its polite word (grade.js
-// politeBare).
-export function wordings(course, list) {
+// politeBare) — but for the polite words the turn asks for (keep: politeAsked).
+export function wordings(course, list, { keep = [] } = {}) {
   const lang = course.lang || '';
   const given = [...new Set((list || []).filter((x) => typeof x === 'string' && x.trim()))];
   const more = given.flatMap((x) => (typeof course.lineVariants === 'function' ? course.lineVariants(x) : []));
   const both = [...new Set([...given, ...more])];
-  return [...new Set([...both, ...both.flatMap((x) => politeBare(x, lang))])];
+  return [...new Set([...both, ...both.flatMap((x) => politeBare(x, lang, { keep }))])];
 }
+
+// The polite words a turn's task asks for (grade.js POLITE_KINDS), from its English: "Thank them and say goodbye"
+// asks for the thanks, "Greet her" for the greeting, "Excuse yourself and ask…" for the excuse-me — or a please,
+// which serves as one ("¿La playa, por favor?") — and "Say OK, …" for the OK. Those are the answer there, and stay.
+const ASKED = {
+  thanks: /\bthank/i, sorry: /\b(sorry|apologi[sz]e|excuse)/i, hello: /\b(greet|hello|say hi|good (morning|afternoon|evening|night))\b/i,
+  please: /\b(please|politely|sorry|apologi[sz]e|excuse)/i, ok: /\b(ok|okay|agree|of course|all right|alright)\b/i,
+};
+export const politeAsked = (task) => Object.keys(ASKED).filter((k) => ASKED[k].test(isObj(task) && typeof task.en === 'string' ? task.en : ''));
 
 // The words the sieve asks of each answer of a group (grade.js sieveKeys) — made once per group. (The forms that
 // answerForms makes of an answer — a yes / no before it, "and you?" after it — only add words to it: an answer
@@ -351,10 +361,13 @@ function joinedAnswer(course, turn, groups, said, test) {
     }
     for (const [left, right] of cuts) {
       if (!/\p{L}/u.test(left) || !/\p{L}/u.test(right)) continue;
-      const a = take(left);
-      if (!a) continue;
-      const b = take(right);
-      if (!b) continue;
+      // (the shorter part first: it is the quicker to grade, and a cut with a part that takes nothing is no answer)
+      const leftFirst = left.length <= right.length;
+      const first = take(leftFirst ? left : right);
+      if (!first) continue;
+      const second = take(leftFirst ? right : left);
+      if (!second) continue;
+      const [a, b] = leftFirst ? [first, second] : [second, first];
       const turnA = a.g.index >= 0, turnB = b.g.index >= 0;
       if (!turnA && !turnB) continue;
       if (turnA && turnB && branch(a.g) !== branch(b.g)) continue;

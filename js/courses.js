@@ -718,6 +718,7 @@ export function buildCourse(raw, extra = {}) {
   // a scene's answers (lineVariants, below).
   const altsOf = (line, listed = [], cap = 12) => {
     const out = [];
+    const lowLine = line.toLowerCase();
     for (const set of setsIn(line)) {
       for (const core of set) {
         // The item's words as whole words of the line ("Me gusta" is not inside "Me gustaría"), as written or with
@@ -732,7 +733,8 @@ export function buildCourse(raw, extra = {}) {
         const at = m.index + m[1].length;
         // (part of a longer wording of the same item that the line says — "dritto" of "sempre dritto", "C'est quoi"
         // of "C'est quoi, ça": that one is the line's)
-        const within = set.some((o) => o.length > core.length && [...line.matchAll(RX(`(^|[^\\p{L}])(${esc(o)})(?=$|[^\\p{L}])`, 'giu'))]
+        // (a wording the line does not hold in any case is passed over first)
+        const within = set.some((o) => o.length > core.length && (scanAll || lowLine.includes(o.toLowerCase())) && [...line.matchAll(RX(`(^|[^\\p{L}])(${esc(o)})(?=$|[^\\p{L}])`, 'giu'))]
           .some((x) => x.index + x[1].length <= at && at + core.length <= x.index + x[1].length + x[2].length));
         if (within) continue;
         // (a question said as a statement — "Tudo bem." for "Tudo bem?", "Alles gut!" — takes the wordings that
@@ -782,7 +784,6 @@ export function buildCourse(raw, extra = {}) {
     }
     // Every occurrence where the pair fits at once, keeping each one's capital ("Obrigada, obrigada!",
     // never "Obrigada, obrigado").
-    const lowLine = line.toLowerCase();
     for (const [a, others] of pairs) {
       // (the same pre-check, without case: a line that does not hold the word in any case is passed over)
       if (!scanAll && !lowLine.includes(a.toLowerCase())) continue;

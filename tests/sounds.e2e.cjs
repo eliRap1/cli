@@ -463,7 +463,11 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
     if (!fb) { errors.push(`${ui}: no feedback after a sentence said`); await page.close(); continue; }
     const inFb = page.locator('.fb .rec-box');
     check(await inFb.count() === 1, `${ui}: record and compare in the feedback after saying a sentence`);
-    check(await inFb.locator('.rec-tip').count() === 1, `${ui}: with the language's tip`);
+    // (the language's tip once a session, under the first sentence it is about — an r in Spanish — and under no
+    // other: review round 2, ES-m1; this is the first sentence said in the session)
+    const sentence = await page.locator('.fb .fb-answer .tl').first().innerText();
+    const fits = await page.evaluate(async (s) => (await import('./js/record.js')).tipFits('es-ES', s), sentence);
+    check(await inFb.locator('.rec-tip').count() === (fits ? 1 : 0), `${ui}: the language's tip ${fits ? 'missing under' : 'shown under'} "${sentence.trim()}"`);
     check(!(await overflow(page)), `${ui}: feedback with the record button: horizontal overflow`);
     const fbBox = await page.locator('.fb').boundingBox(), recBox = await inFb.boundingBox();
     check(recBox && fbBox && recBox.x >= fbBox.x && recBox.x + recBox.width <= fbBox.x + fbBox.width + 1, `${ui}: the record button stays inside the sheet`);

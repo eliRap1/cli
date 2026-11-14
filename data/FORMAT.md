@@ -52,8 +52,10 @@ export default {
     city, job or age the learner says in its place is right, as a name is in place of "Dani", when the sentence is
     written or said from its meaning (or answers a heard question); never in a dictation or a gap. A city is any
     place (written as a name); an age, any number; a job is the sentence's **last word** ("Soy ingeniero."), which
-    may be the job in About me (written in the course's script) or any word that is no word of the course and no
-    misspelling of one.
+    may be the job in About me (written in the course's script), a job of the app's list in either gender (`JOBS` in
+    `js/views/session.js`: "Soy profesora." for "Soy ingeniero.", taught or not), or any other word that is no word
+    of the course and no misspelling of one ("Ich bin müde." stays wrong). In Italian an age may be an elided ten
+    ("quarant'anni").
 
 Inside `pattern` and notes, wrap target-language snippets in double square brackets — `[[Buenos días]]` — so they
 render left-to-right and bold inside Hebrew text.

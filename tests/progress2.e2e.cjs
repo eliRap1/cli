@@ -406,7 +406,7 @@ async function run(browser, { ui, theme }) {
   await nav(page, '#/method');
   await page.locator('.method').first().waitFor();
   const method = await page.locator('.page').innerText();
-  check(he ? /מה אפשר לעשות ב-10 דקות/.test(method) && /150–250 שעות/.test(method) : /What 10 minutes can do/.test(method) && /about 60 hours a year/.test(method), `${L}: no "What 10 minutes can do" card`);
+  check(he ? /מה אפשר לעשות ב-10 דקות/.test(method) && /150–260 שעות/.test(method) : /What 10 minutes can do/.test(method) && /about 60 hours a year/.test(method), `${L}: no "What 10 minutes can do" card`);
   check(!(await headingGap(page)), `${L}: method headings: ${await headingGap(page)}`);
   check(!/German takes longer|גרמנית לוקחת/.test(method), `${L}: the Spanish method page speaks of German`);
 

@@ -18,21 +18,37 @@ function lower(s, lang) {
 }
 const tidy = (s) => s.replace(PUNCT, ' ').replace(/\s+/g, ' ').trim();
 
+// The same few thousand answers of a course are written out in these forms again for every answer checked (a
+// scene's turn lists hundreds, each heard in several readings): each form is made once and kept. (Pure functions
+// of their text and language; the store is emptied when it grows large.)
+const MEMO_MAX = 40000;
+function memo(fn) {
+  const byLang = new Map();
+  return (s, lang = '') => {
+    if (typeof s !== 'string' || typeof lang !== 'string') return fn(s, lang);
+    // (keyed by the text itself, one store per language: a text met again is the same string, its hash known)
+    let kept = byLang.get(lang);
+    if (!kept) byLang.set(lang, (kept = new Map()));
+    let v = kept.get(s);
+    if (v === undefined) {
+      if (kept.size >= MEMO_MAX) kept.clear();
+      kept.set(s, (v = fn(s, lang)));
+    }
+    return v;
+  };
+}
+
 // Apostrophes vanish: "m'appelle" = "mappelle". Used for exact matches, where a missing apostrophe
 // is forgiven, and for looking a single word up.
-export function normalize(s, lang = '') {
-  return tidy(lower(s, lang).replace(APOS, ''));
-}
+export const normalize = memo((s, lang = '') => tidy(lower(s, lang).replace(APOS, '')));
 
 // Apostrophes separate words: "m'appelle" = "m appelle", "dov'è" = "dov è". Used for every looser
 // comparison, so an elided word can never fuse with its neighbour into what looks like one long word
 // with a small slip in it ("dove" for "dov'è" has lost its verb; "t'appelle" is another pronoun).
-export function words(s, lang = '') {
-  return tidy(lower(s, lang).replace(APOS, ' '));
-}
+export const words = memo((s, lang = '') => tidy(lower(s, lang).replace(APOS, ' ')));
 
 // Looser form used to detect "right word, missing accent".
-export function fold(s, lang = '') {
+export const fold = memo((s, lang = '') => {
   if (lang.startsWith('de')) {
     return s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
   }
@@ -40,22 +56,29 @@ export function fold(s, lang = '') {
   // œ and æ are o+e and a+e joined, not letters of their own: "soeur" is "sœur" typed on a keyboard that has no œ.
   return s.replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/æ/g, 'ae').replace(/Æ/g, 'AE')
     .replace(/ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ');
-}
+});
 
 // Optimal string alignment distance (Levenshtein + adjacent transposition).
-export function distance(a, b) {
+// cap: only a distance below it is wanted — the work stops as soon as the distance cannot be below it, and some
+// number ≥ cap comes back (the smallest value of a row never falls from one row to the next, and the distance is
+// at least it). The closest of many answers is found so without measuring the far ones in full.
+export function distance(a, b, cap = Infinity) {
   const m = a.length, n = b.length;
   if (!m) return n;
   if (!n) return m;
+  if (Math.abs(m - n) >= cap) return Math.abs(m - n);
   let prev2 = null, prev = Array.from({ length: n + 1 }, (_, j) => j);
   for (let i = 1; i <= m; i++) {
     const cur = [i];
+    let low = i;
     for (let j = 1; j <= n; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
       let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
       cur[j] = v;
+      if (v < low) low = v;
     }
+    if (low >= cap) return low;
     prev2 = prev;
     prev = cur;
   }
@@ -127,8 +150,9 @@ function addedPronouns(prompt, lang) {
   ];
 }
 
-// Every way of leaving out one or more droppable pronouns, as word strings.
-function pronounVariants(target, lang) {
+// Every way of leaving out one or more droppable pronouns, as word strings. (Made once per answer: memo.)
+const pronounVariants = memo((target, lang) => pronounVariantsOf(target, lang));
+function pronounVariantsOf(target, lang) {
   const id = lang.slice(0, 2);
   const set = PRONOUNS[id];
   if (!set) return [];
@@ -629,17 +653,33 @@ function politeCores(input, lang) {
   return out;
 }
 
+// What each of those words does: thanks, an apology or an "excuse me", a greeting, a "please", an "OK".
+const POLITE_KINDS = {
+  thanks: ['gracias', 'muchas gracias', 'merci', 'merci beaucoup', 'grazie', 'grazie mille', 'obrigado', 'obrigada', 'muito obrigado', 'muito obrigada',
+    'danke', 'danke schön', 'vielen Dank'],
+  sorry: ['perdón', 'perdona', 'perdone', 'disculpa', 'disculpe', 'oye', 'oiga', 'excusez-moi', 'pardon', 'scusi', 'scusa', 'desculpa', 'desculpe',
+    'entschuldigung', 'entschuldigen Sie'],
+  hello: ['hola', 'buenas', 'buenos días', 'buenas tardes', 'buenas noches', 'hallo', 'guten Tag', 'bonjour', 'bonsoir', 'salut', 'buongiorno', 'buonasera',
+    'salve', 'ciao', 'oi', 'olá', 'bom dia', 'boa tarde', 'boa noite'],
+  please: ['por favor', "s'il vous plaît", "s'il te plaît", 'per favore', 'bitte'],
+  ok: ['vale', 'de acuerdo', 'bueno', 'pues', 'okay', 'ok', "d'accord", 'va bene', 'tá', 'beleza'],
+};
+
 // The other way round: a listed answer said without its polite word ("Y un vaso de agua, por favor." said as "Y un
 // vaso de agua"). A word of POLITE at either edge, or of POLITE_FRONT in front, set off from the rest by a comma or a
 // stop, comes off with its comma; what is left keeps two words at least ("Agua, por favor." stays). → every such
 // shorter form (the front off, the end off, both), in that order; [] when there is none. (js/scenes.js: a scene's
 // listed answers; a learner may leave the "please" out.)
-export function politeBare(text, lang = '') {
+// keep: the kinds of POLITE_KINDS that stay — what the turn asks for ("Thank them and say goodbye": its thanks is
+// the answer, not an extra).
+export function politeBare(text, lang = '', { keep = [] } = {}) {
   const id = lang.slice(0, 2);
   if (!POLITE[id] && !POLITE_FRONT[id]) return [];
   const key = (x) => fold(words(x, lang), lang);
-  const backs = new Set((POLITE[id] || []).flatMap((p) => [key(p), fold(normalize(p, lang), lang)]));
-  const fronts = new Set([...(POLITE[id] || []), ...(POLITE_FRONT[id] || [])].flatMap((p) => [key(p), fold(normalize(p, lang), lang)]));
+  const kept = new Set(keep.flatMap((k) => POLITE_KINDS[k] || []).flatMap((p) => [key(p), fold(normalize(p, lang), lang)]));
+  const both = (list) => new Set(list.flatMap((p) => [key(p), fold(normalize(p, lang), lang)]).filter((x) => !kept.has(x)));
+  const backs = both(POLITE[id] || []);
+  const fronts = both([...(POLITE[id] || []), ...(POLITE_FRONT[id] || [])]);
   const enough = (t) => words(t, lang).split(' ').filter(Boolean).length >= 2;
   // (the new first word takes the capital, after any opening ¿ ¡ « of its own; an opening ¡ or ¿ of the piece taken
   // off goes to the rest when the rest still closes with its ! or ?)
@@ -755,8 +795,10 @@ const ELISION_OF = Object.fromEntries(Object.entries(ELISION).map(([id, list]) =
   const next = new Set(before.split(' ').map((w) => w.normalize('NFC')));
   return [[short, full, next], [full, short, next]];
 })]));
-// A text of words(…) with each such elision written the other way (every one at once, and each alone).
-function elisionForms(s, lang) {
+// A text of words(…) with each such elision written the other way (every one at once, and each alone). (Made once
+// per text: memo.)
+const elisionForms = memo((s, lang) => elisionFormsOf(s, lang));
+function elisionFormsOf(s, lang) {
   const pairs = ELISION_OF[lang.slice(0, 2)];
   if (!pairs) return [];
   const w = s.split(' ');
@@ -771,6 +813,12 @@ function elisionForms(s, lang) {
     out.add(w.map((x, k) => sites.find(([j], i) => j === k && mask & (1 << i))?.[1] ?? x).join(' '));
   }
   return [...out];
+}
+
+// A result whose best is found on first reading (then kept as a plain value, which may be written over).
+function lazyBest(r, find) {
+  const keep = (o, v) => Object.defineProperty(o, 'best', { value: v, enumerable: true, configurable: true, writable: true });
+  return Object.defineProperty(r, 'best', { enumerable: true, configurable: true, get() { const v = find(); keep(this, v); return v; }, set(v) { keep(this, v); } });
 }
 
 // ownName: the stand-in name (Dani) may be the learner's own — only in sentences about the learner, not
@@ -800,12 +848,21 @@ function grade(input, targets, { lang = '', strict = false, lexicon = null, typo
   const list = keepHyphens ? shown.map(joinHyphens) : shown;
   const exactForms = list.map((t) => normalize(t, lang));
   const spaced = list.map((t) => words(t, lang));
-  let best = 0, bestDist = Infinity;
-  spaced.forEach((t, i) => {
-    const d = distance(us, t);
-    if (d < bestDist) { bestDist = d; best = i; }
-  });
-  const out = (result, i = best) => ({ result, best: shown[i], input: u });
+  // (a wrong answer is shown with the closest of the answers, by letters — measured only once someone asks for it:
+  // a scene's turn grades many answers wrong on the way to one that is right, and never shows those)
+  let near = -1;
+  const nearest = () => {
+    if (near < 0) {
+      let bestDist = Infinity;
+      near = 0;
+      spaced.forEach((t, i) => {
+        const d = distance(us, t, bestDist);
+        if (d < bestDist) { bestDist = d; near = i; }
+      });
+    }
+    return shown[near];
+  };
+  const out = (result, i) => (i === undefined ? lazyBest({ result, input: u }, nearest) : { result, best: shown[i], input: u });
   if (!us) return out('wrong');
 
   const exact = spaced.findIndex((t, i) => t === us || exactForms[i] === u);
@@ -1308,7 +1365,7 @@ function likedNouns(texts, f) {
 // The listed answer closest to what was said, by letters.
 function closest(said, targets, norm) {
   let best = targets[0] || null, d = Infinity;
-  for (const t of targets) { const x = distance(norm(t), said); if (x < d) { d = x; best = t; } }
+  for (const t of targets) { const x = distance(norm(t), said, d); if (x < d) { d = x; best = t; } }
   return best;
 }
 // A listed answer's words, and the same with its first run of names and places (Tel Aviv) taken as one to

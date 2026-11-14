@@ -1455,8 +1455,8 @@ export default {
         from: { who: 'Luis', t: '¡Hola! Mañana te espero en la estación. Pero no te conozco… ¿Cómo eres?', en: "Hi! I'll be waiting for you at the station tomorrow. But I don't know you… What do you look like?", he: 'היי! מחר אני מחכה לך בתחנה. אבל אני לא מכיר אותך… איך אתה נראה?' },
         task: { en: 'Describe yourself so that Luis can recognise you: your height, your hair, and what you will be wearing.', he: 'תארו את עצמכם כך שלואיס יזהה אתכם: גובה, שיער, ומה תלבשו.' },
         models: [
-          { t: 'Soy alto y tengo el pelo corto. Llevo gafas. Mañana llevo una camisa azul.', en: "I'm tall and I have short hair. I wear glasses. Tomorrow I'm wearing a blue shirt.", he: 'אני גבוה ויש לי שיער קצר. אני מרכיב משקפיים. מחר אני לובש חולצה כחולה.' },
-          { t: 'Soy bastante baja y tengo el pelo largo y moreno. Voy a llevar una camisa azul.', en: "I'm quite short and I have long dark hair. I'll be wearing a blue shirt.", he: 'אני די נמוכה ויש לי שיער ארוך וכהה. אלבש חולצה כחולה.' },
+          { t: 'Soy alto y tengo el pelo corto. Llevo gafas. Mañana llevo una camisa azul.', en: "I'm tall and I have short hair. I wear glasses. Tomorrow I'm wearing a blue shirt.", he: 'אני גבוה ויש לי שיער קצר. אני מרכיב משקפיים. מחר אני לובש חולצה כחולה.', g: 'm' },
+          { t: 'Soy bastante baja y tengo el pelo largo y moreno. Voy a llevar una camisa azul.', en: "I'm quite short and I have long dark hair. I'll be wearing a blue shirt.", he: 'אני די נמוכה ויש לי שיער ארוך וכהה. אלבש חולצה כחולה.', g: 'f' },
         ],
       },
       drills: [

@@ -3,9 +3,10 @@
 //   · start-up: the pre-checks that keep js/courses.js from building every course's patterns on every line change no
 //     wording (built both ways), and the items and conversation lines hash as they did before them;
 //   · scenes: a taught item's other wording inside a listed answer, French without "ne", the learner's own gender, a
-//     listed answer without its polite word, two answers joined ("Grazie e arrivederci!"), a phone number of any
-//     word count — all right; a place of one's own only where the turn asks for one; the sieve that keeps grading a
-//     turn of a thousand answers fast never changes a verdict, and the worst turn grades a wrong answer in 300 ms;
+//     listed answer without its polite word (but for one the turn asks for: "Thank them…"), two answers joined
+//     ("Grazie e arrivederci!"), a phone number of any word count — all right; a place of one's own only where the
+//     turn asks for one; the sieve that keeps grading a turn of a thousand answers fast never changes a verdict, and
+//     the worst turn grades a wrong answer, far off or a near miss, in 300 ms;
 //   · Spanish "Perdón," / "Disculpa," / "Disculpe," before an answer; Russian punctuation (a stop for a comma after a
 //     greeting, no capital after an added pronoun, "вам" for "Вам", quotation marks from unit 30), ё typed as е;
 //   · role-play: the line in its listed and found wordings.
@@ -34,8 +35,8 @@ async function inputHash(id) {
 }
 
 // ── Start-up ─────────────────────────────────────────────────────────────────────────────────────────────
-test('start-up: the pre-checks of a line\'s other wordings change none of them (es, fr, pt built both ways)', async () => {
-  for (const id of ['es', 'fr', 'pt']) {
+test('start-up: the pre-checks of a line\'s other wordings change none of them (every course built both ways)', async () => {
+  for (const id of ['es', 'de', 'fr', 'it', 'pt', 'ru']) {
     const raw = await load(`${id}.js`);
     const fast = buildCourse(raw), all = buildCourse(raw, { scanAll: true });
     assert.equal(outputHash(fast), outputHash(all), id);
@@ -60,7 +61,8 @@ test('start-up: every course whose data is as it was builds the same items and c
     assert.equal(outputHash(COURSES[id]), output, id);
     compared++;
   }
-  assert.ok(compared >= 3, `${compared} courses compared with the snapshot`);
+  // (content packages change courses after this snapshot: those are compared both ways above)
+  assert.ok(compared >= 1, `${compared} courses compared with the snapshot`);
 });
 
 // ── Spanish "Perdón," ────────────────────────────────────────────────────────────────────────────────────
@@ -101,6 +103,44 @@ test('es-cafe: the listed answer without its "por favor" ("y un vaso de agua")',
   assert.ok(typedOk(es, sc, at, 'y un vaso de agua'));
   assert.ok(heardOk(es, sc, at, 'y un vaso de agua'));
   assert.deepEqual(politeBare('Y un vaso de agua, por favor.', 'es-ES'), ['Y un vaso de agua.']);
+});
+
+test('a polite word the turn asks for stays in its answers ("Thank them and say goodbye": the thanks is the answer)', () => {
+  assert.deepEqual(S.politeAsked({ en: 'Thank them and say goodbye.' }), ['thanks']);
+  assert.deepEqual(S.politeAsked({ en: 'Greet her, and say your name.' }), ['hello']);
+  assert.deepEqual(S.politeAsked({ en: 'Excuse yourself and ask where the beach is.' }), ['sorry', 'please']);
+  assert.deepEqual(S.politeAsked({ en: 'Say OK, thank her and say goodbye.' }), ['thanks', 'ok']);
+  assert.deepEqual(S.politeAsked({ en: 'Order a coffee.' }), []);
+  assert.deepEqual(politeBare('Gracias, hasta luego.', 'es-ES', { keep: ['thanks'] }), []);
+  assert.deepEqual(politeBare('Hola, me llamo Dani. Encantada.', 'es-ES', { keep: ['hello'] }), []);
+  assert.deepEqual(politeBare('Vale, gracias. Adiós.', 'es-ES', { keep: ['thanks'] }), ['Gracias. Adiós.']);
+  assert.deepEqual(politeBare('Hola, me llamo Dani. Encantada.', 'es-ES'), ['Me llamo Dani. Encantada.']);
+  // in a scene: a turn that asks for thanks gets its answers with an "OK" or a "please" it does not ask for taken
+  // off, but not with the thanks taken off ("¿Cuánto te debo?" for "Gracias. ¿Cuánto te debo?" — unless the turn
+  // takes that wording some other way)
+  let refused = 0, eased = 0;
+  for (const id of ['es', 'fr', 'it', 'pt', 'de']) {
+    const c = COURSES[id];
+    for (const sc of S.scenesOf(c)) sc.turns.forEach((tu, at) => {
+      if (!/\bthank/i.test(tu.task?.en || '') || /\b(ok|okay|please|of course)\b/i.test(tu.task?.en || '')) return;
+      const made = new Set(S.groupsOf(c, sc, tu).flatMap((g) => g.targets));
+      for (const a of tu.accept || []) {
+        if (!a || typeof a.t !== 'string') continue;
+        for (const x of [a.t, ...(a.alt || [])]) {
+          const kept = politeBare(x, c.lang, { keep: ['thanks'] });
+          for (const b of kept) assert.ok(made.has(b), `${sc.id} #${at}: "${b}" (from "${x}")`);
+          eased += kept.length;
+          for (const b of politeBare(x, c.lang).filter((y) => !kept.includes(y) && !made.has(y))) {
+            if (!typedOk(c, sc, at, b)) refused++;
+          }
+        }
+      }
+    });
+  }
+  assert.ok(refused >= 10 && eased >= 3, `${refused} answers refused without their thanks, ${eased} taken without an OK or a please`);
+  const es = COURSES.es, cafe = S.sceneById(es, 'es-cafe');
+  const pay = cafe ? cafe.turns.findIndex((tu) => tu.accept.some((a) => a?.t === 'Gracias. ¿Cuánto te debo?' || a?.alt?.includes('Gracias. ¿Cuánto te debo?'))) : -1;
+  if (pay >= 0) assert.equal(typedOk(es, cafe, pay, '¿Cuánto te debo?'), S.groupsOf(es, cafe, cafe.turns[pay]).some((g) => g.targets.includes('¿Cuánto te debo?')));
 });
 
 // Every answer the audit found refused (review round 2, verify/scene-alts.out): a listed scene answer with a taught
@@ -351,9 +391,9 @@ test('a place or a number of one\'s own only where the turn asks for one', () =>
 });
 
 test('the sieve never changes a verdict (answers built from the turns\' own, typed and heard)', () => {
-  // (a few scenes: checked in full without the sieve, a large turn takes seconds an answer — every turn of the five
-  // spoken courses was compared so, 0 verdicts changed, in the review round's own run)
-  const pick = [['es', 'es-cafe'], ['fr', 'fr-commissariat'], ['it', 'it-bar'], ['de', 'de-arzt']];
+  // (a few scenes, one of each spoken course: checked in full without the sieve, a large turn takes a second an
+  // answer — every turn of every scene was compared so, 0 verdicts changed, in the package's own run)
+  const pick = [['es', 'es-cafe'], ['fr', 'fr-commissariat'], ['it', 'it-bar'], ['de', 'de-arzt'], ['pt', 'pt-lanchonete']];
   const FRONT = { es: 'Hola', de: 'Hallo', fr: 'Bonjour', it: 'Buongiorno', pt: 'Oi' };
   const slip = (x) => x.replace(/(\p{L})(\p{L})(\p{L}{4,})/u, '$1$3$2');
   let n = 0;
@@ -362,7 +402,8 @@ test('the sieve never changes a verdict (answers built from the turns\' own, typ
     if (!sc) continue;
     sc.turns.forEach((tu, at) => {
       const inputs = new Set(['nada de nada', 'Danke und tschüss']);
-      for (const g of S.groupsOf(c, sc, tu)) for (const x of g.targets.slice(0, 2)) {
+      // (Portuguese lists the most answers of all: one of each group there)
+      for (const g of S.groupsOf(c, sc, tu)) for (const x of g.targets.slice(0, id === 'pt' ? 1 : 2)) {
         inputs.add(x); inputs.add(slip(x)); inputs.add(x.replace(/['’]/g, '')); inputs.add(`${FRONT[id]}, ${x}`); inputs.add(x.replace(/\bDani\b/g, 'Noa'));
       }
       for (const x of inputs) {
@@ -375,7 +416,7 @@ test('the sieve never changes a verdict (answers built from the turns\' own, typ
       }
     });
   }
-  assert.ok(n > 300, `${n} answers`);
+  assert.ok(n > 1000, `${n} answers`);
   // what the sieve asks: all but two of the words that must be said
   const said = sieveInput('Je mappelle Noa', 'fr-FR');
   assert.ok(sievePasses(sieveKeys("Je m'appelle Dani.", 'fr-FR'), said, 0), 'an apostrophe left out, a name of one\'s own');
@@ -403,6 +444,23 @@ test('the slowest scene turn grades a wrong answer within 300 ms, typed and hear
     best.heard = Math.min(best.heard, performance.now() - t0);
   }
   assert.ok(best.typed <= 300 && best.heard <= 300, `${worst.sc.id} #${worst.at} (${worst.n} answers): typed ${best.typed.toFixed(0)} ms, heard ${best.heard.toFixed(0)} ms`);
+  // …and a near miss, the commonest wrong answer: a listed answer of each group with its last word another
+  // ("…tem alguma coisa pra dor de banana?"), which shares its words with hundreds of the turn's answers
+  const c = buildCourse(raw);
+  const near = (worst.sc.turns[worst.at].accept || []).map((a) => (typeof a === 'string' ? c.byId[a]?.t : a?.t))
+    .filter((x) => typeof x === 'string' && /\p{L}+[^\p{L}]*$/u.test(x) && x.trim().split(/\s+/).length > 2)
+    .map((x) => x.replace(/\p{L}+([^\p{L}]*)$/u, 'banana$1'));
+  assert.ok(near.length, 'near misses');
+  for (const x of near) {
+    let ms = Infinity;
+    for (let k = 0; k < 3 && ms > 300; k++) {
+      const t0 = performance.now();
+      assert.equal(S.gradeTurn(c, worst.sc, worst.at, x, { typed: true }).ok, false, x);
+      assert.equal(S.gradeTurn(c, worst.sc, worst.at, [words(x, c.lang), words(x, c.lang).split(' ').slice(1).join(' ')]).ok, false, x);
+      ms = Math.min(ms, (performance.now() - t0) / 2);
+    }
+    assert.ok(ms <= 300, `${worst.sc.id} #${worst.at}: "${x}" ${ms.toFixed(0)} ms`);
+  }
 });
 
 test('the groups of a turn are made once and leave the scene data as it was', () => {

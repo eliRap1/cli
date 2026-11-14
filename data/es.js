@@ -1013,6 +1013,8 @@ export default {
           { en: "They use a word you don't know. Ask what it means.", he: 'הוא משתמש במילה שאתם לא מכירים. שאלו מה הפירוש שלה.' },
         ],
         model: ['Hablo un poco de español. No hablo muy bien.', 'Soy ingeniero. ¿Y tú? ¿A qué te dedicas?', 'Perdón, ¿qué significa eso?'],
+        // (as a woman says it: data/FORMAT.md, "Models in the learner's gender")
+        modelF: [null, 'Soy ingeniera. ¿Y tú? ¿A qué te dedicas?', null],
       },
       reply: {
         from: { who: 'Luis', t: 'Hola, ¿hablas inglés? Yo no hablo inglés muy bien.', en: "Hi, do you speak English? I don't speak English very well.", he: 'היי, אתה מדבר אנגלית? אני לא מדבר אנגלית כל כך טוב.' },

@@ -64,7 +64,7 @@ test('reply models that speak of the writer come in both genders (g), the rest f
 test('talk models: one for everyone where Spanish allows it, else the woman\'s beside it (talk.modelF), all taught', () => {
   // es18: feliz is the same for both, and is the unit's own item
   assert.match(es.unitById.es18.talk.model[0], /Estoy muy feliz por ti/);
-  for (const [u, at, m, f] of [['es03', 1, /cansado/, /cansada/], ['es20', 0, /perdido/, /perdida/]]) {
+  for (const [u, at, m, f] of [['es03', 1, /cansado/, /cansada/], ['es07', 1, /Soy ingeniero/, /Soy ingeniera/], ['es20', 0, /perdido/, /perdida/]]) {
     const t = es.unitById[u].talk;
     assert.ok(Array.isArray(t.modelF) && t.modelF.length === t.model.length, `${u}: modelF as long as model`);
     assert.match(t.model[at], m);
@@ -72,14 +72,27 @@ test('talk models: one for everyone where Spanish allows it, else the woman\'s b
     t.modelF.forEach((x, i) => { if (i !== at) assert.ok(!x, `${u}: modelF[${i}] empty where the model is the same for both`); });
     assert.deepEqual(taughtBy(u, t.modelF[at]), [], `${u}: modelF words taught by the end of the unit`);
   }
-  // no talk model of the first 30 units says "I am" in a gendered form without its feminine beside it
-  const SELF = /\b(estoy|soy)\s+(?:muy\s+|un poco\s+)?(cansad|perdid|content|ocupad|enferm|preocupad)o\b/iu;
-  for (const u of unitOrder(es, { intro: {}, units: {}, cards: {} }).slice(0, 30)) {
+  // no talk model of the course says "I am" in a gendered form without its feminine beside it, and every
+  // feminine model uses words taught by the end of its unit (as the model must: tools/validate.mjs)
+  const SELF = /\b(estoy|soy)\s+(?:muy\s+|un poco\s+|bastante\s+)?(cansad|perdid|content|ocupad|enferm|preocupad|ingenier|alt|baj|casad|solter|nervios|list)o\b/iu;
+  for (const u of es.units) {
     const model = u.talk?.model;
     (Array.isArray(model) ? model : model ? [model] : []).forEach((x, i) => {
       if (SELF.test(x)) assert.ok((Array.isArray(u.talk.modelF) ? u.talk.modelF[i] : u.talk.modelF), `${u.id}: talk model "${x}" needs its feminine in modelF`);
     });
+    const fem = u.talk?.modelF;
+    for (const x of (Array.isArray(fem) ? fem : fem ? [fem] : [])) if (x) assert.deepEqual(taughtBy(u.id, x), [], `${u.id}: modelF "${x}" uses taught words`);
   }
+});
+
+test('reply models that describe the writer\'s own looks come one for a man, one for a woman (es43)', () => {
+  const models = es.unitById.es43.reply.models;
+  assert.deepEqual(models.map((m) => m.g), ['m', 'f']);
+  assert.match(models[0].t, /Soy alto/);
+  assert.match(models[1].t, /Soy bastante baja/);
+  // and no reply model of the course says "I am" + a gendered word without g
+  const SELF = /\b(estoy|soy)\s+(?:muy\s+|un poco\s+|bastante\s+)?(cansad|perdid|content|ocupad|enferm|preocupad|ingenier|alt|baj|casad|solter|nervios|list|amig)(o|a)\b/iu;
+  for (const u of es.units) for (const m of u.reply?.models || []) if (SELF.test(m.t)) assert.ok(m.g === 'm' || m.g === 'f', `${u.id}: "${m.t}" needs g`);
 });
 
 // ── ES-1: About me ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -229,6 +242,19 @@ test('scenes accept a learner\'s natural answers in either gender, with or witho
   assert.ok(ok('es-bar', 0, '¿Me pones dos cañas?'));
   // a wrong answer stays wrong
   assert.ok(!ok('es-barrio', 2, 'Quiero una cerveza.'));
+});
+
+test('scene branches follow what was said: a weekend at the beach is asked about, one with the family is not', () => {
+  const sc = S.sceneById(es, 'es-finde');
+  const to = (said) => { const r = S.gradeTurn(es, sc, 0, said, { typed: true }); assert.ok(r.ok, said); return sc.turns[0].next?.[r.group] ?? 1; };
+  assert.equal(to('Muy bien. Fui a la playa.'), 1, '"¿Y te gustó?"');
+  assert.equal(to('Bien. Vi una película.'), 1);
+  assert.equal(to('Bien. No hice nada especial.'), 2, '"¿Nada? ¿Y el sábado por la noche?"');
+  for (const said of ['Muy bien. Comí con mi familia.', 'Muy bien. Hablé con mi madre.', 'Más o menos. Trabajé mucho.']) assert.equal(to(said), 3, `${said}: straight on to his weekend`);
+  // es-familia: a guest who came for lunch is not offered to leave at the table
+  const last = S.sceneById(es, 'es-familia').turns.at(-1);
+  assert.doesNotMatch(last.task.en, /go/);
+  assert.ok(!last.accept.includes('es05:tengo_que_irme'));
 });
 
 // ── CODE-m4: a key keeps its sentence ───────────────────────────────────────────────────────────────────────────

@@ -286,18 +286,27 @@ test('library: a text opens after its unit and at ≥95% known words (98% for re
   assert.equal(L.finishText(c, cs, 'xxL001', { correct: 1, total: 2 }, NOW + 3 * DAY, () => 0.5).first, false);
 });
 
-test('plan: a due card first, then a new text, then an early re-listen — within the budget, two steps at most', () => {
+test('plan: a text not heard yet first (one a session), then a due card, then an early re-listen — within the budget, two steps at most', () => {
   const c = fixture();
   const cs = learner(c, ['xx01', 'xx02'], { stories: { xx01: { ts: NOW - 4 * DAY, ok: 3, n: 3 } } });
   L.syncCards(c, cs);
   const plan = L.planListening(c, cs, NOW, { budgetMs: 150000 });
-  assert.deepEqual(plan.map((s) => [s.kind, s.id]), [['listen', 'xx01'], ['text', 'xxL001']]);
+  // (MEAS-3: planned after the due re-listens, a new text rarely fitted, and half the library was never heard)
+  assert.deepEqual(plan.map((s) => [s.kind, s.id]), [['text', 'xxL001'], ['listen', 'xx01']]);
   for (const s of plan) {
     assert.equal(s.timeKind, 'listen', 'the time is tagged as connected listening');
     assert.ok(s.ms > 10000 && s.ms <= 150000 && s.maxMs >= s.ms);
   }
   assert.ok(plan.reduce((a, s) => a + s.ms, 0) <= 150000);
-  assert.deepEqual(L.planListening(c, cs, NOW, { budgetMs: plan[0].ms }).map((s) => s.id), ['xx01'], 'what does not fit is left out');
+  assert.deepEqual(L.planListening(c, cs, NOW, { budgetMs: plan[0].ms }).map((s) => s.id), ['xxL001'], 'what does not fit is left out');
+  assert.ok(!plan.some((s) => s.stretch), 'a step that fits is not stretched');
+  // A text a little longer than the room (up to LONG_STEP times it) still comes, alone — else it is never heard
+  // (ru27–36: longer than any day's room); much longer, not at all.
+  const long = L.planListening(c, cs, NOW, { budgetMs: plan[0].ms / 1.2 });
+  assert.deepEqual(long.map((s) => [s.id, s.stretch]), [['xxL001', true]], 'the only step, marked so the engine lets it run over');
+  assert.deepEqual(L.planListening(c, cs, NOW, { budgetMs: plan[0].ms / (L.LONG_STEP + 0.1) }).map((s) => s.id), ['xx01'], 'too long: the re-listen instead');
+  // Two in ten minutes, one more for every five beyond.
+  assert.deepEqual([5, 10, 12, 15, 20, 30].map(L.stepsFor), [2, 2, 2, 3, 4, 6]);
   // The literacy course books it as reading.
   const read = fixture({ script: true });
   const csr = learner(read, ['xx01'], { stories: { xx01: { ts: NOW - 4 * DAY } } });
@@ -322,36 +331,49 @@ test('stories alone (no library texts) still give a plan; an empty course gives 
   assert.equal(L.provideListening({ course: c, cs: cs3, now: NOW, budgetMs: 150000, steps: [], early: false }), null);
 });
 
-test('slot: only when something is eligible — never in catch-up, never on a day with a new story, not with sound off', () => {
+test('slot: only when something is eligible — never in catch-up, not on a ten-minute day with a new story, not with sound off', () => {
   const c = fixture();
   const cs = learner(c, ['xx01', 'xx02'], { stories: { xx01: { ts: NOW - 4 * DAY } } });
   const ctx = { course: c, cs, now: NOW, budgetMs: 150000, steps: [], mode: 'daily', tog: { audio: true, mic: true } };
   assert.ok(L.provideListening(ctx)?.length);
   assert.equal(L.provideListening({ ...ctx, catchUp: true }), null);
-  assert.equal(L.provideListening({ ...ctx, story: c.unitById.xx01 }), null, 'a story is planned today');
+  assert.equal(L.provideListening({ ...ctx, story: c.unitById.xx01 }), null, 'a story is planned today: in ten minutes it is the day\'s listening');
+  assert.equal(L.provideListening({ ...ctx, story: c.unitById.xx01, minutes: 10 }), null);
+  // …a longer session hears more besides: the story takes the place of STORY_STEPS steps (MEAS-4)
+  assert.equal(L.STORY_STEPS, 2);
+  const long = L.provideListening({ ...ctx, story: c.unitById.xx01, minutes: 20, budgetMs: 600000 });
+  assert.ok(long?.length >= 1 && long.length <= L.stepsFor(20) - L.STORY_STEPS, 'at 20 minutes, up to two steps besides the story');
+  assert.ok(L.provideListening({ ...ctx, minutes: 20, budgetMs: 600000 }).length >= long.length);
   assert.equal(L.provideListening({ ...ctx, mode: 'listen' }), null);
   assert.equal(L.provideListening({ ...ctx, tog: { audio: false } }), null);
   // A story finished earlier today (another session) counts as today's story.
   const today = learner(c, ['xx01', 'xx02'], { stories: { xx01: { ts: NOW - 4 * DAY }, xx02: { ts: NOW - 3600000 } } });
   assert.equal(L.provideListening({ ...ctx, cs: today }), null);
-  // The literacy course reads: sound off is no obstacle there.
+  // The literacy course reads: sound off is no obstacle there, and a day with a new unit text reads the library
+  // too (reading volume is what the course is for).
   const read = fixture({ script: true });
-  assert.ok(L.provideListening({ ...ctx, course: read, cs: learner(read, ['xx01'], { stories: { xx01: { ts: NOW - 4 * DAY } } }), tog: { audio: false } })?.length);
-  // Registered once, first among the fillers.
+  const reader = learner(read, ['xx01', 'xx02'], { stories: { xx01: { ts: NOW - 4 * DAY } } });
+  assert.ok(L.provideListening({ ...ctx, course: read, cs: reader, tog: { audio: false } })?.length);
+  assert.ok(L.provideListening({ ...ctx, course: read, cs: reader, story: read.unitById.xx02 })?.length, 'not skipped on a story day');
+  // Registered once, first among the fillers; its share is within the engine's shared cap (js/engine.js).
   assert.equal(slots().find((s) => s.name === 'listen').priority, 10);
-  assert.equal(slots().find((s) => s.name === 'listen').maxShare, 0.25);
+  assert.equal(slots().find((s) => s.name === 'listen').maxShare, L.SHARE);
+  assert.equal(L.SHARE, 0.3);
 });
 
-test('in a real session: the listen step comes after the warm-up, within a quarter, and not in catch-up', () => {
+test('in a real session: the listen steps come after the warm-up, within their share, and not in catch-up', () => {
   const es = COURSES.es;
   const cs = learner(es, ['es01', 'es02', 'es03']);
   for (const u of ['es01', 'es02', 'es03']) cs.stories[u] = { ts: NOW - 5 * DAY, ok: 3, n: 3 };
   const s = new Session({ course: es, cs, minutes: 10, now: NOW, rng: rngFrom(3) });
   const mine = s.queue.filter((st) => st.slot === 'listen');
   assert.ok(mine.length >= 1 && mine.length <= 2, `${mine.length} listen steps`);
-  assert.ok(mine.reduce((a, st) => a + st.ms, 0) <= 0.25 * 10 * 60000);
+  assert.ok(mine.reduce((a, st) => a + st.ms, 0) <= L.SHARE * 10 * 60000);
   assert.ok(s.queue.indexOf(mine[0]) <= 7, 'after the warm-up');
-  assert.ok(mine.every((st) => st.kind === 'listen' && st.timeKind === 'listen'));
+  assert.ok(mine.every((st) => ['listen', 'text'].includes(st.kind) && st.timeKind === 'listen'));
+  // a text not heard yet is the first (when one is open), the stories heard again after it
+  const unread = L.unreadTexts(es, cs);
+  if (unread.length) assert.equal(mine.find((st) => st.kind === 'text')?.id, unread[0].id);
   assert.equal(new Session({ course: es, cs, minutes: 3, now: NOW, catchUp: true }).queue.filter((st) => st.slot === 'listen').length, 0);
   // A story waiting today (es04 learned two days ago): no re-listen besides it.
   const cs4 = learner(es, ['es01', 'es02', 'es03', 'es04']);
@@ -381,9 +403,19 @@ test('filler: when the plan runs out, a re-listen comes first — never one hear
   L.finishListen(es, cs, 'es01', { correct: 2, total: 2 }, NOW - DAY, () => 0.5);
   L.finishListen(es, cs, 'es02', { correct: 2, total: 2 }, NOW - 3 * DAY, () => 0.5);
   cs.ext.listen.cards.es02.due = NOW + 2 * DAY;
-  const step = L.fillListening({ course: es, cs, now: NOW, steps: [] });
-  assert.equal(step.id, 'es02', 'es01 was heard yesterday');
-  assert.equal(L.fillListening({ course: es, cs, now: NOW, steps: [{ kind: 'listen', id: 'es02' }] }), null, 'not twice in a session');
+  const list = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
+  const got = list(L.fillListening({ course: es, cs, now: NOW, steps: [] }));
+  assert.equal(got[0].id, 'es02', 'es01 was heard yesterday');
+  assert.ok(!got.some((st) => st.id === 'es01'));
+  assert.ok(got.length <= L.FILL_STEPS);
+  // never the same one twice in a session; but once the planned listening is done, the filler may add another
+  // (fix plan: with one, sessions of learners who had met every item ended minutes early)
+  assert.ok(!list(L.fillListening({ course: es, cs, now: NOW, steps: [{ kind: 'listen', id: 'es02' }] })).some((st) => st.id === 'es02'), 'not twice in a session');
+  // nothing to add while a listening step is still waiting in the session
+  assert.equal(L.fillListening({ course: es, cs, now: NOW, steps: [], session: { queue: [{ kind: 'listen', id: 'es02' }] } }), null);
+  // only as much as the time left allows (the first always)
+  const two = list(L.fillListening({ course: es, cs, now: NOW, steps: [], minutes: 10, session: { queue: [], stats: { elapsed: 10 * 60000 - 1000 } } }));
+  assert.equal(two.length, 1, 'one when the time is nearly up');
   // In the engine: nothing due, no new items left today → the filler's re-listen before "That's everything".
   const s = new Session({ course: es, cs, minutes: 10, now: NOW, newToday: 99 });
   s.queue = [];

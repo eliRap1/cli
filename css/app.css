@@ -97,9 +97,10 @@
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px;
   --page-x: 20px;
   --col: 560px;
-  /* The tab bar grows with the text (200% text, PROD-m6): its icons and padding stay as they are, its labels'
-     line grows. 64 px at 100%; 82 px at 200%, where 4rem would take 128 px of the screen. */
-  --nav-h: calc(46px + 1.125rem);
+  /* The tab bar grows with the text (PROD-m6) as far as its labels do (to 15 px, #nav a): its icons and padding
+     stay as they are, its labels' line grows. 64 px at 100%, 68 px from about 140% — where 4rem would take 128 px
+     of the screen at 200%. */
+  --nav-h: calc(46px + min(1.125rem, 22px));
 
   --r-sm: 10px; --r-md: 16px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
 
@@ -253,7 +254,10 @@ body.bare #nav { display: none; }
 #nav a {
   flex: 1; max-width: 108px; height: auto; min-height: var(--nav-h); padding-block: 6px; min-width: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  color: var(--muted); text-decoration: none; font-size: .6875rem; font-weight: 600; letter-spacing: .01em;
+  color: var(--muted); text-decoration: none; font-weight: 600; letter-spacing: .01em;
+  /* (the labels grow with the text up to 15 px, about 140%: past that five of them no longer fit in a phone's
+     width and would be cut to "Progre…", PROD-m6 — the bar itself still grows, and the icons say the rest) */
+  font-size: min(.6875rem, 15px);
   border-radius: var(--r-md);
 }
 #nav a span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

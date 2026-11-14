@@ -83,6 +83,38 @@ test('About me: any age; a job of the learner\'s own, never a word of the course
   assert.ok(!S.aboutMe([course.byId['pt13:sou_estudante']], course, { job: 'מורה' }, ['Sou מורה.']).targets.some((x) => /[א-ת]/.test(x)));
 });
 
+test('About me: a job the course teaches elsewhere is a job too ("Soy profesora."); a word that is no job is not', () => {
+  // (Lehrerin, professora, profesora are words of their courses: before, every taught job was refused)
+  assert.ok(COURSES.de.lexicon.has('lehrerin') && COURSES.pt.lexicon.has('professora'));
+  assert.notEqual(typedAnswer('de18:ich_bin_ingenieur', 'Ich bin Lehrerin.').result, 'wrong', 'de: a taught job');
+  assert.notEqual(typedAnswer('pt13:sou_estudante', 'Sou professora.').result, 'wrong', 'pt: a taught job');
+  assert.notEqual(typedAnswer('pt13:sou_estudante', 'Sou médica.').result, 'wrong');
+  assert.ok(spokenAnswer('pt13:sou_estudante', 'sou enfermeira').ok, 'spoken');
+  // still wrong: a word of the course that is no job, a misspelt job
+  assert.equal(typedAnswer('de18:ich_bin_ingenieur', 'Ich bin müde.').result, 'wrong');
+  assert.equal(typedAnswer('pt13:sou_estudante', 'Sou professorra.').result, 'wrong');
+  // only where the sentence is the learner's own: not in a dictation
+  assert.equal(typedAnswer('pt13:sou_estudante', 'Sou professora.', {}, 'dictation').result, 'wrong');
+  // Spanish, once es07 has me: 'job' (data, PKG-5)
+  if (COURSES.es.byId['es07:soy_ingeniero'].me === 'job') {
+    assert.ok(COURSES.es.lexicon.has('profesora'));
+    assert.notEqual(typedAnswer('es07:soy_ingeniero', 'Soy profesora.').result, 'wrong', 'es: a taught job');
+    assert.notEqual(typedAnswer('es07:soy_ingeniero', 'Soy médico.').result, 'wrong');
+    assert.notEqual(typedAnswer('es07:soy_ingeniero', 'Soy arquitecta.').result, 'wrong', 'es: a job not taught');
+    assert.ok(spokenAnswer('es07:soy_ingeniero', 'soy enfermera').ok, 'spoken');
+    assert.equal(typedAnswer('es07:soy_ingeniero', 'Soy cansado.').result, 'wrong', 'ser for estar is no job');
+    assert.equal(typedAnswer('es07:soy_ingeniero', 'Soy profesorra.').result, 'wrong');
+  }
+});
+
+test('About me: an Italian age with its ten elided ("Ho quarant\'anni.") is any age too', () => {
+  for (const s of ["Ho quarant'anni.", "Ho vent'anni.", "Ho cinquant'anni.", 'Ho quaranta anni.', 'Ho 41 anni.', "Io ho sessant'anni."]) {
+    assert.notEqual(typedAnswer('it11:ho_trentanni', s).result, 'wrong', s);
+  }
+  assert.ok(spokenAnswer('it11:ho_trentanni', "ho quarant'anni").ok);
+  assert.equal(typedAnswer('it11:ho_trentanni', "Ho quarant'ani.").result !== 'ok', true, 'a slip is still a slip');
+});
+
 test('About me: only where the sentence is the learner\'s own (written or said from its meaning, or an answer)', () => {
   // a dictation writes what was said: Tel Aviv
   assert.equal(typedAnswer('it13:abito_a_tel_aviv', 'Abito a Haifa.', {}, 'dictation').result, 'wrong');
@@ -251,7 +283,8 @@ test('css: focus never under the tab bar; the bar grows with the text; 44 px tar
   const css = read('css/app.css');
   assert.match(css, /html \{ scroll-padding-bottom: calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom\) \+ 12px\); \}/);
   assert.match(css, /html:has\(body\.bare\) \{ scroll-padding-bottom: 0; \}/);
-  assert.match(css, /--nav-h: calc\(46px \+ 1\.125rem\);/);
+  assert.match(css, /--nav-h: calc\(46px \+ min\(1\.125rem, 22px\)\);/);
+  assert.match(css, /#nav a \{[^}]*font-size: min\(\.6875rem, 15px\);/, 'the tab labels stop growing where five no longer fit');
   assert.match(css, /#nav a \{\n  flex: 1; max-width: 108px; height: auto; min-height: var\(--nav-h\); padding-block: 6px;/);
   assert.match(css, /\.seg\.wide button \{[^}]*white-space: normal; line-height: 1\.2; min-width: 0;/);
   const all = ['app', 'reference', 'listen', 'talk'].map((f) => read(`css/${f}.css`)).join('\n');

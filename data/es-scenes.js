@@ -219,12 +219,11 @@ export default [
       },
       {
         app: ['Bueno, ¡a comer! ¿Tienes hambre?', '¡Vamos a comer! ¿Tienes hambre?'],
-        task: { en: 'Say yes, you are hungry, and thank her — or thank her, but say you have to go.', he: 'אמרו שכן, אתם רעבים, והודו לה — או הודו לה, אבל אמרו שאתם חייבים ללכת.' },
+        // (you came for lunch: no "I have to go" here — a guest who leaves at the table is not a choice to offer)
+        task: { en: 'Say yes — you are hungry, or a little — and thank her.', he: 'אמרו שכן — אתם רעבים, או קצת — והודו לה.' },
         accept: [
-          { t: 'Sí, gracias. ¡Tengo hambre!', alt: ['Sí, tengo hambre. Gracias.', 'Sí, tengo hambre.', 'Sí, gracias.', 'Sí, un poco.', 'Sí, un poco. Gracias.', 'Sí, tengo mucha hambre.', 'Sí, tengo mucha hambre. Gracias.', 'Sí, muchas gracias.', 'Sí, tengo hambre. Muchas gracias.', 'Un poco, gracias.', '¡Sí! Gracias.'] },
+          { t: 'Sí, gracias. ¡Tengo hambre!', alt: ['Sí, tengo hambre. Gracias.', 'Sí, tengo hambre.', 'Sí, gracias.', 'Sí, un poco.', 'Sí, un poco. Gracias.', 'Sí, tengo mucha hambre.', 'Sí, tengo mucha hambre. Gracias.', 'Sí, muchas gracias.', 'Sí, tengo hambre. Muchas gracias.', 'Un poco, gracias.', '¡Sí! Gracias.', 'Sí, un poco, gracias.', 'Gracias. Sí, tengo hambre.', 'Gracias, sí, un poco.'] },
           'es05:tengo_hambre',
-          { t: 'Gracias. Tengo que irme.', alt: ['Gracias, pero tengo que irme.', 'No, gracias. Tengo que irme.', 'Muchas gracias, pero tengo que irme.', 'Lo siento, tengo que irme.', 'Gracias, pero me tengo que ir.', 'No, gracias, tengo que irme.'] },
-          'es05:tengo_que_irme',
         ],
         model: 'Sí, gracias. ¡Tengo hambre!',
       },
@@ -299,14 +298,18 @@ export default [
         app: ['¡Buenos días! ¿Qué tal el fin de semana?', '¡Hola! ¿Qué tal el finde?'],
         task: { en: 'Say it was good, and one thing you did — or that you did nothing special.', he: 'אמרו שהיה טוב, ודבר אחד שעשיתם — או שלא עשיתם שום דבר מיוחד.' },
         accept: [
-          { t: 'Muy bien. Fui a la playa.', alt: ['Muy bien, gracias. Fui a la playa.', 'Bien. Fui a la playa.', 'Bien, gracias. Fui a la playa.', 'Muy bien. Fui a la playa el sábado.', 'Muy bien. Fui a la playa con mi familia.', 'Muy bien. Estuve en la playa.', 'Muy bien. Vi una película.', 'Muy bien, gracias. Vi una película.', 'Bien. Vi una película.', 'Muy bien. Hablé con mi madre.', 'Muy bien. Comí con mi familia.', 'Fue increíble. Fui a la playa.', 'Fui a la playa.'] },
+          { t: 'Muy bien. Fui a la playa.', alt: ['Muy bien, gracias. Fui a la playa.', 'Bien. Fui a la playa.', 'Bien, gracias. Fui a la playa.', 'Muy bien. Fui a la playa el sábado.', 'Muy bien. Fui a la playa con mi familia.', 'Muy bien. Estuve en la playa.', 'Muy bien. Vi una película.', 'Muy bien, gracias. Vi una película.', 'Bien. Vi una película.', 'Fue increíble. Fui a la playa.', 'Fui a la playa.'] },
           'es17:fui',
           'es17:vi_pelicula',
           { t: 'Bien. No hice nada especial.', alt: ['Bien, gracias. No hice nada especial.', 'Más o menos. No hice nada especial.', 'Regular. No hice nada especial.', 'Bien, nada especial.', 'Nada especial.'] },
           'es17:no_hice_nada',
+          // (a weekend at home with family, or at work: "¿Y te gustó?" would be an odd question)
+          { t: 'Muy bien. Comí con mi familia.', alt: ['Muy bien, gracias. Comí con mi familia.', 'Bien. Comí con mi familia.', 'Muy bien. Hablé con mi madre.', 'Bien. Hablé con mi madre.', 'Más o menos. Trabajé mucho.', 'Regular. Trabajé mucho.', 'Bien, pero trabajé mucho.', 'Trabajé mucho.', 'Más o menos. No dormí bien.'] },
+          'es17:hable',
+          'es17:trabaje',
         ],
-        // nothing special: asked about Saturday night
-        next: { 3: 2, 4: 2 },
+        // nothing special: asked about Saturday night; a family or a working weekend: straight on to his
+        next: { 3: 2, 4: 2, 5: 3, 6: 3, 7: 3 },
         model: 'Muy bien. Fui a la playa.',
       },
       {
@@ -383,7 +386,7 @@ export default [
         model: 'No, una mesa para dos, por favor.',
       },
       {
-        app: ['Sí, pasa. Aquí tienes la carta.', 'Claro, por aquí. Aquí tenéis la carta.'],
+        app: ['Sí, por aquí. Aquí tienes la carta.', 'Claro, por aquí. Aquí tenéis la carta.'],
         task: { en: 'Ask what they recommend.', he: 'שאלו מה הם ממליצים.' },
         accept: [
           { t: '¿Qué nos recomiendas?', alt: ['¿Qué recomiendas?', '¿Qué me recomiendas?', '¿Qué nos recomienda?', '¿Qué me recomienda?', '¿Qué recomienda?', '¿Qué nos recomiendas hoy?', '¿Qué recomiendas hoy?', 'Gracias. ¿Qué nos recomiendas?', 'Gracias. ¿Qué recomiendas?', '¿Qué nos recomendáis?'] },
@@ -473,7 +476,7 @@ export default [
     id: 'es-bar',
     unlock: ['es61', 'es12'],
     title: { en: 'Cañas and tapas', he: 'בירה וטאפאס' },
-    role: { en: 'You are at a bar in Seville with a friend. The waiter talks informally, to you or to you both (os = you both).', he: 'אתם בבר בסביליה עם חבר או חברה. המלצר מדבר בלשון לא רשמית, אליכם או לשניכם (os = לכם, לשניכם).' },
+    role: { en: 'You are at a bar in Seville with a friend. The waiter talks informally, to you or to you both (os = to you both; tenéis = you both have).', he: 'אתם בבר בסביליה עם חבר או חברה. המלצר מדבר בלשון לא רשמית, אליכם או לשניכם (os = לכם, לשניכם; tenéis = יש לכם, לשניכם).' },
     turns: [
       {
         app: ['¡Buenas! ¿Qué te pongo?', 'Hola, buenas. ¿Qué os pongo?'],
@@ -647,7 +650,7 @@ export default [
         model: 'Estoy viendo una serie.',
       },
       {
-        app: ['¡Vale! ¿Quieres venir a cenar? Estamos en un bar muy cerca de tu casa.', 'Estamos en un bar cerca de tu casa. ¿Quieres venir a cenar?'],
+        app: ['Vale. ¿Quieres venir a cenar? Estamos en un bar muy cerca de tu casa.', 'Estamos en un bar cerca de tu casa. ¿Quieres venir a cenar?'],
         task: { en: 'Say yes, and ask where they are — or say you are busy right now and will call her later.', he: 'אמרו כן ושאלו איפה הם — או אמרו שאתם עסוקים עכשיו ותתקשרו אליה אחר כך.' },
         accept: [
           { t: '¡Vale! ¿Dónde estáis?', alt: ['Sí, vale. ¿Dónde estáis?', '¡Sí! ¿Dónde estáis?', 'Vale, ¿dónde estáis?', 'Sí, claro. ¿Dónde estáis?', '¿Dónde estáis?', 'Vale. ¿En qué bar?', '¿En qué bar?', 'Sí. ¿Dónde está el bar?', '¿Dónde está el bar?', 'Vale, ¿dónde está?', 'Vale, voy. ¿Dónde estáis?', 'Sí, quiero. ¿Dónde estáis?'] },

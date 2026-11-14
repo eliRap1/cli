@@ -86,14 +86,21 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
   three weeks or more, cued by a question you hear or by the meaning in your own language; the aim is to start
   speaking within three seconds) and retelling a conversation you have heard at least twice, three times in
   shorter and shorter rounds (60, 45 and 30 seconds) with words a minute, pauses and the story's phrases
-  counted. The daily session fits one in now and then; the Talk tab and Progress (a weekly trend) lead to both,
-  and a conversation heard again from the Listen screen offers its retelling. A self-check, never a
+  counted. The daily session fits one in now and then (a retelling once you have finished five units and
+  practised on fourteen days; "Not now" puts both off for a week); the Talk tab and Progress (a weekly trend) lead
+  to both, and a conversation heard again from the Listen screen offers its retelling. A self-check, never a
   pronunciation score.
 
 ## What it will not do on its own
 
-Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit — in our
-judgement roughly a solid A1 in a year, once a course has the content for it. Courses that take adults to
+Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit: in our
+simulations of a learner who practises every day and gets about 85% right, about 500 items in the first year
+(470–520, roughly 400–450 words): short of a solid A1. At fifteen minutes a day a year meets about 700 Spanish
+items (some 530 words), and the whole German or French course by month nine. A solid A1 needs more than ten
+minutes a day or more than a year, and more content than the courses have yet. From the third week about a fifth
+of the time goes to connected listening (reading, in Russian), and about 25–35% of the answers spoken aloud are in
+the language to something heard in it — a question answered, a turn of a scene, quick-fire — rather than said from
+a cue in your own language. Courses that take adults to
 everyday conversation (A2) plan 150–250 hours (Goethe-Institut: A1 60–150, A2 150–260). Add about 20 minutes of
 listening to known material on the way somewhere and one 30-minute conversation a week, and it comes to about
 190 hours a year: in our judgement, basic everyday conversation is realistic in 12–18 months for Spanish,
@@ -101,7 +108,8 @@ French, Italian and Portuguese; German takes longer. It does not make anyone flu
 by having conversations: once the first units feel easy, talk with a person every week (a tutor, a language
 partner, a friend), use the sentences practised here, and ask to be corrected; and add real listening such as
 shows and podcasts. The Russian course is the exception: the spoken language is already there, and reading and
-writing need volume, which 10 minutes a day can give in months. The app says all this on its *How this works*
+writing need volume, which 10 minutes a day can give in months: every item of the course is met in about eight
+months (nine to ten for a slower reader), in the same simulations. The app says all this on its *How this works*
 page, and Settings offers a *Faster* pace (reviews at about 85% instead of 90%: more new words, a few more
 forgotten).
 

@@ -48,17 +48,37 @@ function cityIn(text) {
   const at = m.index + m[1].length;
   return { head: s.slice(0, at), tail: s.slice(at + m[2].length) };
 }
-// A job: the sentence's last word may be the learner's own (About me, written in the course's script), or a word
-// of the course's script that is no word of the course and no misspelling of one — a job the course does not teach.
+// Jobs, in a man's and a woman's words, by language: a word of the course may be a job of the learner's own
+// ("Soy profesora." for "Soy ingeniero.", profesora being taught elsewhere), where any other word of the course
+// is not ("Ich bin müde.", "Soy cansado."). For the owners to check, like the Hebrew strings.
+const JOBS = {
+  es: 'profesor profesora maestro maestra médico médica doctor doctora ingeniero ingeniera estudiante enfermero enfermera abogado abogada camarero camarera cocinero cocinera programador programadora arquitecto arquitecta periodista diseñador diseñadora contable dentista farmacéutico farmacéutica policía soldado conductor conductora taxista vendedor vendedora dependiente dependienta secretario secretaria psicólogo psicóloga investigador investigadora traductor traductora fotógrafo fotógrafa músico actor actriz cantante escritor escritora artista empresario empresaria jubilado jubilada peluquero peluquera panadero panadera mecánico mecánica electricista fontanero fontanera agricultor agricultora guía recepcionista gerente jefe jefa funcionario funcionaria economista veterinario veterinaria informático informática científico científica pintor pintora piloto bombero bombera cartero juez jueza obrero obrera',
+  pt: 'professor professora médico médica engenheiro engenheira estudante enfermeiro enfermeira advogado advogada garçom garçonete cozinheiro cozinheira programador programadora arquiteto arquiteta jornalista designer contador contadora dentista farmacêutico farmacêutica policial soldado motorista vendedor vendedora secretário secretária psicólogo psicóloga pesquisador pesquisadora tradutor tradutora fotógrafo fotógrafa músico ator atriz cantor cantora escritor escritora artista empresário empresária aposentado aposentada cabeleireiro cabeleireira padeiro padeira mecânico mecânica eletricista encanador encanadora agricultor agricultora guia recepcionista gerente chefe funcionário funcionária economista veterinário veterinária cientista pintor pintora piloto bombeiro bombeira carteiro juiz juíza operário operária',
+  it: 'insegnante professore professoressa maestro maestra medico dottore dottoressa ingegnere studente studentessa infermiere infermiera avvocato avvocata cameriere cameriera cuoco cuoca programmatore programmatrice architetto architetta giornalista designer commercialista contabile dentista farmacista poliziotto poliziotta soldato autista commesso commessa venditore venditrice segretario segretaria psicologo psicologa ricercatore ricercatrice traduttore traduttrice fotografo fotografa musicista attore attrice cantante scrittore scrittrice artista imprenditore imprenditrice pensionato pensionata parrucchiere parrucchiera panettiere panettiera fornaio fornaia meccanico elettricista idraulico contadino contadina agricoltore guida impiegato impiegata direttore direttrice capo economista veterinario veterinaria informatico informatica scienziato scienziata pittore pittrice pilota pompiere postino postina giudice operaio operaia',
+  fr: 'professeur professeure prof enseignant enseignante instituteur institutrice médecin docteur ingénieur ingénieure étudiant étudiante infirmier infirmière avocat avocate serveur serveuse cuisinier cuisinière programmeur programmeuse développeur développeuse architecte journaliste designer comptable dentiste pharmacien pharmacienne policier policière soldat chauffeur vendeur vendeuse secrétaire psychologue chercheur chercheuse traducteur traductrice photographe musicien musicienne acteur actrice chanteur chanteuse écrivain écrivaine artiste entrepreneur entrepreneuse retraité retraitée coiffeur coiffeuse boulanger boulangère mécanicien mécanicienne électricien électricienne plombier agriculteur agricultrice guide réceptionniste employé employée directeur directrice chef cheffe économiste vétérinaire informaticien informaticienne scientifique peintre pilote pompier facteur factrice juge ouvrier ouvrière',
+  de: 'Lehrer Lehrerin Arzt Ärztin Ingenieur Ingenieurin Student Studentin Krankenpfleger Krankenpflegerin Krankenschwester Pfleger Pflegerin Anwalt Anwältin Kellner Kellnerin Koch Köchin Programmierer Programmiererin Entwickler Entwicklerin Architekt Architektin Journalist Journalistin Designer Designerin Buchhalter Buchhalterin Zahnarzt Zahnärztin Apotheker Apothekerin Polizist Polizistin Soldat Soldatin Fahrer Fahrerin Verkäufer Verkäuferin Sekretär Sekretärin Psychologe Psychologin Forscher Forscherin Übersetzer Übersetzerin Fotograf Fotografin Musiker Musikerin Schauspieler Schauspielerin Sänger Sängerin Schriftsteller Schriftstellerin Künstler Künstlerin Unternehmer Unternehmerin Rentner Rentnerin Friseur Friseurin Bäcker Bäckerin Mechaniker Mechanikerin Elektriker Elektrikerin Klempner Klempnerin Landwirt Landwirtin Reiseführer Reiseführerin Angestellter Angestellte Beamter Beamtin Manager Managerin Chef Chefin Tierarzt Tierärztin Informatiker Informatikerin Wissenschaftler Wissenschaftlerin Maler Malerin Pilot Pilotin Richter Richterin Arbeiter Arbeiterin Schüler Schülerin Hausfrau Hausmann',
+};
+const jobSets = new Map();
+const jobSet = (course) => {
+  const k = String(course?.lang || '').slice(0, 2);
+  if (!jobSets.has(k)) jobSets.set(k, new Set((JOBS[k] || '').split(' ').filter(Boolean).map((w) => normalize(w, course.lang))));
+  return jobSets.get(k);
+};
+// A job: the sentence's last word may be the learner's own (About me, written in the course's script); a job
+// (JOBS), taught or not; or a word of the course's script that is no word of the course and no misspelling of
+// one — a job the course does not teach and JOBS does not list.
 function jobTargets(all, course, me, said) {
   const script = scriptOf(course);
   const jobs = [];
   const own = String(me?.job || '').trim();
   if (own && own.length <= 40 && script.test(own) && own.split(/\s+/).length <= 3) jobs.push(own);
+  const known = jobSet(course);
   for (const s of said) {
     for (const w of String(s || '').split(/[\s.,!?¿¡;:"«»()]+/)) {
-      if (w.length < 3 || !lettersOnly.test(w) || !script.test(w) || course.lexicon?.has(normalize(w, course.lang)) || nearLexicon(w, course)) continue;
-      if (!jobs.some((j) => normalize(j, course.lang) === normalize(w, course.lang))) jobs.push(w);
+      if (w.length < 3 || !lettersOnly.test(w) || !script.test(w)) continue;
+      const n = normalize(w, course.lang);
+      if (!known.has(n) && (course.lexicon?.has(n) || nearLexicon(w, course))) continue;
+      if (!jobs.some((j) => normalize(j, course.lang) === n)) jobs.push(w);
     }
   }
   const out = [];
@@ -68,6 +88,8 @@ function jobTargets(all, course, me, said) {
   }
   return out;
 }
+const IT_TEN = ['vent', 'trent', 'quarant', 'cinquant', 'sessant', 'settant', 'ottant', 'novant'];
+const IT_TENS = new RegExp(`\\b(?:${IT_TEN.join('|')})['’] ?anni\\b`, 'i');
 // About me (data/FORMAT.md `me`; ES-1): what a sentence holding a detail of the learner's own life accepts. A city:
 // any place the learner says (the grader's slots), and where the sentence's city is no slot the grader knows, a
 // copy with Tel Aviv in its place so that it finds one. An age: any number. A job: see jobTargets.
@@ -84,8 +106,13 @@ export function aboutMe(items, course, me = {}, said = []) {
         const c = cityIn(x);
         if (c) out.targets.push(`${c.head}Tel Aviv${c.tail}`);
       }
-    } else if (it.me === 'age') out.anyNumber = true;
-    else if (it.me === 'job') out.targets.push(...jobTargets(all, course, me, said));
+    } else if (it.me === 'age') {
+      out.anyNumber = true;
+      // Italian elides a ten before anni ("quarant'anni"), where the grader reads no number: each ten.
+      if (/^it/.test(course?.lang || '')) {
+        for (const x of all) if (IT_TENS.test(x)) for (const ten of IT_TEN) out.targets.push(x.replace(IT_TENS, `${ten}'anni`));
+      }
+    } else if (it.me === 'job') out.targets.push(...jobTargets(all, course, me, said));
   }
   out.targets = [...new Set(out.targets)];
   return out;

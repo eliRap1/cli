@@ -211,7 +211,9 @@ test('the scene slot: one a day, due first, new ones every other day until five 
   const cs = learnerOf(es, unitsUpTo(es, 'es20'));
   const ctx = (extra = {}) => ({ course: es, cs, now: NOW, mode: 'daily', tog: { audio: true, mic: true }, steps: [{ kind: 'ex' }, { kind: 'intro' }], ...extra });
   const open = S.openScenes(es, cs).map((s) => s.id);
-  assert.deepEqual(open, ['es-cafe', 'es-camino', 'es-hotel']);
+  // (in teaching order; the Spanish scenes of units 9–20 are content of their own: the rules below do not depend on them)
+  assert.deepEqual(open.slice(0, 2), ['es-cafe', 'es-camino']);
+  assert.ok(open.includes('es-hotel') && open.length >= 3);
   const first = S.provideScene(ctx());
   assert.deepEqual({ kind: first.kind, id: first.id, at: first.at, timeKind: first.timeKind, fresh: first.fresh }, { kind: 'scene', id: 'es-cafe', at: 'afterNew', timeKind: 'speak-open', fresh: true });
   assert.ok(first.ms >= 90000 && first.ms <= 120000, 'about 1.5–2 minutes');
@@ -238,7 +240,7 @@ test('the scene slot: one a day, due first, new ones every other day until five 
   cs.ext.scenes.newAt = NOW;
   cs.ext.scenes.last = NOW;
   assert.equal(S.sceneForToday(es, cs, NOW + 2 * DAY), null);
-  assert.equal(S.sceneForToday(es, cs, NOW + 3 * DAY).scene.id, 'es-hotel');
+  assert.equal(S.sceneForToday(es, cs, NOW + 3 * DAY).scene.id, open[2], 'the next one not known yet');
 });
 
 test('in a real session the scene comes right after the first new item, within its share', () => {
@@ -251,8 +253,19 @@ test('in a real session the scene comes right after the first new item, within i
   assert.equal(s.queue[i].id, 'es-cafe');
   assert.equal(s.queue[i - 1].kind, 'intro', 'right after the first new item');
   assert.equal(s.queue.findIndex((x) => x.kind === 'intro'), i - 1);
-  // a five-minute session has it too, planned at the short end (the slot's share of five minutes is 1.5)
-  const short = new Session({ course: es, cs: learnerOf(es, unitsUpTo(es, 'es06')), minutes: 5, now: NOW, rng: () => 0.42, recentAccuracy: 0.95, me: {} });
+  // A five-minute session: the packages, the day's story and the message to answer share 45% of it (2¼ minutes:
+  // js/engine.js PACKAGE_SHARE, fix plan DF-2). With the story of es06 waiting (about 2½ minutes), there is no room
+  // for a scene as well — the story is that day's, the scene comes the next day.
+  const five = (cs) => new Session({ course: es, cs, minutes: 5, now: NOW, rng: () => 0.42, recentAccuracy: 0.95, me: {} });
+  const withStory = five(learnerOf(es, unitsUpTo(es, 'es06')));
+  assert.ok(withStory.queue.some((x) => x.kind === 'story'), 'the story is planned');
+  assert.ok(!withStory.queue.some((x) => x.kind === 'scene'), 'and no scene beside it in five minutes');
+  // …on a day without a story it has the scene, planned at the short end (the slot's share of five minutes is 1.5)
+  const told = learnerOf(es, unitsUpTo(es, 'es06'));
+  for (const u of es.units.slice(0, unitsUpTo(es, 'es06'))) if (u.story) told.stories[u.id] = { ts: NOW - 20 * DAY, ok: 3, n: 3 };
+  told.ext.reply = { cards: {}, last: NOW - DAY };
+  const short = five(told);
+  assert.ok(!short.queue.some((x) => x.kind === 'story'));
   const sc = short.queue.find((x) => x.kind === 'scene');
   assert.ok(sc, 'a scene in a 5-minute plan');
   assert.equal(sc.ms, S.SCENE_MIN_MS);
