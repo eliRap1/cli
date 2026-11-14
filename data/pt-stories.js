@@ -4556,14 +4556,13 @@ export default {
     "who": "Pedro",
     "t": "Você? Não... Tchau, Dani, até mais! Bom fim de semana, Ana!",
     "en": "You? No... Bye, Dani, see you! Have a nice weekend, Ana!",
-    "he": "אתה? לא... ביי, דני, נתראה! סוף שבוע נעים, אנה!",
-    "use": true
+    "he": "אתה? לא... ביי, דני, נתראה! סוף שבוע נעים, אנה!"
    },
    {
     "who": "Ana",
-    "t": "Igualmente, Pedro! Até amanhã!",
-    "en": "Same to you, Pedro! See you tomorrow!",
-    "he": "גם לך, פדרו! נתראה מחר!",
+    "t": "Igualmente, Pedro! Tchau!",
+    "en": "Same to you, Pedro! Bye!",
+    "he": "גם לך, פדרו! ביי!",
     "use": true
    }
   ],
@@ -4575,19 +4574,19 @@ export default {
     },
     "options": [
      {
-      "en": "Because of what happens to Ana's chocolate",
-      "he": "בגלל מה שקרה לשוקולד של אנה"
+      "en": "Because he forgets Ana's name",
+      "he": "כי הוא שוכח את השם של אנה"
      },
      {
       "en": "Because he is late",
       "he": "כי הוא מאחר"
      },
      {
-      "en": "Because he forgets Ana's name",
-      "he": "כי הוא שוכח את השם של אנה"
+      "en": "Because of what happens to Ana's chocolate",
+      "he": "בגלל מה שקרה לשוקולד של אנה"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      3,
      4
@@ -4753,19 +4752,19 @@ export default {
     },
     "options": [
      {
-      "en": "You pay for the weight of your plate",
-      "he": "משלמים לפי משקל הצלחת"
-     },
-     {
       "en": "Everything costs ten reais",
       "he": "הכול עולה עשרה ריאל"
+     },
+     {
+      "en": "You pay for the weight of your plate",
+      "he": "משלמים לפי משקל הצלחת"
      },
      {
       "en": "You pay for each dish",
       "he": "משלמים על כל מנה"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      2
     ]
@@ -4777,19 +4776,19 @@ export default {
     },
     "options": [
      {
-      "en": "He's very hungry",
-      "he": "הוא רעב מאוד"
+      "en": "He's taking food home",
+      "he": "הוא לוקח אוכל הביתה"
      },
      {
       "en": "He's buying food for everyone",
       "he": "הוא קונה אוכל לכולם"
      },
      {
-      "en": "He's taking food home",
-      "he": "הוא לוקח אוכל הביתה"
+      "en": "He's very hungry",
+      "he": "הוא רעב מאוד"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      5,
      6
@@ -4930,19 +4929,19 @@ export default {
     },
     "options": [
      {
-      "en": "It doesn't go to Vila Madalena",
-      "he": "הוא לא נוסע לוילה מדלנה"
+      "en": "He doesn't have money",
+      "he": "אין לו כסף"
      },
      {
       "en": "It's full",
       "he": "הוא מלא"
      },
      {
-      "en": "He doesn't have money",
-      "he": "אין לו כסף"
+      "en": "It doesn't go to Vila Madalena",
+      "he": "הוא לא נוסע לוילה מדלנה"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      1
     ]
@@ -4980,19 +4979,19 @@ export default {
     },
     "options": [
      {
-      "en": "By Uber",
-      "he": "באובר"
-     },
-     {
       "en": "By metro",
       "he": "במטרו"
+     },
+     {
+      "en": "By Uber",
+      "he": "באובר"
      },
      {
       "en": "On foot",
       "he": "ברגל"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      11,
      13
@@ -5134,19 +5133,19 @@ export default {
     },
     "options": [
      {
-      "en": "One night — but Dani is staying three",
-      "he": "ללילה אחד — אבל דני נשאר שלושה"
-     },
-     {
       "en": "Three nights",
       "he": "לשלושה לילות"
+     },
+     {
+      "en": "One night — but Dani is staying three",
+      "he": "ללילה אחד — אבל דני נשאר שלושה"
      },
      {
       "en": "Two nights",
       "he": "לשני לילות"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      7,
      8
@@ -5159,19 +5158,19 @@ export default {
     },
     "options": [
      {
-      "en": "The shower doesn't work and there's no hot water",
-      "he": "המקלחת לא עובדת ואין מים חמים"
+      "en": "The wi-fi is not working",
+      "he": "הוויפיי לא עובד"
      },
      {
       "en": "It is too hot",
       "he": "חם מדי"
      },
      {
-      "en": "The wi-fi is not working",
-      "he": "הוויפיי לא עובד"
+      "en": "The shower doesn't work and there's no hot water",
+      "he": "המקלחת לא עובדת ואין מים חמים"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      10,
      14
@@ -5269,9 +5268,9 @@ export default {
    },
    {
     "who": "Carla",
-    "t": "Kkk! Tá bom, tá bom. Até amanhã!",
-    "en": "Ha ha! All right, all right. See you tomorrow!",
-    "he": "חחח! טוב, טוב. נתראה מחר!"
+    "t": "Tá bom, tá bom! Até amanhã!",
+    "en": "All right, all right! See you tomorrow!",
+    "he": "טוב, טוב! נתראה מחר!"
    }
   ],
   "questions": [
@@ -5282,19 +5281,19 @@ export default {
     },
     "options": [
      {
-      "en": "Marcos, her brother",
-      "he": "מרקוס, האח שלה"
-     },
-     {
       "en": "Pedro",
       "he": "פדרו"
+     },
+     {
+      "en": "Marcos, her brother",
+      "he": "מרקוס, האח שלה"
      },
      {
       "en": "Carla herself",
       "he": "קרלה עצמה"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      6
     ]
@@ -5330,19 +5329,19 @@ export default {
     },
     "options": [
      {
-      "en": "Tomorrow",
-      "he": "מחר"
+      "en": "On Saturday",
+      "he": "בשבת"
      },
      {
       "en": "Tonight",
       "he": "הערב"
      },
      {
-      "en": "On Saturday",
-      "he": "בשבת"
+      "en": "Tomorrow",
+      "he": "מחר"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      11
     ]
@@ -5452,19 +5451,19 @@ export default {
     },
     "options": [
      {
-      "en": "Dani's phone",
-      "he": "הטלפון של דני"
+      "en": "Carla's bag",
+      "he": "התיק של קרלה"
      },
      {
       "en": "Dani's passport",
       "he": "הדרכון של דני"
      },
      {
-      "en": "Carla's bag",
-      "he": "התיק של קרלה"
+      "en": "Dani's phone",
+      "he": "הטלפון של דני"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      2,
      5
@@ -5477,19 +5476,19 @@ export default {
     },
     "options": [
      {
-      "en": "On the corner, nearby",
-      "he": "בפינה, קרוב"
-     },
-     {
       "en": "Next to the hotel",
       "he": "ליד המלון"
+     },
+     {
+      "en": "On the corner, nearby",
+      "he": "בפינה, קרוב"
      },
      {
       "en": "Far away, by metro",
       "he": "רחוק, במטרו"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      6
     ]
@@ -5623,19 +5622,19 @@ export default {
     },
     "options": [
      {
-      "en": "A red T-shirt and a blue cap",
-      "he": "חולצה אדומה וכובע כחול"
-     },
-     {
       "en": "Sunglasses and a blue T-shirt",
       "he": "משקפי שמש וחולצה כחולה"
+     },
+     {
+      "en": "A red T-shirt and a blue cap",
+      "he": "חולצה אדומה וכובע כחול"
      },
      {
       "en": "A green cap",
       "he": "כובע ירוק"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      3,
      4
@@ -5648,19 +5647,19 @@ export default {
     },
     "options": [
      {
-      "en": "The officer's brother",
-      "he": "האח של השוטר"
+      "en": "The taxi driver",
+      "he": "נהג המונית"
      },
      {
       "en": "The thief",
       "he": "הגנב"
      },
      {
-      "en": "The taxi driver",
-      "he": "נהג המונית"
+      "en": "The officer's brother",
+      "he": "האח של השוטר"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      6,
      7
@@ -5707,9 +5706,9 @@ export default {
    },
    {
     "who": "Pedro",
-    "t": "Agora não, tô com calor... Moço! Uma água de coco, por favor!",
-    "en": "Not now, I'm hot... Excuse me! A coconut water, please!",
-    "he": "לא עכשיו, חם לי... בחור! מי קוקוס, בבקשה!"
+    "t": "Agora não, tô com sede... Moço! Uma água de coco, por favor!",
+    "en": "Not now, I'm thirsty... Excuse me! A coconut water, please!",
+    "he": "לא עכשיו, אני צמא... בחור! מי קוקוס, בבקשה!"
    },
    {
     "who": "Vendedor",
@@ -5777,8 +5776,7 @@ export default {
     "who": "Ana",
     "t": "Um mergulho, né? \"Volto rapidinho\"...",
     "en": "A dip, right? \"I'll be right back\"...",
-    "he": "טבילה, מה? ״אני תכף חוזר״...",
-    "use": true
+    "he": "טבילה, מה? ״אני תכף חוזר״..."
    },
    {
     "who": "Dani",
@@ -5827,19 +5825,19 @@ export default {
     },
     "options": [
      {
-      "en": "The sea is rough",
-      "he": "הים סוער"
+      "en": "His things might be stolen",
+      "he": "עלולים לגנוב את הדברים שלו"
      },
      {
       "en": "The sun is strong",
       "he": "השמש חזקה"
      },
      {
-      "en": "His things might be stolen",
-      "he": "עלולים לגנוב את הדברים שלו"
+      "en": "The sea is rough",
+      "he": "הים סוער"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      8
     ]
@@ -5851,19 +5849,19 @@ export default {
     },
     "options": [
      {
-      "en": "With a young woman in sunglasses",
-      "he": "עם בחורה עם משקפי שמש"
-     },
-     {
       "en": "In the sea",
       "he": "בים"
+     },
+     {
+      "en": "With a young woman in sunglasses",
+      "he": "עם בחורה עם משקפי שמש"
      },
      {
       "en": "At the beach stall",
       "he": "בדוכן בחוף"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      10,
      11
@@ -5974,19 +5972,19 @@ export default {
     },
     "options": [
      {
-      "en": "A charger",
-      "he": "מטען"
+      "en": "Her phone",
+      "he": "את הטלפון שלה"
      },
      {
       "en": "Some money",
       "he": "קצת כסף"
      },
      {
-      "en": "Her phone",
-      "he": "את הטלפון שלה"
+      "en": "A charger",
+      "he": "מטען"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      2
     ]
@@ -6022,19 +6020,19 @@ export default {
     },
     "options": [
      {
-      "en": "Take a photo of him and dona Lúcia",
-      "he": "לצלם אותו ואת דונה לוסיה"
-     },
-     {
       "en": "Lend him a charger",
       "he": "להשאיל לו מטען"
+     },
+     {
+      "en": "Take a photo of him and dona Lúcia",
+      "he": "לצלם אותו ואת דונה לוסיה"
      },
      {
       "en": "Pay for the coffee",
       "he": "לשלם על הקפה"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      10,
      11
@@ -6157,19 +6155,19 @@ export default {
     },
     "options": [
      {
-      "en": "It has a beach",
-      "he": "יש בה חוף"
-     },
-     {
       "en": "It has more work",
       "he": "יש בה יותר עבודה"
+     },
+     {
+      "en": "It has a beach",
+      "he": "יש בה חוף"
      },
      {
       "en": "It is bigger",
       "he": "היא יותר גדולה"
      }
     ],
-    "answer": 0,
+    "answer": 1,
     "lines": [
      1
     ]
@@ -6181,19 +6179,19 @@ export default {
     },
     "options": [
      {
-      "en": "Bad things happened to him in São Paulo",
-      "he": "קרו לו דברים רעים בסאו פאולו"
+      "en": "He doesn't like the beach",
+      "he": "הוא לא אוהב את החוף"
      },
      {
       "en": "He has never been to São Paulo",
       "he": "הוא אף פעם לא היה בסאו פאולו"
      },
      {
-      "en": "He doesn't like the beach",
-      "he": "הוא לא אוהב את החוף"
+      "en": "Bad things happened to him in São Paulo",
+      "he": "קרו לו דברים רעים בסאו פאולו"
      }
     ],
-    "answer": 0,
+    "answer": 2,
     "lines": [
      6,
      8

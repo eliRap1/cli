@@ -98,15 +98,23 @@ async function answer(page, { miss = false } = {}) {
   check(await page.title() === 'Reading track · Daber', 'reading title: ' + await page.title());
   check(await page.evaluate(() => document.activeElement?.tagName) === 'H1', 'the reading screen does not start at its heading');
   check(/Read a text below/.test(await page.locator('.rd-speed').innerText()), 'no "no speed yet" line');
+  // (the library grows: every text open after the learned units is listed, in teaching order; "Who's there?" — the
+  // text after unit 3 — is the one this test reads)
   const titles = await page.locator('.rd-section').first().locator('.rd-item-title').allInnerTexts();
-  check(titles.length === 6 && titles[0] === "Who's there?", 'graded texts listed: ' + titles.join(' | '));
-  check(/Level 1 · Dialogue · after unit 3/.test(await page.locator('.rd-item').first().innerText()), 'text kind line: ' + await page.locator('.rd-item').first().innerText());
+  const openTexts = await page.evaluate(async () => {
+    const { COURSES } = await import('./js/courses.js');
+    const learned = new Set(COURSES.ru.units.slice(0, 8).map((u) => u.id));
+    return COURSES.ru.library.filter((t) => learned.has(t.after)).length;
+  });
+  check(titles.length >= 6 && titles.length <= openTexts && titles.includes("Who's there?"), `graded texts listed (${openTexts} open by unit): ` + titles.join(' | '));
+  const whosThere = page.locator('.rd-item', { hasText: "Who's there?" });
+  check(/Level 1 · Dialogue · after unit 3/.test(await whosThere.innerText()), 'text kind line: ' + await whosThere.innerText());
   check(await page.locator('.rd-ladder-card').count() === 1 && await page.locator('a.rd-phone-link[href="#/reading-phone"]').count() === 1, 'the ladder or the phone card is missing');
   check(await noSideScroll(page), 'the reading screen scrolls sideways');
   await shot(page, 'r1-screen');
 
   // 2. A timed read: the clock starts with the text, the questions, the speed, a line heard on a tap.
-  await page.locator('.rd-item').first().getByRole('button', { name: /^Read: / }).click();
+  await whosThere.getByRole('button', { name: /^Read: / }).click();
   await page.locator('.rd-read h2').waitFor();
   check(/21 words/.test(await page.locator('.rd-count').innerText()), 'word count: ' + await page.locator('.rd-count').innerText());
   check(!(await page.locator('.rd-text').count()), 'the text shows before the clock starts');
@@ -172,7 +180,8 @@ async function answer(page, { miss = false } = {}) {
   st = await stored(page);
   check(st.courses.ru.ext.listen.cards.ruL001.reps >= 1, 'the re-read was not rated');
   // a "Done" tapped at once is not a read: not kept
-  await page.locator('.rd-item').nth(1).getByRole('button', { name: /^Read: / }).click();
+  // (another text, not read yet)
+  await page.locator('.rd-item', { hasNotText: "Who's there?" }).first().getByRole('button', { name: /^Read: / }).click();
   await page.locator('.s-foot .btn.primary').click();
   await page.locator('.rd-text').waitFor();
   await page.locator('.s-foot .btn.primary').click();

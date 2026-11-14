@@ -1,6 +1,6 @@
 {
  "note": "Syllabus for Brazilian Portuguese units pt09–pt40 (ROADMAP §C.5), the plan for data/pt2.js. The teaching order is `order` in data/pt.js: pt31 (greetings and politeness) is taught right after pt03, so it comes first here and uses only pt01–pt03; pt32–pt40 follow pt30. A unit uses only words taught in pt01–pt08 (item targets and alternatives), the new_vocab of the units up to its own (in the order of the \"units\" array, which is the teaching order and the order of data/pt2.js), and the stories of the units before it. new_vocab is every word form first met in the unit's items, alternatives included. International words in stories: pizza (pt01), chocolate (pt03); names count as known. From pt17 each story entry also has an outline. International words (`intl` in data/pt.js): pizza, chocolate. Units pt31–pt40: k:'r' items are what people say to the learner (staff questions, text abbreviations with a spoken `say`); every question has its replies in data/pt.js.",
- "rationale": "pt01–pt08 end with greetings, ser / estar, quero, tenho, numbers to 10, -ar verbs and vou / onde fica. pt09 comes first because repair phrases keep a real conversation going from week two, and Pode + infinitive is register-neutral. pt10 then makes ordering polite (quero sounds blunt; queria / vou querer / me vê) and reuses Pode + verb (Pode trazer a conta?). pt11 extends the numbers before age and family need them. pt12 teaches the possessives with dele / dela after the noun, the main trap for Spanish speakers (su → seu = your). pt13 makes question words productive, with the spoken word-last order. pt14 brings in the register system (o senhor / a senhora, dona + name) and the two \"we\"s; its they-form (-m) was previewed by moram in pt12. pt15 (days and times) and pt16 (gostar de + do / da) recycle a gente, na / no and the question words. Spanish-interference notes where a Spanish habit misleads: cerveja, suco, quarenta, tenho / anos, su / seu, quem, o que, mas / pero, el lunes / na segunda, me gusta / gostar de (and dinheiro, tenho in pt05). Units pt17–pt24: pt17 first gives the small words that keep a real conversation alive (reactions, né?, então, tipo, beleza), recycled in every later story. pt18 (regular past) and pt19 (irregular past in I / you-he-she pairs) let learners tell what happened, the commonest topic of small talk; a gente takes the he / she form in both. pt20 teaches spoken tem = there is (like Hebrew יש), needed for shops and places. pt21 builds on posso / pode (pt09, pt15) and preciso (pt14) with + infinitive, adds tenho que and the very spoken dá pra / não dá, and tive que from pt19. pt22 (food shopping) reuses tem, mais and meia (pt11) for quantities; pt23 (getting around) teaches the spoken imperative, already met in Segue em frente (pt08); pt24 (it hurts) reuses estar com (pt05) and precisa + verb (pt21), and adds acho que and melhor. Spanish-interference notes: ¿En serio?, hablé / habló, fue, hizo, tuve, vio, dijo, hay, tengo que, queso / huevos / manzana, autobús, tomar / coger, bajar, doblar, me duele, enfermo. Units pt25–pt30 close stage 1: pt25 places me / te before the verb (already met in Pode me ajudar?, Me chamo, Te liguei) and teaches the two Brazilian habits that Spanish speakers miss — \"it\" left out (Vou levar) and spoken ele / ela as objects (Vi ele). pt26 turns vou + infinitive (Vou querer, Vou levar) into plans and invitations with the spoken Bora / Topo / Não vai dar. pt27 (estar + -ndo) is the form Brazilians use on the phone and in messages (Tô chegando!), and gives agora. pt28 extends me / se to reflexive verbs and the daily routine, and the se of \"each other\" (A gente se vê). pt29 compares (mais / menos … do que, melhor, pior, maior) and talks weather, with estar for now and fazer / chover for climate. pt30 adds the imperfect for the scene against the perfect of pt18–pt19 for events, with estava + -ndo from pt27, and ends stage 1 with a longer story the learner can retell. Spanish-interference notes: llámame, lo vi, ¿La conoces?, preguntar, voy a + verb, tomar for buses, buscar / procurar, me despierto, me acuerdo, ducharse, hace calor, llueve, mejor, estaba / tenía / iba. Units pt25–pt30 close stage 1: pt25 places me / te before the verb (already met in Pode me ajudar?, Me chamo, Te liguei) and teaches the two Brazilian habits that Spanish speakers miss — \"it\" left out (Vou levar) and spoken ele / ela as objects (Vi ele). pt26 turns vou + infinitive (Vou querer, Vou levar) into plans and invitations with the spoken Bora / Topo / Não vai dar. pt27 (estar + -ndo) is the form Brazilians use on the phone and in messages (Tô chegando!), and gives agora. pt28 extends me / se to reflexive verbs and the daily routine, and the se of \"each other\" (A gente se vê). pt29 compares (mais / menos … do que, melhor, pior, maior) and talks weather, with estar for now and fazer / chover for climate. pt30 adds the imperfect for the scene against the perfect of pt18–pt19 for events, with estava + -ndo from pt27, and ends stage 1 with a longer story the learner can retell. Spanish-interference notes: llámame, lo vi, ¿La conoces?, preguntar, voy a + verb, tomar for buses, buscar / procurar, me despierto, me acuerdo, ducharse, hace calor, llueve, mejor, estaba / tenía / iba. Units pt31–pt40: pt31 moves the everyday politeness (Valeu, Imagina, Foi mal, Não foi nada, Com licença, Boa tarde, Até amanhã, Igualmente, Tudo certo, Beleza) to week one, right after pt03, with only pt01–pt03 words around it; pt10 then reuses Boa tarde, Com licença and Desculpa. pt32 is mostly receptive: what staff ask at the till, answered by choosing one option. pt33 adds esse / essa and de + vehicle for buses, metro and Uber; pt34 reports problems with não está funcionando; pt35 says who you are on the phone with é, and reads WhatsApp abbreviations; pt36 uses the past already known and the subjectless \"they\" (Roubaram meu celular); pt37 sorts ser / ter / estar for describing people; pt38 makes -inho / -inha productive on the beach; pt39 softens requests with poderia / podia / queria / tinha and será que, and teaches the staff's polite imperfect for recognition; pt40 closes with acho que, porque / por isso / então and agreeing. Spanish-interference notes: gracias / perdón, para llevar / efectivo / propina, ese / coger, pasaporte / ducha / llave, ¿Diga?, robar / ladrón, pelo / ojos / llevar, -ito, podría / amable / molestar, creo que / estoy de acuerdo / tener razón.",
+ "rationale": "pt01–pt08 end with greetings, ser / estar, quero, tenho, numbers to 10, -ar verbs and vou / onde fica. pt09 comes first because repair phrases keep a real conversation going from week two, and Pode + infinitive is register-neutral. pt10 then makes ordering polite (quero sounds blunt; queria / vou querer / me vê) and reuses Pode + verb (Pode trazer a conta?). pt11 extends the numbers before age and family need them. pt12 teaches the possessives with dele / dela after the noun, the main trap for Spanish speakers (su → seu = your). pt13 makes question words productive, with the spoken word-last order. pt14 brings in the register system (o senhor / a senhora, dona + name) and the two \"we\"s; its they-form (-m) was previewed by moram in pt12. pt15 (days and times) and pt16 (gostar de + do / da) recycle a gente, na / no and the question words. Spanish-interference notes where a Spanish habit misleads: cerveja, suco, quarenta, tenho / anos, su / seu, quem, o que, mas / pero, el lunes / na segunda, me gusta / gostar de (and dinheiro, tenho in pt05). Units pt17–pt24: pt17 first gives the small words that keep a real conversation alive (reactions, né?, então, tipo, beleza), recycled in every later story. pt18 (regular past) and pt19 (irregular past in I / you-he-she pairs) let learners tell what happened, the commonest topic of small talk; a gente takes the he / she form in both. pt20 teaches spoken tem = there is (like Hebrew יש), needed for shops and places. pt21 builds on posso / pode (pt09, pt15) and preciso (pt14) with + infinitive, adds tenho que and the very spoken dá pra / não dá, and tive que from pt19. pt22 (food shopping) reuses tem, mais and meia (pt11) for quantities; pt23 (getting around) teaches the spoken imperative, already met in Segue em frente (pt08); pt24 (it hurts) reuses estar com (pt05) and precisa + verb (pt21), and adds acho que and melhor. Spanish-interference notes: ¿En serio?, hablé / habló, fue, hizo, tuve, vio, dijo, hay, tengo que, queso / huevos / manzana, autobús, tomar / coger, bajar, doblar, me duele, enfermo. Units pt25–pt30 close stage 1: pt25 places me / te before the verb (already met in Pode me ajudar?, Me chamo, Te liguei) and teaches the two Brazilian habits that Spanish speakers miss — \"it\" left out (Vou levar) and spoken ele / ela as objects (Vi ele). pt26 turns vou + infinitive (Vou querer, Vou levar) into plans and invitations with the spoken Bora / Topo / Não vai dar. pt27 (estar + -ndo) is the form Brazilians use on the phone and in messages (Tô chegando!), and gives agora. pt28 extends me / se to reflexive verbs and the daily routine, and the se of \"each other\" (A gente se vê). pt29 compares (mais / menos … do que, melhor, pior, maior) and talks weather, with estar for now and fazer / chover for climate. pt30 adds the imperfect for the scene against the perfect of pt18–pt19 for events, with estava + -ndo from pt27, and ends stage 1 with a longer story the learner can retell. Spanish-interference notes: llámame, lo vi, ¿La conoces?, preguntar, voy a + verb, tomar for buses, buscar / procurar, me despierto, me acuerdo, ducharse, hace calor, llueve, mejor, estaba / tenía / iba. Units pt25–pt30 close stage 1: pt25 places me / te before the verb (already met in Pode me ajudar?, Me chamo, Te liguei) and teaches the two Brazilian habits that Spanish speakers miss — \"it\" left out (Vou levar) and spoken ele / ela as objects (Vi ele). pt26 turns vou + infinitive (Vou querer, Vou levar) into plans and invitations with the spoken Bora / Topo / Não vai dar. pt27 (estar + -ndo) is the form Brazilians use on the phone and in messages (Tô chegando!), and gives agora. pt28 extends me / se to reflexive verbs and the daily routine, and the se of \"each other\" (A gente se vê). pt29 compares (mais / menos … do que, melhor, pior, maior) and talks weather, with estar for now and fazer / chover for climate. pt30 adds the imperfect for the scene against the perfect of pt18–pt19 for events, with estava + -ndo from pt27, and ends stage 1 with a longer story the learner can retell. Spanish-interference notes: llámame, lo vi, ¿La conoces?, preguntar, voy a + verb, tomar for buses, buscar / procurar, me despierto, me acuerdo, ducharse, hace calor, llueve, mejor, estaba / tenía / iba. Units pt31–pt40: pt31 moves the everyday politeness (Valeu, Imagina, Foi mal, Não foi nada, Com licença, Boa tarde, Até amanhã, Igualmente, Tudo certo, Beleza) to week one, right after pt03, with only pt01–pt03 words around it; pt10 then reuses Boa tarde, Com licença and Desculpa. pt32 is mostly receptive: what staff ask at the till, answered by choosing one option. pt33 adds esse / essa and de + vehicle for buses, metro and Uber; pt34 reports problems with não está funcionando; pt35 says who you are on the phone with é, and reads WhatsApp abbreviations; pt36 uses the past already known and the subjectless \"they\" (Roubaram meu celular); pt37 sorts ser / ter / estar for describing people; pt38 makes -inho / -inha productive on the beach; pt39 softens requests with poderia / podia / queria / tinha and será que, and teaches the staff's polite imperfect for recognition; pt40 closes with acho que, porque / por isso / então and agreeing. Spanish-interference notes: gracias / perdón, para llevar / efectivo / propina (a bribe, not a tip), ese / coger, pasaporte / ducha / llave, ¿Diga?, robar / ladrón, pelo / ojos / llevar, -ito, podría / amable / molestar, creo que / estoy de acuerdo / tener razón.",
  "characters": "Dani: Israeli man, 32, a student who works from home, learning Portuguese in a Brazilian beach city. Ana: Brazilian, from here, 25 (or so she says), Dani's friend; her brother Rafa (married, two children) lives in São Paulo; her mother is dona Lúcia (revealed in pt12). Pedro: Dani's friend, never has money, can't dance, likes Ana. dona Lúcia: older woman who runs the café. New in this block: Rafa (pt12–pt13), Carla (a visitor from São Paulo, pt14). New in pt17–pt24: Pedro works at a beach bar at weekends (pt20), which is why he suddenly has money; seu Jorge, the fruit and vegetable seller at the feira who likes dona Lúcia (pt22); dona Rosa, a passenger on the bus (pt23). Carla (from São Paulo) is back in town, staying at the hotel near Dani (pt20–pt23). New in pt25–pt30: no new people. Pedro and Carla are seen together at the beach (pt25), Pedro moves his party to Sunday so Ana can come (pt26–pt27); dona Lúcia opens the café at six and seu Jorge comes every morning for her coffee (pt28) — and in pt30 he is out with her in his car at eleven at night, news to her daughter Ana. Carla goes home to São Paulo (pt29) and back for a day on the beach with Dani (pt30). New in pt31–pt40: Bia, the cashier at the pay-by-weight place on the beach (pt32); Marcos, Carla's brother in São Paulo (pt35). Dani goes to São Paulo to see Carla (pt33–pt37): the bus driver forgets him, Pedro books his hotel in his own name for one night, his phone is stolen and he leaves his backpack (passport inside) in a taxi; the driver brings it to the police station. Back home: a beach day where Pedro's \"quick dip\" ends with a girl in sunglasses (pt38); seu Jorge back from São Paulo with dona Lúcia at the café (pt39); and the Rio-or-São-Paulo argument where Dani decides to stay in Brazil another year (pt40). pt31 (taught after pt03) uses only Dani, Ana and Pedro: Pedro knocks over Ana's chocolate and makes up with a pizza for her alone.",
  "units": [
   {
@@ -29,11 +29,15 @@
     "até — until (até amanhã)",
     "amanhã — tomorrow",
     "logo — soon (até logo; in an alternative)",
-    "beleza — beauty; OK, cool"
+    "beleza — beauty; OK, cool",
+    "final — end (bom final de semana; in an alternative)",
+    "pra — for, spoken para (pra você também; in an alternative)",
+    "para — for (in an alternative)",
+    "também — too, also (in an alternative)"
    ],
    "items": [
     "Boa tarde, tudo bem? — Good afternoon, how are you?",
-    "Tudo certo! — All sorted! (everything's fine)",
+    "Tudo certo! — All sorted!",
     "Valeu! — Thanks! (casual)",
     "Muito obrigado! — Thank you very much! (man speaking) [g:m]",
     "Muito obrigada! — Thank you very much! (woman speaking) [g:f]",
@@ -1192,7 +1196,7 @@
    "title_he": "בקופה",
    "topic": "eating out",
    "situation": "Paying in Brazil: what the cashier and the waiter ask (to go or here, debit or credit, how you pay, the PIN, the tax number on the receipt, the 10% service, pay-by-weight food, pay at the till) — understood, not produced — and the learner's answers: to go, credit, cash, Pix, the bill, split it, keep the change.",
-   "pattern": "Receptive k:'r' staff questions, most of them either-or questions answered by choosing (Pra viagem. / No crédito.); paying with no + the means (no cartão, no débito, no Pix) but em dinheiro; calling a waiter moço / moça. Spanish para llevar / efectivo / propina contrasted.",
+   "pattern": "Receptive k:'r' staff questions, most of them either-or questions answered by choosing (Pra viagem. / No crédito.); paying with no + the means (no cartão, no débito, no Pix) but em dinheiro; calling a waiter moço / moça. Spanish para llevar / efectivo contrasted; a tip is a gorjeta (os dez por cento on the bill), never propina, which in Portuguese is a bribe.",
    "new_vocab": [
     "débito — debit",
     "crédito — credit",
@@ -1208,7 +1212,6 @@
     "cento — hundred (por cento = per cent)",
     "moço — young man; waiter",
     "traz — bring (in an alternative)",
-    "moça — young woman; waitress",
     "comida — food",
     "pesar — to weigh",
     "prato — plate, dish",
@@ -1223,14 +1226,14 @@
     "Pra viagem ou pra comer aqui? — To go, or to eat here? (the cashier asks) [k:r]",
     "Pra viagem, por favor. — To go, please.",
     "Débito ou crédito? — Debit or credit? (at the card machine) [k:r]",
-    "No crédito, por favor. — On credit, please.",
+    "No crédito, por favor. — Credit, please. (choosing at the card machine)",
     "Vai pagar como? — How are you paying? (the cashier asks) [k:r]",
     "Posso pagar no Pix? — Can I pay by Pix?",
     "Em dinheiro. — In cash.",
     "Pode digitar a senha. — You can key in your PIN. (at the card machine) [k:r]",
     "CPF na nota? — Your tax number on the receipt? (the cashier asks) [k:r]",
     "Pode incluir os dez por cento? — Shall I add the 10% service? (the waiter asks) [k:r]",
-    "Moço, a conta, por favor! — Excuse me, the bill, please! (calling a waiter)",
+    "Moço, a conta, por favor! — Young man, the bill, please! (calling a waiter, whatever his age)",
     "É comida por quilo: pode pesar o prato ali. — The food is by weight: weigh your plate over there. (the waiter explains) [k:r]",
     "Pode pagar no caixa. — You pay at the till. (the waiter says) [k:r]",
     "Dá pra dividir a conta? — Can we split the bill?",
@@ -1362,7 +1365,7 @@
    "title_he": "הלו? מי זה?",
    "topic": "phone",
    "situation": "On the phone and on WhatsApp: answering, saying who you are, asking who is calling, asking for someone who is out, leaving a message, a wrong number, a dropped call, a dead battery; voice messages; reading the usual text abbreviations.",
-   "pattern": "On the phone you are é / aqui é + name, never sou; estar alone = to be in; pedir pra + person + verb. Text abbreviations (vc, tb, hj, pq, blz, vlw, kkk) as receptive k:'r' items with say. Spanish ¿Diga? / ¿De parte de quién? contrasted.",
+   "pattern": "On the phone you are é / aqui é + name, not sou + name (but Sou eu! = it's me), with o before a man's name and a before a woman's (a g:m / g:f pair); estar alone = to be in; pedir pra + person + verb. Text abbreviations (vc, tb, hj, pq, blz, vlw, kkk) as receptive k:'r' items with say. Spanish ¿Diga? / ¿De parte de quién? contrasted.",
    "new_vocab": [
     "alô — hello (on the phone)",
     "recado — message (passed on)",
@@ -1388,7 +1391,8 @@
    "items": [
     "Alô? — Hello? (answering the phone)",
     "Quem fala? — Who's speaking?",
-    "Oi, aqui é o Dani. — Hi, it's Dani here.",
+    "Oi, aqui é o Dani. — Hi, it's Dani here. (man speaking) [g:m]",
+    "Oi, aqui é a Dani. — Hi, it's Dani here. (woman speaking) [g:f]",
     "O Pedro está? — Is Pedro there? (on the phone)",
     "Ele não está agora. — He's not in right now.",
     "Quer deixar recado? — Do you want to leave a message? (on the phone) [k:r]",
@@ -1437,7 +1441,8 @@
     "cuidado — careful!",
     "ladrão — thief",
     "boletim — report (boletim de ocorrência)",
-    "ocorrência — incident (boletim de ocorrência = police report)"
+    "ocorrência — incident (boletim de ocorrência = police report)",
+    "deixei — I left (something somewhere; in an alternative)"
    ],
    "items": [
     "Socorro! — Help! (in an emergency)",
@@ -1533,7 +1538,7 @@
    "title_he": "יום בחוף",
    "topic": "weekend",
    "situation": "A day at a Brazilian beach: coconut water and a cold beer, renting a chair and an umbrella, sunscreen, a dip, a rough sea, the shade, a walk, asking someone to watch your things, the sunset.",
-   "pattern": "The diminutive -inho / -inha, for friendliness more than size (cervejinha, geladinha, rapidinho, pouquinho with c → qu); bem + adjective; dar um / dar uma + noun (dar um mergulho, dar uma volta). Spanish -ito contrasted.",
+   "pattern": "The diminutive -inho / -inha, for friendliness more than size (cervejinha, geladinha, rapidinho, pouquinho with c → qu; -zinho after a stressed vowel: cafezinho, pezinho); bem + adjective; dar um / dar uma + noun (dar um mergulho, dar uma volta). Spanish -ito contrasted.",
    "new_vocab": [
     "coco — coconut",
     "cervejinha — a (nice) beer",
@@ -1560,7 +1565,8 @@
     "cuidar — to look after (in an alternative)",
     "das — of the (fem. plural; in an alternative)",
     "lindo — beautiful",
-    "rapidinho — very quickly"
+    "rapidinho — very quickly",
+    "moça — young woman; waitress (Moça, uma água de coco…; in an alternative — met in pt32's drill)"
    ],
    "items": [
     "Uma água de coco, por favor. — A coconut water, please.",
@@ -1591,7 +1597,7 @@
    "title_en": "Could you…?",
    "title_he": "תוכל…?",
    "topic": "favours",
-   "situation": "Asking very politely: could you help me, take a photo of us, speak more slowly, close the window; I'd like to know if…; would it be possible to change rooms; could you possibly lend me…; sorry to bother you; that's very kind; and the polite past of staff (Era só isso? Estava tudo bom? O senhor tinha reserva?).",
+   "situation": "Asking very politely: could you help me, take a photo of us, speak more slowly, close the window; I'd like to know if…; would it be possible to change rooms; could you possibly lend me…; sorry to bother you; that's very kind; the polite past of staff (Era só isso? O senhor tinha reserva?), and Estava tudo bom? after a meal.",
    "pattern": "Softening by moving the verb back: pode → poderia / podia, quero → queria (queria saber se…), tem → tinha (Vocês tinham…?), seria possível…?, será que…?; the staff's polite imperfect as receptive k:'r' items. Spanish podría / amable / molestar contrasted.",
    "new_vocab": [
     "poderia — could",
@@ -1615,7 +1621,8 @@
     "sua — your (in an alternative)",
     "parte — part (da sua parte; in an alternative)",
     "tinham — (you) had; would you have",
-    "teriam — would (you) have (in an alternative)"
+    "teriam — would (you) have (in an alternative)",
+    "gentileza — kindness (que gentileza!; in an alternative)"
    ],
    "items": [
     "Você poderia me ajudar? — Could you help me?",

@@ -1000,6 +1000,7 @@ dividiu divida dividido aviso avisou avise avisei demorar demoro demorou demore 
 funcionou desligar desliga desligado porteira porteiros recados enganos enganei enganou ligações áudios roubar roubou rouba
 roubada roubei assaltar assalto assaltaram cuida ladra boletins ocorrências cacheada barbas geladinho protetores delícias
 mergulhar empresta empresto emprestou empreste incomoda incomodo incomodou concorda concordar concordou certezas depender dependeu
+gentilezas pezinho pezinhos propinas
 gracias perdón perdon perdona robar robaron robo ladrón ambulancia ese esa esos esas autobús autobus cabello ojos ojo rojo roja
 gorra gafas llevando silla sombrilla helada helado cervecita podría podria ventana amable molestar molesta prestar cargador creo
 cree crees prefiero razón acuerdo opinión pienso tarjeta efectivo propina cuenta llevar ducha llave toalla pasaporte reservación

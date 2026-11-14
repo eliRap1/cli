@@ -5212,7 +5212,12 @@ export default {
     "t": "Ma ho il telefono scarico! Ti chiamo dal telefono di un bar.",
     "en": "But my phone's dead! I'm calling you from a bar's phone.",
     "he": "אבל נגמרה לי הסוללה! אני מתקשר אליך מהטלפון של בר.",
-    "use": true
+    "use": true,
+    "alt": [
+     "Ma ho la batteria scarica! Ti chiamo dal telefono di un bar.",
+     "Ma il telefono è scarico! Ti chiamo dal telefono di un bar.",
+     "Ma ho il cellulare scarico! Ti chiamo dal telefono di un bar."
+    ]
    },
    {
     "who": "Dani",
@@ -5904,10 +5909,13 @@ export default {
    },
    {
     "who": "Cameriere",
-    "t": "Mi dispiace, stasera non ci sono posti liberi. Sarebbe meglio prenotare.",
-    "en": "I'm sorry, there are no free tables tonight. It would be better to book.",
-    "he": "מצטער, הערב אין מקומות פנויים. עדיף להזמין מקום מראש.",
-    "use": true
+    "t": "Mi dispiace, stasera non ci sono posti liberi. La prossima volta sarebbe meglio prenotare.",
+    "en": "I'm sorry, there are no free tables tonight. Next time it would be better to book.",
+    "he": "מצטער, הערב אין מקומות פנויים. בפעם הבאה עדיף להזמין מקום מראש.",
+    "use": true,
+    "alt": [
+     "Mi dispiace, stasera non ci sono posti liberi. La prossima volta sarebbe meglio fare una prenotazione."
+    ]
    },
    {
     "who": "Luca",
