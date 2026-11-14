@@ -94,6 +94,14 @@ async function seed(page, { ui = 'en', theme = 'light', ext = {}, minutes = 10 }
         cs.intro[it.id] = now - 15 * DAY;
         for (const ty of ['c', 'p']) cs.cards[`${it.id}|${ty}`] = { s: 40, d: 5, due: now + 20 * DAY, last: now - 10 * DAY, reps: 4, lapses: 0 };
       }
+      // "Nothing due" includes the units' grammar drills and their message to answer (the early units have
+      // them since the back-fill): every drill met and not due, every message answered and not due — else
+      // drills and a reply would open the session, not what the slots plan.
+      for (const d of u.drillItems || []) {
+        cs.intro[d.id] = now - 14 * DAY;
+        cs.cards[`${d.id}|p`] = { s: 40, d: 5, due: now + 20 * DAY, last: now - 10 * DAY, reps: 4, lapses: 0 };
+      }
+      if (u.reply) ((cs.ext.reply ||= { cards: {}, last: now - 10 * DAY }).cards[u.id] = { s: 20, d: 5, due: now + 20 * DAY, last: now - 10 * DAY, reps: 2, lapses: 0 });
     }
     const st = { v: 1, ui, onboarded: true, course: 'es', settings: { minutes, strictAccents: false, rate: 1, voices: {}, theme, audio: true, mic: false, aiKey: '', aiModel: '' },
       courses: { es: cs }, days: { [dayKey(now)]: { ms: 0, n: 0, ok: 0, new: 99, newBy: { es: 99 }, by: {} } }, log: [], milestones: {}, plan: null, backupAt: now };
@@ -434,8 +442,17 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
     for (let i = 0; i < 12 && !fb; i++) {
       await page.locator('.s-body > *').first().waitFor();
       if (await page.locator('.summary').count()) break;
+      // (a heard question answered in your own words — answer-it, which solid cards of items with rejoinders
+      // now come as, early units included — has no sentence to say after the voice: no record button in its
+      // feedback, and on to the next step)
+      const answerIt = await page.locator('.s-body .answer-q').count() > 0;
       await page.locator('.s-foot .btn').first().click();
       fb = await page.locator('.fb').waitFor({ timeout: 3000 }).then(() => true, () => false);
+      if (fb && answerIt) {
+        check(await page.locator('.fb .rec-box').count() === 0, `${ui}: record and compare offered after a question answered in your own words`);
+        await page.locator('.s-foot .btn.primary').click();
+        fb = false;
+      }
     }
     if (!fb) { errors.push(`${ui}: no feedback after a sentence said`); await page.close(); continue; }
     const inFb = page.locator('.fb .rec-box');

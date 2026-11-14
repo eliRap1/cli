@@ -53,7 +53,10 @@ const fakes = () => {
   // session saves itself when the page goes: leave it first, so it does not overwrite the new state.)
   const setup = async (opts) => { await page.goto('about:blank'); await page.goto(base); await page.locator('#app > *').first().waitFor(); return write(opts); };
   // ext: the course's package data (cs.ext); allDrills: every transformation drill already met, none due.
-  const write = (opts) => page.evaluate(async ({ DAY, course, ui, theme, me, cards = {}, miss, intro, profile, forget = [], ext = {}, allDrills = false }) => {
+  // fresh: a unit whose drills (unless allDrills) and message are new today, every other unit's drills met and
+  // messages answered, none due (the early units have both since they were back-filled, and would otherwise come
+  // first in teaching order).
+  const write = (opts) => page.evaluate(async ({ DAY, course, ui, theme, me, cards = {}, miss, intro, profile, forget = [], ext = {}, allDrills = false, fresh = '' }) => {
     const { COURSES } = await import('./js/courses.js');
     const c = COURSES[course];
     const now = Date.now();
@@ -67,7 +70,16 @@ const fakes = () => {
       }
       cs.stories = { ...(cs.stories || {}), [u.id]: { ts: now - 40 * DAY, ok: 3, n: 3 } };
     }
-    if (allDrills) for (const it of c.drillItems) { cs.intro[it.id] = now - 50 * DAY; cs.cards[`${it.id}|p`] = { s: 40, d: 5, due: now + 20 * DAY, last: now - 20 * DAY, reps: 5, lapses: 0 }; }
+    if (allDrills || fresh) for (const it of c.drillItems) {
+      if (!allDrills && it.id.split(':')[0] === fresh) continue;
+      cs.intro[it.id] = now - 50 * DAY; cs.cards[`${it.id}|p`] = { s: 40, d: 5, due: now + 20 * DAY, last: now - 20 * DAY, reps: 5, lapses: 0 };
+    }
+    if (fresh) {
+      const box = (cs.ext.reply ||= {});
+      box.cards ||= {};
+      if (!Number.isFinite(box.last)) box.last = now - 10 * DAY;
+      for (const u of c.units) if (u.reply && u.id !== fresh) box.cards[u.id] ||= { s: 20, d: 5, due: now + 20 * DAY, last: now - 10 * DAY, reps: 2, lapses: 0 };
+    }
     // (items not met yet: the answers of a heard question, so it is recalled rather than answered)
     for (const id of forget) { delete cs.intro[id]; delete cs.cards[id + '|c']; delete cs.cards[id + '|p']; }
     for (const [id, k] of Object.entries(cards)) { cs.cards[id] = { s: 5, d: 5, due: now - 3600e3, last: now - 6 * DAY, reps: 6, lapses: 0, ...k }; cs.intro[id.slice(0, -2)] = now - 50 * DAY; }
@@ -329,7 +341,7 @@ const fakes = () => {
   const drillOnScreen = async () => { const from = flat(await page.locator('.drill-from').innerText()); return fr.drills.find((x) => from.includes(flat(x.from))); };
   for (const [ui, theme] of [['en', 'light'], ['he', 'dark']]) {
     // (a learner who speaks well: drills are written; no message to answer today)
-    await setup({ course: 'fr', ui, theme, intro: fr.n9, profile: { listen: 0, read: 0, speak: 2, write: 0 }, ext: { reply: { cards: {}, last: Date.now() } } });
+    await setup({ course: 'fr', ui, theme, intro: fr.n9, fresh: 'fr09', profile: { listen: 0, read: 0, speak: 2, write: 0 }, ext: { reply: { cards: {}, last: Date.now() } } });
     await open('session');
     if (!(await page.locator('.drill').count())) { errors.push(`${ui}: the day does not start with the released drills`); await shot('d-fail-' + ui); continue; }
     const d = await drillOnScreen();
@@ -368,7 +380,7 @@ const fakes = () => {
     if (d2 && !(cs.cards[d2.id + '|p']?.reps === 1 && cs.cards[d2.id + '|p'].due > Date.now())) errors.push(`${ui}: the right drill was not graded`);
   }
   // …and said: a learner who writes well gets the drill to say
-  await setup({ course: 'fr', intro: fr.n9, profile: { listen: 0, read: 0, speak: 0, write: 2 }, ext: { reply: { cards: {}, last: Date.now() } } });
+  await setup({ course: 'fr', intro: fr.n9, fresh: 'fr09', profile: { listen: 0, read: 0, speak: 0, write: 2 }, ext: { reply: { cards: {}, last: Date.now() } } });
   await open('session');
   if (!(await page.locator('.drill .mic, .drill ~ * .mic').count()) && !(await page.locator('.mic').count())) errors.push('a drill for a learner who writes well is not said');
   else {
@@ -385,7 +397,7 @@ const fakes = () => {
   // 7. A message to answer in writing (B10): heard and shown, its meaning one tap away, the task in the
   // interface language; then the models and the learner's own comparison, which reschedules it.
   for (const [ui, theme] of [['en', 'light'], ['he', 'dark']]) {
-    await setup({ course: 'fr', ui, theme, intro: fr.all, allDrills: true });
+    await setup({ course: 'fr', ui, theme, intro: fr.all, allDrills: true, fresh: 'fr09' });
     await open('session');
     if (!(await reach('.card.reply', 10))) { errors.push(`${ui}: no message to answer`); await shot('r-fail-' + ui); continue; }
     const card = await page.locator('.card.reply').innerText();
@@ -412,7 +424,7 @@ const fakes = () => {
     if (!(rc && rc.reps === 1 && rc.due >= Date.now() + 2 * DAY && cs.ext.reply.last > Date.now() - 60000)) errors.push(`${ui}: the message was not rescheduled: ${JSON.stringify(cs.ext?.reply)}`);
   }
   // nothing written: the models, and only "Continue"
-  await setup({ course: 'fr', intro: fr.all, allDrills: true });
+  await setup({ course: 'fr', intro: fr.all, allDrills: true, fresh: 'fr09' });
   await open('session');
   if (await reach('.card.reply', 10)) {
     await page.locator('.s-foot .btn.primary').click();

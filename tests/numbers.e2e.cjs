@@ -69,6 +69,14 @@ async function seed(page, { ui = 'en', theme = 'light', course = 'es', upTo = 'e
         cs.intro[it.id] = now - 20 * DAY;
         for (const ty of ['c', 'p']) cs.cards[`${it.id}|${ty}`] = { s: 40, d: 5, due: now + 20 * DAY, last: now - 10 * DAY, reps: 4, lapses: 0 };
       }
+      // "Nothing due" includes the units' grammar drills and their message to answer (the early units have
+      // them since the back-fill): every drill met and not due, every message answered and not due — else
+      // drills and a reply would fill the plan and the fillers would never be reached.
+      for (const d of u.drillItems || []) {
+        cs.intro[d.id] = now - 9 * DAY;
+        cs.cards[`${d.id}|p`] = { s: 40, d: 5, due: now + 20 * DAY, last: now - 9 * DAY, reps: 4, lapses: 0 };
+      }
+      if (u.reply) ((cs.ext.reply ||= { cards: {}, last: now - 9 * DAY }).cards[u.id] = { s: 20, d: 5, due: now + 20 * DAY, last: now - 9 * DAY, reps: 2, lapses: 0 });
     }
     const cards = {};
     for (const s of sources(c)) cards[s.id] = { s: 10, d: 5, due: now + 10 * DAY, last: now - 3600e3, reps: 1, lapses: 0 };

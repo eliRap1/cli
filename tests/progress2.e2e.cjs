@@ -91,6 +91,24 @@ const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('da
 const shot = (page, n) => (OUT ? page.screenshot({ path: `${OUT}/${n}.png`, animations: 'disabled', fullPage: true }) : null);
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
 const nav = async (page, hash) => { await page.evaluate((x) => { location.hash = x; }, hash); await page.waitForTimeout(150); };
+// How many units of the Spanish course list their situations (`cando`), of how many, and how many of the first
+// `met` in teaching order (the units the seed met) list none: read from the data, which content work changes
+// (the early units list theirs since they were back-filled).
+const candoCover = (page, met) => page.evaluate(async (met) => {
+  const { COURSES } = await import('./js/courses.js');
+  const { candoListed } = await import('./js/checkpoint.js');
+  const c = COURSES.es;
+  return { ...candoListed(c), bareMet: c.units.slice(0, met).filter((u) => !(u.cando || []).length).length };
+}, met);
+// A course part-way through listing its situations, whatever the data holds: in this page's copy of the course
+// only (a reload undoes it), the first `n` units in teaching order list none — as es01–es40 did before the
+// back-fill. n = 0 puts every list back.
+const stripCando = (page, n) => page.evaluate(async (n) => {
+  const { COURSES } = await import('./js/courses.js');
+  const c = COURSES.es;
+  window.__cando ||= c.units.map((u) => u.cando);
+  c.units.forEach((u, i) => { u.cando = i < n ? [] : window.__cando[i]; });
+}, n);
 // Heading levels on the screen: h1 first, and never a jump of more than one level down.
 const headingGap = (page) => page.evaluate(() => {
   const hs = [...document.querySelectorAll('#app h1, #app h2, #app h3, #app h4')].filter((e) => e.offsetParent !== null).map((e) => Number(e.tagName[1]));
@@ -144,11 +162,33 @@ async function run(browser, { ui, theme }) {
   const cando = page.locator('.cp-card', { has: page.locator('.cp-sit') });
   check(/(Situations covered|מצבים שכיסיתם): \d+ (of|מתוך) \d+/.test(await cando.innerText()), `${L}: no situations line`);
   check(await page.locator('.cp-cando.solid').count() >= 1, `${L}: no can-do statement ticked`);
-  // Only some Spanish units list their situations: the card says so, and the units met without a list are there by title.
-  const partial = await cando.locator('.cp-partial').innerText().catch(() => '');
-  check(he ? /בינתיים רק \d+ מתוך 61 היחידות/.test(partial) : /Only \d+ of the 61 units list their situations so far/.test(partial), `${L}: the situations count does not say it is partial: "${partial}"`);
-  const bareSum = await cando.locator('.cp-bare summary').innerText().catch(() => '');
-  check(/\(21\)/.test(bareSum) && await cando.locator('.cp-bare .cp-cando.bare').count() === 21, `${L}: the 21 units met without a list are not shown by title: "${bareSum}"`);
+  // Where only some units list their situations, the card says so, and the units met without a list are there
+  // by title; where every unit lists them (Spanish, since its early units were back-filled), nothing is called
+  // partial. First as the data is, then with a course part-way through (the first 21 units met list none).
+  const partialLine = (cover) => new RegExp(he ? `בינתיים רק ${cover.listed} מתוך ${cover.of} היחידות` : `Only ${cover.listed} of the ${cover.of} units list their situations so far`);
+  for (const strip of [0, 21]) {
+    if (strip) {
+      await stripCando(page, strip);
+      await nav(page, '#/');
+      await nav(page, '#/progress');
+      await page.locator('.stats').first().waitFor();
+    }
+    const cover = await candoCover(page, 22);
+    const partial = await cando.locator('.cp-partial').innerText().catch(() => '');
+    const bareSum = await cando.locator('.cp-bare summary').innerText().catch(() => '');
+    const bare = await cando.locator('.cp-bare .cp-cando.bare').count();
+    if (cover.listed < cover.of) {
+      check(partialLine(cover).test(partial), `${L}: the situations count does not say it is partial (${cover.listed} of ${cover.of} units list theirs): "${partial}"`);
+      check(cover.bareMet ? new RegExp(`\\(${cover.bareMet}\\)`).test(bareSum) && bare === cover.bareMet : !bareSum, `${L}: the ${cover.bareMet} units met without a list are not shown by title: "${bareSum}", ${bare}`);
+      check(!strip || cover.bareMet >= strip, `${L}: the fixture did not take the lists of ${strip} units met`);
+    } else {
+      check(!partial && !bareSum, `${L}: every unit lists its situations, yet the card says "${partial}" "${bareSum}"`);
+    }
+  }
+  await stripCando(page, 0);
+  await nav(page, '#/');
+  await nav(page, '#/progress');
+  await page.locator('.stats').first().waitFor();
   // Weak spots: the drill's rule (missed lately, or forgotten twice), not every card ever forgotten once.
   const weakTexts = await page.evaluate(async () => {
     const { COURSES } = await import('./js/courses.js');
@@ -256,8 +296,26 @@ async function run(browser, { ui, theme }) {
   await page.locator('.cp-end-home .btn').click();
   await page.locator('.cp-page').waitFor();
   check((await page.locator('.cp-page h1').innerText()).trim() === (he ? 'הקורס הושלם' : 'Course complete'), `${L}: course-complete title`);
-  // Every unit, those that list no situations yet by title, so the list is not shown as complete when it is not.
-  check(await page.locator('.cp-page .cp-cando').count() === 61 && await page.locator('.cp-page .cp-cando.bare').count() === 40, `${L}: the course end does not list every unit: ${await page.locator('.cp-page .cp-cando').count()}`);
+  // Every unit, those that list no situations yet by title, so the list is not shown as complete when it is not:
+  // as the data is (every Spanish unit lists its situations since the back-fill), then with the first 40 units in
+  // teaching order listing none (as es01–es40 did before it).
+  for (const strip of [0, 40]) {
+    if (strip) {
+      await stripCando(page, strip);
+      await nav(page, '#/');
+      await nav(page, '#/course-end');
+      await page.locator('.cp-page').waitFor();
+    }
+    const cover = await candoCover(page, 0);
+    const rows = await page.locator('.cp-page .cp-cando').count(), bare = await page.locator('.cp-page .cp-cando.bare').count();
+    check(rows === cover.of && bare === cover.of - cover.listed && (!strip || bare >= strip), `${L}: the course end does not list every unit (${strip} stripped): ${rows} of ${cover.of}, ${bare} by title, ${cover.of - cover.listed} expected`);
+    const byTitle = await page.locator('.cp-page .hint', { hasText: he ? 'מופיעות לפי השם' : 'are shown by their title' }).count();
+    check(byTitle === (cover.listed < cover.of ? 1 : 0), `${L}: the course end ${byTitle ? 'says' : 'does not say'} units are shown by title (${cover.listed} of ${cover.of} list their situations)`);
+  }
+  await stripCando(page, 0);
+  await nav(page, '#/');
+  await nav(page, '#/course-end');
+  await page.locator('.cp-page').waitFor();
   const coming = await page.locator('.cp-page .cp-card', { has: page.locator('h2', { hasText: he ? 'אם הקורס יגדל' : 'If the course grows' }) }).innerText().catch(() => '');
   check(he ? /אם יתווספו/.test(coming) : /If more units are added/.test(coming), `${L}: the course end promises new units: "${coming}"`);
   check(await page.locator('.cp-res li').count() >= 3 && /(could not check|לא יכולנו לבדוק)/.test(await page.locator('.cp-check').innerText()), `${L}: places to go on, unmarked`);

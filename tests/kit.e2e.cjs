@@ -289,7 +289,8 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   check(own.length === 2 && own[0].t === 'la sartén' && own[0].en === 'frying pan' && own[0].from === 'kit', '#/kit: own items ' + JSON.stringify(own));
   check(own.every((o) => st.courses.es.cards[`es-own:${o.key}|p`]), '#/kit: the own items have no cards');
   check(JSON.stringify((st.ext.outside || []).map((e) => [e.kind, e.min])) === '[["talk-real",30]]', '#/kit: minutes outside ' + JSON.stringify(st.ext.outside));
-  const today = dayKey(Date.now());
+  // (the app's own day key: its day runs 04:00 → 04:00, so between midnight and 4 a.m. it is not the calendar date)
+  const today = await page.evaluate(async () => (await import('./js/srs.js')).dayKey(Date.now()));
   check(st.days[today]?.kinds?.es?.['talk-real'] === 30 * 60000, '#/kit: the conversation is not booked as talk-real time');
   check(!st.days[today].ms && !st.days[today].by?.es, '#/kit: the conversation is booked as practice in the app: ' + JSON.stringify(st.days[today]));
   check(await page.getByRole('spinbutton', { name: 'Minutes talked' }).inputValue() === '' && await page.getByLabel('What you wanted to say').count() === 1, '#/kit: the form is not cleared after saving');

@@ -93,9 +93,18 @@ const fakes = () => {
 };
 
 // A learner of Spanish: units 1–2 met three weeks ago, everything solid and not due, except three cards due —
-// saying "Good morning" (production), the heard question "¿Cómo te llamas?" and understanding "Gracias" — and
-// the conversation of unit 1 heard five days ago.
-const DUE = ['es01:buenos_dias|p', 'es02:como_te_llamas|c', 'es01:gracias|c'];
+// saying "Good morning" (production), the heard question "¿Cómo te llamas?" and understanding a sentence — and
+// the conversation of unit 1 heard five days ago. The sentence to understand is read from the data (understood():
+// the first of units 1–2 with no rejoinders), set before the first seed: a statement with rejoinders is a question
+// to answer on a walk (as in Quick questions), and "Gracias", the sentence here before, has "De nada" now.
+const DUE = ['es01:buenos_dias|p', 'es02:como_te_llamas|c', null];
+const understood = (page) => page.evaluate(async () => {
+  const { COURSES } = await import('./js/courses.js');
+  const c = COURSES.es;
+  const it = c.units.slice(0, 2).flatMap((u) => u.items)
+    .find((i) => !['l', 'd', 'r'].includes(i.k) && i.en && !(c.replies[i.id] || []).length && !['es01:buenos_dias', 'es02:como_te_llamas'].includes(i.id));
+  return it.id + '|c';
+});
 async function seed(page, { ui = 'en', walk = null, ext = null, course = 'es', theme = 'light', due = DUE } = {}) {
   await page.evaluate(async ({ DAY, ui, walk, ext, course, theme, due }) => {
     const { COURSES } = await import('./js/courses.js');
@@ -157,6 +166,7 @@ const strings = (page) => page.evaluate(async () => (await import('./js/i18n.js'
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   await page.addInitScript(fakes);
   await page.goto(base);
+  DUE[2] = await understood(page);
   await seed(page);
   const S = await strings(page);
 
@@ -319,7 +329,7 @@ const strings = (page) => page.evaluate(async () => (await import('./js/i18n.js'
   // Noise is not graded: the comprehension card after it is never asked, and the next sentence to say (not due)
   // heard as noise changes nothing.
   await page.evaluate(() => { window.__say = 'xq zzv blorp'; window.__sayMs = 0; });
-  const due3 = JSON.stringify(st.courses.es.cards['es01:gracias|c']);
+  const due3 = JSON.stringify(st.courses.es.cards[DUE[2]]);
   for (let i = 0; i < 6; i++) {
     const kind = await page.locator('.wk-kind').innerText();
     if (/Say it in Spanish/.test(kind) && !/^1 of/.test(await page.locator('.wk-now .eyebrow').textContent())) break;
@@ -328,7 +338,7 @@ const strings = (page) => page.evaluate(async () => (await import('./js/i18n.js'
   }
   check(await until(page, () => /Not checked/.test(document.querySelector('.wk-status')?.textContent || ''), null, 9000), 'noise is not "not checked": ' + await statusText(page));
   const st3 = await stored(page);
-  check(JSON.stringify(st3.courses.es.cards['es01:gracias|c']) === due3, 'a sentence to understand was rescheduled');
+  check(JSON.stringify(st3.courses.es.cards[DUE[2]]) === due3, 'a sentence to understand was rescheduled');
   check(st3.log.length === 2, 'noise was logged as an answer: ' + JSON.stringify(st3.log));
   await endWalk(page);
   let sum = await page.locator('.wk-done').innerText();
