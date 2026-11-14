@@ -750,8 +750,7 @@ export default {
     "who": "Dani",
     "t": "Falo, sim! E você?",
     "en": "Yes, I do! And you?",
-    "he": "כן, מדבר! ואתה?",
-    "use": true
+    "he": "כן, מדבר! ואתה?"
    },
    {
     "who": "Pedro",
