@@ -995,4 +995,13 @@ topo topa topamos topam topei topou toparam topar tope topem topando bora vambor
 brincava brincar brinque brincando brincadeira brincadeiras tava tavam preocupo preocupa preocupam preocupei preocupou preocupar
 preocupe atraso atrasa atrasam atrasei atrasou atrasar atrase frio fria frios frias banho banhos
 preguntar pregunto pregunta preguntas preguntou había
+valer valem valeram valia valho desculpar desculpou débitos créditos digito digite digitou centos pesou pese divide divido
+dividiu divida dividido aviso avisou avise avisei demorar demoro demorou demore vaga reservar reservei documentos funcionar
+funcionou desligar desliga desligado porteira porteiros recados enganos enganei enganou ligações áudios roubar roubou rouba
+roubada roubei assaltar assalto assaltaram cuida ladra boletins ocorrências cacheada barbas geladinho protetores delícias
+mergulhar empresta empresto emprestou empreste incomoda incomodo incomodou concorda concordar concordou certezas depender dependeu
+gracias perdón perdon perdona robar robaron robo ladrón ambulancia ese esa esos esas autobús autobus cabello ojos ojo rojo roja
+gorra gafas llevando silla sombrilla helada helado cervecita podría podria ventana amable molestar molesta prestar cargador creo
+cree crees prefiero razón acuerdo opinión pienso tarjeta efectivo propina cuenta llevar ducha llave toalla pasaporte reservación
+mañana quién quien llamar mensaje engaño tambien coger
 `;

@@ -5,12 +5,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildCourse, namesOf, gapWord, otherGender, COURSES } from '../js/courses.js';
+import { buildCourse, namesOf, gapWord, otherGender, clozeOf, registerOwn, COURSES } from '../js/courses.js';
 import { checkTyped, checkSpoken, answerForms, words } from '../js/grade.js';
 import { dictationLine } from '../js/checkpoint.js';
 import { gradeTurn, groupsOf } from '../js/scenes.js';
 import { knownAfter, unknownIn, storyReport, castOf } from '../tools/known.mjs';
-import { intlProblems, lineAltProblems } from '../tools/validate.mjs';
+import { intlProblems, lineAltProblems, dictationProblems } from '../tools/validate.mjs';
 
 // ── Fixture courses, in the shape of data/<id>.js ─────────────────────────────────────────────────────────
 const PROFILE = { listen: 0, read: 0, speak: 0, write: 0 };
@@ -123,6 +123,22 @@ test('other wordings: a wording swapped in only where the item\'s words are a cl
   // a wording that only drops or adds words at its edge: only where the item's words are the whole sentence
   assert.ok(!es['Quiero un café con leche.'].alt.some((a) => /Quiero café/.test(a)), es['Quiero un café con leche.'].alt.join(' | '));
   assert.ok(es['¿Un café? Sí, gracias.'].alt.includes('¿Café? Sí, gracias.'));
+  // a clause hangs on the item with no comma too, as Spanish, Italian and Portuguese write it: "No sé si…" is never
+  // "No lo sé si…" — while a preposition after it is no clause ("Quiero un café para llevar")
+  const ES2 = buildCourse(raw('xs', 'es-ES', [['xs01', [
+    ['no_se', 'No sé.', "I don't know.", 'אני לא יודע/ת.', { alt: ['No lo sé.'] }],
+    ['me_gusta', 'Me gusta.', 'I like it.', 'אני אוהב/ת את זה.', { alt: ['Me encanta.'] }],
+    ['quiero_cafe', 'Quiero un café.', 'I want a coffee.', 'אני רוצה קפה.', { alt: ['Me gustaría un café.'] }],
+  ]]]), { words: [], stories: { xs01: story(['No sé si viene mañana.', 'No sé dónde está Luis.', 'Me gusta que vengas.', 'Quiero un café para llevar.']) } });
+  const es2 = transferOf(ES2, 'xs01');
+  assert.deepEqual(es2['No sé si viene mañana.'].alt, []);
+  assert.deepEqual(es2['No sé dónde está Luis.'].alt, []);
+  assert.ok(es2['Me gusta que vengas.'].alt.includes('Me encanta que vengas.'), 'a word for a word, anywhere');
+  assert.ok(es2['Quiero un café para llevar.'].alt.includes('Me gustaría un café para llevar.'), es2['Quiero un café para llevar.'].alt.join(' | '));
+  const IT2 = buildCourse(raw('xi', 'it-IT', [['xi01', [['non_lo_so', 'Non lo so.', "I don't know.", 'אני לא יודע/ת.', { alt: ['Non so.', 'Io non lo so.'] }]]]]),
+    { words: [], stories: { xi01: story(['Non so dove abita Marco.', 'Non so se viene domani.']) } });
+  assert.deepEqual(transferOf(IT2, 'xi01')['Non so dove abita Marco.'].alt, []);
+  assert.deepEqual(transferOf(IT2, 'xi01')['Non so se viene domani.'].alt, []);
 });
 
 // ── 3. tools/known.mjs: in German a capital is no name ───────────────────────────────────────────────────
@@ -139,6 +155,8 @@ test('known words: in German only the speakers of the course and numbers pass un
   const known = knownAfter(DE, 1), cast = castOf(DE);
   assert.deepEqual(unknownIn(DE, 'Ich habe 3 Kinder.', known, cast).unknown, ['habe', 'kinder'], 'a number passes, a noun does not');
   assert.deepEqual(unknownIn(DE, 'Julia wohnt in Hamburg.', known, cast).unknown, ['wohnt', 'hamburg']);
+  // a letter spelled out is no word to teach
+  assert.deepEqual(unknownIn(DE, 'Ich komme aus B, E, R, und dann A.', known, cast).unknown, ['dann'], 'und: heard in the story before');
   // elsewhere a capital after the first word of a sentence is a name
   const ES = buildCourse(raw('xs', 'es-ES', [['xs01', [['vivo', 'Vivo en Madrid.', 'I live in Madrid.', 'אני גר/ה במדריד.']]]]), { words: [], stories: {} });
   assert.deepEqual(unknownIn(ES, 'Vivo en Potsdam.', knownAfter(ES, 0)).unknown, []);
@@ -158,6 +176,11 @@ test('checkpoint dictation: never a line with a glossed word (a word never taugh
   const short = { lines: [L('El acueducto.'), L('Muy bonito.'), L('Mira el acueducto.')], gloss: { acueducto: {} } };
   assert.equal(dictationLine(course, short), 1);
   assert.equal(dictationLine(course, { lines: [L('El acueducto es alto.'), L('Mira el acueducto.')], gloss: { acueducto: {} } }), -1);
+  // the validator notes a text without a line to dictate, so its writers can add one
+  const lib = { lang: 'es-ES', library: [{ id: 'xsL001', ...src }, { id: 'xsL002', lines: [L('El acueducto es alto.'), L('Mira el acueducto.')], gloss: { acueducto: {} } }] };
+  const notes = dictationProblems(lib, dictationLine);
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /xsL002/);
   // the courses' texts: no dictation of a glossed word anywhere
   for (const c of Object.values(COURSES)) {
     for (const tx of c.library) {
@@ -201,6 +224,19 @@ test('a "no" before an answer: never where it makes another sentence — spoken 
     assert.equal(typed(c, input, answer), 'ok', `${c} typed: ${input}`);
     assert.equal(spoken(c, input.toLowerCase(), answer), true, `${c} spoken: ${input}`);
   }
+  // a greeting or a thanks before the "no" changes nothing: the pause must follow the "no" itself
+  for (const [c, input, answer] of [
+    ['es', 'Hola, no me gusta mucho.', 'Me gusta mucho.'], ['es', 'Vale, no me gusta mucho.', 'Me gusta mucho.'], ['es', 'Gracias, no me lo llevo.', 'Me lo llevo.'],
+    ['fr', "Bonjour, non j'aime le fromage.", "J'aime le fromage."], ['it', 'Ciao, no mi piace molto.', 'Mi piace molto.'],
+    ['pt', 'Oi, não gosto muito.', 'Gosto muito.'], ['pt', 'Obrigado, não gosto muito.', 'Gosto muito.'], ['de', 'Hallo, nein ich habe Zeit.', 'Ich habe Zeit.'],
+  ]) {
+    assert.equal(typed(c, input, answer), 'wrong', `${c} typed: ${input}`);
+    assert.equal(spoken(c, input, answer), false, `${c} heard with its commas: ${input}`);
+  }
+  for (const [c, input, answer] of [['es', 'Hola, no, me gusta mucho.', 'Me gusta mucho.'], ['pt', 'Oi, não, gosto muito.', 'Gosto muito.'], ['de', 'Hallo, nein, ich habe Zeit.', 'Ich habe Zeit.']]) {
+    assert.equal(typed(c, input, answer), 'ok', `${c} typed: ${input}`);
+  }
+  assert.equal(typed('pt', 'Nao, gosto muito.', 'Gosto muito.'), 'accent', 'the "no" without its accent, with its pause');
   // …and "No, gracias" refuses what "Gracias" accepts, with the comma or not
   for (const [c, input, answer] of [['es', 'No, gracias', 'Gracias.'], ['fr', 'Non, merci', 'Merci.'], ['de', 'Nein, danke', 'Danke.']]) assert.equal(typed(c, input, answer), 'wrong', input);
 });
@@ -211,6 +247,10 @@ test('a "no" before an answer in a scene: a turn\'s answer with a "no" before it
   assert.equal(gradeTurn(C, scene, 0, 'No me gusta mucho', { typed: true }).ok, false);
   assert.equal(gradeTurn(C, scene, 0, ['no me gusta mucho']).ok, false);
   assert.deepEqual([gradeTurn(C, scene, 0, 'No, me gusta mucho.', { typed: true }).group, gradeTurn(C, scene, 0, ['no me gusta']).group], [0, 1]);
+  assert.equal(gradeTurn(C, scene, 0, 'Hola, no me gusta mucho.', { typed: true }).ok, false, 'a greeting before the "no"');
+  assert.equal(gradeTurn(C, scene, 0, 'Hola, no, me gusta mucho.', { typed: true }).group, 0);
+  const cafe = COURSES.es.scenes.find((x) => x.id === 'es-cafe');
+  if (cafe) assert.equal(gradeTurn(COURSES.es, cafe, 0, 'Hola, no quiero un café.', { typed: true }).ok, false, 'es-cafe');
   // every scene of the five spoken courses, heard (one answer a turn: the probe is slow): a no before a listed answer
   // that is not negated is taken only by a group that lists an answer with that very "no" itself ("No, prefiero el
   // dinero.": the scene's own words, which a recogniser cannot tell from "No prefiero el dinero")
@@ -248,14 +288,18 @@ test('a greeting or an "OK" before an answer is forgiven like "please" — never
     ['it', 'Ciao, come stai?', 'Come stai?'], ['it', 'Va bene, a domani.', 'A domani.'],
     ['pt', 'Oi, tudo bem?', 'Tudo bem?'], ['pt', 'Olá, tudo bem?', 'Tudo bem?'], ['pt', 'Bom dia, um café.', 'Um café.'], ['pt', 'Boa tarde, um café.', 'Um café.'],
     ['pt', 'Boa noite, a conta, por favor.', 'A conta, por favor.'], ['pt', 'Tá, vamos lá.', 'Vamos lá.'], ['pt', 'Beleza, vamos lá.', 'Vamos lá.'],
+    ['pt', 'Beleza vamos lá', 'Vamos lá.'], ['es', 'Buenas quiero un café', 'Quiero un café.'], ['es', 'Vale quiero un café', 'Quiero un café.'],
+    ['es', 'De acuerdo, con mi madre.', 'Con mi madre.'], ['es', 'De acuerdo nos vemos mañana', 'Nos vemos mañana.'],
   ]) {
     const r = pol(c, input, answer);
     assert.ok(r.result === 'ok' || r.result === 'accent', `${c}: "${input}" for "${answer}": ${r.result}`);
     assert.equal(r.note?.code, 'polite', input);
   }
   for (const [c, input, answer, why] of [
-    ['es', 'Vale diez euros', 'Diez euros.', '"it costs ten euros"'], ['es', 'Buenas ideas', 'Ideas.', 'an adjective'], ['pt', 'Tá muito cansado', 'Muito cansado.', '"he is very tired"'],
-    ['pt', 'Beleza vamos lá', 'Vamos lá.', 'no pause'],
+    ['es', 'Vale diez euros', 'Diez euros.', '"it costs ten euros"'], ['es', 'Vale 10 euros', 'Diez euros.', 'in digits'], ['es', 'Vale un euro', 'Un euro.', '"it costs a euro"'],
+    ['es', 'Vale mucho dinero', 'Mucho dinero.', 'an amount'], ['es', 'Buenas ideas', 'Ideas.', 'an adjective'], ['pt', 'Tá muito cansado', 'Muito cansado.', '"he is very tired"'],
+    ['pt', 'Tá vamos lá', 'Vamos lá.', 'tá with no pause'], ['es', 'De acuerdo con mi madre.', 'Con mi madre.', '"as my mother says"'],
+    ['fr', "D'accord avec mon frère.", 'Avec mon frère.', '"in agreement with my brother"'],
     ['es', 'Hola, buenas tardes.', 'Buenas tardes.', 'the answer is a greeting'], ['es', 'Hola, hola.', 'Hola.', 'the answer itself'],
     ['es', 'Vale, de acuerdo.', 'De acuerdo.', 'the answer is an OK'], ['de', 'Hallo, guten Tag.', 'Guten Tag.', 'a greeting'], ['fr', 'Salut, bonjour.', 'Bonjour.', 'a greeting'],
     ['it', 'Ciao, buongiorno.', 'Buongiorno.', 'a greeting'], ['pt', 'Oi, bom dia.', 'Bom dia.', 'a greeting'], ['pt', 'Tá, tá bom.', 'Tá bom.', 'the answer is an OK'],
@@ -263,6 +307,10 @@ test('a greeting or an "OK" before an answer is forgiven like "please" — never
   // heard: a greeting needs no comma (it changes nothing), the words that would change the sentence are not taken
   assert.equal(checkSpoken(['hola quiero un café'], ['Quiero un café.'], 'es-ES', COURSES.es.lexicon).ok, true);
   assert.equal(checkSpoken(['vale diez euros'], ['Diez euros.'], 'es-ES', COURSES.es.lexicon).ok, false);
+  for (const [said, answer, lang, ok] of [['vale quiero un café', 'Quiero un café.', 'es-ES', true], ['buenas quiero un café', 'Quiero un café.', 'es-ES', true],
+    ['beleza vamos lá', 'Vamos lá.', 'pt-BR', true], ['tá vamos lá', 'Vamos lá.', 'pt-BR', false], ['vale veinte euros', 'Veinte euros.', 'es-ES', false]]) {
+    assert.equal(checkSpoken([said], answerForms([answer], lang), lang, COURSES[lang.slice(0, 2)].lexicon).ok, ok, said);
+  }
   assert.equal(checkSpoken(['guten tag ich möchte ein bier'], ['Ich möchte ein Bier.'], 'de-DE', COURSES.de.lexicon).ok, true);
 });
 
@@ -288,6 +336,17 @@ test('line wordings: every wording of a taught item stands for the others; Frenc
   assert.ok(fr["Ce n'est pas loin !"].alt.includes("C'est pas loin !"));
   assert.ok(fr["Ne t'inquiète pas !"].alt.includes("T'inquiète pas !"));
   assert.deepEqual(fr["C'est n'importe quoi."].alt, [], 'no negation there');
+  const FR2 = buildCourse(raw('xf', 'fr-FR', [['xf01', [['ca_va', 'Ça va.', "It's fine.", 'בסדר.']]]]), { words: [], stories: { xf01: story(["C'est joli, n'est-ce pas ?", "Ce n'est pas joli, n'est-ce pas ?"]) } });
+  const fr2 = transferOf(FR2, 'xf01');
+  assert.deepEqual(fr2["C'est joli, n'est-ce pas ?"].alt, [], 'the tag "n\'est-ce pas" keeps its n\'');
+  assert.deepEqual(fr2["Ce n'est pas joli, n'est-ce pas ?"].alt, ["C'est pas joli, n'est-ce pas ?"]);
+  // the gap of an item with none given: an elided word in its parts, a word whose apostrophe is its own whole
+  assert.equal(clozeOf("C'est à qui ?"), 'qui');
+  assert.equal(clozeOf("Dov'è l'ufficio?"), 'ufficio');
+  assert.equal(clozeOf("Il y a quelqu'un ici ?"), "quelqu'un");
+  assert.equal(clozeOf("Elle part aujourd'hui."), "aujourd'hui");
+  const own = registerOwn(FR2, [{ key: 'q1', t: "Il y a quelqu'un ici ?", en: 'Is anyone here?' }, { key: 'q3', t: "Elle part aujourd'hui.", en: 'She leaves today.' }]);
+  assert.deepEqual(own.map((it) => it.c), ["quelqu'un", "aujourd'hui"]);
 
   const PT = buildCourse(raw('xp', 'pt-BR', [['xp01', [
     ['cansado', 'Estou cansado.', "I'm tired. (a man)", 'אני עייף.', { g: 'm' }], ['cansada', 'Estou cansada.', "I'm tired. (a woman)", 'אני עייפה.', { g: 'f' }],

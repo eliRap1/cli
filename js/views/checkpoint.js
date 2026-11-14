@@ -309,6 +309,8 @@ function checkpointView({ n: nParam = '' } = {}) {
         b.setAttribute('aria-pressed', 'true');
         if (k === q.answer) run[isGist ? 'gist' : 'detail'][0]++;
         next.disabled = false;
+        // (the choice that had the focus is disabled now: the keyboard goes on to Continue, not to <body>)
+        next.focus({ preventScroll: true });
       };
       return b;
     });

@@ -6,7 +6,8 @@
 //
 // Known after unit U (in teaching order): the words of every item target, alternative and homophone of the units up to
 // and including U, plus the words of the stories of the units before U (heard and read already), plus the course's
-// international words (`intl` in the course data: pizza, taxi — data/FORMAT.md). Numbers count as known, and names:
+// international words (`intl` in the course data: pizza, taxi — data/FORMAT.md). Numbers count as known (and in
+// German a letter spelled out, "B, E, N"), and names:
 //   · German writes every noun with a capital, so there a capital says nothing: only the speakers of the course's
 //     conversations (every `who`, word by word: Frau Weber → frau, weber — the title is said with the name) are
 //     names; Berlin, Potsdam and every other noun must be known by the unit like any other word;
@@ -57,6 +58,8 @@ export function unknownIn(course, text, known, names = new Set()) {
         total++;
         if (known.has(w) || /^\d/.test(w) || names.has(w)) continue;
         const bare = tok.replace(/^[^\p{L}]+/u, '');
+        // a letter spelled out ("B, E, N") is no word to teach: known, like a number (German has no one-letter word)
+        if (capsAreNouns(course) && /^\p{Lu}$/u.test(bare.replace(/[^\p{L}]/gu, ''))) continue;
         // a capitalised word after the first of its sentence is taken for a name — not in German
         if (!capsAreNouns(course) && i > 0 && /^\p{Lu}/u.test(bare)) continue;
         out.push(w);

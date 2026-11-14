@@ -131,6 +131,11 @@ const SUBORD = Object.fromEntries(Object.entries({
   pt: 'que se quando como onde quem porque por enquanto embora qual quais quanto quanta',
   ru: 'что ли если когда как где кто почему потому чтобы который которая которое которые куда откуда зачем чем сколько',
 }).map(([id, list]) => [id, new Set(list.split(' '))]));
+// …also with no comma before it, as Spanish, Italian, Portuguese and French write it ("No sé si viene", "Non so dove
+// abita", "Não sei se ele vem", "Je sais pas où il habite"); but not those that are as often a preposition or a
+// determiner ("Quiero un café para llevar", "Penso come te", "J'aime ce livre"). German and Russian write the comma.
+const SUBORD_BARE = Object.fromEntries(Object.entries({ es: 'para como', fr: 'ce comme', it: 'come cosa', pt: 'por como' })
+  .map(([id, list]) => [id, new Set([...SUBORD[id]].filter((w) => !list.split(' ').includes(w)))]));
 
 // Question words: a wording with one asks, and is no answer.
 const WH_WORDS = Object.fromEntries(Object.entries({
@@ -153,15 +158,15 @@ function variants(text, sites) {
   return [...new Set(out)].filter((x) => x !== text);
 }
 // French drops the "ne" of a negation when it speaks: "Ça va pas", "J'ai pas de voiture", "T'inquiète pas" — a
-// "ne" with its pas, plus, jamais, rien… later in the clause (not "n'importe quoi"). Je n'ai → j'ai, ce n'est →
-// c'est.
+// "ne" with its pas, plus, jamais, rien… later in the clause (not "n'importe quoi", nor the tag "n'est-ce pas").
+// Je n'ai → j'ai, ce n'est → c'est.
 const NE_PARTNER = new Set(['pas', 'plus', 'jamais', 'rien', 'personne', 'aucun', 'aucune', 'guère', 'ni', 'point']);
 function neDropped(text) {
   const sites = [];
   for (const m of String(text).matchAll(/(^|[^\p{L}'’])(ne\s+|n(['’])(?=\p{L}))/giu)) {
     let at = m.index + m[1].length, len = m[2].length;
     const after = text.slice(at + len);
-    if (/^importe(?!\p{L})/iu.test(after)) continue;
+    if (/^(importe|est-ce\s+pas)(?!\p{L})/iu.test(after)) continue;
     const clause = after.split(/[.!?…;:,]/)[0].split(/[\s'’]+/).map((w) => w.toLowerCase().replace(/[^\p{L}]/gu, ''));
     if (!clause.some((w) => NE_PARTNER.has(w))) continue;
     // (a capital "Ne" / "N'" opens the sentence: the next word takes the capital)
@@ -317,8 +322,11 @@ export function namesOf(course, stories = {}) {
 }
 // The word of an item to blank out where its data names none: its longest word — an elided word in its parts, so a
 // word and not an elision ("C'est à moi." → moi, "J'habite ici." → habite; the gap may still be the part after
-// the apostrophe, js/views/session.js clozeLine).
-export const clozeOf = (t) => String(t).split(/[\s'’]+/).map(stripEdge).reduce((a, b) => (b.length >= a.length ? b : a), '');
+// the apostrophe, js/views/session.js clozeLine) — but a word whose apostrophe is part of it whole: aujourd'hui,
+// quelqu'un, never "quelqu" ("Il y a ____'un ?").
+const WHOLE_APOS = /^\P{L}*(aujourd['’]hui|quelqu['’]une?|presqu['’]île|prud['’]hom\p{L}*|entr['’]acte)(?!\p{L})/iu;
+export const clozeOf = (t) => String(t).split(/\s+/).flatMap((w) => (WHOLE_APOS.test(w) ? [w] : w.split(/['’]+/)))
+  .map(stripEdge).reduce((a, b) => (b.length >= a.length ? b : a), '');
 // The word of a conversation line to blank out: its longest word that is not a name or a place, nor an
 // interjection — a whole word (Excusez or moi, not the hyphenated pair). Where the language does not capitalise
 // its nouns, a capitalised word after the first of its sentence is a name too. Only a line of names and nothing
@@ -573,14 +581,14 @@ export function buildCourse(raw, extra = {}) {
   // Where an item's wording sits in a line, at [at, at + len): whether it opens a clause (the line's start, a stop,
   // a comma or a dash, or "and" / "but" before it) and whether it ends one (a stop, the line's end, "and" / "but",
   // or a comma or dash after which no clause hangs on it); `hangs`: a clause that does follow ("Ich weiß nicht,
-  // ob…"); `prev`: the word before it.
-  const subord = SUBORD[lid] || new Set(), coord = COORD[lid] || new Set(), wh = WH_WORDS[lid] || new Set();
+  // ob…", "No sé si…"); `prev`: the word before it.
+  const subord = SUBORD[lid] || new Set(), subordBare = SUBORD_BARE[lid] || new Set(), coord = COORD[lid] || new Set(), wh = WH_WORDS[lid] || new Set();
   const placeOf = (line, at, len) => {
     const pre = line.slice(0, at), post = line.slice(at + len);
     const prev = (/([\p{L}]+)[^\p{L}]*$/u.exec(pre) || [])[1] || '';
     const opens = /(^|[.!?…:;,—–])\s*[¡¿«"„“(]*$/u.test(pre) || (coord.has(prev.toLowerCase()) && /^[\p{L}]+\s+$/u.test(pre.slice(pre.lastIndexOf(prev))));
     const next = /^\s*([,;:—–])?\s*[¿¡«"„“(]*([\p{L}]+)?/u.exec(post);
-    const hangs = !!(next[1] && next[2] && subord.has(next[2].toLowerCase()));
+    const hangs = !!(next[2] && (next[1] ? subord : subordBare).has(next[2].toLowerCase()));
     const ends = /^\s*([.!?…]|$)/u.test(post) || (!!next[1] && !hangs) || (!next[1] && !!next[2] && coord.has(next[2].toLowerCase()));
     const sentence = /(^|[.!?…:;])\s*[¡¿«"„“(]*$/u.test(pre) && /^\s*([.!?…]|$)/u.test(post);
     return { opens, ends, hangs, sentence, prev: prev.toLowerCase() };

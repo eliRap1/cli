@@ -146,7 +146,8 @@ export default {
 `node tools/known.mjs <id> --stories` lists each story's words that its unit has not taught. Numbers, the course's
 `intl` words and the story's speakers pass, and a word with a capital after the first of its sentence passes as a
 name — except in German, where nouns have capitals too: there the speakers of all the course's conversations pass
-(a character may be named in another's story), and every other word, Berlin as much as Bahnhof, must be taught.
+(a character may be named in another's story), and every other word, Berlin as much as Bahnhof, must be taught
+(a letter spelled out, "B, E, N", passes like a number).
 
 `lines` (0-based) names the line(s) that answer a question: after a wrong answer those lines are highlighted
 in the text. A story is offered the day after its unit is finished. Up to three of its lines (3–9 words, not already an
@@ -211,8 +212,8 @@ the level line asks more of that run (90% understood instead of 70%). Its own qu
 (up to three, so give a text three; their options are shuffled); two "which of these did you hear?" questions
 (the wrong options drawn from lines the learner has met) and a dictation line are drawn from its lines of 3–9
 words — the dictation never from a line with a glossed word, which the learner was never taught (give each text at
-least one short line without one). Texts placed at units 10, 20, 30… make the checkpoints check unseen language, as
-they are meant to; every course has library texts now.
+least one short line without one: the validator notes a text that has none). Texts placed at units 10, 20, 30…
+make the checkpoints check unseen language, as they are meant to; every course has library texts now.
 
 ## Scenes — `data/<id>-scenes.js`
 

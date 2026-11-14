@@ -53,6 +53,13 @@ export function lineAltProblems(l, where = 'line') {
   return out;
 }
 
+// Library texts a checkpoint could play without a line to dictate (dictationLine, js/checkpoint.js: 3–9 words, or
+// 2–12, with no glossed word). → [notes]
+export function dictationProblems(course, dictationLine) {
+  return (course.library || []).filter((tx) => dictationLine(course, tx) < 0)
+    .map((tx) => `library ${tx.id}: no line a checkpoint can dictate (3–9 words, or 2–12, with no glossed word): add one`);
+}
+
 // A conversation's or text's comprehension questions (also used by stories).
 function checkQuestions(qs, nLines, where, need) {
   need(Array.isArray(qs), `${where}: questions must be a list`);
@@ -310,6 +317,10 @@ for (const id of ids) {
           const unknown = [...new Set(said.flatMap((x) => cov.unknownIn(x, known, built).unknown))];
           if (unknown.length) (id === 'ru' ? warns : errs).push(`${u.id}: talk.model words not taught by the end of the unit: ${unknown.join(', ')}`);
         }
+        // A checkpoint dictates a line of the text it plays, never one with a glossed word (js/checkpoint.js): a text
+        // with none gives a checkpoint without its dictation.
+        const { dictationLine } = await import('../js/checkpoint.js');
+        warns.push(...dictationProblems(built, dictationLine));
       }
     } catch (e) {
       errs.push(`cannot build the course: ${e.message}`);

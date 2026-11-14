@@ -514,9 +514,23 @@ const POLITE_FRONT = {
   it: ['buongiorno', 'buonasera', 'salve', 'ciao', 'va bene'],
   pt: ['oi', 'olá', 'bom dia', 'boa tarde', 'boa noite', 'tá', 'beleza'],
 };
-// …of which these are also words of a sentence that would change it ("Vale diez euros": it costs ten euros;
-// "Tá muito cansado": he is very tired; "Buenas ideas"): only with a pause after them, a comma or a stop.
-const FRONT_PAUSE = { es: ['vale', 'buenas'], pt: ['tá', 'beleza'] };
+// …of which these are also words of a sentence that would change it: there only with a pause after them, a comma or
+// a stop — and so never heard, a recogniser writes none. "Tá" always ("Tá muito cansado": he is very tired); "vale"
+// only before an amount ("Vale diez euros": it costs ten euros; "Vale mucho"), so "vale quiero un café" heard is
+// still forgiven; "de acuerdo" / "d'accord" before "con" / "avec" ("De acuerdo con mi madre": as my mother says).
+// (Buenas and beleza change no answer after them: "Buenas ideas" for "Ideas" is one word, never taken.)
+const FRONT_PAUSE = { es: [['vale', 'amount'], ['de acuerdo', ['con']]], fr: [["d'accord", ['avec']]], pt: [['tá', 'always']] };
+const AMOUNT = { es: ['un', 'una', 'uno', 'mucho', 'mucha', 'muchos', 'muchas', 'poco', 'poca', 'pocos', 'pocas', 'nada', 'tanto', 'demasiado'] };
+// A number or an amount (folded word of words(…)): "diez", "10", "veintiún", "mucho".
+function amount(w, lang) {
+  if (!w) return false;
+  if (/^\d/.test(w)) return true;
+  const id = lang.slice(0, 2);
+  const set = (amountSets[id] ||= new Set([...Array.from({ length: 101 }, (_, n) => numberWords(n, lang)).flat(), ...(AMOUNT[id] || [])]
+    .flatMap((x) => words(x, lang).split(' ')).map((x) => fold(x, lang))));
+  return set.has(w);
+}
+const amountSets = {};
 const POLITE_LEAD = { fr: ['oui', 'non'], de: ['ja', 'nein'] };
 const WARMER = {
   es: [['muchas gracias', 'gracias'], ['muchísimas gracias', 'gracias']], fr: [['merci beaucoup', 'merci']],
@@ -550,7 +564,11 @@ function politeCores(input, lang) {
   const forms = (list) => list.flatMap((p) => [key(words(p, lang)), key(normalize(p, lang))].map((k) => ({ w: k.split(' '), p })));
   const phrases = forms(POLITE[id]);
   const noWords = new Set((YES_NO[id] || []).filter((y, i) => i > 0 && y !== 'si' && y !== 'doch').map(key));
-  const needsPause = new Set((FRONT_PAUSE[id] || []).map(key));
+  const needsPause = new Map((FRONT_PAUSE[id] || []).flatMap(([w, when]) => [key(words(w, lang)), key(normalize(w, lang))].map((k) => [k, when])));
+  const pauseNeeded = (lead, next) => {
+    const when = needsPause.get(lead);
+    return when === 'always' || (when === 'amount' ? amount(next, lang) : Array.isArray(when) && when.includes(next));
+  };
   const leads = [...phrases, ...forms(POLITE_FRONT[id] || []), ...(POLITE_LEAD[id] || []).map((p) => ({ w: [p], p }))];
   const longest = (list) => list.reduce((x, y) => (y.w.length > x.w.length ? y : x), { w: [], p: '' });
   const at = (from) => longest(leads.filter(({ w }) => w.every((x, k) => toks[from + k] === x)));
@@ -561,7 +579,7 @@ function politeCores(input, lang) {
     const s = starts[k], m = at(s.n);
     if (!m.w.length) break;
     const end = s.n + m.w.length, paused = !!pause[end - 1], one = m.w.join(' ');
-    starts.push({ n: end, said: [...s.said, m.p], pause: s.pause && (paused || !needsPause.has(one)), no: s.no && (paused || !noWords.has(one)) });
+    starts.push({ n: end, said: [...s.said, m.p], pause: s.pause && (paused || !pauseNeeded(one, toks[end])), no: s.no && (paused || !noWords.has(one)) });
   }
   for (let k = 0; k < 2; k++) {
     const m = back(ends[k].n);
@@ -971,12 +989,25 @@ export function answerForms(answers, lang = '') {
   }
   return [...out];
 }
-// The forms marked with PAUSE_MARK, kept (unmarked) where the answer has a pause after its first word, the "no",
-// and left out where it has none.
+// The forms marked with PAUSE_MARK, kept (unmarked) where what was said has a pause right after that "no" — its
+// first "no", wherever a greeting or a thanks put it ("Hola, no, me gusta mucho") — and left out where it has none
+// ("No me gusta mucho", "Hola, no me gusta mucho": a comma after the greeting is not one after the "no").
 function pausedLeads(input, targets) {
   if (!targets.some((t) => typeof t === 'string' && t.includes(PAUSE_MARK))) return targets;
-  const paused = /^[\s¿¡"«„“(]*[\p{L}]+\s*[,;:.!?…—–]/u.test(String(input ?? ''));
-  return targets.filter((t) => typeof t !== 'string' || !t.includes(PAUSE_MARK) || paused).map((t) => (typeof t === 'string' ? t.split(PAUSE_MARK).join('') : t));
+  // (accents aside: "Nao, gosto muito" typed without its tilde is still a "não" with its pause)
+  const bare = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const said = bare(input);
+  const pausedAfter = (no) => {
+    const m = new RegExp(`(?:^|[^\\p{L}])${no}(?!\\p{L})([\\s"»”’)]*[,;:.!?…—–])?`, 'u').exec(said);
+    return !!(m && m[1]);
+  };
+  const keep = (t) => {
+    const at = t.indexOf(PAUSE_MARK);
+    if (at < 0) return true;
+    const no = bare(t.slice(0, at)).replace(/[^\p{L}]+/gu, ' ').trim().split(' ').pop();
+    return !!no && pausedAfter(no);
+  };
+  return targets.filter((t) => typeof t !== 'string' || keep(t)).map((t) => (typeof t === 'string' ? t.split(PAUSE_MARK).join('') : t));
 }
 
 // Is every word of what was said or typed a real word of the language (the course's words and the forms

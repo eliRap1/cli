@@ -91,8 +91,9 @@ export default {
   // a solid item heard in another voice (tts.js rotateVoice, shown by the session)
   lsVoiceFrom: ['Voice from {region}', 'קול מ{region}'],
   lsVoiceOther: ['Another voice', 'קול אחר'],
-  // beside "Play all in a row": the hands-free walk (#/walk)
+  // beside "Play all in a row": the hands-free walk (#/walk); on its own (nothing heard yet to play in a row): …Only
   lsWalkLead: ['Or practise hands-free on the way: hear phrases you know and answer them aloud.', 'או תרגול בלי ידיים בדרך: לשמוע משפטים שאתם מכירים ולענות עליהם בקול.'],
+  lsWalkLeadOnly: ['Practise hands-free on the way: hear phrases you know and answer them aloud.', 'תרגול בלי ידיים בדרך: לשמוע משפטים שאתם מכירים ולענות עליהם בקול.'],
   lsWalkGo: ['Hands-free walk', 'תרגול בלי ידיים'],
   // at the end of something heard twice or more: its retelling (#/fluency-run?retell=…)
   lsRetellLead: ['You have heard it twice or more. Now tell it in your own words in {lang}: three short rounds.', 'שמעתם את זה כבר פעמיים או יותר. עכשיו ספרו את זה במילים שלכם ב{lang}: שלושה סבבים קצרים.'],

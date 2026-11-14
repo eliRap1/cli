@@ -4482,5 +4482,1747 @@ export default {
     ]
    }
   ]
+ },
+ "pt31": {
+  "title": {
+   "en": "Sorry, Ana!",
+   "he": "סליחה, אנה!"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Boa tarde, Ana! Tudo bem?",
+    "en": "Good afternoon, Ana! How are you?",
+    "he": "צהריים טובים, אנה! מה שלומך?"
+   },
+   {
+    "who": "Ana",
+    "t": "Tudo certo, Dani. E você?",
+    "en": "All good, Dani. And you?",
+    "he": "הכול מסודר, דני. ואתה?",
+    "use": true
+   },
+   {
+    "who": "Pedro",
+    "t": "Com licença, com licença... Oi, Ana! Oi, Dani!",
+    "en": "Excuse me, excuse me... Hi, Ana! Hi, Dani!",
+    "he": "סליחה, סליחה... היי, אנה! היי, דני!"
+   },
+   {
+    "who": "Ana",
+    "t": "Pedro! O meu chocolate!",
+    "en": "Pedro! My chocolate!",
+    "he": "פדרו! השוקולד שלי!"
+   },
+   {
+    "who": "Pedro",
+    "t": "Desculpa, Ana! Foi sem querer!",
+    "en": "Sorry, Ana! I didn't mean to!",
+    "he": "סליחה, אנה! לא התכוונתי!",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "Não foi nada, Pedro. Não foi nada.",
+    "en": "It was nothing, Pedro. Nothing at all.",
+    "he": "לא קרה כלום, פדרו. כלום."
+   },
+   {
+    "who": "Pedro",
+    "t": "Foi mal... Pizza, Ana?",
+    "en": "My bad... Pizza, Ana?",
+    "he": "סורי... פיצה, אנה?"
+   },
+   {
+    "who": "Ana",
+    "t": "Pizza? Valeu, Pedro! Muito obrigada!",
+    "en": "Pizza? Thanks, Pedro! Thank you so much!",
+    "he": "פיצה? תודה, פדרו! תודה רבה!",
+    "use": true
+   },
+   {
+    "who": "Pedro",
+    "t": "Imagina!",
+    "en": "Oh, not at all!",
+    "he": "מה פתאום!"
+   },
+   {
+    "who": "Dani",
+    "t": "E eu, Pedro? Pizza?",
+    "en": "And me, Pedro? Pizza?",
+    "he": "ואני, פדרו? פיצה?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Você? Não... Tchau, Dani, até mais! Bom fim de semana, Ana!",
+    "en": "You? No... Bye, Dani, see you! Have a nice weekend, Ana!",
+    "he": "אתה? לא... ביי, דני, נתראה! סוף שבוע נעים, אנה!",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "Igualmente, Pedro! Até amanhã!",
+    "en": "Same to you, Pedro! See you tomorrow!",
+    "he": "גם לך, פדרו! נתראה מחר!",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does Pedro say sorry?",
+     "he": "למה פדרו מתנצל?"
+    },
+    "options": [
+     {
+      "en": "Because of what happens to Ana's chocolate",
+      "he": "בגלל מה שקרה לשוקולד של אנה"
+     },
+     {
+      "en": "Because he is late",
+      "he": "כי הוא מאחר"
+     },
+     {
+      "en": "Because he forgets Ana's name",
+      "he": "כי הוא שוכח את השם של אנה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Pedro offer Ana?",
+     "he": "מה פדרו מציע לאנה?"
+    },
+    "options": [
+     {
+      "en": "Pizza",
+      "he": "פיצה"
+     },
+     {
+      "en": "Chocolate",
+      "he": "שוקולד"
+     },
+     {
+      "en": "A coffee",
+      "he": "קפה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6,
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "Does Dani get some pizza too?",
+     "he": "גם דני מקבל פיצה?"
+    },
+    "options": [
+     {
+      "en": "Yes, a lot",
+      "he": "כן, הרבה"
+     },
+     {
+      "en": "No — Pedro just says goodbye",
+      "he": "לא — פדרו פשוט נפרד ממנו"
+     },
+     {
+      "en": "Only a little",
+      "he": "רק קצת"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "pt32": {
+  "title": {
+   "en": "Lunch by the kilo",
+   "he": "ארוחה לפי קילו"
+  },
+  "lines": [
+   {
+    "who": "Ana",
+    "t": "Dani, vamos comer no por quilo da praia?",
+    "en": "Dani, shall we eat at the pay-by-weight place on the beach?",
+    "he": "דני, נאכל במסעדה לפי משקל שעל החוף?"
+   },
+   {
+    "who": "Dani",
+    "t": "Por quilo? Como assim?",
+    "en": "By the kilo? What do you mean?",
+    "he": "לפי קילו? מה זאת אומרת?"
+   },
+   {
+    "who": "Ana",
+    "t": "Você pega a comida que quer e pesa o prato. É barato!",
+    "en": "You take the food you want and weigh your plate. It's cheap!",
+    "he": "לוקחים את האוכל שרוצים ושוקלים את הצלחת. זה זול!",
+    "use": true
+   },
+   {
+    "who": "Pedro",
+    "t": "Eu vou também! Tô com muita fome.",
+    "en": "I'm coming too! I'm really hungry.",
+    "he": "גם אני בא! אני ממש רעב."
+   },
+   {
+    "who": "Bia",
+    "t": "Boa tarde! Pode pesar o prato aqui.",
+    "en": "Good afternoon! You can weigh your plate here.",
+    "he": "צהריים טובים! אפשר לשקול את הצלחת כאן."
+   },
+   {
+    "who": "Bia",
+    "t": "Nossa, moço... um quilo e meio de comida?",
+    "en": "Wow, young man... a kilo and a half of food?",
+    "he": "וואו, בחור... קילו וחצי אוכל?"
+   },
+   {
+    "who": "Pedro",
+    "t": "É que eu tô com muita fome!",
+    "en": "It's just that I'm really hungry!",
+    "he": "פשוט אני ממש רעב!"
+   },
+   {
+    "who": "Bia",
+    "t": "Pra comer aqui? Então vai pagar como?",
+    "en": "Eating here? So how are you paying?",
+    "he": "לאכול כאן? אז איך תשלם?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Ana... você pode pagar? Amanhã eu faço um Pix pra você!",
+    "en": "Ana... can you pay? Tomorrow I'll send you a Pix!",
+    "he": "אנה... את יכולה לשלם? מחר אני אעשה לך פיקס!",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "De novo, Pedro? Tá bom... No débito, por favor.",
+    "en": "Again, Pedro? All right... Debit, please.",
+    "he": "שוב, פדרו? טוב... בדביט, בבקשה."
+   },
+   {
+    "who": "Bia",
+    "t": "Pode digitar a senha. CPF na nota?",
+    "en": "You can key in your PIN. Your tax number on the receipt?",
+    "he": "אפשר להקיש את הקוד. מספר מס על הקבלה?"
+   },
+   {
+    "who": "Ana",
+    "t": "Não, obrigada.",
+    "en": "No, thanks.",
+    "he": "לא, תודה."
+   },
+   {
+    "who": "Dani",
+    "t": "E eu vou pagar em dinheiro. Pode ficar com o troco!",
+    "en": "And I'll pay in cash. Keep the change!",
+    "he": "ואני אשלם במזומן. תשאירי את העודף!",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "Pedro, amanhã: Pix!",
+    "en": "Pedro, tomorrow: Pix!",
+    "he": "פדרו, מחר: פיקס!"
+   },
+   {
+    "who": "Pedro",
+    "t": "Beleza, valeu!",
+    "en": "Sure, thanks!",
+    "he": "סבבה, תודה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "How does a \"por quilo\" restaurant work?",
+     "he": "איך עובדת מסעדת ״por quilo״?"
+    },
+    "options": [
+     {
+      "en": "You pay for the weight of your plate",
+      "he": "משלמים לפי משקל הצלחת"
+     },
+     {
+      "en": "Everything costs ten reais",
+      "he": "הכול עולה עשרה ריאל"
+     },
+     {
+      "en": "You pay for each dish",
+      "he": "משלמים על כל מנה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "Why is Pedro's plate so heavy?",
+     "he": "למה הצלחת של פדרו כל כך כבדה?"
+    },
+    "options": [
+     {
+      "en": "He's very hungry",
+      "he": "הוא רעב מאוד"
+     },
+     {
+      "en": "He's buying food for everyone",
+      "he": "הוא קונה אוכל לכולם"
+     },
+     {
+      "en": "He's taking food home",
+      "he": "הוא לוקח אוכל הביתה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Who pays for Pedro's lunch?",
+     "he": "מי משלם על הארוחה של פדרו?"
+    },
+    "options": [
+     {
+      "en": "Ana, by debit card",
+      "he": "אנה, בדביט"
+     },
+     {
+      "en": "Dani, in cash",
+      "he": "דני, במזומן"
+     },
+     {
+      "en": "Pedro himself, by Pix",
+      "he": "פדרו עצמו, בפיקס"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     8,
+     9
+    ]
+   }
+  ]
+ },
+ "pt33": {
+  "title": {
+   "en": "The bus to Carla's",
+   "he": "האוטובוס לקרלה"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Com licença, esse ônibus vai pra Vila Madalena?",
+    "en": "Excuse me, does this bus go to Vila Madalena?",
+    "he": "סליחה, האוטובוס הזה נוסע לוילה מדלנה?"
+   },
+   {
+    "who": "Motorista",
+    "t": "Esse não passa lá. Pega o 701, no próximo ponto.",
+    "en": "This one doesn't go there. Take the 701, at the next stop.",
+    "he": "הזה לא עובר שם. קח את 701, בתחנה הבאה."
+   },
+   {
+    "who": "Dani",
+    "t": "Boa tarde! Esse vai pra Vila Madalena?",
+    "en": "Good afternoon! Does this one go to Vila Madalena?",
+    "he": "צהריים טובים! הזה נוסע לוילה מדלנה?"
+   },
+   {
+    "who": "Motorista",
+    "t": "Vai, sim.",
+    "en": "Yes, it does.",
+    "he": "כן, נוסע."
+   },
+   {
+    "who": "Dani",
+    "t": "Quanto tempo leva?",
+    "en": "How long does it take?",
+    "he": "כמה זמן זה לוקח?"
+   },
+   {
+    "who": "Motorista",
+    "t": "Leva uns quarenta minutos.",
+    "en": "It takes about forty minutes.",
+    "he": "זה לוקח בערך ארבעים דקות."
+   },
+   {
+    "who": "Dani",
+    "t": "O senhor me avisa quando chegar?",
+    "en": "Will you tell me when we get there?",
+    "he": "תגיד לי כשנגיע?",
+    "use": true
+   },
+   {
+    "who": "Motorista",
+    "t": "Pode deixar!",
+    "en": "Leave it to me!",
+    "he": "סמוך עליי!"
+   },
+   {
+    "who": "Dani",
+    "t": "Com licença... onde eu desço pra Vila Madalena?",
+    "en": "Excuse me... where do I get off for Vila Madalena?",
+    "he": "סליחה... איפה אני יורד בשביל וילה מדלנה?"
+   },
+   {
+    "who": "Motorista",
+    "t": "A Vila Madalena? Nossa, desculpa! Esqueci!",
+    "en": "Vila Madalena? Oh no, sorry! I forgot!",
+    "he": "וילה מדלנה? אוי, סליחה! שכחתי!"
+   },
+   {
+    "who": "Dani",
+    "t": "E agora? É longe daqui?",
+    "en": "What now? Is it far from here?",
+    "he": "ומה עכשיו? זה רחוק מכאן?"
+   },
+   {
+    "who": "Motorista",
+    "t": "É, sim. Desce aqui e pega um Uber. É melhor.",
+    "en": "Yes, it is. Get off here and take an Uber. That's better.",
+    "he": "כן. תרד כאן ותיקח אובר. זה עדיף.",
+    "use": true
+   },
+   {
+    "who": "Carla",
+    "t": "Dani! Cadê você? Você vem de ônibus?",
+    "en": "Dani! Where are you? Are you coming by bus?",
+    "he": "דני! איפה אתה? אתה בא באוטובוס?"
+   },
+   {
+    "who": "Dani",
+    "t": "Não... Agora eu vou de Uber!",
+    "en": "No... Now I'm going by Uber!",
+    "he": "לא... עכשיו אני נוסע באובר!",
+    "use": true
+   },
+   {
+    "who": "Carla",
+    "t": "De Uber? Mas o metrô é mais rápido, Dani!",
+    "en": "By Uber? But the metro is quicker, Dani!",
+    "he": "באובר? אבל המטרו יותר מהיר, דני!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why doesn't Dani take the first bus?",
+     "he": "למה דני לא עולה לאוטובוס הראשון?"
+    },
+    "options": [
+     {
+      "en": "It doesn't go to Vila Madalena",
+      "he": "הוא לא נוסע לוילה מדלנה"
+     },
+     {
+      "en": "It's full",
+      "he": "הוא מלא"
+     },
+     {
+      "en": "He doesn't have money",
+      "he": "אין לו כסף"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "What does the driver forget?",
+     "he": "מה הנהג שוכח?"
+    },
+    "options": [
+     {
+      "en": "To tell Dani where to get off",
+      "he": "להגיד לדני איפה לרדת"
+     },
+     {
+      "en": "To take Dani's money",
+      "he": "לקחת מדני כסף"
+     },
+     {
+      "en": "To stop at the next stop",
+      "he": "לעצור בתחנה הבאה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6,
+     7,
+     9
+    ]
+   },
+   {
+    "q": {
+     "en": "How does Dani get to Carla's in the end?",
+     "he": "איך דני מגיע בסוף לקרלה?"
+    },
+    "options": [
+     {
+      "en": "By Uber",
+      "he": "באובר"
+     },
+     {
+      "en": "By metro",
+      "he": "במטרו"
+     },
+     {
+      "en": "On foot",
+      "he": "ברגל"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     11,
+     13
+    ]
+   }
+  ]
+ },
+ "pt34": {
+  "title": {
+   "en": "Whose booking?",
+   "he": "על שם מי ההזמנה?"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Boa noite! Tenho uma reserva no nome de Dani.",
+    "en": "Good evening! I have a booking in the name of Dani.",
+    "he": "ערב טוב! יש לי הזמנה על השם דני."
+   },
+   {
+    "who": "Recepcionista",
+    "t": "Boa noite! Seu documento, por favor.",
+    "en": "Good evening! Your ID, please.",
+    "he": "ערב טוב! תעודה מזהה, בבקשה."
+   },
+   {
+    "who": "Dani",
+    "t": "Aqui está o meu passaporte.",
+    "en": "Here's my passport.",
+    "he": "הנה הדרכון שלי."
+   },
+   {
+    "who": "Recepcionista",
+    "t": "Dani... Dani... Não tem nada no nome de Dani.",
+    "en": "Dani... Dani... There's nothing in the name of Dani.",
+    "he": "דני... דני... אין שום דבר על השם דני."
+   },
+   {
+    "who": "Dani",
+    "t": "Não tem? Mas o meu amigo fez a reserva!",
+    "en": "There isn't? But my friend made the booking!",
+    "he": "אין? אבל החבר שלי עשה את ההזמנה!",
+    "use": true
+   },
+   {
+    "who": "Recepcionista",
+    "t": "Qual é o nome do seu amigo?",
+    "en": "What's your friend's name?",
+    "he": "מה השם של החבר שלך?"
+   },
+   {
+    "who": "Dani",
+    "t": "Pedro.",
+    "en": "Pedro.",
+    "he": "פדרו."
+   },
+   {
+    "who": "Recepcionista",
+    "t": "Tem, sim: uma reserva no nome de Pedro, pra uma noite.",
+    "en": "Yes, there is: a booking in the name of Pedro, for one night.",
+    "he": "יש, כן: הזמנה על השם פדרו, ללילה אחד."
+   },
+   {
+    "who": "Dani",
+    "t": "Uma noite? Mas eu vou ficar três noites!",
+    "en": "One night? But I'm staying three nights!",
+    "he": "לילה אחד? אבל אני נשאר שלושה לילות!",
+    "use": true
+   },
+   {
+    "who": "Recepcionista",
+    "t": "Não tem problema, tem quarto. O seu quarto é no segundo andar.",
+    "en": "No problem, we have rooms. Your room is on the second floor.",
+    "he": "אין בעיה, יש חדר. החדר שלך בקומה השנייה."
+   },
+   {
+    "who": "Dani",
+    "t": "Boa noite, é do quarto vinte e dois. O chuveiro não está funcionando.",
+    "en": "Good evening, it's room twenty-two. The shower isn't working.",
+    "he": "ערב טוב, מדבר מחדר עשרים ושתיים. המקלחת לא עובדת."
+   },
+   {
+    "who": "Recepcionista",
+    "t": "O chuveiro? Vou mandar alguém pra ver.",
+    "en": "The shower? I'll send someone to have a look.",
+    "he": "המקלחת? אני אשלח מישהו לבדוק."
+   },
+   {
+    "who": "Dani",
+    "t": "E o ar-condicionado não liga.",
+    "en": "And the air conditioning won't come on.",
+    "he": "וגם המזגן לא נדלק."
+   },
+   {
+    "who": "Recepcionista",
+    "t": "O ar? Mas hoje está muito frio em São Paulo!",
+    "en": "The air conditioning? But it's very cold in São Paulo today!",
+    "he": "המזגן? אבל היום קר מאוד בסאו פאולו!"
+   },
+   {
+    "who": "Dani",
+    "t": "Pois é! Eu tô com frio, e não tem água quente!",
+    "en": "Exactly! I'm cold, and there's no hot water!",
+    "he": "בדיוק! קר לי, ואין מים חמים!",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why can't the receptionist find the booking at first?",
+     "he": "למה פקיד הקבלה לא מוצא בהתחלה את ההזמנה?"
+    },
+    "options": [
+     {
+      "en": "It's in Pedro's name",
+      "he": "היא על השם של פדרו"
+     },
+     {
+      "en": "Dani is at the wrong hotel",
+      "he": "דני במלון הלא נכון"
+     },
+     {
+      "en": "Dani has no passport",
+      "he": "אין לדני דרכון"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3,
+     4,
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "How long is the booking for?",
+     "he": "לכמה זמן ההזמנה?"
+    },
+    "options": [
+     {
+      "en": "One night — but Dani is staying three",
+      "he": "ללילה אחד — אבל דני נשאר שלושה"
+     },
+     {
+      "en": "Three nights",
+      "he": "לשלושה לילות"
+     },
+     {
+      "en": "Two nights",
+      "he": "לשני לילות"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7,
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "What's wrong in Dani's room?",
+     "he": "מה לא בסדר בחדר של דני?"
+    },
+    "options": [
+     {
+      "en": "The shower doesn't work and there's no hot water",
+      "he": "המקלחת לא עובדת ואין מים חמים"
+     },
+     {
+      "en": "It is too hot",
+      "he": "חם מדי"
+     },
+     {
+      "en": "The wi-fi is not working",
+      "he": "הוויפיי לא עובד"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     10,
+     14
+    ]
+   }
+  ]
+ },
+ "pt35": {
+  "title": {
+   "en": "Who's speaking?",
+   "he": "מי מדבר?"
+  },
+  "lines": [
+   {
+    "who": "Marcos",
+    "t": "Alô?",
+    "en": "Hello?",
+    "he": "הלו?"
+   },
+   {
+    "who": "Dani",
+    "t": "Oi, aqui é o Dani. A Carla está?",
+    "en": "Hi, it's Dani here. Is Carla there?",
+    "he": "היי, מדבר דני. קרלה נמצאת?",
+    "use": true
+   },
+   {
+    "who": "Marcos",
+    "t": "Quem fala?",
+    "en": "Who's speaking?",
+    "he": "מי מדבר?"
+   },
+   {
+    "who": "Dani",
+    "t": "Dani, o amigo da Carla. De Israel.",
+    "en": "Dani, Carla's friend. From Israel.",
+    "he": "דני, החבר של קרלה. מישראל."
+   },
+   {
+    "who": "Marcos",
+    "t": "Ela não está agora. Ela foi ao mercado. Quer deixar recado?",
+    "en": "She's not in right now. She went to the supermarket. Do you want to leave a message?",
+    "he": "היא לא נמצאת עכשיו. היא הלכה לסופר. רוצה להשאיר הודעה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Pede pra ela me ligar? Eu tô no hotel.",
+    "en": "Can you ask her to call me? I'm at the hotel.",
+    "he": "תבקש ממנה שתתקשר אליי? אני במלון.",
+    "use": true
+   },
+   {
+    "who": "Marcos",
+    "t": "Pode deixar! Eu sou o Marcos, o irmão da Carla.",
+    "en": "Will do! I'm Marcos, Carla's brother.",
+    "he": "סמוך עליי! אני מרקוס, האח של קרלה."
+   },
+   {
+    "who": "Dani",
+    "t": "Prazer, Marcos! A Carla fala muito de você.",
+    "en": "Nice to meet you, Marcos! Carla talks about you a lot.",
+    "he": "נעים מאוד, מרקוס! קרלה מדברת עליך הרבה."
+   },
+   {
+    "who": "Marcos",
+    "t": "Sério? O que ela... Alô? Dani? A ligação caiu...",
+    "en": "Really? What does she... Hello? Dani? The call dropped...",
+    "he": "באמת? מה היא... הלו? דני? השיחה נותקה..."
+   },
+   {
+    "who": "Carla",
+    "t": "Oi, Dani! Aqui é a Carla. Você me ligou?",
+    "en": "Hi, Dani! It's Carla. Did you call me?",
+    "he": "היי, דני! מדברת קרלה. התקשרת אליי?"
+   },
+   {
+    "who": "Dani",
+    "t": "Liguei! Você quer jantar comigo hoje?",
+    "en": "I did! Do you want to have dinner with me tonight?",
+    "he": "התקשרתי! את רוצה לאכול איתי ארוחת ערב הערב?"
+   },
+   {
+    "who": "Carla",
+    "t": "Hoje não dá... Mas amanhã, sim! Te mando o endereço no WhatsApp.",
+    "en": "Tonight's no good... But tomorrow, yes! I'll send you the address on WhatsApp.",
+    "he": "היום לא מסתדר... אבל מחר כן! אשלח לך את הכתובת בוואטסאפ.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Beleza! Mas me manda rápido: tô sem bateria!",
+    "en": "Great! But send it quickly: I'm out of battery!",
+    "he": "סבבה! אבל תשלחי מהר: נגמרת לי הסוללה!",
+    "use": true
+   },
+   {
+    "who": "Carla",
+    "t": "Kkk! Tá bom, tá bom. Até amanhã!",
+    "en": "Ha ha! All right, all right. See you tomorrow!",
+    "he": "חחח! טוב, טוב. נתראה מחר!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Who answers Carla's phone?",
+     "he": "מי עונה לטלפון של קרלה?"
+    },
+    "options": [
+     {
+      "en": "Marcos, her brother",
+      "he": "מרקוס, האח שלה"
+     },
+     {
+      "en": "Pedro",
+      "he": "פדרו"
+     },
+     {
+      "en": "Carla herself",
+      "he": "קרלה עצמה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "What message does Dani leave?",
+     "he": "איזו הודעה דני משאיר?"
+    },
+    "options": [
+     {
+      "en": "That Carla should call him",
+      "he": "שקרלה תתקשר אליו"
+     },
+     {
+      "en": "That he's going home",
+      "he": "שהוא חוזר הביתה"
+     },
+     {
+      "en": "That he lost his phone",
+      "he": "שהוא איבד את הטלפון"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "When will Dani and Carla have dinner?",
+     "he": "מתי דני וקרלה יאכלו ארוחת ערב?"
+    },
+    "options": [
+     {
+      "en": "Tomorrow",
+      "he": "מחר"
+     },
+     {
+      "en": "Tonight",
+      "he": "הערב"
+     },
+     {
+      "en": "On Saturday",
+      "he": "בשבת"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     11
+    ]
+   }
+  ]
+ },
+ "pt36": {
+  "title": {
+   "en": "Stop, thief!",
+   "he": "תפסו את הגנב!"
+  },
+  "lines": [
+   {
+    "who": "Carla",
+    "t": "Dani, cuidado com o celular na rua!",
+    "en": "Dani, watch your phone in the street!",
+    "he": "דני, שים לב לטלפון ברחוב!"
+   },
+   {
+    "who": "Dani",
+    "t": "Pode deixar! Nossa, tem muita gente aqui...",
+    "en": "Sure! Wow, there are a lot of people here...",
+    "he": "סמכי עליי! וואו, יש פה המון אנשים..."
+   },
+   {
+    "who": "Dani",
+    "t": "Meu celular! Roubaram meu celular!",
+    "en": "My phone! My phone has been stolen!",
+    "he": "הטלפון שלי! גנבו לי את הטלפון!"
+   },
+   {
+    "who": "Carla",
+    "t": "Pega ladrão! Pega ladrão! Socorro!",
+    "en": "Stop, thief! Stop, thief! Help!",
+    "he": "תפסו את הגנב! תפסו את הגנב! הצילו!"
+   },
+   {
+    "who": "Senhora",
+    "t": "Vocês estão bem?",
+    "en": "Are you all right?",
+    "he": "אתם בסדר?"
+   },
+   {
+    "who": "Dani",
+    "t": "Eu tô bem, obrigado. Mas roubaram meu celular.",
+    "en": "I'm fine, thanks. But my phone was stolen.",
+    "he": "אני בסדר, תודה. אבל גנבו לי את הטלפון.",
+    "use": true
+   },
+   {
+    "who": "Senhora",
+    "t": "Chama a polícia! A delegacia fica ali, na esquina.",
+    "en": "Call the police! The police station is over there, on the corner.",
+    "he": "תזמינו משטרה! תחנת המשטרה שם, בפינה.",
+    "use": true
+   },
+   {
+    "who": "Policial",
+    "t": "Boa tarde. O que aconteceu?",
+    "en": "Good afternoon. What happened?",
+    "he": "צהריים טובים. מה קרה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Roubaram meu celular na rua, aqui perto.",
+    "en": "My phone was stolen in the street, near here.",
+    "he": "גנבו לי את הטלפון ברחוב, פה קרוב.",
+    "use": true
+   },
+   {
+    "who": "Policial",
+    "t": "Precisa fazer um boletim de ocorrência. O seu documento, por favor.",
+    "en": "You need to file a police report. Your ID, please.",
+    "he": "צריך להגיש תלונה במשטרה. תעודה מזהה, בבקשה."
+   },
+   {
+    "who": "Dani",
+    "t": "O meu passaporte... Nossa! Cadê o meu passaporte?",
+    "en": "My passport... Oh no! Where is my passport?",
+    "he": "הדרכון שלי... אוי! איפה הדרכון שלי?"
+   },
+   {
+    "who": "Carla",
+    "t": "Não está no hotel?",
+    "en": "Isn't it at the hotel?",
+    "he": "הוא לא במלון?"
+   },
+   {
+    "who": "Dani",
+    "t": "Não! Estava na mochila... e esqueci minha mochila no táxi!",
+    "en": "No! It was in my backpack... and I left my backpack in the taxi!",
+    "he": "לא! הוא היה בתרמיל... ושכחתי את התרמיל במונית!",
+    "use": true
+   },
+   {
+    "who": "Policial",
+    "t": "Então... um celular e um passaporte. Hoje não é o seu dia, né?",
+    "en": "So... a phone and a passport. Today isn't your day, is it?",
+    "he": "אז... טלפון ודרכון. היום זה לא היום שלך, מה?"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What is stolen in the street?",
+     "he": "מה נגנב ברחוב?"
+    },
+    "options": [
+     {
+      "en": "Dani's phone",
+      "he": "הטלפון של דני"
+     },
+     {
+      "en": "Dani's passport",
+      "he": "הדרכון של דני"
+     },
+     {
+      "en": "Carla's bag",
+      "he": "התיק של קרלה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2,
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "Where is the police station?",
+     "he": "איפה תחנת המשטרה?"
+    },
+    "options": [
+     {
+      "en": "On the corner, nearby",
+      "he": "בפינה, קרוב"
+     },
+     {
+      "en": "Next to the hotel",
+      "he": "ליד המלון"
+     },
+     {
+      "en": "Far away, by metro",
+      "he": "רחוק, במטרו"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "q": {
+     "en": "Where is Dani's passport?",
+     "he": "איפה הדרכון של דני?"
+    },
+    "options": [
+     {
+      "en": "In his backpack, in the taxi",
+      "he": "בתרמיל שלו, במונית"
+     },
+     {
+      "en": "At the hotel",
+      "he": "במלון"
+     },
+     {
+      "en": "The thief took it",
+      "he": "הגנב לקח אותו"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     12
+    ]
+   }
+  ]
+ },
+ "pt37": {
+  "title": {
+   "en": "The man in the blue cap",
+   "he": "האיש עם הכובע הכחול"
+  },
+  "lines": [
+   {
+    "who": "Policial",
+    "t": "Como era o ladrão?",
+    "en": "What did the thief look like?",
+    "he": "איך הגנב נראה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Ele era alto e magro... e tinha uns vinte anos.",
+    "en": "He was tall and slim... and he was about twenty.",
+    "he": "הוא היה גבוה ורזה... והוא היה בן עשרים בערך.",
+    "use": true
+   },
+   {
+    "who": "Policial",
+    "t": "E o cabelo?",
+    "en": "And his hair?",
+    "he": "והשיער?"
+   },
+   {
+    "who": "Dani",
+    "t": "Cabelo curto. E ele estava usando uma camiseta vermelha.",
+    "en": "Short hair. And he was wearing a red T-shirt.",
+    "he": "שיער קצר. והוא לבש חולצה אדומה.",
+    "use": true
+   },
+   {
+    "who": "Carla",
+    "t": "E boné azul! Ele estava de boné azul.",
+    "en": "And a blue cap! He had a blue cap on.",
+    "he": "וכובע כחול! הוא חבש כובע כחול."
+   },
+   {
+    "who": "Policial",
+    "t": "Camiseta vermelha e boné azul... Como aquele ali?",
+    "en": "Red T-shirt and blue cap... Like that one over there?",
+    "he": "חולצה אדומה וכובע כחול... כמו ההוא שם?"
+   },
+   {
+    "who": "Dani",
+    "t": "Aquele ali? Nossa, é ele! É aquele de boné azul!",
+    "en": "That one there? Wow, it's him! It's that one in the blue cap!",
+    "he": "ההוא שם? וואו, זה הוא! זה ההוא עם הכובע הכחול!"
+   },
+   {
+    "who": "Policial",
+    "t": "Aquele? Não... aquele é o meu irmão!",
+    "en": "That one? No... that's my brother!",
+    "he": "ההוא? לא... זה אח שלי!"
+   },
+   {
+    "who": "Carla",
+    "t": "O seu irmão? Ele é muito parecido com o ladrão...",
+    "en": "Your brother? He looks a lot like the thief...",
+    "he": "אח שלך? הוא מאוד דומה לגנב..."
+   },
+   {
+    "who": "Policial",
+    "t": "Hoje muita gente está de camiseta vermelha: tem jogo de futebol!",
+    "en": "Today lots of people are wearing red T-shirts: there's a football match!",
+    "he": "היום הרבה אנשים לובשים חולצה אדומה: יש משחק כדורגל!",
+    "use": true
+   },
+   {
+    "who": "Motorista",
+    "t": "Com licença... Quem é o Dani? Eu tenho uma mochila aqui.",
+    "en": "Excuse me... Who's Dani? I've got a backpack here.",
+    "he": "סליחה... מי זה דני? יש לי פה תרמיל."
+   },
+   {
+    "who": "Dani",
+    "t": "Sou eu! A minha mochila! E o meu passaporte!",
+    "en": "That's me! My backpack! And my passport!",
+    "he": "זה אני! התרמיל שלי! והדרכון שלי!",
+    "use": true
+   },
+   {
+    "who": "Motorista",
+    "t": "Pois é. Estava no meu táxi.",
+    "en": "Yes. It was in my taxi.",
+    "he": "כן. הוא היה במונית שלי."
+   },
+   {
+    "who": "Carla",
+    "t": "Muito obrigada, moço! O senhor é muito legal!",
+    "en": "Thank you so much! You are really kind!",
+    "he": "תודה רבה! אתה ממש נחמד!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What was the thief wearing?",
+     "he": "מה הגנב לבש?"
+    },
+    "options": [
+     {
+      "en": "A red T-shirt and a blue cap",
+      "he": "חולצה אדומה וכובע כחול"
+     },
+     {
+      "en": "Sunglasses and a blue T-shirt",
+      "he": "משקפי שמש וחולצה כחולה"
+     },
+     {
+      "en": "A green cap",
+      "he": "כובע ירוק"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Who is the young man in the blue cap?",
+     "he": "מי הבחור עם הכובע הכחול?"
+    },
+    "options": [
+     {
+      "en": "The officer's brother",
+      "he": "האח של השוטר"
+     },
+     {
+      "en": "The thief",
+      "he": "הגנב"
+     },
+     {
+      "en": "The taxi driver",
+      "he": "נהג המונית"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6,
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "What does the taxi driver bring?",
+     "he": "מה נהג המונית מביא?"
+    },
+    "options": [
+     {
+      "en": "Dani's backpack, with his passport",
+      "he": "את התרמיל של דני, עם הדרכון"
+     },
+     {
+      "en": "Dani's phone",
+      "he": "את הטלפון של דני"
+     },
+     {
+      "en": "Nothing: he is looking for Dani",
+      "he": "כלום: הוא מחפש את דני"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "pt38": {
+  "title": {
+   "en": "A dip with Pedro",
+   "he": "טבילה עם פדרו"
+  },
+  "lines": [
+   {
+    "who": "Ana",
+    "t": "Que dia lindo! Vamos dar um mergulho?",
+    "en": "What a beautiful day! Shall we go for a dip?",
+    "he": "איזה יום יפה! נקפוץ למים?"
+   },
+   {
+    "who": "Pedro",
+    "t": "Agora não, tô com calor... Moço! Uma água de coco, por favor!",
+    "en": "Not now, I'm hot... Excuse me! A coconut water, please!",
+    "he": "לא עכשיו, חם לי... בחור! מי קוקוס, בבקשה!"
+   },
+   {
+    "who": "Vendedor",
+    "t": "É pra já! Bem geladinha.",
+    "en": "Coming right up! Nice and cold.",
+    "he": "מיד! קרים-קרים."
+   },
+   {
+    "who": "Dani",
+    "t": "Quanto é a cadeira e o guarda-sol?",
+    "en": "How much for a chair and a beach umbrella?",
+    "he": "כמה עולים כיסא ושמשייה?"
+   },
+   {
+    "who": "Vendedor",
+    "t": "Trinta reais o dia. Pode pagar no Pix.",
+    "en": "Thirty reais a day. You can pay by Pix.",
+    "he": "שלושים ריאל ליום. אפשר לשלם בפיקס."
+   },
+   {
+    "who": "Ana",
+    "t": "Dani, passa protetor! O sol está muito forte hoje.",
+    "en": "Dani, put some sunscreen on! The sun is very strong today.",
+    "he": "דני, תמרח קרם הגנה! השמש חזקה מאוד היום.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Pode deixar, Ana. Eu vou ficar na sombra.",
+    "en": "Don't worry, Ana. I'll stay in the shade.",
+    "he": "אל תדאגי, אנה. אני אשאר בצל."
+   },
+   {
+    "who": "Pedro",
+    "t": "Vou dar um mergulho. Ana, pode olhar minhas coisas um minutinho?",
+    "en": "I'm going for a dip. Ana, could you keep an eye on my things for a minute?",
+    "he": "אני הולך לטבול. אנה, תוכלי להשגיח על הדברים שלי רגע?",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "Cuidado, Pedro! O mar está bravo hoje!",
+    "en": "Careful, Pedro! The sea is rough today!",
+    "he": "זהירות, פדרו! הים סוער היום!"
+   },
+   {
+    "who": "Pedro",
+    "t": "Que nada! Volto rapidinho!",
+    "en": "Nonsense! I'll be right back!",
+    "he": "מה פתאום! אני תכף חוזר!"
+   },
+   {
+    "who": "Ana",
+    "t": "Dani... cadê o Pedro? Já faz muito tempo!",
+    "en": "Dani... where's Pedro? It's been ages!",
+    "he": "דני... איפה פדרו? עבר כבר המון זמן!"
+   },
+   {
+    "who": "Dani",
+    "t": "Ele está ali, com uma moça de óculos escuros.",
+    "en": "He's over there, with a young woman in sunglasses.",
+    "he": "הוא שם, עם בחורה עם משקפי שמש."
+   },
+   {
+    "who": "Ana",
+    "t": "Um mergulho, né? \"Volto rapidinho\"...",
+    "en": "A dip, right? \"I'll be right back\"...",
+    "he": "טבילה, מה? ״אני תכף חוזר״...",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Fica pra próxima, Ana. Vamos ver o pôr do sol?",
+    "en": "Next time, Ana. Shall we watch the sunset?",
+    "he": "אז בפעם הבאה, אנה. נלך לראות את השקיעה?",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "Bora!",
+    "en": "Let's go!",
+    "he": "יאללה!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Pedro order?",
+     "he": "מה פדרו מזמין?"
+    },
+    "options": [
+     {
+      "en": "A coconut water",
+      "he": "מי קוקוס"
+     },
+     {
+      "en": "A cold beer",
+      "he": "בירה קרה"
+     },
+     {
+      "en": "A chair and an umbrella",
+      "he": "כיסא ושמשייה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Ana warn Pedro?",
+     "he": "למה אנה מזהירה את פדרו?"
+    },
+    "options": [
+     {
+      "en": "The sea is rough",
+      "he": "הים סוער"
+     },
+     {
+      "en": "The sun is strong",
+      "he": "השמש חזקה"
+     },
+     {
+      "en": "His things might be stolen",
+      "he": "עלולים לגנוב את הדברים שלו"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "Where is Pedro a long time later?",
+     "he": "איפה פדרו אחרי הרבה זמן?"
+    },
+    "options": [
+     {
+      "en": "With a young woman in sunglasses",
+      "he": "עם בחורה עם משקפי שמש"
+     },
+     {
+      "en": "In the sea",
+      "he": "בים"
+     },
+     {
+      "en": "At the beach stall",
+      "he": "בדוכן בחוף"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "pt39": {
+  "title": {
+   "en": "A small favour",
+   "he": "טובה קטנה"
+  },
+  "lines": [
+   {
+    "who": "Dani",
+    "t": "Boa tarde, dona Lúcia! Desculpa incomodar...",
+    "en": "Good afternoon, dona Lúcia! Sorry to bother you...",
+    "he": "צהריים טובים, דונה לוסיה! סליחה שאני מפריע...",
+    "use": true
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Imagina, Dani! O que foi?",
+    "en": "Not at all, Dani! What is it?",
+    "he": "מה פתאום, דני! מה קרה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Será que a senhora podia me emprestar um carregador? Meu celular novo está sem bateria.",
+    "en": "Could you possibly lend me a charger? My new phone's out of battery.",
+    "he": "אולי תוכלי להשאיל לי מטען? לטלפון החדש שלי נגמרה הסוללה.",
+    "use": true
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Claro! Tem um ali, perto da janela.",
+    "en": "Of course! There's one over there, by the window.",
+    "he": "בטח! יש אחד שם, ליד החלון."
+   },
+   {
+    "who": "Dani",
+    "t": "Muito gentil! E eu queria um café com leite, por favor.",
+    "en": "That's very kind! And I'd like a coffee with milk, please.",
+    "he": "זה מאוד נחמד! והייתי רוצה קפה עם חלב, בבקשה."
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "É pra já! Era só isso?",
+    "en": "Coming right up! Will that be all?",
+    "he": "מיד! זה הכול?"
+   },
+   {
+    "who": "Dani",
+    "t": "E um pão de queijo... O seu Jorge não está aqui hoje?",
+    "en": "And a cheese bread... Isn't seu Jorge here today?",
+    "he": "ולחמניית גבינה... סֵאוּ ז׳ורז׳י לא כאן היום?"
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Não... Ele foi a São Paulo, ver o irmão dele.",
+    "en": "No... He went to São Paulo, to see his brother.",
+    "he": "לא... הוא נסע לסאו פאולו, לבקר את אחיו."
+   },
+   {
+    "who": "seu Jorge",
+    "t": "Boa tarde, Lúcia! Tô de volta!",
+    "en": "Good afternoon, Lúcia! I'm back!",
+    "he": "צהריים טובים, לוסיה! חזרתי!"
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Jorge! Que bom! Estava tudo bem em São Paulo?",
+    "en": "Jorge! How lovely! Was everything all right in São Paulo?",
+    "he": "ז׳ורז׳י! איזה יופי! הכול היה בסדר בסאו פאולו?"
+   },
+   {
+    "who": "seu Jorge",
+    "t": "Estava, mas aqui é melhor! Dani, você poderia tirar uma foto da gente?",
+    "en": "It was, but it's better here! Dani, could you take a photo of us?",
+    "he": "היה, אבל פה יותר טוב! דני, תוכל לצלם אותנו?",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Claro! Um, dois, três...",
+    "en": "Of course! One, two, three...",
+    "he": "בטח! אחת, שתיים, שלוש..."
+   },
+   {
+    "who": "seu Jorge",
+    "t": "Ficou ótima! Muito obrigado, Dani.",
+    "en": "It came out great! Thanks a lot, Dani.",
+    "he": "יצאה מעולה! תודה רבה, דני."
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "Dani, o café hoje é por minha conta.",
+    "en": "Dani, the coffee's on me today.",
+    "he": "דני, הקפה היום על חשבוני.",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Dani ask dona Lúcia to lend him?",
+     "he": "מה דני מבקש מדונה לוסיה להשאיל לו?"
+    },
+    "options": [
+     {
+      "en": "A charger",
+      "he": "מטען"
+     },
+     {
+      "en": "Some money",
+      "he": "קצת כסף"
+     },
+     {
+      "en": "Her phone",
+      "he": "את הטלפון שלה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "Where has seu Jorge been?",
+     "he": "איפה היה סֵאוּ ז׳ורז׳י?"
+    },
+    "options": [
+     {
+      "en": "In São Paulo, visiting his brother",
+      "he": "בסאו פאולו, אצל אחיו"
+     },
+     {
+      "en": "On the beach",
+      "he": "בחוף"
+     },
+     {
+      "en": "At the market",
+      "he": "בשוק"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "What does seu Jorge ask Dani to do?",
+     "he": "מה סֵאוּ ז׳ורז׳י מבקש מדני?"
+    },
+    "options": [
+     {
+      "en": "Take a photo of him and dona Lúcia",
+      "he": "לצלם אותו ואת דונה לוסיה"
+     },
+     {
+      "en": "Lend him a charger",
+      "he": "להשאיל לו מטען"
+     },
+     {
+      "en": "Pay for the coffee",
+      "he": "לשלם על הקפה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ "pt40": {
+  "title": {
+   "en": "Rio or São Paulo?",
+   "he": "ריו או סאו פאולו?"
+  },
+  "lines": [
+   {
+    "who": "Carla",
+    "t": "Na minha opinião, São Paulo é melhor. Tem tudo: cinema, música, trabalho...",
+    "en": "In my opinion, São Paulo is better. It has everything: cinemas, music, work...",
+    "he": "לדעתי סאו פאולו יותר טובה. יש בה הכול: קולנוע, מוזיקה, עבודה..."
+   },
+   {
+    "who": "Ana",
+    "t": "Mas não tem praia! Por isso que eu gosto daqui.",
+    "en": "But it doesn't have a beach! That's why I like it here.",
+    "he": "אבל אין בה חוף! בגלל זה אני אוהבת פה.",
+    "use": true
+   },
+   {
+    "who": "Pedro",
+    "t": "Eu concordo com a Ana. Aqui tem praia, sol... e a cerveja é mais barata!",
+    "en": "I agree with Ana. Here there's the beach, the sun... and the beer is cheaper!",
+    "he": "אני מסכים עם אנה. פה יש חוף, שמש... והבירה יותר זולה!"
+   },
+   {
+    "who": "Carla",
+    "t": "Pedro, você acha isso porque você nunca trabalha!",
+    "en": "Pedro, you think that because you never work!",
+    "he": "פדרו, אתה חושב ככה כי אתה אף פעם לא עובד!"
+   },
+   {
+    "who": "Pedro",
+    "t": "Eu trabalho! No sábado e no domingo, no bar da praia!",
+    "en": "I do work! On Saturdays and Sundays, at the beach bar!",
+    "he": "אני כן עובד! בשבת ובראשון, בבר בחוף!"
+   },
+   {
+    "who": "Ana",
+    "t": "E você, Dani? O que você acha?",
+    "en": "And you, Dani? What do you think?",
+    "he": "ואתה, דני? מה דעתך?"
+   },
+   {
+    "who": "Dani",
+    "t": "Eu? Não tenho certeza... Depende.",
+    "en": "Me? I'm not sure... It depends.",
+    "he": "אני? אני לא בטוח... תלוי."
+   },
+   {
+    "who": "Carla",
+    "t": "Depende do quê?",
+    "en": "Depends on what?",
+    "he": "תלוי במה?"
+   },
+   {
+    "who": "Dani",
+    "t": "Em São Paulo eu perdi o passaporte e roubaram meu celular...",
+    "en": "In São Paulo I lost my passport and my phone was stolen...",
+    "he": "בסאו פאולו איבדתי את הדרכון וגנבו לי את הטלפון..."
+   },
+   {
+    "who": "Carla",
+    "t": "Mas aqui também tem ladrão, Dani!",
+    "en": "But there are thieves here too, Dani!",
+    "he": "אבל גם פה יש גנבים, דני!"
+   },
+   {
+    "who": "Dani",
+    "t": "Você tem razão. Mas aqui tem a dona Lúcia e o melhor pão de queijo da cidade...",
+    "en": "You're right. But here there's dona Lúcia, and the best cheese bread in town...",
+    "he": "את צודקת. אבל פה יש את דונה לוסיה, ואת לחמניות הגבינה הכי טובות בעיר...",
+    "use": true
+   },
+   {
+    "who": "dona Lúcia",
+    "t": "E o melhor café!",
+    "en": "And the best coffee!",
+    "he": "ואת הקפה הכי טוב!"
+   },
+   {
+    "who": "Dani",
+    "t": "Pois é! Por isso eu acho que vou ficar no Brasil mais um ano.",
+    "en": "Exactly! That's why I think I'll stay in Brazil another year.",
+    "he": "בדיוק! בגלל זה נראה לי שאשאר בברזיל עוד שנה.",
+    "use": true
+   },
+   {
+    "who": "Ana",
+    "t": "Sério? Mais um ano? Que legal!",
+    "en": "Really? Another year? How great!",
+    "he": "באמת? עוד שנה? איזה כיף!"
+   },
+   {
+    "who": "Pedro",
+    "t": "Então o português vale a pena, né?",
+    "en": "So Portuguese is worth it, right?",
+    "he": "אז הפורטוגזית שווה את זה, נכון?"
+   },
+   {
+    "who": "Dani",
+    "t": "Vale muito a pena! E agora eu entendo vocês... um pouco!",
+    "en": "It's really worth it! And now I understand you all... a little!",
+    "he": "שווה מאוד! ועכשיו אני מבין אתכם... קצת!",
+    "use": true
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does Ana prefer her own city?",
+     "he": "למה אנה מעדיפה את העיר שלה?"
+    },
+    "options": [
+     {
+      "en": "It has a beach",
+      "he": "יש בה חוף"
+     },
+     {
+      "en": "It has more work",
+      "he": "יש בה יותר עבודה"
+     },
+     {
+      "en": "It is bigger",
+      "he": "היא יותר גדולה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Dani first say \"it depends\"?",
+     "he": "למה דני אומר בהתחלה ״תלוי״?"
+    },
+    "options": [
+     {
+      "en": "Bad things happened to him in São Paulo",
+      "he": "קרו לו דברים רעים בסאו פאולו"
+     },
+     {
+      "en": "He has never been to São Paulo",
+      "he": "הוא אף פעם לא היה בסאו פאולו"
+     },
+     {
+      "en": "He doesn't like the beach",
+      "he": "הוא לא אוהב את החוף"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     6,
+     8
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Dani decide?",
+     "he": "מה דני מחליט?"
+    },
+    "options": [
+     {
+      "en": "To stay in Brazil another year",
+      "he": "להישאר בברזיל עוד שנה"
+     },
+     {
+      "en": "To move to São Paulo",
+      "he": "לעבור לסאו פאולו"
+     },
+     {
+      "en": "To go back to Israel",
+      "he": "לחזור לישראל"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     12
+    ]
+   }
+  ]
  }
 };

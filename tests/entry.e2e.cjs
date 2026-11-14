@@ -1,8 +1,11 @@
 // Browser check of the entry points wired in Wave 3 (W3-UI), with fake voices, at phone width (390 px), in English
 // (light) and Hebrew (dark, right to left), with no sideways scroll and no gap in the heading order anywhere:
 //   · the practice session's body is a region named by the step's question that takes the focus on each step (an
-//     answer box takes it itself), and a tab stop only while the answer sheet is up; the summary starts at its
-//     heading; Settings no longer gives the session's body a tab stop of its own;
+//     answer box takes it itself), and a tab stop while the answer sheet is up or while it scrolls with nothing to
+//     tab to, and only then; a step that draws its own phases (a story heard again, read with the sound off, at
+//     150 % text) keeps it so, and named by the phase on screen; a choice answered hands the keyboard on to
+//     Continue, and what had the focus taken away gives it back to the step; the summary starts at its heading;
+//     Settings no longer gives the session's body a tab stop of its own;
 //   · a finished course: the session's summary offers the course end, which takes the session's place in the
 //     history (Back leads Home, not into another session);
 //   · the course map: a checkpoint after every tenth unit, a link once that many units are met (a taken one marked
@@ -11,7 +14,8 @@
 //   · About me (Settings) and Sounds (Progress) are h2 cards; Progress has the fluency trend after Sounds; Talk has
 //     the fluency card after Quick questions; Home has the hands-free walk tile after Numbers (none of the three
 //     in the literacy course);
-//   · Listen: beside "Play all in a row", the hands-free walk; a story heard again for the second time ends with
+//   · Listen: beside "Play all in a row", the hands-free walk (on its own, with no "Or…", before anything has been
+//     heard to play in a row); a story heard again for the second time ends with
 //     its retelling offered (taking the player's place in the history), but not in the week after a retelling,
 //     nor for a learner whose speaking is strong, nor when it was read this time instead of heard.
 //   BASE=http://localhost:8093/ node tests/entry.e2e.cjs [screenshot-folder]
@@ -105,10 +109,17 @@ const bodyState = (page) => page.evaluate(() => {
   const b = document.querySelector('.s-body');
   const by = b.getAttribute('aria-labelledby');
   const a = document.activeElement;
+  const scrolls = b.scrollHeight > b.clientHeight + 1;
+  const tabbable = [...b.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex]:not([tabindex^="-"])')].some((e) => e.getClientRects().length > 0);
   return {
     role: b.getAttribute('role'), tab: b.getAttribute('tabindex'), sheet: !!document.querySelector('.s-foot .fb'),
     name: ((by && document.getElementById(by)?.textContent) || b.getAttribute('aria-label') || '').trim(),
+    // (aria-labelledby points at something in the body: never at a phase that is gone)
+    by: !by || !!b.querySelector('#' + CSS.escape(by)),
     focus: a === b ? 'body' : b.contains(a) ? a.tagName : a ? a.tagName + '.' + a.className : 'none',
+    scrolls, tabbable,
+    // the tab stop it should have with no answer sheet up
+    want: scrolls && !tabbable ? '0' : '-1',
   };
 });
 
@@ -200,10 +211,26 @@ async function run(browser, { ui, theme }) {
   await page.locator('.ls-allbtn').waitFor();
   check(await page.evaluate(() => document.querySelector('.ls-allbtn')?.nextElementSibling?.classList.contains('ls-walk')), `${L}: the walk is not beside "Play all in a row"`);
   await screen(page, L, 'listen');
+  check(/^(Or |או )/.test(await page.locator('.ls-walk-t').innerText()), `${L}: the walk beside "Play all in a row" is not offered as the other way`);
   await page.locator('.ls-walk .btn').click();
   await page.waitForFunction(() => location.hash === '#/walk');
   await page.locator('.s-top .icon-btn').first().click();
   await page.waitForFunction(() => location.hash === '#/listen');
+  // Nothing heard yet (items reviewed): no "Play all in a row", and the walk is not an "Or…" with nothing above it.
+  await page.evaluate(() => {
+    const st = JSON.parse(localStorage.getItem('daber.v1'));
+    st.courses.es.stories = {};
+    st.courses.es.ext.listen = { cards: {}, meta: {} };
+    localStorage.setItem('daber.v1', JSON.stringify(st));
+  });
+  await page.reload();
+  await page.locator('.ls-page').waitFor();
+  const lone = await page.evaluate(() => ({ all: !!document.querySelector('.ls-allbtn'), walk: document.querySelector('.ls-walk-t')?.innerText || '' }));
+  check(!lone.all && lone.walk && !/^(Or |או )/.test(lone.walk), `${L}: with nothing heard yet: ${JSON.stringify(lone)}`);
+  await screen(page, L, 'listen-nothing-heard');
+  await seed(page, { ui, theme });
+  await nav(page, '#/listen');
+  await page.locator('.ls-page').waitFor();
 
   // ── A story heard again for the second time: its retelling is offered ──
   const relisten = async () => {
@@ -254,7 +281,7 @@ async function run(browser, { ui, theme }) {
   await page.locator('.s-body > *').first().waitFor();
   await page.waitForTimeout(150);
   let b = await bodyState(page);
-  check(b.role === 'region' && b.tab === '-1' && b.name && (b.focus === 'body' || /^(INPUT|TEXTAREA)$/.test(b.focus)), `${L}: the first step's body: ${JSON.stringify(b)}`);
+  check(b.role === 'region' && b.tab === b.want && b.name && b.by && (b.focus === 'body' || /^(INPUT|TEXTAREA)$/.test(b.focus)), `${L}: the first step's body: ${JSON.stringify(b)}`);
   let sheets = 0;
   for (let i = 0; i < 12 && sheets < 3 && !(await page.locator('.summary').count()); i++) {
     // An answer of any kind: a choice, a typed word, "I said it" — whatever brings the answer sheet up.
@@ -270,12 +297,70 @@ async function run(browser, { ui, theme }) {
       await page.waitForTimeout(150);
       if (await page.locator('.summary').count()) break;
       b = await bodyState(page);
-      check(b.tab === '-1' && b.name && (b.focus === 'body' || /^(INPUT|TEXTAREA)$/.test(b.focus)), `${L}: the next step's body: ${JSON.stringify(b)}`);
+      check(b.tab === b.want && b.name && b.by && (b.focus === 'body' || /^(INPUT|TEXTAREA)$/.test(b.focus)), `${L}: the next step's body: ${JSON.stringify(b)}`);
     }
   }
   check(sheets > 0, `${L}: no answer sheet came up in the session`);
   await page.locator('.s-top .icon-btn').first().click();
   await page.locator('.page').first().waitFor();
+
+  // ── A step that draws its own phases: a story or text heard again, read with the sound off, at 150 % text ──
+  // (the plan holds nothing but that step: every source met and not due, the packages' slots left out but the
+  // listening filler, which hands out the longest text with questions; a lower window, so the text scrolls)
+  await seed(page, { ui, theme, all: true });
+  await page.evaluate(() => {
+    const st = JSON.parse(localStorage.getItem('daber.v1'));
+    st.settings.audio = false;
+    st.ext.display = { text: 150 };
+    localStorage.setItem('daber.v1', JSON.stringify(st));
+  });
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.reload();
+  await page.locator('.page').first().waitFor();
+  const longest = await page.evaluate(async () => {
+    const L = await import('./js/listen.js');
+    const reg = await import('./js/registry.js');
+    const { COURSES } = await import('./js/courses.js');
+    const src = L.sources(COURSES.es).filter((x) => x.questions.length).sort((x, y) => y.lines.length - x.lines.length)[0];
+    for (const sl of reg.slots()) { sl.provide = null; sl.fill = sl.name === 'listen' ? () => [{ kind: 'listen', id: src.id, ms: 60000 }] : null; }
+    location.hash = '#/session';
+    return src.id;
+  });
+  await page.locator('.s-body .ls-card .story-row.text').first().waitFor();
+  await page.waitForTimeout(500); // (its lines rise into place)
+  b = await bodyState(page);
+  check(b.scrolls, `${L}: ${longest} read through at 150 % does not scroll (the case below is not tested)`);
+  check(b.tab === '0' && !b.tabbable && b.by && b.name && b.focus !== 'none' && !/^BODY/.test(b.focus), `${L}: ${longest} read through, scrolling with nothing to tab to: ${JSON.stringify(b)}`);
+  await page.locator('.s-foot .btn.primary').click();
+  let asked = 0;
+  for (let k = 0; k < 8 && await page.locator('.s-body .choices .choice').count(); k++) {
+    asked++;
+    await page.waitForTimeout(100);
+    b = await bodyState(page);
+    check(b.by && b.name && b.name !== (he ? 'תרגיל' : 'Exercise') && b.tab === b.want, `${L}: question ${k + 1} of ${longest}: ${JSON.stringify(b)}`);
+    // Answered from the keyboard: the keyboard goes on to Continue, not to <body>.
+    await page.locator('.s-body .choices .choice').first().focus();
+    await page.keyboard.press('Enter');
+    const f = await page.evaluate(() => { const a = document.activeElement; return a?.closest('.s-foot') && a.matches('.btn.primary:not([disabled])'); });
+    check(f, `${L}: after a choice the focus is on ${await page.evaluate(() => document.activeElement?.tagName + '.' + document.activeElement?.className)}, not Continue`);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(100);
+  }
+  check(asked > 0, `${L}: ${longest} asked no question`);
+  await page.locator('.s-body .ls-next').waitFor();
+  await page.waitForTimeout(400);
+  b = await bodyState(page);
+  check(b.by && b.name && b.tab === b.want, `${L}: the result of ${longest}: ${JSON.stringify(b)}`);
+  // What had the focus is taken away within the step: the focus comes back to the step, not <body>.
+  await page.evaluate(() => { const x = document.createElement('button'); x.textContent = 'x'; document.querySelector('.s-body').append(x); x.focus(); x.remove(); });
+  await page.waitForTimeout(100);
+  b = await bodyState(page);
+  check(b.focus === 'body', `${L}: focus taken away within a step lands on ${b.focus}`);
+  await page.locator('.s-foot .btn.primary').click();
+  await page.locator('.summary').waitFor();
+  await page.locator('.s-top .icon-btn').first().click();
+  await page.locator('.page').first().waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
 
   // ── A finished course: the summary offers the course end, in the session's place in the history ──
   await seed(page, { ui, theme, all: true });

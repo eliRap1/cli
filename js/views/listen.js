@@ -199,6 +199,8 @@ export function runListen({ src, course, cs, body, foot, audio, setEnter, kind =
         if (k === q.answer) correct++;
         else { b.classList.add('wrong'); (q.lines || []).forEach((n) => missed.add(n)); }
         next.disabled = false;
+        // (the choice that had the focus is disabled now: the keyboard goes on to Continue, not to <body>)
+        next.focus({ preventScroll: true });
       };
       return b;
     });
@@ -556,8 +558,9 @@ function listenView() {
     // Everything heard so far in a row; beside it, the hands-free walk (phrases heard and answered aloud, on the
     // way: js/views/walk.js), once something has been reviewed to play. Neither in the literacy course.
     anyHeard && !course.script ? h('button.btn.primary.ls-allbtn', { type: 'button', onclick: () => go('listen-play?all=1') }, icon('play', 20), ' ', t('lsPlayAll')) : null,
+    // ("Or…" only when there is "Play all in a row" above it to be the other way)
     walkReady(course, cs) ? h('div.ls-walk',
-      h('span.ls-walk-t', t('lsWalkLead')),
+      h('span.ls-walk-t', t(anyHeard && !course.script ? 'lsWalkLead' : 'lsWalkLeadOnly')),
       h('button.btn.ghost.small', { type: 'button', onclick: () => go('walk') }, icon('ear', 18), ' ', t('lsWalkGo'))) : null,
     open.length ? h('ul.ls-list', open.map(item)) : h('div.card.ls-empty', h('p', t(course.script ? 'lsEmptyRead' : 'lsEmpty'))),
     locked > 0 && open.length ? h('p.hint', locked === 1 ? t('lsLocked1') : t('lsLocked', { n: locked })) : null);

@@ -4807,7 +4807,12 @@ export default {
     "t": "Pardon, monsieur, le train pour Lyon part de quel quai ?",
     "en": "Excuse me, sir, which platform does the train to Lyon leave from?",
     "he": "סליחה, אדוני, מאיזה רציף יוצאת הרכבת לליון?",
-    "use": true
+    "use": true,
+    "alt": [
+     "Pardon, monsieur, de quel quai part le train pour Lyon ?",
+     "Pardon, monsieur, le train pour Lyon part de quelle voie ?",
+     "Pardon, monsieur, de quelle voie part le train pour Lyon ?"
+    ]
    },
    {
     "who": "Un employé",
@@ -4820,7 +4825,12 @@ export default {
     "t": "Merci ! Et il arrive à quelle heure à Lyon ?",
     "en": "Thanks! And what time does it get to Lyon?",
     "he": "תודה! ובאיזו שעה היא מגיעה לליון?",
-    "use": true
+    "use": true,
+    "alt": [
+     "Merci ! Et à quelle heure il arrive à Lyon ?",
+     "Merci ! Et à quelle heure arrive-t-il à Lyon ?",
+     "Merci ! Et il arrive à Lyon à quelle heure ?"
+    ]
    },
    {
     "who": "Un employé",
@@ -4988,9 +4998,9 @@ export default {
    },
    {
     "who": "Le réceptionniste",
-    "t": "C'est « bonjour », en un mot.",
-    "en": "It's \"bonjour\", one word.",
-    "he": "זה \"bonjour\", במילה אחת."
+    "t": "C'est « bonjour ».",
+    "en": "It's \"bonjour\".",
+    "he": "זה \"bonjour\"."
    },
    {
     "who": "Dani",
@@ -5126,7 +5136,11 @@ export default {
     "t": "Je suis à Lyon, avec Léa. Pardon, je t'entends mal !",
     "en": "I'm in Lyon, with Léa. Sorry, I can't hear you well!",
     "he": "אני בליון, עם לאה. סליחה, אני לא שומע אותך טוב!",
-    "use": true
+    "use": true,
+    "alt": [
+     "Je suis à Lyon, avec Léa. Pardon, je ne t'entends pas bien !",
+     "Je suis à Lyon, avec Léa. Pardon, je t'entends pas bien !"
+    ]
    },
    {
     "who": "Hugo",
@@ -5175,9 +5189,9 @@ export default {
    },
    {
     "who": "Dani",
-    "t": "Hugo, désolé, plus de batterie ! Samedi, avec plaisir. Tu peux le dire à Monique ?",
-    "en": "Hugo, sorry, no battery left! Saturday — I'd love to. Can you tell Monique?",
-    "he": "הוגו, סליחה, נגמרה הסוללה! בשבת — בשמחה. אתה יכול להגיד את זה למוניק?"
+    "t": "Hugo, c'est Dani, avec le téléphone de Léa ! Samedi, avec plaisir. Tu peux le dire à Monique ?",
+    "en": "Hugo, it's Dani, on Léa's phone! Saturday — I'd love to. Can you tell Monique?",
+    "he": "הוגו, זה דני, מהטלפון של לאה! בשבת — בשמחה. אתה יכול להגיד את זה למוניק?"
    },
    {
     "who": "Madame Martin",
@@ -5627,10 +5641,14 @@ export default {
    },
    {
     "who": "Léa",
-    "t": "Oui, j'y vais avec Thomas. Hugo, tu connais Lyon ?",
-    "en": "Yes, I'm going with Thomas. Hugo, do you know Lyon?",
-    "he": "כן, אני נוסעת לשם עם תומא. הוגו, אתה מכיר את ליון?",
-    "use": true
+    "t": "Oui, j'y vais avec Thomas. Hugo, tu es déjà allé à Lyon ?",
+    "en": "Yes, I'm going with Thomas. Hugo, have you ever been to Lyon?",
+    "he": "כן, אני נוסעת לשם עם תומא. הוגו, היית פעם בליון?",
+    "use": true,
+    "alt": [
+     "Oui, j'y vais avec Thomas. Hugo, est-ce que tu es déjà allé à Lyon ?",
+     "Oui, j'y vais avec Thomas. Hugo, es-tu déjà allé à Lyon ?"
+    ]
    },
    {
     "who": "Hugo",
@@ -5665,8 +5683,8 @@ export default {
    },
    {
     "who": "Léa",
-    "t": "Oui, il y en a encore. Voilà !",
-    "en": "Yes, there's still some. Here you go!",
+    "t": "Si, il y en a encore. Voilà !",
+    "en": "Yes, there is — there's still some. Here you go!",
     "he": "כן, יש עוד. בבקשה!"
    }
   ],
@@ -5795,7 +5813,11 @@ export default {
     "t": "Vous êtes très gentil. Demain, pourriez-vous m'appeler un taxi pour huit heures ?",
     "en": "You're very kind. Tomorrow, could you call me a taxi for eight?",
     "he": "אתה נחמד מאוד. מחר, תוכל להזמין לי מונית לשמונה?",
-    "use": true
+    "use": true,
+    "alt": [
+     "Vous êtes très gentil. Demain, vous pourriez m'appeler un taxi pour huit heures ?",
+     "Vous êtes très gentil. Demain, est-ce que vous pourriez m'appeler un taxi pour huit heures ?"
+    ]
    },
    {
     "who": "Le réceptionniste",
@@ -5942,7 +5964,11 @@ export default {
     "t": "Lyon, c'est moins cher. Par contre, on y est déjà allés.",
     "en": "Lyon is cheaper. On the other hand, we've already been there.",
     "he": "ליון יותר זולה. מצד שני, כבר היינו שם.",
-    "use": true
+    "use": true,
+    "alt": [
+     "Lyon, c'est moins cher. Par contre, on y est déjà allé.",
+     "Lyon, c'est moins cher. Par contre, nous y sommes déjà allés."
+    ]
    },
    {
     "who": "Dani",

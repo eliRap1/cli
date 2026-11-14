@@ -77,9 +77,9 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
   const bar = h('div.bar', { role: 'progressbar', 'aria-label': t('sessionProgress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, fill);
   // The step's container is a named region that takes the focus on each step, as a screen's heading does
   // (focusStep), so a screen reader hears the new question and the keyboard is never left on <body>. It is
-  // named by the step's question where it has one. While the answer sheet is up (sheetOpen) the body can
-  // scroll with nothing focusable in it, so it is a tab stop then, and only then (B22; axe
-  // scrollable-region-focusable).
+  // named by the step's question where it has one. It is a tab stop while the answer sheet is up (sheetOpen),
+  // and when it scrolls with nothing focusable in it; otherwise not (B22; axe scrollable-region-focusable;
+  // syncBody).
   const body = h('div.s-body', { tabIndex: -1, role: 'region', 'aria-label': t('a11yExercise') });
   const foot = h('div.s-foot');
   // Sound and speaking are switched in a small labelled panel, not with two bare icons that look like
@@ -177,6 +177,8 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     stopListening();
     stepCtl?.stop?.();
     stopSpeaking();
+    watch.disconnect();
+    sized?.disconnect();
     persist(true);
   };
 
@@ -216,6 +218,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
   // Draws the current step from scratch (also used when the keyboard or the sound setting changes).
   function redraw() {
     onEnter = null;
+    lastFocus = null;
     foot.replaceChildren();
     body.replaceChildren();
     body.scrollTop = 0;
@@ -246,18 +249,55 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
   // when it has none). An answer box takes the focus itself (its name is the question), and a verdict already
   // on screen keeps it.
   let nameSeq = 0;
-  function focusStep() {
+  function nameStep() {
     const target = body.querySelector('[data-focus], .prompt .label, .card h2, .big-tl, h2');
     if (target) {
       target.id ||= `s-name-${++nameSeq}`;
       body.setAttribute('aria-labelledby', target.id);
     } else body.removeAttribute('aria-labelledby');
+  }
+  function focusStep() {
+    nameStep();
     if (body.querySelector('input.answer') || foot.querySelector('.fb')) return;
     body.focus({ preventScroll: true });
   }
-  // The answer sheet up (or the summary on screen): the body may scroll with nothing to focus in it.
+  // The body is a tab stop while the answer sheet is up (or the summary is on screen), and whenever it scrolls
+  // with nothing in it the keyboard can reach (axe scrollable-region-focusable): a text read through, a scene's
+  // lines. Steps that draw their own phases (a text heard then read, a scene's turns, a retelling's rounds)
+  // replace the body's content without redraw(), so its tab stop and its name are checked again on every change
+  // of what it holds, and of its size: a step named by a question that is gone is named by the one now shown.
+  // And when what had the focus is taken away or disabled (an answer chosen, a phase replaced), the focus comes
+  // back to the step rather than being left on <body>.
+  let sheet = false, queued = false, lastFocus = null;
+  const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex^="-"])';
+  function syncBody() {
+    queued = false;
+    if (!body.isConnected) return;
+    const id = body.getAttribute('aria-labelledby');
+    if (!id || !body.querySelector('#' + CSS.escape(id))) nameStep();
+    const scrolls = body.scrollHeight > body.clientHeight + 1;
+    const reachable = scrolls && [...body.querySelectorAll(TABBABLE)].some((el) => el.getClientRects().length > 0);
+    const tab = sheet || (scrolls && !reachable) ? 0 : -1;
+    if (body.tabIndex !== tab) body.tabIndex = tab;
+    const a = document.activeElement;
+    if (lastFocus && (!a || a === document.body) && (!lastFocus.isConnected || lastFocus.disabled || !lastFocus.getClientRects().length)) {
+      lastFocus = null;
+      body.focus({ preventScroll: true });
+    }
+  }
+  const queueSync = () => { if (!queued) { queued = true; requestAnimationFrame(syncBody); } };
+  const watch = new MutationObserver(queueSync);
+  for (const el of [body, foot]) watch.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+  const sized = globalThis.ResizeObserver ? new ResizeObserver(queueSync) : null;
+  sized?.observe(body);
+  // (a step's content rises into place: its height is final once that is over)
+  body.addEventListener('animationend', queueSync);
+  // (within one step: a new step, or the summary, takes the focus as focusStep says)
+  root.addEventListener('focusin', (e) => { lastFocus = body.contains(e.target) || foot.contains(e.target) ? e.target : null; });
   function sheetOpen(on) {
+    sheet = on;
     body.tabIndex = on ? 0 : -1;
+    queueSync();
   }
 
   const primary = (label, fn) => h('button.btn.primary', { type: 'button', onclick: fn }, label);
@@ -995,6 +1035,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
 
   function summary() {
     onEnter = null;
+    lastFocus = null;
     const s = session.stats;
     const now = Date.now();
     // Ended before the time was up because nothing was left: today's practice is complete all the same.

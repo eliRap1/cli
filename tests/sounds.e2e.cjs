@@ -24,7 +24,8 @@ const errors = [];
 const check = (ok, msg) => { if (!ok) errors.push(msg); };
 
 // voices: [name, lang]; recorder: false = no MediaRecorder at all.
-// voiceDelay: the voice list comes that many ms after the page (as on many phones), with 'voiceschanged'.
+// voiceDelay: the voice list comes that many ms after the page (as on many phones), with 'voiceschanged';
+// 'manual': only when the test calls window.__voicesNow() (the app may take longer to load than any fixed delay).
 const fakes = ({ voices, recorder, voiceDelay = 0 }) => {
   window.__spoken = [];
   class Utt { constructor(text) { this.text = text; } }
@@ -32,7 +33,9 @@ const fakes = ({ voices, recorder, voiceDelay = 0 }) => {
   const list = voices.map(([name, lang], i) => ({ name, lang, localService: true, default: false, voiceURI: 'v' + i }));
   let ready = !voiceDelay;
   const onChange = [];
-  if (voiceDelay) setTimeout(() => { ready = true; onChange.forEach((fn) => fn()); }, voiceDelay);
+  const arrive = () => { if (ready) return; ready = true; onChange.forEach((fn) => fn()); };
+  window.__voicesNow = arrive;
+  if (Number(voiceDelay) > 0) setTimeout(arrive, voiceDelay);
   const synth = {
     cur: null, tm: 0,
     getVoices: () => (ready ? list : []),
@@ -350,13 +353,16 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
   await page.close();
   // The voice list arrives late (as on many phones): no false "none is installed", and once it is in, the
   // screen is drawn again and the contrast can be practised.
-  page = await open({ voices: ES, recorder: true, voiceDelay: 1500 });
+  // (they arrive when the test says so, once the screen is drawn without them: not after a fixed delay, which a
+  // slow load of the app can outlast)
+  page = await open({ voices: ES, recorder: true, voiceDelay: 'manual' });
   await seed(page);
   await page.evaluate(() => { location.hash = '#/sounds'; });
   await page.locator('.snd-page h1').waitFor();
   const zsLate = page.locator('.snd-item', { hasText: 'z or s' });
   const early = await zsLate.innerText();
   check(!/none is installed/.test(early) && /not listed its voices yet/.test(early), 'voices loading: said so, not "none": ' + early);
+  await page.evaluate(() => window.__voicesNow());
   await page.locator('.snd-item', { hasText: 'z or s' }).locator('.snd-note', { hasText: 'elsewhere the two words sound the same' }).waitFor({ timeout: 4000 }).catch(() => errors.push('the screen is not drawn again when the voices arrive'));
   check(!(await page.locator('.snd-item', { hasText: 'z or s' }).getByRole('button', { name: /Practise/ }).isDisabled()), 'once the voices are in, z or s can be practised');
   await page.close();

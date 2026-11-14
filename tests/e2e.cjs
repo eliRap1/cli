@@ -150,9 +150,11 @@ const DAY = 86400000;
     const b = await page.evaluate(() => {
       const el = document.querySelector('.s-body');
       const by = el.getAttribute('aria-labelledby');
-      return { role: el.getAttribute('role'), tab: el.getAttribute('tabindex'), name: ((by && document.getElementById(by)?.textContent) || el.getAttribute('aria-label') || '').trim(), here: document.activeElement === el || el.contains(document.activeElement) };
+      // (a tab stop only when it scrolls with nothing in it to tab to: no answer sheet is up yet)
+      const bare = el.scrollHeight > el.clientHeight + 1 && !el.querySelector('a[href], button:not([disabled]), input:not([disabled]), textarea, select');
+      return { role: el.getAttribute('role'), tab: el.getAttribute('tabindex'), want: bare ? '0' : '-1', name: ((by && document.getElementById(by)?.textContent) || el.getAttribute('aria-label') || '').trim(), here: document.activeElement === el || el.contains(document.activeElement) };
     });
-    if (b.role !== 'region' || b.tab !== '-1' || !b.name || !b.here) errors.push('A11: the session body is not a named region with the focus: ' + JSON.stringify(b));
+    if (b.role !== 'region' || b.tab !== b.want || !b.name || !b.here) errors.push('A11: the session body is not a named region with the focus: ' + JSON.stringify(b));
   }
   await axe('session');
   for (let i = 0; i < 45 && await playStep(i); i++);
@@ -221,7 +223,11 @@ const DAY = 86400000;
   if (await page.locator('#nav').getAttribute('aria-label') !== 'ראשי') errors.push('A11: the tab bar is not named in Hebrew');
   await page.locator('.hero .btn.primary').click();
   checkMeaning = true;
-  for (let i = 0; i < 60 && await playStep(i + 1); i++);
+  // Until the kinds this session is here for have come (a keyboard dictation with its meaning, a typed answer):
+  // three alphabet units of introductions and a text step come first, and a wrong choice comes back again, so
+  // they may come late. (The ten-minute session has room for about 120 quick steps.)
+  const ruKinds = ['kbd', 'dictation-meaning', 'produce'];
+  for (let i = 0; i < 120 && !ruKinds.every((k) => seen.has(k)) && await playStep(i + 1); i++);
   checkMeaning = false;
   await shot('16-ru-session');
   // A story stays closed until its unit has been learned, also when the address is typed by hand.

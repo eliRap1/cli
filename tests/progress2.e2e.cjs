@@ -329,17 +329,19 @@ async function run(browser, { ui, theme }) {
   await page.locator('.session').waitFor();
   check(/min=5/.test(page.url()), `${L}: maintenance practice is not 5 minutes`);
   // B22: the session's body is a named region that takes the focus on each step (an answer box takes it
-  // itself), and a tab stop while the answer sheet is up (it scrolls under the sheet): js/views/session.js.
+  // itself), and a tab stop while the answer sheet is up (it scrolls under the sheet) or while it scrolls with
+  // nothing in it to tab to: js/views/session.js.
   await page.locator('.s-body > *').first().waitFor();
   await page.waitForTimeout(150);
   const sb = await page.evaluate(() => {
     const b = document.querySelector('.s-body');
     const by = b.getAttribute('aria-labelledby');
-    return { role: b.getAttribute('role'), tab: b.getAttribute('tabindex'), sheet: !!document.querySelector('.s-foot .fb'),
+    const bare = b.scrollHeight > b.clientHeight + 1 && !b.querySelector('a[href], button:not([disabled]), input:not([disabled]), textarea, select');
+    return { role: b.getAttribute('role'), tab: b.getAttribute('tabindex'), sheet: !!document.querySelector('.s-foot .fb'), bare,
       name: ((by && document.getElementById(by)?.textContent) || b.getAttribute('aria-label') || '').trim(),
       focus: document.activeElement === b || (b.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) };
   });
-  check(sb.role === 'region' && sb.name && sb.tab === (sb.sheet ? '0' : '-1') && (sb.sheet || sb.focus), `${L}: the session body is not a named region with the focus: ${JSON.stringify(sb)}`);
+  check(sb.role === 'region' && sb.name && sb.tab === (sb.sheet || sb.bare ? '0' : '-1') && (sb.sheet || sb.focus), `${L}: the session body is not a named region with the focus: ${JSON.stringify(sb)}`);
   await page.locator('.s-top .icon-btn').first().click();
   await page.locator('.cp-page, .hero').first().waitFor();
   await nav(page, '#/');
