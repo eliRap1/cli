@@ -229,7 +229,8 @@ test('Russian quoted speech starts with a capital, and a name used in address is
     ['Мама спросила: «ты дома?»', 'Мама спросила: «Ты дома?»', 'Ты'], ['Он сказал: — я дома.', 'Он сказал: — Я дома.', 'Я']]) {
     const r = typed(input, target, 'ru30');
     assert.equal(r.result, 'wrong', input);
-    assert.deepEqual(r.why.kinds, ['quote'], input);
+    // (and from unit 30 the quotation marks themselves: an answer typed without any is told so too)
+    assert.deepEqual(r.why.kinds, /[«»"„“”]/.test(input) || !/[«»]/.test(target) ? ['quote'] : ['quote', 'quotes'], input);
     assert.ok(r.why.en.includes(`[[${word}]]`) && /Quoted speech/.test(r.why.en) && /[֐-׿]/.test(r.why.he), r.why.en);
   }
   for (const id of ['ru30:papa_skazal_molodets', 'ru30:ya_doma_skazal_on', 'ru30:ty_doma_sprosila_mama']) {

@@ -153,6 +153,406 @@ export default [
       },
     ],
   },
+
+  // ── From the family unit on: a scene every two or three units, in teaching order (positions 12, 13, 14, 17, 18, 21,
+  // 25, 29). A scene that opens before "we" and "you all" (es21, es22) has the waiter talk to you (tú) in its first
+  // variant and to you both in the second, one such word a line; their items are accepted, never needed. ──
+  {
+    id: 'es-familia',
+    unlock: ['es02', 'es11'],
+    title: { en: "Meeting a friend's family", he: 'פוגשים את המשפחה של חבר' },
+    role: { en: "You come for lunch at your friend Pablo's parents' home in Valencia. His mother opens the door.", he: 'אתם באים לארוחת צהריים אצל ההורים של חבר שלכם, פבלו, בוולנסיה. אמא שלו פותחת את הדלת.' },
+    turns: [
+      {
+        app: ['¡Hola! Soy Isabel, la madre de Pablo. ¿Y tú, cómo te llamas?', 'Hola, buenas. Soy la madre de Pablo. ¿Tú eres…?'],
+        task: { en: 'Greet her, and say your name.', he: 'ברכו אותה, ואמרו איך קוראים לכם.' },
+        accept: [
+          { slot: 'name', t: 'Hola, me llamo Dani. Mucho gusto.', alt: ['Hola, soy Dani. Mucho gusto.', 'Me llamo Dani. Mucho gusto.', 'Soy Dani. Mucho gusto.', 'Hola, me llamo Dani. Encantado.', 'Hola, me llamo Dani. Encantada.', 'Hola, soy Dani. Encantado.', 'Hola, soy Dani. Encantada.', 'Encantado. Soy Dani.', 'Encantada. Soy Dani.', 'Mucho gusto. Me llamo Dani.', 'Mucho gusto, soy Dani.', 'Hola, me llamo Dani.', 'Hola, soy Dani.'] },
+          'es02:me_llamo',
+          'es02:soy',
+        ],
+        model: 'Hola, me llamo Dani. Mucho gusto.',
+      },
+      {
+        app: ['Encantada. ¿Y de dónde eres?', 'Mucho gusto. ¿Eres de aquí, de Valencia?'],
+        task: { en: 'Say where you are from.', he: 'אמרו מאיפה אתם.' },
+        accept: [
+          { slot: 'place', t: 'Soy de Israel.', alt: ['Yo soy de Israel.', 'No, soy de Israel.', 'No, no soy de aquí. Soy de Israel.', 'No soy de aquí. Soy de Israel.', 'De Israel.', 'Soy de Tel Aviv.', 'No, soy de Tel Aviv.', 'Soy de Israel, de Tel Aviv.', 'No, soy de Israel, de Tel Aviv.'] },
+          'es02:soy_de_israel',
+          'es02:no_soy_de_aqui',
+        ],
+        model: 'Soy de Israel.',
+      },
+      {
+        // fast, with words the learner has not met (mira, marido, pequeña)
+        app: ['¡Ah, qué bien! Pasa, pasa. Mira, este es Jorge, mi marido, y esta es Nuria, la hermana pequeña de Pablo.', '¡Qué bien! Pasa, pasa. Mira: Jorge, mi marido, y Nuria, la hermana pequeña de Pablo.'],
+        task: { en: 'She introduces everyone very quickly. Ask her to say it again, more slowly.', he: 'היא מציגה את כולם מהר מאוד. בקשו שתגיד את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          'es02:mas_despacio',
+          'es02:puedes_repetir',
+          'es02:no_entiendo',
+          'es07:como_dices',
+          { t: 'Perdón, ¿puedes repetir más despacio?', alt: ['Perdón, ¿puedes repetir?', '¿Puedes repetir, por favor?', 'Perdona, ¿puedes repetir?', 'Más despacio, por favor.', 'Perdón, más despacio, por favor.', 'Perdón, no entiendo.', '¿Perdón?', '¿Cómo?', 'Perdón, ¿quién es?', '¿Quién es?'] },
+        ],
+        model: 'Más despacio, por favor.',
+      },
+      {
+        app: ['Este es Jorge, mi marido. Y esta es Nuria, la hermana de Pablo.', 'Jorge, mi marido. Y Nuria, la hermana de Pablo.'],
+        task: { en: "Say hello to Pablo's sister, and ask her how she is.", he: 'אמרו שלום לאחות של פבלו, ושאלו מה שלומה.' },
+        accept: [
+          { t: 'Hola, Nuria. ¿Qué tal?', alt: ['Hola, Nuria. ¿Cómo estás?', 'Hola, ¿qué tal?', 'Hola, ¿cómo estás?', '¿Qué tal, Nuria?', '¿Cómo estás, Nuria?', 'Hola, Nuria. Mucho gusto. ¿Qué tal?', 'Hola, Nuria. Encantado. ¿Qué tal?', 'Hola, Nuria. Encantada. ¿Qué tal?', 'Hola, Nuria. Mucho gusto. ¿Cómo estás?', 'Hola, Jorge. Hola, Nuria. ¿Qué tal?'] },
+          'es03:que_tal',
+          'es03:como_estas',
+        ],
+        model: 'Hola, Nuria. ¿Qué tal?',
+      },
+      {
+        app: ['¡Muy bien! ¿Tienes hermanos?', 'Bien, gracias. Y tú, ¿tienes hermanos?'],
+        task: { en: 'Say whether you have brothers or sisters, and how many.', he: 'אמרו אם יש לכם אחים או אחיות, וכמה.' },
+        accept: [
+          { slot: 'number', t: 'Sí, tengo dos hermanos.', alt: ['Tengo dos hermanos.', 'Sí, dos.', 'Sí, tengo un hermano.', 'Sí, tengo una hermana.', 'Sí, tengo un hermano y una hermana.', 'Tengo un hermano y una hermana.', 'Sí, tengo dos hermanas.', 'Tengo dos hermanas.', 'Tengo una hermana.', 'Tengo un hermano.', 'Sí, uno.', 'Sí, una.'] },
+          'es11:tengo_hermanos',
+          { t: 'No, no tengo hermanos.', alt: ['No, no tengo.', 'No tengo hermanos.', 'No.'] },
+        ],
+        model: 'Sí, tengo dos hermanos.',
+      },
+      {
+        app: ['Bueno, ¡a comer! ¿Tienes hambre?', '¡Vamos a comer! ¿Tienes hambre?'],
+        task: { en: 'Say yes, you are hungry, and thank her — or thank her, but say you have to go.', he: 'אמרו שכן, אתם רעבים, והודו לה — או הודו לה, אבל אמרו שאתם חייבים ללכת.' },
+        accept: [
+          { t: 'Sí, gracias. ¡Tengo hambre!', alt: ['Sí, tengo hambre. Gracias.', 'Sí, tengo hambre.', 'Sí, gracias.', 'Sí, un poco.', 'Sí, un poco. Gracias.', 'Sí, tengo mucha hambre.', 'Sí, tengo mucha hambre. Gracias.', 'Sí, muchas gracias.', 'Sí, tengo hambre. Muchas gracias.', 'Un poco, gracias.', '¡Sí! Gracias.'] },
+          'es05:tengo_hambre',
+          { t: 'Gracias. Tengo que irme.', alt: ['Gracias, pero tengo que irme.', 'No, gracias. Tengo que irme.', 'Muchas gracias, pero tengo que irme.', 'Lo siento, tengo que irme.', 'Gracias, pero me tengo que ir.', 'No, gracias, tengo que irme.'] },
+          'es05:tengo_que_irme',
+        ],
+        model: 'Sí, gracias. ¡Tengo hambre!',
+      },
+    ],
+  },
+  {
+    id: 'es-barrio',
+    unlock: ['es06', 'es12'],
+    title: { en: 'Just before closing', he: 'רגע לפני שסוגרים' },
+    role: { en: 'It is nearly two in the afternoon in Granada, and the little shop on your street is about to close for lunch.', he: 'השעה כמעט שתיים בצהריים בגרנדה, והמכולת הקטנה ברחוב שלכם עומדת להיסגר להפסקת הצהריים.' },
+    turns: [
+      {
+        app: ['Hola, buenas.', '¿Sí? Buenas.'],
+        task: { en: 'The door is half closed. Greet them, and ask whether you can come in.', he: 'הדלת סגורה למחצה. ברכו, ושאלו אם אפשר להיכנס.' },
+        accept: [
+          'es12:se_puede',
+          { t: 'Hola, buenas. ¿Se puede entrar?', alt: ['Hola, ¿se puede entrar?', 'Buenas tardes. ¿Se puede entrar?', 'Hola, buenas tardes. ¿Se puede entrar?', 'Hola, buenos días. ¿Se puede entrar?', 'Hola, ¿se puede?', 'Buenas, ¿se puede?', '¿Se puede?', 'Hola, ¿puedo entrar?', 'Buenas tardes, ¿puedo entrar?', 'Hola, buenas. ¿Puedo entrar?', 'Perdón, ¿se puede entrar?', 'Perdón, ¿puedo entrar?'] },
+        ],
+        model: 'Hola, buenas. ¿Se puede entrar?',
+      },
+      {
+        // fast, with words the learner has not met (cierro, en punto)
+        app: ['Sí, sí, pasa, pasa. Pero cierro en cinco minutos, ¿eh?', 'Claro, pasa. Pero cierro a las dos en punto, ¿vale?'],
+        task: { en: 'They said something fast that sounded important. Ask them to say it again.', he: 'אמרו משהו מהר שנשמע חשוב. בקשו שיגידו את זה שוב.' },
+        repair: true,
+        accept: [
+          'es02:puedes_repetir',
+          'es02:mas_despacio',
+          'es02:no_entiendo',
+          'es07:como_dices',
+          { t: 'Perdón, ¿puedes repetir?', alt: ['¿Perdón?', '¿Cómo?', 'Perdona, ¿puedes repetir?', '¿Puedes repetir, por favor?', 'Perdón, no entiendo.', 'Perdón, más despacio, por favor.', '¿Perdón? ¿A qué hora?', '¿A qué hora?', '¿Cuándo?'] },
+        ],
+        model: 'Perdón, ¿puedes repetir?',
+      },
+      {
+        app: ['Que cierro en cinco minutos.', 'Que cierro a las dos.'],
+        task: { en: 'Got it: they close soon. Say OK, and ask whether you can pay by card.', he: 'הבנתם: סוגרים עוד מעט. אמרו בסדר, ושאלו אם אפשר לשלם בכרטיס.' },
+        accept: [
+          'es12:puedo_tarjeta',
+          { t: 'Vale. ¿Puedo pagar con tarjeta?', alt: ['Vale, vale. ¿Puedo pagar con tarjeta?', 'Vale, gracias. ¿Puedo pagar con tarjeta?', 'Vale. ¿Se puede pagar con tarjeta?', 'Vale. ¿Puedo pagar con la tarjeta?', 'Muy bien. ¿Puedo pagar con tarjeta?', 'Vale. ¿Con tarjeta se puede?', 'Vale. ¿Aceptas tarjeta?'] },
+        ],
+        model: 'Vale. ¿Puedo pagar con tarjeta?',
+      },
+      {
+        app: ['Sí, claro. ¿Qué quieres?', 'Claro que sí. ¿Qué necesitas?'],
+        task: { en: 'Say you want water and milk.', he: 'אמרו שאתם רוצים מים וחלב.' },
+        accept: [
+          { t: 'Agua y leche, por favor.', alt: ['Quiero agua y leche, por favor.', 'Agua y leche.', 'Quiero agua y leche.', 'Leche y agua, por favor.', 'Quiero leche y agua.', 'Necesito agua y leche.', 'Necesito agua y leche, por favor.', 'Solo agua y leche.', 'Agua y leche, nada más.', '¿Tienes agua y leche?'] },
+        ],
+        model: 'Agua y leche, por favor.',
+      },
+      {
+        app: ['Aquí tienes. Son tres cincuenta.', 'Aquí tienes. Cuatro veinte.'],
+        task: { en: 'Pay, thank them, and say goodbye.', he: 'שלמו, הודו ואמרו להתראות.' },
+        accept: [
+          { t: 'Aquí tienes. Gracias, ¡hasta luego!', alt: ['Gracias, hasta luego.', 'Gracias. ¡Adiós!', 'Muchas gracias. ¡Hasta luego!', 'Aquí tienes. Gracias.', 'Aquí tienes. ¡Hasta luego!', 'Aquí tienes. Gracias, adiós.', 'Vale, gracias. ¡Hasta luego!', 'Gracias, ¡buenas tardes!', 'Aquí tienes. ¡Gracias, buenas tardes!'] },
+          'es01:gracias',
+          'es01:hasta_luego',
+          'es01:adios',
+        ],
+        model: 'Aquí tienes. Gracias, ¡hasta luego!',
+      },
+    ],
+  },
+  {
+    id: 'es-finde',
+    unlock: ['es09', 'es17'],
+    title: { en: 'How was your weekend?', he: 'איך היה סוף השבוע?' },
+    role: { en: 'Monday morning at work in Madrid. Sergio, a colleague, asks about your weekend.', he: 'יום שני בבוקר, בעבודה במדריד. סרחיו, עמית לעבודה, שואל על סוף השבוע שלכם.' },
+    turns: [
+      {
+        app: ['¡Buenos días! ¿Qué tal el fin de semana?', '¡Hola! ¿Qué tal el finde?'],
+        task: { en: 'Say it was good, and one thing you did — or that you did nothing special.', he: 'אמרו שהיה טוב, ודבר אחד שעשיתם — או שלא עשיתם שום דבר מיוחד.' },
+        accept: [
+          { t: 'Muy bien. Fui a la playa.', alt: ['Muy bien, gracias. Fui a la playa.', 'Bien. Fui a la playa.', 'Bien, gracias. Fui a la playa.', 'Muy bien. Fui a la playa el sábado.', 'Muy bien. Fui a la playa con mi familia.', 'Muy bien. Estuve en la playa.', 'Muy bien. Vi una película.', 'Muy bien, gracias. Vi una película.', 'Bien. Vi una película.', 'Muy bien. Hablé con mi madre.', 'Muy bien. Comí con mi familia.', 'Fue increíble. Fui a la playa.', 'Fui a la playa.'] },
+          'es17:fui',
+          'es17:vi_pelicula',
+          { t: 'Bien. No hice nada especial.', alt: ['Bien, gracias. No hice nada especial.', 'Más o menos. No hice nada especial.', 'Regular. No hice nada especial.', 'Bien, nada especial.', 'Nada especial.'] },
+          'es17:no_hice_nada',
+        ],
+        // nothing special: asked about Saturday night
+        next: { 3: 2, 4: 2 },
+        model: 'Muy bien. Fui a la playa.',
+      },
+      {
+        app: ['¡Qué bien! ¿Y te gustó?', '¿Ah, sí? ¿Y qué tal? ¿Te gustó?'],
+        task: { en: 'Say yes: it was incredible.', he: 'אמרו שכן: זה היה מדהים.' },
+        accept: [
+          'es17:fue_increible',
+          { t: 'Sí, fue increíble.', alt: ['¡Sí! Fue increíble.', 'Sí, mucho. Fue increíble.', 'Sí, fue increíble, gracias.', 'Sí, me gustó mucho.', 'Sí, mucho.', 'Sí, me gustó.', 'Sí, me encantó.', 'Sí, muy bien.', 'Sí, estuvo muy bien.'] },
+        ],
+        next: { 0: 3, 1: 3 },
+        model: 'Sí, fue increíble.',
+      },
+      {
+        app: ['¿Nada? ¿Y el sábado por la noche?', '¿Nada de nada? ¿Y el sábado?'],
+        task: { en: 'Say you were at home and watched a film.', he: 'אמרו שהייתם בבית וראיתם סרט.' },
+        accept: [
+          { t: 'Estuve en casa. Vi una película.', alt: ['Estuve en casa y vi una película.', 'Nada. Estuve en casa y vi una película.', 'No, estuve en casa. Vi una película.', 'Estuve en casa, vi una película.', 'Vi una película en casa.', 'Nada, vi una película en casa.', 'El sábado vi una película en casa.', 'Estuve en casa.', 'Vi una película.'] },
+          'es17:vi_pelicula',
+        ],
+        model: 'Estuve en casa. Vi una película.',
+      },
+      {
+        // fast, with a word the learner has not met (boda)
+        app: ['Pues yo el sábado fui a una boda en Toledo, y no dormí nada en toda la noche.', 'Yo, uf: el sábado, la boda de mi hermano en Toledo. ¡No dormí nada!'],
+        task: { en: 'Now he tells you about his weekend, much too fast. Ask him to say it again, more slowly.', he: 'עכשיו הוא מספר לכם על סוף השבוע שלו, מהר מדי. בקשו שיגיד את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          'es02:mas_despacio',
+          'es02:puedes_repetir',
+          'es07:como_dices',
+          'es02:no_entiendo',
+          'es07:que_significa',
+          { t: 'Perdón, ¿puedes repetir más despacio?', alt: ['Perdón, ¿puedes repetir?', 'Perdona, ¿puedes repetir?', '¿Puedes repetir, por favor?', 'Más despacio, por favor.', 'Perdón, más despacio.', '¿Perdón?', '¿Cómo?', 'Perdón, no entiendo.', '¿Qué significa boda?', '¿Boda? ¿Qué significa?'] },
+        ],
+        model: 'Más despacio, por favor.',
+      },
+      {
+        app: ['El sábado fui a una boda. Y no dormí nada.', 'El sábado fui a la boda de mi hermano. ¡Y no dormí nada!'],
+        task: { en: 'React with surprise, and ask whether he liked it.', he: 'הגיבו בהפתעה, ושאלו אם זה מצא חן בעיניו.' },
+        accept: [
+          { t: '¿En serio? ¿Te gustó?', alt: ['¿En serio? ¿Y te gustó?', '¡En serio! ¿Te gustó?', '¿Te gustó?', '¿Y te gustó?', '¿En serio? ¿Qué tal?', '¿En serio? ¿Y qué tal?', '¿Y qué tal? ¿Te gustó?', '¿Te gustó la boda?', '¿En serio? ¿Te gustó la boda?'] },
+          'es17:te_gusto',
+        ],
+        model: '¿En serio? ¿Te gustó?',
+      },
+      {
+        app: ['¡Sí, fue increíble! Bueno, vamos a trabajar, ¿no?', 'Sí, mucho. Bueno, a trabajar. ¡Luego hablamos!'],
+        task: { en: 'Say OK, and see you later.', he: 'אמרו בסדר, ונתראה אחר כך.' },
+        accept: [
+          { t: 'Vale. ¡Hasta luego!', alt: ['Vale, hasta luego.', '¡Vale! Hasta luego.', 'Vale, vamos.', 'Vale. ¡Vamos!', 'Bueno, vamos.', 'Venga, hasta luego.', 'Vale, luego hablamos.', 'Hasta luego.'] },
+          'es19:vale',
+          'es19:bueno_vamos',
+          'es01:hasta_luego',
+        ],
+        model: 'Vale. ¡Hasta luego!',
+      },
+    ],
+  },
+  {
+    id: 'es-restaurante',
+    unlock: ['es15', 'es12'],
+    title: { en: 'Dinner at a restaurant', he: 'ארוחת ערב במסעדה' },
+    role: { en: 'You and a friend walk into a restaurant in Madrid without a booking. The waiter talks informally, to you or to you both (tenéis, queréis: you both have, you both want).', he: 'אתם וחבר או חברה נכנסים למסעדה במדריד בלי הזמנה. המלצר מדבר בלשון לא רשמית, אליכם או לשניכם (tenéis, queréis: יש לכם, אתם רוצים — לשניכם).' },
+    turns: [
+      {
+        app: ['Buenas noches. ¿Tienes reserva?', 'Hola, buenas noches. ¿Tenéis reserva?'],
+        task: { en: 'You have no booking. Say no, and ask for a table for the two of you.', he: 'אין לכם הזמנה. אמרו שלא, ובקשו שולחן לשניכם.' },
+        accept: [
+          { slot: 'number', t: 'No, una mesa para dos, por favor.', alt: ['No tenemos reserva. ¿Tienen mesa para dos?', 'No, no tenemos reserva. ¿Tienen mesa para dos?', 'No tenemos reserva. ¿Tenéis mesa para dos?', 'Hola, no tenemos reserva. ¿Tenéis mesa para dos?', 'Buenas noches. No tenemos reserva. ¿Tienen mesa para dos?', 'No tenemos reserva. Somos dos.', 'Somos dos. No tenemos reserva.', 'Somos dos, y no tenemos reserva.', 'No. ¿Tienen mesa para dos?', 'No. Somos dos. ¿Tienen mesa?', 'No, somos dos. ¿Tenéis mesa?', 'No. ¿Tenéis mesa para dos?', '¿Tienen mesa para dos?', '¿Tenéis mesa para dos?', '¿Tiene mesa para dos?', '¿Tienen una mesa para dos?', 'Somos dos. ¿Tienen mesa?', 'Somos dos. ¿Tenéis mesa?', 'No, no tenemos reserva. ¿Tenéis mesa para dos?', 'Una mesa para dos, por favor.', 'Mesa para dos, por favor.', '¿Hay mesa para dos?', 'No. ¿Hay mesa para dos?', 'Somos dos.', 'Dos.', 'Una mesa para dos.', 'Mesa para dos.', 'No, somos dos.', 'No, mesa para dos, por favor.', 'No, no tenemos. ¿Tenéis mesa para dos?', 'No, no tenemos. ¿Tienen mesa para dos?', 'No tenemos reserva. ¿Hay mesa para dos?', 'No, no tenemos reserva. ¿Hay mesa para dos?'] },
+          'es15:mesa_para_dos',
+          'es21:somos_dos',
+          'es22:tienen_mesa',
+        ],
+        model: 'No, una mesa para dos, por favor.',
+      },
+      {
+        app: ['Sí, pasa. Aquí tienes la carta.', 'Claro, por aquí. Aquí tenéis la carta.'],
+        task: { en: 'Ask what they recommend.', he: 'שאלו מה הם ממליצים.' },
+        accept: [
+          { t: '¿Qué nos recomiendas?', alt: ['¿Qué recomiendas?', '¿Qué me recomiendas?', '¿Qué nos recomienda?', '¿Qué me recomienda?', '¿Qué recomienda?', '¿Qué nos recomiendas hoy?', '¿Qué recomiendas hoy?', 'Gracias. ¿Qué nos recomiendas?', 'Gracias. ¿Qué recomiendas?', '¿Qué nos recomendáis?'] },
+          'es15:que_recomiendas',
+        ],
+        model: '¿Qué recomiendas?',
+      },
+      {
+        // fast, with dishes the learner has not met (merluza a la plancha, pollo al ajillo)
+        app: ['Pues hoy tenemos merluza a la plancha, que está buenísima, o pollo al ajillo.', 'Hoy os recomiendo la merluza a la plancha, o el pollo al ajillo, que está riquísimo.'],
+        task: { en: 'That was fast, with words you do not know. Ask them to say it again, more slowly.', he: 'זה היה מהר, עם מילים שאתם לא מכירים. בקשו שיגידו את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Perdón, ¿puedes repetir más despacio?', alt: ['¿Puedes repetir más despacio?', 'Perdón, ¿puedes repetir?', '¿Puedes repetir, por favor?', 'Perdona, ¿puedes repetir?', 'Perdona, ¿puedes repetir más despacio?', 'Más despacio, por favor.', 'Perdón, más despacio, por favor.', '¿Perdón?', 'Perdón, no entiendo.', '¿Puedes hablar más despacio?', 'Perdón, ¿puede repetir?', '¿Puedes repetir?', 'Más despacio.', 'Perdón, más despacio.'] },
+          'es02:mas_despacio',
+          'es02:puedes_repetir',
+        ],
+        model: 'Perdón, ¿puedes repetir más despacio?',
+      },
+      {
+        app: ['Tenemos pescado… o pollo.', 'Hay pescado… o pollo.'],
+        task: { en: 'Order for yourself: the fish, or the chicken.', he: 'הזמינו לעצמכם: את הדג, או את העוף.' },
+        accept: [
+          { t: 'Para mí, el pescado.', alt: ['Para mí, el pescado, por favor.', 'El pescado, por favor.', 'Quiero el pescado.', 'Yo quiero el pescado.', 'El pescado para mí.', 'Pescado, por favor.', 'Para mí, la merluza.', 'La merluza, por favor.', 'El pescado.', 'Pescado.', 'La merluza.', 'Yo, el pescado.', 'Yo quiero pescado.', 'Para mí, el pescado, y para mi amiga, el pollo.', 'Para mí, el pescado, y para mi amigo, el pollo.', 'Para mí, la merluza a la plancha.', 'La merluza a la plancha, por favor.'] },
+          'es15:para_mi',
+          { t: 'El pollo, por favor.', alt: ['Para mí, el pollo, por favor.', 'Quiero el pollo.', 'Yo quiero el pollo.', 'Pollo, por favor.', 'El pollo para mí.', 'El pollo.', 'Para mí, el pollo.', 'Pollo.', 'Yo, el pollo.', 'Yo quiero pollo.', 'Para mí, el pollo, y para mi amiga, el pescado.', 'Para mí, el pollo, y para mi amigo, el pescado.', 'El pollo al ajillo, por favor.', 'Para mí, el pollo al ajillo.'] },
+        ],
+        model: 'Para mí, el pescado.',
+      },
+      {
+        app: ['¿Qué tal todo?', '¿Todo bien?'],
+        task: { en: 'Say it was all very good.', he: 'אמרו שהכול היה טעים מאוד.' },
+        accept: [
+          { t: 'Todo muy rico, gracias.', alt: ['Todo muy rico.', 'Muy rico, gracias.', 'Muy rico.', 'Todo muy bueno, gracias.', 'Todo muy bueno.', 'Muy bueno, gracias.', 'Muy bueno.', 'Todo muy bien, gracias.', 'Todo muy bien.', 'Muy bien, gracias.', 'Está muy rico.', 'Está todo muy rico.', 'Estaba muy rico.', 'Estaba todo muy rico.', 'Estaba todo muy bueno.', 'Todo muy rico, muchas gracias.', '¡Qué rico!', 'Muy bien.'] },
+        ],
+        model: 'Todo muy rico, gracias.',
+      },
+      {
+        // (the order on its own: the praise was the turn before)
+        app: ['¡Qué bien! ¿Quieres postre, o un café?', 'Muy bien. ¿Queréis postre, o un café?'],
+        task: { en: 'Order a coffee — or skip it and ask for the bill.', he: 'הזמינו קפה — או וַתרו על זה ובקשו את החשבון.' },
+        accept: [
+          { t: 'Un café, por favor.', alt: ['Todo muy rico, gracias. Un café, por favor.', 'Muy rico, gracias. Un café, por favor.', 'Todo muy rico. Un café, por favor.', 'Muy rico. Un café, por favor.', 'Todo muy bueno. Un café, por favor.', 'Muy rico, gracias. Dos cafés, por favor.', 'Todo muy rico. Dos cafés, por favor.', 'Muy rico. Me apetece un café.', '¡Está muy rico! Un café, por favor.', 'Estaba muy rico. Un café, por favor.', 'Todo muy rico. Un café solo, por favor.', 'Todo muy rico. Un café con leche, por favor.', 'Todo muy rico, gracias. Un café.', 'Muy rico, gracias. Un café.', 'Todo muy rico. Un café.', 'Muy rico. Un café.', 'Todo muy bueno. Un café.', 'Muy rico, gracias. Dos cafés.', 'Todo muy rico. Dos cafés.', 'Un café.', '¡Está muy rico! Un café.', 'Estaba muy rico. Un café.', 'Todo muy rico. Un café solo.', 'Todo muy rico. Un café con leche.', 'Muy bien, gracias. Un café, por favor.', 'Todo muy bueno, gracias. Un café, por favor.', 'Estaba todo muy rico. Un café, por favor.', 'Un café solo, por favor.', 'Para mí, un café.', 'Un café para mí, por favor.', 'Solo un café, por favor.', 'Postre no, gracias. Un café, por favor.', 'Estaba todo muy rico. Dos cafés, por favor.', 'Muy bueno. Un café solo, por favor.', 'Todo muy rico. Para mí, un café.'] },
+          'es06:dos_cafes',
+          'es04:cafe_con_leche',
+          'es61:me_pone_cafe',
+          { t: 'No, gracias. La cuenta, por favor.', alt: ['Todo muy rico, gracias. La cuenta, por favor.', 'Muy rico, gracias. La cuenta, por favor.', 'Todo muy rico. La cuenta, por favor.', 'Muy rico. La cuenta, por favor.', 'Todo muy bueno, gracias. La cuenta, por favor.', '¡Está muy rico! La cuenta, por favor.', 'Estaba muy rico. La cuenta, por favor.', 'Nada más, gracias. La cuenta, por favor.', 'Todo muy rico, gracias. La cuenta.', 'Muy rico, gracias. La cuenta.', 'Todo muy rico. La cuenta.', 'Muy rico. La cuenta.', 'Todo muy bueno, gracias. La cuenta.', 'No, gracias. La cuenta.', '¡Está muy rico! La cuenta.', 'Estaba muy rico. La cuenta.', 'Nada más, gracias. La cuenta.', 'Muy bien, gracias. La cuenta, por favor.', 'Estaba todo muy rico. La cuenta, por favor.', 'Todo muy rico. ¿Nos traes la cuenta?', '¿Nos traes la cuenta?', 'No, gracias. ¿Nos traes la cuenta?', 'Muy rico. ¿Nos traes la cuenta?', 'Todo muy bien. La cuenta, por favor.', 'Nada más. La cuenta, por favor.', 'Muy bueno, gracias. La cuenta, por favor.', 'Todo muy bien, gracias. La cuenta, por favor.', 'Todo muy bueno. La cuenta, por favor.', 'Postre no, gracias. La cuenta, por favor.'] },
+          'es04:la_cuenta',
+        ],
+        // the bill at once: no coffee turn
+        next: { 4: 7, 5: 7 },
+        model: 'Un café, por favor.',
+      },
+      {
+        app: ['Muy bien, ahora mismo. ¿Algo más?', 'Vale, ahora mismo. ¿Queréis algo más?'],
+        task: { en: 'Say no thanks, and ask for the bill.', he: 'אמרו לא תודה, ובקשו את החשבון.' },
+        accept: [
+          { t: 'No, gracias. La cuenta, por favor.', alt: ['Nada más, gracias. La cuenta, por favor.', 'No, nada más. La cuenta, por favor.', 'No, gracias. Y la cuenta, por favor.', 'Y la cuenta, por favor.', 'No, gracias. ¿Nos traes la cuenta?', 'No, gracias. La cuenta.', 'Nada más, gracias. La cuenta.', 'No, nada más. La cuenta.', 'No, gracias. Y la cuenta.', 'Y la cuenta.', 'Nada más. La cuenta, por favor.'] },
+          'es04:la_cuenta',
+        ],
+        model: 'No, gracias. La cuenta, por favor.',
+      },
+      {
+        app: ['Aquí tienes. Son cuarenta y dos euros.', 'Aquí tenéis: cuarenta y ocho con cincuenta.'],
+        task: { en: 'Ask whether you can pay by card.', he: 'שאלו אם אפשר לשלם בכרטיס.' },
+        accept: [
+          'es12:puedo_tarjeta',
+          { t: '¿Puedo pagar con tarjeta?', alt: ['Vale. ¿Puedo pagar con tarjeta?', 'Gracias. ¿Puedo pagar con tarjeta?', '¿Se puede pagar con tarjeta?', '¿Podemos pagar con tarjeta?', '¿Puedo pagar con la tarjeta?', '¿Aceptáis tarjeta?', '¿Aceptan tarjeta?', '¿Con tarjeta, se puede?'] },
+        ],
+        model: '¿Puedo pagar con tarjeta?',
+      },
+      {
+        app: ['Claro, sin problema. ¡Gracias, y buenas noches!', 'Sí, claro. ¡Muchas gracias! Buenas noches.'],
+        task: { en: 'Thank them, say the food was very good, and say goodbye.', he: 'הודו, אמרו שהאוכל היה טעים מאוד, ונפרדו.' },
+        accept: [
+          { t: 'Gracias. Todo muy rico. ¡Buenas noches!', alt: ['Muchas gracias. Todo muy rico. Buenas noches.', 'Gracias, todo muy rico. Adiós.', 'Muy rico todo, gracias. Buenas noches.', 'Todo muy rico, gracias. ¡Hasta luego!', 'Gracias. Está todo muy rico. Buenas noches.', 'Muchas gracias. Todo muy bueno. Buenas noches.', 'Gracias, buenas noches.', 'Muchas gracias. Buenas noches.', 'Gracias. Adiós.', 'Gracias. ¡Hasta luego!', 'Muchas gracias, estaba todo muy rico. Buenas noches.', 'Gracias, estaba todo muy rico. ¡Buenas noches!', 'Muchas gracias, todo muy rico. Adiós.', 'Gracias, todo muy rico. Buenas noches.'] },
+          'es01:buenas_noches',
+          'es01:adios',
+          'es01:hasta_luego',
+          'es01:gracias',
+        ],
+        model: 'Gracias. Todo muy rico. ¡Buenas noches!',
+      },
+    ],
+  },
+  {
+    id: 'es-bar',
+    unlock: ['es61', 'es12'],
+    title: { en: 'Cañas and tapas', he: 'בירה וטאפאס' },
+    role: { en: 'You are at a bar in Seville with a friend. The waiter talks informally, to you or to you both (os = you both).', he: 'אתם בבר בסביליה עם חבר או חברה. המלצר מדבר בלשון לא רשמית, אליכם או לשניכם (os = לכם, לשניכם).' },
+    turns: [
+      {
+        app: ['¡Buenas! ¿Qué te pongo?', 'Hola, buenas. ¿Qué os pongo?'],
+        task: { en: 'Order two small draught beers (cañas) for the two of you.', he: 'הזמינו שתי בירות קטנות מהחבית (cañas) לשניכם.' },
+        accept: [
+          'es61:nos_pone_dos',
+          { t: '¿Nos pones dos cañas?', alt: ['Dos cañas, por favor.', 'Dos cañas.', '¿Nos puedes poner dos cañas?', 'Ponnos dos cañas.', 'Queremos dos cañas, por favor.', 'Queremos dos cañas.', 'Hola, dos cañas, por favor.', 'Para nosotros, dos cañas.', 'Dos cañas, gracias.', '¿Nos pones dos cañas, por favor?', 'Hola, dos cañas.', '¿Me pones dos cañas?', 'Ponme dos cañas.', 'Hola, ¿nos pones dos cañas?', 'Buenas. ¿Nos pones dos cañas?', 'Buenas, dos cañas, por favor.'] },
+        ],
+        model: '¿Nos pones dos cañas?',
+      },
+      {
+        // a word the learner cannot know (croquetas): asking what it is answers the turn
+        app: ['Dos cañas, marchando. ¿Y de comer? Hoy tenemos croquetas.', 'Muy bien. ¿Algo de comer? Hoy hay croquetas.'],
+        task: { en: 'They offer something you do not know. Ask what it is.', he: 'מציעים לכם משהו שאתם לא מכירים. שאלו מה זה.' },
+        repair: true,
+        accept: [
+          { t: '¿Croquetas? ¿Qué es eso?', alt: ['¿Qué es eso?', '¿Qué son croquetas?', '¿Qué son las croquetas?', '¿Qué es una croqueta?', '¿Croquetas? ¿Qué son?', '¿Qué son?', '¿Qué es?', 'Perdón, ¿qué es eso?', 'Perdona, ¿qué es eso?', '¿Croquetas?', '¿Croquetas? ¿Qué significa?', '¿Qué significa croquetas?', 'Perdón, ¿puedes repetir?', 'Perdón, ¿puede repetir?', '¿Perdón?'] },
+          'es16:que_es_esto',
+          'es07:que_significa',
+        ],
+        model: '¿Croquetas? ¿Qué es eso?',
+      },
+      {
+        app: ['Son de jamón, muy ricas. ¿Te pongo una ración?', 'Croquetas de jamón: están muy ricas. ¿Os pongo una ración?'],
+        task: { en: 'Say yes, a plate to share — or order a tapa of tortilla instead. Or say you do not want anything to eat.', he: 'אמרו כן, מנה לחלוק — או הזמינו במקום זה טאפה של טורטייה. או אמרו שאתם לא רוצים לאכול כלום.' },
+        accept: [
+          { t: 'Sí, una ración, por favor.', alt: ['Sí, por favor.', 'Una ración, por favor.', 'Sí, una ración.', 'Vale, una ración.', 'Vale, una ración, por favor.', 'Sí, una, por favor.', 'Una ración de croquetas, por favor.', 'Sí, una ración de croquetas.', '¿Nos pones una ración?', '¿Nos pone una ración?', 'Sí.', 'Una ración.', 'Sí, una.', 'Una ración de croquetas.', 'Sí, una ración para los dos.', 'Una ración para los dos.', 'Una ración para los dos, por favor.', 'Una ración de croquetas para compartir.'] },
+          { t: 'No, gracias. Una tapa de tortilla, por favor.', alt: ['Una tapa de tortilla, por favor.', 'No, una tapa de tortilla, por favor.', 'Mejor una tapa de tortilla.', 'Prefiero una tapa de tortilla.', '¿Nos pones una tapa de tortilla?', '¿Nos pone una tapa de tortilla?', 'No, gracias. Una tapa de tortilla.', 'Una tapa de tortilla.', 'No, una tapa de tortilla.', 'No, mejor una tapa de tortilla.', 'No, mejor una tapa de tortilla, por favor.'] },
+          'es61:tapa_tortilla',
+          { t: 'No, gracias, nada.', alt: ['No, gracias. No queremos nada.', 'No, gracias.', 'No, nada, gracias.', 'Nada, gracias.', 'No queremos nada, gracias.', 'De momento, nada.', 'No, nada.'] },
+        ],
+        // nothing to eat: nothing is served
+        next: { 3: 4 },
+        model: 'Sí, una ración, por favor.',
+      },
+      {
+        app: ['Aquí tienes. ¡Que aproveche!', 'Aquí tenéis. ¡Que aproveche!'],
+        task: { en: 'Thank them, and order another caña for yourself.', he: 'הודו, והזמינו לעצמכם עוד caña.' },
+        accept: [
+          { t: 'Gracias. ¿Me pones otra caña?', alt: ['¿Me pones otra caña?', 'Gracias. Otra caña, por favor.', 'Otra caña, por favor.', 'Gracias. ¿Me pone otra caña?', '¿Me pone otra caña?', 'Gracias. Una caña más, por favor.', 'Una caña más, por favor.', 'Gracias, y otra caña, por favor.', 'Y otra caña, por favor.', 'Gracias. Otra caña para mí, por favor.', 'Gracias. Ponme otra caña.', 'Ponme otra caña.', 'Gracias. Otra caña.', 'Otra caña.', 'Gracias. Una caña más.', 'Una caña más.', 'Gracias, y otra caña.', 'Y otra caña.', 'Gracias. Otra caña para mí.', 'Gracias. ¿Me pones otra?', '¿Me pones otra?', '¿Me pones otra, por favor?', 'Otra, por favor.', 'Gracias. Y otra caña para mí.', 'Y otra caña para mí.', 'Y otra caña para mí, por favor.'] },
+          'es15:otra',
+          'es61:me_pones_cana',
+        ],
+        model: 'Gracias. ¿Me pones otra caña?',
+      },
+      {
+        app: ['¿Te pongo algo más?', '¿Os pongo algo más?'],
+        task: { en: 'Say that is all, and ask to pay — the informal way, as at a bar.', he: 'אמרו שזה הכול, ובקשו לשלם — בדרך הלא רשמית, כמו בבר.' },
+        accept: [
+          { t: 'Nada más, gracias. ¿Me cobras?', alt: ['No, nada más, gracias. ¿Me cobras?', 'No, gracias. ¿Me cobras?', 'Nada más. ¿Me cobras?', 'No, nada más. ¿Me cobras?', 'Nada más, gracias. ¿Nos cobras?', 'No, gracias. ¿Nos cobras?', 'No, nada más. ¿Nos cobras?', '¿Nos cobras?', 'Nada más, gracias. La cuenta, por favor.', 'No, gracias. La cuenta, por favor.', 'No, nada más. La cuenta, por favor.', 'Nada más, gracias. La cuenta.', 'No, gracias. La cuenta.', 'No, nada más. La cuenta.', 'Nada más. ¿Nos cobras?', 'Nada más, gracias. ¿Cuánto es?', 'No, gracias. ¿Cuánto es?', 'No, nada más. ¿Cuánto es?', 'Nada más. ¿Cuánto te debo?', 'Nada más, gracias. ¿Cuánto te debo?', 'No, gracias. ¿Cuánto te debo?', 'No, nada más. ¿Cuánto te debo?'] },
+          'es61:me_cobras',
+          'es04:la_cuenta',
+        ],
+        model: 'Nada más, gracias. ¿Me cobras?',
+      },
+      {
+        // (no price: what was eaten, and so the bill, depends on the branch taken)
+        app: ['Muy bien. ¿Efectivo o tarjeta?', 'Vale, chicos. ¿En efectivo o con tarjeta?'],
+        task: { en: 'Say you will pay by card — or in cash, if you prefer.', he: 'אמרו שתשלמו בכרטיס — או במזומן, אם אתם מעדיפים.' },
+        accept: [
+          { t: 'Con tarjeta, por favor.', alt: ['Con tarjeta.', 'Tarjeta, por favor.', 'Tarjeta.', 'Con tarjeta, gracias.', 'Con la tarjeta, por favor.', 'Con tarjeta, si puede ser.', 'Con la tarjeta.'] },
+          { t: 'En efectivo, por favor.', alt: ['En efectivo.', 'Efectivo.', 'Efectivo, por favor.', 'En efectivo. Aquí tienes.', 'Aquí tienes, en efectivo.'] },
+          'es12:puedo_tarjeta',
+        ],
+        model: 'Con tarjeta, por favor.',
+      },
+      {
+        app: ['Perfecto. ¡Gracias, chicos!', 'Muy bien. ¡Gracias, chicos! ¡Hasta luego!'],
+        task: { en: 'Thank them and say goodbye.', he: 'הודו ואמרו להתראות.' },
+        accept: [
+          { t: 'Gracias. ¡Hasta luego!', alt: ['Muchas gracias. ¡Hasta luego!', 'Gracias, hasta luego.', 'Gracias, adiós.', 'Muchas gracias, adiós.', 'Vale, gracias. ¡Hasta luego!', 'A ti. ¡Hasta luego!', 'Gracias a ti. ¡Hasta luego!', 'Gracias a ti. Adiós.', 'A ti. Adiós.'] },
+          'es01:hasta_luego',
+          'es01:adios',
+          'es01:gracias',
+        ],
+        model: 'Gracias. ¡Hasta luego!',
+      },
+    ],
+  },
   {
     id: 'es-hotel',
     unlock: ['es12', 'es20'],
@@ -231,193 +631,79 @@ export default [
       },
     ],
   },
-
-  // ── Scenes that open after es20 in teaching order (the first three above are the early ones) ──
   {
-    id: 'es-bar',
-    unlock: ['es61', 'es22'],
-    title: { en: 'Cañas and tapas', he: 'בירה וטאפאס' },
-    role: { en: 'You are at a bar in Seville with a friend. The waiter talks to you both informally (vosotros).', he: 'אתם בבר בסביליה עם חבר או חברה. המלצר פונה לשניכם בלשון לא רשמית (vosotros).' },
+    id: 'es-llamada',
+    unlock: ['es22', 'es24'],
+    title: { en: 'A call in the evening', he: 'שיחה בערב' },
+    role: { en: 'It is nine in the evening, and you are at home. Your friend Marta calls you.', he: 'השעה תשע בערב, ואתם בבית. חברה שלכם, מרתה, מתקשרת אליכם.' },
     turns: [
       {
-        app: ['¡Buenas! ¿Qué os pongo?', 'Hola, buenas. ¿Qué queréis?'],
-        task: { en: 'Order two small draught beers (cañas) for the two of you.', he: 'הזמינו שתי בירות קטנות מהחבית (cañas) לשניכם.' },
+        app: ['¡Hola! Soy Marta. ¿Qué estás haciendo?', 'Hola, soy Marta. ¿Qué haces?'],
+        task: { en: 'Say what you are doing right now.', he: 'אמרו מה אתם עושים עכשיו.' },
         accept: [
-          'es61:nos_pone_dos',
-          { t: '¿Nos pones dos cañas?', alt: ['Dos cañas, por favor.', 'Dos cañas.', '¿Nos puedes poner dos cañas?', 'Ponnos dos cañas.', 'Queremos dos cañas, por favor.', 'Queremos dos cañas.', 'Hola, dos cañas, por favor.', 'Para nosotros, dos cañas.', 'Dos cañas, gracias.', '¿Nos pones dos cañas, por favor?', 'Hola, dos cañas.', '¿Me pones dos cañas?', 'Ponme dos cañas.', 'Hola, ¿nos pones dos cañas?', 'Buenas. ¿Nos pones dos cañas?', 'Buenas, dos cañas, por favor.'] },
+          'es24:viendo_serie',
+          { t: 'Estoy viendo una serie.', alt: ['Nada, estoy viendo una serie.', 'Nada. Estoy viendo una serie.', 'Estoy en casa, viendo una serie.', 'Estoy en casa. Estoy viendo una serie.', 'Estoy viendo una película.', 'Nada, estoy en casa.', 'Nada especial. Estoy en casa.', 'Estoy en casa.', 'Estoy cenando.', 'Estoy trabajando.', 'Estoy estudiando español.', 'Estoy leyendo.', 'Estoy comiendo.', 'Estoy descansando.', 'Hola, Marta. Estoy viendo una serie.', 'Hola, Marta. Nada, estoy en casa.'] },
         ],
-        model: '¿Nos pones dos cañas?',
+        model: 'Estoy viendo una serie.',
       },
       {
-        // a word the learner cannot know (croquetas): asking what it is answers the turn
-        app: ['Dos cañas, marchando. ¿Y de comer? Hoy tenemos croquetas.', 'Muy bien. ¿Algo de comer? Hoy hay croquetas.'],
-        task: { en: 'They offer something you do not know. Ask what it is.', he: 'מציעים לכם משהו שאתם לא מכירים. שאלו מה זה.' },
+        app: ['¡Vale! ¿Quieres venir a cenar? Estamos en un bar muy cerca de tu casa.', 'Estamos en un bar cerca de tu casa. ¿Quieres venir a cenar?'],
+        task: { en: 'Say yes, and ask where they are — or say you are busy right now and will call her later.', he: 'אמרו כן ושאלו איפה הם — או אמרו שאתם עסוקים עכשיו ותתקשרו אליה אחר כך.' },
+        accept: [
+          { t: '¡Vale! ¿Dónde estáis?', alt: ['Sí, vale. ¿Dónde estáis?', '¡Sí! ¿Dónde estáis?', 'Vale, ¿dónde estáis?', 'Sí, claro. ¿Dónde estáis?', '¿Dónde estáis?', 'Vale. ¿En qué bar?', '¿En qué bar?', 'Sí. ¿Dónde está el bar?', '¿Dónde está el bar?', 'Vale, ¿dónde está?', 'Vale, voy. ¿Dónde estáis?', 'Sí, quiero. ¿Dónde estáis?'] },
+          'es24:ocupado',
+          { t: 'Ahora no puedo, estoy ocupado. Te llamo luego.', alt: ['Ahora no puedo, estoy ocupada. Te llamo luego.', 'Lo siento, ahora estoy ocupado. Te llamo luego.', 'Lo siento, ahora estoy ocupada. Te llamo luego.', 'Hoy no puedo, lo siento. Te llamo luego.', 'Estoy muy ocupado. Te llamo luego.', 'Estoy muy ocupada. Te llamo luego.', 'Lo siento, estoy ocupado.', 'Lo siento, estoy ocupada.'] },
+          'es12:no_puedo_hoy',
+          'es24:ocupada',
+        ],
+        // busy: no address, a call tomorrow
+        next: { 1: 4, 2: 4, 3: 4, 4: 4 },
+        model: '¡Vale! ¿Dónde estáis?',
+      },
+      {
+        // fast, with names the learner cannot know (Casa Paco, Goya, Serrano)
+        app: ['En el Casa Paco, en la calle Goya, al lado del metro de Serrano.', 'Estamos en el Casa Paco, en Goya, justo enfrente del metro.'],
+        task: { en: 'Marta says where — fast, with names you do not know. Ask her to say it again.', he: 'מרתה אומרת איפה — מהר, עם שמות שאתם לא מכירים. בקשו שתגיד את זה שוב.' },
         repair: true,
         accept: [
-          { t: '¿Croquetas? ¿Qué es eso?', alt: ['¿Qué es eso?', '¿Qué son croquetas?', '¿Qué son las croquetas?', '¿Qué es una croqueta?', '¿Croquetas? ¿Qué son?', '¿Qué son?', '¿Qué es?', 'Perdón, ¿qué es eso?', 'Perdona, ¿qué es eso?', '¿Croquetas?', '¿Croquetas? ¿Qué significa?', '¿Qué significa croquetas?', 'Perdón, ¿puedes repetir?', 'Perdón, ¿puede repetir?', '¿Perdón?'] },
-          'es16:que_es_esto',
-          'es07:que_significa',
-        ],
-        model: '¿Croquetas? ¿Qué es eso?',
-      },
-      {
-        app: ['Son de jamón, muy ricas. ¿Os pongo una ración?', 'Croquetas de jamón: están muy ricas. ¿Queréis una ración?'],
-        task: { en: 'Say yes, a plate to share — or order a tapa of tortilla instead. Or say you do not want anything to eat.', he: 'אמרו כן, מנה לחלוק — או הזמינו במקום זה טאפה של טורטייה. או אמרו שאתם לא רוצים לאכול כלום.' },
-        accept: [
-          { t: 'Sí, una ración, por favor.', alt: ['Sí, por favor.', 'Una ración, por favor.', 'Sí, una ración.', 'Vale, una ración.', 'Vale, una ración, por favor.', 'Sí, una, por favor.', 'Una ración de croquetas, por favor.', 'Sí, una ración de croquetas.', '¿Nos pones una ración?', '¿Nos pone una ración?', 'Sí.', 'Una ración.', 'Sí, una.', 'Una ración de croquetas.', 'Sí, una ración para los dos.', 'Una ración para los dos.', 'Una ración para los dos, por favor.', 'Una ración de croquetas para compartir.'] },
-          { t: 'No, gracias. Una tapa de tortilla, por favor.', alt: ['Una tapa de tortilla, por favor.', 'No, una tapa de tortilla, por favor.', 'Mejor una tapa de tortilla.', 'Prefiero una tapa de tortilla.', '¿Nos pones una tapa de tortilla?', '¿Nos pone una tapa de tortilla?', 'No, gracias. Una tapa de tortilla.', 'Una tapa de tortilla.', 'No, una tapa de tortilla.', 'No, mejor una tapa de tortilla.', 'No, mejor una tapa de tortilla, por favor.'] },
-          'es61:tapa_tortilla',
-          { t: 'No, gracias. No queremos nada.', alt: ['No, gracias.', 'No, nada, gracias.', 'Nada, gracias.', 'No, gracias, nada.', 'No queremos nada, gracias.', 'De momento, nada.', 'No, nada.'] },
-        ],
-        // nothing to eat: nothing is served
-        next: { 3: 4 },
-        model: 'Sí, una ración, por favor.',
-      },
-      {
-        app: ['Aquí tenéis. ¡Que aproveche!', 'Aquí está. ¡Que aproveche!'],
-        task: { en: 'Thank them, and order another caña for yourself.', he: 'הודו, והזמינו לעצמכם עוד caña.' },
-        accept: [
-          { t: 'Gracias. ¿Me pones otra caña?', alt: ['¿Me pones otra caña?', 'Gracias. Otra caña, por favor.', 'Otra caña, por favor.', 'Gracias. ¿Me pone otra caña?', '¿Me pone otra caña?', 'Gracias. Una caña más, por favor.', 'Una caña más, por favor.', 'Gracias, y otra caña, por favor.', 'Y otra caña, por favor.', 'Gracias. Otra caña para mí, por favor.', 'Gracias. Ponme otra caña.', 'Ponme otra caña.', 'Gracias. Otra caña.', 'Otra caña.', 'Gracias. Una caña más.', 'Una caña más.', 'Gracias, y otra caña.', 'Y otra caña.', 'Gracias. Otra caña para mí.', 'Gracias. ¿Me pones otra?', '¿Me pones otra?', '¿Me pones otra, por favor?', 'Otra, por favor.', 'Gracias. Y otra caña para mí.', 'Y otra caña para mí.', 'Y otra caña para mí, por favor.'] },
-          'es15:otra',
-          'es61:me_pones_cana',
-        ],
-        model: 'Gracias. ¿Me pones otra caña?',
-      },
-      {
-        app: ['¿Algo más, chicos?', '¿Os pongo algo más?'],
-        task: { en: 'Say that is all, and ask to pay — the informal way, as at a bar.', he: 'אמרו שזה הכול, ובקשו לשלם — בדרך הלא רשמית, כמו בבר.' },
-        accept: [
-          { t: 'Nada más, gracias. ¿Me cobras?', alt: ['No, nada más, gracias. ¿Me cobras?', 'No, gracias. ¿Me cobras?', 'Nada más. ¿Me cobras?', 'No, nada más. ¿Me cobras?', 'Nada más, gracias. ¿Nos cobras?', 'No, gracias. ¿Nos cobras?', 'No, nada más. ¿Nos cobras?', '¿Nos cobras?', 'Nada más, gracias. La cuenta, por favor.', 'No, gracias. La cuenta, por favor.', 'No, nada más. La cuenta, por favor.', 'Nada más, gracias. La cuenta.', 'No, gracias. La cuenta.', 'No, nada más. La cuenta.', 'Nada más. ¿Nos cobras?', 'Nada más, gracias. ¿Cuánto es?', 'No, gracias. ¿Cuánto es?', 'No, nada más. ¿Cuánto es?', 'Nada más. ¿Cuánto te debo?', 'Nada más, gracias. ¿Cuánto te debo?', 'No, gracias. ¿Cuánto te debo?', 'No, nada más. ¿Cuánto te debo?'] },
-          'es61:me_cobras',
-          'es04:la_cuenta',
-        ],
-        model: 'Nada más, gracias. ¿Me cobras?',
-      },
-      {
-        // (no price: what was eaten, and so the bill, depends on the branch taken)
-        app: ['Muy bien. ¿Efectivo o tarjeta?', 'Vale, chicos. ¿En efectivo o con tarjeta?'],
-        task: { en: 'Say you will pay by card — or in cash, if you prefer.', he: 'אמרו שתשלמו בכרטיס — או במזומן, אם אתם מעדיפים.' },
-        accept: [
-          { t: 'Con tarjeta, por favor.', alt: ['Con tarjeta.', 'Tarjeta, por favor.', 'Tarjeta.', 'Con tarjeta, gracias.', 'Con la tarjeta, por favor.', 'Con tarjeta, si puede ser.', 'Con la tarjeta.'] },
-          { t: 'En efectivo, por favor.', alt: ['En efectivo.', 'Efectivo.', 'Efectivo, por favor.', 'En efectivo. Aquí tienes.', 'Aquí tienes, en efectivo.'] },
-          'es12:puedo_tarjeta',
-        ],
-        model: 'Con tarjeta, por favor.',
-      },
-      {
-        app: ['Perfecto. ¡Gracias, chicos!', 'Muy bien. ¡Gracias, chicos! ¡Hasta luego!'],
-        task: { en: 'Thank them and say goodbye.', he: 'הודו ואמרו להתראות.' },
-        accept: [
-          { t: 'Gracias. ¡Hasta luego!', alt: ['Muchas gracias. ¡Hasta luego!', 'Gracias, hasta luego.', 'Gracias, adiós.', 'Muchas gracias, adiós.', 'Vale, gracias. ¡Hasta luego!', 'A ti. ¡Hasta luego!', 'Gracias a ti. ¡Hasta luego!', 'Gracias a ti. Adiós.', 'A ti. Adiós.'] },
-          'es01:hasta_luego',
-          'es01:adios',
-          'es01:gracias',
-        ],
-        model: 'Gracias. ¡Hasta luego!',
-      },
-    ],
-  },
-  {
-    id: 'es-restaurante',
-    unlock: ['es15', 'es22', 'es39'],
-    title: { en: 'Dinner at a restaurant', he: 'ארוחת ערב במסעדה' },
-    role: { en: 'You and a friend walk into a restaurant in Madrid without a booking. The waiter talks to you both informally (vosotros).', he: 'אתם וחבר או חברה נכנסים למסעדה במדריד בלי הזמנה. המלצר פונה לשניכם בלשון לא רשמית (vosotros).' },
-    turns: [
-      {
-        app: ['Buenas noches. ¿Tenéis reserva?', 'Hola, buenas noches. ¿Cuántos sois? ¿Tenéis reserva?'],
-        task: { en: 'You have no booking. Say so, and ask whether they have a table for the two of you.', he: 'אין לכם הזמנה. אמרו את זה, ושאלו אם יש להם שולחן לשניכם.' },
-        accept: [
-          { slot: 'number', t: 'No tenemos reserva. ¿Tienen mesa para dos?', alt: ['No, no tenemos reserva. ¿Tienen mesa para dos?', 'No tenemos reserva. ¿Tenéis mesa para dos?', 'Hola, no tenemos reserva. ¿Tenéis mesa para dos?', 'Buenas noches. No tenemos reserva. ¿Tienen mesa para dos?', 'No tenemos reserva. Somos dos.', 'Somos dos. No tenemos reserva.', 'Somos dos, y no tenemos reserva.', 'No. ¿Tienen mesa para dos?', 'No. Somos dos. ¿Tienen mesa?', 'No, somos dos. ¿Tenéis mesa?', 'No. ¿Tenéis mesa para dos?', '¿Tienen mesa para dos?', '¿Tenéis mesa para dos?', '¿Tiene mesa para dos?', '¿Tienen una mesa para dos?', 'Somos dos. ¿Tienen mesa?', 'Somos dos. ¿Tenéis mesa?', 'No, no tenemos reserva. ¿Tenéis mesa para dos?', 'Una mesa para dos, por favor.', 'Mesa para dos, por favor.', '¿Hay mesa para dos?', 'No. ¿Hay mesa para dos?', 'Somos dos.', 'Dos.', 'Una mesa para dos.', 'Mesa para dos.', 'No, somos dos.', 'No, mesa para dos, por favor.', 'No, una mesa para dos, por favor.', 'No, no tenemos. ¿Tenéis mesa para dos?', 'No, no tenemos. ¿Tienen mesa para dos?', 'No tenemos reserva. ¿Hay mesa para dos?', 'No, no tenemos reserva. ¿Hay mesa para dos?'] },
-          'es15:mesa_para_dos',
-          'es21:somos_dos',
-          'es22:tienen_mesa',
-        ],
-        model: 'No tenemos reserva. ¿Tienen mesa para dos?',
-      },
-      {
-        app: ['Sí, pasad. Aquí tenéis la carta.', 'Claro, por aquí. Aquí tenéis la carta.'],
-        task: { en: 'Ask what they recommend.', he: 'שאלו מה הם ממליצים.' },
-        accept: [
-          { t: '¿Qué nos recomiendas?', alt: ['¿Qué recomiendas?', '¿Qué me recomiendas?', '¿Qué nos recomienda?', '¿Qué me recomienda?', '¿Qué recomienda?', '¿Qué nos recomiendas hoy?', '¿Qué recomiendas hoy?', 'Gracias. ¿Qué nos recomiendas?', 'Gracias. ¿Qué recomiendas?', '¿Qué nos recomendáis?'] },
-          'es15:que_recomiendas',
-        ],
-        model: '¿Qué nos recomiendas?',
-      },
-      {
-        // fast, with dishes the learner has not met (merluza a la plancha, pollo al ajillo)
-        app: ['Pues hoy tenemos merluza a la plancha, que está buenísima, o pollo al ajillo.', 'Hoy os recomiendo la merluza a la plancha, o el pollo al ajillo, que está riquísimo.'],
-        task: { en: 'That was fast, with words you do not know. Ask them to say it again, more slowly.', he: 'זה היה מהר, עם מילים שאתם לא מכירים. בקשו שיגידו את זה שוב, לאט יותר.' },
-        repair: true,
-        accept: [
-          { t: 'Perdón, ¿puedes repetir más despacio?', alt: ['¿Puedes repetir más despacio?', 'Perdón, ¿puedes repetir?', '¿Puedes repetir, por favor?', 'Perdona, ¿puedes repetir?', 'Perdona, ¿puedes repetir más despacio?', 'Más despacio, por favor.', 'Perdón, más despacio, por favor.', '¿Perdón?', 'Perdón, no entiendo.', '¿Puedes hablar más despacio?', 'Perdón, ¿puede repetir?', '¿Puedes repetir?', 'Más despacio.', 'Perdón, más despacio.'] },
-          'es02:mas_despacio',
           'es02:puedes_repetir',
+          'es02:mas_despacio',
+          'es07:como_dices',
+          'es02:no_entiendo',
+          'es39:podrias_repetir',
+          { t: 'Perdona, ¿puedes repetir?', alt: ['Perdón, ¿puedes repetir?', '¿Puedes repetir, por favor?', '¿Me lo puedes repetir?', '¿Perdón?', '¿Cómo?', '¿Dónde?', 'Perdona, ¿dónde?', 'Más despacio, por favor.', 'Perdona, más despacio.'] },
         ],
-        model: 'Perdón, ¿puedes repetir más despacio?',
+        model: 'Perdona, ¿puedes repetir?',
       },
       {
-        app: ['Tenemos pescado… o pollo.', 'Hay pescado… o pollo.'],
-        task: { en: 'Order for yourself: the fish, or the chicken.', he: 'הזמינו לעצמכם: את הדג, או את העוף.' },
+        app: ['En la calle Goya, cerca de tu casa.', 'En la calle Goya. Muy cerca de tu casa.'],
+        task: { en: 'Say OK, and when you are coming: now, or at a time you choose.', he: 'אמרו בסדר, ומתי אתם באים: עכשיו, או בשעה שתבחרו.' },
         accept: [
-          { t: 'Para mí, el pescado.', alt: ['Para mí, el pescado, por favor.', 'El pescado, por favor.', 'Quiero el pescado.', 'Yo quiero el pescado.', 'El pescado para mí.', 'Pescado, por favor.', 'Para mí, la merluza.', 'La merluza, por favor.', 'El pescado.', 'Pescado.', 'La merluza.', 'Yo, el pescado.', 'Yo quiero pescado.', 'Para mí, el pescado, y para mi amiga, el pollo.', 'Para mí, el pescado, y para mi amigo, el pollo.', 'Para mí, la merluza a la plancha.', 'La merluza a la plancha, por favor.'] },
-          'es15:para_mi',
-          { t: 'El pollo, por favor.', alt: ['Para mí, el pollo, por favor.', 'Quiero el pollo.', 'Yo quiero el pollo.', 'Pollo, por favor.', 'El pollo para mí.', 'El pollo.', 'Para mí, el pollo.', 'Pollo.', 'Yo, el pollo.', 'Yo quiero pollo.', 'Para mí, el pollo, y para mi amiga, el pescado.', 'Para mí, el pollo, y para mi amigo, el pescado.', 'El pollo al ajillo, por favor.', 'Para mí, el pollo al ajillo.'] },
+          { slot: 'time', t: 'Vale. Voy a las nueve y media.', alt: ['Vale, voy a las nueve y media.', 'Voy a las nueve y media.', 'Vale. Voy a las diez.', 'Vale, a las diez.', 'A las nueve y media.', 'Vale, calle Goya. Voy a las diez.', 'Calle Goya, vale. Voy a las nueve y media.'] },
+          { t: 'Vale. Voy ahora.', alt: ['Vale, voy ahora.', 'Voy ahora.', 'Vale, ahora voy.', 'Ahora voy.', 'Vale, ya voy.', 'Calle Goya, vale. Voy ahora.', 'Vale, calle Goya. Ya voy.'] },
+          'es19:ya_voy',
         ],
-        model: 'Para mí, el pescado.',
+        next: { 0: 5, 1: 5, 2: 5 },
+        model: 'Vale. Voy a las nueve y media.',
       },
       {
-        app: ['¿Qué tal todo?', '¿Todo bien?'],
-        task: { en: 'Say it was all very good.', he: 'אמרו שהכול היה טעים מאוד.' },
+        app: ['¡Qué pena! Bueno, ¿hablamos mañana?', 'Vale, no pasa nada. ¿Hablamos mañana?'],
+        task: { en: 'Say yes: you will call her tomorrow.', he: 'אמרו שכן: תתקשרו אליה מחר.' },
         accept: [
-          { t: 'Todo muy rico, gracias.', alt: ['Todo muy rico.', 'Muy rico, gracias.', 'Muy rico.', 'Todo muy bueno, gracias.', 'Todo muy bueno.', 'Muy bueno, gracias.', 'Muy bueno.', 'Todo muy bien, gracias.', 'Todo muy bien.', 'Muy bien, gracias.', 'Está muy rico.', 'Está todo muy rico.', 'Estaba muy rico.', 'Estaba todo muy rico.', 'Estaba todo muy bueno.', 'Todo muy rico, muchas gracias.', '¡Qué rico!', 'Muy bien.'] },
+          { t: 'Sí, vale. Te llamo mañana.', alt: ['Vale, te llamo mañana.', 'Sí, te llamo mañana.', 'Te llamo mañana.', 'Sí, claro. Te llamo mañana.', 'Vale. Mañana te llamo.', 'Sí, mañana te llamo.', 'Vale, hablamos mañana.', 'Sí, hablamos mañana.', 'Sí, mañana hablamos.', 'Vale. Te mando un mensaje mañana.', 'Sí, mañana te mando un mensaje.'] },
+          'es24:te_mando',
         ],
-        model: 'Todo muy rico, gracias.',
+        model: 'Sí, vale. Te llamo mañana.',
       },
       {
-        // (the order on its own: the praise was the turn before)
-        app: ['¡Qué bien! ¿Os apetece un postre, o un café?', 'Me alegro. ¿Queréis postre, o un café?'],
-        task: { en: 'Order a coffee — or skip it and ask for the bill.', he: 'הזמינו קפה — או וַתרו על זה ובקשו את החשבון.' },
+        app: ['Vale. ¡Hasta luego!', '¡Genial! Hasta luego.'],
+        task: { en: 'Say goodbye.', he: 'היפרדו.' },
         accept: [
-          { t: 'Un café, por favor.', alt: ['Todo muy rico, gracias. Un café, por favor.', 'Muy rico, gracias. Un café, por favor.', 'Todo muy rico. Un café, por favor.', 'Muy rico. Un café, por favor.', 'Todo muy bueno. Un café, por favor.', 'Muy rico, gracias. Dos cafés, por favor.', 'Todo muy rico. Dos cafés, por favor.', 'Muy rico. Me apetece un café.', '¡Está muy rico! Un café, por favor.', 'Estaba muy rico. Un café, por favor.', 'Todo muy rico. Un café solo, por favor.', 'Todo muy rico. Un café con leche, por favor.', 'Todo muy rico, gracias. Un café.', 'Muy rico, gracias. Un café.', 'Todo muy rico. Un café.', 'Muy rico. Un café.', 'Todo muy bueno. Un café.', 'Muy rico, gracias. Dos cafés.', 'Todo muy rico. Dos cafés.', 'Un café.', '¡Está muy rico! Un café.', 'Estaba muy rico. Un café.', 'Todo muy rico. Un café solo.', 'Todo muy rico. Un café con leche.', 'Muy bien, gracias. Un café, por favor.', 'Todo muy bueno, gracias. Un café, por favor.', 'Estaba todo muy rico. Un café, por favor.', 'Un café solo, por favor.', 'Para mí, un café.', 'Un café para mí, por favor.', 'Solo un café, por favor.', 'Postre no, gracias. Un café, por favor.', 'Estaba todo muy rico. Dos cafés, por favor.', 'Muy bueno. Un café solo, por favor.', 'Todo muy rico. Para mí, un café.'] },
-          'es06:dos_cafes',
-          'es04:cafe_con_leche',
-          'es61:me_pone_cafe',
-          { t: 'No, gracias. La cuenta, por favor.', alt: ['Todo muy rico, gracias. La cuenta, por favor.', 'Muy rico, gracias. La cuenta, por favor.', 'Todo muy rico. La cuenta, por favor.', 'Muy rico. La cuenta, por favor.', 'Todo muy bueno, gracias. La cuenta, por favor.', '¡Está muy rico! La cuenta, por favor.', 'Estaba muy rico. La cuenta, por favor.', 'Nada más, gracias. La cuenta, por favor.', 'Todo muy rico, gracias. La cuenta.', 'Muy rico, gracias. La cuenta.', 'Todo muy rico. La cuenta.', 'Muy rico. La cuenta.', 'Todo muy bueno, gracias. La cuenta.', 'No, gracias. La cuenta.', '¡Está muy rico! La cuenta.', 'Estaba muy rico. La cuenta.', 'Nada más, gracias. La cuenta.', 'Muy bien, gracias. La cuenta, por favor.', 'Estaba todo muy rico. La cuenta, por favor.', 'Todo muy rico. ¿Nos traes la cuenta?', '¿Nos traes la cuenta?', 'No, gracias. ¿Nos traes la cuenta?', 'Muy rico. ¿Nos traes la cuenta?', 'Todo muy bien. La cuenta, por favor.', 'Nada más. La cuenta, por favor.', 'Muy bueno, gracias. La cuenta, por favor.', 'Todo muy bien, gracias. La cuenta, por favor.', 'Todo muy bueno. La cuenta, por favor.', 'Postre no, gracias. La cuenta, por favor.'] },
-          'es04:la_cuenta',
-        ],
-        // the bill at once: no coffee turn
-        next: { 4: 7, 5: 7 },
-        model: 'Un café, por favor.',
-      },
-      {
-        app: ['Muy bien, ahora mismo. ¿Algo más?', 'Vale, ahora os lo traigo. ¿Algo más?'],
-        task: { en: 'Say no thanks, and ask for the bill.', he: 'אמרו לא תודה, ובקשו את החשבון.' },
-        accept: [
-          { t: 'No, gracias. La cuenta, por favor.', alt: ['Nada más, gracias. La cuenta, por favor.', 'No, nada más. La cuenta, por favor.', 'No, gracias. Y la cuenta, por favor.', 'Y la cuenta, por favor.', 'No, gracias. ¿Nos traes la cuenta?', 'No, gracias. La cuenta.', 'Nada más, gracias. La cuenta.', 'No, nada más. La cuenta.', 'No, gracias. Y la cuenta.', 'Y la cuenta.', 'Nada más. La cuenta, por favor.'] },
-          'es04:la_cuenta',
-        ],
-        model: 'No, gracias. La cuenta, por favor.',
-      },
-      {
-        app: ['Aquí tenéis. Son cuarenta y dos euros.', 'Aquí tenéis: cuarenta y ocho con cincuenta.'],
-        task: { en: 'Ask whether you can pay by card.', he: 'שאלו אם אפשר לשלם בכרטיס.' },
-        accept: [
-          'es12:puedo_tarjeta',
-          { t: '¿Puedo pagar con tarjeta?', alt: ['Vale. ¿Puedo pagar con tarjeta?', 'Gracias. ¿Puedo pagar con tarjeta?', '¿Se puede pagar con tarjeta?', '¿Podemos pagar con tarjeta?', '¿Puedo pagar con la tarjeta?', '¿Aceptáis tarjeta?', '¿Aceptan tarjeta?', '¿Con tarjeta, se puede?'] },
-        ],
-        model: '¿Puedo pagar con tarjeta?',
-      },
-      {
-        app: ['Claro, sin problema. ¡Gracias, y buenas noches!', 'Sí, claro. ¡Muchas gracias! Buenas noches.'],
-        task: { en: 'Thank them, say the food was very good, and say goodbye.', he: 'הודו, אמרו שהאוכל היה טעים מאוד, ונפרדו.' },
-        accept: [
-          { t: 'Gracias. Todo muy rico. ¡Buenas noches!', alt: ['Muchas gracias. Todo muy rico. Buenas noches.', 'Gracias, todo muy rico. Adiós.', 'Muy rico todo, gracias. Buenas noches.', 'Todo muy rico, gracias. ¡Hasta luego!', 'Gracias. Está todo muy rico. Buenas noches.', 'Muchas gracias. Todo muy bueno. Buenas noches.', 'Gracias, buenas noches.', 'Muchas gracias. Buenas noches.', 'Gracias. Adiós.', 'Gracias. ¡Hasta luego!', 'Muchas gracias, estaba todo muy rico. Buenas noches.', 'Gracias, estaba todo muy rico. ¡Buenas noches!', 'Muchas gracias, todo muy rico. Adiós.', 'Gracias, todo muy rico. Buenas noches.'] },
-          'es01:buenas_noches',
-          'es01:adios',
+          { t: '¡Hasta luego!', alt: ['Vale, hasta luego.', 'Hasta luego, Marta.', 'Adiós, Marta.', 'Vale, adiós.', '¡Hasta ahora!', 'Vale, hasta ahora.', 'Venga, hasta luego.', 'Un beso, hasta luego.', 'Chao.'] },
           'es01:hasta_luego',
-          'es01:gracias',
+          'es01:adios',
         ],
-        model: 'Gracias. Todo muy rico. ¡Buenas noches!',
+        model: '¡Hasta luego!',
       },
     ],
   },

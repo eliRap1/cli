@@ -7,7 +7,9 @@ export default {
   lang: 'ru-RU',
   keys: [],
   script: true,
-  keyboard: ['йцукенгшщзхъ', 'фывапролджэ', 'ячсмитьбюё'],
+  // (unit 30 quotes people: « » for their words, — before who spoke, : before a quote — split over the two shorter
+  // rows, so that the keys of no row shrink much below the top row's)
+  keyboard: ['йцукенгшщзхъ', 'фывапролджэ:—', 'ячсмитьбюё«»'],
   blurb: {
     en: 'A reading and writing track for people who already understand spoken Russian but never learned to read and spell it.',
     he: 'מסלול קריאה וכתיבה למי שכבר מבינים רוסית מדוברת אבל אף פעם לא למדו לקרוא ולכתוב בה.',

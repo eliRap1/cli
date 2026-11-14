@@ -88,7 +88,7 @@
 .mk-entry:first-child { border-top: 0; padding-top: 0; }
 .mk-yours, .mk-q { color: var(--muted); font-size: var(--t-base); line-height: 1.4; overflow-wrap: anywhere; }
 .mk-yours .tl, .mk-q .tl { color: var(--ink); }
-.mk-q .icon-btn { width: 36px; height: 36px; vertical-align: middle; margin-inline-start: 6px; }
+.mk-q .icon-btn { width: 44px; height: 44px; vertical-align: middle; margin-inline-start: 6px; margin-block: -4px; }
 .mk-yours .miss { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--bad); }
 .mk-yours .miss.ch { text-decoration: none; color: var(--bad); font-weight: 700; background: var(--bad-soft); border-radius: 3px; padding: 0 1px; }
 .mk-none { font-style: italic; }

@@ -48,4 +48,9 @@ export default {
   replyHint: ['The app cannot check a free answer. Does yours do what was asked, in words you know? Say honestly.', 'האפליקציה לא יכולה לבדוק תשובה חופשית. האם התשובה שלכם עושה את מה שהתבקש, במילים שאתם מכירים? ענו בכנות.'],
   replyEmpty: ['Nothing written this time. You could have answered:', 'הפעם לא נכתב כלום. אפשר היה לענות:'],
   replyTutor: ['Ask the tutor about my answer', 'לשאול את המורה על התשובה שלי'],
+  // the spelling course: a message answered, checked word by word against the closest example (RU-3)
+  replyClosest: ['Closest example, word by word:', 'הדוגמה הקרובה ביותר, מילה במילה:'],
+  replyCheckWords: ['Check the spelling:', 'בדקו את הכתיב:'],
+  // the spelling course: the words of a model answer in another order (RU-2); {model} is the model, in the language
+  orderNote: ['Right. The model answer has the words in another order: {model}', 'נכון. בתשובה לדוגמה סדר המילים אחר: {model}'],
 };

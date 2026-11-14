@@ -452,6 +452,140 @@ const DAY = 86400000;
     await page.locator('.hero').waitFor();
   }
 
+  // ── Review round 2, package 4: the app shell, the strings, the summary ──
+  const editState = (fn, arg) => page.evaluate(({ src, arg }) => {
+    const st = JSON.parse(localStorage.getItem('daber.v1'));
+    new Function('st', 'arg', src)(st, arg);
+    localStorage.setItem('daber.v1', JSON.stringify(st));
+  }, { src: `(${fn})(st, arg)`, arg });
+
+  // The splash (index.html): "Loading…" while the app starts, hidden once it has drawn.
+  {
+    await page.reload();
+    await page.locator('.hero').waitFor();
+    const sp = await page.evaluate(() => { const s = document.querySelector('.splash'); return s ? { text: s.textContent, display: getComputedStyle(s).display } : null; });
+    if (!sp || !/Loading…/.test(sp.text) || !/טוען…/.test(sp.text)) errors.push('PKG-4: no splash with "Loading…" / "טוען…": ' + JSON.stringify(sp));
+    else if (sp.display !== 'none') errors.push('PKG-4: the splash is still shown over the app');
+  }
+
+  // The learner's own name in the summary's sentences, as in their meanings (DF-m5): "Soy Dani." missed by Noa.
+  {
+    await editState((st) => { st.ext = st.ext || {}; st.ext.me = { ...(st.ext.me || {}), name: 'Noa' }; st.settings.audio = false; st.settings.mic = false; });
+    await page.reload();
+    await page.locator('.hero').waitFor();
+    await page.evaluate(() => { location.hash = '#/session?mode=custom&ids=es02:soy'; });
+    const foot = page.locator('.s-foot');
+    for (let i = 0; i < 16 && !(await page.locator('.summary').count()); i++) {
+      await page.locator('.s-body > *').first().waitFor();
+      if (await page.locator('.summary').count()) break;
+      if (await page.locator('.card.intro, .card.pattern, .card.contrast').count()) await foot.locator('.btn.primary').click();
+      else if (await page.locator('input.answer').count()) { await page.locator('input.answer').fill('xx yy'); await foot.locator('.btn.primary').click(); }
+      else if (await page.locator('.choices').count()) await page.locator('.choice').first().click();
+      else if (await foot.locator('.btn.primary').count()) await foot.locator('.btn.primary').first().click();
+      if (await foot.locator('.fb .btn.bad').count()) await foot.locator('.fb .btn.bad').click();
+      else if (await foot.locator('.fb .btn.primary').count()) await foot.locator('.fb .btn.primary').click();
+      await page.waitForTimeout(60);
+    }
+    const list = await page.locator('.summary ul.items').innerText().catch(() => '');
+    if (!/Soy Noa/.test(list) || /Dani/.test(list)) errors.push('DF-m5: the summary does not show the learner\'s name in the sentence: ' + JSON.stringify(list));
+    await page.locator('.s-foot .btn.primary').click();
+    await page.locator('.hero').waitFor();
+    await editState((st) => { st.settings.audio = true; st.settings.mic = true; });
+  }
+
+  // The three hour figures agree (PROD-m1): Progress, its benchmark line, and the method page, in both languages.
+  {
+    const hours = await page.evaluate(async () => {
+      const { STRINGS, METHOD } = await import('./js/i18n.js');
+      const ten = METHOD.find((m) => m.title.en === 'What 10 minutes can do');
+      return [STRINGS.pHonest, STRINGS.p2Bench, [ten.body.en, ten.body.he]].map(([en, he]) => [(en.match(/\d+–\d+ hours/) || [''])[0], (he.match(/\d+–\d+ שעות/) || [''])[0]]);
+    });
+    if (new Set(hours.map((x) => x[0])).size !== 1 || new Set(hours.map((x) => x[1])).size !== 1 || hours[0][0] !== '150–260 hours') errors.push('PROD-m1: the hour figures differ: ' + JSON.stringify(hours));
+    await page.evaluate(() => { location.hash = '#/method'; });
+    await page.locator('.page h1').first().waitFor();
+    if (!/150–260 hours/.test(await page.locator('.page').innerText())) errors.push('PROD-m1: the method page does not say 150–260 hours');
+  }
+
+  // Hebrew Settings show the speeds as "0.8×", not "×0.8" (PROD-m8): the × is on the right of the number.
+  {
+    await editState((st) => { st.ui = 'he'; });
+    await page.reload();
+    await page.evaluate(() => { location.hash = '#/settings'; });
+    await page.locator('.set-row').first().waitFor();
+    const order = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('.seg button')].find((x) => x.textContent.replace(/[⁦-⁩]/g, '') === '0.8×');
+      if (!b) return null;
+      const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      let node = walk.nextNode();
+      while (node && !node.textContent.includes('×')) node = walk.nextNode();
+      if (!node) return null;
+      const text = node.textContent;
+      const rect = (ch) => { const r = document.createRange(); const k = text.indexOf(ch); r.setStart(node, k); r.setEnd(node, k + 1); return r.getBoundingClientRect(); };
+      return { zero: rect('0').left, times: rect('×').left, dir: document.documentElement.dir };
+    });
+    if (!order || order.dir !== 'rtl' || !(order.times > order.zero)) errors.push('PROD-m8: Hebrew settings do not show "0.8×": ' + JSON.stringify(order));
+    await editState((st) => { st.ui = 'en'; });
+    await page.reload();
+    await page.locator('.page h1').first().waitFor();
+  }
+
+  // Keyboard focus is never hidden behind the tab bar (PROD-4), on the eight tab screens, with a learner who has
+  // met twenty units (so the screens are full), at 390 px.
+  {
+    await page.evaluate(async () => {
+      const { save, courseState } = await import('./js/store.js');
+      const { COURSES } = await import('./js/courses.js');
+      const { markKnown, completeStory } = await import('./js/engine.js');
+      const course = COURSES.es;
+      const cs = courseState('es', course.defaultProfile);
+      const units = course.units.slice(0, 20);
+      markKnown(course, cs, units.flatMap((u) => u.items), Date.now() - 40 * 86400000);
+      for (const u of units) if (u.story && !cs.stories?.[u.id]) completeStory(course, cs, u, { correct: 3, total: 3 }, Date.now() - 30 * 86400000);
+      save();
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { location.hash = '#/'; });
+    await page.reload();
+    await page.locator('.hero').waitFor();
+    for (const r of ['', 'course', 'settings', 'listen', 'kit', 'talk', 'fluency', 'progress']) {
+      await page.evaluate((r) => { location.hash = '#/' + r; }, r);
+      await page.waitForTimeout(500);
+      await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
+      const hidden = [];
+      for (let k = 0; k < 70; k++) {
+        await page.keyboard.press('Tab');
+        const x = await page.evaluate(() => {
+          const a = document.activeElement, nav = document.getElementById('nav');
+          if (!a || a === document.body || nav.contains(a)) return null;
+          const b = a.getBoundingClientRect(), n = nav.getBoundingClientRect();
+          return b.top >= n.top - 1 && b.bottom <= n.bottom + 1 ? (a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 30) : null;
+        });
+        if (x) hidden.push(x);
+      }
+      if (hidden.length) errors.push(`PROD-4: ${r || 'home'}: ${hidden.length} focus stops behind the tab bar: ${[...new Set(hidden)].slice(0, 4).join(' | ')}`);
+    }
+    await page.setViewportSize(devices['Pixel 7'].viewport);
+  }
+
+  // The installed app on a stalled network ("lie-fi", PROD-3): every request hangs 20 s, Home shows in under 4 s.
+  {
+    const st = await page.evaluate(() => localStorage.getItem('daber.v1'));
+    const lie = await browser.newContext({ ...devices['Pixel 7'] });
+    await lie.addInitScript((s) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('daber.v1', s); sessionStorage.setItem('seeded', '1'); } }, st);
+    const p2 = await lie.newPage();
+    await p2.goto(base);
+    await p2.evaluate(async () => { await navigator.serviceWorker.ready; await new Promise((r) => { if (navigator.serviceWorker.controller) r(); else navigator.serviceWorker.addEventListener('controllerchange', r); }); });
+    await p2.locator('.hero').waitFor();
+    await lie.route('**/*', async (route) => { await new Promise((r) => setTimeout(r, 20000)); route.continue().catch(() => {}); });
+    const t0 = Date.now();
+    await p2.reload({ waitUntil: 'commit', timeout: 0 });
+    const ok = await p2.locator('.hero').waitFor({ timeout: 8000 }).then(() => true, () => false);
+    const ms = Date.now() - t0;
+    if (!ok || ms > 4000) errors.push(`PROD-3: on a stalled network Home took ${ok ? ms + ' ms' : 'more than 8 s'} (at most 4 s)`);
+    else console.log(`stalled network: Home in ${ms} ms`);
+    await lie.close().catch(() => {});
+  }
+
   await browser.close();
   console.log('step kinds seen:', [...seen].join(', '));
   if (overflow) errors.push('horizontal overflow on progress page');

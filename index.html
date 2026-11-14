@@ -33,6 +33,12 @@
 </head>
 <body>
   <main id="app"></main>
+  <!-- shown while the app starts, and hidden by css/app.css once the app has drawn into #app -->
+  <div class="splash" role="status">
+    <img src="icons/icon.svg" alt="" width="72" height="72">
+    <p class="splash-name">Daber · <span lang="he" dir="rtl">דבר</span></p>
+    <p class="splash-wait"><span lang="en">Loading…</span> <span lang="he" dir="rtl">טוען…</span></p>
+  </div>
   <nav id="nav" aria-label="Main"></nav>
   <noscript>Daber needs JavaScript.</noscript>
   <script type="module" src="js/app.js"></script>

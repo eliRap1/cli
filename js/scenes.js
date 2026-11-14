@@ -26,12 +26,12 @@
 // state.ext.talk = { formal?, call?, ai? }: the tutor's address and mode, and that the cheapest model was
 // made the default once (js/ai.js).
 
-import { checkTyped, checkSpoken, answerForms, words, fold, STAND_IN } from './grade.js';
+import { checkTyped, checkSpoken, answerForms, words, fold, STAND_IN, politeBare, sieveKeys, sieveInput, sievePasses, noWords, yesWords } from './grade.js';
 import { time as clockTime, cardinal } from './numbers.js';
 import { ratePseudo, duePseudo, cleanPseudoCards } from './pseudo.js';
 import { DAY, dayStart } from './srs.js';
 import { registerSlot, registerSanitizer, sanitizer } from './registry.js';
-import { SOLID, cid, otherGender, withName } from './engine.js';
+import { SOLID, cid, otherGender, withName, learner } from './engine.js';
 
 export const PKG = 'scenes';
 export const TALK = 'talk';
@@ -123,26 +123,74 @@ export function slotFrames(course, slot) {
 // The accept groups of a turn, each with its answers and how they are compared. A repair turn has the
 // course's repair phrases (and the scene's own) as a last group of its own.
 // { index, kind: 'item' | 'text' | 'slot' | 'repair', targets, anyNumber }
+// The answers a turn lists are taken in every wording the course itself teaches for them (wordings, below): a
+// taught item's other wordings inside them ("Mir geht's nicht gut. Ich habe Kopfschmerzen."), French without its
+// "ne" ("Ça marche pas"), Brazilian pra / tô, the learner's own gender after "I am" ("Désolée, je suis déjà
+// prise"), and each without its polite word ("y un vaso de agua" for "Y un vaso de agua, por favor."). The
+// groups of a turn are made once and kept (the data itself is never changed); a turn whose answers change is
+// made again.
+const groupsCache = new WeakMap();
 export function groupsOf(course, scene, turn) {
-  const out = (turn?.accept || []).map((a, index) => {
+  if (!isObj(turn)) return [];
+  const sig = JSON.stringify([turn.accept || [], !!turn.repair, course.repair || [], course.lang || '']);
+  let byTurn = groupsCache.get(course);
+  if (!byTurn) groupsCache.set(course, (byTurn = new WeakMap()));
+  const hit = byTurn.get(turn);
+  if (hit && hit.sig === sig) return hit.groups;
+  const all = (list) => wordings(course, list);
+  const out = (turn.accept || []).map((a, index) => {
     if (typeof a === 'string') {
       const it = course.byId?.[a];
       // (an item that is not there — content mid-edit — takes nothing, rather than breaking the scene)
-      return { index, kind: 'item', id: a, targets: it ? [it.t, ...(it.alt || [])] : [], anyNumber: false };
+      return { index, kind: 'item', id: a, targets: it ? all([it.t, ...(it.alt || [])]) : [], anyNumber: false };
     }
     if (isObj(a) && SLOTS.includes(a.slot)) {
       // (its own answers, and the bare ones: "Tres." answers "¿Cuántas noches?" as well as "Tres noches.")
       const given = typeof a.t === 'string' && a.t.trim() ? [a.t, ...(Array.isArray(a.alt) ? a.alt : [])] : [];
-      return { index, kind: 'slot', slot: a.slot, targets: [...new Set([...given, ...slotFrames(course, a.slot)])], anyNumber: a.slot === 'number' || a.slot === 'time' };
+      return { index, kind: 'slot', slot: a.slot, targets: [...new Set([...all(given), ...slotFrames(course, a.slot)])], anyNumber: a.slot === 'number' || a.slot === 'time' };
     }
-    if (isObj(a) && typeof a.t === 'string') return { index, kind: 'text', targets: [a.t, ...(Array.isArray(a.alt) ? a.alt : [])], anyNumber: false };
+    if (isObj(a) && typeof a.t === 'string') return { index, kind: 'text', targets: all([a.t, ...(Array.isArray(a.alt) ? a.alt : [])]), anyNumber: false };
     return { index, kind: 'none', targets: [], anyNumber: false };
   });
-  if (turn?.repair) {
+  if (turn.repair) {
     const rep = repairTargets(course, scene, { own: false, again: true });
-    if (rep.length) out.push({ index: out.length, kind: 'repair', targets: rep, anyNumber: false });
+    if (rep.length) out.push({ index: out.length, kind: 'repair', targets: all(rep), anyNumber: false });
   }
+  byTurn.set(turn, { sig, groups: out });
   return out;
+}
+
+// A turn's listed answers in every wording the course teaches for them (groupsOf): the answers themselves first,
+// then their other wordings (js/courses.js lineVariants), then each of those without its polite word (grade.js
+// politeBare).
+export function wordings(course, list) {
+  const lang = course.lang || '';
+  const given = [...new Set((list || []).filter((x) => typeof x === 'string' && x.trim()))];
+  const more = given.flatMap((x) => (typeof course.lineVariants === 'function' ? course.lineVariants(x) : []));
+  const both = [...new Set([...given, ...more])];
+  return [...new Set([...both, ...both.flatMap((x) => politeBare(x, lang))])];
+}
+
+// The words the sieve asks of each answer of a group (grade.js sieveKeys) — made once per group. (The forms that
+// answerForms makes of an answer — a yes / no before it, "and you?" after it — only add words to it: an answer
+// the sieve passes over has no form that could pass.)
+const keysCache = new WeakMap();
+function keysOf(group, lang) {
+  let k = keysCache.get(group);
+  if (!k) keysCache.set(group, (k = { keys: group.targets.map((x) => sieveKeys(x, lang)), forms: new Map() }));
+  return k;
+}
+// The forms of these answers of a group that pass the sieve too, as answerForms makes them (each answer's made once
+// and kept, with the words the sieve asks of each).
+function formsFor(group, targets, lang, said) {
+  const { forms } = keysOf(group, lang);
+  const out = new Set();
+  for (const t of targets) {
+    let f = forms.get(t);
+    if (!f) forms.set(t, (f = answerForms([t], lang).map((x) => [x, sieveKeys(x, lang)])));
+    for (const [x, keys] of f) if (sievePasses(keys, said)) out.add(x);
+  }
+  return [...out];
 }
 
 // The course's repair list (data/FORMAT.md, course `repair`) holds every way of getting through a sentence one
@@ -176,6 +224,47 @@ export function repairTargets(course, scene = null, { own = true, again = false 
   return [...new Set(out.filter((x) => typeof x === 'string' && x.trim()))];
 }
 
+// The course's thanks, goodbyes and wishes ("Grazie", "Arrivederci", "Buona giornata!", "Igualmente!"): one of them
+// may be joined to an answer of a turn (gradeTurn). The items of the units that teach them (the first unit, and
+// the unit of wishes and goodbyes where the course has one) whose meaning thanks, takes leave or wishes well —
+// not a greeting ("Good evening" says hello too), nor a refusal or an acceptance ("Non, merci.", "Nein, danke."):
+// a no or a yes joined to an answer changes it.
+const CLOSING_UNITS = { es: ['es01', 'es40'], fr: ['fr01', 'fr31'], it: ['it01', 'it31'], pt: ['pt01', 'pt31'], de: ['de01', 'de16', 'de31'] };
+const CLOSING = /\b(thank|thanks|bye|goodbye|see you|have a (nice|good|great)|good night|you too|same to you|likewise|enjoy your)\b/i;
+const closingCache = new WeakMap();
+export function closingsOf(course) {
+  if (closingCache.has(course)) return closingCache.get(course);
+  const lang = course.lang || '';
+  const yesNo = new Set([...noWords(lang), ...yesWords(lang)].map((w) => fold(w, lang)));
+  const opensYesNo = (t) => yesNo.has(fold(words(t, lang).split(' ')[0] || '', lang));
+  const units = CLOSING_UNITS[String(course.lang || course.id || '').slice(0, 2)] || [];
+  const out = units.flatMap((u) => course.unitById?.[u]?.items || [])
+    .filter((it) => !['r', 'l', 'd'].includes(it.k) && !/\?\s*$/.test(it.t) && CLOSING.test(it.en || '') && !opensYesNo(it.t))
+    .flatMap((it) => [it.t, ...(it.alt || [])]);
+  const group = { index: -1, kind: 'closing', targets: wordings(course, out), anyNumber: false };
+  closingCache.set(course, group);
+  return group;
+}
+// The phrases that have a line said again on an ordinary turn (repairTargets), as a group of their own: made once
+// per scene.
+const againCache = new WeakMap();
+function againGroup(course, scene) {
+  const key = isObj(scene) ? scene : againCache;
+  let byCourse = againCache.get(course);
+  if (!byCourse) againCache.set(course, (byCourse = new WeakMap()));
+  const sig = JSON.stringify([course.repair || [], (scene?.turns || []).map((tu) => (tu.repair ? tu.accept : 0))]);
+  const hit = byCourse.get(key);
+  if (hit && hit.sig === sig) return hit.group;
+  const group = { index: -1, kind: 'again', targets: repairTargets(course, scene), anyNumber: false };
+  byCourse.set(key, { sig, group });
+  return group;
+}
+
+// "and", per language: where two answers are joined ("Grazie e arrivederci!").
+const AND = { es: ['y', 'e'], fr: ['et'], it: ['e', 'ed'], pt: ['e'], de: ['und'], ru: ['и'] };
+// Two answers joined are tried only in an utterance of this many words at most.
+const JOIN_MAX_WORDS = 14;
+
 // Grades an answer to turn `at`: said (the recogniser's guesses, best first) or typed (a string).
 // → { ok, group, heard, verdict, note, best, repair }    right: the group that took it; typed with a slip
 //                                                         (verdict 'accent' | 'typo' | 'spelling'), best is
@@ -183,32 +272,99 @@ export function repairTargets(course, scene = null, { own = true, again = false 
 //   { ok: false, repeat: true, heard }                   asked for the line again (not on a repair turn)
 //   { ok: false, empty: true }                           nothing heard or typed
 //   { ok: false, heard }                                 not an answer to this turn
-export function gradeTurn(course, scene, at, input, { typed = false } = {}) {
+// The learner's own name stands in for the course's in every group; their own places, names, numbers and times
+// only in a slot group, where the turn asks for one ("Ich fahre nach Hamburg." is no answer where the turn wants
+// Berlin). Two answers joined in one breath ("Grazie e arrivederci!", "Grazie, altrettanto! Arrivederci!") are
+// right too: one of the turn's answers, and either another of them (on the same branch) or one of the course's
+// thanks, goodbyes and wishes; the branch is the first one's. sieve: false checks every answer in full (tests).
+export function gradeTurn(course, scene, at, input, { typed = false, sieve = true } = {}) {
   const turn = scene?.turns?.[at];
   if (!turn) return { ok: false, heard: '' };
   const lang = course.lang || '', lexicon = course.lexicon || null;
   const said = (typed ? [String(input ?? '')] : (Array.isArray(input) ? input : [input])).map((x) => String(x ?? '')).filter((x) => x.trim());
   if (!said.length) return { ok: false, empty: true, heard: '' };
-  // The learner's name and places stand in for the course's (slots), in every group: the answers are theirs.
-  const test = (targets, anyNumber) => {
-    const forms = answerForms(targets, lang);
+  // (the answers that share too few words with what was said are not checked in full: grade.js sievePasses)
+  const test = (g, what, keys = sieve ? sieveInput(what, lang) : null) => {
+    const need = keys ? keysOf(g, lang).keys : null;
+    const targets = keys ? g.targets.filter((x, i) => sievePasses(need[i], keys)) : g.targets;
+    if (!targets.length) return null;
+    const list = keys ? formsFor(g, targets, lang, keys) : answerForms(targets, lang);
+    if (!list.length) return null;
+    const opts = { anyNumber: g.anyNumber, ownName: true, slots: g.kind === 'slot' };
     if (typed) {
-      const r = checkTyped(said[0], forms, { lang, lexicon, typos: true, anyNumber, ownName: true, slots: true });
-      return r.result === 'wrong' ? null : { heard: said[0], verdict: r.result, note: r.note || null, best: r.best || '' };
+      const r = checkTyped(what[0], list, { lang, lexicon, typos: true, ...opts });
+      return r.result === 'wrong' ? null : { heard: what[0], verdict: r.result, note: r.note || null, best: r.best || '' };
     }
-    const r = checkSpoken(said, forms, lang, lexicon, { anyNumber, ownName: true, slots: true });
+    const r = checkSpoken(what, list, lang, lexicon, opts);
     return r.ok ? { heard: r.heard, verdict: 'ok', note: null, best: '' } : null;
   };
-  for (const g of groupsOf(course, scene, turn)) {
-    if (!g.targets.length) continue;
-    const r = test(g.targets, g.anyNumber);
+  const groups = groupsOf(course, scene, turn).filter((g) => g.targets.length);
+  const whole = sieve ? sieveInput(said, lang) : null;
+  for (const g of groups) {
+    const r = test(g, said, whole);
     if (r) return { ok: true, group: g.index, ...r, repair: g.kind === 'repair' };
   }
   if (!turn.repair) {
-    const rep = repairTargets(course, scene);
-    if (rep.length && test(rep, false)) return { ok: false, repeat: true, heard: said[0] };
+    const again = againGroup(course, scene);
+    if (again.targets.length && test(again, said, whole)) return { ok: false, repeat: true, heard: said[0] };
   }
+  const joined = joinedAnswer(course, turn, groups, said, test);
+  if (joined) return joined;
   return { ok: false, heard: said[0] };
+}
+
+// Two answers in one utterance (gradeTurn): cut once — at a word boundary (a comma or a stop goes with the word
+// before it), or at the language's "and", which goes — into two parts that each take an answer. One part takes an
+// answer of the turn, and the other another answer of the turn on the same branch, or one of the course's thanks,
+// goodbyes and wishes (closingsOf). Each part is graded once.
+function joinedAnswer(course, turn, groups, said, test) {
+  const lang = course.lang || '';
+  const and = new Set((AND[lang.slice(0, 2)] || []).map((w) => fold(w, lang)));
+  // (a "no" that opens a part needs its pause, a comma or a stop, after it: without one — and a recogniser writes
+  // none — "No me gusta mucho" says the opposite of "No, me gusta mucho": js/grade.js answerForms)
+  const no = new Set(noWords(lang).map((w) => fold(w, lang)));
+  const closing = closingsOf(course);
+  const cache = new Map();
+  // → { g, r } for the turn's group (or the closings: g.index -1) that takes this part, or null
+  const take = (text) => {
+    if (cache.has(text)) return cache.get(text);
+    let hit = null;
+    for (const g of [...groups, closing]) {
+      if (!g.targets.length) continue;
+      const r = test(g, [text]);
+      if (r) { hit = { g, r }; break; }
+    }
+    cache.set(text, hit);
+    return hit;
+  };
+  const branch = (g) => (Number.isInteger(turn?.next?.[g.index]) ? turn.next[g.index] : -1);
+  for (const one of said) {
+    const toks = one.trim().split(/\s+/).filter(Boolean);
+    if (toks.length < 2 || toks.length > JOIN_MAX_WORDS) continue;
+    const cuts = [];
+    const first = fold(words(toks[0], lang).split(' ')[0] || '', lang);
+    if (no.has(first) && !/[,.!?;:…—–]$/.test(toks[0])) continue;
+    for (let k = 1; k < toks.length; k++) {
+      cuts.push([toks.slice(0, k).join(' '), toks.slice(k).join(' ')]);
+      const w = fold(words(toks[k], lang), lang);
+      if (and.has(w) && k + 1 < toks.length) cuts.push([toks.slice(0, k).join(' '), toks.slice(k + 1).join(' ')]);
+    }
+    for (const [left, right] of cuts) {
+      if (!/\p{L}/u.test(left) || !/\p{L}/u.test(right)) continue;
+      const a = take(left);
+      if (!a) continue;
+      const b = take(right);
+      if (!b) continue;
+      const turnA = a.g.index >= 0, turnB = b.g.index >= 0;
+      if (!turnA && !turnB) continue;
+      if (turnA && turnB && branch(a.g) !== branch(b.g)) continue;
+      const g = turnA ? a.g : b.g;
+      const verdict = [a.r.verdict, b.r.verdict].find((v) => v && v !== 'ok') || 'ok';
+      const best = verdict === 'ok' ? '' : `${a.r.best || left} ${b.r.best || right}`;
+      return { ok: true, group: g.index, heard: one, verdict, note: a.r.note || b.r.note || null, best, repair: g.kind === 'repair', joined: true };
+    }
+  }
+  return null;
 }
 
 // The group the turn's model answer belongs to (the branch taken after it is shown): 0 if it fits none.
@@ -427,9 +583,15 @@ const SENTENCE = /^[¿¡"«]?\p{Lu}.*[.!?…]["»]?$/u;
 // fit its questions are offered as sentences to use, each with its meaning — honestly labelled as that.
 // → { written: true, rows: [{ q: {en, he} | null, t }] }     the unit's own model answer
 //   { written: false, items: [item] }                         sentences of the unit, in its order
+// For a learner who chose the feminine (About me), `talk.modelF` holds the model in a woman's words where it
+// differs: a list as long as `model` (null or '' where it is the same), or one string when `model` is one.
 export function sayHelp(course, unit, me, n = 6) {
   const qs = Array.isArray(unit.talk?.q) ? unit.talk.q : [];
-  const model = unit.talk?.model;
+  const fem = learner(me).gender === 'f' ? unit.talk?.modelF : null;
+  const base = unit.talk?.model;
+  const model = !fem ? base
+    : Array.isArray(base) ? base.map((x, i) => (Array.isArray(fem) && typeof fem[i] === 'string' && fem[i].trim() ? fem[i] : x))
+      : typeof fem === 'string' && fem.trim() ? fem : base;
   const own = (Array.isArray(model) ? model : [model]).map((x) => (typeof x === 'string' ? x.trim() : ''));
   if (own.some(Boolean)) {
     const rows = own.map((x, i) => (x ? { q: Array.isArray(model) ? qs[i] || null : null, t: withName(x, course, me) } : null)).filter(Boolean);

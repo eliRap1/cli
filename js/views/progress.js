@@ -1,12 +1,12 @@
 // Progress: where you stand (an honest level line, never a level claimed), what you can do, how each skill is
 // doing, where your time goes, what is in long-term memory, and how consistent the habit is (ROADMAP B13, B19).
 
-import { h, icon, tl, meaning, playBtn, go } from '../ui.js';
+import { h, icon, tl, playBtn, go } from '../ui.js';
 import { SKILL_ICON } from './parts.js';
 import { t } from '../i18n.js';
 import { state, courseState, streak, retention } from '../store.js';
 import { COURSES } from '../courses.js';
-import { SKILLS, parseCid, cid, weakCards } from '../engine.js';
+import { SKILLS, parseCid, cid, weakCards, withName, meaningWithName, promptOf } from '../engine.js';
 import { DAY, dayKey, dayStart, addDays } from '../srs.js';
 import { streakInfo } from '../motivation.js';
 import { levelBox, weekStrip, badge, milestoneFromId, dayFormat } from './motiv.js';
@@ -56,6 +56,7 @@ export function progressView() {
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
   const now = Date.now();
+  const me = state.ext?.me || {};
 
   const met = course.items.filter((i) => cs.intro[i.id]);
   const solid = met.filter((i) => itemStrength(cs, i) >= 1).length;
@@ -114,7 +115,9 @@ export function progressView() {
   const misses = Object.keys(cs.miss || {}).length;
   const mistakes = misses ? h('a.btn.ghost.p2-mistakes', { href: '#/mistakes' }, icon('pen', 18), h('span', t('p2Mistakes'))) : null;
   const weakCard = weakItems.length || misses ? h('section.card', h('h2.ch', t('drill_weak')),
-    weakItems.length ? h('ul.items', weakItems.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', meaning(it)))))) : null,
+    // (the sentence and its meaning with the learner's own name and gender, as the session shows them: DF-m5)
+    weakItems.length ? h('ul.items', weakItems.map((it) => h('li', playBtn(it, course), h('div', tl(withName(it.st || it.t, course, me, it), course, 'b'),
+      h('div.sub', meaningWithName(promptOf(it, ui, me), ui, me, it)))))) : null,
     weakItems.length ? h('button.btn.ghost', { type: 'button', onclick: () => go('session?mode=weak') }, t('practiseWeak')) : null,
     mistakes, mistakes ? h('p.hint', t('p2MistakesSub')) : null) : null;
 

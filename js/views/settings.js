@@ -162,7 +162,8 @@ export function settingsView() {
     h('section.card',
       h('h2.ch', t('setSound')),
       row(t('setVoice', { lang: course.name[ui] }), voiceSel, voices.length ? null : t(hasVoice(course.lang) === null ? 'setVoiceLoading' : 'setVoiceNone')),
-      row(t('setRate'), segmented([[0.8, '0.8×'], [1, '1×'], [1.15, '1.15×']], state.settings.rate, (v) => set('rate', v))),
+      // (each label isolated left to right, so Hebrew shows "0.8×", not "×0.8": PROD-m8)
+      row(t('setRate'), segmented([[0.8, '\u20660.8×\u2069'], [1, '\u20661×\u2069'], [1.15, '\u20661.15×\u2069']], state.settings.rate, (v) => set('rate', v))),
       row(t('setAudio'), segmented([[true, t('on')], [false, t('off')]], state.settings.audio, (v) => { set('audio', v); set('audioOff', ''); }), t('setAudioSub')),
       row(t('setMic'), segmented([[true, t('on')], [false, t('off')]], state.settings.mic, (v) => { set('mic', v); set('micOff', ''); }), t('setMicSub')),
       // Only courses written with accent marks have something for this switch to change.

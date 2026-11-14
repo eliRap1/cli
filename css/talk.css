@@ -76,7 +76,7 @@
 .sc-said > summary { cursor: pointer; font-weight: 650; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
 .sc-said .story-row { align-items: center; }
 .sc-said .story-row > .story-text { flex: 1 1 0; }
-.sc-said .story-row .icon-btn { width: 36px; height: 36px; flex: none; margin-inline-start: auto; }
+.sc-said .story-row .icon-btn { width: 44px; height: 44px; flex: none; margin-inline-start: auto; }
 /* A model the learner was shown: the recorder on a line of its own under the sentence, full width. */
 .sc-said .story-row.sc-has-rec { flex-wrap: wrap; row-gap: var(--s2); }
 .sc-said .story-row > .sc-rec { flex: 1 1 100%; min-width: 0; }

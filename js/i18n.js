@@ -103,7 +103,7 @@ const S = {
   micOn: ['Speaking exercises on', 'תרגילי דיבור פעילים'],
   micOff: ['Speaking off for today — it comes back tomorrow', 'הדיבור כבוי להיום — הוא יחזור מחר'],
   setAudio: ['Sound', 'קול'],
-  setAudioSub: ['Off: listening exercises become reading. A switch turned off during practice is off for that day only.', 'כבוי: תרגילי הקשבה הופכים לקריאה. מתג שכובה באמצע תרגול כבוי רק לאותו יום.'],
+  setAudioSub: ['Off: listening exercises become reading. Sound turned off during practice stays off for that day only.', 'כבוי: תרגילי ההקשבה הופכים לקריאה. צליל שמכבים באמצע תרגול נשאר כבוי רק לאותו היום.'],
   setMic: ['Speaking exercises', 'תרגילי דיבור'],
   setMicSub: ['Off: you answer in writing instead of aloud.', 'כבוי: עונים בכתב במקום בקול.'],
   homeMicOff: ['Speaking is off for today. Speaking aloud is what makes the words come out in a real conversation.', 'הדיבור כבוי להיום. לדבר בקול זה מה שגורם למילים לצאת בשיחה אמיתית.'],
@@ -410,7 +410,7 @@ const S = {
   comebackGo: ['3-minute catch-up', 'השלמה של 3 דקות'],
   pOutlook: ['Where this is going', 'לאן זה מתקדם'],
   pPace: ['Lately about {n} new items a day. At this pace the rest of this course takes at least {weeks} weeks — new items slow down as reviews build up.', 'לאחרונה בערך {n} פריטים חדשים ביום. בקצב הזה שאר הקורס ייקח לפחות {weeks} שבועות — פריטים חדשים מאטים כשהחזרות מצטברות.'],
-  pHonest: ['Ten minutes a day is about 60 hours a year: enough for real beginner progress, not for fluency. Commonly published estimates for a basic conversational level are roughly 200 to 300 hours of study, so extra minutes and listening outside the app both count.', 'עשר דקות ביום הן בערך 60 שעות בשנה: מספיק להתקדמות אמיתית של מתחילים, לא לשטף. הערכות מקובלות לרמת שיחה בסיסית הן בערך 200 עד 300 שעות לימוד, ולכן גם דקות נוספות וגם הקשבה מחוץ לאפליקציה נחשבות.'],
+  pHonest: ['Ten minutes a day is about 60 hours a year: enough for real beginner progress, not for fluency. Courses that take adults from zero to everyday conversation (A2) plan about 150–260 hours, so extra minutes and listening outside the app both count.', 'עשר דקות ביום הן בערך 60 שעות בשנה: מספיק להתקדמות אמיתית של מתחילים, לא לשטף. קורסים שמביאים מבוגרים מאפס לשיחה יומיומית (A2) מתכננים בערך 150–260 שעות, ולכן גם דקות נוספות וגם הקשבה מחוץ לאפליקציה נחשבות.'],
 
   // method
   methodLead: ['No hearts, gems or leagues. The choices here follow well-replicated findings from memory research and second-language research, plus some design judgement of our own; where the evidence is thin, this page says so. This app itself has not been tested in a study.', 'בלי לבבות, יהלומים או ליגות. הבחירות כאן נשענות על ממצאים מבוססים ממחקר על זיכרון ועל לימוד שפה שנייה, וגם על שיקול דעת שלנו; איפה שהראיות חלשות, הדף הזה אומר את זה. האפליקציה עצמה עוד לא נבדקה במחקר.'],
@@ -533,8 +533,8 @@ METHOD.push(
   {
     title: { en: 'What 10 minutes can do', he: 'מה אפשר לעשות ב-10 דקות' },
     body: {
-      en: 'Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit. Courses that take adults to everyday conversation (A2) plan 150–250 hours. Add hands-free listening and one conversation a week and, in our judgement, basic everyday conversation is realistic in 12–18 months.',
-      he: 'עשר דקות ביום הן בערך 60 שעות בשנה. זה בונה את ביטויי הליבה, את הצלילים ואת ההרגל. קורסים שמביאים מבוגרים לשיחה יומיומית (A2) מתכננים 150–250 שעות. הוסיפו האזנה תוך כדי הליכה או נסיעה ושיחה אחת בשבוע, ולהערכתנו שיחה יומיומית בסיסית אפשרית בתוך 12–18 חודשים.',
+      en: 'Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit. Courses that take adults to everyday conversation (A2) plan 150–260 hours. Add hands-free listening and one conversation a week and, in our judgement, basic everyday conversation is realistic in 12–18 months.',
+      he: 'עשר דקות ביום הן בערך 60 שעות בשנה. זה בונה את ביטויי הליבה, את הצלילים ואת ההרגל. קורסים שמביאים מבוגרים לשיחה יומיומית (A2) מתכננים 150–260 שעות. הוסיפו האזנה תוך כדי הליכה או נסיעה ושיחה אחת בשבוע, ולהערכתנו שיחה יומיומית בסיסית אפשרית בתוך 12–18 חודשים.',
     },
     // German takes longer than the 12–18 months of §2 (FSI: about 900 class hours, against 600–750 for the
     // other four): the German course says so.
@@ -542,8 +542,8 @@ METHOD.push(
       de: {
         title: { en: 'What 10 minutes can do', he: 'מה אפשר לעשות ב-10 דקות' },
         body: {
-          en: 'Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit. Courses that take adults to everyday conversation (A2) plan 150–250 hours. Add hands-free listening and one conversation a week and, in our judgement, basic everyday conversation is realistic in 12–18 months in Spanish, French, Italian or Portuguese. German takes longer: language schools for diplomats plan about a third more hours for it than for those languages.',
-          he: 'עשר דקות ביום הן בערך 60 שעות בשנה. זה בונה את ביטויי הליבה, את הצלילים ואת ההרגל. קורסים שמביאים מבוגרים לשיחה יומיומית (A2) מתכננים 150–250 שעות. הוסיפו האזנה תוך כדי הליכה או נסיעה ושיחה אחת בשבוע, ולהערכתנו שיחה יומיומית בסיסית אפשרית בתוך 12–18 חודשים בספרדית, בצרפתית, באיטלקית או בפורטוגזית. גרמנית לוקחת יותר זמן: בתי ספר לשפות של דיפלומטים מתכננים לה בערך שליש יותר שעות מאשר לשפות האלה.',
+          en: 'Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit. Courses that take adults to everyday conversation (A2) plan 150–260 hours. Add hands-free listening and one conversation a week and, in our judgement, basic everyday conversation is realistic in 12–18 months in Spanish, French, Italian or Portuguese. German takes longer: language schools for diplomats plan about a third more hours for it than for those languages.',
+          he: 'עשר דקות ביום הן בערך 60 שעות בשנה. זה בונה את ביטויי הליבה, את הצלילים ואת ההרגל. קורסים שמביאים מבוגרים לשיחה יומיומית (A2) מתכננים 150–260 שעות. הוסיפו האזנה תוך כדי הליכה או נסיעה ושיחה אחת בשבוע, ולהערכתנו שיחה יומיומית בסיסית אפשרית בתוך 12–18 חודשים בספרדית, בצרפתית, באיטלקית או בפורטוגזית. גרמנית לוקחת יותר זמן: בתי ספר לשפות של דיפלומטים מתכננים לה בערך שליש יותר שעות מאשר לשפות האלה.',
         },
       },
     },
@@ -567,6 +567,14 @@ METHOD.unshift({
 
 METHOD.splice(4, 0, {
   title: { en: 'New sentences from old words', he: 'משפטים חדשים ממילים מוכרות' },
+  // (the reading course: a text read, not a conversation heard — and its lines are written, not said)
+  script: {
+    title: { en: 'New sentences from words you know', he: 'משפטים חדשים ממילים מוכרות' },
+    body: {
+      en: 'Reading a list of words is not the same as reading. The day after you finish a unit you get a short text in the words and letters you have met: you read it first, answer questions about it, and over the following days its lines come back as sentences you have to write, although they were never taught as items.',
+      he: 'לקרוא רשימת מילים זה לא לקרוא באמת. יום אחרי שסיימתם יחידה תקבלו טקסט קצר במילים ובאותיות שכבר פגשתם: קודם קוראים אותו ועונים על שאלות עליו, ובימים שאחר כך השורות שלו חוזרות כמשפטים שצריך לכתוב, אף שלא נלמדו כפריטים.',
+    },
+  },
   body: {
     en: 'Knowing a list of sentences is not the same as knowing a language. The day after you finish a unit you get a short conversation made only of words you already know: you listen first, answer questions about what happened, and only then see the text. Over the following days its lines come back as sentences you have to write and say without ever having been taught them.',
     he: 'להכיר רשימת משפטים זה לא לדעת שפה. יום אחרי שסיימתם יחידה תקבלו שיחה קצרה שבנויה רק ממילים שאתם כבר מכירים: קודם מקשיבים, עונים על שאלות על מה שקרה, ורק אז רואים את הטקסט. בימים שאחר כך השורות שלה חוזרות כמשפטים שצריך לכתוב ולומר בלי שמישהו לימד אתכם אותם.',
@@ -575,7 +583,7 @@ METHOD.splice(4, 0, {
 
 export const TIPS = [
   { en: 'Trying to recall an answer — even when you fail — teaches more than reading it again.', he: 'ניסיון להיזכר בתשובה — גם כשנכשלים — מלמד יותר מקריאה חוזרת שלה.' },
-  { en: 'Say every answer out loud. Your mouth needs the practice as much as your memory does.', he: 'אמרו כל תשובה בקול. הפה צריך תרגול בדיוק כמו הזיכרון.' },
+  { spoken: true, en: 'Say every answer out loud. Your mouth needs the practice as much as your memory does.', he: 'אמרו כל תשובה בקול. הפה צריך תרגול בדיוק כמו הזיכרון.' },
   { en: 'Forgetting a little between reviews is the point: relearning at that moment is what makes memory last.', he: 'לשכוח קצת בין חזרות זו המטרה: למידה מחדש ברגע הזה היא מה שגורם לזיכרון להחזיק.' },
   { en: 'Do today\'s minutes even on a bad day. A short session keeps hundreds of reviews from piling up.', he: 'עשו את הדקות של היום גם ביום גרוע. תרגול קצר מונע ממאות חזרות להצטבר.' },
   { en: 'Use the hint only after a real attempt. The struggle before the answer is where learning happens.', he: 'השתמשו ברמז רק אחרי ניסיון אמיתי. המאמץ שלפני התשובה הוא המקום שבו הלמידה מתרחשת.' },

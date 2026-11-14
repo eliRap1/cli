@@ -16,7 +16,9 @@ export default {
   meGender_f: ['A woman', 'אישה'],
   meGender_m: ['A man', 'גבר'],
   meGender_x: ['Rather not say', 'בלי לציין'],
-  meGenderSub: ['For sentences such as “I’m tired” (cansada or cansado) and for the Hebrew prompts. Without it, you practise both forms.', 'בשביל משפטים כמו „אני עייף/ה” (cansada או cansado) ובשביל הניסוח בעברית. בלי זה מתרגלים את שתי הצורות.'],
+  // (no example of one course on every course, IP-m3: the plain line, or with the course's own pair — genderSub below)
+  meGenderSub: ['For the sentences a man and a woman say differently, and for the Hebrew prompts. Without it, you practise both forms.', 'בשביל משפטים שגבר ואישה אומרים אחרת, ובשביל הניסוח בעברית. בלי זה מתרגלים את שתי הצורות.'],
+  meGenderSubEx: ['For sentences such as “I’m tired” ({f} or {m}) and for the Hebrew prompts. Without it, you practise both forms.', 'בשביל משפטים כמו „אני עייף/ה” ({f} או {m}) ובשביל הניסוח בעברית. בלי זה מתרגלים את שתי הצורות.'],
   meCity: ['City', 'עיר'],
   meCitySub: ['Any city you say is right in “I live in …”.', 'כל עיר שתגידו נחשבת נכונה במשפט „אני גר/ה ב…”.'],
   meJob: ['Work or studies', 'עבודה או לימודים'],
@@ -82,3 +84,9 @@ export default {
   glHomeTrip: ['Trip on {trip}', 'טיול ב-{trip}'],
   glYourGoal: ['Your goal', 'המטרה שלכם'],
 };
+
+// "I'm tired" as a woman and as a man says it, per course, for the line under "Talk to me as" (meGenderSubEx).
+// German has no such pair ("Ich bin müde" either way): it gets the plain line.
+export const TIRED = { es: ['cansada', 'cansado'], pt: ['cansada', 'cansado'], it: ['stanca', 'stanco'], fr: ['fatiguée', 'fatigué'], ru: ['устала', 'устал'] };
+// The line itself, for a course id: t is js/i18n.js t (passed in: this file is imported by i18n.js).
+export const genderSub = (t, courseId) => (TIRED[courseId] ? t('meGenderSubEx', { f: TIRED[courseId][0], m: TIRED[courseId][1] }) : t('meGenderSub'));

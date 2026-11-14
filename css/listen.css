@@ -56,7 +56,7 @@
 /* A line read while it is heard: the voice's line is marked; the play button sits at the line's end. */
 .ls-line { align-items: flex-start; }
 .ls-line .story-text { flex: 1; }
-.ls-line .ls-say { width: 36px; height: 36px; align-self: center; }
+.ls-line .ls-say { width: 44px; height: 44px; align-self: center; }
 .ls-line .sub[hidden] { display: none; }
 
 /* A glossed word: underlined with dots, tappable (44px of touch target through its padding and a halo). */

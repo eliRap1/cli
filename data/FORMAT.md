@@ -49,7 +49,11 @@ export default {
   - `hf: '…'` — the Hebrew prompt for a woman, where it differs from `hebrew` ("אני רעבה", "את מדברת…").
     Shown to learners who chose the feminine. Must differ from `hebrew`.
   - `me: 'city' | 'job' | 'age'` — the item holds a detail of the learner's own life ("Vivo en Tel Aviv."): any
-    city, job or age the learner says in its place is right, as a name is in place of "Dani".
+    city, job or age the learner says in its place is right, as a name is in place of "Dani", when the sentence is
+    written or said from its meaning (or answers a heard question); never in a dictation or a gap. A city is any
+    place (written as a name); an age, any number; a job is the sentence's **last word** ("Soy ingeniero."), which
+    may be the job in About me (written in the course's script) or any word that is no word of the course and no
+    misspelling of one.
 
 Inside `pattern` and notes, wrap target-language snippets in double square brackets — `[[Buenos días]]` — so they
 render left-to-right and bold inside Hebrew text.
@@ -104,7 +108,7 @@ A unit may also carry (all optional, all checked by the validator):
     from: { who: 'Marta', t: '¿Quedamos mañana?', en: '…', he: '…' },
     task: { en: 'Say yes, and suggest a time.', he: '…' },
     models: [{ t: '¡Sí! ¿A las ocho?', en: '…', he: '…' }],   // or plain strings: ['¡Sí! ¿A las ocho?']
-  },
+  },                                               // a model may carry g: 'm' | 'f' (below)
   drills: [                                        // grammar transformations, 8–10 in a grammar unit
     { id: 'comi', cue: { en: 'Say it happened yesterday.', he: '…' }, from: 'Como en casa.', to: 'Comí en casa.', alt: [] },
   ],
@@ -123,6 +127,14 @@ A unit may also carry (all optional, all checked by the validator):
   in the course language, with "Dani" (the whole word) where the learner's own name goes (the app puts theirs in).
   Without it the app builds a model from the unit's items. Every word of it must be taught by the end of the unit
   (validator; only a note in Russian, which the learner speaks).
+- **Models in the learner's gender.** A model that speaks of its writer as a man or a woman ("Estoy muy cansado",
+  "Soy Dani, amigo de Marta") comes in both forms:
+  - `reply.models`: give both models, each as `{ t, en, he, g: 'm' }` and `{ t, en, he, g: 'f' }`. A learner who
+    chose a gender in About me sees the models of that gender and those without `g`; one who chose none sees all.
+  - `talk.modelF`: the model as a woman says it, beside `talk.model` — a list as long as `model` (`null` or `''`
+    where the answer is the same for both), or one string when `model` is one string. A learner who chose the
+    feminine in About me sees it in place of `model`; everyone else sees `model`. Its words are taught like
+    `model`'s.
 - `drills`: `id` is `[a-z0-9_]+`, unique in the unit (progress is kept under it). Every word of `from` must be
   known by the end of the unit (validator); `to` may hold the new forms the drill teaches (the validator notes
   them). `alt`: other right answers.

@@ -1,10 +1,13 @@
-// Validates course data files: node tools/validate.mjs [es de ru …] [--coverage]
+// Validates course data files: node tools/validate.mjs [es de ru …] [--coverage] [--write-keys]
 //
 // Checks the shape of every field documented in data/FORMAT.md — units and items, stories, the graded
 // library, scenes, sound contrasts and the words lane — that every id named resolves, that every prompt
 // shown has its Hebrew, and that each library text and words-lane frame is readable where it is placed.
 // --coverage also prints the coverage report (tools/coverage.mjs): word forms, estimated lemmas and the
 // share of everyday speech known after each unit.
+// Keys are permanent: once data/keys.json exists, an item or conversation line whose sentence changed under
+// its key is a problem (keyProblems). --write-keys records the current keys there: the new ones, and the
+// changes it prints (a correction of the same sentence, accepted on purpose).
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -13,6 +16,7 @@ import fs from 'node:fs';
 const main = !!process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 const args = main ? process.argv.slice(2) : [];
 const coverage = args.includes('--coverage');
+const writeKeys = args.includes('--write-keys');
 const named = args.filter((a) => !a.startsWith('--'));
 const ids = !main ? [] : named.length ? named : ['es', 'de', 'ru', 'fr', 'it', 'pt'];
 let failed = false;
@@ -69,6 +73,52 @@ export function dictationProblems(course, dictationLine) {
   return (course.library || []).filter((tx) => dictationLine(course, tx) < 0)
     .map((tx) => `library ${tx.id}: no line a checkpoint can dictate (3–9 words, or 2–12, with no glossed word): add one`);
 }
+
+// ── Permanent keys (fix plan: CODE-3, CODE-m4) ──
+// Progress is stored under an item's id and under a conversation line's (`es05:~3`, the line's place in its
+// story: js/courses.js): a key must keep its sentence, or a learner's memory of one sentence is asked as
+// another ("es16:como_q" went from "¿Cómo?" to "¿Cómo vas a ir?"). data/keys.json holds, per course, every
+// such id published with its sentence, normalised (keyText: case, punctuation and apostrophes do not count).
+export const KEYS_FILE = 'keys.json';
+export const keyText = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+// { id: normalised sentence } for a built course (js/courses.js): its items and its conversation lines.
+export function courseKeys(course, norm = keyText) {
+  const out = {};
+  for (const it of [...(course.items || []), ...(course.transfer || [])]) {
+    if (typeof it?.id === 'string' && typeof it.t === 'string' && !it.own) out[it.id] = norm(it.t, course.lang);
+  }
+  return out;
+}
+// The keys of a built course against the saved ones (saved: { id: sentence } of this course) → { errs, notes }:
+// a sentence changed under its key is a problem; a saved key that is gone is a note (progress stored under it
+// is no longer asked — never reuse it).
+export function keyProblems(course, saved, norm = keyText) {
+  const errs = [], notes = [];
+  if (!saved || typeof saved !== 'object') return { errs, notes };
+  const now = courseKeys(course, norm);
+  for (const [id, text] of Object.entries(now)) {
+    if (typeof saved[id] !== 'string' || saved[id] === text) continue;
+    errs.push(`${id}: a key keeps its sentence, but this one changed ("${saved[id]}" → "${text}"). Give the new sentence a new key `
+      + `(a conversation line's key is its place in the story: add lines after the others, not between them); if it is the same `
+      + `sentence corrected, accept it with --write-keys`);
+  }
+  const gone = Object.keys(saved).filter((id) => !(id in now));
+  if (gone.length) notes.push(`${gone.length} key(s) of data/keys.json are gone (the progress stored under them is no longer asked; never reuse them): ${gone.slice(0, 12).join(', ')}${gone.length > 12 ? ' …' : ''}`);
+  return { errs, notes };
+}
+// The saved keys merged with a course's current ones: new keys added, changed sentences taken as they are now, and
+// keys that are gone kept (so that they are never reused for another sentence). → { keys, changed: [ids] }
+export function mergeKeys(saved, current) {
+  const keys = { ...(saved || {}) }, changed = [];
+  for (const [id, text] of Object.entries(current)) {
+    if (typeof keys[id] === 'string' && keys[id] !== text) changed.push(id);
+    keys[id] = text;
+  }
+  return { keys: Object.fromEntries(Object.entries(keys).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))), changed };
+}
+const keysPath = () => path.resolve('data', KEYS_FILE);
+const savedKeys = main && fs.existsSync(keysPath()) ? JSON.parse(fs.readFileSync(keysPath(), 'utf8')) : null;
+const nextKeys = savedKeys ? { ...savedKeys } : {};
 
 // A conversation's or text's comprehension questions (also used by stories).
 function checkQuestions(qs, nLines, where, need) {
@@ -334,6 +384,17 @@ for (const id of ids) {
         // A line's own wordings keep to its register (the wordings the app finds for it do: js/courses.js altsOf).
         const { registersOf } = await import('../js/courses.js');
         for (const u of built.units) for (const [i, l] of (u.story?.lines || []).entries()) warns.push(...lineAltRegisterNotes(l, built.lang, registersOf, `stories ${u.id} line ${i}`));
+        // Keys keep their sentences (data/keys.json; checked once it exists).
+        if (writeKeys) {
+          const { keys, changed } = mergeKeys(savedKeys?.[id], courseKeys(built));
+          for (const k of changed) warns.push(`${k}: the changed sentence is accepted under its key ("${savedKeys[id][k]}" → "${keys[k]}")`);
+          nextKeys[id] = keys;
+        } else if (savedKeys) {
+          const k = keyProblems(built, savedKeys[id]);
+          errs.push(...k.errs);
+          warns.push(...k.notes);
+          if (!savedKeys[id]) warns.push(`data/keys.json has no keys for ${id} yet: node tools/validate.mjs ${id} --write-keys`);
+        }
       }
     } catch (e) {
       errs.push(`cannot build the course: ${e.message}`);
@@ -350,6 +411,13 @@ for (const id of ids) {
     const { COURSES } = await import('../js/courses.js');
     const { printReport } = await import('./coverage.mjs');
     if (COURSES[id]) { console.log(''); printReport(COURSES[id]); console.log(''); }
+  }
+}
+if (main && writeKeys) {
+  if (failed) console.error('data/keys.json not written: fix the problems first');
+  else {
+    fs.writeFileSync(keysPath(), JSON.stringify(nextKeys, null, 1) + '\n');
+    console.log(`data/keys.json: ${Object.values(nextKeys).reduce((a, k) => a + Object.keys(k).length, 0)} keys of ${Object.keys(nextKeys).length} course(s)`);
   }
 }
 if (main) process.exit(failed ? 1 : 0);

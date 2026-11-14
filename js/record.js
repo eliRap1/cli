@@ -76,6 +76,32 @@ export const tipKey = (lang) => {
   return STRINGS[k] ? k : null;
 };
 
+// Does the language's tip concern this sentence (ES-m1)? The r / rr tip under "Adiós" is noise: a tip is shown
+// only for a sentence that holds what it is about — an r in Spanish; a double consonant in Italian; u, ou or a
+// nasal vowel in French; ü or ö in German; a nasal vowel in Portuguese (ão, ã, õ, a vowel before m or n that
+// closes its syllable: sim, bom, tempo).
+const TIP_FITS = {
+  es: /r/i,
+  it: /([bcdfglmnpqrstvz])\1/i,
+  fr: /u|ou|on|an|in/i,
+  de: /[üö]/i,
+  pt: /[ãõ]|[aeiouáéíóúâêô][mn](?![aeiouáéíóúâêôãõh])/i,
+};
+export const tipFits = (lang, text) => {
+  const re = TIP_FITS[String(lang || '').slice(0, 2).toLowerCase()];
+  return !!re && !!tipKey(lang) && re.test(String(text || ''));
+};
+// At most once in a session (or on any screen that asks through one gate): the first sentence the tip fits.
+// → (text) => true the one time the tip is to be shown.
+export function tipGate(lang) {
+  let shown = false;
+  return (text) => {
+    if (shown || !tipFits(lang, text)) return false;
+    shown = true;
+    return true;
+  };
+}
+
 // ── Takes, in memory only ────────────────────────────────────────────────────
 // The last take per text and language, while the learner is on the screen (a redraw of it keeps them). A
 // few are kept, never more: a take is a few dozen kilobytes. Leaving the screen clears them, so what the
@@ -188,7 +214,7 @@ function checkTips() {
 // ── recordButton ─────────────────────────────────────────────────────────────
 // text: what to say (in the course's language); lang: its BCP-47 tag; rate: the learner's speech rate.
 // voice: the model's voice (default: the learner's chosen voice for the language); tip: false hides the
-// language's pronunciation tip.
+// language's pronunciation tip (the session passes true once, for the first sentence it fits: tipGate).
 export function recordButton({ text, lang, rate = 1, voice = null, tip = true } = {}) {
   if (!text || !lang || !canRecord()) return null;
   const key = takeKey(text, lang);

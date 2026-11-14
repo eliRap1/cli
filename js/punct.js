@@ -7,8 +7,12 @@
 //   · a greeting, and a name or a word used to call someone, set off by commas (Привет, как дела? Мама, я дома.);
 //   · a capital letter at the start of a sentence, and at the start of a name.
 // Units 29 and 30, once the course has them, add the commas around little words (конечно, кстати, во-первых)
-// and before a question inside a sentence (Я не знаю, где он); a capital that opens quoted speech, and the
+// and before a question inside a sentence (Я не знаю, где он); unit 30 also the marks of quoted words: the
+// quotation marks («Я дома», — сказал он), and the dash before the words that say who spoke, after a quote or
+// in a line of dialogue (— Я сейчас приду, — сказала мама). A capital that opens quoted speech, and the
 // capital of a polite Вы to one person (unit 31: Как у Вас дела?), are named as what they are, not as a name.
+// A greeting, a name or a little word may also be closed by a stop or a dash instead of the comma ("Привет!
+// Как дела?", "Мама! Ты дома?"); the comma before что, но, а, когда, если, потому что stays required.
 // The check follows the answer it is compared with: only a comma that answer has is asked for, and only
 // these kinds — a comma the learner adds, or one of another kind left out, is never held against them.
 // Before unit 16 a slip here is a warning (the answer counts, rated "hard"); from unit 16 on it costs the
@@ -125,7 +129,8 @@ export function missingMarks(input, target, { little = false, questions = false,
   for (let k = 1; k < t.length; k++) {
     if (!/,/.test(t[k].sep) || !at.has(k)) continue;
     const j = at.get(k);
-    if (j === 0 || /,/.test(u[j].sep)) continue;
+    // (a stop or a dash closes a greeting, a call or a little word as well as the comma does: "Привет! Как дела?")
+    if (j === 0 || /,/.test(u[j].sep) || (!CONJ.has(t[k].w) && /[.!?…—–]/.test(u[j].sep))) continue;
     // (the comma's left side: from the start of its sentence or the comma before)
     let s = k - 1;
     while (s > 0 && !t[s].start && !/[,;:—–]/.test(t[s].sep)) s--;
@@ -162,13 +167,28 @@ export function missingMarks(input, target, { little = false, questions = false,
   for (const [ti, ui] of pairs) {
     if (!isUpper(t[ti].raw) || isUpper(u[ui].raw)) continue;
     const kind = kindOf(t[ti]);
+    // (a word that opens the target's sentence but not the answer's — "Я жду Вашего ответа." for "Жду Вашего
+    // ответа.", a pronoun added before it — takes no capital there; after an abbreviation's dot it still does)
+    if (kind === 'capital' && t[ti].start && !u[ui].start && !u[ui].abbr) continue;
     const issue = { kind, word: kind === 'capital' ? u[ui].raw : t[ti].raw };
     if (issue.kind === 'capital' && capital) continue;
     if (!out.some((x) => x.kind === issue.kind)) out.push(issue);
   }
   if (capital) out.push(capital);
+  // Unit 30: quoted words in quotation marks — any kind: « », " ", „ “ — and a dash before the words that say who
+  // spoke, where the target has one after its quote or opens as a line of dialogue.
+  if (questions) {
+    const said = String(input ?? ''), want = String(target ?? '').trim();
+    // (one line for both: the quotation marks' line shows the dash too)
+    if (QUOTES.test(want) && !QUOTES.test(said)) out.push({ kind: 'quotes', word: want });
+    else if ((AFTER_QUOTE.test(want) || DIALOGUE.test(want)) && !DASH.test(said)) out.push({ kind: 'dash', word: want });
+  }
   return out;
 }
+const QUOTES = /[«»"„“”]/;
+const AFTER_QUOTE = /[«»"„“”][,.!?…]*\s*[—–-]\s/;
+const DIALOGUE = /^[—–-]\s/;
+const DASH = /(^|[\s,.!?…»"“”])[—–-](\s|$)/;
 
 // The line shown under the verdict, English and Hebrew; [[…]] marks Russian. At most two issues are named.
 const LINES = {
@@ -180,6 +200,8 @@ const LINES = {
   name: (w) => ({ en: `A name starts with a capital letter: [[${w}]].`, he: `שם מתחיל באות גדולה: [[${w}]].` }),
   quote: (w) => ({ en: `Quoted speech starts with a capital letter: [[${w}]].`, he: `ציטוט של דברים שמישהו אמר מתחיל באות גדולה: [[${w}]].` }),
   polite: (w) => ({ en: `The polite [[Вы]] to one person, as in a letter, is written with a capital: [[${w}]].`, he: `פנייה מנומסת לאדם אחד ב-[[Вы]], כמו במכתב, נכתבת באות גדולה: [[${w}]].` }),
+  quotes: (w) => ({ en: `Someone's exact words go in quotation marks: [[${w}]]`, he: `את המילים המדויקות של מישהו כותבים בתוך מירכאות: [[${w}]]` }),
+  dash: (w) => ({ en: `A dash comes before the words that say who spoke: [[${w}]]`, he: `לפני המילים שאומרות מי דיבר בא מקף: [[${w}]]` }),
 };
 export function punctNote(issues) {
   const lines = issues.slice(0, 2).map((x) => LINES[x.kind](x.word));
@@ -189,12 +211,21 @@ export function punctNote(issues) {
 // For js/grade.js checkTyped: a right answer, checked for its commas and capitals. punct: { course, unit } (or
 // what punctLevel returns). Returns the result unchanged, or — with something missing — 'spelling' with a
 // note (before unit 16: it counts, rated below a clean answer) or 'wrong' with the reason (from unit 16 on).
-export function withPunct(r, input, punct) {
+// alike: the other answers of the same words as r.best ("Спасибо вам за все!" beside "Спасибо Вам за все!"): the
+// answer is checked against each, and the one it misses least is the one meant (its best).
+export function withPunct(r, input, punct, alike = []) {
   if (!r || r.result === 'wrong' || !punct) return r;
   const p = punct.course ? punctLevel(punct.course, punct.unit) : punct;
   if (!p || !p.level) return r;
   const names = punct.course ? courseNames(punct.course) : p.names || null;
-  const issues = missingMarks(input, r.best, { little: !!p.little, questions: !!p.questions, names });
+  const opts = { little: !!p.little, questions: !!p.questions, names };
+  let best = r.best, issues = missingMarks(input, r.best, opts);
+  for (const t of issues.length ? alike : []) {
+    const other = missingMarks(input, t, opts);
+    if (other.length < issues.length) { best = t; issues = other; }
+    if (!issues.length) break;
+  }
+  if (best !== r.best) r = { ...r, best };
   if (!issues.length) return r;
   const note = punctNote(issues);
   return p.level === 'strict' ? { ...r, result: 'wrong', why: note, punct: issues } : { ...r, result: r.result === 'ok' ? 'spelling' : r.result, note, punct: issues };

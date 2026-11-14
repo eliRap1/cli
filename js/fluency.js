@@ -15,12 +15,12 @@
 // Stored per course: cs.ext.fluency = {
 //   quick:  [{ ts, n, ok, fast, lat: [ms of right answers] }]                       (the newest QUICK_LOG)
 //   retell: [{ ts, id, self, rounds: [{ ms, words, wpm, pauses, chunks }] }]      (the newest RETELL_LOG)
-//   skip?:  when a step was last passed over with "Not now" (not offered again that day)
+//   skip?:  when a step was last passed over with "Not now" (neither is offered again for a week)
 // }  ts: when the round (or the retelling's first round) started; both are written as they go, so one left
 // halfway is kept (self 0: not rated). words and wpm are null for a round with no recogniser (timed only).
 
 import { DAY, dayStart, addDays } from './srs.js';
-import { SOLID, cid, parseCid, activeCard, otherGender, quickQuestions } from './engine.js';
+import { SOLID, cid, parseCid, activeCard, otherGender, quickQuestions, unitOrder } from './engine.js';
 import { words, answerForms } from './grade.js';
 import { chunkMarks } from './scenes.js';
 import { sources, timesHeard, lastHeard } from './listen.js';
@@ -48,6 +48,11 @@ export const ROUNDS = [60000, 45000, 30000];
 export const PAUSE_MS = 1000;
 // A story is retold once it has been heard this many times (the first hearing and a re-listen).
 export const HEARD_MIN = 2;
+// …and the daily plan offers a retelling only to a learner past the first steps: RETELL_UNITS units finished and
+// RETELL_DAYS days of practice — or for a story of the RETELL_UNITS-th unit or later (a learner placed further on,
+// or a fast one). Three rounds of telling a story in one's own words in the first week was a task for which
+// beginners have no words yet (ES-m2, DF-m2, IP-m4). On demand (#/fluency) it is there at any time.
+export const RETELL_UNITS = 5, RETELL_DAYS = 14;
 
 // ── How often, and how long in a session ─────────────────────────────────────
 // Each is offered by the daily plan at most once a week (on demand from #/fluency at any time).
@@ -123,11 +128,13 @@ export function cleanFluency(raw, _where = {}, now = Date.now()) {
   return out;
 }
 
-// "Not now" on a step in a session: not offered again that day (somewhere the learner cannot talk today).
+// "Not now" on a step in a session (somewhere the learner cannot talk today): neither quick-fire nor a retelling
+// is offered again for a week, as if one had been done — it used to come back the next day, and the day after
+// (ES-m2, DF-m2, IP-m4). On demand (#/fluency) both are there at any time.
 export function noteSkip(cs, now = Date.now()) {
   fluencyBox(cs).skip = now;
 }
-const skippedToday = (cs, now) => Number.isFinite(cs?.ext?.[PKG]?.skip) && cs.ext[PKG].skip >= dayStart(now);
+const skipTs = (cs) => (Number.isFinite(cs?.ext?.[PKG]?.skip) ? cs.ext[PKG].skip : 0);
 
 // ── At most once a week ──────────────────────────────────────────────────────
 const lastTs = (log) => log.reduce((a, x) => Math.max(a, num(x?.ts)), 0);
@@ -136,8 +143,33 @@ export const lastRetell = (cs) => lastTs(retellLog(cs));
 // The first day the daily plan may offer it again (0: at once). Counted in days (the app's days, which
 // start at 4:00), so a round at 21:00 does not push the next one to 21:00 a week later.
 export const nextDay = (last) => (last > 0 ? dayStart(addDays(dayStart(last), WEEK_DAYS) + 3600e3) : 0);
-export const quickReady = (cs, now = Date.now()) => dayStart(now) >= nextDay(lastQuick(cs));
-export const retellReady = (cs, now = Date.now()) => dayStart(now) >= nextDay(lastRetell(cs));
+export const quickReady = (cs, now = Date.now()) => dayStart(now) >= nextDay(Math.max(lastQuick(cs), skipTs(cs)));
+export const retellReady = (cs, now = Date.now()) => dayStart(now) >= nextDay(Math.max(lastRetell(cs), skipTs(cs)));
+
+// ── A retelling for a learner past the first steps ───────────────────────────
+// Days with practice in this course: the days on which an item was met, a story finished or a card reviewed
+// (counted up to `enough`).
+export function practiceDays(cs, enough = Infinity) {
+  const days = new Set();
+  const add = (ts) => { if (Number.isFinite(ts) && ts > 0) days.add(dayStart(ts)); return days.size >= enough; };
+  for (const ts of Object.values(cs?.intro || {})) if (add(ts)) return days.size;
+  for (const st of Object.values(cs?.stories || {})) if (add(st?.ts)) return days.size;
+  for (const c of Object.values(cs?.cards || {})) if (add(c?.last)) return days.size;
+  return days.size;
+}
+// Units whose items have all been met (without the course: the conversations finished, one per unit done).
+export function unitsDone(course, cs) {
+  if (!course) return Object.keys(cs?.stories || {}).length;
+  return (course.units || []).filter((u) => u.items.length && u.items.every((i) => cs.intro?.[i.id])).length;
+}
+// Is a retelling (of src, when given) for this learner yet? (RETELL_UNITS, RETELL_DAYS)
+export function retellOpen(course, cs, src = null) {
+  if (src && course) {
+    const at = unitOrder(course, cs).indexOf(src.unit);
+    if (at >= RETELL_UNITS - 1) return true;
+  }
+  return unitsDone(course, cs) >= RETELL_UNITS && practiceDays(cs, RETELL_DAYS) >= RETELL_DAYS;
+}
 
 // ── Quick-fire: what is asked ────────────────────────────────────────────────
 // A card the learner has known for three weeks or more.
@@ -388,20 +420,22 @@ export function weeklyTrend(cs, now = Date.now(), weeks = 6) {
 }
 
 // ── The daily slot ───────────────────────────────────────────────────────────
-// In a daily session of five minutes or more, for a learner whose speaking still needs work, not on a day it
-// was passed over ("Not now"), at most one of the two, each at most once a week: a retelling right after a story heard again in this session (its second
-// hearing at least: a re-listen step is only planned for what was heard before), else quick-fire, about
-// two-thirds of the way through the plan, when there are enough solid sentences that are not part of it.
+// In a daily session of five minutes or more, for a learner whose speaking still needs work, at most one of the
+// two, each at most once a week (and neither for a week after "Not now"): a retelling right after a story heard
+// again in this session (its second hearing at least: a re-listen step is only planned for what was heard
+// before), for a learner past the first steps (retellOpen), else quick-fire, about two-thirds of the way through
+// the plan, when there are enough solid sentences that are not part of it.
 export function provideFluency(ctx) {
   const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, minutes = 10, tog = null, budgetMs = Infinity } = ctx;
   const steps = Array.isArray(ctx.steps) ? ctx.steps : [];
   if (mode !== 'daily' || catchUp || !fits(course) || minutes < MIN_SESSION) return null;
-  if ((cs.profile?.speak ?? 0) >= 2 || skippedToday(cs, now)) return null;
+  if ((cs.profile?.speak ?? 0) >= 2) return null;
   const heard = !tog || tog.audio !== false;
   if (heard && RETELL_MS <= budgetMs && retellReady(cs, now)) {
     // (a 'listen' step is a hearing again — js/listen.js plans a first hearing as a story or a 'text' step)
     const k = steps.findIndex((s) => isObj(s) && s.kind === 'listen' && sources(course).some((src) => src.id === s.id));
-    if (k >= 0) return { kind: 'retell', id: steps[k].id, at: k + 1, ms: RETELL_MS, maxMs: RETELL_CAP_MS, timeKind: 'speak-open' };
+    const src = k >= 0 ? sources(course).find((x) => x.id === steps[k].id) : null;
+    if (src && retellOpen(course, cs, src)) return { kind: 'retell', id: src.id, at: k + 1, ms: RETELL_MS, maxMs: RETELL_CAP_MS, timeKind: 'speak-open' };
   }
   if (QUICK_MS <= budgetMs && quickReady(cs, now)) {
     const skip = new Set(steps.map((s) => s?.cid).filter(Boolean));
@@ -411,26 +445,38 @@ export function provideFluency(ctx) {
   return null;
 }
 
-// Priority 35: after the listening, numbers, scenes and quick questions of the filler order (registry.js).
+// Priority 15: right after the listening (a retelling follows a story heard again in the plan), and before the
+// scenes and sounds. All the packages share one cap (js/engine.js PACKAGE_SHARE), and asked after them the week's
+// quick-fire or retelling rarely found room (fix plan, step 2: none in weeks 5–8 of a simulated year). It comes
+// once a week each; a scene left out that day is still due the next.
 export const SLOT_SHARE = 0.35;
-export const FLUENCY_SLOT = { priority: 35, maxShare: SLOT_SHARE, provide: provideFluency };
+export const SLOT_PRIORITY = 15;
+export const FLUENCY_SLOT = { priority: SLOT_PRIORITY, maxShare: SLOT_SHARE, provide: provideFluency };
 
 // The shortest daily session that has room for a step of this length (the plan gives the slot SLOT_SHARE of
 // the session's minutes): 5 minutes for quick-fire, 9 for a retelling.
 export const minMinutes = (ms) => Math.max(MIN_SESSION, Math.ceil(ms / (SLOT_SHARE * 60000)));
 // Whether the daily session can offer it, and from when — the rules of provideFluency, so the Fluency screen
-// says only what is so. kind 'quick' | 'retell'; minutes: the learner's session length; audio: the sound on.
+// says only what is so. kind 'quick' | 'retell'; minutes: the learner's session length; audio: the sound on;
+// course (and src, the story to retell), for the retelling's first-steps rule (retellOpen; without the course,
+// units done are counted by the conversations finished).
 // → { why: 'strong' (speaking marked strong) | 'short' (the session has no room for it) | 'sound' (a
-// retelling follows a story heard again: not with the sound off) | null, next: the first day it may come }.
-export function dailyOffer(kind, cs, { minutes = 10, audio = true, now = Date.now() } = {}) {
+// retelling follows a story heard again: not with the sound off) | 'early' (a retelling, before the learner is
+// past the first steps; next: the first day the RETELL_DAYS could be reached) | null, next: the first day it may
+// come }.
+export function dailyOffer(kind, cs, { minutes = 10, audio = true, now = Date.now(), course = null, src = null } = {}) {
   const retell = kind === 'retell';
   if ((cs.profile?.speak ?? 0) >= 2) return { why: 'strong', next: 0 };
   if (!(minutes >= minMinutes(retell ? RETELL_MS : QUICK_MS))) return { why: 'short', next: 0 };
   if (retell && !audio) return { why: 'sound', next: 0 };
-  const week = nextDay(retell ? lastRetell(cs) : lastQuick(cs));
-  // ("Not now" today: not before tomorrow)
-  const tomorrow = skippedToday(cs, now) ? dayStart(addDays(dayStart(now), 1) + 3600e3) : 0;
-  return { why: null, next: Math.max(week, tomorrow) };
+  // (a week after the last one, or after "Not now")
+  const next = nextDay(Math.max(retell ? lastRetell(cs) : lastQuick(cs), skipTs(cs)));
+  if (retell && !retellOpen(course, cs, src)) {
+    const days = practiceDays(cs, RETELL_DAYS);
+    const first = days >= RETELL_DAYS ? 0 : dayStart(addDays(dayStart(now), RETELL_DAYS - days) + 3600e3);
+    return { why: 'early', next: Math.max(next, first) };
+  }
+  return { why: null, next };
 }
 
 // Registers the slot and the sanitizer once (js/views/fluency.js at app start; tests and simulations).

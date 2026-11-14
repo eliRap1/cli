@@ -510,7 +510,11 @@ function maskNumbers(s, lang) {
   // "treinta y cuatro", "vingt et un", "treinta y un" → one number
   const one = article.length ? `|${article.join('|')}` : '';
   const tail = new RegExp(`# (?:y|e|et|und|и|i) (?:#${one})(?= |$)`, 'g');
-  return out.replace(tail, '#').replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#').replace(/#(?: (?:y|e|et|und|и|i))? #/g, '#');
+  // …and a run of numbers of any length is one: a phone number said in pairs, in threes or digit by digit
+  // ("cero seis, cuarenta y dos, quince…") is the same answer however many words it takes — "one" too, between two
+  // numbers ("zéro six un deux…": no article there).
+  const inRun = article.length ? new RegExp(`# (?:${article.join('|')})(?= #)`, 'g') : null;
+  return (inRun ? out.replace(inRun, '# #') : out).replace(tail, '#').replace(/#(?:(?: (?:y|e|et|und|и|i))? #)+/g, '#');
 }
 
 // ── Right answers with a little more ─────────────────────────────────────────
@@ -528,8 +532,10 @@ const POLITE = {
 };
 // A greeting or an "OK" before the answer, never after it ("Hola, quiero un café", "Okay, ich komme mit",
 // "Bom dia, um café"): forgiven as those are.
+// (Perdón is the first "excuse me" the Spanish course teaches, with Disculpa / Disculpe: "Perdón, ¿dónde está el
+// baño?" is the question asked politely.)
 const POLITE_FRONT = {
-  es: ['hola', 'buenas', 'buenos días', 'buenas tardes', 'buenas noches', 'vale', 'de acuerdo'],
+  es: ['hola', 'buenas', 'buenos días', 'buenas tardes', 'buenas noches', 'vale', 'de acuerdo', 'perdón', 'disculpa', 'disculpe'],
   de: ['entschuldigung', 'entschuldigen Sie', 'hallo', 'guten Tag', 'okay', 'ok'],
   fr: ['bonjour', 'bonsoir', 'salut', "d'accord"],
   it: ['buongiorno', 'buonasera', 'salve', 'ciao', 'va bene'],
@@ -623,6 +629,48 @@ function politeCores(input, lang) {
   return out;
 }
 
+// The other way round: a listed answer said without its polite word ("Y un vaso de agua, por favor." said as "Y un
+// vaso de agua"). A word of POLITE at either edge, or of POLITE_FRONT in front, set off from the rest by a comma or a
+// stop, comes off with its comma; what is left keeps two words at least ("Agua, por favor." stays). → every such
+// shorter form (the front off, the end off, both), in that order; [] when there is none. (js/scenes.js: a scene's
+// listed answers; a learner may leave the "please" out.)
+export function politeBare(text, lang = '') {
+  const id = lang.slice(0, 2);
+  if (!POLITE[id] && !POLITE_FRONT[id]) return [];
+  const key = (x) => fold(words(x, lang), lang);
+  const backs = new Set((POLITE[id] || []).flatMap((p) => [key(p), fold(normalize(p, lang), lang)]));
+  const fronts = new Set([...(POLITE[id] || []), ...(POLITE_FRONT[id] || [])].flatMap((p) => [key(p), fold(normalize(p, lang), lang)]));
+  const enough = (t) => words(t, lang).split(' ').filter(Boolean).length >= 2;
+  // (the new first word takes the capital, after any opening ¿ ¡ « of its own; an opening ¡ or ¿ of the piece taken
+  // off goes to the rest when the rest still closes with its ! or ?)
+  const capital = (t) => t.replace(/^([^\p{L}]*)(\p{L})/u, (m, pre, ch) => pre + ch.toLocaleUpperCase(lang || undefined));
+  const front = (t) => {
+    const m = /^([¡¿«"„“]*)([^,.!?;:…¡¿]+?)\s*([,.!?;:…]+)\s*/u.exec(t);
+    if (!m || !fronts.has(key(m[2]))) return null;
+    let rest = t.slice(m[0].length).trim();
+    if (!rest || !enough(rest)) return null;
+    const open = m[1].replace(/[«"„“]/g, '');
+    if (open && !/^[¡¿]/.test(rest) && (open.includes('¡') ? /!\s*$/ : /\?\s*$/).test(rest)) rest = open.slice(-1) + rest;
+    return capital(rest);
+  };
+  const back = (t) => {
+    const m = /\s*[,;.!?…]+\s*([^,;.!?…¡¿«»"„“]+?)\s*([.!?…]*)\s*$/u.exec(t);
+    if (!m || !backs.has(key(m[1]))) return null;
+    const rest = t.slice(0, m.index).trim();
+    if (!rest || !enough(rest)) return null;
+    return /[.!?…]$/.test(rest) ? rest : rest + (m[2] || '.');
+  };
+  const src = String(text ?? '').trim();
+  const seen = new Set([src]);
+  let round = [src];
+  for (let k = 0; k < 2 && round.length; k++) {
+    const next = [];
+    for (const t of round) for (const x of [front(t), back(t)]) if (x && !seen.has(x)) { seen.add(x); next.push(x); }
+    round = next;
+  }
+  return [...seen].slice(1);
+}
+
 // polite: a polite word at the edge of an otherwise exactly right answer is fine (above): 'ok' (or 'accent'),
 // with a note. Off where the exact words were given (pronouns: false — dictation, reading aloud): there a
 // word that was not said is a mistake.
@@ -636,7 +684,15 @@ function politeCores(input, lang) {
 // punct: in the literacy course, { course, unit } of the item (typed answers only, never speech): its commas
 // and capitals are checked too (js/punct.js) — a warning before unit 16, a wrong answer from there on.
 export function checkTyped(input, targets, opts = {}) {
-  if (opts.punct) return withPunct(checkTyped(input, targets, { ...opts, punct: null }), input, opts.punct);
+  if (opts.punct) {
+    const r = checkTyped(input, targets, { ...opts, punct: null });
+    // (the answers that are the same words as the one it was taken for — "Спасибо Вам за все!" and "Спасибо вам за
+    // все!" — are each asked about their marks: the one written as it was typed is the one meant)
+    const lang = opts.lang || '';
+    const alike = r.result === 'wrong' || typeof r.best !== 'string' ? []
+      : targets.filter((t) => typeof t === 'string' && t !== r.best && normalize(t, lang) === normalize(r.best, lang));
+    return yoNote(withPunct(r, input, opts.punct, alike), input, opts.punct, lang);
+  }
   targets = pausedLeads(input, targets);
   const r = grade(input, targets, opts);
   if (r.result !== 'wrong') return r;
@@ -663,6 +719,25 @@ export function checkTyped(input, targets, opts = {}) {
         : { en: `Right — and adding [[${extra}]] is fine.`, he: `נכון — וגם התוספת [[${extra}]] בסדר.` };
       return { ...p, input: r.input, note: { code: 'polite', extra, ...note } };
     }
+  }
+  return r;
+}
+
+// The literacy course writes ё until unit 33, where real print begins and drops it (ещё → еще). A word typed with е
+// for that ё is right — print does the same — and is said so, with the word as the course writes it, so that the
+// letter is not lost ("Right — print often writes е; this word has ё: жёлтый"). From unit 33 on there is no note.
+// punct: { course, unit } as checkTyped takes it.
+export function yoNote(r, input, punct, lang = '') {
+  if (!r || r.result === 'wrong' || r.note || !punct?.course || !String(lang || punct.course.lang || '').startsWith('ru')) return r;
+  const at = (id) => punct.course.unitById?.[id]?.index ?? -1;
+  const here = at(punct.unit), from = at('ru33');
+  if (here < 0 || (from >= 0 && here >= from)) return r;
+  const typed = new Set((String(input).toLowerCase().match(/\p{L}+/gu) || []));
+  for (const raw of String(r.best || '').match(/[\p{L}́]+/gu) || []) {
+    const w = raw.replace(/́/g, '');
+    const low = w.toLowerCase();
+    if (!low.includes('ё') || typed.has(low) || !typed.has(low.replace(/ё/g, 'е'))) continue;
+    return { ...r, note: { code: 'yo', en: `Right — print often writes е; this word has ё: [[${w}]].`, he: `נכון — בדפוס כותבים לא פעם е; במילה הזאת יש ё: [[${w}]].` } };
   }
   return r;
 }
@@ -994,6 +1069,10 @@ export function checkSpoken(transcripts, targets, lang = '', lexicon = null, { p
 const YES_NO = {
   es: ['sí', 'no'], fr: ['oui', 'non', 'si'], de: ['ja', 'nein', 'doch'], it: ['sì', 'no'], pt: ['sim', 'não'], ru: ['да', 'нет'],
 };
+// The words of a language that say no (as an answer: "No, gracias"), as words(…) writes them.
+export const noWords = (lang = '') => (YES_NO[lang.slice(0, 2)] || []).filter((y, i) => i > 0 && y !== 'si' && y !== 'doch');
+// …and yes.
+export const yesWords = (lang = '') => (YES_NO[lang.slice(0, 2)] || []).filter((y, i) => i === 0 || y === 'si' || y === 'doch');
 const BACK = {
   es: ['y tú', 'gracias', 'gracias y tú'], fr: ['et toi', 'et vous', 'merci', 'merci et toi', 'merci et vous'],
   de: ['und du', 'und dir', 'danke', 'danke und dir', 'danke und du'], it: ['e tu', 'grazie', 'grazie e tu'],
@@ -1416,4 +1495,58 @@ export function nearMiss(input, targets, lang = '', { question = '', anyNumber =
     if (ws[ws.indexOf(verbs[0]) + 1] === noun) return t;
   }
   return null;
+}
+
+// ── A sieve before the full check ────────────────────────────────────────────
+// A scene's turn may list a few thousand answers (each with its other wordings, its yes / no and "and you?" forms,
+// js/scenes.js), and checking each in full takes too long on a phone for an answer that is plainly none of them.
+// The sieve keeps the answers that share enough words with what was said: all but two of the words an answer
+// requires. A word the full check lets differ or go is not required: a one-letter word (an elided d', l'), a
+// number, a subject pronoun that may be dropped, the stand-in name and the names and places that stand for the
+// learner's own, a word for "one" that is also an article (un, una: a number's, in a phone number). Both sides are
+// compared without accents, with a sound spelling (Spanish h, b / v, ll / y; Italian z) and an Italian elision
+// written out (dov'è / dove è) made the same, what was said in every reading of its digits (spelledOut), and a
+// word typed without its apostrophe ("mappelle") holding the words it glues. Of the words left, the full check
+// lets one differ at most (a slip, a missing accent): the sieve lets two. So it is never stricter than
+// checkTyped or checkSpoken — what either would take passes it (tests/fix-grader.test.mjs).
+const sieves = {};
+function sieveOf(lang) {
+  const id = lang.slice(0, 2);
+  if (sieves[id]) return sieves[id];
+  const f = (w) => fold(w, lang);
+  const optional = new Set([
+    ...Array.from({ length: 101 }, (_, n) => numberWords(n, lang)).flat().flatMap((w) => words(w, lang).split(' ')),
+    ...(PRONOUNS[id] || []), STAND_IN, ...SLOT_NAMES, ...(ARTICLE_ONE[id] || []),
+  ].map((w) => f(words(w, lang))).filter(Boolean));
+  const elide = new Map((ELISION[id] || []).map(([short, full]) => [f(short), f(full)]));
+  const sounds = SOUNDS[id] || ((x) => x);
+  return (sieves[id] = { f, optional, elide, sounds });
+}
+const sieveKey = (w, sv) => { const x = sv.f(w); return sv.sounds(sv.elide.get(x) || x); };
+// The words an answer requires, as the sieve compares them.
+export function sieveKeys(text, lang = '') {
+  const sv = sieveOf(lang);
+  return words(text, lang).split(' ').filter((w) => w && w.length > 1 && !/^\d+$/.test(w) && !sv.optional.has(sv.f(w))).map((w) => sieveKey(w, sv));
+}
+// What was said or typed (one text or a recogniser's guesses), as the sieve compares it: { has, glued }.
+export function sieveInput(said, lang = '') {
+  const sv = sieveOf(lang);
+  const has = new Set(), glued = [];
+  for (const s of (Array.isArray(said) ? said : [said]).map((x) => String(x ?? ''))) {
+    for (const text of spelledOut(s, lang)) {
+      for (const w of words(text, lang).split(' ')) if (w) has.add(sieveKey(w, sv));
+      for (const w of normalize(text, lang).split(' ')) if (w) { const k = sieveKey(w, sv); has.add(k); glued.push(k); }
+    }
+  }
+  return { has, glued };
+}
+// Does an answer with these keys (sieveKeys) pass for what was said (sieveInput)? slack: words that may be missing.
+export function sievePasses(keys, said, slack = 2) {
+  if (keys.length <= slack) return true;
+  let miss = 0;
+  for (const k of keys) {
+    if (said.has.has(k) || said.glued.some((g) => g.length > k.length && g.includes(k))) continue;
+    if (++miss > slack) return false;
+  }
+  return true;
 }

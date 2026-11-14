@@ -32,6 +32,9 @@ export const MAX_RETRIES = 2;
 export const LEECH = 4;
 // New words of the words lane a day (B24, judgement): on top of the unit items, never in their place.
 export const WORDS_CAP = 3;
+// …of which the daily plan brings at most this many, while the recent answers are at least this often right
+// (more come only when the plan has run out: Session.extend).
+export const WORDS_A_SESSION = 1, WORDS_ACCURACY = 0.8;
 // Transformation drills released a day once a unit's story is done (B12, judgement: "2–3 a day").
 export const DRILLS_A_DAY = 3;
 // Drills released per unit: their reviews add up (a simulation gave them over 2 of 10 minutes from month 2
@@ -43,6 +46,10 @@ export const DRILLS_PER_UNIT = 5;
 // halves the drills' long tail (simulated, es/de month 3: drill time 15-17% -> ~12%, a little more time for
 // new items and the unit's own sentences).
 export const DRILL_DONE = 14;
+// Days of stability after which a conversation line (transfer) is retired the same way: a line said right for a
+// month and more is in long-term memory, and its reviews would only take time from new items (fix plan, MEAS-1:
+// with the lines kept for years, new items fell to about 1.1 a day from month 3).
+export const LINE_DONE = 30;
 // Up to `max` of a unit's drills, evenly spread over the list (the first, the last and between).
 export function drillsOf(unit, max = DRILLS_PER_UNIT) {
   const all = unit.drillItems || [];
@@ -137,6 +144,8 @@ export function activeCard(course, cs, id, me) {
   // A drill has done its work once it is solid: the pattern lives on in the unit's own sentences, so the
   // drill card is kept but no longer asked or counted (DRILL_DONE days of stability).
   if (item.k === 'd' && (cs.cards[id]?.s || 0) >= DRILL_DONE) return false;
+  // So is a conversation line once it is solid (LINE_DONE days): the unit's own items keep its words practised.
+  if (item.x && (cs.cards[id]?.s || 0) >= LINE_DONE) return false;
   return want.includes(type);
 }
 
@@ -394,10 +403,15 @@ export function placementRows(course, cs) {
 
 // Marks the chosen units as known: introduced, and due again only after a long first interval —
 // so a too-generous answer corrects itself when the material comes back and is missed.
+// A placed unit's message to answer (a unit without a story: the Russian alphabet units) is not the next thing to
+// do either: it comes back, like the unit's items, after a long first interval (KNOWN #4: placed past ru15, a
+// reader got the messages of ru01–ru06 one after another, and then again).
+export const PLACED_REPLY_DAYS = 60;
 export function applyPlacement(course, cs, units, now = Date.now(), rng = Math.random) {
   for (const unit of units) {
     markKnown(course, cs, unit.items, now, rng);
     cs.units[unit.id] ||= now;
+    if (unit.reply && !unit.story && !cs.ext?.reply?.cards?.[unit.id]) addPseudo(cs, 'reply', unit.id, now, { due: dayStart(now) + PLACED_REPLY_DAYS * DAY });
   }
 }
 
@@ -416,23 +430,72 @@ export function nextStory(course, cs, now) {
 
 export const storyUnlocked = (unit, cs) => !!unit.story && unit.items.every((i) => cs.intro[i.id]);
 
+// Conversation lines met for the first time come at most this many a day (completeStory, syncTransfer).
+export const LINES_A_DAY = 2;
+
+// The days on which conversation lines not yet practised will first come up: a map day start → how many.
+function lineDays(course, cs, now) {
+  const per = new Map();
+  for (const [id, card] of Object.entries(cs.cards)) {
+    if (card.reps > 0 || !(card.due > now) || !course.byId[parseCid(id).itemId]?.x) continue;
+    const d = dayStart(card.due);
+    per.set(d, (per.get(d) || 0) + 1);
+  }
+  return per;
+}
+
+// Introduces conversation lines as practice: each on the first day from tomorrow that has fewer than
+// LINES_A_DAY lines coming up for the first time (so two stories finished on one day, or lines found after an
+// update, never pile up on one day). Returns how many were introduced.
+function releaseLines(course, cs, items, now) {
+  let per = null, n = 0;
+  for (const item of items) {
+    if (cs.intro[item.id]) continue;
+    per ||= lineDays(course, cs, now);
+    let day = dayStart(dayStart(now) + DAY + 3600e3);
+    while ((per.get(day) || 0) >= LINES_A_DAY) day = dayStart(day + DAY + 3600e3);
+    cs.intro[item.id] = now;
+    for (const type of typesFor(item, cs.profile, course)) {
+      const id = cid(item.id, type);
+      if (!cs.cards[id]) cs.cards[id] = { ...newCard(now), due: day };
+    }
+    per.set(day, (per.get(day) || 0) + 1);
+    n++;
+  }
+  return n;
+}
+
 // Records a finished story. The first time, its lines are released as transfer practice, two new
 // sentences a day starting tomorrow. Returns the points earned.
 export function completeStory(course, cs, unit, { correct = 0, total = 0 } = {}, now = Date.now()) {
   const first = !(cs.stories ||= {})[unit.id];
   cs.stories[unit.id] = { ts: now, ok: correct, n: total };
-  if (first) {
-    (unit.transfer || []).forEach((item, i) => {
-      cs.intro[item.id] = now;
-      for (const type of typesFor(item, cs.profile, course)) {
-        const id = cid(item.id, type);
-        if (!cs.cards[id]) cs.cards[id] = { ...newCard(now), due: dayStart(now) + (1 + Math.floor(i / 2)) * DAY };
-      }
-    });
-  }
+  if (first) releaseLines(course, cs, unit.transfer || [], now);
   const xp = first ? 4 + 4 * correct : 2;
   cs.xp = (cs.xp || 0) + xp;
   return xp;
+}
+
+// Conversation lines after a content update (CODE-3): the lines of a unit are chosen from its story (js/courses.js
+// pickLines), so new items, an edited story or a line's new wording can give a story finished long ago lines the
+// learner has never met — and completeStory releases them only on the first finish. Each such line is introduced
+// now as it would have been then: at most LINES_A_DAY first meetings a day, from tomorrow, in teaching order.
+// Lines that are gone keep their cards (an id is never reused: tools/validate.mjs keys), which are no longer asked.
+// Only for a story that did release lines when it was finished (some line of its unit was met, under any id): a
+// story marked as heard some other way has given no practice to complete. Returns how many lines were introduced.
+export function syncTransfer(course, cs, now = Date.now()) {
+  if (!cs?.stories || !course?.transfer?.length) return 0;
+  const released = new Set();
+  for (const id of Object.keys(cs.intro || {})) {
+    const k = id.indexOf(':~');
+    if (k > 0) released.add(id.slice(0, k));
+  }
+  const missing = [];
+  for (const unit of unitOrder(course, cs)) {
+    if (!cs.stories[unit.id] || !released.has(unit.id)) continue;
+    for (const item of unit.transfer || []) if (!cs.intro[item.id]) missing.push(item);
+  }
+  return missing.length ? releaseLines(course, cs, missing, now) : 0;
 }
 
 export function dueCards(course, cs, now, me) {
@@ -449,16 +512,21 @@ export function dueCards(course, cs, now, me) {
 // A question the learner can already answer: its comprehension review is the heard question, answered —
 // practice of its own, never credited.
 export const answerable = (course, cs, item) => (course.replies?.[item.id] || []).some((r) => !r.lit && cs.intro[r.id]);
+// A real question (not a statement that only has rejoinders: "Estoy cansada." → "¿Por qué?").
+export const isAsked = (item) => /[?¿]/.test(item?.t || '');
 
 // Implied credit: a comprehension card that falls due while its item's production card is solid (SOLID
 // days or more) and not due itself is credited without being asked — whoever can say a sentence after
 // three weeks understands it. (A production card that is due too is asked, and a right answer credits
-// the comprehension card in the session itself: Session.answer.)
+// the comprehension card in the session itself: Session.answer.) A question the learner can answer is never
+// credited: hearing it and answering is its review. A statement with rejoinders is (MEAS-1: 327 of the 525
+// Spanish items with replies are statements, and keeping all of them out of the credit cost about 30% of
+// the new items from month 3); every second of its credits is kept as a heard answer (Session.creditDue).
 export function creditable(course, cs, id, now, me) {
   const { itemId, type } = parseCid(id);
   if (type !== 'comp') return false;
   const item = course.byId[itemId];
-  if (!item || item.k === 'l' || item.k === 'r' || item.x || answerable(course, cs, item)) return false;
+  if (!item || item.k === 'l' || item.k === 'r' || item.x || (answerable(course, cs, item) && isAsked(item))) return false;
   const p = cs.cards[cid(itemId, 'prod')];
   return !!p && p.reps > 0 && p.s >= SOLID && p.due > now && activeCard(course, cs, cid(itemId, 'prod'), me);
 }
@@ -973,6 +1041,15 @@ const FIRST_GAP_STEPS = 2, FIRST_GAP_MS = 90000;
 // The first days have no reviews to fill a session: the ceiling on new items is higher then, while it goes
 // well, so day one is a full session rather than five minutes.
 const START_DAYS = 3, START_CAP = 1.4, DAILY_CAP = 0.9;
+// What the day's story is taken to cost when the plan shares out the session (its listening, questions, the text
+// and one side said: about two and a half minutes; js/kit.js plans with the same figure).
+export const STORY_MS = 150000;
+// The share of a daily session that the packages' steps, the day's story and the message to answer take at most
+// together (fix plan, DF-2). The literacy course reads its texts: they are its connected practice, so more.
+export const PACKAGE_SHARE = 0.45, LITERACY_SHARE = 0.65;
+export const packageShare = (course) => (course?.script ? LITERACY_SHARE : PACKAGE_SHARE);
+// How far a package's only step may run over its room (a long text: js/listen.js LONG_STEP).
+export const STRETCH = 1.4;
 
 // Where a step from a package's slot goes in the plan (js/registry.js): after the warm-up (beside the
 // day's story, which comes first), after the first new item, at the end, or at a given index.
@@ -1073,7 +1150,10 @@ export class Session {
   // Implied credit (B3): the comprehension cards due now whose production is solid are credited without
   // being asked. While listening still needs work, every third review of such a card is kept as a real
   // listening check (a heard question answered, or a dictation) — by the card's own count, so a check that
-  // did not fit in today's session is still a check tomorrow. Returns the ids kept.
+  // did not fit in today's session is still a check tomorrow. A statement with rejoinders keeps every second
+  // review as its heard answer (answer-it: "Estoy cansada." → "¿Por qué?"), with the sound on: the answers in
+  // the language that a conversation needs (every third cost German and Portuguese a quarter of them, fix
+  // plan §6). Returns the ids kept.
   creditDue(now) {
     const { course, cs } = this;
     const ear = NEED[cs.profile.listen] > 0 && !!this.tog.audio;
@@ -1081,7 +1161,8 @@ export class Session {
     const ids = Object.keys(cs.cards).filter((id) => cs.cards[id].due <= now && creditable(course, cs, id, now, this.me) && activeCard(course, cs, id, this.me));
     for (const id of ids) {
       const card = cs.cards[id];
-      if (ear && card.reps % 3 === 0) { kept.add(id); this.stats.kept++; continue; }
+      const rejoined = !!this.tog.audio && answerable(course, cs, course.byId[parseCid(id).itemId]);
+      if ((ear && card.reps % 3 === 0) || (rejoined && card.reps % 2 === 0)) { kept.add(id); this.stats.kept++; continue; }
       cs.cards[id] = creditCard(card, now, this.rng, this.retention);
       this.graded.add(id);
       this.stats.credited++;
@@ -1100,6 +1181,8 @@ export class Session {
     let reply = null;
     if (mode === 'daily') {
       this.backfill(now);
+      // (conversation lines of stories finished before a content update: introduced as the story would have)
+      syncTransfer(course, cs, now);
       kept = this.creditDue(now);
       let due = dueCards(course, cs, now, this.me);
       const overloaded = due.length >= capacity || (recentAccuracy != null && recentAccuracy < 0.7);
@@ -1125,8 +1208,10 @@ export class Session {
       const n = Math.min(budget, this.newRoom);
       fresh = this.catchUp ? [] : nextNewItems(course, cs, n, { free: (it) => freeItem(course, it), maxFree: Math.min(n, this.freeRoom) });
       freeIds = fresh.free || new Set();
-      // The words lane: after the unit items, never in their place, and only while the reviews fit.
-      if (!this.catchUp && !overloaded) fresh = [...fresh, ...nextWords(course, cs, this.wordRoom)];
+      // The words lane: after the unit items, never in their place — one word a day while answers go well,
+      // whatever the reviews (gated on "not overloaded", a lane that once had words never got them from month
+      // 3, when the reviews of a ten-minute day always fill it: MEAS-2).
+      if (!this.catchUp && (recentAccuracy == null || recentAccuracy >= WORDS_ACCURACY)) fresh = [...fresh, ...nextWords(course, cs, Math.min(this.wordRoom, WORDS_A_SESSION))];
     } else if (mode === 'qa') {
       // Quick questions: every question the learner can answer, heard and answered, due or not (FSRS
       // takes an early review in its stride). Nothing new, no story.
@@ -1157,7 +1242,8 @@ export class Session {
     while (f < fresh.length) steps.push(...intro(fresh[f++]));
     // One piece of connected language per session, after a short warm-up of reviews.
     const story = mode === 'daily' && !this.catchUp ? nextStory(course, cs, now) : null;
-    if (story) steps.splice(Math.min(steps.length, 6), 0, { kind: 'story', unit: story });
+    // (its minutes are connected listening — reading, in the literacy course: ROADMAP B19)
+    if (story) steps.splice(Math.min(steps.length, 6), 0, { kind: 'story', unit: story, timeKind: course.script ? 'reading' : 'listen' });
     // The message to answer goes in the middle of the plan, where the time will not have run out.
     if (reply) steps.splice(slotIndex(steps, Math.min(steps.length, 9)), 0, { kind: 'reply', unit: reply, ms: REPLY_MS });
     this.planSlots(steps, now, story);
@@ -1166,12 +1252,33 @@ export class Session {
   }
 
   // Feature packages add their own steps to the plan (js/registry.js), each within its share of the session's
-  // minutes, so that no package can crowd out the reviews and new items. A provider that fails is skipped.
+  // minutes, and all of them together — with the day's story and the message to answer — within one shared cap
+  // (PACKAGE_SHARE), so that the reviews and new items always keep the larger part of the session (DF-2: each
+  // within its own share, the packages reserved 8–10 of 10 minutes from week 3). The packages are asked in
+  // priority order; a package's second and later steps wait until the next package has planned its first, so a
+  // second re-listen never takes the room of the week's quick-fire or retelling (fix plan, step 2). A step over
+  // either limit is dropped — except a step marked `stretch` that is its package's only one, which may run over
+  // by up to STRETCH (a long text would otherwise never be heard). A provider is asked even when no room is left
+  // (it may still have work to do on the plan; it then returns nothing that fits). A provider that fails is skipped.
   planSlots(steps, now, story) {
     const total = this.minutes * 60000;
+    let shared = packageShare(this.course) * total - steps.reduce((a, st) => a + (st.kind === 'reply' ? (st.ms || REPLY_MS) : st.kind === 'story' ? STORY_MS : 0), 0);
+    const put = (name, st, ms) => {
+      shared -= ms;
+      steps.splice(slotIndex(steps, st.at), 0, { ...st, ms, slot: name });
+    };
+    let held = [];
+    const flush = () => {
+      for (const { own, st, ms } of held) {
+        if (ms > own.left || ms > shared) continue;
+        own.left -= ms;
+        put(own.name, st, ms);
+      }
+      held = [];
+    };
     for (const slot of slots()) {
       if (!slot.provide || !slot.modes.includes(this.mode) || (this.catchUp && !slot.catchUp)) continue;
-      const budgetMs = slot.maxShare * total;
+      const budgetMs = Math.max(0, Math.min(slot.maxShare * total, shared));
       let got;
       try {
         got = slot.provide(this.slotContext(now, { story, steps: steps.slice(), budgetMs }));
@@ -1179,14 +1286,22 @@ export class Session {
         console.error(`slot ${slot.name} failed:`, e);
         continue;
       }
-      let left = budgetMs;
-      for (const st of slotSteps(got)) {
+      const list = slotSteps(got);
+      const own = { name: slot.name, left: slot.maxShare * total };
+      const later = [];
+      list.forEach((st, k) => {
         const ms = Number.isFinite(st.ms) && st.ms > 0 ? st.ms : 60000;
-        if (ms > left) continue; // over the slot's share: dropped
-        left -= ms;
-        steps.splice(slotIndex(steps, st.at), 0, { ...st, ms, slot: slot.name });
-      }
+        if (k > 0) { later.push({ own, st, ms }); return; }
+        const stretch = st.stretch === true && list.length === 1 ? STRETCH : 1;
+        if (ms > stretch * Math.min(own.left, Math.max(0, shared))) return; // over the slot's share or the shared cap: dropped
+        own.left -= ms;
+        put(slot.name, st, ms);
+      });
+      // (the steps the package before this one held back, now that this one has had its first)
+      flush();
+      held = later;
     }
+    flush();
   }
 
   slotContext(now, extra = {}) {

@@ -5,7 +5,7 @@
 export default {
   // ── the Fluency screen, the Talk card, Progress ──
   flTitle: ['Fluency', 'שטף דיבור'],
-  flLead: ['Speed comes from saying what you already know, quickly and often. Two short exercises, each about once a week in your daily session; here you can do them whenever you like.', 'מהירות באה מלומר את מה שכבר יודעים, מהר ולעתים קרובות. שני תרגילים קצרים, כל אחד בערך פעם בשבוע בשיעור היומי; כאן אפשר לעשות אותם מתי שרוצים.'],
+  flLead: ['Speed comes from saying what you already know, quickly and often. Two short exercises, each about once a week in your daily session; here you can do them whenever you like.', 'מהירות באה מלומר את מה שכבר יודעים, מהר ולעתים קרובות. שני תרגילים קצרים, כל אחד בערך פעם בשבוע בתרגול היומי; כאן אפשר לעשות אותם מתי שרוצים.'],
   flScript: ['Quick-fire and retelling train speaking. This course trains reading and writing a language you already speak, so they are not part of it.', 'תשובות מהירות וסיפור מחדש מאמנים דיבור. הקורס הזה מאמן קריאה וכתיבה של שפה שאתם כבר מדברים, ולכן הם לא חלק ממנו.'],
   flTalkLead: ['Quick-fire answers, and retelling a story you have heard: about once a week each.', 'תשובות מהירות, וסיפור מחדש של סיפור ששמעתם: כל אחד בערך פעם בשבוע.'],
   flTalkQuick: ['Quick-fire: {n} sentences', 'תשובות מהירות: {n} משפטים'],
@@ -14,13 +14,13 @@ export default {
   flTalkNone: ['Opens once you have known some sentences for three weeks', 'ייפתח כשיהיו משפטים שאתם יודעים כבר שלושה שבועות'],
   flOpenShort: ['Open', 'פתיחה'],
   flOpen: ['Open Fluency', 'פתיחת שטף הדיבור'],
-  flDailyOff: ['Speaking is marked strong in your profile, so the daily session does not add this; it is here whenever you want it.', 'הדיבור מסומן אצלכם כחזק, ולכן השיעור היומי לא מוסיף את זה; זה כאן מתי שתרצו.'],
-  flDailySoon: ['The daily session adds this about once a week: it can come in the next one.', 'השיעור היומי מוסיף את זה בערך פעם בשבוע: זה יכול להופיע כבר בשיעור הבא.'],
-  flDailyFrom: ['The daily session adds this about once a week: next from {when}.', 'השיעור היומי מוסיף את זה בערך פעם בשבוע: הפעם הבאה החל מ־{when}.'],
-  flDailySoonRetell: ['The daily session adds this about once a week, right after a story heard again: it can come in the next one.', 'השיעור היומי מוסיף את זה בערך פעם בשבוע, מיד אחרי האזנה חוזרת לסיפור: זה יכול להופיע כבר בשיעור הבא.'],
-  flDailyFromRetell: ['The daily session adds this about once a week, right after a story heard again: next from {when}.', 'השיעור היומי מוסיף את זה בערך פעם בשבוע, מיד אחרי האזנה חוזרת לסיפור: הפעם הבאה החל מ־{when}.'],
-  flDailyShort: ['Your daily session ({n} minutes) has no room for this; it is here whenever you want it.', 'בשיעור היומי שלכם ({n} דקות) אין לזה מקום; זה כאן מתי שתרצו.'],
-  flDailySound: ['With the sound off, the daily session does not add this: it comes after hearing a story again. It is here whenever you want it.', 'כשהצליל כבוי, השיעור היומי לא מוסיף את זה: זה בא אחרי האזנה חוזרת לסיפור. זה כאן מתי שתרצו.'],
+  flDailyOff: ['Speaking is marked strong in your profile, so the daily session does not add this; it is here whenever you want it.', 'הדיבור מסומן אצלכם כחזק, ולכן התרגול היומי לא מוסיף את זה; זה כאן מתי שתרצו.'],
+  flDailySoon: ['The daily session adds this about once a week: it can come in the next one.', 'התרגול היומי מוסיף את זה בערך פעם בשבוע: זה יכול להופיע כבר בתרגול הבא.'],
+  flDailyFrom: ['The daily session adds this about once a week: next from {when}.', 'התרגול היומי מוסיף את זה בערך פעם בשבוע: הפעם הבאה החל מ־{when}.'],
+  flDailySoonRetell: ['The daily session adds this about once a week, right after a story heard again: it can come in the next one.', 'התרגול היומי מוסיף את זה בערך פעם בשבוע, מיד אחרי האזנה חוזרת לסיפור: זה יכול להופיע כבר בתרגול הבא.'],
+  flDailyFromRetell: ['The daily session adds this about once a week, right after a story heard again: next from {when}.', 'התרגול היומי מוסיף את זה בערך פעם בשבוע, מיד אחרי האזנה חוזרת לסיפור: הפעם הבאה החל מ־{when}.'],
+  flDailyShort: ['Your daily session ({n} minutes) has no room for this; it is here whenever you want it.', 'בתרגול היומי שלכם ({n} דקות) אין לזה מקום; זה כאן מתי שתרצו.'],
+  flDailySound: ['With the sound off, the daily session does not add this: it comes after hearing a story again. It is here whenever you want it.', 'כשהצליל כבוי, התרגול היומי לא מוסיף את זה: זה בא אחרי האזנה חוזרת לסיפור. זה כאן מתי שתרצו.'],
 
   // ── quick-fire ──
   flQuickTitle: ['Quick-fire', 'תשובות מהירות'],
@@ -96,7 +96,7 @@ export default {
   flWpmN: ['{n} words a minute', '{n} מילים לדקה'],
   flPauses: ['pauses over 1 s', 'הפסקות מעל שנייה'],
   flChunks: ['phrases from the story', 'ביטויים מהסיפור'],
-  flNextTip1: ['Next: the same story in 45 seconds. Keep what worked, and leave out what slowed you down.', 'הבא: אותו סיפור ב־45 שניות. השאירו את מה שעבד, ותוותרו על מה שהאט אתכם.'],
+  flNextTip1: ['Next: the same story in 45 seconds. Keep what worked, and leave out what slowed you down.', 'הבא: אותו סיפור ב־45 שניות. השאירו את מה שעבד, וּותרו על מה שהאט אתכם.'],
   flNextTip2: ['Last: the same story in 30 seconds.', 'אחרון: אותו סיפור ב־30 שניות.'],
   flSeeAll: ['See how it went', 'לראות איך היה'],
   flRound: ['Round', 'סבב'],

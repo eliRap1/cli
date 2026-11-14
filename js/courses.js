@@ -89,6 +89,17 @@ const patternsCache = {};
 const INTENSIFIERS = new Set(['muy', 'tan', 'bastante', 'demasiado', 'un', 'poco', 'muito', 'tão', 'bem', 'um', 'pouco', 'meio', 'molto', 'così', 'po',
   'troppo', 'très', 'si', 'tellement', 'assez', 'peu', 'trop', 'bien', 'vraiment', 'super', 'очень', 'так', 'совсем', 'ужасно', 'sí', 'oui', 'sì', 'sim',
   'да', 'ya', 'todavía', 'já', 'ainda', 'déjà', 'encore', 'già', 'ancora', 'уже', 'ещё', 'еще']);
+// Regular expressions built from course text, made once each: building every course compiles the same few
+// thousand patterns over and over (one per item wording and line), which blocked start-up for seconds on a
+// phone. lastIndex is reset on every use, so a global one can be shared.
+const RX_CACHE = new Map();
+const RX = (src, flags) => {
+  const key = `${flags}\u0000${src}`;
+  let re = RX_CACHE.get(key);
+  if (!re) RX_CACHE.set(key, (re = new RegExp(src, flags)));
+  re.lastIndex = 0;
+  return re;
+};
 const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // The language of a course, as the tables of this file key it: es, de, fr… (a course's id is its language; a
 // test's course may have an id of its own and say its language in `lang`).
@@ -443,15 +454,19 @@ function wordAt(text, k) {
 function replyOf(r) {
   if (!r || typeof r !== 'object' || !r.from || typeof r.from.t !== 'string' || !r.from.t.trim()) return null;
   const models = (Array.isArray(r.models) ? r.models : [])
-    .map((m) => (typeof m === 'string' ? { t: m, en: '', he: '' } : m && typeof m.t === 'string' ? { t: m.t, en: m.en || '', he: m.he || '' } : null))
+    // (g: a model in one gender's words, shown to a learner of that gender — data/FORMAT.md; null: to everyone)
+    .map((m) => (typeof m === 'string' ? { t: m, en: '', he: '', g: null }
+      : m && typeof m.t === 'string' ? { t: m.t, en: m.en || '', he: m.he || '', g: m.g === 'm' || m.g === 'f' ? m.g : null } : null))
     .filter((m) => m && m.t.trim());
   if (!models.length) return null;
   return { from: { who: r.from.who || '', t: r.from.t, en: r.from.en || '', he: r.from.he || r.from.en || '' }, task: r.task || { en: '', he: '' }, models };
 }
 
 // extra.words: the words lane in place of data/<id>-words.js; extra.stories: the conversations in place of
-// data/<id>-stories.js (tests use fixtures; the data files fill up later).
+// data/<id>-stories.js (tests use fixtures; the data files fill up later). extra.scanAll: try every item's
+// wordings on every line without the quick pre-checks of altsOf (tests: the pre-checks change nothing).
 export function buildCourse(raw, extra = {}) {
+  const scanAll = !!extra.scanAll;
   const course = {
     ...raw, units: [], items: [], byId: {}, unitById: {}, lexicon: new Set(),
     // Course-level extras (data/FORMAT.md), always present so that the screens can read them unchecked.
@@ -577,6 +592,23 @@ export function buildCourse(raw, extra = {}) {
   const withAlts = course.items.filter((it) => it.alt.length && it.k !== 'l' && it.words >= 2)
     .map((it) => Object.assign([...new Set([it.t, ...it.alt].map(bare).filter(Boolean))], { kind: kindOf(it.t), phrase: !kindOf(it.t) && /^\p{Ll}/u.test(bare(it.t)) }))
     .filter((set) => set.length > 1);
+  // (which of them a line may hold, by the first word of each wording: a wording is found only where its first word
+  // stands whole in the line — the pre-check of altsOf, below — so only those are tried, in their order)
+  const firstRun = (x) => (/\p{L}+/u.exec(x)?.[0] || '').toLowerCase();
+  const setsByWord = new Map();
+  withAlts.forEach((set, k) => {
+    for (const core of set) {
+      const w = firstRun(core);
+      const list = setsByWord.get(w) || setsByWord.set(w, []).get(w);
+      if (list[list.length - 1] !== k) list.push(k);
+    }
+  });
+  const setsIn = (line) => {
+    if (scanAll) return withAlts;
+    const ks = new Set(setsByWord.get('') || []);
+    for (const w of new Set(line.toLowerCase().match(/\p{L}+/gu) || [])) for (const k of setsByWord.get(w) || []) ks.add(k);
+    return [...ks].sort((a, b) => a - b).map((k) => withAlts[k]);
+  };
   // One-word pairs the course itself accepts for each other — a man's and a woman's form, or two
   // spellings that sound the same (fatigué / fatiguée, contento / contenta, ami / amie): in a conversation
   // line the learner may say either. A pair taught as a one-word item (allí / allá, Tschüs / Tschüss) is
@@ -682,20 +714,25 @@ export function buildCourse(raw, extra = {}) {
   };
   // (a word of the line in its other gender — "Tu es allée où" → "Où tu es allé" — is not another wording of it)
   const regendered = (p, q) => q.some((y) => !p.includes(y) && p.some((x) => x !== y && gender(x.replace(/[^\p{L}]/gu, ''), y.replace(/[^\p{L}]/gu, ''))));
-  const altsOf = (line, listed = []) => {
+  // cap: how many wordings at most (the line's own listed ones always kept): 12 for a conversation line, more for
+  // a scene's answers (lineVariants, below).
+  const altsOf = (line, listed = [], cap = 12) => {
     const out = [];
-    for (const set of withAlts) {
+    for (const set of setsIn(line)) {
       for (const core of set) {
         // The item's words as whole words of the line ("Me gusta" is not inside "Me gustaría"), as written or with
         // the capital that opens a sentence ("todo recto" in "Todo recto y a la derecha").
         const big = core[0] !== core[0].toUpperCase() ? core[0].toUpperCase() + core.slice(1) : null;
-        let m = new RegExp(`(^|[^\\p{L}])${esc(core)}(?=$|[^\\p{L}])`, 'u').exec(line), capital = false;
-        if (!m && big) { m = new RegExp(`(^|[.!?…]\\s+[¡¿]?|^[¡¿])${esc(big)}(?=$|[^\\p{L}])`, 'u').exec(line); capital = !!m; }
+        // (both patterns below are case-sensitive and hold the words as they are: a line without them cannot match,
+        // and is passed over without building them — the start-up cost of every course was here)
+        if (!scanAll && !line.includes(core) && !(big && line.includes(big))) continue;
+        let m = RX(`(^|[^\\p{L}])${esc(core)}(?=$|[^\\p{L}])`, 'u').exec(line), capital = false;
+        if (!m && big) { m = RX(`(^|[.!?…]\\s+[¡¿]?|^[¡¿])${esc(big)}(?=$|[^\\p{L}])`, 'u').exec(line); capital = !!m; }
         if (!m) continue;
         const at = m.index + m[1].length;
         // (part of a longer wording of the same item that the line says — "dritto" of "sempre dritto", "C'est quoi"
         // of "C'est quoi, ça": that one is the line's)
-        const within = set.some((o) => o.length > core.length && [...line.matchAll(new RegExp(`(^|[^\\p{L}])(${esc(o)})(?=$|[^\\p{L}])`, 'giu'))]
+        const within = set.some((o) => o.length > core.length && [...line.matchAll(RX(`(^|[^\\p{L}])(${esc(o)})(?=$|[^\\p{L}])`, 'giu'))]
           .some((x) => x.index + x[1].length <= at && at + core.length <= x.index + x[1].length + x[2].length));
         if (within) continue;
         // (a question said as a statement — "Tudo bem." for "Tudo bem?", "Alles gut!" — takes the wordings that
@@ -745,9 +782,12 @@ export function buildCourse(raw, extra = {}) {
     }
     // Every occurrence where the pair fits at once, keeping each one's capital ("Obrigada, obrigada!",
     // never "Obrigada, obrigado").
+    const lowLine = line.toLowerCase();
     for (const [a, others] of pairs) {
-      const re = new RegExp(`(^|[^\\p{L}])${esc(a)}(?=$|[^\\p{L}])`, 'giu');
-      const m = new RegExp(re.source, 'iu').exec(line);
+      // (the same pre-check, without case: a line that does not hold the word in any case is passed over)
+      if (!scanAll && !lowLine.includes(a.toLowerCase())) continue;
+      const re = RX(`(^|[^\\p{L}])${esc(a)}(?=$|[^\\p{L}])`, 'giu');
+      const m = RX(re.source, 'iu').exec(line);
       if (!m) continue;
       // (Perdona is "tú": not in a line that speaks to "usted")
       const usted = /\b(usted|puede|podría|quiere|sabe|tiene)\b/i.test(line);
@@ -781,8 +821,12 @@ export function buildCourse(raw, extra = {}) {
     const oneVoice = !mixesRegister(lid, line);
     const fits = (x) => !oneVoice || !mixesRegister(lid, x);
     // (the wordings the data lists for the line come first, whatever the cap)
-    return [...new Set([...listed, ...[...own, ...out, ...more].filter(fits)])].filter((x) => x !== line).slice(0, Math.max(12, listed.length));
+    return [...new Set([...listed, ...[...own, ...out, ...more].filter(fits)])].filter((x) => x !== line).slice(0, Math.max(cap, listed.length));
   };
+  // The other wordings of any sentence of the course's own, found as for a conversation line: a taught item's other
+  // wordings, French without its "ne", Brazilian pra / tô, the speaker's other gender after "I am" (js/scenes.js:
+  // a scene's listed answers). Up to cap of them; nothing is stored.
+  course.lineVariants = (text, cap = 24) => (typeof text === 'string' && text.trim() ? altsOf(text, [], cap) : []);
   const taken = { t: new Set(course.items.map((i) => normalize(i.t, raw.lang))), en: new Set(course.items.map((i) => i.en)), he: new Set(course.items.map((i) => i.he)) };
   // Everyone who speaks in a conversation of this course: a name in a line is not a word to practise.
   const people = new Set(Object.values(stories).flatMap((st) => st.lines.map((l) => normalize(l.who || '', raw.lang))).filter(Boolean));
@@ -872,6 +916,16 @@ export function pickLines(unit, course, lang, people = new Set(), taken = { t: n
   const limit = Math.min(5, Math.max(3, flagged.length));
   const keep = new Set([...flagged, ...others].slice(0, limit).map((x) => x.i));
   return scored.filter((x) => keep.has(x.i));
+}
+
+// The wordings a conversation line is right in when the learner says it in a part they play (js/views/story.js):
+// the line, the wordings its data lists (`alt`), and — where it is practised as a sentence of the learner's own —
+// the other wordings found for it (its transfer item). n: the line's place in the conversation.
+export function lineTargets(course, unit, n) {
+  const l = unit?.story?.lines?.[n];
+  if (!l) return [];
+  return [...new Set([l.t, ...(Array.isArray(l.alt) ? l.alt : []), ...(course.byId?.[`${unit.id}:~${n}`]?.alt || [])]
+    .filter((x) => typeof x === 'string' && x.trim()))];
 }
 
 // The learner's own sentences (B3, B8: a correction from a real conversation, a "word I needed"), saved in

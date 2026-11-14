@@ -1,11 +1,12 @@
 // The practice session: one screen that walks through the steps the engine hands out.
 
 import { h, icon, tl, rich, say, playBtn, toast, go, leave, mixed } from '../ui.js';
-import { t } from '../i18n.js';
+import { t, STRINGS } from '../i18n.js';
 import { state, save, courseState, addTime, logAttempt, countNew, newToday, freeToday, countWords, wordsToday, recentAccuracy, pace, todayMs } from '../store.js';
 import { COURSES } from '../courses.js';
 import { Session, buildChoices, exSkills, promptOf, contrastOf, retryHint, withName, meaningWithName, drillUnchanged, drillGrading, filledGap, gapPunct } from '../engine.js';
-import { checkTyped, checkSpoken, diffWords, normalize, answerForms, allKnown, gapAnswers, nearMiss } from '../grade.js';
+import { checkTyped, checkSpoken, diffWords, normalize, words, distance, fold, slotIn, answerForms, allKnown, gapAnswers, nearMiss } from '../grade.js';
+import { courseNames, tokens } from '../punct.js';
 import { canRecognize, recognize, stopSpeaking } from '../tts.js';
 import { aiReady, explainMistake, aiProblem } from '../ai.js';
 import { DAY, dayStart, dayKey } from '../srs.js';
@@ -14,10 +15,228 @@ import { levelBox, badge } from './motiv.js';
 import { renderStory } from './story.js';
 import { keyRow } from './parts.js';
 import { explainSlips, boundarySlips } from '../slips.js';
-import { recordButton } from '../record.js';
+import { recordButton, canRecord, tipGate } from '../record.js';
 import { stepView, exerciseView } from '../registry.js';
 
 const AUDIO_ONLY = ['listen-mc', 'dictation', 'listen-recall'];
+
+// ── Pure helpers (tested in Node: tests/fix-session.test.mjs) ─────────────────
+
+// The exercises where the learner says or writes a sentence of their own from its meaning (or answers a heard
+// question): there a detail of their own life (About me) stands in for the item's. Not in a dictation, a gap or a
+// drill, where what is to be written was given.
+const OWN_EX = ['produce', 'speak', 'answer-it'];
+const scriptOf = (course) => (/^ru/.test(course?.lang || '') ? /^\p{Script=Cyrillic}[\p{Script=Cyrillic}'’ -]*$/u : /^\p{Script=Latin}[\p{Script=Latin}'’ -]*$/u);
+const lettersOnly = /^\p{L}+(['’-]\p{L}+)*$/u;
+// A word of the course misspelled (one letter off, or two in a long word): never a job or a place of one's own.
+function nearLexicon(w, course) {
+  const lex = course?.lexicon;
+  if (!lex) return false;
+  const n = fold(normalize(w, course.lang), course.lang);
+  const max = n.length >= 6 ? 2 : 1;
+  for (const x of lex) if (Math.abs(x.length - n.length) <= max && distance(n, fold(x, course.lang)) <= max) return true;
+  return false;
+}
+// The city of a sentence where the grader finds no place it knows as a slot ("…j'habitais à Haïfa.",
+// "…à Tel-Aviv."): the last run of capitalised words that does not open a sentence. → { head, tail } or null.
+function cityIn(text) {
+  const s = String(text);
+  const runs = [...s.matchAll(/(^|[\s'’])(\p{Lu}\p{L}*(?:[- ]\p{Lu}\p{L}*)*)/gu)]
+    .filter((m) => { const at = m.index + m[1].length; return at > 0 && !/[.!?…¿¡]\s*$/.test(s.slice(0, at)); });
+  const m = runs[runs.length - 1];
+  if (!m) return null;
+  const at = m.index + m[1].length;
+  return { head: s.slice(0, at), tail: s.slice(at + m[2].length) };
+}
+// A job: the sentence's last word may be the learner's own (About me, written in the course's script), or a word
+// of the course's script that is no word of the course and no misspelling of one — a job the course does not teach.
+function jobTargets(all, course, me, said) {
+  const script = scriptOf(course);
+  const jobs = [];
+  const own = String(me?.job || '').trim();
+  if (own && own.length <= 40 && script.test(own) && own.split(/\s+/).length <= 3) jobs.push(own);
+  for (const s of said) {
+    for (const w of String(s || '').split(/[\s.,!?¿¡;:"«»()]+/)) {
+      if (w.length < 3 || !lettersOnly.test(w) || !script.test(w) || course.lexicon?.has(normalize(w, course.lang)) || nearLexicon(w, course)) continue;
+      if (!jobs.some((j) => normalize(j, course.lang) === normalize(w, course.lang))) jobs.push(w);
+    }
+  }
+  const out = [];
+  for (const x of all) {
+    const m = /^(.*?)(\p{L}[\p{L}'’-]*)([^\p{L}]*)$/u.exec(x);
+    if (m) for (const j of jobs.slice(0, 6)) out.push(m[1] + j + m[3]);
+  }
+  return out;
+}
+// About me (data/FORMAT.md `me`; ES-1): what a sentence holding a detail of the learner's own life accepts. A city:
+// any place the learner says (the grader's slots), and where the sentence's city is no slot the grader knows, a
+// copy with Tel Aviv in its place so that it finds one. An age: any number. A job: see jobTargets.
+// items: the item answered (for a heard question, its replies); said: what was typed or heard.
+// → { slots, anyNumber, targets } (targets: extra targets to add)
+export function aboutMe(items, course, me = {}, said = []) {
+  const out = { slots: false, anyNumber: false, targets: [] };
+  for (const it of (Array.isArray(items) ? items : [items]).filter(Boolean)) {
+    const all = [it.t, ...(it.alt || [])].filter((x) => typeof x === 'string' && x.trim());
+    if (it.me === 'city') {
+      out.slots = true;
+      for (const x of all) {
+        if (slotIn(x)) continue;
+        const c = cityIn(x);
+        if (c) out.targets.push(`${c.head}Tel Aviv${c.tail}`);
+      }
+    } else if (it.me === 'age') out.anyNumber = true;
+    else if (it.me === 'job') out.targets.push(...jobTargets(all, course, me, said));
+  }
+  out.targets = [...new Set(out.targets)];
+  return out;
+}
+
+// Model answers in the learner's gender (data/FORMAT.md): a model with g: 'm' | 'f' speaks of its writer as a man
+// or a woman ("Estoy muy cansada"); a learner who chose a gender in About me sees those of theirs and those
+// without g, one who did not sees them all. Plain strings are models without g.
+export function modelsFor(models, me = {}) {
+  const g = me?.gender === 'm' || me?.gender === 'f' ? me.gender : null;
+  const list = (Array.isArray(models) ? models : [models]).filter((m) => (typeof m === 'string' ? m.trim() : m && typeof m.t === 'string' && m.t.trim()));
+  if (!g) return list;
+  const mine = list.filter((m) => typeof m === 'string' || !m.g || m.g === g);
+  return mine.length ? mine : list;
+}
+
+// Reading aloud (RU-7): what may be heard for the text on screen — the target, the words it is read as (`say`: ru35
+// "г. Хайфа" is read "город Хайфа"; not for a letter, whose `say` is an example word) and its homophones.
+export const readAloudTargets = (item) => [item.t, item.k !== 'l' ? item.say : null, ...(item.hom || [])].filter(Boolean);
+
+// The literacy course (RU-2): a typed answer with exactly the words of a model answer in another order. Only for a
+// model of one sentence with no mark inside it (no comma, dash or quote, whose place would move with the words):
+// → { model, text } — text: the model's words in the order typed, spelled as the model spells them, with its
+// capital and its final mark — or null.
+export function reordered(input, targets, course) {
+  const lang = course.lang;
+  const said = words(input, lang).split(' ').filter(Boolean);
+  if (said.length < 2) return null;
+  const bag = (list) => [...list].sort().join(' ');
+  const names = courseNames(course);
+  for (const model of targets) {
+    if (typeof model !== 'string') continue;
+    const body = model.trim().replace(/[.!?…]+$/u, '');
+    if (!body || /[.!?…,;:—–«»"„“()]/.test(body)) continue;
+    const toks = body.split(/\s+/);
+    const keys = toks.map((w) => words(w, lang));
+    if (keys.some((k) => !k || k.includes(' '))) continue;
+    if (bag(keys) !== bag(said) || keys.join(' ') === said.join(' ')) continue;
+    const pool = toks.map((w, i) => ({ w: i === 0 && !names.has(keys[i]) ? w[0].toLocaleLowerCase() + w.slice(1) : w, k: keys[i], used: false }));
+    const out = said.map((k) => { const p = pool.find((x) => !x.used && x.k === k); p.used = true; return p.w; });
+    out[0] = out[0][0].toLocaleUpperCase() + out[0].slice(1);
+    return { model, text: out.join(' ') + model.trim().slice(body.length) };
+  }
+  return null;
+}
+// (a grader's note in both languages, from a string of js/strings/engine.js)
+const both = (key, vars = {}) => {
+  const fill = (s) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, v), s);
+  return { en: fill(STRINGS[key][0]), he: fill(STRINGS[key][1]) };
+};
+export const orderNote = (model) => ({ code: 'order', ...both('orderNote', { model: `[[${model}]]` }) });
+
+// Stress-marked forms of a sentence's words, by the plain word (so a slip under stress is not blamed on a vowel rule).
+const plainWord = (w) => String(w).replace(/́/g, '').toLowerCase().replace(/[^\p{L}]/gu, '');
+const stressOf = (st) => new Map(String(st || '').split(/\s+/).filter(Boolean).map((w) => [plainWord(w), w]));
+const TSA = /ть?ся$/;
+const TSA_HEARD = /(?:ц|тс|тц|цц|тьс|тьц)[ая]$/;
+// The misspelled words of a word-by-word comparison (diffWords) for explainSlips, each with the word it should
+// have been and that word's stress-marked form. A word the letter comparison could not pair (нравица for
+// нравится: three letters apart) is paired with the word in the same place when both sentences have as many
+// words (RU-m3), or with the word written as -тся / -ться is heard.
+export function slipPairs(d, st = '') {
+  if (!d) return [];
+  const stressed = stressOf(st);
+  const pairs = d.target.filter((w) => w.typed).map((w) => ({ typed: w.typed, target: w.w }));
+  const lone = (w) => !w.ok && !w.typed && !w.letters && plainWord(w.w);
+  if (d.target.length === d.input.length) {
+    d.target.forEach((w, k) => { if (lone(w) && lone(d.input[k])) pairs.push({ typed: d.input[k].w, target: w.w }); });
+  } else {
+    const free = d.input.filter(lone);
+    for (const w of d.target.filter(lone)) {
+      const tw = plainWord(w.w);
+      if (!TSA.test(tw)) continue;
+      const k = free.findIndex((u) => TSA_HEARD.test(plainWord(u.w)) && plainWord(u.w).replace(TSA_HEARD, '') === tw.replace(TSA, ''));
+      if (k >= 0) pairs.push({ typed: free.splice(k, 1)[0].w, target: w.w });
+    }
+  }
+  return pairs.map((p) => ({ ...p, st: stressed.get(plainWord(p.target)) }));
+}
+
+// "My answer was right" under a wrong answer. In the spelling course a typed answer is judged letter by letter: a
+// word misspelled is nothing for a person to overrule — but an answer in words the course has, worded differently,
+// may be right (RU-2). (Reading aloud can still be misheard.) Never for a drill given back as it started.
+export function canOverrule({ course, correct, gaveUp = false, saidOther = null, unchanged = false, typedAnswer = false, spoken = false, answerIt = false, input = '' }) {
+  return !correct && !gaveUp && !saidOther && !unchanged && (typedAnswer || spoken || answerIt)
+    && !(course.script && typedAnswer && !allKnown(input, course.lexicon, course.lang));
+}
+// The item's note under the verdict. In the spelling course it is mostly about the item's spelling: under a wrong
+// typed answer it is shown only when a word was misspelled (letters marked, or a rule named), not for words left
+// out, added or put in another order (RU-2). Everywhere else, always.
+export function noteFits({ course, correct, typedAnswer, diff, why = [] }) {
+  return !course.script || correct || !typedAnswer || !diff || diff.target.some((w) => w.letters) || why.length > 0;
+}
+
+// A message answered in the spelling course (RU-3). The model answer closest to what was written, word by word;
+// when it is close (at most about 40% of the words to change), the two compared word by word with the rules the
+// misspellings break; and each written word the course does not have that is a letter or two from one it has
+// ("дама → дома?"). → { model, diff, slips, flags: [{ typed, word }] }, or null for an empty answer.
+export function replyCheck(text, models, course, { unit = '' } = {}) {
+  const lang = course.lang;
+  const said = words(text, lang).split(' ').filter(Boolean);
+  if (!said.length) return null;
+  const wordGap = (a, b) => {
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  };
+  let best = null;
+  for (const m of (models || []).map((x) => (typeof x === 'string' ? { t: x } : x)).filter((x) => x?.t)) {
+    const ws = words(m.t, lang).split(' ').filter(Boolean);
+    const share = wordGap(said, ws) / Math.max(said.length, ws.length);
+    if (!best || share < best.share) best = { m, share };
+  }
+  const out = { model: null, diff: null, slips: [], flags: spellingFlags(text, course, best?.m) };
+  if (best && best.share <= 0.4) {
+    out.model = best.m;
+    out.diff = diffWords(text, best.m.t, lang, { strict: true });
+    out.slips = explainSlips(course, slipPairs(out.diff, best.m.st), { unit });
+  }
+  return out;
+}
+// Written words the course does not have (and no name) that are one letter (two in a word of five letters or
+// more) from a word it has: the nearest, the closest model's word first. At most three.
+export function spellingFlags(text, course, model = null) {
+  const lex = course.lexicon;
+  if (!lex) return [];
+  const names = courseNames(course);
+  const modelWords = new Map(model ? tokens(model.t).map((x) => [x.w, x.raw]) : []);
+  const out = [];
+  for (const x of tokens(text)) {
+    const w = x.w;
+    if (w.length < 3 || lex.has(w) || lex.has(normalize(x.raw, course.lang)) || names.has(w) || modelWords.has(w)) continue;
+    if (!x.start && x.raw[0] !== x.raw[0].toLowerCase()) continue; // a name of the learner's own
+    const max = w.length >= 5 ? 2 : 1;
+    let pick = null;
+    for (const y of lex) {
+      if (Math.abs(y.length - w.length) > max) continue;
+      const d = distance(w, y);
+      if (d > max) continue;
+      const score = d - (modelWords.has(y) ? 0.5 : 0);
+      if (!pick || score < pick.score) pick = { y, score };
+    }
+    if (pick) out.push({ typed: x.raw, word: modelWords.get(pick.y) || pick.y });
+    if (out.length >= 3) break;
+  }
+  return out;
+}
 // Nothing new is introduced in the last stretch of a session: there would be no time to practise it.
 const NEW_CUTOFF = 90000;
 // Saying a sentence known for three weeks or more — or answering a heard question about one — is timed:
@@ -69,6 +288,8 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
   let revealed = false; // the answer to the current step is on screen
   let micRefused = false; // permission denied or no microphone: say it aloud and check yourself instead
   let draft = ''; // typed text carried across a keyboard switch
+  // The pronunciation tip under a recording: once a session, for the first sentence it is about (ES-m1).
+  const tipNow = tipGate(course.lang);
   // Record what was already reached, so the summary announces only what this session earned.
   newMilestones({ course, cs, days: state.days, earned: state.milestones });
   const levelAtStart = levelInfo(cs.xp || 0).level;
@@ -480,11 +701,24 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
         session.finishReply(current, { rating });
         advance();
       };
+      // The models in the learner's gender where a model has one (data/FORMAT.md `g`), with the learner's own name.
+      const models = modelsFor(r.models, session.me).map((m) => ({ ...m, t: withName(m.t, course, session.me) }));
+      // The spelling course (RU-3): what was written against the closest model, word by word, with the rule each
+      // misspelling breaks, and the words the course does not have that are a letter or two from one it has. The
+      // learner still rates the answer: the app cannot judge a free answer, only its spelling.
+      const check = text && course.script ? replyCheck(text, models, course, { unit: unit.id }) : null;
+      const tlSpan = (...kids) => h('span.tl', { lang: course.lang, dir: 'ltr' }, ...kids);
       const rows = [
-        text ? h('div.fb-yours', h('span.fb-k', t('replyYours')), ' ', h('bdi', tl(text, course))) : h('p.hint', t('replyEmpty')),
+        !text ? h('p.hint', t('replyEmpty'))
+          : check?.diff ? h('div.fb-yours', h('span.fb-k', t('replyYours')), ' ', tlSpan(line(check.diff.input, 'span.miss')))
+            : h('div.fb-yours', h('span.fb-k', t('replyYours')), ' ', h('bdi', tl(text, course))),
+        check?.diff ? h('div.fb-answer.rp-closest', h('span.fb-k', t('replyClosest')), ' ', tlSpan(line(check.diff.target, 'mark')), playBtn({ t: check.model.t }, course)) : null,
+        ...(check?.slips || []).map((w) => h('div.fb-why', ...rich(w.text[ui], course))),
+        check?.flags.length ? h('div.fb-why.rp-flags', h('span.fb-k', t('replyCheckWords')), ' ',
+          check.flags.flatMap((f, i) => [i ? ', ' : '', h('bdi', tl(`${f.typed} → ${f.word}?`, course))])) : null,
         h('div.fb-replies.rp-models', h('span.fb-k', t('replyModels')),
-          r.models.slice(0, 3).map((m) => h('div.rp-model',
-            h('div.rp-model-t', h('bdi', tl(withName(m.t, course, session.me), course, 'b')), m[ui] || m.en ? h('div.sub', m[ui] || m.en) : null),
+          models.slice(0, 3).map((m) => h('div.rp-model',
+            h('div.rp-model-t', h('bdi', tl(m.t, course, 'b')), m[ui] || m.en ? h('div.sub', m[ui] || m.en) : null),
             playBtn({ t: m.t }, course)))),
         text ? h('p.hint', t('replyHint')) : null,
       ];
@@ -497,7 +731,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
             b.disabled = true;
             extra.textContent = t('thinking');
             try {
-              const item = { t: r.models[0].t, en: `${r.task?.en || ''} (a reply to: "${msg.t}")` };
+              const item = { t: models[0].t, en: `${r.task?.en || ''} (a reply to: "${msg.t}")` };
               extra.replaceChildren(...mixed(await explainMistake({ course, item, answer: text, ex: 'reply', ui }), course));
             } catch (e) {
               const [key, detail] = aiProblem(e);
@@ -614,7 +848,8 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
         break;
       }
       case 'read-aloud':
-        speakEx(t('readAloud'), h('div.big-tl', tl(item.t, course)), [item.t], { pronouns: false });
+        // (ru35 "г. Хайфа" read as "город Хайфа": the words it is read as count, RU-7)
+        speakEx(t('readAloud'), h('div.big-tl', tl(item.t, course)), readAloudTargets(item), { pronouns: false });
         break;
       case 'transform': {
         // A pattern drill (B12): the sentence to start from, heard and shown, and what to change in it; the
@@ -691,7 +926,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
 
   // prompt: the English meaning the pronoun rule reads (the item's, unless given); drill: a transformation;
   // gap: the word a gap stands for (cloze), so that a gap typed alone is checked in its sentence.
-  function typed(label, promptNode, targets, hintable, { pronouns = true, anyNumber = false, answerIt = false, prompt = null, drill = false, gap = '' } = {}) {
+  function typed(label, promptNode, listed, hintable, { pronouns = true, anyNumber = false, answerIt = false, prompt = null, drill = false, gap = '' } = {}) {
     const input = h('input.answer', {
       type: 'text', lang: course.lang, dir: 'ltr', autocomplete: 'off', autocapitalize: 'off',
       autocorrect: 'off', spellcheck: false, enterKeyHint: 'done', maxLength: 300, 'aria-label': label,
@@ -717,15 +952,28 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
       const punct = course.script ? { course, unit: step.item.unit } : null;
       const filled = gap && punct ? filledGap(step.item.t, gap, input.value, course.lang) : null;
       const alone = !!filled && filled !== input.value.trim();
+      // A detail of the learner's own life (About me: a city, an age, a job) may stand in for the item's (ES-1).
+      const about = !drill && !gap && OWN_EX.includes(step.ex) ? aboutMe(answerIt ? (step.accept || step.replies || []) : [step.item], course, session.me, [input.value]) : null;
       // In a literacy course spelling is the skill: no slip is waved through as a typo. In a drill that starts
       // from a number in digits, the digits are what is to change: typed again, they do not count as the words.
       const opts = {
-        lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: prompt ?? (answerIt ? '' : step.item.en), anyNumber,
-        ownName: !step.item.x && step.ex !== 'dictation', slots: answerIt, hyphens: true, ...(drill ? drillGrading(step.item) : {}),
+        lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: prompt ?? (answerIt ? '' : step.item.en), anyNumber: anyNumber || !!about?.anyNumber,
+        ownName: !step.item.x && step.ex !== 'dictation', slots: answerIt || !!about?.slots, hyphens: true, ...(drill ? drillGrading(step.item) : {}),
       };
-      const r = unchanged ? { result: 'wrong' }
+      const targets = about?.targets.length ? [...listed, ...about.targets] : listed;
+      let r = unchanged ? { result: 'wrong' }
         : alone ? gapPunct(checkTyped(input.value, targets, opts), step.item.t, filled, punct)
           : checkTyped(input.value, targets, { ...opts, punct });
+      // The spelling course: the very words of a model answer in another order are right, with a note naming the
+      // model's order (RU-2) — checked as that sentence, so its commas and capitals still count.
+      if (course.script && r.result === 'wrong' && !unchanged && !alone && !answerIt && !drill) {
+        const re = reordered(input.value, targets, course);
+        const again = re ? checkTyped(input.value, [re.text], { ...opts, punct }) : null;
+        if (again && again.result !== 'wrong') {
+          const order = orderNote(re.model);
+          r = { ...again, note: again.note ? { ...again.note, en: `${order.en} ${again.note.en}`, he: `${order.he} ${again.note.he}` } : order };
+        }
+      }
       const correct = r.result !== 'wrong';
       input.disabled = true;
       if (answerIt && !correct && allKnown(input.value, course.lexicon, course.lang) && !nearMiss(input.value, targets, course.lang, { question: step.item.t })) {
@@ -790,7 +1038,11 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
         mic.classList.remove('live');
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
         const said = prompt ?? (answerIt ? '' : step.item.en);
-        const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { pronouns, prompt: said, anyNumber, ownName: !step.item.x, slots: answerIt });
+        // A detail of the learner's own life (About me) may stand in for the item's (ES-1).
+        const about = OWN_EX.includes(step.ex) ? aboutMe(answerIt ? (step.accept || step.replies || []) : [step.item], course, session.me, guesses) : null;
+        const heardTargets = about?.targets.length ? [...targets, ...about.targets] : targets;
+        const lifeOpts = { anyNumber: anyNumber || !!about?.anyNumber, slots: answerIt || !!about?.slots };
+        const r = checkSpoken(guesses, heardTargets, course.lang, course.lexicon, { pronouns, prompt: said, anyNumber: lifeOpts.anyNumber, ownName: !step.item.x, slots: lifeOpts.slots });
         // A drill said as it started (heard as its starting sentence).
         const drill = step.ex === 'transform';
         const unchanged = drill && !r.ok && checkSpoken([r.heard], [step.item.from], course.lang, course.lexicon, { pronouns, prompt: '', ownName: !step.item.x }).ok;
@@ -831,7 +1083,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
         const slow = timed && r.ok && !step.spokenOnce && (firstSound || tapped) - step.shownAt > SLOW_MS;
         // The grader's line for what was heard: a polite word added to a right answer, or a sound the
         // language tells apart that was missed (caro for carro).
-        const g = r.heard ? checkTyped(r.heard, targets, { lang: course.lang, lexicon: course.lexicon, typos: false, pronouns, prompt: said, anyNumber, ownName: !step.item.x, slots: answerIt }) : {};
+        const g = r.heard ? checkTyped(r.heard, heardTargets, { lang: course.lang, lexicon: course.lexicon, typos: false, pronouns, prompt: said, anyNumber: lifeOpts.anyNumber, ownName: !step.item.x, slots: lifeOpts.slots }) : {};
         feedback({ correct: r.ok, rating: r.ok ? (step.spokenOnce || step.peeked || slow ? 2 : 3) : 1, input: r.heard, spoken: !answerIt, answerIt, heardIt: answerIt, slow, why: r.ok ? null : unchanged ? { en: t('drillSame'), he: t('drillSame') } : g.why, note: r.ok ? g.note : null, unchanged });
       }).catch((e) => {
         if (listening !== mine) return;
@@ -886,7 +1138,8 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     // After a sentence was said: record yourself and compare with the model (js/record.js, B6; null where
     // recording is not possible).
     const said = spoken || ['speak', 'read-aloud'].includes(current.ex) || (current.ex === 'transform' && current.how === 'speak');
-    const rec = said ? recordButton({ text: item.t, lang: course.lang, rate: state.settings.rate }) : null;
+    // (the language's pronunciation tip once a session, under the first sentence it is about: ES-m1)
+    const rec = said ? recordButton({ text: item.t, lang: course.lang, rate: state.settings.rate, tip: canRecord() && tipNow(item.t) }) : null;
     const d = compared ? diffWords(input, near && best ? best : named(item, item.t), course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
     // One line under the verdict, as the grader gave it.
     const graderLine = (x) => (x && (x[ui] || x.en) ? rich(x[ui] || x.en, course) : null);
@@ -929,9 +1182,8 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     if (slow) rows.push(h('p.hint', t('startSooner')));
     // In the spelling course a misspelling is explained by the rule it breaks, in one line.
     // Each misspelled word with its stress-marked form, so a slip under stress is not blamed on a vowel rule.
-    const stressed = new Map((item.st || '').split(/\s+/).map((w) => [w.replace(/[\u0301]/g, '').toLowerCase().replace(/[^\p{L}]/gu, ''), w]));
-    const why = !correct && d ? explainSlips(course, d.target.filter((w) => w.typed)
-      .map((w) => ({ typed: w.typed, target: w.w, st: stressed.get(w.w.toLowerCase().replace(/[^\p{L}]/gu, '')) })), { unit: item.unit }) : [];
+    // (a word the letter comparison could not pair — нравица for нравится — is paired by its place: slipPairs)
+    const why = !correct && d ? explainSlips(course, slipPairs(d, item.st), { unit: item.unit }) : [];
     // Words run together or split apart (незнаю, в месте): a word-by-word comparison cannot see them, so the
     // whole answer is compared too — each rule once, and only from its unit on. (A dropped hyphen is named
     // below, word by word.)
@@ -952,7 +1204,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
         }
       }
     }
-    if (item.n) rows.push(h('div.note', rich(item.n[ui], course)));
+    if (item.n && noteFits({ course, correct, typedAnswer, diff: d, why })) rows.push(h('div.note', rich(item.n[ui], course)));
 
     const rule = h('div.fb-rule', { hidden: true });
     const extra = h('div.fb-extra');
@@ -968,9 +1220,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     } else {
       pending = commit;
       const side = [];
-      // In the spelling course a typed answer is judged letter by letter: nothing for a person to overrule
-      // (reading aloud can still be misheard). Nor is a drill given back as it started (unchanged).
-      const overrulable = !correct && !gaveUp && !saidOther && !unchanged && (typedAnswer || spoken || answerIt) && !(course.script && typedAnswer);
+      const overrulable = canOverrule({ course, correct, gaveUp, saidOther, unchanged, typedAnswer, spoken, answerIt, input });
       commit.settled = !overrulable;
       if (overrulable) {
         const b = h('button.btn.link', {
@@ -1066,7 +1316,8 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
       // What went wrong comes first: it is the one thing on this screen worth acting on.
       s.mistakes.length ? h('div.card',
         h('h3', t('toReview')),
-        h('ul.items', s.mistakes.map((it) => h('li', playBtn(it, course), h('div', tl(it.st || it.t, course, 'b'), h('div.sub', mean(it)))))),
+        // (the sentence and its meaning both with the learner's own name, where About me has one: DF-m5)
+        h('ul.items', s.mistakes.map((it) => h('li', playBtn(it, course), h('div', tl(named(it), course, 'b'), h('div.sub', mean(it)))))),
         // (the mistake notebook keeps them, with what was answered, for 30 days: B16. It takes the session's
         // place in the history, so that Back from it does not start another session.)
         h('button.btn.link.small.mk-from-summary', { type: 'button', onclick: () => location.replace('#/mistakes') }, t('mkOpen'))) : null,

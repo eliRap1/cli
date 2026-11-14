@@ -28,8 +28,21 @@ export const MIN_DAYS = 2, MAX_DAYS = 90;
 export const FIRST_DAYS = 2;
 // Share of known running words needed to open a text: for listening, and for reading (Russian).
 export const LISTEN_MIN = 0.95, READ_MIN = 0.98;
-// At most this share of a daily session goes to it (ROADMAP B1, Nation's strand of meaning-focused input).
-export const SHARE = 0.25;
+// At most this share of a daily session goes to it (ROADMAP B1, Nation's strand of meaning-focused input) — and
+// all the packages together stay within the engine's shared cap (js/engine.js PACKAGE_SHARE). With the cap, a
+// quarter left the connected share in weeks 3–8 at about 20%; 0.3 lifts it, measured (fix plan §0).
+export const SHARE = 0.3;
+// Steps planned in a session: two in ten minutes, one more for every five minutes beyond (a learner who practises
+// twenty minutes got the same two minutes of listening as one who practises ten, and ran out of texts: MEAS-4).
+export const stepsFor = (minutes = 10) => Math.max(2, Math.round((Number(minutes) || 10) / 5));
+// A text longer than the room a session has for listening would never be heard (Russian ru27–36, ruL033–040):
+// one may run over that room by up to this much when it is the session's only listening step (js/engine.js STRETCH).
+export const LONG_STEP = 1.4;
+// A story is heard again before it is due ("narrow listening": earlyListens) only to bring the day's listening up
+// to this share of the session — the ROADMAP's target for connected listening (§E: a fifth of practice). Early
+// re-listens filled every session's second step for the whole year, and new items paid for it: past the first
+// months the due re-listens alone keep the share (fix plan, measured).
+export const EARLY_UPTO = 0.2;
 // After the first re-listen, a story is heard a little faster: it is known, and real speech is faster.
 export const FASTER = 1.15;
 // Gist questions asked per re-listen (rotating through the story's questions); a library text asks up to three.
@@ -169,6 +182,8 @@ function knownIndex(course, cs) {
     for (const s of [it.t, ...(it.alt || []), ...(it.hom || [])]) add(items, s);
   }
   for (const it of course.transfer || []) if (!cs || cs.intro?.[it.id]) for (const s of [it.t, ...(it.alt || [])]) add(items, s);
+  // International words (pizza, taxi) are understood without being taught, as the validator counts them (IP-2).
+  for (const w of course.intl || []) add(items, w);
   const bySrc = new Map(), count = new Map(), names = new Set();
   for (const src of sources(course)) {
     for (const l of src.lines) if (l.who) add(names, l.who);
@@ -183,14 +198,25 @@ function knownIndex(course, cs) {
   return out;
 }
 
-// The words of a text, each marked when it is written as a name (a capital after the first word of its sentence).
+// The words of a text, each marked when it is written as a name (a capital after the first word of its sentence,
+// or after an elided article or preposition, wherever it stands: d'Emma, l'Italie, dell'Italia — the elision
+// itself takes the sentence's capital, so a capital after it is the name's own: Known #3).
 function wordsWithNames(text, course) {
   const out = [];
   const german = course.lang.startsWith('de');
+  const isName = (w) => !german || !course.lexicon?.has(w);
   for (const sentence of String(text).split(/(?<=[.!?…])\s+/)) {
     sentence.split(/\s+/).filter(Boolean).forEach((tok, i) => {
       const cap = i > 0 && /^\p{Lu}/u.test(tok.replace(/^[^\p{L}]+/u, ''));
-      for (const w of tokens(tok, course.lang)) out.push({ w, name: cap && (!german || !course.lexicon?.has(w)) });
+      const parts = tok.split(/['’]/);
+      if (parts.length > 1) {
+        parts.forEach((part, k) => {
+          const named = k > 0 ? /^\p{Lu}/u.test(part) : cap && parts.length === 1;
+          for (const w of tokens(part, course.lang)) out.push({ w, name: named && isName(w) });
+        });
+        return;
+      }
+      for (const w of tokens(tok, course.lang)) out.push({ w, name: cap && isName(w) });
     });
   }
   return out;
@@ -383,41 +409,57 @@ export function stepFor(course, cs, src, { rate = 1 } = {}) {
   return { kind, id: src.id, ms: est, timeKind: course.script ? 'reading' : 'listen', maxMs: capMs(kind, est) };
 }
 
-// What to hear in a session, within budgetMs: listen cards that are due (most forgotten first), then a
-// text not heard yet, then — when `early` and room is left — a story heard again before it is due.
-// The second step goes later in the session, so the listening is not one block.
-export function planListening(course, cs, now, { budgetMs = Infinity, rate = 1, skip = new Set(), early = true, max = 2, at } = {}) {
+// What to hear in a session, within budgetMs: a text not heard yet (one a session, the first in teaching order),
+// then the listen cards that are due (most forgotten first), then — when `early` and room is left — a story heard
+// again before it is due. An unread text comes first: after the due re-listens it rarely fitted, and half the
+// library was never heard (MEAS-3). A step longer than the room may still come when it is the only one
+// (LONG_STEP: `stretch`), and then nothing else does. The second step goes later in the session, so the
+// listening is not one block.
+export function planListening(course, cs, now, { budgetMs = Infinity, rate = 1, skip = new Set(), early = true, earlyUpto = Infinity, max = 2, at } = {}) {
   const picks = [];
   const seen = new Set(skip);
-  let left = budgetMs;
+  let left = budgetMs, alone = false;
   const take = (src) => {
-    if (picks.length >= max || seen.has(src.id)) return;
+    if (alone || picks.length >= max || seen.has(src.id)) return;
     const st = stepFor(course, cs, src, { rate });
-    if (st.ms > left) return;
     seen.add(src.id);
+    if (st.ms > left) {
+      if (picks.length || !(st.ms <= LONG_STEP * left)) return;
+      alone = true;
+      picks.push({ ...st, stretch: true });
+      return;
+    }
     left -= st.ms;
     picks.push(st);
   };
+  for (const src of unreadTexts(course, cs)) {
+    take(src);
+    if (picks.length) break;
+  }
   for (const src of dueListens(course, cs, now)) take(src);
-  // One new text a session at most: it is the longer step.
-  const fresh = unreadTexts(course, cs);
-  if (fresh.length && picks.every((p) => p.kind !== 'text')) take(fresh[0]);
-  if (early) for (const src of earlyListens(course, cs, now)) take(src);
+  if (early) {
+    for (const src of earlyListens(course, cs, now)) {
+      if (picks.reduce((a, p) => a + p.ms, 0) >= earlyUpto) break;
+      take(src);
+    }
+  }
   return picks.map((p, i) => ({ ...p, at: at ?? (i === 0 ? undefined : 'later') }));
 }
 
 // ── The daily slot and the filler (js/registry.js) ──────────────────────────
-// Slot: after the warm-up, at most a quarter of the session, never on a day that has a new story (the
-// story is that day's connected listening), never in the three-minute catch-up, and with sound off only
-// in the literacy course (where the texts are read).
+// Slot: after the warm-up, within SHARE of the session (and the engine's shared cap), two steps in ten minutes
+// and one more for every five beyond (stepsFor), never in the three-minute catch-up, and with sound off only in
+// the literacy course (where the texts are read). Never on a day that has a new story — the story is that day's
+// connected listening — except in the literacy course, where a unit's new text is short and reading volume is
+// what the course is for.
 export function provideListening(ctx) {
   const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, story = null, tog = null, budgetMs = Infinity } = ctx;
   tagStory(ctx);
-  if (mode !== 'daily' || catchUp || story) return null;
+  if (mode !== 'daily' || catchUp) return null;
+  if (!course.script && (story || storyToday(cs, now))) return null;
   if (!course.script && tog && tog.audio === false) return null;
-  if (storyToday(cs, now)) return null;
   syncCards(course, cs);
-  const steps = planListening(course, cs, now, { budgetMs, rate: ctx.rate || 1, early: ctx.early !== false });
+  const steps = planListening(course, cs, now, { budgetMs, rate: ctx.rate || 1, early: ctx.early !== false, earlyUpto: EARLY_UPTO * (Number(ctx.minutes) || 10) * 60000, max: stepsFor(ctx.minutes) });
   if (!steps.length) return null;
   // The second step goes about 40% of the way through what is planned: apart from the first, and early
   // enough to be reached once retries and new items' first recalls have been slotted in before it.
@@ -437,25 +479,40 @@ export function tagStory(ctx) {
   }
 }
 
-// Filler, when the day's plan has run out: the listen card due soonest (heard again, also early), else a
-// text not heard yet — never something heard in the last two days (MIN_DAYS: the card just heard would
-// otherwise stay the soonest and come back every day) or already in this session.
+// Filler, when the day's plan has run out: the listen cards due soonest (heard again, also early), then texts
+// not heard yet — never something heard in the last two days (MIN_DAYS: the card just heard would otherwise stay
+// the soonest and come back every day) or already in this session. Also after the planned listening is done. Up
+// to FILL_STEPS, as far as the time left allows (the first always): the engine asks each filler once a session,
+// and with one re-listen a learner who had finished the course's items saw sessions end minutes early (fix plan:
+// Russian from month 8, Spanish at 20 minutes).
+export const FILL_STEPS = 2;
 export function fillListening(ctx) {
   const { course, cs, now = Date.now(), tog = null } = ctx;
   if (!course.script && tog && tog.audio === false) return null;
   syncCards(course, cs);
   const inSession = new Set((ctx.steps || []).map((s) => s.id).filter(Boolean));
   for (const s of ctx.session?.queue || []) if (s.id) inSession.add(s.id);
-  // One extra listen per session: once a story or a text is in it, the filler offers no more.
+  // (a listening step still waiting in the session comes first)
   const isListen = (s) => s && (s.kind === 'listen' || s.kind === 'text');
-  if ((ctx.steps || []).some(isListen) || (ctx.session?.queue || []).some(isListen)) return null;
+  if ((ctx.session?.queue || []).some(isListen)) return null;
   const cards = cs.ext?.[PKG]?.cards || {};
   const rested = dayStart(now) - (MIN_DAYS - 1) * DAY;
   const soonest = sources(course)
     .filter((s) => cards[s.id] && heard(cs, s) && lastHeard(cs, s.id) < rested && !inSession.has(s.id))
-    .sort((a, b) => cards[a.id].due - cards[b.id].due)[0];
-  const src = soonest || unreadTexts(course, cs).find((s) => !inSession.has(s.id));
-  return src ? stepFor(course, cs, src, { rate: ctx.rate || 1 }) : null;
+    .sort((a, b) => cards[a.id].due - cards[b.id].due);
+  const list = [...soonest, ...unreadTexts(course, cs).filter((s) => !inSession.has(s.id))];
+  // (the time left, when the session keeps it: its minutes less what has been spent)
+  const spent = ctx.session?.stats?.elapsed, total = Number(ctx.minutes) * 60000;
+  let left = total > 0 && Number.isFinite(spent) ? total - spent : Infinity;
+  const out = [];
+  for (const src of list) {
+    if (out.length >= FILL_STEPS) break;
+    const st = stepFor(course, cs, src, { rate: ctx.rate || 1 });
+    if (out.length && st.ms > left) break;
+    left -= st.ms;
+    out.push(st);
+  }
+  return out.length ? (out.length === 1 ? out[0] : out) : null;
 }
 
 export const LISTEN_SLOT = { priority: 10, maxShare: SHARE, provide: provideListening, fill: fillListening };

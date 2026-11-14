@@ -58,7 +58,7 @@ export default {
   sndWas: ['It was', 'זה היה'],
   sndNext: ['Next', 'הבא'],
   sndScore: ['{ok} of {n} right', '{ok} נכונות מתוך {n}'],
-  sndMixed: ['Mixed up this time', 'התבלבלו הפעם'],
+  sndMixed: ['Mixed up this time', 'התבלבלתם הפעם'],
   sndPlayed: ['Played', 'מה הושמע'],
   sndChosen: ['You chose', 'מה בחרתם'],
   sndMasteredNow: ['That is two different days at 90% or more: from now on this pair comes once a month.',

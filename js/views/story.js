@@ -8,7 +8,7 @@
 import { h, icon, tl, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime } from '../store.js';
-import { COURSES } from '../courses.js';
+import { COURSES, lineTargets } from '../courses.js';
 import { completeStory, storyUnlocked } from '../engine.js';
 import { speak, stopSpeaking, canRecognize, recognize, speakerVoice } from '../tts.js';
 import { recordButton, shadowLines as shadowAll } from '../record.js';
@@ -313,7 +313,7 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
       log.append(row);
       row.scrollIntoView({ block: 'nearest' });
       said++;
-      const ok = await yourLine(l, status, foot2, mine);
+      const ok = await yourLine(l, n, status, foot2, mine);
       if (mine !== token) return;
       if (ok) right++;
       row.replaceChildren(h('span.story-who', who), h('span.story-text', h('bdi', tl(l.t, course)), h('span.sub', pick(l))));
@@ -332,7 +332,12 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
   // One line of the learner's: said into the microphone (one free retry), or said aloud and checked by the
   // learner against the line, which is shown first. A part played from the Talk tab starts before the text
   // has been on screen at all: a verdict on a line not seen would be a guess, and so would its score.
-  function yourLine(l, status, foot2, mine) {
+  // The line is right in every wording the course takes for it: its own listed ones (`alt`) and, where it is
+  // practised as a sentence of the learner's own, the other wordings found for it (js/courses.js) — never
+  // with the learner's name in it (the line is the character's). After the second miss the line is shown with
+  // what was heard, and the learner says whether they had it: a recogniser that misheard twice must not fail it.
+  function yourLine(l, n, status, foot2, mine) {
+    const targets = lineTargets(course, unit, n);
     return new Promise((resolve) => {
       status.className = 'heard';
       status.textContent = '';
@@ -375,12 +380,12 @@ export function renderStory({ unit, course, body, foot, audio, setEnter, done, w
             listening = null;
             mic.classList.remove('live');
             if (!guesses.length) { status.textContent = t('heardNothing'); return; }
-            const r = checkSpoken(guesses, [l.t], course.lang, course.lexicon);
+            const r = checkSpoken(guesses, targets, course.lang, course.lexicon, { prompt: l.en, ownName: false });
             if (r.ok) { status.textContent = ''; finish(true); return; }
             tries++;
+            if (tries >= 2) { showLine(`${t('heard')} "${r.heard}"`); return; }
             status.className = 'heard retry';
             status.textContent = t('heardRetry', { heard: r.heard });
-            if (tries >= 2) finish(false);
           }).catch((e) => {
             if (listening !== rec || mine !== token) return;
             listening = null;

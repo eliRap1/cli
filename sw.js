@@ -28,8 +28,10 @@ const FILES = [
   'data/tracks.js',
 ];
 
+// (cache: 'reload' — each file from the server itself, never an older copy from the browser's HTTP cache: the
+// files cached here are what every launch is served until the next VERSION, so they must all be of this build)
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -39,24 +41,36 @@ self.addEventListener('activate', (e) => {
       .then(() => self.clients.claim()));
 });
 
-// Network first (so updates arrive when online), cache as the offline fallback.
+// Cache first (PROD-3): the app opens at once, also on a stalled network ("lie-fi", where network first waited
+// 4 s for every file: about 22 s to Home), from the files of this VERSION — all cached together when it was
+// installed. Updates come as a new VERSION: the browser checks sw.js at every launch, caches the new build whole
+// and switches to it, so the next launch has it. A file is never refreshed on its own in the background: on a
+// weak network some refreshes would land and others not, and a mix of two builds can stop the app from starting
+// (a module that imports what an older one does not export); refreshing every file at every launch would also
+// download the whole app again each time, on a phone's data.
+// Only the page itself is asked of the network first, and for at most a second.
+const PAGE_WAIT = 1000;
+const fromCache = (request) => caches.match(request, { ignoreSearch: true });
+
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // Network first so updates arrive, but a stalled connection falls back to the cache after 4 seconds.
-  const fresh = fetch(e.request);
-  const patient = new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('slow')), 4000);
-    fresh.then((r) => { clearTimeout(timer); resolve(r); }, (err) => { clearTimeout(timer); reject(err); });
-  });
-  e.respondWith(
-    patient
-      .then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put(e.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))));
+  if (e.request.mode === 'navigate') {
+    const fresh = fetch(e.request);
+    const soon = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('slow')), PAGE_WAIT);
+      fresh.then((r) => { clearTimeout(timer); if (r.ok) resolve(r); else reject(new Error(String(r.status))); }, (err) => { clearTimeout(timer); reject(err); });
+    });
+    fresh.catch(() => {}); // (a late failure after the cached page was served is no error)
+    e.respondWith(soon.catch(() => fromCache(e.request).then((hit) => hit || caches.match('index.html')).then((hit) => hit || fresh)));
+    return;
+  }
+  e.respondWith(fromCache(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+    // (a file this build did not cache: kept for the next time offline)
+    if (res.ok) {
+      const copy = res.clone();
+      caches.open(VERSION).then((c) => c.put(e.request, copy));
+    }
+    return res;
+  })));
 });
