@@ -157,7 +157,7 @@ export default [
     title: { en: 'At the shopping centre', he: 'בקניון' },
     lines: [
       { t: 'Shopping Sol: bem-vindo!', en: 'Sol Shopping Centre: welcome!', he: 'קניון סול: ברוכים הבאים!' },
-      { t: 'Você vai para a praia? A praia fica muito perto: segue em frente, e à direita.', en: 'Are you going to the beach? The beach is very near: go straight ahead, and to the right.', he: 'אתם הולכים לחוף? החוף קרוב מאוד: ישר, ואז ימינה.' },
+      { t: 'Você vai para a praia? A praia fica muito perto: siga em frente e à direita.', en: 'Are you going to the beach? The beach is very near: go straight ahead and then right.', he: 'אתם הולכים לחוף? החוף קרוב מאוד: ישר, ואז ימינה.' },
       { t: 'O banheiro fica à esquerda.', en: 'The bathroom is on the left.', he: 'השירותים משמאל.' },
       { t: 'O café fica à direita. Um café com leite: quatro reais.', en: 'The café is on the right. A coffee with milk: four reais.', he: 'בית הקפה מימין. קפה עם חלב: ארבעה ריאל.' },
       { t: 'Você não fala português? Tudo bem: o Pedro fala inglês.', en: 'You don\'t speak Portuguese? That\'s fine: Pedro speaks English.', he: 'אתם לא מדברים פורטוגזית? זה בסדר: פדרו מדבר אנגלית.' },
@@ -188,7 +188,7 @@ export default [
       { who: 'Dani', t: 'Meu nome é Dani.', en: 'My name is Dani.', he: 'קוראים לי דני.' },
       { who: 'Bia', t: 'Obrigada, Dani. Tchau, boa noite!', en: 'Thank you, Dani. Bye, good night!', he: 'תודה, דני. ביי, לילה טוב!' },
     ],
-    gloss: { pousada: { en: 'guesthouse, small hotel', he: 'בית הארחה, מלון קטן' }, quarto: { en: 'room (bedroom)', he: 'חדר (חדר שינה)' } },
+    gloss: { pousada: { en: 'guesthouse, small hotel', he: 'בית הארחה, מלון קטן' }, quarto: { en: 'room (bedroom)', he: 'חדר (חדר שינה)' }, cem: { en: 'a hundred', he: 'מאה' }, 'café': { en: 'here: breakfast (café da manhã) — com café: with breakfast', he: 'כאן: ארוחת בוקר (café da manhã) — com café: כולל ארוחת בוקר' } },
     questions: [
       { q: { en: 'What does Dani want?', he: 'מה דני רוצה?' }, options: [{ en: 'A room for two', he: 'חדר לשניים' }, { en: 'A table for two', he: 'שולחן לשניים' }, { en: 'Two coffees', he: 'שני קפה' }], answer: 0, lines: [1] },
       { q: { en: 'How much is it?', he: 'כמה זה עולה?' }, options: [{ en: 'Ten reais', he: 'עשרה ריאל' }, { en: 'A hundred reais, with breakfast', he: 'מאה ריאל, כולל ארוחת בוקר' }, { en: 'A hundred reais, without breakfast', he: 'מאה ריאל, בלי ארוחת בוקר' }], answer: 1, lines: [2, 4] },
@@ -222,7 +222,8 @@ export default [
       { q: { en: 'Why does Lia not get a pizza?', he: 'למה ליה לא מקבלת פיצה?' }, options: [{ en: 'There is no pizza', he: 'אין פיצה' }, { en: 'It is too expensive', he: 'זה יקר מדי' }, { en: 'She is not hungry', he: 'היא לא רעבה' }], answer: 0, lines: [6, 7] },
       { q: { en: 'Who pays the thirty reais?', he: 'מי משלם את שלושים הריאל?' }, options: [{ en: 'Lia', he: 'ליה' }, { en: 'They split it', he: 'הם מתחלקים' }, { en: 'Dani — Lia has no money', he: 'דני — לליה אין כסף' }], answer: 2, lines: [10, 11, 12] },
     ],
-  },  {
+  },
+  {
     id: 'ptL010',
     after: 'pt11',
     level: 2,
@@ -253,11 +254,11 @@ export default [
     title: { en: 'Júlia\'s family', he: 'המשפחה של ז׳וליה' },
     lines: [
       { who: 'Júlia', t: 'Oi! Eu me chamo Júlia. A minha família é grande!', en: 'Hi! My name is Júlia. My family is big!', he: 'היי! קוראים לי ז׳וליה. המשפחה שלי גדולה!' },
-      { who: 'Júlia', t: 'O meu pai se chama João. Ele tem sessenta e dois anos.', en: 'My father is called João. He\'s sixty-two.', he: 'אבא שלי נקרא ז׳ואאו. הוא בן שישים ושתיים.' },
-      { who: 'Júlia', t: 'A minha mãe se chama Teresa. Ela é de Portugal!', en: 'My mother is called Teresa. She\'s from Portugal!', he: 'אמא שלי נקראת תרזה. היא מפורטוגל!' },
+      { who: 'Júlia', t: 'O meu pai se chama João. Ele tem sessenta e dois anos.', en: 'My father is called João. He\'s sixty-two.', he: 'לאבא שלי קוראים ז׳ואאו. הוא בן שישים ושתיים.' },
+      { who: 'Júlia', t: 'A minha mãe se chama Teresa. Ela é de Portugal!', en: 'My mother is called Teresa. She\'s from Portugal!', he: 'לאמא שלי קוראים תרזה. היא מפורטוגל!' },
       { who: 'Júlia', t: 'Os meus pais moram em Recife.', en: 'My parents live in Recife.', he: 'ההורים שלי גרים ברסיפה.' },
       { who: 'Júlia', t: 'Eu tenho um irmão e uma irmã.', en: 'I have a brother and a sister.', he: 'יש לי אח ואחות.' },
-      { who: 'Júlia', t: 'O meu irmão se chama Caio. Ele é casado e tem três filhos.', en: 'My brother is called Caio. He\'s married and has three children.', he: 'אחי נקרא קאיו. הוא נשוי ויש לו שלושה ילדים.' },
+      { who: 'Júlia', t: 'O meu irmão se chama Caio. Ele é casado e tem três filhos.', en: 'My brother is called Caio. He\'s married and has three children.', he: 'לאח שלי קוראים קאיו. הוא נשוי ויש לו שלושה ילדים.' },
       { who: 'Júlia', t: 'A minha irmã, a Bruna, mora em São Paulo. Ela não é casada.', en: 'My sister, Bruna, lives in São Paulo. She\'s not married.', he: 'אחותי, ברונה, גרה בסאו פאולו. היא לא נשואה.' },
       { who: 'Júlia', t: 'E o Rex? O Rex é o cachorro! Ele tem doze anos.', en: 'And Rex? Rex is the dog! He\'s twelve.', he: 'ורקס? רקס הוא הכלב! הוא בן שתים־עשרה.' },
       { who: 'Júlia', t: 'E eu? Tenho trinta anos, não sou casada e não tenho filhos.', en: 'And me? I\'m thirty, I\'m not married and I don\'t have children.', he: 'ואני? אני בת שלושים, לא נשואה ואין לי ילדים.' },
@@ -472,7 +473,8 @@ export default [
       { q: { en: 'Where is the cash machine?', he: 'איפה הכספומט?' }, options: [{ en: 'In the pharmacy', he: 'בבית המרקחת' }, { en: 'In the supermarket', he: 'בסופרמרקט' }, { en: 'In the bar near the beach', he: 'בבר ליד הים' }], answer: 1, lines: [4] },
       { q: { en: 'Where can you find cheese bread?', he: 'איפה אפשר למצוא לחמניות גבינה?' }, options: [{ en: 'In the kitchen', he: 'במטבח' }, { en: 'At the beach', he: 'בחוף' }, { en: 'At a bakery near the flat', he: 'במאפייה ליד הדירה' }], answer: 2, lines: [5] },
     ],
-  },  {
+  },
+  {
     id: 'ptL020',
     after: 'pt21',
     level: 3,
@@ -504,7 +506,7 @@ export default [
     kind: 'notice',
     title: { en: 'Today\'s deals', he: 'המבצעים של היום' },
     lines: [
-      { t: 'Atenção, clientes do Supermercado Bom Preço!', en: 'Attention, Bom Preço Supermarket customers!', he: 'תשומת לב, לקוחות סופרמרקט בום פרסו!' },
+      { t: 'Atenção, clientes do Supermercado Bom Preço!', en: 'Attention, Bom Preço Supermarket customers!', he: 'לתשומת לב לקוחות סופרמרקט בום פרסו!' },
       { t: 'Hoje o tomate tá muito barato: três reais o quilo!', en: 'Today tomatoes are very cheap: three reais a kilo!', he: 'היום העגבניות זולות מאוד: שלושה ריאל לקילו!' },
       { t: 'A banana tá cinco reais a dúzia, e a maçã, oito reais o quilo.', en: 'Bananas are five reais a dozen, and apples eight reais a kilo.', he: 'הבננות בחמישה ריאל לתריסר, והתפוחים בשמונה ריאל לקילו.' },
       { t: 'Meia dúzia de ovos: sete reais.', en: 'Half a dozen eggs: seven reais.', he: 'חצי תריסר ביצים: שבעה ריאל.' },
@@ -528,13 +530,13 @@ export default [
     kind: 'notice',
     title: { en: 'Announcements on the metro', he: 'הודעות ברכבת התחתית' },
     lines: [
-      { t: 'Próxima estação: Central. Pra descer, é à esquerda.', en: 'Next station: Central. To get off, it\'s on the left.', he: 'התחנה הבאה: סנטרל. הירידה בצד שמאל.' },
+      { t: 'Próxima estação: Central. Para descer, é à esquerda.', en: 'Next station: Central. To get off, it\'s on the left.', he: 'התחנה הבאה: סנטרל. הירידה בצד שמאל.' },
       { t: 'Atenção: hoje a Carioca não abre.', en: 'Attention: today Carioca station is closed.', he: 'לתשומת לבכם: היום תחנת קריוקה סגורה.' },
-      { t: 'Pra Carioca, desce na Central e pega o ônibus vinte e dois.', en: 'For Carioca, get off at Central and take bus twenty-two.', he: 'לקריוקה, רדו בסנטרל וקחו את אוטובוס עשרים ושתיים.' },
+      { t: 'Para a Carioca, desça na Central e pegue o ônibus vinte e dois.', en: 'For Carioca, get off at Central and take bus twenty-two.', he: 'לקריוקה, רדו בסנטרל וקחו את אוטובוס עשרים ושתיים.' },
       { t: 'O ponto do vinte e dois fica na segunda rua à direita.', en: 'The stop for the twenty-two is on the second street on the right.', he: 'התחנה של העשרים ושתיים נמצאת ברחוב השני מימין.' },
       { t: 'Hoje, a passagem do ônibus é grátis!', en: 'Today the bus fare is free!', he: 'היום הנסיעה באוטובוס בחינם!' },
       { t: 'Atenção: no metrô não pode fumar, e não pode comer.', en: 'Attention: on the metro you can\'t smoke, and you can\'t eat.', he: 'לתשומת לבכם: ברכבת התחתית אסור לעשן, ואסור לאכול.' },
-      { t: 'O próximo metrô pra Central? Daqui a pouco.', en: 'The next train to Central? In a moment.', he: 'הרכבת הבאה לסנטרל? עוד מעט.' },
+      { t: 'O próximo metrô para a Central? Daqui a pouco.', en: 'The next train to Central? In a moment.', he: 'הרכבת הבאה לסנטרל? עוד מעט.' },
       { t: 'Obrigado, e boa viagem!', en: 'Thank you, and have a good trip!', he: 'תודה, ונסיעה טובה!' },
     ],
     gloss: { 'estação': { en: 'station', he: 'תחנה (של רכבת)' }, 'grátis': { en: 'free (no charge)', he: 'בחינם' } },
@@ -598,7 +600,7 @@ export default [
     kind: 'message',
     title: { en: 'Where\'s the key?', he: 'איפה המפתח?' },
     lines: [
-      { who: 'Lucas', t: 'Bia, você viu a minha chave? Não acho ela!', en: 'Bia, have you seen my key? I can\'t find it!', he: 'ביה, ראית את המפתח שלי? אני לא מוצא אותו!' },
+      { who: 'Lucas', t: 'Bia, você viu a minha chave? Não sei onde ela tá!', en: 'Bia, have you seen my key? I don\'t know where it is!', he: 'ביה, ראית את המפתח שלי? אני לא יודע איפה הוא!' },
       { who: 'Bia', t: 'Vi ela ontem, na mesa da cozinha.', en: 'I saw it yesterday, on the kitchen table.', he: 'ראיתי אותו אתמול, על שולחן המטבח.' },
       { who: 'Lucas', t: 'Não tá lá… Me ajuda? Me liga!', en: 'It\'s not there… Help me? Call me!', he: 'הוא לא שם… תעזרי לי? תתקשרי אליי!' },
       { who: 'Bia', t: 'Não posso, estou no trabalho. Te ligo mais tarde!', en: 'I can\'t, I\'m at work. I\'ll call you later!', he: 'אני לא יכולה, אני בעבודה. אתקשר אליך אחר כך!' },
@@ -654,7 +656,7 @@ export default [
       { who: 'Paula', t: 'Hoje é sábado, e tem muita gente aqui!', en: 'Today is Saturday, and there are a lot of people here!', he: 'היום שבת, ויש פה המון אנשים!' },
       { who: 'Paula', t: 'O que está acontecendo na praia? Muita gente está dormindo…', en: 'What\'s going on at the beach? A lot of people are sleeping…', he: 'מה קורה בחוף? הרבה אנשים ישנים…' },
       { who: 'Paula', t: 'Ali, o Pedro e os amigos estão jogando futebol.', en: 'Over there, Pedro and his friends are playing football.', he: 'שם, פדרו והחברים שלו משחקים כדורגל.' },
-      { who: 'Paula', t: 'E o Zé, do quiosque, está vendendo água e cerveja.', en: 'And Zé, from the kiosk, is selling water and beer.', he: 'וזה, מהקיוסק, מוכר מים ובירה.' },
+      { who: 'Paula', t: 'E o Beto, do quiosque, está vendendo água e cerveja.', en: 'And Beto, from the kiosk, is selling water and beer.', he: 'ובטו, מהקיוסק, מוכר מים ובירה.' },
       { who: 'Paula', t: 'Uma família está esperando o ônibus com um cachorro… e o cachorro está dormindo!', en: 'A family is waiting for the bus with a dog… and the dog is asleep!', he: 'משפחה מחכה לאוטובוס עם כלב… והכלב ישן!' },
       { who: 'Paula', t: 'Marcos, você está me ouvindo?', en: 'Marcos, can you hear me?', he: 'מרקוס, אתה שומע אותי?' },
       { who: 'Marcos', t: 'Estou, sim, Paula! E você? O que você está fazendo agora?', en: 'Yes, I can, Paula! And you? What are you doing right now?', he: 'כן, פאולה! ואת? מה את עושה עכשיו?' },
@@ -664,7 +666,7 @@ export default [
     gloss: { jogando: { en: 'playing (a game)', he: 'משחקים (משחק)' }, vendendo: { en: 'selling', he: 'מוכר' } },
     questions: [
       { q: { en: 'What day is it?', he: 'איזה יום היום?' }, options: [{ en: 'Saturday', he: 'שבת' }, { en: 'Sunday', he: 'ראשון' }, { en: 'Monday', he: 'שני' }], answer: 0, lines: [1] },
-      { q: { en: 'What is Zé doing?', he: 'מה זה עושה?' }, options: [{ en: 'Playing football', he: 'משחק כדורגל' }, { en: 'Selling water and beer', he: 'מוכר מים ובירה' }, { en: 'Sleeping', he: 'ישן' }], answer: 1, lines: [4] },
+      { q: { en: 'What is Beto doing?', he: 'מה בטו עושה?' }, options: [{ en: 'Playing football', he: 'משחק כדורגל' }, { en: 'Selling water and beer', he: 'מוכר מים ובירה' }, { en: 'Sleeping', he: 'ישן' }], answer: 1, lines: [4] },
       { q: { en: 'Where is Paula at the end?', he: 'איפה פאולה בסוף?' }, options: [{ en: 'At the radio station', he: 'בתחנת הרדיו' }, { en: 'At the bus stop', he: 'בתחנת האוטובוס' }, { en: 'In the water', he: 'במים' }], answer: 2, lines: [9] },
     ],
   },
@@ -686,7 +688,7 @@ export default [
       { who: 'seu Jorge', t: 'Os meus amigos falam: "Jorge, que vida é essa?"', en: 'My friends say: "Jorge, what kind of life is that?"', he: 'החברים שלי אומרים: "ז׳ורז׳י, איזה מין חיים אלה?"' },
       { who: 'seu Jorge', t: 'Mas eu gosto muito da minha vida. E você? A que horas você se levanta?', en: 'But I really like my life. And you? What time do you get up?', he: 'אבל אני מאוד אוהב את החיים שלי. ואתם? באיזו שעה אתם קמים?' },
     ],
-    gloss: { 'todo mundo': { en: 'everyone, everybody', he: 'כולם' }, essa: { en: 'that (feminine)', he: 'הזאת' } },
+    gloss: { mundo: { en: 'todo mundo: everyone, everybody', he: 'todo mundo: כולם' }, essa: { en: 'that (feminine)', he: 'הזאת' } },
     questions: [
       { q: { en: 'What time does Jorge wake up?', he: 'באיזו שעה ז׳ורז׳י קם?' }, options: [{ en: 'At four in the morning', he: 'בארבע בבוקר' }, { en: 'At six', he: 'בשש' }, { en: 'At ten', he: 'בעשר' }], answer: 0, lines: [1] },
       { q: { en: 'When does he go home?', he: 'מתי הוא חוזר הביתה?' }, options: [{ en: 'At six', he: 'בשש' }, { en: 'At noon', he: 'בצהריים' }, { en: 'At nine at night', he: 'בתשע בלילה' }], answer: 1, lines: [6] },

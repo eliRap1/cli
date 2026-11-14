@@ -30,7 +30,7 @@ export default [
           'pt04:cafe_com_leite',
           {
             t: 'Eu queria um café com leite, por favor.',
-            alt: lead(['', 'Boa tarde! ', 'Oi, boa tarde! ', 'Oi! '], ['Eu queria um café com leite, por favor.', 'Queria um café com leite, por favor.', 'Me vê um café com leite, por favor.',
+            alt: lead(['', 'Boa tarde! ', 'Oi, boa tarde! ', 'Oi! ', 'Oi, tudo bem? '], ['Eu queria um café com leite, por favor.', 'Queria um café com leite, por favor.', 'Me vê um café com leite, por favor.',
               'Me dá um café com leite, por favor.', 'Vou querer um café com leite.', 'Eu vou querer um café com leite.', 'Pra mim, um café com leite.', 'Para mim, um café com leite.',
               'Quero um café com leite, por favor.', 'Eu quero um café com leite.', 'Um café com leite.', 'Eu queria um café com leite.', 'Queria um café com leite.',
               'Me vê um café com leite.', 'Eu queria um café.', 'Queria um café.', 'Um café com leite, por favor.', 'Um café com leite sem açúcar, por favor.',
@@ -40,8 +40,8 @@ export default [
           'pt10:pra_mim_suco',
           {
             t: 'Um suco de laranja, por favor.',
-            alt: lead(['', 'Boa tarde! ', 'Oi, boa tarde! ', 'Oi! '], ['Um suco de laranja, por favor.', 'Um suco de laranja.', 'Eu queria um suco de laranja, por favor.', 'Queria um suco de laranja.',
-              'Me vê um suco de laranja, por favor.', 'Me dá um suco de laranja.', 'Vou querer um suco de laranja.', 'Eu vou querer um suco de laranja.', 'Pra mim, um suco de laranja.',
+            alt: lead(['', 'Boa tarde! ', 'Oi, boa tarde! ', 'Oi! ', 'Oi, tudo bem? '], ['Um suco de laranja, por favor.', 'Um suco de laranja.', 'Eu queria um suco de laranja, por favor.', 'Queria um suco de laranja.',
+              'Me vê um suco de laranja, por favor.', 'Me vê um suco de laranja.','Me dá um suco de laranja.', 'Vou querer um suco de laranja.', 'Eu vou querer um suco de laranja.', 'Pra mim, um suco de laranja.',
               'Para mim, um suco de laranja.', 'Um suco de laranja sem açúcar, por favor.', 'Eu queria um suco de laranja sem açúcar.', 'Quero um suco de laranja.', 'Suco de laranja, por favor.']),
           },
         ],
@@ -55,9 +55,12 @@ export default [
         accept: [
           {
             t: 'Tá bom. Um café com leite, por favor.',
-            alt: lead(['', 'Tá bom. ', 'Tá. ', 'Tudo bem. ', 'Tá bom, ', 'Tudo bem, ', 'Então ', 'Sim, ', 'Pode ser. ', 'Claro! '], ['Um café com leite, por favor.', 'Um café com leite.',
+            alt: [...lead(['', 'Tá bom. ', 'Tá. ', 'Tudo bem. ', 'Tá bom, ', 'Tudo bem, ', 'Então ', 'Sim, ', 'Pode ser. ', 'Claro! '], ['Um café com leite, por favor.', 'Um café com leite.',
               'Eu queria um café com leite, por favor.', 'Eu queria um café com leite.', 'Queria um café com leite.', 'Me vê um café com leite, por favor.', 'Me vê um café com leite.',
               'Vou querer um café com leite.', 'Quero um café com leite.', 'Um café com leite sem açúcar.', 'Um café, por favor.', 'Um café.', 'Café com leite, por favor.']),
+              // (taking the coffee offered)
+              'Pode ser.', 'Sim, pode ser.', 'Tá bom, pode ser.', 'Sim, por favor.', 'Quero, sim.', 'Um café com leite, então.', 'Então um café com leite.',
+              'Ah, tá. Um café com leite, então.', 'Tá bom, pode ser um café com leite.'],
           },
           'pt04:cafe_com_leite',
           'pt10:eu_queria_um_cafe',
@@ -87,7 +90,7 @@ export default [
           },
           'pt10:so_isso',
           'pt10:so_isso_f',
-          { t: 'Só isso.', alt: ['É só isso.', 'Não, só isso.', 'Não, é só isso.', 'Não, obrigado.', 'Não, obrigada.', 'Só isso, por favor.', 'Não, só isso, obrigado.', 'Não, só isso, obrigada.', 'Só.', 'Não.', 'Não, mais nada.', 'Mais nada.', 'Nada, obrigado.', 'Nada, obrigada.'] },
+          { t: 'Só isso.', alt: ['É só isso.', 'Não, só isso.', 'Não, é só isso.', 'Não, obrigado.', 'Não, obrigada.', 'Não, obrigado, só isso.', 'Não, obrigada, só isso.', 'Só isso, por favor.', 'Não, só isso, obrigado.', 'Não, só isso, obrigada.', 'Só.', 'Não.', 'Não, mais nada.', 'Mais nada.', 'Nada, obrigado.', 'Nada, obrigada.'] },
         ],
         // that is all: straight to the price
         next: { 2: 5, 3: 5, 4: 5 },
@@ -130,7 +133,7 @@ export default [
         app: ['Nove reais.', 'Oito reais.'],
         task: { en: 'Pay, and say goodbye.', he: 'שלמו, ואמרו להתראות.' },
         accept: [
-          { t: 'Tá aqui. Até logo!', alt: [...goodbyes('Tá aqui. ', 'Aqui. ', 'Tá aqui, ', 'Aqui, ó. '), 'Tá aqui.', 'Aqui.', 'Aqui, ó.', 'Tá aqui, obrigado.', 'Tá aqui, obrigada.'] },
+          { t: 'Tá aqui. Até logo!', alt: [...goodbyes('Tá aqui. ', 'Aqui. ', 'Tá aqui, ', 'Aqui, ó. ', 'Aqui está. '), 'Tá aqui.', 'Aqui.', 'Aqui, ó.', 'Aqui está.', 'Tá aqui, obrigado.', 'Tá aqui, obrigada.'] },
           'pt10:ate_logo',
           'pt01:tchau',
           'pt01:obrigado',
@@ -153,11 +156,12 @@ export default [
           'pt14:a_senhora_pode',
           {
             t: 'Com licença, a senhora pode me ajudar?',
-            alt: lead(['', 'Com licença, ', 'Licença, ', 'Desculpa, ', 'Desculpe, ', 'Oi, ', 'Bom dia! ', 'Boa tarde! ', 'Bom dia, ', 'Boa tarde, '], ['A senhora pode me ajudar?',
-              'A senhora pode me ajudar, por favor?', 'Pode me ajudar?', 'Pode me ajudar, por favor?', 'A senhora me ajuda?', 'Preciso de ajuda.', 'Eu preciso de ajuda.',
-              'Posso perguntar uma coisa?']),
+            alt: [...lead(['', 'Com licença, ', 'Licença, ', 'Desculpa, ', 'Desculpe, ', 'Oi, ', 'Bom dia! ', 'Boa tarde! ', 'Bom dia, ', 'Boa tarde, ', 'Bom dia! Com licença, ',
+              'Boa tarde! Com licença, '], ['A senhora pode me ajudar?', 'A senhora pode me ajudar, por favor?', 'Pode me ajudar?', 'Pode me ajudar, por favor?', 'A senhora me ajuda?',
+              'Preciso de ajuda.', 'Eu preciso de ajuda.', 'Posso perguntar uma coisa?']),
+              'Com licença, senhora, pode me ajudar?', 'Bom dia, senhora. Pode me ajudar?'],
           },
-          'pt09:pode_me_ajudar',
+          // (not pt09:pode_me_ajudar: it takes "Você pode me ajudar?", and the role asks for a senhora)
           'pt10:com_licenca',
           'pt14:preciso_de_ajuda',
         ],
@@ -171,12 +175,15 @@ export default [
           {
             t: 'Como eu chego na praia?',
             alt: lead(['', 'A praia. ', 'É a praia. '], ['Como eu chego na praia?', 'Como chego na praia?', 'Como eu chego à praia?', 'Como eu faço pra chegar na praia?', 'Como faço pra chegar na praia?',
-              'Onde fica a praia?', 'Onde é a praia?', 'A praia fica perto?', 'A praia é longe?', 'A praia, por favor?', 'Eu vou pra praia. Fica perto?', 'Estou procurando a praia.', 'Tô procurando a praia.']),
+              'Onde fica a praia?', 'Onde é a praia?', 'A praia fica perto?', 'A praia é longe?', 'A praia, por favor?', 'Eu vou pra praia. Fica perto?', 'Estou procurando a praia.', 'Tô procurando a praia.',
+              'Como eu faço pra ir pra praia?', 'Como faço pra ir pra praia?', 'Como eu vou pra praia?', 'A praia é perto daqui?', 'A praia é longe daqui?', 'A praia fica longe?']),
           },
           {
             t: 'Como eu chego no centro?',
             alt: lead(['', 'O centro. '], ['Como chego no centro?', 'Como eu chego ao centro?', 'Como eu faço pra chegar no centro?', 'Como faço pra chegar no centro?', 'Onde fica o centro?', 'Onde é o centro?',
-              'O centro fica perto?', 'O centro é longe?', 'O centro, por favor?', 'Eu vou pro centro.', 'Estou procurando o centro.', 'Tô procurando o centro.', 'Como eu chego no centro da cidade?']),
+              'O centro fica perto?', 'O centro é longe?', 'O centro, por favor?', 'Eu vou pro centro.', 'Estou procurando o centro.', 'Tô procurando o centro.', 'Como eu chego no centro da cidade?',
+              'Como chego ao centro?', 'Como faço para chegar ao centro?', 'Como eu faço pra ir pro centro?', 'Como eu vou pro centro?', 'O centro é perto daqui?', 'O centro é longe daqui?',
+              'O centro fica longe?']),
           },
         ],
         // the centre: too far on foot, a bus
@@ -188,7 +195,7 @@ export default [
         task: { en: 'Ask whether you can walk there.', he: 'שאלו אם אפשר ללכת לשם ברגל.' },
         accept: [
           'pt21:da_pra_ir_a_pe',
-          { t: 'Dá pra ir a pé?', alt: lead(['', 'Então ', 'Que bom! ', 'É perto? '], ['Dá pra ir a pé?', 'Dá pra ir andando?', 'Posso ir a pé?', 'Eu posso ir a pé?', 'Dá pra ir a pé até lá?', 'Dá pra ir lá a pé?', 'A pé, dá?', 'Vou a pé?', 'Dá para ir a pé?']) },
+          { t: 'Dá pra ir a pé?', alt: lead(['', 'Então ', 'Que bom! ', 'É perto? '], ['Dá pra ir a pé?', 'Dá pra ir andando?', 'Posso ir a pé?', 'Eu posso ir a pé?', 'Dá pra ir a pé até lá?', 'Dá pra ir lá a pé?', 'A pé, dá?', 'Vou a pé?', 'Dá para ir a pé?', 'Posso ir andando?']) },
         ],
         model: 'Dá pra ir a pé?',
       },
@@ -203,7 +210,7 @@ export default [
             t: 'Desculpa, a senhora pode repetir mais devagar?',
             alt: lead(['', 'Desculpa, ', 'Desculpe, ', 'Como? ', 'Nossa! '], ['A senhora pode repetir mais devagar?', 'A senhora pode repetir, por favor?', 'A senhora pode repetir?', 'A senhora pode falar mais devagar?',
               'Pode repetir mais devagar?', 'Pode repetir mais devagar, por favor?', 'Mais devagar, por favor.', 'Fala mais devagar, por favor.', 'Fale mais devagar, por favor.', 'Não entendi.', 'Não entendi. Pode repetir?',
-              'Mais uma vez, por favor.', 'Mais uma vez, mais devagar.', 'Mais devagar.']),
+              'Mais uma vez, por favor.', 'Mais uma vez, mais devagar.', 'Mais devagar.', 'Não entendi. A senhora pode repetir?', 'Não entendi. A senhora pode repetir mais devagar?']),
           },
           'pt09:pode_repetir',
         ],
@@ -219,7 +226,12 @@ export default [
               'Vou reto e viro à direita na segunda rua?', 'Vou reto e viro na segunda à direita?', 'Reto e depois à direita?', 'Na segunda rua à direita?', 'Na segunda à direita?', 'A segunda rua à direita?',
               'Segunda rua à direita?', 'Reto e à direita?', 'Em frente e na segunda rua à direita?', 'Reto, segunda rua, à direita?', 'Reto, e na segunda rua, à direita.', 'Reto e na segunda à direita.',
               'Reto, na segunda rua à direita, e depois atravesso a avenida?', 'Reto, segunda rua à direita, e atravesso a avenida?', 'Segue reto, vira na segunda à direita e atravessa a avenida?',
-              'Reto, à direita na segunda rua, e atravesso a avenida?', 'Na segunda à direita, e depois a avenida?']),
+              'Reto, à direita na segunda rua, e atravesso a avenida?', 'Na segunda à direita, e depois a avenida?',
+              // (her own words, said back)
+              'Segue reto, na segunda rua vira à direita, depois atravessa a avenida?', 'Segue reto, na segunda rua vira à direita e atravessa a avenida?',
+              'Segue reto e na segunda rua vira à direita?', 'Vou reto, na segunda rua viro à direita e atravesso a avenida?', 'Vou reto, viro à direita na segunda rua e atravesso a avenida?',
+              'Sigo reto e viro à direita na segunda rua?', 'Reto, segunda rua à direita e depois a avenida?', 'Reto, segunda à direita e atravesso a avenida?',
+              'Em frente, segunda rua à direita, e atravesso a avenida?', 'Segunda à direita?']),
           },
           'pt23:vira_a_direita',
         ],
@@ -286,7 +298,7 @@ export default [
             t: 'Tá muito caro! Tem mais barato?',
             alt: lead(['', 'Nossa! ', 'Oito? ', 'Doze? ', 'Nossa, '], ['Tá muito caro! Tem mais barato?', 'Muito caro! Tem mais barato?', 'Tá caro demais! Tem mais barato?', 'Está muito caro! Tem mais barato?',
               'Tá muito caro! Tem algum mais barato?', 'Tá muito caro. Tem alguma coisa mais barata?', 'É muito caro! Tem mais barato?', 'Tá caro! Tem mais barato?', 'Que caro! Tem mais barato?',
-              'Tá muito caro. Não tem mais barato?', 'Muito caro. Não tem mais barato?']),
+              'Tá muito caro. Não tem mais barato?', 'Muito caro. Não tem mais barato?', 'Tá caro demais. Não tem mais barato?', 'Que caro! Não tem mais barato?']),
           },
           'pt22:tem_mais_barato',
           'pt22:ta_muito_caro',
@@ -295,20 +307,18 @@ export default [
       },
       {
         app: ['Mais barato não tem. Mas pra você, faço seis.', 'Mais barato não tem… Mas pra você, faço dez.'],
-        task: { en: 'Accept, and ask for a kilo — or two.', he: 'הסכימו, ובקשו קילו — או שניים.' },
+        // (two kilos and no other number: the total said later is for two)
+        task: { en: 'Accept, and ask for two kilos.', he: 'הסכימו, ובקשו שני קילו.' },
         accept: [
           {
-            slot: 'number',
-            t: 'Pode ser. Um quilo, por favor.',
-            alt: lead(['', 'Pode ser. ', 'Tá bom. ', 'Beleza. ', 'Então ', 'Fechado! ', 'Pode ser, ', 'Tá bom, ', 'Beleza, ', 'Ótimo! '], ['Um quilo, por favor.', 'Dois quilos, por favor.',
-              'Me vê um quilo, por favor.', 'Me vê dois quilos, por favor.', 'Me dá um quilo.', 'Me dá dois quilos.', 'Vou levar um quilo.', 'Vou levar dois quilos.', 'Vou querer um quilo.',
-              'Vou querer dois quilos.', 'Um quilo.', 'Dois quilos.', 'Me vê um quilo de tomate.', 'Me vê dois quilos de tomate.', 'Um quilo de tomate.', 'Dois quilos de tomate.',
-              'Um quilo de tomate, por favor.', 'Dois quilos de tomate, por favor.', 'Eu queria um quilo.', 'Eu queria dois quilos.', 'Vou levar dois.', 'Vou levar um.']),
+            t: 'Pode ser. Dois quilos, por favor.',
+            alt: lead(['', 'Pode ser. ', 'Tá bom. ', 'Beleza. ', 'Então ', 'Fechado! ', 'Pode ser, ', 'Tá bom, ', 'Beleza, ', 'Ótimo! '], ['Dois quilos, por favor.', 'Me vê dois quilos, por favor.',
+              'Me vê dois quilos.', 'Me dá dois quilos.', 'Vou levar dois quilos.', 'Vou querer dois quilos.', 'Dois quilos.', 'Me vê dois quilos de tomate.', 'Dois quilos de tomate.',
+              'Dois quilos de tomate, por favor.', 'Dois quilos de tomates, por favor.', 'Eu queria dois quilos.', 'Vou levar dois.', 'Dois, por favor.']),
           },
-          'pt22:um_quilo_de_tomate',
           'pt22:vou_levar_dois',
         ],
-        model: 'Pode ser. Um quilo, por favor.',
+        model: 'Pode ser. Dois quilos, por favor.',
       },
       {
         app: ['Mais alguma coisa?', 'Beleza. E o que mais?'],
@@ -318,7 +328,7 @@ export default [
           {
             t: 'E meia dúzia de ovos, por favor.',
             alt: lead(['', 'Sim, ', 'E ', 'Sim! '], ['Meia dúzia de ovos, por favor.', 'Meia dúzia de ovos.', 'Me vê meia dúzia de ovos.', 'Me dá meia dúzia de ovos.', 'Vou levar meia dúzia de ovos.',
-              'Vou querer meia dúzia de ovos.', 'Seis ovos, por favor.', 'Seis ovos.', 'Tem ovos?', 'Vocês têm ovos?', 'Eu queria meia dúzia de ovos.', 'Meia dúzia de ovos também.']),
+              'Vou querer meia dúzia de ovos.', 'Seis ovos, por favor.', 'Seis ovos.', 'Tem ovos?', 'Tem ovo?', 'Vocês têm ovos?', 'Eu queria meia dúzia de ovos.', 'Meia dúzia de ovos também.']),
           },
           {
             t: 'Só isso. Quanto fica tudo?',
@@ -333,7 +343,7 @@ export default [
         model: 'Meia dúzia de ovos, por favor.',
       },
       {
-        app: ['Ovos? Ih, hoje não tem mais.', 'Ovo hoje não tem mais, desculpa. Só no sábado.'],
+        app: ['Ovos? Ih, hoje não tem mais.', 'Ovo hoje não tem mais, desculpa. Só na quarta.'],
         task: { en: 'No eggs today. Say what a pity, and ask how much it all comes to.', he: 'אין היום ביצים. אמרו שחבל, ושאלו כמה זה יוצא בסך הכול.' },
         accept: [
           {
@@ -347,19 +357,19 @@ export default [
       },
       {
         // the price said fast, as at a busy stall
-        app: ['Deu dezoito e cinquenta.', 'Fica vinte e dois e cinquenta, tá?'],
+        app: ['Deu doze reais.', 'Fica vinte reais, tá?'],
         task: { en: 'That went by fast. Ask him to say it again.', he: 'זה עבר מהר. בקשו שיגיד את זה שוב.' },
         repair: true,
         accept: [
           'pt09:pode_repetir',
           'pt09:como',
-          { t: 'Como? Quanto deu?', alt: ['Desculpa, quanto deu?', 'Quanto?', 'Quanto deu?', 'Como? Quanto?', 'Como? Quanto fica?', 'Desculpa, quanto fica?', 'Quanto fica?', 'Desculpa, não entendi.', 'Desculpa, pode repetir?', 'Oi? Quanto?', 'Como é?', 'Quanto é?', 'Como? Quanto é?', 'Mais devagar, por favor.', 'Não entendi. Quanto deu?'] },
+          { t: 'Como? Quanto deu?', alt: ['Desculpa, quanto deu?', 'Desculpa, quanto?', 'Quanto?', 'Quanto deu?', 'Como? Quanto?', 'Como? Quanto fica?', 'Desculpa, quanto fica?', 'Quanto fica?', 'Desculpa, não entendi.', 'Desculpa, pode repetir?', 'Oi? Quanto?', 'Como é?', 'Quanto é?', 'Como? Quanto é?', 'Mais devagar, por favor.', 'Não entendi. Quanto deu?'] },
           'pt22:quanto_fica_tudo',
         ],
         model: 'Como? Quanto deu?',
       },
       {
-        app: ['Dezoito e cinquenta.', 'Vinte e dois e cinquenta.'],
+        app: ['Doze reais.', 'Vinte reais.'],
         task: { en: 'Ask whether you can pay by card.', he: 'שאלו אם אפשר לשלם בכרטיס.' },
         accept: [
           'pt21:posso_pagar_com_cartao',
@@ -400,13 +410,13 @@ export default [
           {
             t: 'Vai pro centro?',
             alt: lead(['', 'Bom dia! ', 'Oi, bom dia! ', 'Com licença, ', 'Desculpa, ', 'Bom dia, '], ['Vai pro centro?', 'Esse ônibus vai pro centro?', 'Esse vai pro centro?', 'O senhor vai pro centro?',
-              'Vai para o centro?', 'Esse ônibus vai para o centro?', 'Vai ao centro?', 'Passa no centro?', 'Esse passa no centro?', 'Centro?', 'Pro centro?', 'É pro centro?', 'O ônibus vai pro centro?',
+              'Vai para o centro?', 'Esse ônibus vai para o centro?', 'Vai ao centro?', 'Passa no centro?', 'Esse passa no centro?', 'Esse ônibus passa no centro?', 'Centro?', 'Pro centro?', 'É pro centro?', 'O ônibus vai pro centro?',
               'Você vai pro centro?']),
           },
           {
             t: 'Vai pra praia?',
             alt: lead(['', 'Bom dia! ', 'Oi, bom dia! ', 'Com licença, ', 'Desculpa, ', 'Bom dia, '], ['Vai pra praia?', 'Esse ônibus vai pra praia?', 'Esse vai pra praia?', 'O senhor vai pra praia?',
-              'Vai para a praia?', 'Esse ônibus vai para a praia?', 'Vai à praia?', 'Passa na praia?', 'Praia?', 'Pra praia?', 'É pra praia?', 'O ônibus vai pra praia?', 'Você vai pra praia?']),
+              'Vai para a praia?', 'Esse ônibus vai para a praia?', 'Vai à praia?', 'Passa na praia?', 'Esse ônibus passa na praia?', 'Esse passa na praia?', 'Praia?', 'Pra praia?', 'É pra praia?', 'O ônibus vai pra praia?', 'Você vai pra praia?']),
           },
         ],
         // the beach: not this bus, but on to the centre all the same
@@ -455,10 +465,10 @@ export default [
         task: { en: 'Hand him a five-real note — or ask whether you can pay by card.', he: 'תנו לו שטר של חמישה ריאל — או שאלו אם אפשר לשלם בכרטיס.' },
         accept: [
           {
-            slot: 'number',
+            // (five, and no other note: the change said next is from five)
             t: 'Tá aqui, cinco reais.',
             alt: ['Tá aqui. Cinco reais.', 'Aqui, cinco reais.', 'Cinco reais.', 'Aqui, ó: cinco reais.', 'Tá aqui.', 'Aqui.', 'Aqui, ó.', 'Tá bom. Tá aqui.', 'Tá bom, cinco reais.', 'Tá aqui, cinco.', 'Cinco, tá aqui.',
-              'Tá aqui, ó.', 'Eu tenho cinco reais.', 'Tenho cinco reais.', 'Só tenho cinco reais.'],
+              'Tá aqui, ó.', 'Eu tenho cinco reais.', 'Tenho cinco reais.', 'Só tenho cinco reais.', 'Cinco.', 'Aqui está.', 'Aqui está, cinco reais.', 'Cinco reais, tá aqui.'],
           },
           'pt21:posso_pagar_com_cartao',
           { t: 'Posso pagar com cartão?', alt: lead(['', 'Tá bom. ', 'Tá. '], ['Posso pagar no cartão?', 'Dá pra pagar com cartão?', 'Dá pra pagar no cartão?', 'Aceita cartão?', 'Pode ser no cartão?', 'Pode pagar com cartão?', 'Cartão, pode?', 'Com cartão, dá?']) },
@@ -496,11 +506,14 @@ export default [
       },
       {
         // later: the stop comes, and the aisle is full
-        app: ['Não, é perto. … Ó, centro! Desce no próximo ponto.', 'É pertinho. … Pronto, o centro é no próximo ponto, tá?'],
+        // (the first line answers "É longe?" and "É perto?" alike)
+        app: ['Longe, não: é perto. … Ó, centro! Desce no próximo ponto.', 'É pertinho. … Pronto, o centro é no próximo ponto, tá?'],
         task: { en: 'Your stop is next, and people are in the way. Say excuse me — you are getting off.', he: 'התחנה שלכם הבאה, ויש אנשים בדרך. אמרו סליחה — אתם יורדים.' },
         accept: [
           'pt23:com_licenca_vou_descer',
-          { t: 'Com licença, vou descer.', alt: ['Licença, vou descer.', 'Com licença, eu vou descer.', 'Licença, eu vou descer.', 'Com licença! Vou descer.', 'Com licença, por favor. Vou descer.', 'Licença, licença, vou descer!', 'Com licença, vou descer aqui.', 'Desculpa, vou descer.', 'Com licença, eu desço aqui.', 'Com licença.', 'Licença.', 'Com licença, por favor.'] },
+          { t: 'Com licença, vou descer.', alt: ['Licença, vou descer.', 'Com licença, eu vou descer.', 'Licença, eu vou descer.', 'Com licença! Vou descer.', 'Com licença, por favor. Vou descer.', 'Licença, licença, vou descer!', 'Com licença, vou descer aqui.', 'Desculpa, vou descer.', 'Com licença, eu desço aqui.', 'Com licença.', 'Licença.', 'Com licença, por favor.',
+            'Licença, por favor, vou descer.', 'Com licença, por favor, vou descer.', 'Com licença, eu vou descer aqui.', 'Com licença, eu desço no próximo.', 'Com licença, vou descer no próximo.',
+            'Com licença, desculpa, vou descer.', 'Vou descer.', 'Licença, licença!'] },
           'pt10:com_licenca',
         ],
         model: 'Com licença, vou descer.',
@@ -522,7 +535,8 @@ export default [
             t: 'Estou com dor de cabeça. Tem alguma coisa pra isso?',
             alt: lead(['', 'Boa tarde! ', 'Oi, boa tarde! '], lead(['Estou com dor de cabeça. ', 'Tô com dor de cabeça. ', 'Eu estou com dor de cabeça. ', 'Tenho dor de cabeça. ', 'Estou com dor de garganta. ',
               'Tô com dor de garganta. ', 'Eu estou com dor de garganta. ', 'Tenho dor de garganta. '], ['Tem alguma coisa pra isso?', 'Tem alguma coisa?', 'Você tem alguma coisa?', 'Tem algum remédio?',
-              'Tem alguma coisa pra dor de cabeça?', 'Tem alguma coisa pra dor de garganta?', 'Vocês têm alguma coisa?', 'O que eu tomo?', 'Preciso de ajuda.', 'Tem alguma coisa para isso?'])),
+              'Tem alguma coisa pra dor de cabeça?', 'Tem alguma coisa pra dor de garganta?', 'Vocês têm alguma coisa?', 'O que eu tomo?', 'Preciso de ajuda.', 'Tem alguma coisa para isso?',
+              'Você tem alguma coisa pra isso?', 'Vocês têm alguma coisa pra isso?'])),
           },
           'pt24:dor_de_cabeca',
           'pt24:dor_de_garganta',
@@ -547,7 +561,7 @@ export default [
         task: { en: 'Say you think you have a fever — or that you do not.', he: 'אמרו שנראה לכם שיש לכם חום — או שאין לכם.' },
         accept: [
           'pt24:acho_que_estou_com_febre',
-          { t: 'Acho que sim.', alt: ['Eu acho que sim.', 'Sim, acho que sim.', 'Acho que sim, um pouco.', 'Sim, um pouco.', 'Um pouco.', 'Sim.', 'Estou, sim.', 'Tô, sim.', 'Acho que estou.', 'Acho que tô.', 'Sim, acho que estou com febre.', 'Acho que tenho febre.', 'Estou com febre.', 'Tô com febre.'] },
+          { t: 'Acho que sim.', alt: ['Eu acho que sim.', 'Sim, acho que sim.', 'Acho que sim, um pouco.', 'Sim, um pouco.', 'Um pouco.', 'Sim.', 'Estou, sim.', 'Tô, sim.', 'Acho que estou.', 'Acho que tô.', 'Sim, acho que estou com febre.', 'Acho que tenho febre.', 'Estou com febre.', 'Tô com febre.', 'Tô com febre, sim.', 'Estou com febre, sim.'] },
           { t: 'Não, febre não.', alt: ['Não.', 'Acho que não.', 'Eu acho que não.', 'Não tenho febre.', 'Febre não.', 'Não, não tenho febre.', 'Não, não estou com febre.', 'Não estou com febre.', 'Não, tô sem febre.', 'Não, febre não tenho.', 'Não, acho que não.'] },
         ],
         // no fever: something for the pain alone
@@ -555,7 +569,7 @@ export default [
         model: 'Acho que estou com febre.',
       },
       {
-        app: ['Com febre, você precisa ir ao médico, tá? Mas hoje, pode levar esse.', 'Se amanhã tiver febre, você precisa ir ao médico. Hoje, pode levar esse.'],
+        app: ['Com febre, você precisa ir ao médico, tá? Mas hoje, pode levar esse.', 'Se amanhã ainda tiver febre, você precisa ir ao médico. Hoje, pode levar esse.'],
         task: { en: 'Say OK, and ask how many you take a day.', he: 'אמרו בסדר, ושאלו כמה לוקחים ביום.' },
         accept: [
           {
@@ -598,7 +612,8 @@ export default [
           {
             t: 'Três por dia?',
             alt: lead(['', 'Tá. ', 'Tá bom. ', 'Entendi. ', 'Então '], ['Três por dia?', 'Três por dia.', 'Um de oito em oito horas?', 'De oito em oito horas?', 'Oito em oito horas?', 'Um de oito em oito horas, três por dia?',
-              'Um de oito em oito horas. Três por dia.', 'De oito em oito horas, três por dia?', 'Três por dia, de oito em oito horas?', 'Um a cada oito horas?', 'A cada oito horas?', 'Três por dia, depois de comer?']),
+              'Um de oito em oito horas. Três por dia.', 'De oito em oito horas, três por dia?', 'Três por dia, de oito em oito horas?', 'Um a cada oito horas?', 'A cada oito horas?', 'Três por dia, depois de comer?',
+              'Três por dia, né?', 'Um de oito em oito horas, né?', 'De oito em oito horas, né?', 'Três vezes por dia?', 'Um a cada oito horas, três por dia?']),
           },
         ],
         model: 'Três por dia?',
@@ -607,7 +622,7 @@ export default [
         app: ['Isso. São vinte e dois reais. Melhoras!', 'Isso aí. Fica dezoito e noventa. Melhoras!'],
         task: { en: 'Pay, and say goodbye.', he: 'שלמו, ואמרו להתראות.' },
         accept: [
-          { t: 'Tá aqui. Até logo!', alt: [...goodbyes('Tá aqui. ', 'Aqui. ', 'Tá aqui, ', 'Tá bom. '), 'Tá aqui.', 'Aqui.', 'Tá aqui, ó.', 'Posso pagar com cartão?', 'Tá aqui. Obrigado!', 'Tá aqui. Obrigada!'] },
+          { t: 'Tá aqui. Até logo!', alt: [...goodbyes('Tá aqui. ', 'Aqui. ', 'Tá aqui, ', 'Tá bom. ', 'Aqui está. '), 'Tá aqui.', 'Aqui.', 'Tá aqui, ó.', 'Aqui está.', 'Posso pagar com cartão?', 'Tá aqui. Obrigado!', 'Tá aqui. Obrigada!'] },
           'pt10:ate_logo',
           'pt01:tchau',
           'pt01:obrigado',
@@ -631,16 +646,20 @@ export default [
           'pt26:topo',
           {
             t: 'Topo! A que horas?',
-            alt: lead(['', 'Oi, Ana! ', 'Oi, Ana, tudo bem! ', 'Claro! ', 'Nossa, que legal! ', 'Que legal! ', 'Sim! '], ['Topo! A que horas?', 'Topo!', 'Eu topo!', 'Topo, sim!', 'Bora!', 'Vamos!', 'Claro!',
-              'Topo! Que horas?', 'Eu topo! A que horas?', 'Bora! A que horas?', 'Vamos! A que horas?', 'Que legal! Topo!', 'Beleza!', 'Beleza! A que horas?', 'Domingo eu posso!', 'Domingo eu posso. A que horas?',
-              'No domingo eu posso!', 'Claro que sim!', 'Gosto muito da praia!']),
+            // (her "Tudo bem?" answered first, or not)
+            alt: lead(['', 'Oi, Ana! ', 'Oi, Ana, tudo bem! ', 'Claro! ', 'Nossa, que legal! ', 'Que legal! ', 'Sim! ', 'Tudo bem! ', 'Tudo ótimo! ', 'Tudo bem, e você? ', 'Oi, Ana! Tudo bem, e você? '],
+              ['Topo! A que horas?', 'Topo!', 'Eu topo!', 'Topo, sim!', 'Topo, sim! A que horas?', 'Bora!', 'Vamos!', 'Claro!', 'Topo! Que horas?', 'Eu topo! A que horas?', 'Bora! A que horas?',
+                'Vamos! A que horas?', 'Que legal! Topo!', 'Beleza!', 'Beleza! A que horas?', 'Domingo eu posso!', 'Domingo eu posso. A que horas?', 'No domingo eu posso!', 'Claro que sim!',
+                'Gosto muito da praia!']),
           },
           'pt26:bora',
           {
             t: 'Domingo não dá.',
-            alt: lead(['', 'Ah, Ana… ', 'Que pena! ', 'Desculpa, ', 'Ih, ', 'Oi, Ana! '], ['Domingo não dá.', 'No domingo não dá.', 'Domingo não vai dar.', 'No domingo não vai dar.', 'Domingo não posso.', 'No domingo não posso.',
-              'Domingo eu não posso.', 'No domingo eu não posso.', 'Domingo não dá, vou trabalhar.', 'No domingo não vai dar, vou trabalhar.', 'No domingo não vai dar, tenho que trabalhar.', 'Domingo eu trabalho.',
-              'No domingo eu trabalho.', 'Domingo não dá, tenho que trabalhar.', 'Domingo não dá, desculpa.', 'No domingo não dá, desculpa.', 'Domingo não dá. Que pena!']),
+            alt: lead(['', 'Ah, Ana… ', 'Que pena! ', 'Desculpa, ', 'Ih, ', 'Oi, Ana! ', 'Ah, ', 'Tudo bem! ', 'Oi, Ana! Tudo bem, e você? '], ['Domingo não dá.', 'No domingo não dá.', 'Domingo não vai dar.',
+              'No domingo não vai dar.', 'Domingo não posso.', 'No domingo não posso.', 'Domingo eu não posso.', 'No domingo eu não posso.', 'Domingo não dá, vou trabalhar.', 'No domingo não vai dar, vou trabalhar.',
+              'No domingo não vai dar, tenho que trabalhar.', 'Domingo eu trabalho.', 'No domingo eu trabalho.', 'Domingo não dá, tenho que trabalhar.', 'Domingo não dá, desculpa.', 'No domingo não dá, desculpa.',
+              'Domingo não dá. Que pena!', 'Domingo não posso, tenho que trabalhar.', 'Domingo eu não posso, vou trabalhar.', 'Domingo eu tenho que trabalhar.', 'Não vai dar.', 'Não dá.', 'Não posso.',
+              'Que legal! Mas domingo não dá.']),
           },
         ],
         // busy on Sunday: another day first
@@ -656,7 +675,7 @@ export default [
             t: 'Sábado eu posso!',
             alt: lead(['', 'Sim! ', 'Dá, sim! ', 'Posso, sim! ', 'Sábado? ', 'Ah, sábado! '], ['Sábado eu posso!', 'No sábado eu posso!', 'Sábado dá!', 'Sábado dá, sim!', 'No sábado dá!', 'Sábado, sim!',
               'Sábado, topo!', 'Topo!', 'Eu topo!', 'Bora!', 'Beleza!', 'Sábado, beleza!', 'Sábado tá ótimo!', 'Sábado eu tenho tempo.', 'No sábado eu tenho tempo.', 'Sábado, sim. A que horas?',
-              'Sábado eu posso. A que horas?', 'Topo! A que horas?', 'Pode ser!', 'Sábado pode ser.', 'Dá, sim!', 'Posso, sim!']),
+              'Sábado eu posso. A que horas?', 'Topo! A que horas?', 'Pode ser!', 'Sábado pode ser.', 'Dá, sim!', 'Posso, sim!', 'No sábado eu posso, sim!', 'Sábado, sim! Topo!']),
           },
           'pt26:bora',
           'pt17:beleza',
@@ -670,14 +689,15 @@ export default [
           {
             t: 'Às nove tá ótimo!',
             alt: lead(['', 'Beleza! ', 'Tá bom! ', 'Ótimo! ', 'Combinado! ', 'Fechado! '], ['Às nove tá ótimo!', 'Às nove tá bom.', 'Às nove, beleza!', 'Às nove, combinado!', 'Pode ser!', 'Pode ser às nove.',
-              'Tá bom!', 'Tá ótimo!', 'Beleza!', 'Combinado!', 'Fechado!', 'Às nove, pode ser.', 'Então tá combinado: às nove.', 'Às nove, na praia.']),
+              'Tá bom!', 'Tá ótimo!', 'Beleza!', 'Combinado!', 'Fechado!', 'Às nove, pode ser.', 'Então tá combinado: às nove.', 'Às nove, na praia.', 'Combinado, às nove!',
+              'Beleza, às nove.', 'Tá bom, às nove.']),
           },
           {
             slot: 'time',
             t: 'Às nove não dá. Que tal às dez?',
             alt: lead(['', 'Hmm… ', 'Ah, ', 'Nossa! ', 'Às nove? '], ['Às nove não dá. Que tal às dez?', 'Às nove não posso. Que tal às dez?', 'Às nove não dá. Às dez, pode ser?', 'Que tal às dez?', 'Às dez, pode ser?',
               'Às nove é muito cedo. Que tal às dez?', 'Às nove não dá. Às dez?', 'Às dez é melhor.', 'Melhor às dez.', 'Às nove não. Às dez?', 'Às nove não dá, mas às dez eu posso.', 'Às dez eu posso.', 'Pode ser às dez?',
-              'E às dez?', 'Às nove não posso. Às dez dá?']),
+              'E às dez?', 'Às nove não posso. Às dez dá?', 'Às nove é muito cedo. Às dez?', 'Às nove é cedo. Às dez?']),
           },
           'pt17:beleza',
           'pt22:pode_ser',
@@ -685,8 +705,9 @@ export default [
         model: 'Às nove tá ótimo!',
       },
       {
-        // a word the learner cannot know (plantão): asking what it means answers the turn
-        app: ['Fechado! Ah, o Pedro vai também, mas mais tarde: ele tá de plantão no bar até o meio-dia.', 'Combinado! O Pedro vai também, mas só mais tarde. Ele tá de plantão no bar de manhã.'],
+        // a word the learner cannot know (plantão, the duty shift of a pharmacy, a hospital, the police): asking
+        // what it means answers the turn. (Not Pedro: he works at a beach bar at weekends, and a bar has no plantão.)
+        app: ['Fechado! Ah, a Bia vai também, mas mais tarde: ela tá de plantão na farmácia até o meio-dia.', 'Combinado! A Bia vai também, mas só mais tarde. Ela tá de plantão na farmácia de manhã.'],
         task: { en: 'There is a word you do not know. Ask what it means.', he: 'יש מילה שאתם לא מכירים. שאלו מה פירושה.' },
         repair: true,
         accept: [
@@ -694,7 +715,7 @@ export default [
             t: 'Plantão? O que quer dizer isso?',
             alt: lead(['', 'Plantão? ', 'Desculpa, ', 'Ana, ', 'Como? '], ['O que quer dizer plantão?', 'O que quer dizer isso?', 'O que isso quer dizer?', 'O que é plantão?', 'O que é isso?', 'O que é isso, plantão?',
               'Plantão? O que é isso?', 'Plantão quer dizer o quê?', 'Como assim, plantão?', 'Como assim?', 'O que significa plantão?', 'O que significa isso?', 'Não entendi. O que é plantão?',
-              'Não sei o que é plantão.', 'O que é que quer dizer plantão?', 'O que quer dizer plantão em inglês?']),
+              'Não sei o que é plantão.', 'O que é que quer dizer plantão?', 'O que quer dizer plantão em inglês?', 'Plantão?']),
           },
           'pt09:o_que_quer_dizer',
           'pt13:como_assim',
@@ -703,7 +724,7 @@ export default [
         model: 'Plantão? O que quer dizer isso?',
       },
       {
-        app: ['Plantão? Quer dizer que ele tem que trabalhar. De manhã, ele trabalha no bar.', 'É quando ele tem que trabalhar: de manhã, ele trabalha no bar.'],
+        app: ['Plantão? Quer dizer que ela tem que trabalhar. De manhã, ela trabalha na farmácia.', 'É quando ela tem que trabalhar: de manhã, ela trabalha na farmácia.'],
         task: { en: 'Now you understand. Say OK, and ask whether you need to bring anything.', he: 'עכשיו הבנתם. אמרו בסדר, ושאלו אם צריך להביא משהו.' },
         accept: [
           {
@@ -722,7 +743,8 @@ export default [
           {
             t: 'Beleza! Tchau, Ana!',
             alt: lead(['', 'Beleza! ', 'Tá bom! ', 'Combinado! ', 'Então tá! ', 'Fechado! ', 'Tá combinado! ', 'Ótimo! ', 'Que bom! '], ['Tchau, Ana!', 'Tchau!', 'Beijo!', 'Beijo, Ana!', 'Tchau, beijo!',
-              'Até domingo!', 'Até sábado!', 'Até domingo, Ana!', 'Até sábado, Ana!', 'Até logo!', 'Até mais!', 'A gente se vê!', 'A gente se fala!', 'Um beijo!', 'Tchau, tchau!', 'Beleza!']),
+              'Até domingo!', 'Até sábado!', 'Até domingo, Ana!', 'Até sábado, Ana!', 'Até logo!', 'Até mais!', 'A gente se vê!', 'A gente se fala!', 'Um beijo!', 'Tchau, tchau!', 'Beleza!',
+              'Beijo, tchau!', 'Tchau, Ana! Beijo!', 'Até domingo! Beijo!', 'Até sábado! Beijo!', 'Valeu! Tchau!']),
           },
           'pt01:tchau',
           'pt17:beleza',
