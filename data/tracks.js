@@ -24,7 +24,10 @@ export default {
   // ROADMAP B25, as listed there (es61: the bar; es59: loss, theft and emergencies). Kept as the roadmap lists
   // it (tests/kit.test.mjs and tests/kit.e2e.cjs check this list), though it skips es03 (qué, muy bien, está),
   // es05 (tengo, necesito) and es12 (puedo, tarjeta), whose words its units use, and es47 (making an
-  // appointment: with es46 it opens the es-cita scene).
+  // appointment: with es46 it opens the es-cita scene). Inside it only 2 of the 12 scenes open (café, the way):
+  // with es03, es05, es12, es22, es30, es43 and es47 added (20 units, 284 items: es01–es06, es61, es07, es08,
+  // es12, es15, es20, es22, es29, es30, es34, es43, es46, es47, es59) the hotel, bar, pharmacy, police and
+  // appointment scenes open too — a change for the tests' owner to make with the two tests.
   es: { travel: ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46', 'es59'] },
   // Hello, who I am, how are you and the greetings and thanks (fr31: Excusez-moi, Désolé, Bonne journée),
   // ordering and having, numbers and prices, being understood, asking the way, help with understanding, the

@@ -12,6 +12,28 @@ const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Sa
 const proposeDay = (d) => [`${d}.`, `${d}, bitte.`, `Am ${d}.`, `Am ${d}?`, `Am ${d}, bitte.`, `Geht ${d}?`, `Geht es am ${d}?`, `Ginge ${d}?`, `Ginge es am ${d}?`,
   `Wäre ${d} möglich?`, `Wäre es am ${d} möglich?`, `${d} wäre gut.`, `${d} wäre super.`, `Am ${d}, wenn das geht.`, `Haben Sie am ${d} Zeit?`,
   `Hätten Sie am ${d} Zeit?`, `Haben Sie am ${d} einen Termin frei?`, `Hätten Sie am ${d} einen Termin?`];
+// …and a day with a time (de19: "Am Montag um acht?"); the time is any (a time slot), "halb" said with it.
+const proposeDayTime = WEEKDAYS.flatMap((d) => [`Am ${d} um zehn?`, `Am ${d} um zehn Uhr?`, `Am ${d} um halb zehn?`, `${d} um zehn?`, `Wäre ${d} um zehn möglich?`,
+  `Geht es am ${d} um zehn?`, `Haben Sie am ${d} um zehn Zeit?`, `Hätten Sie am ${d} um zehn Zeit?`, `Am ${d} um zehn, wenn das geht.`]);
+// A later time instead of the one offered (de-termin), with or without saying first that ten is no good.
+const LATER = ['Geht es um vier?', 'Geht es auch um vier?', 'Geht auch vier Uhr?', 'Geht es um vier Uhr?', 'Geht es um halb fünf?', 'Wäre vier Uhr möglich?',
+  'Wäre halb fünf möglich?', 'Hätten Sie um vier Zeit?', 'Haben Sie um vier Zeit?', 'Ginge es um vier?', 'Würde Ihnen vier Uhr passen?', 'Vielleicht um vier?', 'Um vier?'];
+const NOT_TEN = ['', 'Leider nicht. ', 'Nein, leider nicht. ', 'Um zehn kann ich nicht. ', 'Um zehn kann ich leider nicht. ', 'Nein, um zehn kann ich nicht. ',
+  'Um zehn muss ich arbeiten. ', 'Nein, um zehn muss ich arbeiten. ', 'Nein, da muss ich arbeiten. ', 'Da kann ich leider nicht. ', 'Um zehn geht es leider nicht. '];
+const laterTime = NOT_TEN.flatMap((a) => LATER.map((b) => a + b));
+// A question with a word of reaction before it ("Schön! Und …", "Na ja. …"), each core with and without "Und":
+// built, so that every core takes every lead, rather than listed one by one (de-wohnung).
+const lead = (cores, heads = ['', 'Schön! ', 'Super! ', 'Toll! ', 'Prima! ', 'Okay. ', 'Gut. ', 'Danke. ', 'Ach so. ', 'Na ja. ', 'Hm. ']) =>
+  [...new Set(cores.flatMap((q) => [q, `Und ${q[0].toLowerCase()}${q.slice(1)}`]).flatMap((q) => heads.map((h) => h + q)))];
+// Agreeing, then a thanks and a goodbye, each of them optional (de-termin, on the phone).
+const bye = (oks) => oks.flatMap((a) => ['', ' Danke!', ' Danke schön!', ' Vielen Dank!']
+  .flatMap((b) => ['', ' Tschüss!', ' Auf Wiederhören!', ' Auf Wiedersehen!'].map((c) => a + b + c)));
+// Sunday instead, with or without a word of regret first (de-einladung).
+const SUNDAY = ['', 'Schade! ', 'Oh, schade! ', 'Wie schade! ', 'Okay, schade. ', 'Ach, schade! ', 'Na ja, schade. '].flatMap((a) => ['Und am Sonntag?', 'Und Sonntag?', 'Am Sonntag?',
+  'Hast du am Sonntag Zeit?', 'Hast du dann am Sonntag Zeit?', 'Geht es am Sonntag?', 'Geht Sonntag?', 'Passt dir Sonntag?', 'Kannst du am Sonntag?', 'Wollen wir uns am Sonntag treffen?',
+  'Wollen wir am Sonntag gehen?', 'Hast du am Sonntag Lust?', 'Wie wäre es mit Sonntag?', 'Und wie wäre es mit Sonntag?', 'Vielleicht am Sonntag?'].map((b) => a + b));
+// From when the flat is free (de-wohnung, whether the rent suits or not).
+const FREE_FROM = ['Ab wann ist die Wohnung frei?', 'Ab wann ist sie frei?', 'Wann ist die Wohnung frei?', 'Ab wann kann ich einziehen?'];
 
 export default [
   {
@@ -27,7 +49,12 @@ export default [
           'de16:ich_habe_ein_zimmer_reserviert',
           { t: 'Hallo, ich habe ein Zimmer reserviert.', alt: ['Guten Abend, ich habe ein Zimmer reserviert.', 'Guten Tag, ich habe ein Zimmer reserviert.', 'Guten Tag, ich habe ein Zimmer gebucht.', 'Hallo, ich habe ein Zimmer gebucht.', 'Ich habe eine Reservierung.', 'Guten Tag, ich habe eine Reservierung.', 'Ich habe ein Zimmer für zwei Nächte reserviert.', 'Guten Abend, ich habe ein Zimmer für zwei Nächte reserviert.', 'Ich habe ein Zimmer auf den Namen Dani reserviert.', 'Ich habe reserviert.', 'Guten Abend, ich habe reserviert.', 'Hallo, ich habe reserviert.', 'Guten Abend, ich habe eine Reservierung.', 'Hallo, ich habe eine Reservierung.', 'Guten Abend, ich habe ein Zimmer gebucht.'] },
           'de16:haben_sie_ein_zimmer_frei',
-          { t: 'Guten Tag, haben Sie noch ein Zimmer frei?', alt: ['Hallo, haben Sie noch ein Zimmer frei?', 'Guten Tag, haben Sie ein Zimmer frei?', 'Hallo, haben Sie ein Zimmer frei?', 'Guten Abend, haben Sie ein Zimmer frei?', 'Haben Sie noch ein Zimmer?', 'Haben Sie ein Zimmer?', 'Ich brauche ein Zimmer.', 'Guten Tag, ich brauche ein Zimmer.', 'Ich möchte ein Zimmer.', 'Ein Zimmer, bitte.', 'Ich habe nicht reserviert. Haben Sie noch ein Zimmer frei?', 'Guten Abend, haben Sie noch ein Zimmer frei?', 'Haben Sie noch Zimmer frei?', 'Hallo, haben Sie noch Zimmer frei?', 'Guten Abend, haben Sie noch Zimmer frei?', 'Guten Abend, haben Sie noch ein Zimmer?', 'Guten Abend, ich brauche ein Zimmer.', 'Guten Abend, ich möchte ein Zimmer.', 'Ich habe kein Zimmer reserviert. Haben Sie noch ein Zimmer frei?', 'Guten Abend, ich habe nicht reserviert. Haben Sie noch ein Zimmer frei?'] },
+          { t: 'Guten Tag, haben Sie noch ein Zimmer frei?', alt: ['Hallo, haben Sie noch ein Zimmer frei?', 'Guten Tag, haben Sie ein Zimmer frei?', 'Hallo, haben Sie ein Zimmer frei?', 'Guten Abend, haben Sie ein Zimmer frei?', 'Haben Sie noch ein Zimmer?', 'Haben Sie ein Zimmer?', 'Ich brauche ein Zimmer.', 'Guten Tag, ich brauche ein Zimmer.', 'Ich möchte ein Zimmer.', 'Ein Zimmer, bitte.', 'Ich habe nicht reserviert. Haben Sie noch ein Zimmer frei?', 'Guten Abend, haben Sie noch ein Zimmer frei?', 'Haben Sie noch Zimmer frei?', 'Hallo, haben Sie noch Zimmer frei?', 'Guten Abend, haben Sie noch Zimmer frei?', 'Guten Abend, haben Sie noch ein Zimmer?', 'Guten Abend, ich brauche ein Zimmer.', 'Guten Abend, ich möchte ein Zimmer.', 'Ich habe kein Zimmer reserviert. Haben Sie noch ein Zimmer frei?', 'Guten Abend, ich habe nicht reserviert. Haben Sie noch ein Zimmer frei?',
+            'Ich habe keine Reservierung.', 'Ich habe keine Reservierung. Haben Sie ein Zimmer frei?', 'Ich habe keine Reservierung. Haben Sie noch ein Zimmer frei?',
+            'Guten Abend, ich habe keine Reservierung. Haben Sie ein Zimmer frei?', 'Guten Abend, ich habe keine Reservierung. Haben Sie noch ein Zimmer frei?',
+            // (the nights said already: the next line asks for them all the same, and they are said again)
+            'Haben Sie ein Zimmer für zwei Nächte?', 'Haben Sie noch ein Zimmer für zwei Nächte?', 'Haben Sie für zwei Nächte ein Zimmer frei?', 'Haben Sie ein Zimmer für eine Nacht?',
+            'Haben Sie noch ein Zimmer für eine Nacht?', 'Ich brauche ein Zimmer für zwei Nächte.', 'Ich brauche ein Zimmer für eine Nacht.', 'Guten Abend, haben Sie ein Zimmer für zwei Nächte?'] },
         ],
         // no booking: straight to the nights
         next: { 2: 2, 3: 2 },
@@ -56,7 +83,7 @@ export default [
         task: { en: 'Hand her your passport.', he: 'תנו לה את הדרכון.' },
         accept: [
           'de16:hier_ist_mein_pass',
-          { t: 'Ja, hier ist mein Pass.', alt: ['Hier, bitte.', 'Ja, hier, bitte.', 'Bitte schön.', 'Hier ist er.', 'Ja, hier ist er.', 'Moment, hier ist mein Pass.', 'Einen Moment, bitte. Hier ist mein Pass.', 'Bitte.', 'Hier.', 'Hier, bitte schön.', 'Klar, hier ist mein Pass.'] },
+          { t: 'Ja, hier ist mein Pass.', alt: ['Hier, bitte.', 'Ja, hier, bitte.', 'Bitte schön.', 'Hier ist er.', 'Ja, hier ist er.', 'Moment, hier ist mein Pass.', 'Einen Moment, bitte. Hier ist mein Pass.', 'Bitte.', 'Hier.', 'Hier, bitte schön.', 'Klar, hier ist mein Pass.', 'Bitte schön, hier ist mein Pass.', 'Ja, natürlich. Hier ist mein Pass.', 'Natürlich, hier ist mein Pass.', 'Hier ist mein Pass, bitte schön.'] },
         ],
         model: 'Hier ist mein Pass.',
       },
@@ -96,14 +123,15 @@ export default [
     id: 'de-baeckerei',
     unlock: ['de16', 'de21'],
     title: { en: 'At the bakery', he: 'במאפייה' },
-    role: { en: 'It is Saturday morning at a bakery in Munich, and you are buying breakfast.', he: 'שבת בבוקר במאפייה במינכן, ואתם קונים ארוחת בוקר.' },
+    role: { en: 'It is Saturday morning at a bakery in Hanover, and you are buying breakfast.', he: 'שבת בבוקר במאפייה בהנובר, ואתם קונים ארוחת בוקר.' },
     turns: [
       {
         app: ['Guten Morgen! Was darf es sein?', 'Morgen! Was bekommen Sie?'],
         task: { en: 'Order some bread rolls — say how many — or, if you would rather, two pieces of cake.', he: 'הזמינו לחמניות — אמרו כמה — או, אם אתם מעדיפים, שתי פרוסות עוגה.' },
         accept: [
           'de21:sechs_broetchen_bitte',
-          { slot: 'number', t: 'Vier Brötchen, bitte.', alt: ['Ich hätte gern vier Brötchen.', 'Ich hätte gern vier Brötchen, bitte.', 'Ich möchte vier Brötchen, bitte.', 'Guten Morgen, vier Brötchen, bitte.', 'Vier Brötchen.', 'Ich nehme vier Brötchen.', 'Ein Brötchen, bitte.', 'Ich hätte gern ein Brötchen.', 'Ich möchte vier Brötchen.', 'Guten Morgen, ich hätte gern vier Brötchen.', 'Guten Morgen, vier Brötchen.', 'Morgen! Vier Brötchen, bitte.', 'Vier Brötchen, bitte schön.'] },
+          { slot: 'number', t: 'Vier Brötchen, bitte.', alt: ['Ich hätte gern vier Brötchen.', 'Ich hätte gern vier Brötchen, bitte.', 'Ich möchte vier Brötchen, bitte.', 'Guten Morgen, vier Brötchen, bitte.', 'Vier Brötchen.', 'Ich nehme vier Brötchen.', 'Ein Brötchen, bitte.', 'Ich hätte gern ein Brötchen.', 'Ich möchte vier Brötchen.', 'Guten Morgen, ich hätte gern vier Brötchen.', 'Guten Morgen, vier Brötchen.', 'Morgen! Vier Brötchen, bitte.', 'Vier Brötchen, bitte schön.',
+            'Guten Morgen, ich möchte vier Brötchen.', 'Guten Morgen, ich möchte vier Brötchen, bitte.', 'Zwei Brötchen und ein Stück Kuchen, bitte.', 'Vier Brötchen und zwei Stück Kuchen, bitte.'] },
           'de21:zwei_stueck_kuchen_bitte',
           { slot: 'number', t: 'Ich hätte gern zwei Stück Kuchen.', alt: ['Zwei Stück Kuchen.', 'Guten Morgen, zwei Stück Kuchen, bitte.', 'Ich möchte zwei Stück Kuchen, bitte.', 'Ich nehme zwei Stück Kuchen.', 'Ein Stück Kuchen, bitte.', 'Ich hätte gern ein Stück Kuchen.', 'Ich möchte zwei Stück Kuchen.', 'Guten Morgen, ich hätte gern zwei Stück Kuchen.', 'Morgen! Zwei Stück Kuchen, bitte.'] },
         ],
@@ -114,7 +142,8 @@ export default [
         task: { en: 'Ask for a bottle of water too — or, if that is all, say so.', he: 'בקשו גם בקבוק מים — או, אם זה הכול, אמרו את זה.' },
         accept: [
           'de21:eine_flasche_wasser_bitte',
-          { t: 'Ja, eine Flasche Wasser, bitte.', alt: ['Und eine Flasche Wasser, bitte.', 'Ja, und eine Flasche Wasser.', 'Ich hätte gern noch eine Flasche Wasser.', 'Ja, ein Wasser, bitte.', 'Und ein Wasser, bitte.', 'Ich möchte noch ein Wasser.', 'Noch eine Flasche Wasser, bitte.', 'Eine Flasche Wasser.', 'Ja, eine Flasche Wasser.', 'Und eine Flasche Wasser.', 'Ja, noch eine Flasche Wasser.', 'Ein Wasser, bitte.', 'Und ein Wasser.'] },
+          { t: 'Ja, eine Flasche Wasser, bitte.', alt: ['Und eine Flasche Wasser, bitte.', 'Ja, und eine Flasche Wasser.', 'Ich hätte gern noch eine Flasche Wasser.', 'Ja, ein Wasser, bitte.', 'Und ein Wasser, bitte.', 'Ich möchte noch ein Wasser.', 'Noch eine Flasche Wasser, bitte.', 'Eine Flasche Wasser.', 'Ja, eine Flasche Wasser.', 'Und eine Flasche Wasser.', 'Ja, noch eine Flasche Wasser.', 'Ein Wasser, bitte.', 'Und ein Wasser.',
+            'Ich hätte gern eine Flasche Wasser.', 'Ja, ich hätte gern eine Flasche Wasser.', 'Ich möchte eine Flasche Wasser.', 'Ja, ich möchte noch eine Flasche Wasser.', 'Ich möchte noch eine Flasche Wasser.'] },
           'de21:nein_danke_das_ist_alles',
           { t: 'Nein, danke, das ist alles.', alt: ['Das ist alles, danke.', 'Nein, das ist alles.', 'Das ist alles.', 'Nein, danke.', 'Das wär\'s, danke.', 'Das war\'s, danke.', 'Nein, danke, das wär\'s.', 'Das war\'s.', 'Nein, das war\'s.', 'Nein, danke, das war\'s.', 'Das wär\'s.'] },
         ],
@@ -138,7 +167,8 @@ export default [
         task: { en: 'That went by fast. Ask her to say the price again.', he: 'זה עבר מהר. בקשו שתגיד שוב את המחיר.' },
         repair: true,
         accept: [
-          { t: 'Wie bitte? Wie viel kostet das?', alt: ['Entschuldigung, wie viel?', 'Wie bitte? Wie viel?', 'Wie viel, bitte?', 'Entschuldigung, wie viel kostet das?', 'Was kostet das?', 'Noch einmal, bitte. Wie viel?', 'Wie viel?', 'Was macht das?', 'Wie viel macht das?', 'Entschuldigung, was macht das?'] },
+          { t: 'Wie bitte? Wie viel kostet das?', alt: ['Entschuldigung, wie viel?', 'Wie bitte? Wie viel?', 'Wie viel, bitte?', 'Entschuldigung, wie viel kostet das?', 'Was kostet das?', 'Noch einmal, bitte. Wie viel?', 'Wie viel?', 'Was macht das?', 'Wie viel macht das?', 'Entschuldigung, was macht das?',
+            'Können Sie das bitte wiederholen?', 'Entschuldigung, können Sie das bitte wiederholen?', 'Können Sie das wiederholen?'] },
           'de06:wie_viel_kostet_das',
         ],
         model: 'Wie bitte? Wie viel kostet das?',
@@ -154,13 +184,16 @@ export default [
       },
       {
         app: ['Mit Karte? Nein, das geht hier nicht.', 'Karte? Nein, nur bar.'],
-        task: { en: 'Say no problem, and hand her the cash.', he: 'אמרו שאין בעיה, ותנו לה מזומן.' },
+        // (task and model without "Kein Problem": de14 comes after this scene opens on the travel track, data/tracks.js)
+        task: { en: 'Say that is fine, and hand her the cash.', he: 'אמרו שזה בסדר, ותנו לה מזומן.' },
         accept: [
-          { t: 'Kein Problem. Hier, bitte.', alt: ['Kein Problem, hier, bitte schön.', 'Okay, kein Problem. Hier, bitte.', 'Alles klar. Hier, bitte.', 'Okay. Hier, bitte schön.', 'Bitte schön.', 'Hier, bitte.', 'Kein Problem, ich zahle bar.', 'Dann zahle ich bar.', 'Kein Problem, hier sind zehn Euro.', 'Hier sind zehn Euro.', 'Bitte.', 'Okay, hier, bitte.', 'Kein Problem. Bitte schön.', 'Ach so, kein Problem. Hier, bitte.', 'Okay, dann zahle ich bar.'] },
+          { t: 'Kein Problem. Hier, bitte.', alt: ['Kein Problem, hier, bitte schön.', 'Okay, kein Problem. Hier, bitte.', 'Alles klar. Hier, bitte.', 'Okay. Hier, bitte schön.', 'Bitte schön.', 'Hier, bitte.', 'Kein Problem, ich zahle bar.', 'Dann zahle ich bar.', 'Bitte.', 'Okay, hier, bitte.', 'Kein Problem. Bitte schön.', 'Ach so, kein Problem. Hier, bitte.', 'Okay, dann zahle ich bar.', 'Okay. Hier, bitte.', 'Ach so. Hier, bitte.', 'Ach so. Hier, bitte schön.', 'Ach so, dann zahle ich bar.'] },
           'de14:kein_problem',
           'de14:alles_klar',
+          // (cash of any amount)
+          { slot: 'number', t: 'Kein Problem, hier sind zehn Euro.', alt: ['Hier sind zehn Euro.', 'Okay, hier sind zehn Euro.', 'Kein Problem. Hier sind zehn Euro, bitte.', 'Alles klar, hier sind zehn Euro.', 'Ach so. Hier sind zehn Euro.'] },
         ],
-        model: 'Kein Problem. Hier, bitte.',
+        model: 'Okay. Hier, bitte.',
       },
       {
         app: ['Danke schön! Einen schönen Tag noch!', 'Vielen Dank! Tschüss, schönes Wochenende!'],
@@ -243,13 +276,14 @@ export default [
       },
       {
         app: ['Um vierzehn Uhr achtundvierzig, glaube ich.', 'Um fünfzehn Uhr zweiunddreißig, glaube ich.'],
-        task: { en: 'Say no problem — you have time.', he: 'אמרו שאין בעיה — יש לכם זמן.' },
+        // (task and model without "Kein Problem": de14 comes after this scene opens on the travel track)
+        task: { en: 'Say that is OK — you have time.', he: 'אמרו שזה בסדר — יש לכם זמן.' },
         accept: [
-          { t: 'Kein Problem, ich habe Zeit.', alt: ['Okay, kein Problem. Ich habe Zeit.', 'Kein Problem. Ich habe heute Zeit.', 'Ach so. Kein Problem, ich habe Zeit.', 'Alles klar. Ich habe Zeit.', 'Kein Problem, wir haben Zeit.', 'Ich habe Zeit.', 'Na ja, ich habe Zeit.', 'Okay, kein Problem.', 'Alles klar, kein Problem.', 'Kein Problem, ich habe viel Zeit.'] },
+          { t: 'Kein Problem, ich habe Zeit.', alt: ['Okay, kein Problem. Ich habe Zeit.', 'Kein Problem. Ich habe heute Zeit.', 'Ach so. Kein Problem, ich habe Zeit.', 'Alles klar. Ich habe Zeit.', 'Kein Problem, wir haben Zeit.', 'Ich habe Zeit.', 'Na ja, ich habe Zeit.', 'Okay, kein Problem.', 'Alles klar, kein Problem.', 'Kein Problem, ich habe viel Zeit.', 'Na ja, kein Problem.', 'Okay, ich habe Zeit.', 'Okay, ich habe viel Zeit.', 'Gut, ich habe Zeit.'] },
           'de14:kein_problem',
           'de05:wir_haben_zeit',
         ],
-        model: 'Kein Problem, ich habe Zeit.',
+        model: 'Okay, ich habe Zeit.',
       },
     ],
   },
@@ -264,7 +298,7 @@ export default [
         task: { en: 'Excuse yourself and ask where the station is — or whether there is a supermarket around here.', he: 'בקשו סליחה ושאלו איפה תחנת הרכבת — או אם יש כאן סופרמרקט.' },
         accept: [
           'de09:entschuldigung_wo_ist_der_bahnhof',
-          { t: 'Entschuldigung, wo ist der Bahnhof, bitte?', alt: ['Wo ist der Bahnhof, bitte?', 'Wo ist der Bahnhof?', 'Entschuldigung, der Bahnhof?', 'Der Bahnhof, bitte?', 'Entschuldigung, wie komme ich zum Bahnhof?', 'Wie komme ich zum Bahnhof?', 'Entschuldigung, wissen Sie, wo der Bahnhof ist?', 'Entschuldigung, wo ist hier der Bahnhof?', 'Hallo, wo ist der Bahnhof?', 'Entschuldigen Sie, wo ist der Bahnhof?', 'Entschuldigen Sie, wo ist hier der Bahnhof?'] },
+          { t: 'Entschuldigung, wo ist der Bahnhof, bitte?', alt: ['Wo ist der Bahnhof, bitte?', 'Wo ist der Bahnhof?', 'Entschuldigung, der Bahnhof?', 'Der Bahnhof, bitte?', 'Entschuldigung, wie komme ich zum Bahnhof?', 'Wie komme ich zum Bahnhof?', 'Entschuldigung, wissen Sie, wo der Bahnhof ist?', 'Entschuldigung, wo ist hier der Bahnhof?', 'Hallo, wo ist der Bahnhof?', 'Entschuldigen Sie, wo ist der Bahnhof?', 'Entschuldigen Sie, wo ist hier der Bahnhof?', 'Wo ist hier der Bahnhof?', 'Hallo, wo ist hier der Bahnhof?'] },
           'de21:gibt_es_hier_einen_supermarkt',
           { t: 'Entschuldigung, gibt es hier einen Supermarkt?', alt: ['Gibt es hier einen Supermarkt?', 'Entschuldigung, wo ist hier ein Supermarkt?', 'Wo ist ein Supermarkt?', 'Entschuldigung, gibt es hier in der Nähe einen Supermarkt?', 'Ein Supermarkt, bitte?', 'Entschuldigung, wo ist der Supermarkt?', 'Entschuldigen Sie, gibt es hier einen Supermarkt?', 'Entschuldigung, wo ist ein Supermarkt?'] },
         ],
@@ -287,7 +321,9 @@ export default [
         task: { en: 'Say the directions back, to check you have them right.', he: 'חזרו על ההוראות, כדי לוודא שהבנתם נכון.' },
         accept: [
           // (only the second street left: "… und dann links?" is a wrong check, and "Genau." must not confirm it)
-          { t: 'Geradeaus bis zur Ampel und dann die zweite Straße links?', alt: ['Geradeaus bis zur Ampel, dann die zweite links?', 'Bis zur Ampel und dann die zweite Straße links?', 'Geradeaus und dann die zweite Straße links?', 'Also geradeaus bis zur Ampel und dann die zweite Straße links.', 'Okay, geradeaus bis zur Ampel und dann die zweite links.', 'Die zweite Straße links?', 'Geradeaus bis zur Ampel, dann die zweite Straße links?', 'Geradeaus bis zur Ampel und dann die zweite links?', 'Also, geradeaus bis zur Ampel und dann die zweite links?', 'Also, geradeaus bis zur Ampel und dann die zweite Straße links?', 'Bis zur Ampel und dann die zweite links?', 'Geradeaus, dann die zweite Straße links?'] },
+          { t: 'Geradeaus bis zur Ampel und dann die zweite Straße links?', alt: ['Geradeaus bis zur Ampel, dann die zweite links?', 'Bis zur Ampel und dann die zweite Straße links?', 'Geradeaus und dann die zweite Straße links?', 'Also geradeaus bis zur Ampel und dann die zweite Straße links.', 'Okay, geradeaus bis zur Ampel und dann die zweite links.', 'Die zweite Straße links?', 'Geradeaus bis zur Ampel, dann die zweite Straße links?', 'Geradeaus bis zur Ampel und dann die zweite links?', 'Also, geradeaus bis zur Ampel und dann die zweite links?', 'Also, geradeaus bis zur Ampel und dann die zweite Straße links?', 'Bis zur Ampel und dann die zweite links?', 'Geradeaus, dann die zweite Straße links?',
+            'Die zweite links?', 'Bis zur Ampel, dann die zweite Straße links?', 'Bis zur Ampel, dann die zweite links?', 'Also bis zur Ampel und dann die zweite Straße links?',
+            'Also bis zur Ampel und dann die zweite links?', 'Also die zweite Straße links?', 'Also die zweite links?'] },
         ],
         next: { 0: 4 },
         model: 'Geradeaus bis zur Ampel und dann die zweite Straße links?',
@@ -305,12 +341,13 @@ export default [
         app: ['Genau.', 'Ja, genau so.'],
         task: { en: 'Ask whether it is far.', he: 'שאלו אם זה רחוק.' },
         accept: [
-          { t: 'Ist es weit?', alt: ['Ist das weit?', 'Und ist es weit?', 'Ist es weit von hier?', 'Okay. Ist es weit?', 'Danke. Ist es weit?', 'Ist es nicht weit?', 'Ist das weit von hier?', 'Ist der Bahnhof weit?', 'Ist der Supermarkt weit?', 'Ist der Bahnhof weit von hier?'] },
+          { t: 'Ist es weit?', alt: ['Ist das weit?', 'Und ist es weit?', 'Ist es weit von hier?', 'Okay. Ist es weit?', 'Danke. Ist es weit?', 'Ist es nicht weit?', 'Ist das weit von hier?', 'Ist der Bahnhof weit?', 'Ist der Supermarkt weit?', 'Ist der Bahnhof weit von hier?', 'Wie weit ist es?', 'Wie weit ist das?', 'Und wie weit ist es?', 'Wie weit ist es von hier?'] },
         ],
         model: 'Ist es weit?',
       },
       {
-        app: ['Nein, es ist nicht weit. Fünf Minuten zu Fuß.', 'Nein, nicht weit. Zehn Minuten, vielleicht.'],
+        // (no "Nein" in front: it answers "Wie weit ist es?" too)
+        app: ['Es ist nicht weit. Fünf Minuten zu Fuß.', 'Nicht weit. Zehn Minuten, vielleicht.'],
         task: { en: 'Thank them and say goodbye.', he: 'הודו ואמרו להתראות.' },
         accept: [
           { t: 'Super, vielen Dank! Tschüss!', alt: ['Vielen Dank! Tschüss!', 'Danke schön. Tschüss!', 'Danke, tschüss!', 'Super, danke!', 'Alles klar, vielen Dank!', 'Danke, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Super, vielen Dank!', 'Alles klar, danke!'] },
@@ -318,7 +355,8 @@ export default [
           'de01:danke',
           'de01:tschuess',
         ],
-        model: 'Super, vielen Dank! Tschüss!',
+        // (the model without "Super": de15 comes after this scene opens on the travel track)
+        model: 'Vielen Dank! Tschüss!',
       },
     ],
   },
@@ -333,23 +371,30 @@ export default [
         task: { en: 'Say what is wrong: a sore throat and a temperature — or a headache, or your back.', he: 'אמרו מה יש לכם: כאב גרון וחום — או כאב ראש, או כאב גב.' },
         accept: [
           'de30:ich_habe_halsschmerzen_und_fieber',
-          { t: 'Ich fühle mich nicht gut. Ich habe Halsschmerzen und Fieber.', alt: ['Ich habe Fieber.', 'Ich habe Fieber und Halsschmerzen.', 'Ich bin krank. Ich habe Fieber.', 'Mir geht es nicht gut. Ich habe Fieber.', 'Ich habe Halsschmerzen und Fieber, und ich bin sehr müde.', 'Ich habe Kopfschmerzen und Fieber.', 'Ich habe Fieber und Kopfschmerzen.', 'Mir tut der Kopf weh, und ich habe Fieber.', 'Mir tut der Hals weh, und ich habe Fieber.', 'Ich habe Halsschmerzen, und ich habe Fieber.', 'Guten Tag. Ich habe Halsschmerzen und Fieber.', 'Mir geht es nicht gut. Ich habe Halsschmerzen und Fieber.', 'Ich bin krank. Ich habe Halsschmerzen und Fieber.', 'Ich fühle mich nicht gut. Ich habe Fieber.'] },
+          { t: 'Ich fühle mich nicht gut. Ich habe Halsschmerzen und Fieber.', alt: ['Ich habe Fieber.', 'Ich habe Fieber und Halsschmerzen.', 'Ich bin krank. Ich habe Fieber.', 'Mir geht es nicht gut. Ich habe Fieber.', 'Ich habe Halsschmerzen und Fieber, und ich bin sehr müde.', 'Ich habe Kopfschmerzen und Fieber.', 'Ich habe Fieber und Kopfschmerzen.', 'Mir tut der Kopf weh, und ich habe Fieber.', 'Mir tut der Hals weh, und ich habe Fieber.', 'Ich habe Halsschmerzen, und ich habe Fieber.', 'Guten Tag. Ich habe Halsschmerzen und Fieber.', 'Mir geht es nicht gut. Ich habe Halsschmerzen und Fieber.', 'Ich bin krank. Ich habe Halsschmerzen und Fieber.', 'Ich fühle mich nicht gut. Ich habe Fieber.',
+            'Ich habe Fieber, und mir tut der Kopf weh.', 'Ich habe Fieber, und mir tut der Hals weh.', 'Ich habe Fieber, und ich habe Halsschmerzen.',
+            // (the since said already: "Seit wann?" comes all the same, after the temperature)
+            'Ich habe seit gestern Fieber.', 'Ich habe seit gestern Halsschmerzen und Fieber.'] },
           'de30:ich_habe_kopfschmerzen',
           'de30:mir_tut_der_ruecken_weh',
           'de30:ich_fuehle_mich_nicht_gut',
-          { t: 'Ich fühle mich nicht gut. Ich habe Kopfschmerzen.', alt: ['Ich fühle mich nicht gut. Mir tut der Rücken weh.', 'Ich habe Halsschmerzen.', 'Ich fühle mich nicht gut. Ich habe Halsschmerzen.', 'Ich habe Kopfschmerzen und Rückenschmerzen.', 'Mir tut der Kopf weh.', 'Ich bin krank. Ich habe Kopfschmerzen.', 'Mir tun die Füße weh.', 'Ich habe Bauchschmerzen.', 'Mir tut der Hals weh.', 'Ich bin krank.', 'Guten Tag. Ich habe Kopfschmerzen.', 'Guten Tag. Ich habe Halsschmerzen.', 'Guten Tag. Mir tut der Rücken weh.'] },
+          { t: 'Ich fühle mich nicht gut. Ich habe Kopfschmerzen.', alt: ['Ich fühle mich nicht gut. Mir tut der Rücken weh.', 'Ich habe Halsschmerzen.', 'Ich fühle mich nicht gut. Ich habe Halsschmerzen.', 'Ich habe Kopfschmerzen und Rückenschmerzen.', 'Mir tut der Kopf weh.', 'Ich bin krank. Ich habe Kopfschmerzen.', 'Mir tun die Füße weh.', 'Ich habe Bauchschmerzen.', 'Mir tut der Hals weh.', 'Ich bin krank.', 'Guten Tag. Ich habe Kopfschmerzen.', 'Guten Tag. Ich habe Halsschmerzen.', 'Guten Tag. Mir tut der Rücken weh.',
+            'Ich habe Kopfschmerzen und Halsschmerzen.', 'Ich habe Halsschmerzen und Kopfschmerzen.', 'Mir tut der Bauch weh.', 'Ich habe Kopfschmerzen, und mir tut der Rücken weh.',
+            'Mir tut der Rücken weh, und ich habe Kopfschmerzen.', 'Mir tut der Kopf weh, und mir tut der Hals weh.'] },
+          { t: 'Ich habe seit gestern Kopfschmerzen.', alt: ['Ich habe seit gestern Halsschmerzen.', 'Mir tut seit gestern der Rücken weh.', 'Mir tut seit gestern der Kopf weh.', 'Seit gestern tut mir der Rücken weh.', 'Ich habe seit gestern Bauchschmerzen.', 'Ich bin seit gestern krank. Ich habe Kopfschmerzen.', 'Ich fühle mich seit gestern nicht gut.', 'Ich bin seit gestern krank.'] },
         ],
-        // no temperature: no thermometer question
-        next: { 2: 2, 3: 2, 4: 2, 5: 2 },
+        // no temperature: no thermometer question; the since said already: not asked for
+        next: { 2: 2, 3: 2, 4: 2, 5: 2, 6: 3 },
         model: 'Ich habe Halsschmerzen und Fieber.',
       },
       {
         app: ['Fieber? Wie viel Grad haben Sie?', 'Haben Sie gemessen? Wie viel Grad?'],
+        // (the model without "Grad": de25 comes after this scene opens on the travel track)
         task: { en: 'Say how high your temperature is (38 degrees, say).', he: 'אמרו כמה חום יש לכם (נגיד 38 מעלות).' },
         accept: [
           { slot: 'number', t: 'Achtunddreißig Grad.', alt: ['Ich habe achtunddreißig Grad.', 'Achtunddreißig.', 'Achtunddreißig fünf.', 'Achtunddreißig Komma fünf.', 'Ich habe achtunddreißig Grad Fieber.', 'Fast neununddreißig.', 'Ich weiß nicht.', 'Keine Ahnung.', 'Ich weiß es nicht.'] },
         ],
-        model: 'Achtunddreißig Grad.',
+        model: 'Achtunddreißig.',
       },
       {
         app: ['Seit wann haben Sie das?', 'Hm. Und seit wann haben Sie das schon?'],
@@ -400,7 +445,7 @@ export default [
   {
     id: 'de-termin',
     unlock: ['de19', 'de31'],
-    title: { en: 'Booking a haircut by phone', he: 'לקבוע תור לספר בטלפון' },
+    title: { en: 'Booking a haircut by phone', he: 'לקבוע תור במספרה בטלפון' },
     role: { en: 'You phone a hairdresser in Cologne to book an appointment. They speak formally (Sie).', he: 'אתם מתקשרים למספרה בקלן כדי לקבוע תור. מדברים איתכם בלשון רשמית (Sie).' },
     turns: [
       {
@@ -414,11 +459,16 @@ export default [
       },
       {
         app: ['Gern. Wann passt es Ihnen?', 'Gerne. Wann hätten Sie denn Zeit?'],
-        task: { en: 'Suggest a day: Tuesday — or any day that suits you.', he: 'הציעו יום: יום שלישי — או כל יום שנוח לכם.' },
+        task: { en: 'Suggest a day — Tuesday, say. (They are open Monday to Saturday.)', he: 'הציעו יום — נגיד יום שלישי. (המספרה פתוחה משני עד שבת.)' },
         accept: [
           'de31:waere_dienstag_moeglich',
           { t: 'Am Dienstag, wenn das geht.', alt: WEEKDAYS.flatMap(proposeDay).filter((s) => s !== 'Am Dienstag, wenn das geht.') },
           'de31:haetten_sie_am_mittwoch_zeit',
+          'de19:am_montag_um_acht',
+          'de19:haben_sie_am_montag_um_zehn_zeit',
+          'de19:am_freitag_oder_am_samstag',
+          { slot: 'time', t: 'Am Dienstag um zehn?', alt: proposeDayTime.filter((s) => s !== 'Am Dienstag um zehn?') },
+          { t: 'Morgen, wenn das geht.', alt: ['Morgen?', 'Morgen.', 'Geht es morgen?', 'Geht morgen?', 'Haben Sie morgen Zeit?', 'Hätten Sie morgen Zeit?', 'Wäre morgen möglich?', 'Haben Sie morgen einen Termin frei?'] },
         ],
         model: 'Wäre Dienstag möglich?',
       },
@@ -428,8 +478,9 @@ export default [
         accept: [
           'de19:ja_das_geht',
           'de31:das_waere_super',
-          { t: 'Ja, das passt gut.', alt: ['Ja, zehn Uhr passt.', 'Ja, um zehn passt mir gut.', 'Ja, das passt mir gut.', 'Ja, super.', 'Ja, perfekt.', 'Zehn Uhr ist super.', 'Ja, gerne.', 'Ja, das passt mir.', 'Ja, um zehn passt.', 'Das passt gut.', 'Ja, zehn Uhr geht.', 'Ja, das ist gut.'] },
-          { slot: 'time', t: 'Um zehn kann ich leider nicht. Geht es um vier?', alt: ['Um zehn kann ich nicht. Geht es um vier?', 'Um zehn muss ich arbeiten. Geht auch vier Uhr?', 'Leider nicht. Würde Ihnen vier Uhr passen?', 'Um zehn kann ich nicht. Hätten Sie um vier Zeit?', 'Nein, da muss ich arbeiten. Geht es um vier?', 'Um zehn geht es leider nicht, aber um vier.', 'Geht es auch um vier?', 'Wäre vier Uhr möglich?', 'Leider nicht. Geht es um vier?', 'Hätten Sie um vier Zeit?', 'Um zehn kann ich nicht. Ginge es um vier?', 'Um zehn kann ich leider nicht. Wäre vier Uhr möglich?', 'Nein, um zehn kann ich nicht. Wäre vier Uhr möglich?'] },
+          { t: 'Ja, das passt gut.', alt: ['Ja, zehn Uhr passt.', 'Ja, um zehn passt mir gut.', 'Ja, das passt mir gut.', 'Ja, super.', 'Ja, perfekt.', 'Zehn Uhr ist super.', 'Ja, gerne.', 'Ja, das passt mir.', 'Ja, um zehn passt.', 'Das passt gut.', 'Ja, zehn Uhr geht.', 'Ja, das ist gut.',
+            'Ja, um zehn passt es.', 'Ja, um zehn Uhr passt es.', 'Ja, um zehn Uhr passt es mir.', 'Ja, zehn Uhr ist gut.', 'Ja, um zehn ist gut.', 'Ja, um zehn Uhr ist gut.', 'Zehn Uhr passt gut.', 'Ja, zehn Uhr passt gut.'] },
+          { slot: 'time', t: 'Um zehn kann ich leider nicht. Geht es um vier?', alt: [...laterTime, 'Um zehn geht es leider nicht, aber um vier.', 'Um zehn kann ich leider nicht, aber um vier.'].filter((x) => x !== 'Um zehn kann ich leider nicht. Geht es um vier?') },
         ],
         // yes: on to the name; another time: they look again first
         next: { 0: 4, 1: 4, 2: 4 },
@@ -440,7 +491,7 @@ export default [
         task: { en: 'Say that would be great.', he: 'אמרו שזה יהיה מצוין.' },
         accept: [
           'de31:das_waere_super',
-          { t: 'Super, danke!', alt: ['Das ist super, danke.', 'Super!', 'Perfekt, danke!', 'Prima, danke!', 'Toll, vielen Dank!', 'Sehr gut, danke.', 'Prima!', 'Sehr gut!', 'Das ist super!', 'Super, vielen Dank!', 'Danke, super!', 'Gut, danke.'] },
+          { t: 'Super, danke!', alt: ['Das ist super, danke.', 'Super!', 'Perfekt, danke!', 'Prima, danke!', 'Toll, vielen Dank!', 'Sehr gut, danke.', 'Prima!', 'Sehr gut!', 'Das ist super!', 'Super, vielen Dank!', 'Danke, super!', 'Gut, danke.', 'Perfekt!', 'Toll!', 'Toll, danke!', 'Perfekt, vielen Dank!'] },
         ],
         model: 'Das wäre super!',
       },
@@ -467,7 +518,8 @@ export default [
         app: ['Wenn Sie nicht kommen können, rufen Sie bitte einen Tag vorher an.', 'Wenn Sie nicht können, rufen Sie bitte vorher an.'],
         task: { en: 'Say of course, no problem — thank them and say goodbye.', he: 'אמרו שכמובן, אין בעיה — הודו ואמרו להתראות.' },
         accept: [
-          { t: 'Ja, kein Problem. Vielen Dank! Tschüss!', alt: ['Kein Problem. Vielen Dank, tschüss!', 'Alles klar, danke schön. Tschüss!', 'Klar, kein Problem. Danke, auf Wiederhören!', 'Ja, natürlich. Vielen Dank, auf Wiederhören!', 'Okay, kein Problem. Danke, tschüss!', 'Alles klar. Vielen Dank!', 'Kein Problem. Danke schön!', 'Ja, das mache ich. Danke, tschüss!', 'Ja, natürlich. Danke, tschüss!', 'Ja, kein Problem. Danke, auf Wiederhören!', 'Alles klar, danke. Auf Wiederhören!', 'Okay, vielen Dank. Tschüss!', 'Kein Problem, danke! Tschüss!', 'Ja, klar. Danke, tschüss!', 'Natürlich. Vielen Dank, tschüss!'] },
+          { t: 'Ja, kein Problem. Vielen Dank! Tschüss!', alt: [...bye(['Ja, kein Problem.', 'Kein Problem.', 'Okay, kein Problem.', 'Alles klar.', 'Ja, natürlich.', 'Natürlich.', 'Ja, klar.', 'Klar.',
+            'Klar, kein Problem.', 'Okay.', 'Ja, das mache ich.', 'Natürlich, kein Problem.']).filter((x) => x !== 'Ja, kein Problem. Vielen Dank! Tschüss!')] },
           'de14:kein_problem',
           'de14:alles_klar',
         ],
@@ -479,7 +531,7 @@ export default [
     id: 'de-wohnung',
     unlock: ['de16', 'de24'],
     title: { en: 'Viewing a flat', he: 'לראות דירה' },
-    role: { en: 'You are viewing a flat to rent in Leipzig. The landlord speaks formally (Sie).', he: 'אתם באים לראות דירה להשכרה בלייפציג. בעל הדירה מדבר בלשון רשמית (Sie).' },
+    role: { en: 'You are viewing a flat to rent in Frankfurt. The landlord speaks formally (Sie).', he: 'אתם באים לראות דירה להשכרה בפרנקפורט. בעל הדירה מדבר בלשון רשמית (Sie).' },
     turns: [
       {
         app: ['Guten Tag! Sie kommen wegen der Wohnung? Kommen Sie rein!', 'Hallo! Sie sind wegen der Wohnung hier, oder? Kommen Sie doch rein!'],
@@ -495,7 +547,8 @@ export default [
         task: { en: 'Ask whether the flat has a balcony.', he: 'שאלו אם יש בדירה מרפסת.' },
         accept: [
           'de24:hat_die_wohnung_einen_balkon',
-          { t: 'Schön! Hat die Wohnung einen Balkon?', alt: ['Und hat die Wohnung einen Balkon?', 'Gibt es auch einen Balkon?', 'Gibt es einen Balkon?', 'Hat die Wohnung auch einen Balkon?', 'Super. Hat die Wohnung einen Balkon?', 'Und einen Balkon?', 'Hat sie einen Balkon?', 'Schön. Gibt es einen Balkon?', 'Und gibt es einen Balkon?', 'Gibt es hier einen Balkon?', 'Toll! Hat die Wohnung einen Balkon?'] },
+          { t: 'Schön! Hat die Wohnung einen Balkon?', alt: [...lead(['Hat die Wohnung einen Balkon?', 'Hat die Wohnung auch einen Balkon?', 'Gibt es einen Balkon?', 'Gibt es auch einen Balkon?', 'Gibt es hier einen Balkon?', 'Hat sie einen Balkon?']),
+            'Und einen Balkon?', 'Schön. Und einen Balkon?'].filter((x) => x !== 'Schön! Hat die Wohnung einen Balkon?') },
         ],
         model: 'Hat die Wohnung einen Balkon?',
       },
@@ -504,7 +557,8 @@ export default [
         task: { en: 'Ask how much the rent is.', he: 'שאלו כמה שכר הדירה.' },
         accept: [
           'de24:wie_hoch_ist_die_miete',
-          { t: 'Schön. Wie hoch ist die Miete?', alt: ['Und wie hoch ist die Miete?', 'Wie viel kostet die Wohnung?', 'Was kostet die Wohnung?', 'Und was kostet die Miete?', 'Super. Wie viel kostet die Miete?', 'Und die Miete?', 'Super! Wie hoch ist die Miete?', 'Toll. Und wie hoch ist die Miete?'] },
+          { t: 'Schön. Wie hoch ist die Miete?', alt: [...lead(['Wie hoch ist die Miete?', 'Was kostet die Miete?', 'Wie viel kostet die Miete?', 'Was kostet die Wohnung?', 'Wie viel kostet die Wohnung?']),
+            'Und die Miete?', 'Schön. Und die Miete?'].filter((x) => x !== 'Schön. Wie hoch ist die Miete?') },
         ],
         model: 'Wie hoch ist die Miete?',
       },
@@ -525,18 +579,18 @@ export default [
           'de24:die_miete_ist_zu_hoch',
           { t: 'Das ist zu viel für mich.', alt: ['Hm, die Miete ist zu hoch.', 'Die Miete ist sehr hoch.', 'Das ist teuer.', 'Das ist zu teuer.', 'Das ist mir zu teuer.', 'Oh, das ist viel.', 'Puh, das ist zu viel.', 'Das ist zu hoch.', 'Das ist zu viel.', 'Die Miete ist zu hoch für mich.', 'Oh, die Miete ist zu hoch.', 'Das ist zu teuer für mich.'] },
           'de24:ab_wann_ist_die_wohnung_frei',
-          { t: 'Gut. Ab wann ist die Wohnung frei?', alt: ['Und ab wann ist die Wohnung frei?', 'Okay. Ab wann ist die Wohnung frei?', 'Und ab wann ist sie frei?', 'Ab wann ist sie frei?', 'Wann ist die Wohnung frei?', 'Ab wann kann ich einziehen?', 'Das geht. Ab wann ist die Wohnung frei?', 'Okay. Und ab wann ist die Wohnung frei?', 'Das ist okay. Ab wann ist die Wohnung frei?'] },
+          { t: 'Gut. Ab wann ist die Wohnung frei?', alt: [...lead(FREE_FROM), ...lead(FREE_FROM, ['Das geht. ', 'Das ist okay. ', 'Das ist gut. ', 'Okay, das geht. '])].filter((x) => x !== 'Gut. Ab wann ist die Wohnung frei?') },
         ],
         // fine: straight to the date
         next: { 2: 6, 3: 6 },
         model: 'Die Miete ist zu hoch.',
       },
       {
-        app: ['Zu hoch? Für Leipzig ist das normal.', 'Na ja, das ist normal hier.'],
+        app: ['Zu hoch? Für Frankfurt ist das normal.', 'Na ja, das ist normal hier.'],
         task: { en: 'Ask from when the flat is free, anyway.', he: 'שאלו בכל זאת ממתי הדירה פנויה.' },
         accept: [
           'de24:ab_wann_ist_die_wohnung_frei',
-          { t: 'Okay. Und ab wann ist die Wohnung frei?', alt: ['Und ab wann ist die Wohnung frei?', 'Hm. Ab wann ist die Wohnung frei?', 'Na ja. Ab wann ist sie frei?', 'Und ab wann ist sie frei?', 'Wann ist die Wohnung frei?', 'Ach so. Ab wann ist die Wohnung frei?', 'Ab wann kann ich einziehen?', 'Okay. Ab wann ist die Wohnung frei?', 'Ach so. Und ab wann ist die Wohnung frei?'] },
+          { t: 'Okay. Und ab wann ist die Wohnung frei?', alt: lead(FREE_FROM).filter((x) => x !== 'Okay. Und ab wann ist die Wohnung frei?') },
         ],
         model: 'Und ab wann ist die Wohnung frei?',
       },
@@ -560,9 +614,10 @@ export default [
       {
         app: ['Hallo? Ach, du bist es! Na, was gibt’s?', 'Hallo! Schön, dass du anrufst. Was gibt’s?'],
         task: { en: 'Ask whether they fancy going to the cinema on Saturday — or just meeting up on Saturday.', he: 'שאלו אם בא לו ללכת לקולנוע בשבת — או סתם להיפגש בשבת.' },
+        // (not "Hast du Lust, ins Kino zu gehen?" with no day: the friend answers "Am Samstag? …")
         accept: [
-          'de39:hast_du_lust_ins_kino_zu_gehen',
-          { t: 'Hast du Lust, am Samstag ins Kino zu gehen?', alt: ['Hast du am Samstag Lust, ins Kino zu gehen?', 'Hallo! Hast du Lust, am Samstag ins Kino zu gehen?', 'Hast du am Samstag Zeit? Wollen wir ins Kino gehen?', 'Wollen wir am Samstag ins Kino gehen?', 'Hast du Lust auf Kino am Samstag?', 'Hättest du Lust, am Samstag ins Kino zu gehen?', 'Lass uns am Samstag ins Kino gehen!', 'Kommst du am Samstag mit ins Kino?', 'Hallo! Hast du am Samstag Lust, ins Kino zu gehen?', 'Hast du Lust, am Samstag mit mir ins Kino zu gehen?', 'Hättest du am Samstag Lust, ins Kino zu gehen?', 'Hast du am Samstag Lust auf Kino?', 'Wollen wir am Samstag ins Kino?'] },
+          { t: 'Hast du Lust, am Samstag ins Kino zu gehen?', alt: ['Hast du am Samstag Lust, ins Kino zu gehen?', 'Hallo! Hast du Lust, am Samstag ins Kino zu gehen?', 'Hast du am Samstag Zeit? Wollen wir ins Kino gehen?', 'Wollen wir am Samstag ins Kino gehen?', 'Hast du Lust auf Kino am Samstag?', 'Hättest du Lust, am Samstag ins Kino zu gehen?', 'Lass uns am Samstag ins Kino gehen!', 'Kommst du am Samstag mit ins Kino?', 'Hallo! Hast du am Samstag Lust, ins Kino zu gehen?', 'Hast du Lust, am Samstag mit mir ins Kino zu gehen?', 'Hättest du am Samstag Lust, ins Kino zu gehen?', 'Hast du am Samstag Lust auf Kino?', 'Wollen wir am Samstag ins Kino?',
+            'Wollen wir am Samstag zusammen ins Kino gehen?', 'Hast du am Samstag Lust, mit mir ins Kino zu gehen?', 'Gehen wir am Samstag ins Kino?', 'Kommst du am Samstag mit ins Kino?'] },
           'de39:wollen_wir_uns_am_samstag_treffen',
           { t: 'Hast du am Samstag Zeit?', alt: ['Hallo! Hast du am Samstag Zeit?', 'Sag mal, hast du am Samstag Zeit?', 'Was machst du am Samstag?', 'Hast du Lust, dich am Samstag mit mir zu treffen?', 'Wollen wir uns Samstag treffen?', 'Hallo! Wollen wir uns am Samstag treffen?', 'Hast du Samstag Zeit?'] },
         ],
@@ -572,7 +627,7 @@ export default [
         app: ['Am Samstag? Da kann ich leider nicht, da muss ich arbeiten.', 'Samstag geht leider nicht. Da bin ich bei meinen Eltern.'],
         task: { en: 'Say what a pity — and suggest Sunday instead.', he: 'אמרו שחבל — והציעו יום ראשון במקום.' },
         accept: [
-          { t: 'Schade! Und am Sonntag?', alt: ['Schade. Hast du am Sonntag Zeit?', 'Schade! Geht Sonntag?', 'Wie schade! Und Sonntag?', 'Schade. Wollen wir am Sonntag gehen?', 'Schade! Passt dir Sonntag?', 'Schade. Und am Sonntag, hast du da Zeit?', 'Okay, schade. Am Sonntag?', 'Und am Sonntag?', 'Hast du am Sonntag Zeit?', 'Geht es am Sonntag?', 'Schade. Und Sonntag?', 'Oh, schade. Und am Sonntag?', 'Schade! Geht es am Sonntag?', 'Schade. Am Sonntag?', 'Schade! Kannst du am Sonntag?', 'Schade! Wollen wir uns am Sonntag treffen?', 'Schade! Hast du am Sonntag Lust?'] },
+          { t: 'Schade! Und am Sonntag?', alt: [...new Set([...SUNDAY, 'Schade. Und am Sonntag, hast du da Zeit?', 'Und am Sonntag, hast du da Zeit?'])].filter((x) => x !== 'Schade! Und am Sonntag?') },
         ],
         model: 'Schade! Hast du am Sonntag Zeit?',
       },
@@ -603,7 +658,9 @@ export default [
         app: ['Kaffee? Gute Idee! Wann und wo?', 'Okay, lieber Kaffee. Wann und wo treffen wir uns?'],
         task: { en: 'Suggest a time and a place: at four, at the station, say.', he: 'הציעו שעה ומקום: נגיד בארבע, בתחנת הרכבת.' },
         accept: [
-          { slot: 'time', t: 'Um vier am Bahnhof?', alt: ['Wir treffen uns um vier am Bahnhof.', 'Treffen wir uns um vier am Bahnhof?', 'Um vier vor dem Bahnhof?', 'Am Bahnhof, um vier?', 'Um vier vor dem Kino?', 'Um drei im Café am Bahnhof?', 'Um vier Uhr am Bahnhof, okay?', 'Um vier Uhr am Bahnhof.', 'Um vier im Café?'] },
+          { slot: 'time', t: 'Um vier am Bahnhof?', alt: ['Wir treffen uns um vier am Bahnhof.', 'Treffen wir uns um vier am Bahnhof?', 'Um vier vor dem Bahnhof?', 'Am Bahnhof, um vier?', 'Um vier vor dem Kino?', 'Um drei im Café am Bahnhof?', 'Um vier Uhr am Bahnhof, okay?', 'Um vier Uhr am Bahnhof.', 'Um vier im Café?',
+            'Um halb vier am Bahnhof?', 'Um Viertel nach vier am Bahnhof?', 'Treffen wir uns um halb vier am Bahnhof?', 'Wir treffen uns um vier vor dem Kino.', 'Um halb vier vor dem Kino?',
+            'Wollen wir uns um vier am Bahnhof treffen?', 'Wir können uns um vier am Bahnhof treffen.', 'Am Bahnhof, um halb vier?'] },
         ],
         model: 'Um vier am Bahnhof?',
       },

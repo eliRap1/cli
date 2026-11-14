@@ -4423,9 +4423,9 @@ export default {
    },
    {
     "who": "Frau Neumann",
-    "t": "Gut. Wie war noch mal Ihr Nachname? Würden Sie das bitte buchstabieren?",
-    "en": "Good. What was your surname again? Would you spell it, please?",
-    "he": "טוב. מה היה שם המשפחה שלך? תוכל לאיית אותו, בבקשה?"
+    "t": "Gut. Und wie ist Ihr Nachname? Würden Sie das bitte buchstabieren?",
+    "en": "Good. And what's your surname? Would you spell it, please?",
+    "he": "טוב. ומה שם המשפחה שלך? תוכל לאיית אותו, בבקשה?"
    },
    {
     "who": "Tomer",

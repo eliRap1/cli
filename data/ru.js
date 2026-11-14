@@ -115,10 +115,10 @@ export default {
       ],
       reply: {
         from: { who: 'Мама', t: 'Кто там?', en: "Who's there?", he: 'מי שם?' },
-        task: { en: 'Mom is in the next room and hears a noise in the kitchen. Answer her: it is the cat.', he: 'אמא בחדר השני ושומעת רעש מהמטבח. ענו לה: זה החתול.' },
+        task: { en: 'Mom is in the next room and hears a noise in the kitchen. Answer her: the cat is in there.', he: 'אמא בחדר השני ושומעת רעש מהמטבח. ענו לה: החתול שם.' },
         models: [
-          { t: 'Там кот.', en: "It's the cat.", he: 'זה החתול.' },
-          { t: 'Мама, там кот!', st: 'Ма́ма, там кот!', en: "Mom, it's the cat!", he: 'אמא, זה החתול!' },
+          { t: 'Там кот.', en: "The cat's in there.", he: 'החתול שם.' },
+          { t: 'Мама, там кот!', st: 'Ма́ма, там кот!', en: "Mom, the cat's in there!", he: 'אמא, החתול שם!' },
         ],
       },
     },
@@ -147,8 +147,8 @@ export default {
         ['restoran', 'ресторан', 'restaurant', 'מסעדה', { st: 'рестора́н', n: { en: 'A Latin eye sees "pectopah". Read it the Russian way: r-e-s-t-o-r-a-n.', he: 'עין לטינית רואה "pectopah". קוראים בדרך הרוסית: r-e-s-t-o-r-a-n.' } }],
       ],
       reply: {
-        from: { who: 'Мама', t: 'Сок там? А сахар?', st: 'Сок там? А са́хар?', en: 'Is there juice at home? And sugar?', he: 'יש מיץ בבית? וסוכר?' },
-        task: { en: 'Mom is at the shop and asks what there is at home. Answer: the juice is here, but there is no sugar.', he: 'אמא בסופר ושואלת מה יש בבית. ענו: המיץ פה, אבל סוכר אין.' },
+        from: { who: 'Мама', t: 'Сока нет? А сахара?', st: 'Со́ка нет? А са́хара?', en: 'Are we out of juice? And sugar?', he: 'נגמר המיץ? והסוכר?' },
+        task: { en: 'Mom is at the shop and asks whether we are out of juice and sugar. Answer: the juice is here, but there is no sugar.', he: 'אמא בסופר ושואלת אם נגמרו המיץ והסוכר. ענו: המיץ פה, אבל סוכר אין.' },
         models: [
           { t: 'Сок тут. Сахара нет.', st: 'Сок тут. Са́хара нет.', en: "The juice is here. There's no sugar.", he: 'המיץ פה. סוכר אין.' },
           { t: 'Мама, сахара нет! Сок тут.', st: 'Ма́ма, са́хара нет! Сок тут.', en: "Mom, we're out of sugar! The juice is here.", he: 'אמא, אין סוכר! המיץ פה.' },
@@ -214,11 +214,11 @@ export default {
         ['lyublyu_kofe', 'Я люблю кофе.', 'I love coffee.', 'אני אוהב/ת קפה.', { c: 'люблю', st: 'Я люблю́ ко́фе.', n: { en: 'Two [[ю]] in [[люблю]], each softening the [[л]] before it.', he: 'שתי [[ю]] ב-[[люблю]], וכל אחת מרככת את ה-[[л]] שלפניה.' } }],
       ],
       reply: {
-        from: { who: 'Даня', t: 'Аня, я тут! Какой этаж?', st: 'А́ня, я тут! Како́й эта́ж?', en: "Anya, I'm here! Which floor?", he: 'אניה, אני פה! איזו קומה?' },
-        task: { en: 'Your brother has come to visit and is outside your building. Tell him the floor (the third), and that you are waiting.', he: 'אחיכם בא לבקר ומחכה ליד הבניין. כתבו לו באיזו קומה (השלישית), ושאתם מחכים.' },
+        from: { who: 'Тётя Вера', t: 'Аня, я тут! Какой этаж?', st: 'А́ня, я тут! Како́й эта́ж?', en: "Anya, I'm here! Which floor?", he: 'אניה, אני פה! איזו קומה?' },
+        task: { en: 'Aunt Vera has come to visit for the first time and is outside your building. Tell her the floor (the third), and that you are waiting.', he: 'דודה ורה באה לבקר בפעם הראשונה ומחכה ליד הבניין. כתבו לה באיזו קומה (השלישית), ושאתם מחכים.' },
         models: [
           { t: 'Третий этаж! Я жду.', st: 'Тре́тий эта́ж! Я жду.', en: "Third floor! I'm waiting.", he: 'קומה שלישית! אני מחכה.' },
-          { t: 'Даня, третий этаж!', st: 'Да́ня, тре́тий эта́ж!', en: 'Danya, third floor!', he: 'דניה, קומה שלישית!' },
+          { t: 'Тётя Вера, третий этаж!', st: 'Тётя Ве́ра, тре́тий эта́ж!', en: 'Aunt Vera, third floor!', he: 'דודה ורה, קומה שלישית!' },
         ],
       },
     },
@@ -274,11 +274,11 @@ export default {
         ['idu_domoy', 'Я иду домой.', "I'm walking home.", 'אני הולך/ת הביתה (ברגל).', { alt: ['Иду домой.'], c: 'домой', st: 'Я иду́ домо́й.', n: { en: 'Sounds "damoy", but the first vowel is [[о]] — check: [[дом]]. Ends in [[й]].', he: 'נשמע "damoy", אבל התנועה הראשונה היא [[о]] — בדיקה: [[дом]]. נגמר ב-[[й]].' } }],
       ],
       reply: {
-        from: { who: 'Мама', t: 'Ты где? Мы пьём чай!', en: "Where are you? We're having tea!", he: 'איפה את/ה? אנחנו שותים תה!' },
+        from: { who: 'Мама', t: 'Даня, ты где? Мы пьём чай!', st: 'Да́ня, ты где? Мы пьём чай!', en: "Danya, where are you? We're having tea!", he: 'דניה, איפה אתה? אנחנו שותים תה!' },
         task: { en: 'Answer Mom: you are on your way home, five minutes away.', he: 'ענו לאמא: אתם בדרך הביתה, עוד חמש דקות.' },
         models: [
           { t: 'Я иду домой! Пять минут.', st: 'Я иду́ домо́й! Пять мину́т.', en: "I'm on my way home! Five minutes.", he: 'אני בדרך הביתה! חמש דקות.' },
-          { t: 'Иду, мама! Я у подъезда.', st: 'Иду́, ма́ма! Я у подъе́зда.', en: "Coming, Mom! I'm at the front door of the building.", he: 'בא/ה, אמא! אני כבר בכניסה לבניין.' },
+          { t: 'Иду, мама! Я у подъезда.', st: 'Иду́, ма́ма! Я у подъе́зда.', en: "Coming, Mom! I'm at the front door of the building.", he: 'עוד רגע, אמא! אני כבר בכניסה לבניין.' },
         ],
       },
     },
@@ -391,10 +391,10 @@ export default {
       ],
       reply: {
         from: { who: 'Аня', t: 'Даня, ты где? Бабушка ждёт!', st: 'Да́ня, ты где? Ба́бушка ждёт!', en: "Danya, where are you? Grandma's waiting!", he: 'דניה, איפה אתה? סבתא מחכה!' },
-        task: { en: 'Answer Anya: you are still at home, looking for the car keys.', he: 'ענו לאניה: אתם עדיין בבית ומחפשים את המפתחות של האוטו.' },
+        task: { en: "Answer Anya: you are still at your friend Misha's, but you are leaving now.", he: 'ענו לאניה: אתם עדיין אצל החבר שלכם מישה, אבל כבר יוצאים.' },
         models: [
-          { t: 'Я ещё дома. Ищу ключи от машины!', st: 'Я ещё до́ма. Ищу́ ключи́ от маши́ны!', en: "I'm still at home. I'm looking for the car keys!", he: 'אני עדיין בבית. מחפש/ת את המפתחות של האוטו!' },
-          { t: 'Ищу ключи, я ещё дома! Скоро буду.', st: 'Ищу́ ключи́, я ещё до́ма! Ско́ро бу́ду.', en: "Looking for the keys, I'm still at home! I'll be there soon.", he: 'מחפש/ת את המפתחות, אני עדיין בבית! אגיע בקרוב.' },
+          { t: 'Я ещё у Миши. Скоро буду!', st: 'Я ещё у Ми́ши. Ско́ро бу́ду!', en: "I'm still at Misha's. I'll be there soon!", he: 'אני עדיין אצל מישה. אגיע בקרוב!' },
+          { t: 'Я у Миши, уже выхожу!', st: 'Я у Ми́ши, уже́ выхожу́!', en: "I'm at Misha's, I'm leaving now!", he: 'אני אצל מישה, כבר על היציאה!' },
         ],
       },
     },
@@ -420,10 +420,10 @@ export default {
       ],
       reply: {
         from: { who: 'Мама', t: 'Дети, вы всё купили? Деньги взяли?', st: 'Де́ти, вы всё купи́ли? Де́ньги взя́ли?', en: 'Kids, did you buy everything? Did you take the money?', he: 'ילדים, קניתם הכול? לקחתם את הכסף?' },
-        task: { en: 'Answer Mom: you bought everything (say what), and you took the money from her coat.', he: 'ענו לאמא: קניתם הכול (כתבו מה), ולקחתם את הכסף מהמעיל שלה.' },
+        task: { en: 'Answer Mom: you bought everything (you can say what), and you took the money.', he: 'ענו לאמא: קניתם הכול (אפשר לכתוב מה), ולקחתם את הכסף.' },
         models: [
-          { t: 'Да, всё купили: соль, морковь и печенье.', st: 'Да, всё купи́ли: соль, морко́вь и пече́нье.', en: 'Yes, we bought everything: salt, carrots and cookies.', he: 'כן, קנינו הכול: מלח, גזר ועוגיות.' },
-          { t: 'Купили всё! Деньги взяли из пальто.', st: 'Купи́ли всё! Де́ньги взя́ли из пальто́.', en: 'We bought everything! We took the money from your coat.', he: 'קנינו הכול! את הכסף לקחנו מהמעיל.' },
+          { t: 'Всё купили: соль, морковь, апельсины и печенье. Деньги взяли!', st: 'Всё купи́ли: соль, морко́вь, апельси́ны и пече́нье. Де́ньги взя́ли!', en: 'We bought everything: salt, carrots, oranges and cookies. We took the money!', he: 'קנינו הכול: מלח, גזר, תפוזים ועוגיות. את הכסף לקחנו!' },
+          { t: 'Да, купили всё! Деньги взяли из пальто, спасибо.', st: 'Да, купи́ли всё! Де́ньги взя́ли из пальто́, спаси́бо.', en: 'Yes, we bought everything! We took the money from your coat, thanks.', he: 'כן, קנינו הכול! את הכסף לקחנו מהמעיל, תודה.' },
         ],
       },
     },
@@ -533,11 +533,11 @@ export default {
         ['kto_etot_chelovek', 'Кто этот человек?', 'Who is this person?', 'מי האדם הזה?', { c: 'этот', st: 'Кто э́тот челове́к?', n: { en: '[[этот]] starts with [[э]]. [[человек]] sounds "chilavek" — written [[е]], [[о]], [[е]].', he: '[[этот]] מתחיל ב-[[э]]. [[человек]] נשמע "chilavek" — כותבים [[е]], [[о]], [[е]].' } }],
       ],
       reply: {
-        from: { who: 'Мама', t: 'Аня, как прошла суббота?', st: 'А́ня, как прошла́ суббо́та?', en: 'Anya, how was your Saturday?', he: 'אניה, איך עברה השבת?' },
-        task: { en: 'Answer Mom: say what you did, a Russian lesson in the morning and then the circus with Danya.', he: 'ענו לאמא: ספרו מה עשיתם — בבוקר שיעור רוסית, ואחר כך קרקס עם דניה.' },
+        from: { who: 'Бабушка', t: 'Анечка, кто этот человек с тобой на фото?', st: 'А́нечка, кто э́тот челове́к с тобо́й на фо́то?', en: 'Anechka, who is that person with you in the photo?', he: 'אניצ׳קה, מי האיש הזה איתך בתמונה?' },
+        task: { en: 'Answer Grandma: it is your Russian teacher.', he: 'ענו לסבתא: זה המורה שלכם לרוסית.' },
         models: [
-          { t: 'Утром был урок русского, а днём — цирк!', st: 'У́тром был уро́к ру́сского, а днём — цирк!', en: 'In the morning there was a Russian lesson, and in the afternoon, the circus!', he: 'בבוקר היה שיעור רוסית, ואחר הצהריים — קרקס!' },
-          { t: 'Это был длинный день: русский, потом цирк с Даней!', st: 'Э́то был дли́нный день: ру́сский, пото́м цирк с Да́ней!', en: 'It was a long day: Russian, then the circus with Danya!', he: 'זה היה יום ארוך: רוסית, ואחר כך קרקס עם דניה!' },
+          { t: 'Это мой учитель русского!', st: 'Э́то мой учи́тель ру́сского!', en: "That's my Russian teacher!", he: 'זה המורה שלי לרוסית!' },
+          { t: 'Это наш учитель русского. Он очень хороший!', st: 'Э́то наш учи́тель ру́сского. Он о́чень хоро́ший!', en: "That's our Russian teacher. He's very good!", he: 'זה המורה שלנו לרוסית. הוא ממש טוב!' },
         ],
       },
     },
@@ -592,11 +592,11 @@ export default {
         ['s_sobakoy', 'Я гуляю с собакой.', "I'm walking the dog.", 'אני מוציא/ה את הכלב לטיול.', { alt: ['Я выгуливаю собаку.'], c: 'собакой', st: 'Я гуля́ю с соба́кой.', n: { en: 'Sounds "s sabakay", but the ending is [[-ой]] — check: [[с сестро́й]].', he: 'נשמע "s sabakay", אבל הסיומת היא [[-ой]] — בדיקה: [[с сестро́й]].' } }],
       ],
       reply: {
-        from: { who: 'Бабушка', t: 'Даня, ты где? Ужин на столе!', st: 'Да́ня, ты где? У́жин на столе́!', en: "Danya, where are you? Dinner's on the table!", he: 'דניה, איפה אתה? ארוחת הערב על השולחן!' },
-        task: { en: 'Answer Grandma: you are still at work, and you will be there in an hour.', he: 'ענו לסבתא: אתם עדיין בעבודה, ותגיעו בעוד שעה.' },
+        from: { who: 'Мама', t: 'Аня, ты дома? Я забыла ключи!', st: 'А́ня, ты до́ма? Я забы́ла ключи́!', en: "Anya, are you home? I've forgotten my keys!", he: 'אניה, את בבית? שכחתי את המפתחות!' },
+        task: { en: 'Answer Mom: you are out walking the dog, and you are on your way back.', he: 'ענו לאמא: אתם בחוץ עם הכלב, ואתם כבר חוזרים.' },
         models: [
-          { t: 'Бабушка, я ещё на работе. Буду через час!', st: 'Ба́бушка, я ещё на рабо́те. Бу́ду че́рез час!', en: "Grandma, I'm still at work. I'll be there in an hour!", he: 'סבתא, אני עדיין בעבודה. אגיע בעוד שעה!' },
-          { t: 'Я уже в машине! Буду через час.', st: 'Я уже́ в маши́не! Бу́ду че́рез час.', en: "I'm already in the car! I'll be there in an hour.", he: 'אני כבר באוטו! אגיע בעוד שעה.' },
+          { t: 'Нет, я гуляю с собакой. Буду через десять минут!', st: 'Нет, я гуля́ю с соба́кой. Бу́ду че́рез де́сять мину́т!', en: "No, I'm walking the dog. I'll be there in ten minutes!", he: 'לא, אני בחוץ עם הכלב. אגיע בעוד עשר דקות!' },
+          { t: 'Мама, я на улице с собакой! Уже иду домой.', st: 'Ма́ма, я на у́лице с соба́кой! Уже́ иду́ домо́й.', en: "Mom, I'm outside with the dog! I'm already on my way home.", he: 'אמא, אני בחוץ עם הכלב! כבר בדרך הביתה.' },
         ],
       },
     },
@@ -617,11 +617,11 @@ export default {
         ['babushka_pishet', 'Бабушка мне пишет.', 'Grandma is texting me.', 'סבתא כותבת לי.', { alt: ['Бабушка пишет мне.', 'Мне пишет бабушка.'], c: 'пишет', st: 'Ба́бушка мне пи́шет.', n: { en: 'Sounds "pishit", but [[писа́ть]] is not an [[-ить]] verb, so the ending is [[-ет]]: [[пи́шет]], [[пи́шешь]].', he: 'נשמע "pishit", אבל [[писа́ть]] הוא לא פועל ב-[[-ить]], ולכן הסיומת היא [[-ет]]: [[пи́шет]], [[пи́шешь]].' } }],
       ],
       reply: {
-        from: { who: 'Бабушка', t: 'Даня, что подарить дедушке? Он говорит, что ничего не хочет!', st: 'Да́ня, что подари́ть де́душке? Он говори́т, что ничего́ не хо́чет!', en: "Danya, what shall we give Grandpa? He says he doesn't want anything!", he: 'דניה, מה לתת לסבא? הוא אומר שהוא לא רוצה כלום!' },
-        task: { en: 'Answer Grandma: remind her that Grandpa loves books, and say you will buy him one.', he: 'ענו לסבתא: הזכירו לה שסבא אוהב ספרים, וכתבו שתקנו לו ספר.' },
+        from: { who: 'Мама', t: 'Даня, ты у бабушки? Почему она не отвечает?', st: 'Да́ня, ты у ба́бушки? Почему́ она́ не отвеча́ет?', en: "Danya, are you at Grandma's? Why isn't she answering?", he: 'דניה, אתה אצל סבתא? למה היא לא עונה?' },
+        task: { en: 'Answer Mom: Grandma is cooking dinner and does not hear the phone.', he: 'ענו לאמא: סבתא מבשלת ארוחת ערב ולא שומעת את הטלפון.' },
         models: [
-          { t: 'Бабушка, он любит книги! Я куплю ему книгу.', st: 'Ба́бушка, он лю́бит кни́ги! Я куплю́ ему́ кни́гу.', en: "Grandma, he loves books! I'll buy him a book.", he: 'סבתא, הוא אוהב ספרים! אקנה לו ספר.' },
-          { t: 'Ты помнишь? Он любит книги. Подарим книгу!', st: 'Ты по́мнишь? Он лю́бит кни́ги. Пода́рим кни́гу!', en: "Remember? He loves books. Let's give him a book!", he: 'זוכרת? הוא אוהב ספרים. ניתן לו ספר!' },
+          { t: 'Она готовит ужин и не слышит телефон.', st: 'Она́ гото́вит у́жин и не слы́шит телефо́н.', en: "She's cooking dinner and doesn't hear the phone.", he: 'היא מבשלת ארוחת ערב ולא שומעת את הטלפון.' },
+          { t: 'Да, я тут. Бабушка готовит ужин и не слышит телефон!', st: 'Да, я тут. Ба́бушка гото́вит у́жин и не слы́шит телефо́н!', en: "Yes, I'm here. Grandma's cooking dinner and doesn't hear the phone!", he: 'כן, אני פה. סבתא מבשלת ארוחת ערב ולא שומעת את הטלפון!' },
         ],
       },
     },
