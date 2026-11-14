@@ -609,7 +609,7 @@ export default [
     kind: 'voicemail',
     title: { en: 'A voicemail from the landlady', he: 'הודעה קולית מבעלת הבית' },
     lines: [
-      { who: 'Frau Weber', t: 'Guten Tag, Herr Ben-David, hier ist Frau Weber, Ihre Vermieterin.', en: 'Hello, Mr Ben-David, this is Frau Weber, your landlady.', he: 'שלום, אדון בן־דוד, מדברת גברת ובר, בעלת הדירה שלך.' },
+      { who: 'Frau Weber', t: 'Guten Tag, Tomer, hier ist Frau Weber, Ihre Vermieterin.', en: 'Hello, Tomer, this is Frau Weber, your landlady.', he: 'שלום, תומר, מדברת גברת ובר, בעלת הדירה שלך.' },
       { who: 'Frau Weber', t: 'Es gibt ein Problem mit der Heizung. Ich weiß, es ist kalt in der Wohnung.', en: 'There’s a problem with the heating. I know it’s cold in the flat.', he: 'יש בעיה עם ההסקה. אני יודעת שקר בדירה.' },
       { who: 'Frau Weber', t: 'Herr Brandt muss in Ihre Wohnung kommen. Hätten Sie am Mittwoch Zeit? Wäre zehn Uhr möglich?', en: 'Mr Brandt has to come into your flat. Would you have time on Wednesday? Would ten o’clock be possible?', he: 'אדון ברנדט צריך להיכנס לדירה שלך. יהיה לך זמן ביום רביעי? עשר בבוקר אפשרי?' },
       { who: 'Frau Weber', t: 'Wenn nicht: Würde Ihnen Donnerstag um acht passen?', en: 'If not: would Thursday at eight suit you?', he: 'אם לא: יום חמישי בשמונה יתאים לך?' },

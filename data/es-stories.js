@@ -6748,7 +6748,10 @@ export default {
     "t": "Buenos días. Quería pedir cita con el médico.",
     "en": "Good morning. I'd like to make an appointment with the doctor.",
     "he": "בוקר טוב. רציתי לקבוע תור לרופא.",
-    "use": true
+    "use": true,
+    "alt": [
+     "Buenos días. Quería pedir hora con el médico."
+    ]
    },
    {
     "who": "Elena",

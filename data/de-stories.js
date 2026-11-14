@@ -2147,27 +2147,27 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Mein Nachname ist Ben-David.",
-    "en": "My surname is Ben-David.",
-    "he": "שם המשפחה שלי בן־דוד."
+    "t": "Mein Nachname? Das ist B, E, N, und dann D, A, V, I, D.",
+    "en": "My surname? It's B, E, N, and then D, A, V, I, D.",
+    "he": "שם המשפחה שלי? זה B, E, N, ואז D, A, V, I, D."
    },
    {
     "who": "Frau Schulz",
-    "t": "Wie bitte? Können Sie das buchstabieren?",
-    "en": "Sorry? Can you spell that?",
-    "he": "סליחה? אתה יכול לאיית את זה?"
+    "t": "Wie bitte? Langsamer, bitte!",
+    "en": "Sorry? Slower, please!",
+    "he": "סליחה? לאט יותר, בבקשה!"
    },
    {
     "who": "Tomer",
-    "t": "Das ist B, E, N, und dann D, A, V, I, D.",
-    "en": "That's B, E, N, and then D, A, V, I, D.",
-    "he": "זה B, E, N, ואז D, A, V, I, D."
+    "t": "B, E, N … und dann D, A, V, I, D.",
+    "en": "B, E, N… and then D, A, V, I, D.",
+    "he": "B, E, N… ואז D, A, V, I, D."
    },
    {
     "who": "Frau Schulz",
-    "t": "Und David: mit V oder mit W?",
-    "en": "And David: with a V or with a W?",
-    "he": "ו־David: עם V או עם W?"
+    "t": "D, A … und dann? Mit V oder mit W?",
+    "en": "D, A… and then? With a V or with a W?",
+    "he": "D, A… ואז? עם V או עם W?"
    },
    {
     "who": "Tomer",
@@ -2938,15 +2938,15 @@ export default {
    {
     "who": "Tomer",
     "t": "Am Bahnhof. Wie komme ich zu dir?",
-    "en": "At the station. How do I get to your place? (informal)",
+    "en": "At the station. How do I get to you? (informal)",
     "he": "בתחנה. איך אני מגיע אליך? (לא רשמי)",
     "use": true
    },
    {
     "who": "Lukas",
-    "t": "Es ist nicht weit. Geh bis zur Ampel und dann rechts.",
-    "en": "It isn't far. Go as far as the lights and then right.",
-    "he": "זה לא רחוק. לך עד הרמזור ואז ימינה."
+    "t": "Ich bin im Supermarkt. Es ist nicht weit. Geh bis zur Ampel und dann rechts.",
+    "en": "I'm at the supermarket. It isn't far. Go as far as the lights and then right.",
+    "he": "אני בסופרמרקט. זה לא רחוק. לך עד הרמזור ואז ימינה."
    },
    {
     "who": "Tomer",
@@ -2956,15 +2956,15 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Entschuldigung, wo ist die Goethestraße?",
-    "en": "Excuse me, where is Goethestraße?",
-    "he": "סליחה, איפה רחוב גתה?"
+    "t": "Entschuldigung, wo ist hier der Supermarkt?",
+    "en": "Excuse me, where's the supermarket around here?",
+    "he": "סליחה, איפה הסופרמרקט כאן?"
    },
    {
     "who": "Herr Klein",
-    "t": "Die Goethestraße? Gehen Sie bis zur Ampel und dann links.",
-    "en": "Goethestraße? Go as far as the lights and then left.",
-    "he": "רחוב גתה? לך עד הרמזור ואז שמאלה."
+    "t": "Der Supermarkt? Gehen Sie bis zur Ampel und dann links.",
+    "en": "The supermarket? Go as far as the lights and then left.",
+    "he": "הסופרמרקט? לך עד הרמזור ואז שמאלה."
    },
    {
     "who": "Tomer",
@@ -3022,8 +3022,8 @@ export default {
       "he": "הוא אומר ימינה במקום שמאלה"
      },
      {
-      "en": "He gives the wrong street",
-      "he": "הוא נותן רחוב לא נכון"
+      "en": "He names the wrong place",
+      "he": "הוא אומר מקום לא נכון"
      }
     ],
     "answer": 1,
@@ -3111,15 +3111,15 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Gern! Und … wie heißt du?",
-    "en": "Gladly! And… what's your name?",
-    "he": "בשמחה! ו… איך קוראים לך?"
+    "t": "Gern! Das ist sehr nett von dir.",
+    "en": "Gladly! That's very kind of you.",
+    "he": "בשמחה! זה מאוד נחמד מצידך."
    },
    {
     "who": "Frau Roth",
-    "t": "Ich heiße Petra. Bist du mit dem Zug hier?",
-    "en": "My name is Petra. Did you come by train?",
-    "he": "קוראים לי פטרה. באת ברכבת?"
+    "t": "Bist du mit dem Zug hier?",
+    "en": "Did you come by train?",
+    "he": "באת ברכבת?"
    },
    {
     "who": "Tomer",
@@ -4371,15 +4371,15 @@ export default {
   "lines": [
    {
     "who": "Frau Neumann",
-    "t": "Guten Tag, Praxis Doktor Wolf!",
-    "en": "Hello, Dr Wolf's practice!",
-    "he": "שלום, המרפאה של ד״ר וולף!"
+    "t": "Praxis Dr. Wolf, Neumann, guten Tag!",
+    "en": "Dr Wolf's practice, Neumann speaking, hello!",
+    "he": "המרפאה של ד״ר וולף, מדברת נוימן, שלום!"
    },
    {
     "who": "Tomer",
-    "t": "Guten Tag, hier ist Tomer Ben-David. Ich hätte gern noch einen Termin.",
-    "en": "Hello, this is Tomer Ben-David. I'd like another appointment.",
-    "he": "שלום, מדבר תומר בן־דוד. הייתי רוצה לקבוע עוד תור."
+    "t": "Guten Tag, hier ist Tomer. Ich hätte gern noch einen Termin.",
+    "en": "Hello, this is Tomer. I'd like another appointment.",
+    "he": "שלום, מדבר תומר. הייתי רוצה לקבוע עוד תור."
    },
    {
     "who": "Frau Neumann",
@@ -4404,7 +4404,7 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Ja, das wäre super. Und könnte ich mit Frau Doktor Wolf sprechen?",
+    "t": "Ja, das wäre super. Und könnte ich mit Frau Dr. Wolf sprechen?",
     "en": "Yes, that would be great. And could I speak to Dr Wolf?",
     "he": "כן, זה יהיה מעולה. ואפשר לדבר עם ד״ר וולף?"
    },
@@ -4429,9 +4429,9 @@ export default {
    },
    {
     "who": "Tomer",
-    "t": "Ben-David: B, E, N, und dann David, mit V wie Vater.",
-    "en": "Ben-David: B, E, N, and then David, with a V as in \"Vater\".",
-    "he": "בן־דוד: B,‏ E,‏ N, ואז David, עם V כמו Vater."
+    "t": "B, E, N, und dann D, A, V wie Vater, I, D.",
+    "en": "B, E, N, and then D, A, V as in \"Vater\", I, D.",
+    "he": "B,‏ E,‏ N, ואז D,‏ A,‏ V כמו Vater,‏ I,‏ D."
    },
    {
     "who": "Frau Neumann",
@@ -4797,9 +4797,9 @@ export default {
    },
    {
     "who": "Julia",
-    "t": "In der Goethestraße. Weißt du, wo das ist?",
-    "en": "In Goethestraße. Do you know where that is?",
-    "he": "ברחוב גתה. אתה יודע איפה זה?"
+    "t": "Am Markt. Weißt du, wo das ist?",
+    "en": "On the market square. Do you know where that is?",
+    "he": "בכיכר השוק. אתה יודע איפה זה?"
    },
    {
     "who": "Tomer",

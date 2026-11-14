@@ -584,6 +584,7 @@ export default {
    {
     "who": "Dani",
     "t": "Bom dia! Quanto custa um café?",
+    "alt": ["Bom dia! Quanto é um café?"],
     "en": "Good morning! How much is a coffee?",
     "he": "בוקר טוב! כמה עולה קפה?",
     "use": true
@@ -2760,6 +2761,7 @@ export default {
    {
     "who": "Pedro",
     "t": "Não tem mais, desculpa. Mas tem pizza!",
+    "alt": ["Não há mais, desculpa. Mas tem pizza!"],
     "en": "There's none left, sorry. But there's pizza!",
     "he": "לא נשאר, סליחה. אבל יש פיצה!",
     "use": true
@@ -3218,6 +3220,7 @@ export default {
    {
     "who": "Ana",
     "t": "Pega o ônibus na esquina e desce no centro. Não tem como errar!",
+    "alt": ["Pega o ônibus na esquina e desce no centro. Não há como errar!"],
     "en": "Take the bus at the corner and get off in the centre. You can't miss it!",
     "he": "קח את האוטובוס בפינה ותרד במרכז. אי אפשר לפספס!",
     "use": true

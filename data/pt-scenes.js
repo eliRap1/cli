@@ -15,38 +15,53 @@ const lead = (heads, cores) => heads.flatMap((h) => cores.map((c) => (h && !/[.!
 // Each wording also with the everyday tá / tô for está / estou, and the other way round.
 const SPOKEN = [['está', 'tá'], ['Está', 'Tá'], ['estou', 'tô'], ['Estou', 'Tô']].map(([a, b]) => [new RegExp(`(?<![\\p{L}])${a}(?![\\p{L}])`, 'gu'), b, new RegExp(`(?<![\\p{L}])${b}(?![\\p{L}])`, 'gu'), a]);
 const both = (list) => [...new Set(list.flatMap((s) => [s, SPOKEN.reduce((x, [re, to]) => x.replace(re, to), s), SPOKEN.reduce((x, [, , re, to]) => x.replace(re, to), s)]))];
+// Each wording with pra / pro also with para, as it is written and as a recogniser may write it: pra dois → para
+// dois, pra gente / pra senhora → para a gente / para a senhora, pro Pedro → para o Pedro.
+const PRA_A = /(?<![\p{L}])([Pp])ra (?=(?:gente|senhora)(?![\p{L}]))/gu, PRA = /(?<![\p{L}])([Pp])ra(?![\p{L}])/gu, PRO = /(?<![\p{L}])([Pp])ro(?![\p{L}])/gu;
+const para = (list) => [...new Set(list.flatMap((s) => [s, s.replace(PRA_A, '$1ara a ').replace(PRA, '$1ara').replace(PRO, '$1ara o')]))];
+// (The grader forgives a por favor at either edge of an answer and a thanks after it; a greeting, a "beleza", a
+// sorry or a yes before it; and the punctuation: no wording here needs one of those added. A thanks before a
+// goodbye it does not always forgive, so those stay listed.)
 // Thanks, as men and women say them, before a goodbye.
 const THANKS = ['Obrigado! ', 'Obrigada! ', 'Muito obrigado! ', 'Muito obrigada! ', 'Valeu! '];
 const BYE = ['Até logo!', 'Tchau!', 'Até mais!', 'Tchau, tchau!', 'Até logo, boa tarde!', 'Boa tarde!', 'Bom dia!'];
 const goodbyes = (...heads) => [...lead(['', ...heads], BYE), ...lead(heads.length ? heads : [''], THANKS.map((x) => x.trim())), ...lead(['', ...heads], lead(THANKS, BYE))];
 
 // pt-restaurante: ordering the moqueca the waiter has just explained.
-const ORDER = ['Vou querer a moqueca.', 'Eu vou querer a moqueca.', 'Vou querer a moqueca, por favor.', 'Eu vou querer a moqueca, por favor.', 'Eu queria a moqueca, por favor.', 'Eu queria a moqueca.',
-  'Queria a moqueca, por favor.', 'A moqueca, por favor.', 'Uma moqueca, por favor.', 'Uma moqueca pra dois, por favor.', 'A moqueca pra dois, por favor.', 'Moqueca pra dois, por favor.', 'Uma moqueca.',
-  'A gente vai querer a moqueca.', 'A gente quer a moqueca.', 'Vamos querer a moqueca.', 'Me vê uma moqueca, por favor.', 'Eu quero a moqueca.', 'Quero a moqueca.', 'Pode ser a moqueca.', 'Pode ser.',
-  'Vou querer.', 'Vou querer, então.', 'Então a moqueca, por favor.', 'Pode trazer a moqueca, por favor.', 'Pode trazer uma moqueca?', 'Uma moqueca pra gente, por favor.', 'A gente vai querer.'];
+const ORDER = para(['Vou querer a moqueca.', 'Eu vou querer a moqueca.', 'Eu queria a moqueca.', 'Queria a moqueca.', 'A moqueca.', 'Uma moqueca.', 'Uma moqueca pra dois.', 'A moqueca pra dois.',
+  'Moqueca pra dois.', 'A gente vai querer a moqueca.', 'A gente quer a moqueca.', 'Vamos querer a moqueca.', 'Me vê uma moqueca.', 'Eu quero a moqueca.', 'Quero a moqueca.', 'Pode ser a moqueca.', 'Pode ser.',
+  'Vou querer.', 'Vou querer, então.', 'Pode trazer a moqueca.', 'Pode trazer uma moqueca?', 'Uma moqueca pra gente.', 'A gente vai querer.']);
 // pt-pousada: what is wrong in the room, after a greeting or a word about the problem.
-const PROBLEM = ['', 'Com licença, ', 'Tem um problema no meu quarto: ', 'Tem um problema no quarto: ', 'Tenho um problema no quarto: ', 'Tenho um problema: ', 'Pode, sim. ', 'Tudo bem, mas ',
-  'Mais ou menos… ', 'Preciso de ajuda. '];
-// (a greeting or a sorry in front — Boa noite! Oi! Desculpa — the grader takes as it is)
-const SHOWER = ['O chuveiro não está funcionando.', 'O chuveiro não funciona.', 'O chuveiro do meu quarto não está funcionando.', 'O chuveiro do quarto não está funcionando.', 'O chuveiro do meu quarto não funciona.',
-  'Não tem água quente.', 'Não está saindo água quente.', 'No meu quarto não tem água quente.', 'O chuveiro não funciona, não tem água quente.', 'O chuveiro não liga.'];
-const AIR = ['O ar-condicionado não liga.', 'O ar não liga.', 'O ar-condicionado do meu quarto não liga.', 'O ar-condicionado do quarto não liga.', 'O ar do meu quarto não liga.',
-  'O ar-condicionado não está funcionando.', 'O ar-condicionado não funciona.', 'O ar não está funcionando.', 'O ar não funciona.', 'O ar-condicionado não está ligando.'];
-// pt-delegacia: the thief, in one or two things — what he was like (ser), what he had (ter), what he was wearing
-// (estar de / com / usando); "Ele é alto" too, as people describe someone.
-const LOOKS = ['alto', 'magro', 'alto e magro'];
-const HAD = ['cabelo curto', 'barba', 'cabelo curto e barba', 'uns vinte anos', 'uns trinta anos'];
-const WORE = ['de camiseta vermelha', 'com uma camiseta vermelha', 'usando uma camiseta vermelha', 'de boné azul', 'de camiseta vermelha e boné azul'];
+// (a greeting or a sorry in front — Boa noite! Oi! Desculpa — the grader takes as it is; the heads that name the
+// room go only before the wordings that do not name it again)
+const PROBLEM = ['', 'Com licença, ', 'Tenho um problema: ', 'Pode, sim. ', 'Tudo bem, mas ', 'Mais ou menos… ', 'Preciso de ajuda. '];
+const IN_ROOM = ['Tem um problema no meu quarto: ', 'Tem um problema no quarto: ', 'Tenho um problema no quarto: '];
+const problem = (plain, room) => [...lead(IN_ROOM, both(plain)), ...lead(PROBLEM, both([...plain, ...room]))];
+const SHOWER = problem(['O chuveiro não está funcionando.', 'O chuveiro não funciona.', 'Não tem água quente.', 'Não está saindo água quente.', 'O chuveiro não funciona, não tem água quente.', 'O chuveiro não liga.'],
+  ['O chuveiro do meu quarto não está funcionando.', 'O chuveiro do quarto não está funcionando.', 'O chuveiro do meu quarto não funciona.', 'O chuveiro do quarto não funciona.', 'No meu quarto não tem água quente.',
+    'Não tem água quente no meu quarto.', 'Não tem água quente no quarto.']);
+const AIR_SAYS = ['não liga.', 'não funciona.', 'não está funcionando.'];
+const AIR = problem(['O ar-condicionado', 'O ar'].flatMap((s) => [...AIR_SAYS, 'não está ligando.'].map((p) => `${s} ${p}`)),
+  ['O ar-condicionado', 'O ar'].flatMap((s) => [' do quarto', ' do meu quarto'].flatMap((q) => AIR_SAYS.map((p) => `${s}${q} ${p}`))));
+// pt-delegacia: the thief, first what he was like (ser) and what he had (ter) — "Ele é alto" too, as people
+// describe someone — then what he was wearing (estar de / com / usando). (Punctuation is no matter to the grader:
+// "Ele era alto, magro e tinha barba" is "alto, magro" + "e tinha barba".)
+const LOOKS = ['alto', 'magro', 'alto e magro', 'alto, magro'];
+const HAIR = ['cabelo curto', 'barba', 'cabelo curto e barba', 'barba e cabelo curto'];
+const HAD = [...HAIR, 'uns vinte anos', 'uns trinta anos'];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const THIEF = [...new Set([
   ...LOOKS.flatMap((a) => [`Ele era ${a}.`, `Era ${a}.`, `Ele é ${a}.`, `É ${a}.`, `${cap(a)}.`]),
-  ...HAD.flatMap((t) => [`Ele tinha ${t}.`, `Tinha ${t}.`, `Ele tem ${t}.`]),
-  ...WORE.flatMap((u) => [`Ele estava ${u}.`, `Estava ${u}.`]),
-  ...LOOKS.flatMap((a) => [`Ele era ${a}`, `Era ${a}`].flatMap((x) => [...HAD.map((t) => `tinha ${t}`), ...WORE.map((u) => `estava ${u}`)].flatMap((y) => [`${x}, e ${y}.`, `${x} e ${y}.`]))),
-  ...HAD.flatMap((t) => [`Ele tinha ${t}`, `Tinha ${t}`].flatMap((x) => WORE.flatMap((u) => [`${x}, e estava ${u}.`, `${x} e estava ${u}.`]))),
-  'Camiseta vermelha.', 'Uma camiseta vermelha.', 'Camiseta vermelha e boné azul.', 'Alto e magro, de camiseta vermelha.', 'Ele era alto e magro, de camiseta vermelha.',
-  'Ele era alto, magro, e estava de camiseta vermelha.', 'Ele estava com uma camiseta vermelha e um boné azul.'])];
+  ...HAD.flatMap((t) => [`Ele tinha ${t}.`, `Tinha ${t}.`, `Ele tem ${t}.`, `Tem ${t}.`, `${cap(t)}.`]),
+  ...LOOKS.flatMap((a) => HAD.flatMap((t) => [`Ele era ${a} e tinha ${t}.`, `Era ${a} e tinha ${t}.`, `Ele é ${a} e tem ${t}.`])),
+  ...LOOKS.flatMap((a) => HAIR.flatMap((t) => [`Ele era ${a}, com ${t}.`, `Era ${a}, com ${t}.`, `${cap(a)}, com ${t}.`, `Ele tinha ${t} e era ${a}.`])),
+  ...['Vi, sim. ', 'Vi. '].flatMap((h) => [...LOOKS.map((a) => `${h}Ele era ${a}.`), ...HAD.map((t) => `${h}Ele tinha ${t}.`), ...LOOKS.flatMap((a) => HAIR.map((t) => `${h}Ele era ${a} e tinha ${t}.`))])])];
+const WORN = ['uma camiseta vermelha', 'um boné azul', 'uma camiseta vermelha e um boné azul'];
+const WORE = ['de camiseta vermelha', 'de boné azul', 'de camiseta vermelha e boné azul', 'de camiseta vermelha e de boné azul', ...['com', 'usando'].flatMap((v) => WORN.map((x) => `${v} ${x}`))];
+const CLOTHES = [...new Set([...WORE.flatMap((u) => [`Ele estava ${u}.`, `Estava ${u}.`, `${cap(u)}.`]), ...WORN.flatMap((x) => [`Ele usava ${x}.`, `${cap(x)}.`]),
+  'Camiseta vermelha.', 'Boné azul.', 'Camiseta vermelha e boné azul.'])];
+// (what he was like and what he wore, both at once: "Ele era alto e estava de camiseta vermelha")
+const LOOKS_WORE = LOOKS.flatMap((a) => WORE.slice(0, 4).concat(WORE.filter((u) => u.startsWith('com '))).flatMap((u) => [`Ele era ${a} e estava ${u}.`, `Era ${a} e estava ${u}.`, `Ele era ${a}, ${u}.`, `Era ${a}, ${u}.`, `${cap(a)}, ${u}.`]));
 // pt-delegacia: the hotel's number from the task (2548 3970), digit by digit — or the learner's own: other digits
 // are taken in their place. (A number of the learner's own with um or meia in it may not be: to the grader those
 // two are words, the article and "half".)
@@ -807,10 +822,8 @@ export default [
         accept: [
           {
             t: 'Pra dois, por favor.',
-            alt: lead(['', 'Boa noite! ', 'Oi, boa noite! ', 'Tudo bem! ', 'Tudo bem, e você? ', 'Oi! '], ['Pra dois, por favor.', 'Para dois, por favor.', 'Pra dois.', 'Para dois.', 'Dois, por favor.', 'Dois.',
-              'Somos dois.', 'Somos dois, por favor.', 'A gente é dois.', 'Uma mesa pra dois, por favor.', 'Uma mesa para dois, por favor.', 'Uma mesa pra dois.', 'Mesa pra dois, por favor.', 'Mesa pra dois.',
-              'Eu queria uma mesa pra dois, por favor.', 'Eu queria uma mesa pra dois.', 'Queria uma mesa pra dois, por favor.', 'Eu queria uma mesa para dois, por favor.', 'Tem mesa pra dois?', 'Tem uma mesa pra dois?',
-              'Pra dois, a gente.', 'É pra dois.', 'É pra dois, por favor.']),
+            alt: lead(['', 'Tudo bem! ', 'Tudo bem, e você? '], para(['Pra dois.', 'Dois.', 'Somos dois.', 'A gente é dois.', 'Uma mesa pra dois.', 'Mesa pra dois.', 'Eu queria uma mesa pra dois.',
+              'Queria uma mesa pra dois.', 'Tem mesa pra dois?', 'Tem uma mesa pra dois?', 'Pra dois, a gente.', 'É pra dois.'])),
           },
           'pt10:tem_mesa',
         ],
@@ -826,7 +839,7 @@ export default [
             t: 'Moqueca? O que é isso?',
             alt: lead(['', 'Moqueca? ', 'Desculpa, ', 'Desculpa, moqueca? ', 'Como? ', 'Hmm… ', 'Obrigado! ', 'Obrigada! '], ['O que é moqueca?', 'O que é isso?', 'O que é isso, moqueca?', 'O que é a moqueca?', 'O que quer dizer moqueca?',
               'O que quer dizer isso?', 'O que isso quer dizer?', 'O que significa moqueca?', 'O que significa isso?', 'Moqueca quer dizer o quê?', 'Moqueca é o quê?', 'É o quê?', 'Isso é o quê?',
-              'Como assim, moqueca?', 'Não sei o que é moqueca.', 'Não sei o que é isso.', 'Não entendi. O que é moqueca?', 'Moqueca?', 'O que é que é moqueca?']),
+              'Como assim, moqueca?', 'Não sei o que é moqueca.', 'Não sei o que é isso.', 'Não entendi. O que é moqueca?', 'Moqueca?', 'O que é que é moqueca?', 'O que é uma moqueca?']),
           },
           'pt13:o_que_e_isso',
           'pt09:o_que_quer_dizer',
@@ -838,11 +851,11 @@ export default [
         app: ['É peixe com leite de coco. É muito bom!', 'É um prato da Bahia: peixe com leite de coco. O melhor da casa!'],
         task: { en: 'Moqueca is fish cooked in coconut milk, and one is enough for two. Order one — or first ask how much it is.', he: 'מוקקה היא דג מבושל בחלב קוקוס, ומנה אחת מספיקה לשניים. הזמינו אחת — או קודם שאלו כמה היא עולה.' },
         accept: [
-          { t: 'Vou querer a moqueca, por favor.', alt: lead(['', 'Que bom! ', 'Ótimo! ', 'Beleza! ', 'Ah, tá! ', 'Entendi! ', 'Entendi. ', 'Então ', 'Então tá! ', 'Nossa! ', 'Tá bom. ', 'Hmm! '], ORDER) },
+          { t: 'Vou querer a moqueca, por favor.', alt: lead(['', 'Que bom! ', 'Ótimo! ', 'Ah, tá! ', 'Entendi! ', 'Então ', 'Então tá! ', 'Nossa! ', 'Tá bom. ', 'Hmm! '], ORDER) },
           {
             t: 'Quanto é a moqueca?',
-            alt: lead(['', 'Hmm. ', 'E ', 'Entendi. ', 'Ah, tá. ', 'Que bom! ', 'Tá. '], ['Quanto é a moqueca?', 'Quanto custa a moqueca?', 'Quanto é?', 'Quanto custa?', 'A moqueca é quanto?', 'A moqueca custa quanto?',
-              'Quanto tá a moqueca?', 'Quanto fica?', 'Quanto fica a moqueca?', 'É caro?', 'É muito caro?', 'Quanto é a moqueca pra dois?', 'Quanto é pra dois?']),
+            alt: lead(['', 'Hmm. ', 'E ', 'Entendi. ', 'Ah, tá. ', 'Que bom! ', 'Tá. '], para(['Quanto é a moqueca?', 'Quanto custa a moqueca?', 'Quanto é?', 'Quanto custa?', 'A moqueca é quanto?', 'A moqueca custa quanto?',
+              'Quanto tá a moqueca?', 'Quanto fica?', 'Quanto fica a moqueca?', 'É caro?', 'É muito caro?', 'Quanto é a moqueca pra dois?', 'Quanto é pra dois?', 'Quanto custa a moqueca pra dois?'])),
           },
           'pt06:quanto_custa',
         ],
@@ -854,7 +867,7 @@ export default [
         app: ['Pra dois, é cem reais.', 'Cem reais, e dá pra dois.'],
         task: { en: 'That is fine. Order it.', he: 'זה בסדר. הזמינו אותה.' },
         accept: [
-          { t: 'Tá bom. Vou querer a moqueca.', alt: lead(['', 'Tá bom. ', 'Tá bom, ', 'Beleza. ', 'Beleza, ', 'Pode ser. ', 'Tudo bem. ', 'Então ', 'Tá. ', 'Ótimo! ', 'Que bom! ', 'Ah, tá. ', 'Cem? Tá bom. ', 'Tá bom, então. ', 'Tá ótimo. '], ORDER) },
+          { t: 'Tá bom. Vou querer a moqueca.', alt: lead(['', 'Tá bom. ', 'Pode ser. ', 'Tudo bem. ', 'Então ', 'Tá. ', 'Ótimo! ', 'Que bom! ', 'Ah, tá. ', 'Cem? Tá bom. ', 'Tá bom, então. ', 'Tá ótimo. '], ORDER) },
           'pt22:pode_ser',
         ],
         model: 'Tá bom. Vou querer a moqueca.',
@@ -866,11 +879,10 @@ export default [
         accept: [
           {
             t: 'Estava ótimo! A conta, por favor.',
-            alt: lead(['Estava ótimo! ', 'Estava ótimo. ', 'Estava tudo ótimo! ', 'Tudo ótimo! ', 'Estava muito bom! ', 'Muito bom! ', 'Estava tudo bom! ', 'Estava tudo muito bom! ', 'Tava ótimo! ',
-              'Tava muito bom! ', 'Tava tudo ótimo! ', 'Estava uma delícia! ', 'Uma delícia! ', 'Sim, estava ótimo! ', 'Sim, muito bom! ', 'Estava, sim! ', 'Ótimo! ', 'Nossa, estava ótimo! ', 'Estava ótimo, obrigado! ',
-              'Estava ótimo, obrigada! ', 'Tudo ótimo, obrigado! ', 'Tudo ótimo, obrigada! ', 'Muito bom, obrigado! ', 'Muito bom, obrigada! ', 'Estava ótimo, ', 'Muito bom, ', 'Estava bom! ', 'Sim! ', 'Estava, sim. '],
-            ['A conta, por favor.', 'Pode trazer a conta, por favor?', 'Pode trazer a conta?', 'Pode me trazer a conta, por favor?', 'Me traz a conta, por favor?', 'Traz a conta, por favor?', 'Me vê a conta, por favor.',
-              'Me vê a conta.', 'Moço, a conta, por favor.', 'Moço, a conta!', 'Eu queria a conta, por favor.', 'Queria a conta, por favor.', 'A conta, por favor!', 'Pode ver a conta, por favor?']),
+            alt: lead(['Estava ótimo! ', 'Estava tudo ótimo! ', 'Tudo ótimo! ', 'Estava muito bom! ', 'Muito bom! ', 'Estava tudo bom! ', 'Estava tudo muito bom! ', 'Tava ótimo! ', 'Tava muito bom! ',
+              'Tava tudo ótimo! ', 'Estava uma delícia! ', 'Uma delícia! ', 'Estava, sim! ', 'Ótimo! ', 'Nossa, estava ótimo! ', 'Estava ótimo, obrigado! ', 'Estava ótimo, obrigada! ', 'Tudo ótimo, obrigado! ',
+              'Tudo ótimo, obrigada! ', 'Muito bom, obrigado! ', 'Muito bom, obrigada! ', 'Estava bom! ', 'Sim! ', 'Gostei muito! ', 'Foi ótimo! ', 'Foi tudo ótimo! '],
+            ['A conta.', 'Pode trazer a conta?', 'Pode me trazer a conta?', 'Me traz a conta?', 'Traz a conta?', 'Me vê a conta.', 'Moço, a conta.', 'Eu queria a conta.', 'Queria a conta.', 'Pode ver a conta?']),
           },
           'pt10:pode_trazer_a_conta',
           'pt32:moco_a_conta',
@@ -884,11 +896,11 @@ export default [
         accept: [
           {
             t: 'Pode, sim. Dá pra dividir a conta?',
-            alt: lead(['', 'Pode, sim. ', 'Pode. ', 'Pode! ', 'Sim. ', 'Sim, pode. ', 'Pode, sim! ', 'Claro. ', 'Claro! ', 'Pode incluir. ', 'Sim, pode incluir. ', 'Pode incluir, sim. ', 'Claro, pode. ',
-              'Pode, claro. ', 'Tá bom. ', 'Beleza. ', 'Sim, claro. ', 'Pode, sim, e ', 'Sim, e ', 'Pode, sim. E ', 'Pode. E ', 'Sim. E ', 'Claro. E ', 'Pode incluir. E '],
-            ['Dá pra dividir a conta?', 'Dá para dividir a conta?', 'Pode dividir a conta?', 'A gente pode dividir a conta?', 'Podemos dividir a conta?', 'Dá pra dividir?', 'Pode dividir?', 'Dá pra dividir em dois?',
+            alt: lead(['', 'Pode, sim. ', 'Pode. ', 'Claro. ', 'Pode incluir. ', 'Pode incluir, sim. ', 'Claro, pode. ', 'Pode, claro. ', 'Tá bom. ', 'Pode, sim, e ', 'Sim, e ', 'Pode. E ', 'Claro. E ',
+              'Pode incluir. E '],
+            para(['Dá pra dividir a conta?', 'Pode dividir a conta?', 'A gente pode dividir a conta?', 'Podemos dividir a conta?', 'Dá pra dividir?', 'Pode dividir?', 'Dá pra dividir em dois?',
               'Pode dividir em dois?', 'Dá pra dividir a conta em dois?', 'Pode dividir a conta em dois?', 'Dá pra dividir por dois?', 'Dá pra dividir a conta por dois?', 'Posso dividir a conta?',
-              'Eu queria dividir a conta.', 'A gente quer dividir a conta.', 'A gente pode dividir?']),
+              'Eu queria dividir a conta.', 'A gente quer dividir a conta.', 'A gente pode dividir?'])),
           },
           'pt32:da_pra_dividir_a_conta',
         ],
@@ -901,16 +913,16 @@ export default [
         accept: [
           {
             t: 'No crédito, por favor.',
-            alt: lead(['', 'Tá bom. ', 'Beleza. ', 'Tá. ', 'Tá bom, '], ['No crédito, por favor.', 'No crédito.', 'Crédito, por favor.', 'Crédito.', 'No débito, por favor.', 'No débito.', 'Débito, por favor.', 'Débito.',
-              'No cartão, por favor.', 'No cartão.', 'Cartão.', 'Com cartão.', 'Com cartão, por favor.', 'Vou pagar no cartão.', 'Vou pagar no crédito.', 'Vou pagar no débito.', 'Vou pagar com cartão.',
-              'Pode ser no crédito.', 'Pode ser no débito.', 'Pode ser no cartão.', 'No Pix.', 'Pix.', 'No Pix, por favor.', 'Vou pagar no Pix.', 'Pode ser no Pix?', 'Pode ser no Pix.', 'Crédito, pode ser.']),
+            alt: lead(['', 'Tá bom. ', 'Tá. '], ['No crédito.', 'Crédito.', 'No débito.', 'Débito.', 'No cartão.', 'Cartão.', 'Com cartão.', 'Vou pagar no cartão.', 'Vou pagar no crédito.', 'Vou pagar no débito.',
+              'Vou pagar com cartão.', 'No cartão de crédito.', 'Cartão de crédito.', 'Vou pagar no cartão de crédito.', 'No cartão de débito.', 'Cartão de débito.', 'Pode ser no crédito.', 'Pode ser no débito.',
+              'Pode ser no cartão.', 'No Pix.', 'Pix.', 'Vou pagar no Pix.', 'Pode ser no Pix?', 'Pode ser no Pix.', 'Crédito, pode ser.']),
           },
           'pt32:no_credito',
           'pt32:posso_pagar_no_pix',
           'pt21:posso_pagar_com_cartao',
           {
             t: 'Em dinheiro.',
-            alt: lead(['', 'Tá bom. ', 'Beleza. ', 'Tá. '], ['Em dinheiro.', 'Em dinheiro, por favor.', 'Vou pagar em dinheiro.', 'Eu vou pagar em dinheiro.', 'Dinheiro.', 'Pode ser em dinheiro?',
+            alt: lead(['', 'Tá bom. ', 'Tá. '], ['Em dinheiro.', 'Vou pagar em dinheiro.', 'Eu vou pagar em dinheiro.', 'Dinheiro.', 'Pode ser em dinheiro?',
               'Pode ser em dinheiro.', 'Em dinheiro. Tá aqui.', 'Tá aqui, em dinheiro.', 'Aqui, em dinheiro.', 'Eu pago em dinheiro.', 'Pago em dinheiro.']),
           },
           'pt32:em_dinheiro',
@@ -942,20 +954,20 @@ export default [
           'pt32:pode_ficar_com_o_troco',
           {
             t: 'Pode ficar com o troco.',
-            alt: lead(['', 'Obrigado! ', 'Obrigada! ', 'Não precisa. ', 'Valeu! ', 'Não, ', 'Não, obrigado. ', 'Não, obrigada. ', 'Tá bom. ', 'Imagina! '], ['Pode ficar com o troco.', 'Fica com o troco.',
-              'Pode ficar.', 'Fica.', 'Fica pra você.', 'Pode ficar pra você.', 'É pra você.', 'Pode ficar com ele.', 'Fica com ele.', 'O troco é pra você.', 'Pode ficar com o troco, obrigado.', 'Pode ficar com o troco, obrigada.']),
+            alt: lead(['', 'Obrigado! ', 'Obrigada! ', 'Não precisa. ', 'Valeu! ', 'Não, ', 'Não, obrigado. ', 'Não, obrigada. ', 'Tá bom. ', 'Imagina! '], para(['Pode ficar com o troco.', 'Fica com o troco.',
+              'Pode ficar.', 'Fica.', 'Fica pra você.', 'Pode ficar pra você.', 'É pra você.', 'Pode ficar com ele.', 'Fica com ele.', 'O troco é pra você.'])),
           },
         ],
         model: 'Pode ficar com o troco.',
       },
       {
-        app: ['Muito obrigado! Boa noite, e volta sempre!', 'Valeu! Uma boa noite pra vocês!'],
+        app: ['Muito obrigado! Boa noite, e voltem sempre!', 'Valeu! Uma boa noite pra vocês!'],
         task: { en: 'Wish him a good night too, and say goodbye.', he: 'אחלו גם לו לילה טוב, ונפרדו.' },
         accept: [
           {
             t: 'Igualmente! Até logo!',
-            alt: [...lead(['', 'Igualmente! ', 'Pra você também! ', 'Boa noite! ', 'Obrigado! ', 'Obrigada! ', 'Valeu! ', 'Muito obrigado! ', 'Muito obrigada! ', 'Igualmente, ', 'Obrigado, ', 'Obrigada, '],
-              ['Até logo!', 'Tchau!', 'Até mais!', 'Boa noite!', 'Igualmente!', 'Boa noite pra você também!', 'Pra você também!', 'Boa noite, até logo!', 'Tchau, boa noite!', 'Até a próxima!', 'Tchau, até mais!']),
+            alt: [...para(lead(['', 'Igualmente! ', 'Pra você também! ', 'Boa noite! ', 'Obrigado! ', 'Obrigada! ', 'Valeu! ', 'Muito obrigado! ', 'Muito obrigada! ', 'Obrigado, ', 'Obrigada, '],
+              ['Até logo!', 'Tchau!', 'Até mais!', 'Boa noite!', 'Igualmente!', 'Boa noite pra você também!', 'Pra você também!', 'Boa noite, até logo!', 'Tchau, boa noite!', 'Até a próxima!', 'Tchau, até mais!'])),
             'Obrigado!', 'Obrigada!', 'Muito obrigado!', 'Muito obrigada!', 'Valeu!', 'Igualmente! Boa noite!'],
           },
           'pt31:igualmente',
@@ -979,10 +991,10 @@ export default [
         task: { en: 'Say there is a problem in your room: the shower is not working — or the air conditioning will not come on.', he: 'אמרו שיש בעיה בחדר: המקלחת לא עובדת — או שהמזגן לא נדלק.' },
         accept: [
           'pt34:o_chuveiro_nao_esta_funcionando',
-          { t: 'Boa noite! O chuveiro do meu quarto não está funcionando.', alt: lead(PROBLEM, both(SHOWER)) },
+          { t: 'Boa noite! O chuveiro do meu quarto não está funcionando.', alt: SHOWER },
           'pt34:nao_tem_agua_quente',
           'pt34:o_ar_nao_liga',
-          { t: 'Boa noite! O ar-condicionado do meu quarto não liga.', alt: lead(PROBLEM, both(AIR)) },
+          { t: 'Boa noite! O ar-condicionado do meu quarto não liga.', alt: AIR },
         ],
         // the air conditioning: its own question
         next: { 3: 2, 4: 2 },
@@ -1024,12 +1036,11 @@ export default [
         accept: [
           {
             t: 'Pode mandar alguém agora?',
-            alt: lead(['', 'Amanhã? ', 'Desculpa, ', 'Mas ', 'Hmm… ', 'Ah, não… ', 'Amanhã é muito tarde. ', 'Amanhã é tarde. ', 'Amanhã? Mas ', 'Nossa! ', 'Tá, mas ', 'Tudo bem, mas ', 'É muito tarde. '],
-              ['Pode mandar alguém agora?', 'Pode mandar alguém agora, por favor?', 'Pode mandar alguém pra ver agora?', 'Pode mandar alguém hoje?', 'Pode mandar alguém hoje à noite?', 'Dá pra mandar alguém agora?',
-                'Você pode mandar alguém agora?', 'Não pode ser agora?', 'Não pode ser hoje?', 'Não dá pra ser agora?', 'Não dá pra ser hoje?', 'Agora não dá?', 'Hoje não dá?', 'Alguém pode ver agora?',
-                'Pode ser agora?', 'Pode ser hoje?', 'Pode mandar alguém pra ver hoje?', 'Pode mandar alguém para ver agora?', 'Dá pra ver agora?', 'Pode ver agora?']),
+            alt: lead(['', 'Amanhã? ', 'Mas ', 'Hmm… ', 'Ah, não… ', 'Amanhã é muito tarde. ', 'Amanhã é tarde. ', 'Amanhã? Mas ', 'Nossa! ', 'Tá, mas ', 'Tudo bem, mas ', 'É muito tarde. '],
+              para(['Pode mandar alguém agora?', 'Pode mandar alguém pra ver agora?', 'Pode mandar alguém hoje?', 'Pode mandar alguém hoje à noite?', 'Dá pra mandar alguém agora?', 'Dá pra mandar alguém hoje?',
+                'Não dá pra mandar alguém agora?', 'Você pode mandar alguém agora?', 'Não pode ser agora?', 'Não pode ser hoje?', 'Não dá pra ser agora?', 'Não dá pra ser hoje?', 'Agora não dá?', 'Hoje não dá?',
+                'Alguém pode ver agora?', 'Pode ser agora?', 'Pode ser hoje?', 'Pode mandar alguém pra ver hoje?', 'Dá pra ver agora?', 'Pode ver agora?'])),
           },
-          'pt34:pode_mandar_alguem',
         ],
         model: 'Pode mandar alguém agora?',
       },
@@ -1151,15 +1162,22 @@ export default [
           {
             slot: 'name',
             t: 'Boa noite! Aqui é Dani. O Pedro está?',
-            // (Boa noite! or Oi! in front the grader takes as it is)
-            alt: lead(['', 'Alô? ', 'Alô, boa noite! '], lead(['Aqui é Dani. ', 'Aqui é o Dani. ', 'Aqui é a Dani. ', 'É Dani. ', 'É o Dani. ', 'É a Dani. ', 'Aqui é o Dani, amigo do Pedro. ',
-              'Aqui é a Dani, amiga do Pedro. ', 'É o Dani, amigo do Pedro. ', 'É a Dani, amiga do Pedro. ', 'Meu nome é Dani. '], ['O Pedro está?', 'O Pedro tá?', 'O Pedro está aí?', 'O Pedro tá aí?', 'O Pedro está em casa?', 'Pedro está?', 'Posso falar com o Pedro?',
-              'Eu queria falar com o Pedro.', 'Queria falar com o Pedro.'])),
+            // (Boa noite! or Oi! in front the grader takes as it is. Every wording with a name in it costs the grader
+            // time, so the Alô some callers say back, and the "Meu nome é" that is no phone wording, go before fewer.)
+            alt: [...lead(['Aqui é Dani. ', 'Aqui é o Dani. ', 'Aqui é a Dani. ', 'É Dani. ', 'É o Dani. ', 'É a Dani. ', 'Aqui é o Dani, amigo do Pedro. ', 'Aqui é a Dani, amiga do Pedro. ',
+              'É o Dani, amigo do Pedro. ', 'É a Dani, amiga do Pedro. '], ['O Pedro está?', 'O Pedro tá?', 'O Pedro está aí?', 'O Pedro tá aí?', 'O Pedro está em casa?', 'Posso falar com o Pedro?',
+              'Eu queria falar com o Pedro.', 'Queria falar com o Pedro.']),
+            ...lead(['Aqui é o Dani, amigo do Pedro. ', 'Aqui é a Dani, amiga do Pedro. ', 'É o Dani, amigo do Pedro. ', 'É a Dani, amiga do Pedro. '], ['Ele está?', 'Ele tá?', 'Ele está aí?']),
+            ...lead(['Meu nome é Dani. '], ['O Pedro está?', 'O Pedro tá?', 'Posso falar com o Pedro?']),
+            ...lead(['Alô, boa noite! '], lead(['Aqui é Dani. ', 'Aqui é o Dani. ', 'Aqui é a Dani. ', 'É o Dani. ', 'É a Dani. ', 'Aqui é o Dani, amigo do Pedro. ', 'Aqui é a Dani, amiga do Pedro. ',
+              'É o Dani, amigo do Pedro. ', 'É a Dani, amiga do Pedro. '], ['O Pedro está?', 'O Pedro tá?', 'Posso falar com o Pedro?'])),
+            ...lead(['Alô? '], lead(['Aqui é Dani. ', 'Aqui é o Dani. ', 'Aqui é a Dani. ', 'É o Dani. ', 'É a Dani. '], ['O Pedro está?', 'O Pedro tá?']))],
           },
           'pt35:o_pedro_esta',
           'pt35:aqui_e_o_dani',
           'pt35:aqui_e_a_dani',
-          { slot: 'name', t: 'Boa noite! Aqui é Dani.', alt: ['Aqui é Dani.', 'É Dani.', 'Alô, aqui é Dani.', 'Alô? Aqui é Dani.', 'Boa noite! É o Dani.', 'Boa noite! É a Dani.', 'Aqui é o Dani, amigo do Pedro.', 'Aqui é a Dani, amiga do Pedro.'] },
+          { slot: 'name', t: 'Boa noite! Aqui é Dani.', alt: ['Aqui é Dani.', 'É Dani.', 'Aqui é o Dani.', 'Aqui é a Dani.', 'É o Dani.', 'É a Dani.', 'Alô, aqui é Dani.', 'Alô? Aqui é Dani.',
+            'Aqui é o Dani, amigo do Pedro.', 'Aqui é a Dani, amiga do Pedro.'] },
         ],
         // the name not said: she asks for it
         next: { 0: 3, 1: 2, 2: 3, 3: 3, 4: 3 },
@@ -1207,19 +1225,20 @@ export default [
           'pt35:pede_pra_ele_me_ligar',
           {
             t: 'A senhora pode pedir pra ele me ligar?',
-            alt: lead(['', 'Quero, sim. ', 'Sim. ', 'Sim, por favor. ', 'Quero. ', 'Quero, sim! ', 'Ah, tá. ', 'Tá bom. ', 'Entendi. ', 'Sim! ', 'Pode ser. ', 'Ah, que pena. ', 'Que pena! '],
-              ['A senhora pode pedir pra ele me ligar?', 'A senhora pode pedir para ele me ligar?', 'A senhora pede pra ele me ligar?', 'A senhora pode pedir pra ele me ligar, por favor?', 'Pode pedir pra ele me ligar?',
-                'Pede pra ele me ligar?', 'Pede pra ele me ligar, por favor?', 'Pode falar pra ele me ligar?', 'Fala pra ele me ligar?', 'A senhora fala pra ele me ligar?', 'A senhora pode falar pra ele me ligar?',
-                'Diz pra ele me ligar?', 'Ele pode me ligar?', 'Pede pra ele me ligar mais tarde?', 'Pode pedir pra ele me ligar mais tarde?', 'A senhora pode pedir pra ele me ligar mais tarde?',
-                'Pede pra ele ligar pra mim?', 'Pode pedir pra ele ligar pra mim?', 'Pede pra ele me ligar amanhã?', 'Pede pra ele me ligar, por favor.', 'Fala pra ele me ligar, por favor.',
-                'Pede para ele me ligar?', 'Fala para ele me ligar?', 'Ele pode me ligar mais tarde?']),
+            // (the heads only before the plain wordings: every wording costs the grader time)
+            alt: [...lead(['', 'Quero, sim. ', 'Quero. ', 'Sim, por favor. ', 'Pode ser. ', 'Que pena. '],
+              para(['A senhora pode pedir pra ele me ligar?', 'A senhora pede pra ele me ligar?', 'Pode pedir pra ele me ligar?', 'Pede pra ele me ligar?', 'Pode falar pra ele me ligar?', 'Fala pra ele me ligar?',
+                'A senhora fala pra ele me ligar?', 'A senhora pode falar pra ele me ligar?', 'A senhora pode dizer pra ele me ligar?', 'Pode dizer pra ele me ligar?', 'Diz pra ele me ligar?', 'Ele pode me ligar?',
+                'Pede pro Pedro me ligar?', 'Pode pedir pro Pedro me ligar?', 'A senhora pede pro Pedro me ligar?', 'A senhora pode pedir pro Pedro me ligar?', 'Pede pra ele ligar pra mim?',
+                'Pode pedir pra ele ligar pra mim?'])),
+            ...para(['Pede pra ele me ligar mais tarde?', 'Pode pedir pra ele me ligar mais tarde?', 'A senhora pode pedir pra ele me ligar mais tarde?', 'Pede pra ele me ligar amanhã?', 'Ele pode me ligar mais tarde?'])],
           },
           {
             t: 'Não precisa. Eu ligo mais tarde.',
-            alt: lead(['', 'Não, ', 'Não precisa. ', 'Não, obrigado. ', 'Não, obrigada. ', 'Não precisa, obrigado. ', 'Não precisa, obrigada. ', 'Não, tudo bem. ', 'Tudo bem. ', 'Não, não precisa. ', 'Tá bom. '],
-              ['Eu ligo mais tarde.', 'Ligo mais tarde.', 'Eu ligo amanhã.', 'Ligo amanhã.', 'Eu ligo depois.', 'Ligo depois.', 'Eu ligo de novo mais tarde.', 'Eu ligo de novo.', 'Eu ligo às dez.', 'Ligo às dez.',
-                'Eu mando uma mensagem pra ele.', 'Mando uma mensagem pra ele.', 'Eu mando mensagem pra ele.', 'Eu mando um áudio pra ele.', 'Eu ligo pro celular dele.', 'Eu ligo mais tarde, obrigado.',
-                'Eu ligo mais tarde, obrigada.']).concat(['Não precisa, obrigado.', 'Não precisa, obrigada.', 'Não, obrigado.', 'Não, obrigada.']),
+            alt: [...lead(['', 'Não, ', 'Não precisa. ', 'Não, obrigado. ', 'Não, obrigada. ', 'Não precisa, obrigado. ', 'Não precisa, obrigada. ', 'Não, tudo bem. ', 'Tudo bem. ', 'Não, não precisa. ', 'Tá bom. '],
+              ['Eu ligo mais tarde.', 'Ligo mais tarde.', 'Eu ligo amanhã.', 'Ligo amanhã.', 'Eu ligo depois.', 'Ligo depois.', 'Eu ligo de novo mais tarde.', 'Eu ligo de novo.', 'Eu ligo às dez.', 'Ligo às dez.']),
+            ...lead(['', 'Não, ', 'Não precisa. ', 'Não, obrigado. ', 'Não, obrigada. ', 'Tudo bem. '], para(['Eu mando uma mensagem pra ele.', 'Mando uma mensagem pra ele.', 'Eu mando mensagem pra ele.', 'Eu mando um áudio pra ele.', 'Eu ligo pro celular dele.'])),
+            'Não precisa, obrigado.', 'Não precisa, obrigada.', 'Não, obrigado.', 'Não, obrigada.'],
           },
           'pt21:nao_precisa',
         ],
@@ -1254,11 +1273,11 @@ export default [
           },
           {
             t: 'Eu mando pra ele no WhatsApp.',
-            alt: lead(['', 'Não sei. ', 'Acho que tem. Mas ', 'Tem, mas ', 'Tem, sim. Mas ', 'Hmm… '], ['Eu mando pra ele no WhatsApp.', 'Mando pra ele no WhatsApp.', 'Eu mando no WhatsApp.',
+            // (never "Te mando…": that sends it to her, and says te to someone the learner calls a senhora)
+            alt: lead(['', 'Não sei. ', 'Acho que tem. Mas ', 'Tem, mas ', 'Tem, sim. Mas ', 'Hmm… '], para(['Eu mando pra ele no WhatsApp.', 'Mando pra ele no WhatsApp.', 'Eu mando no WhatsApp.',
               'Mando no WhatsApp.', 'Eu mando pra ele pelo WhatsApp.', 'Mando pelo WhatsApp.', 'Eu mando o número no WhatsApp.', 'Eu mando meu número pra ele no WhatsApp.', 'Eu mando uma mensagem pra ele.',
-              'Eu mando um áudio pra ele.', 'Te mando no WhatsApp.', 'Eu mando pra ele no zap.', 'Eu mando para ele no WhatsApp.']),
+              'Eu mando um áudio pra ele.', 'Eu mando pra ele no zap.'])),
           },
-          'pt35:te_mando_no_whatsapp',
         ],
         model: 'Tem, sim.',
       },
@@ -1268,10 +1287,12 @@ export default [
         accept: [
           {
             t: 'Tá bom. Boa noite!',
-            alt: [...lead(['', 'Tá bom. ', 'Então tá. ', 'Obrigado! ', 'Obrigada! ', 'Muito obrigado! ', 'Muito obrigada! ', 'Tá bom, obrigado! ', 'Tá bom, obrigada! ', 'Beleza. '],
-              ['Boa noite!', 'Tchau!', 'Tchau, tchau!', 'Até logo!', 'Até mais!', 'Tchau, boa noite!', 'Boa noite, tchau!', 'Boa noite, até logo!']),
+            alt: [...para(lead(['', 'Tá bom. ', 'Então tá. ', 'Obrigado! ', 'Obrigada! ', 'Muito obrigado! ', 'Muito obrigada! ', 'Tá bom, obrigado! ', 'Tá bom, obrigada! ', 'Beleza. '],
+              ['Boa noite!', 'Tchau!', 'Tchau, tchau!', 'Até logo!', 'Até mais!', 'Tchau, boa noite!', 'Boa noite, tchau!', 'Boa noite, até logo!', 'Boa noite pra senhora também!', 'Pra senhora também!',
+                'Igualmente!', 'Igualmente, boa noite!'])),
             'Obrigado!', 'Obrigada!', 'Muito obrigado!', 'Muito obrigada!', 'Tá bom. Obrigado!', 'Tá bom. Obrigada!'],
           },
+          'pt31:igualmente',
           'pt01:tchau',
           'pt10:ate_logo',
           'pt01:boa_noite',
@@ -1287,7 +1308,7 @@ export default [
     id: 'pt-delegacia',
     unlock: ['pt30', 'pt36', 'pt37'],
     title: { en: 'At the police station', he: 'בתחנת המשטרה' },
-    role: { en: 'You are at a police station in Rio: your phone has just been stolen — or you have lost your passport.', he: 'אתם בתחנת משטרה בריו: הרגע גנבו לכם את הטלפון — או שאיבדתם את הדרכון.' },
+    role: { en: 'You are at a police station in Rio: your phone was stolen this morning — or you have lost your passport.', he: 'אתם בתחנת משטרה בריו: הבוקר גנבו לכם את הטלפון — או שאיבדתם את הדרכון.' },
     turns: [
       {
         app: ['Boa tarde. O que aconteceu?', 'Boa tarde! Pois não? O que houve?'],
@@ -1296,22 +1317,22 @@ export default [
           'pt36:roubaram_meu_celular',
           {
             t: 'Boa tarde. Roubaram meu celular.',
-            alt: lead(['', 'Boa tarde. ', 'Boa tarde! ', 'Socorro! ', 'Por favor, ', 'Preciso de ajuda. ', 'Boa tarde! Preciso de ajuda. ', 'Eu queria fazer um boletim de ocorrência. ',
-              'Preciso fazer um boletim de ocorrência. '], ['Roubaram meu celular.', 'Roubaram o meu celular.', 'Meu celular foi roubado.', 'O meu celular foi roubado.', 'Me roubaram o celular.',
-              'Roubaram meu celular na rua.', 'Roubaram meu celular no ônibus.', 'Roubaram meu celular na praia.', 'Roubaram meu celular agora.', 'Fui assaltado.', 'Fui assaltada.',
-              'Fui assaltado. Roubaram meu celular.', 'Fui assaltada. Roubaram meu celular.', 'Eu fui assaltado.', 'Eu fui assaltada.', 'Roubaram meu celular. Fui assaltado.', 'Roubaram meu celular. Fui assaltada.']),
+            alt: lead(['', 'Socorro! ', 'Preciso de ajuda. ', 'Eu queria fazer um boletim de ocorrência. ', 'Preciso fazer um boletim de ocorrência. '], ['Roubaram meu celular.', 'Roubaram o meu celular.',
+              'Meu celular foi roubado.', 'O meu celular foi roubado.', 'Me roubaram o celular.', 'Roubaram meu celular na rua.', 'Roubaram meu celular no ônibus.', 'Roubaram meu celular na praia.',
+              'Roubaram meu celular hoje de manhã.', 'Fui assaltado.', 'Fui assaltada.', 'Fui assaltado. Roubaram meu celular.', 'Fui assaltada. Roubaram meu celular.', 'Eu fui assaltado.', 'Eu fui assaltada.',
+              'Roubaram meu celular. Fui assaltado.', 'Roubaram meu celular. Fui assaltada.']),
           },
           'pt36:fui_assaltado',
           'pt36:fui_assaltada',
           'pt36:perdi_meu_passaporte',
           {
             t: 'Boa tarde. Perdi meu passaporte.',
-            alt: lead(['', 'Boa tarde. ', 'Boa tarde! ', 'Por favor, ', 'Preciso de ajuda. ', 'Boa tarde! Preciso de ajuda. '], ['Perdi meu passaporte.', 'Perdi o meu passaporte.', 'Eu perdi meu passaporte.',
-              'Eu perdi o meu passaporte.', 'Não sei onde está o meu passaporte.', 'Não sei onde está meu passaporte.', 'Não sei cadê o meu passaporte.', 'Perdi meu passaporte e preciso de ajuda.']),
+            alt: lead(['', 'Preciso de ajuda. '], ['Perdi meu passaporte.', 'Perdi o meu passaporte.', 'Eu perdi meu passaporte.', 'Eu perdi o meu passaporte.', 'Não sei onde está o meu passaporte.',
+              'Não sei onde está meu passaporte.', 'Não sei cadê o meu passaporte.', 'Perdi meu passaporte e preciso de ajuda.']),
           },
         ],
         // the passport: where it was lost
-        next: { 4: 4, 5: 4 },
+        next: { 4: 5, 5: 5 },
         model: 'Boa tarde. Roubaram meu celular.',
       },
       {
@@ -1320,42 +1341,55 @@ export default [
         accept: [
           {
             t: 'Estou bem. Foi no ônibus.',
-            alt: lead(both(['', 'Estou bem. ', 'Eu estou bem. ', 'Estou bem, obrigado. ', 'Estou bem, obrigada. ', 'Sim, estou bem. ', 'Estou, sim. ', 'Tudo bem. ', 'Sim. ', 'Sim, tudo bem. ',
-              'Estou bem, sim. ', 'Estou bem, ', 'Estou bem. Foi ', 'Sim, estou bem, obrigado. ', 'Sim, estou bem, obrigada. ', 'Estou bem, mas ']),
-            ['Foi no ônibus.', 'Foi na rua.', 'No ônibus.', 'Na rua.', 'Foi no ônibus, aqui perto.', 'Foi na rua, aqui perto.', 'Foi aqui perto.', 'Aqui perto.', 'Na rua, aqui perto.', 'Foi no metrô.', 'No metrô.',
-              'Foi na praia.', 'Na praia.', 'Roubaram no ônibus.', 'Roubaram na rua.', 'Foi na rua, perto da praia.', 'Foi no ponto de ônibus.', 'No ponto de ônibus.', 'Foi no centro.', 'No centro.',
-              'Roubaram meu celular no ônibus.', 'Roubaram meu celular na rua.']),
+            alt: lead(both(['', 'Estou bem. ', 'Eu estou bem. ', 'Estou bem, obrigado. ', 'Estou bem, obrigada. ', 'Estou, sim. ', 'Tudo bem. ', 'Estou bem, sim. ', 'Estou bem, mas ']),
+              ['Foi no ônibus.', 'Foi na rua.', 'No ônibus.', 'Na rua.', 'Foi no ônibus, aqui perto.', 'Foi na rua, aqui perto.', 'Foi aqui perto.', 'Aqui perto.', 'Na rua, aqui perto.', 'Foi no metrô.', 'No metrô.',
+                'Foi na praia.', 'Na praia.', 'Roubaram no ônibus.', 'Roubaram na rua.', 'Foi na rua, perto da praia.', 'Foi no ponto de ônibus.', 'No ponto de ônibus.', 'Foi no centro.', 'No centro.',
+                'Roubaram meu celular no ônibus.', 'Roubaram meu celular na rua.']),
           },
         ],
         model: 'Estou bem. Foi no ônibus.',
       },
       {
         app: ['E a que horas foi?', 'Foi a que horas, mais ou menos?'],
-        task: { en: 'Say when: this morning, at about ten.', he: 'אמרו מתי: הבוקר, בסביבות עשר.' },
+        task: { en: 'Say when — this morning, at about ten, for example.', he: 'אמרו מתי — למשל הבוקר, בסביבות עשר.' },
         accept: [
           {
+            // (a time slot: any hour is right, as the task leaves it open)
             slot: 'time',
             t: 'Hoje de manhã, às dez.',
             alt: ['Às dez.', 'Hoje de manhã, às dez horas.', 'Às dez, mais ou menos.', 'Mais ou menos às dez.', 'Hoje de manhã, mais ou menos às dez.', 'Hoje, às dez.', 'Foi às dez.', 'Foi hoje de manhã, às dez.',
               'Foi às dez, mais ou menos.', 'De manhã, às dez.', 'Hoje de manhã.', 'Foi hoje de manhã.', 'Às dez da manhã.', 'Hoje, às dez da manhã.', 'Foi hoje, às dez da manhã.', 'Foi mais ou menos às dez.',
-              'Acho que às dez.', 'Acho que foi às dez.'],
+              'Acho que às dez.', 'Acho que foi às dez.', 'Hoje de manhã, às dez e meia.', 'Foi hoje de manhã, às dez e meia.', 'Hoje à tarde, às duas.', 'Hoje à tarde, às duas e meia.', 'Foi hoje à tarde, às duas.', 'Hoje à tarde, mais ou menos às duas.', 'Hoje à tarde.', 'Foi hoje à tarde.', 'Às duas da tarde.',
+              'Hoje, à uma.', 'Foi ao meio-dia.'],
           },
         ],
         model: 'Hoje de manhã, às dez.',
       },
       {
         app: ['E o ladrão? Como ele era?', 'Você viu o ladrão? Como ele era?'],
-        task: { en: 'Describe the thief — one or two things will do: tall and thin, short hair, a red T-shirt, a blue cap…', he: 'תארו את הגנב — מספיק דבר אחד או שניים: גבוה ורזה, שיער קצר, חולצה אדומה, כובע כחול…' },
+        task: { en: 'Describe him: tall and thin, short hair, a beard — one or two things will do.', he: 'תארו אותו: גבוה ורזה, שיער קצר, זקן — מספיק דבר אחד או שניים.' },
         accept: [
-          { t: 'Ele era alto e magro, e estava de camiseta vermelha.', alt: lead(['', 'Vi, sim. '], THIEF) },
+          { t: 'Ele era alto e magro.', alt: THIEF },
           'pt37:alto_e_magro',
           'pt37:cabelo_curto_e_barba',
-          'pt37:camiseta_vermelha',
           'pt37:uns_trinta_anos',
+          // (his clothes first: the officer does not ask for them again)
+          { t: 'Ele estava de camiseta vermelha.', alt: [...CLOTHES, ...LOOKS_WORE] },
+          'pt37:camiseta_vermelha',
+        ],
+        next: { 4: 7, 5: 7 },
+        model: 'Ele era alto e magro.',
+      },
+      {
+        app: ['E o que ele estava usando?', 'Ele estava usando o quê?'],
+        task: { en: 'Say what he was wearing: a red T-shirt, a blue cap.', he: 'אמרו מה הוא לבש: חולצה אדומה, כובע כחול.' },
+        accept: [
+          { t: 'Ele estava de camiseta vermelha e boné azul.', alt: CLOTHES },
+          'pt37:camiseta_vermelha',
         ],
         // (the passport's two turns come next: on to the report)
-        next: { 0: 6, 1: 6, 2: 6, 3: 6, 4: 6 },
-        model: 'Ele era alto e magro, e estava de camiseta vermelha.',
+        next: { 0: 7, 1: 7 },
+        model: 'Ele estava de camiseta vermelha e boné azul.',
       },
       {
         app: ['O seu passaporte? Onde você perdeu?', 'Perdeu o passaporte? E onde foi?'],
@@ -1363,10 +1397,10 @@ export default [
         accept: [
           {
             t: 'Não sei. Acho que esqueci minha mochila no táxi.',
-            alt: lead(['', 'Não sei. ', 'Não sei… ', 'Eu não sei. ', 'Não sei, ', 'Hmm… ', 'Não me lembro. ', 'Não lembro. ', 'Eu não sei… '], ['Acho que esqueci minha mochila no táxi.', 'Acho que esqueci a minha mochila no táxi.',
-              'Esqueci minha mochila no táxi.', 'Esqueci a minha mochila no táxi.', 'Acho que deixei minha mochila no táxi.', 'Deixei minha mochila no táxi.', 'Acho que foi no táxi.', 'Foi no táxi.', 'No táxi.',
-              'Acho que no táxi.', 'Estava na mochila, e esqueci a mochila no táxi.', 'Estava na minha mochila, e eu esqueci a mochila no táxi.', 'O passaporte estava na mochila, e esqueci a mochila no táxi.',
-              'Esqueci minha mochila no táxi, e o passaporte estava na mochila.', 'Acho que esqueci no táxi.', 'Esqueci no táxi.', 'Acho que eu esqueci minha mochila no táxi.', 'Eu esqueci minha mochila no táxi.']),
+            alt: lead(['', 'Não sei. ', 'Eu não sei. ', 'Hmm… ', 'Não me lembro. ', 'Não lembro. '], [
+              ...['', 'Acho que ', 'Acho que eu ', 'Eu '].flatMap((h) => ['esqueci', 'deixei'].flatMap((v) => ['minha mochila', 'a minha mochila', 'a mochila'].map((m) => cap(`${h}${v} ${m} no táxi.`)))),
+              'Acho que foi no táxi.', 'Foi no táxi.', 'No táxi.', 'Acho que no táxi.', 'Acho que esqueci no táxi.', 'Esqueci no táxi.', 'Estava na mochila, e esqueci a mochila no táxi.',
+              'Estava na minha mochila, e eu esqueci a mochila no táxi.', 'O passaporte estava na mochila, e esqueci a mochila no táxi.', 'Esqueci minha mochila no táxi, e o passaporte estava na mochila.']),
           },
           'pt36:esqueci_minha_mochila',
         ],
@@ -1374,15 +1408,17 @@ export default [
       },
       {
         app: ['No táxi? E que horas foi isso?', 'Táxi… E a que horas foi isso, você lembra?'],
-        task: { en: 'Say when you took the taxi: last night, at about eleven.', he: 'אמרו מתי נסעתם במונית: אתמול בלילה, בסביבות אחת עשרה.' },
+        task: { en: 'Say when you took the taxi — last night, at about eleven, for example.', he: 'אמרו מתי נסעתם במונית — למשל אתמול בלילה, בסביבות אחת עשרה.' },
         accept: [
           {
+            // (a time slot: any hour is right, as the task leaves it open)
             slot: 'time',
             t: 'Ontem à noite, às onze.',
-            alt: ['Ontem à noite.', 'Às onze.', 'Ontem, às onze da noite.', 'Ontem à noite, mais ou menos às onze.', 'Foi ontem à noite, às onze.', 'Ontem, às onze.', 'Às onze da noite.',
-              'Ontem à noite, às onze horas.', 'Acho que ontem à noite, às onze.', 'Foi ontem à noite.', 'Mais ou menos às onze.', 'Às onze, mais ou menos.', 'Ontem, mais ou menos às onze.',
-              'Lembro, sim. Ontem à noite, às onze.', 'Foi ontem, às onze da noite.', 'Acho que foi às onze.', 'Ontem à noite, às onze e meia.', 'Às onze e meia.', 'Ontem, às onze e meia.',
-              'Foi ontem à noite, às onze e meia.'],
+            alt: ['Ontem à noite.', 'Às onze.', 'Ontem, às onze da noite.', 'Ontem à noite, mais ou menos às onze.', 'Foi ontem à noite, às onze.', 'Foi ontem à noite, mais ou menos às onze.', 'Ontem, às onze.',
+              'Às onze da noite.', 'Ontem à noite, às onze horas.', 'Acho que ontem à noite, às onze.', 'Foi ontem à noite.', 'Mais ou menos às onze.', 'Às onze, mais ou menos.', 'Ontem, mais ou menos às onze.',
+              'Lembro. Ontem à noite, às onze.', 'Lembro, sim. Ontem à noite, às onze.', 'Lembro, sim. Foi ontem à noite.', 'Lembro. Foi ontem à noite.', 'Foi ontem, às onze da noite.', 'Acho que foi às onze.',
+              'Ontem à noite, às onze e meia.', 'Às onze e meia.', 'Ontem, às onze e meia.', 'Foi ontem à noite, às onze e meia.', 'Ontem à tarde, às três.', 'Ontem à tarde.', 'Hoje de manhã, às oito.',
+              'Hoje de manhã.', 'Foi hoje de manhã.'],
           },
         ],
         model: 'Ontem à noite, às onze.',
