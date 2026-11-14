@@ -8,10 +8,10 @@
 //   · README claimed A2 with no test behind it. The level line now only ever says "working toward A1" or
 //     "toward A2", from three things a learner can check: words met, hours with the language (app and
 //     logged time outside) and the last checkpoint, set against published course-hour benchmarks (§2).
-//   · A checkpoint every 10 units is a self-check, not an exam: a text at normal speed (one not heard before
-//     where there is one; most courses have no library texts yet, so usually the conversation of the tenth
-//     unit, and the screen says it was heard before); a dictation; a minute of free speaking three times; the
-//     CEFR self-assessment.
+//   · A checkpoint every 10 units is a self-check, not an exam: a text at normal speed (one not heard before:
+//     a library text — every course has them now, placed along its units — or else a conversation not finished
+//     yet; only when there is neither, the conversation of the tenth unit, and the screen says it was heard
+//     before); a dictation; a minute of free speaking three times; the CEFR self-assessment.
 //
 // Stored per course: cs.ext.checkpoint = {
 //   runs:  { '<n>': [run, …] }   checkpoint n (after 10·n units), the newest RUNS_KEPT runs
@@ -80,14 +80,14 @@ const hasCando = (u) => Array.isArray(u?.cando) && u.cando.length > 0;
 export function candoRows(course, cs, order = course.units, { titles = false } = {}) {
   return order.filter((u) => titles || hasCando(u)).map((unit) => ({ unit, cando: hasCando(unit) ? unit.cando : [], state: unitState(course, cs, unit) }));
 }
-// How many of the course's units list their situations. Only the newer units carry `cando` so far (es41–es61,
-// de16 on, fr/it/pt 09 on, ru19 on): until all do, the count of situations leaves out what the older units
-// teach, and the screen says so.
+// How many of the course's units list their situations. Every unit of the Spanish, German, French, Italian and
+// Portuguese courses does now; the Russian course from ru19 on (late 2026). Until all of a course's units do, the
+// count of situations leaves out what the others teach, and the screen says so.
 export const candoListed = (course) => ({ listed: course.units.filter(hasCando).length, of: course.units.length });
 
 // Situations covered: the can-do statements of solid units, out of every statement in the course. Each
 // statement is one situation ("I can order and pay in a café"); a per-course list of the CEFR A1 situations
-// would need a person to map the older units (which carry no `cando` yet) onto it.
+// would need a person to map the units' statements onto it.
 export function situations(rows) {
   let n = 0, of = 0;
   for (const r of rows) { of += r.cando.length; if (r.state === 'solid') n += r.cando.length; }
@@ -194,9 +194,9 @@ export function snooze(cs, n, now = Date.now()) {
 // heard, open now (≥95% of its words known, 98% for reading), the one placed latest; else the conversation of
 // a unit met whose story is not finished yet (often the unit just finished: its story comes the next day), the
 // latest. Otherwise the conversation of the 10·n-th unit met: heard before, so the screen says so (fresh =
-// false) and the level line asks more of it. Most courses have no library texts yet, so the last two cases are
-// the usual ones. A source an earlier checkpoint used is never offered as unheard again (a story heard in a
-// checkpoint stays new for its own screen). → { src, fresh } (src: a source of js/listen.js), or null.
+// false) and the level line asks more of it — the case of a learner who has heard every text open to them. A
+// source an earlier checkpoint used is never offered as unheard again (a story heard in a checkpoint stays new
+// for its own screen). → { src, fresh } (src: a source of js/listen.js), or null.
 export function pickText(course, cs, n, order = course.units) {
   const latest = (list) => list.reduce((a, s) => (s.at >= a.at ? s : a));
   const used = new Set(Object.values(cs?.ext?.[PKG]?.runs || {}).flat().map((r) => r?.src));
@@ -271,12 +271,17 @@ export function detailQuestions(course, src, { rng = Math.random, n = DETAIL_N, 
   return out;
 }
 
-// The line to write from dictation: 3–9 words, not one of the detail questions', nearest the middle of the text.
+// The line to write from dictation: 3–9 words, not one of the detail questions', nearest the middle of the text —
+// and never a line with a glossed word in it (esL013's "acueducto", esL030's "puerta"): that word was never
+// taught, so writing it from the sound tests nothing the learner could know. With no such line, any of 2–12
+// words without a glossed one; else none (-1: the screen goes on without a dictation).
 export function dictationLine(course, src, skip = []) {
   const lang = course.lang;
   const mid = (src.lines.length - 1) / 2;
-  const ok = src.lines.map((l, i) => i).filter((i) => !skip.includes(i) && usable(src.lines[i], lang, 3, 9));
-  const pool = ok.length ? ok : src.lines.map((l, i) => i).filter((i) => usable(src.lines[i], lang, 2, 12));
+  const glossed = Object.keys(src.gloss || {}).map((g) => tokens(g, lang)).filter((g) => g.length);
+  const plain = (l) => { const ws = tokens(l?.t, lang); return !glossed.some((g) => ws.some((_, k) => g.every((w, j) => ws[k + j] === w))); };
+  const ok = src.lines.map((l, i) => i).filter((i) => !skip.includes(i) && usable(src.lines[i], lang, 3, 9) && plain(src.lines[i]));
+  const pool = ok.length ? ok : src.lines.map((l, i) => i).filter((i) => usable(src.lines[i], lang, 2, 12) && plain(src.lines[i]));
   return pool.length ? pool.reduce((a, i) => (Math.abs(i - mid) < Math.abs(a - mid) ? i : a)) : -1;
 }
 // Words of the line written right (the session's word diff, accents forgiven): { right, of }.

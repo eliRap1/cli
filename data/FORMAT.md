@@ -80,6 +80,9 @@ render left-to-right and bold inside Hebrew text.
   `data/tracks.js` (`{ es: { travel: […] }, … }`, kept by the goal feature so that a track can change without
   editing a course file); a course file's own `tracks` wins for the same goal.
 - `look: [['брат', 'брать'], …]` — Russian look-alike pairs, offered as each other's wrong options in reading.
+- `intl: ['pizza', 'taxi', …]` — international words a learner understands without being taught (lower case, one
+  word each, a short list). `node tools/known.mjs <id> --stories` counts them as known from the first unit, so a
+  conversation may use them; every other word must be taught by its unit.
 - `verbs: { ser: { present: ['soy', 'eres', 'es', 'somos', 'sois', 'son'] }, … }` — reference tables (15–25
   verbs, taught tenses only), six forms per tense: I, you, he/she, we, you all, they.
 - `slips: { unitId: { en, he } }` — literacy courses: one line per spelling rule, shown under a
@@ -149,6 +152,25 @@ with `use: true`: they are taken first (up to five), whatever their score. A lin
 character's slip that the story corrects, such as a man saying *obrigada*) carries `nx: true` and is never
 used for practice (`use` and `nx` never go together); nor is a line that quotes a word in quotation marks.
 
+A line practised that way is also right in other wordings, which the app finds itself:
+- the other wordings of a taught item the line says (its target and every alternative stand for each other:
+  "A sinistra e dritto" ↔ "…e diritto"). Where the item's words are a clause of their own, any of them; inside a
+  longer construction only a word for a word, or a wording that keeps the words that meet the rest of the line —
+  never one that would break it ("Es geht ihm…" never becomes "Geht so ihm…", "Ich weiß nicht, ob…" never
+  "Keine Ahnung, ob…"), and never one that only adds or drops words at its edge, unless the item's words are the
+  whole sentence;
+- the speaker's other gender where the speaker talks about themselves ("Tô cansada, Ana. Muito cansada.");
+- French without the *ne* of a negation ("Ça va pas", "J'ai pas de voiture"), and Brazilian *pra / pro / tô /
+  tá* for *para a / para o / estou / está* and back — accepted, never required.
+
+What the app cannot find, list on the line: `alt: ['Chi è lei?']` — other wordings of the line itself (a word
+order, a second way to say it), each different from `t`; never on an `nx` line. They come first and are always kept.
+
+The word blanked out of such a line (when it is filled in) is its longest word that is not a name or a place: not a
+speaker (`who`), not the stand-in Dani, not a common name or place, and not a word written with its capital after
+the first word of a sentence (in German, where nouns have capitals too: not a word that never follows an article,
+is not taught as a word of its own, and is written the same in the line's English, such as Berlin or Potsdam).
+
 ## Graded library — `data/<id>-library.js`
 
 Short texts heard (and, in Russian, read) for meaning, each opened once almost all its words are known. A list:
@@ -181,8 +203,9 @@ there is neither, they fall back on the conversation of the tenth unit, heard be
 the level line asks more of that run (90% understood instead of 70%). Its own questions are the gist questions
 (up to three, so give a text three; their options are shuffled); two "which of these did you hear?" questions
 (the wrong options drawn from lines the learner has met) and a dictation line are drawn from its lines of 3–9
-words. A few texts placed at units 10, 20, 30… make the checkpoints check unseen language, as they are meant to;
-only Russian has library texts so far.
+words — the dictation never from a line with a glossed word, which the learner was never taught (give each text at
+least one short line without one). Texts placed at units 10, 20, 30… make the checkpoints check unseen language, as
+they are meant to; every course has library texts now.
 
 ## Scenes — `data/<id>-scenes.js`
 

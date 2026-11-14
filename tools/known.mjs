@@ -5,8 +5,12 @@
 //   node tools/known.mjs <course> <unitId> --list            the known word forms after that unit
 //
 // Known after unit U (in teaching order): the words of every item target, alternative and homophone of the units up to
-// and including U, plus the words of the stories of the units before U (heard and read already). Numbers and names
-// (capitalised words not at the start of a sentence, and the story's speakers) count as known.
+// and including U, plus the words of the stories of the units before U (heard and read already), plus the course's
+// international words (`intl` in the course data: pizza, taxi — data/FORMAT.md). Numbers count as known, and names:
+//   · German writes every noun with a capital, so there a capital says nothing: only the speakers of the course's
+//     conversations (every `who`, word by word: Frau Weber → frau, weber) are names; Berlin, Potsdam and every
+//     noun must be known by the unit like any other word;
+//   · elsewhere, a capitalised word after the first of its sentence is a name, and so are the story's speakers.
 // Exit code 1 when a story has an unknown word (with --stories), so it can gate a commit.
 import { COURSES } from '../js/courses.js';
 import { words } from '../js/grade.js';
@@ -19,10 +23,15 @@ if (!course) {
 }
 const lang = course.lang;
 const norm = (w) => words(w, lang);
+const capsAreNouns = String(lang).startsWith('de');
+// The course's international words, known from the first unit (data/FORMAT.md `intl`).
+const intl = new Set((Array.isArray(course.intl) ? course.intl : []).flatMap((w) => norm(String(w)).split(' ')).filter(Boolean));
+// Every speaker of the course's conversations, word by word.
+const cast = new Set(Object.values(course.unitById).flatMap((u) => (u.story?.lines || []).flatMap((l) => norm(l.who || '').split(' '))).filter(Boolean));
 
 // Known word forms after each unit, by unit index.
 function knownAfter(unitIndex, { stories = true } = {}) {
-  const known = new Set();
+  const known = new Set(intl);
   for (const u of course.units) {
     if (u.index > unitIndex) break;
     for (const it of u.items) {
@@ -47,8 +56,8 @@ function unknownIn(text, known, names = new Set()) {
         total++;
         if (known.has(w) || /^\d/.test(w) || names.has(w)) continue;
         const bare = tok.replace(/^[^\p{L}]+/u, '');
-        // a capitalised word after the first of its sentence is taken for a name
-        if (i > 0 && /^\p{Lu}/u.test(bare)) continue;
+        // a capitalised word after the first of its sentence is taken for a name — not in German
+        if (!capsAreNouns && i > 0 && /^\p{Lu}/u.test(bare)) continue;
         out.push(w);
       }
     });
@@ -61,6 +70,8 @@ const unitOf = (uid) => {
   if (!u) { console.error(`no unit ${uid} in ${id}`); process.exit(2); }
   return u;
 };
+// The names of a story: its speakers, and in German every speaker of the course (a character named in a line).
+const namesFor = (u) => new Set([...(capsAreNouns ? cast : []), ...u.story.lines.flatMap((l) => norm(l.who || '').split(' '))].filter(Boolean));
 
 if (rest[0] === '--stories') {
   const only = new Set(rest.slice(1));
@@ -68,7 +79,7 @@ if (rest[0] === '--stories') {
   for (const u of course.units) {
     if (!u.story || (only.size && !only.has(u.id))) continue;
     const known = knownAfter(u.index);
-    const names = new Set(u.story.lines.map((l) => norm(l.who || '')).filter(Boolean));
+    const names = namesFor(u);
     let unknown = [], total = 0;
     for (const l of u.story.lines) {
       const r = unknownIn(l.t, known, names);
@@ -83,7 +94,7 @@ if (rest[0] === '--stories') {
   process.exit(bad ? 1 : 0);
 } else if (rest[1] === '--text') {
   const u = unitOf(rest[0]);
-  const r = unknownIn(rest.slice(2).join(' '), knownAfter(u.index));
+  const r = unknownIn(rest.slice(2).join(' '), knownAfter(u.index), capsAreNouns ? cast : new Set());
   console.log(`${r.total} words, ${r.unknown.length} unknown${r.unknown.length ? ': ' + [...new Set(r.unknown)].join(', ') : ''}`);
   process.exit(r.unknown.length ? 1 : 0);
 } else if (rest[1] === '--list') {

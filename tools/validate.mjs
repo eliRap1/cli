@@ -156,6 +156,12 @@ for (const id of ids) {
     }
   }
   if (c.look !== undefined) need(Array.isArray(c.look) && c.look.every((p) => strings(p) && p.length === 2 && p[0] !== p[1]), 'look must be [[a, b], …] pairs of two different words');
+  // intl: international words a learner knows untaught (pizza, taxi), known from the first unit by tools/known.mjs
+  if (c.intl !== undefined) {
+    need(Array.isArray(c.intl) && c.intl.every((w) => typeof w === 'string' && /^\p{Ll}[\p{Ll}'’-]*$/u.test(w)) && new Set(c.intl).size === c.intl.length,
+      'intl must be a list of distinct words in lower case, one word each (pizza, taxi)');
+    if (Array.isArray(c.intl) && c.intl.length > 30) warns.push(`intl lists ${c.intl.length} words: keep it to the few every learner knows`);
+  }
   if (c.verbs !== undefined) {
     for (const [verb, tenses] of Object.entries(c.verbs || {})) {
       for (const [tense, forms] of Object.entries(tenses || {})) need(strings(forms) && forms.length === 6, `verbs.${verb}.${tense}: 6 forms (I, you, he/she, we, you all, they)`);
@@ -178,6 +184,12 @@ for (const id of ids) {
     need(unitIds.has(u), `stories: ${u} is not a unit`);
     for (const [i, l] of (st?.lines || []).entries()) {
       if (l.use !== undefined) need(l.use === true && !l.nx, `stories ${u} line ${i}: use must be true, and never with nx`);
+      // alt: other wordings of the line, right when it comes back as a sentence to say (a word order: "Chi è lei?")
+      if (l.alt !== undefined) {
+        need(strings(l.alt) && l.alt.length > 0 && new Set(l.alt.map((a) => a.trim())).size === l.alt.length && l.alt.every((a) => strip(a) !== strip(l.t || '')),
+          `stories ${u} line ${i}: alt must be a list of other wordings of the line, each different from it`);
+        need(!l.nx, `stories ${u} line ${i}: a line wrong on purpose (nx) has no alt`);
+      }
     }
   }
 

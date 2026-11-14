@@ -368,6 +368,8 @@ export function buildCourse(raw, extra = {}) {
     ...raw, units: [], items: [], byId: {}, unitById: {}, lexicon: new Set(),
     // Course-level extras (data/FORMAT.md), always present so that the screens can read them unchecked.
     repair: raw.repair || [], tracks: raw.tracks || {}, look: raw.look || [], verbs: raw.verbs || null,
+    // (international words a learner knows without being taught: pizza, taxi — tools/known.mjs)
+    intl: Array.isArray(raw.intl) ? raw.intl.filter((w) => typeof w === 'string' && w.trim()) : [],
     library: LIBRARY[raw.id] || [], scenes: SCENES[raw.id] || [], sounds: SOUNDS[raw.id] || [], words: extra.words || WORDS[raw.id] || [],
     // the transformation drills of every unit as items (B12), and the learner's own sentences (registerOwn)
     drillItems: [], ownItems: [],

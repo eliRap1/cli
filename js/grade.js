@@ -939,37 +939,27 @@ const AGREEING = {
 // "Não gosto"), so a recogniser's transcript, which has no comma, never counts. Such a form is marked with this
 // invisible separator after its comma; checkTyped keeps it only when what was typed (or heard) has the pause there.
 export const PAUSE_MARK = '\u2063';
-// (thanks or please alone: "No, gracias" refuses what "Gracias" accepts)
+// Thanks and please, per language: "No, gracias" refuses what "Gracias" accepts.
 const THANKS = { es: 'gracias muchas por favor', fr: 'merci beaucoup s il vous te plaît', it: 'grazie mille tante per favore', pt: 'obrigado obrigada muito por favor',
   de: 'danke schön sehr vielen dank bitte', ru: 'спасибо большое пожалуйста' };
 const THANKS_SET = Object.fromEntries(Object.entries(THANKS).map(([id, list]) => [id, new Set(list.split(' '))]));
-// (the languages whose "no" also negates the words after it)
-const NEG_LEAD = { es: 'no', pt: 'não' };
 export function answerForms(answers, lang = '') {
   const id = lang.slice(0, 2);
   const yesNo = YES_NO[id] || [], tail = BACK[id] || [];
   const out = new Set();
-  const thanksOnly = (x) => words(x, lang).split(' ').filter(Boolean).every((w) => THANKS_SET[id]?.has(w));
+  // (thanks or please first: "No, gracias…" refuses what "Gracias…" accepts)
+  const thanksFirst = (x) => !!THANKS_SET[id]?.has(words(x, lang).split(' ')[0]);
   for (const a of answers) {
-    let core = a.replace(/[.!?¡¿…]+\s*$/u, '').replace(/^[¡¿]/u, '');
+    const core = a.replace(/[.!?¡¿…]+\s*$/u, '').replace(/^[¡¿]/u, '');
+    out.add(a);
     const plain = core.toLocaleLowerCase();
     const first = core.split(/\s+/)[0].replace(/[^\p{L}]/gu, '');
-    // (an answer listed with its own "No," before words that are not negated — "No, prefiero el dinero.", "Não, só
-    // isso." — is marked too where the no also negates, in Spanish and Portuguese: without the comma it says the
-    // opposite, "No prefiero el dinero", "Não só isso")
-    const own = /^(\p{L}+\s*[,.!;:…—–])\s*(.*)$/su.exec(core);
-    if (own && first.toLocaleLowerCase() === NEG_LEAD[id] && own[2] && !NEGATED[id]?.test(own[2].toLocaleLowerCase()) && !thanksOnly(own[2])
-      && !yesNo.includes(own[2].split(/[\s,.!?]+/)[0].toLocaleLowerCase())) {
-      const mark = (x) => { const k = x.indexOf(own[1]) + own[1].length; return x.slice(0, k) + PAUSE_MARK + x.slice(k); };
-      out.add(mark(a));
-      core = mark(core);
-    } else out.add(a);
     // (an answer that is a yes or a no, "No." or "Sí, por favor", already has its lead; "No tengo hambre" does not)
     const opens = yesNo.includes(first.toLocaleLowerCase()) && (!/\s/.test(core.trim()) || /^\p{L}+\s*,/u.test(core));
     const yes = yesNo.filter((y, i) => i === 0 || y === 'si' || y === 'doch'), no = yesNo.filter((y) => !yes.includes(y));
     const agreeing = (AGREEING[id] || []).some((w) => plain === w || plain.startsWith(`${w} `) || plain.startsWith(`${w},`));
     const negated = !!NEGATED[id]?.test(plain);
-    const leads = opens ? [] : negated ? no : agreeing || thanksOnly(plain) ? yes : yesNo;
+    const leads = opens ? [] : negated ? no : agreeing || thanksFirst(plain) ? yes : yesNo;
     // (after "No," the answer's first word is no longer capitalised — unless it is a name)
     const low = SLOT_NAMES.has(first) ? core : core[0].toLocaleLowerCase() + core.slice(1);
     const lead = (y) => `${y},${no.includes(y) && !negated ? PAUSE_MARK : ''} ${low}`;
