@@ -5,8 +5,8 @@ offline, keeps all progress on the device, and has an English and a Hebrew (righ
 
 | Course | For | Where it takes you (judgement) | Size now (November 2026) |
 | --- | --- | --- | --- |
-| Spanish | starting from zero | from zero to A1, with most A2 grammar (about 600 words) | 61 units, 852 items, 61 conversations, 12 scenes, 30 texts |
-| German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1) | 40 units, 538 items, 40 conversations, 8 scenes, 30 texts |
+| Spanish | starting from zero | from zero to A1, with most A2 grammar (about 600 words) | 61 units, 853 items, 61 conversations, 16 scenes, 30 texts |
+| German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1) | 40 units, 540 items, 40 conversations, 10 scenes, 30 texts |
 | French | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 539 items, 40 conversations, 10 scenes, 40 texts |
 | Italian | starting from zero | from zero toward A2 (40 units now: short of a solid A1) | 40 units, 545 items, 40 conversations, 10 scenes, 40 texts |
 | Portuguese (Brazil) | starting from zero | from zero toward A2 (40 units now: short of a solid A1) | 40 units, 537 items, 40 conversations, 10 scenes, 40 texts |
@@ -95,8 +95,8 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
 
 Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit: in our
 simulations of a learner who practises every day and gets about 85% right, about 500 items in the first year
-(470–520, roughly 380–450 words): short of a solid A1. At fifteen minutes a day a year meets about 700 Spanish
-items (some 540 words), and the whole German or French course by month nine. A solid A1 needs more than ten
+(460–510, roughly 375–450 words): short of a solid A1. At fifteen minutes a day a year meets about 700 Spanish
+items (some 520–540 words), and the whole German or French course by month nine. A solid A1 needs more than ten
 minutes a day or more than a year, and more content than the courses have yet. From the third week about a fifth
 of the time goes to connected listening (reading, in Russian), and about 25–35% of the answers spoken aloud are in
 the language to something heard in it — a question answered, a turn of a scene, quick-fire — rather than said from
@@ -185,6 +185,8 @@ data/              course content and stories — see data/FORMAT.md
 data/<id>-library.js, -scenes.js, -sounds.js, -words.js
                    graded texts, spoken scenes, sound contrasts and the words lane (filled as content grows)
 data/forms/        real word forms per language, so a wrong form is never taken for a typo
+data/keys.json     every published key with its sentence (node tools/validate.mjs --write-keys): a key never changes
+                   its sentence, and the validator checks it (not loaded by the app)
 tests/run.mjs      logic tests, including simulated learners; tests/*.test.mjs, one file per feature
 tests/*.e2e.cjs    browser walkthroughs (need Playwright and a local server): e2e.cjs and speech.cjs for the core;
                    one per feature: engine2, listen, talk, sounds, numbers, kit, reading, reference, progress2,

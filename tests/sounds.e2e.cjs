@@ -106,6 +106,12 @@ async function seed(page, { ui = 'en', theme = 'light', ext = {}, minutes = 10 }
       }
       if (u.reply) ((cs.ext.reply ||= { cards: {}, last: now - 10 * DAY }).cards[u.id] = { s: 20, d: 5, due: now + 20 * DAY, last: now - 10 * DAY, reps: 2, lapses: 0 });
     }
+    // (nothing else due includes the library texts open to this learner — heard yesterday — and the week's
+    // quick-fire, done yesterday: in five minutes the packages have room for one step, js/engine.js PACKAGE_SHARE)
+    const L = await import('./js/listen.js');
+    cs.ext.listen ||= { cards: {}, meta: {} };
+    for (const x of L.unreadTexts(c, cs)) cs.ext.listen.cards[x.id] = { s: 9, d: 5, due: now + 20 * DAY, last: now - DAY, reps: 1, lapses: 0 };
+    cs.ext.fluency ||= { quick: [{ ts: now - DAY, n: 10, ok: 8, fast: 6, lat: [2100] }], retell: [] };
     const st = { v: 1, ui, onboarded: true, course: 'es', settings: { minutes, strictAccents: false, rate: 1, voices: {}, theme, audio: true, mic: false, aiKey: '', aiModel: '' },
       courses: { es: cs }, days: { [dayKey(now)]: { ms: 0, n: 0, ok: 0, new: 99, newBy: { es: 99 }, by: {} } }, log: [], milestones: {}, plan: null, backupAt: now };
     localStorage.setItem('daber.v1', JSON.stringify(st));

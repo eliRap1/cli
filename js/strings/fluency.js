@@ -20,6 +20,7 @@ export default {
   flDailySoonRetell: ['The daily session adds this about once a week, right after a story heard again: it can come in the next one.', 'התרגול היומי מוסיף את זה בערך פעם בשבוע, מיד אחרי האזנה חוזרת לסיפור: זה יכול להופיע כבר בתרגול הבא.'],
   flDailyFromRetell: ['The daily session adds this about once a week, right after a story heard again: next from {when}.', 'התרגול היומי מוסיף את זה בערך פעם בשבוע, מיד אחרי האזנה חוזרת לסיפור: הפעם הבאה החל מ־{when}.'],
   flDailyShort: ['Your daily session ({n} minutes) has no room for this; it is here whenever you want it.', 'בתרגול היומי שלכם ({n} דקות) אין לזה מקום; זה כאן מתי שתרצו.'],
+  flDailyEarlyRetell: ['The daily session adds this once you have finished five units and practised on fourteen days; it is here whenever you want it.', 'התרגול היומי יוסיף את זה אחרי שתסיימו חמש יחידות ותתרגלו ארבעה־עשר ימים; זה כאן מתי שתרצו.'],
   flDailySound: ['With the sound off, the daily session does not add this: it comes after hearing a story again. It is here whenever you want it.', 'כשהצליל כבוי, התרגול היומי לא מוסיף את זה: זה בא אחרי האזנה חוזרת לסיפור. זה כאן מתי שתרצו.'],
 
   // ── quick-fire ──

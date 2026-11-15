@@ -457,7 +457,11 @@ export function planListening(course, cs, now, { budgetMs = Infinity, rate = 1, 
 // and one more for every five beyond (stepsFor), never in the three-minute catch-up, and with sound off only in
 // the literacy course (where the texts are read). On a day that has a new story, the story takes the place of
 // STORY_STEPS steps — in ten minutes it is that day's connected listening — except in the literacy course, where a
-// unit's new text is short and reading volume is what the course is for.
+// unit's new text is short and reading volume is what the course is for. When the steps planned are short — under
+// a fifth of the session together (EARLY_UPTO: the early units' re-listens of about a minute each) — one more comes,
+// marked `spare`: the engine plans it last, in room no other package asked for (js/engine.js planSlots). Without it
+// Spanish, whose early stories are the shortest, had 18.7–19.3% connected listening in weeks 3–8 (simulated at 10
+// minutes, seeds 3/5/7); with it 20.1–20.3%, every course 20.2–20.8% on average, new items a day as many as before.
 export function provideListening(ctx) {
   const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, story = null, tog = null, budgetMs = Infinity } = ctx;
   tagStory(ctx);
@@ -466,7 +470,12 @@ export function provideListening(ctx) {
   const max = stepsFor(ctx.minutes) - (!course.script && (story || storyToday(cs, now)) ? STORY_STEPS : 0);
   if (max <= 0) return null;
   syncCards(course, cs);
-  const steps = planListening(course, cs, now, { budgetMs, rate: ctx.rate || 1, early: ctx.early !== false, earlyUpto: EARLY_UPTO * (Number(ctx.minutes) || 10) * 60000, max });
+  const upto = EARLY_UPTO * (Number(ctx.minutes) || 10) * 60000;
+  const steps = planListening(course, cs, now, { budgetMs, rate: ctx.rate || 1, early: ctx.early !== false, earlyUpto: upto, max: max + 1 });
+  if (steps.length > max) {
+    if (steps.slice(0, max).reduce((a, s) => a + s.ms, 0) < upto) steps[max] = { ...steps[max], spare: true };
+    else steps.length = max;
+  }
   if (!steps.length) return null;
   // The second step goes about 40% of the way through what is planned: apart from the first, and early
   // enough to be reached once retries and new items' first recalls have been slotted in before it.

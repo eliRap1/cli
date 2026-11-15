@@ -71,8 +71,11 @@ async function seed(page, { ui = 'en', theme = 'light', mic = true, audio = true
     const now = Date.now();
     const c = COURSES.es;
     const cs = { started: now - 60 * DAY, profile: { listen: 0, read: 0, speak: 0, write: 0 }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: {} };
+    // (met over twenty days: past the first steps, a retelling is for this learner — five units and fourteen days
+    // of practice, js/fluency.js retellOpen)
+    let k = 0;
     const meet = (it) => {
-      cs.intro[it.id] = now - 30 * DAY;
+      cs.intro[it.id] = now - (30 - (k++ % 20)) * DAY;
       for (const ty of ['c', 'p']) cs.cards[`${it.id}|${ty}`] = { s: 30, d: 5, due: now + 6 * DAY, last: now - 10 * DAY, reps: 4, lapses: 0 };
     };
     for (const u of all ? c.units : c.units.slice(0, 10)) {

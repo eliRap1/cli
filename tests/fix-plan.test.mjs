@@ -229,15 +229,22 @@ test('MEAS-3: a text not heard yet is planned first, before the due re-listens',
 
 test('MEAS-4: the listening steps scale with the minutes, and the filler may add more once the plan is done', () => {
   const cs = listener(es, 20, { due: () => NOW - DAY, texts: false });
-  const steps = (minutes) => L.provideListening({ course: es, cs, now: NOW, mode: 'daily', minutes, steps: [], budgetMs: 1e9 }) || [];
+  const all = (minutes) => L.provideListening({ course: es, cs, now: NOW, mode: 'daily', minutes, steps: [], budgetMs: 1e9 }) || [];
+  // (and one spare besides, when those are under a fifth of the session together: planned last, js/engine.js)
+  const steps = (minutes) => all(minutes).filter((st) => !st.spare);
   assert.equal(steps(10).length, 2);
   assert.equal(steps(15).length, 3);
   assert.equal(steps(20).length, 4);
   assert.equal(L.stepsFor(5), 2);
+  for (const minutes of [10, 15, 20]) {
+    const spare = all(minutes).filter((st) => st.spare);
+    const short = steps(minutes).reduce((a, st) => a + st.ms, 0) < L.EARLY_UPTO * minutes * 60000;
+    assert.equal(spare.length, short ? 1 : 0, `${minutes} min`);
+  }
   // a day with a new story: the story takes two steps' place — none besides it in ten minutes, two in twenty
   const story = es.unitById.es05;
   assert.equal(L.provideListening({ course: es, cs, now: NOW, mode: 'daily', minutes: 10, steps: [], budgetMs: 1e9, story }), null);
-  assert.equal((L.provideListening({ course: es, cs, now: NOW, mode: 'daily', minutes: 20, steps: [], budgetMs: 1e9, story }) || []).length, 2);
+  assert.equal((L.provideListening({ course: es, cs, now: NOW, mode: 'daily', minutes: 20, steps: [], budgetMs: 1e9, story }) || []).filter((st) => !st.spare).length, 2);
   // the filler: also after the planned listening is done (not while a listening step still waits)
   const fill = L.fillListening({ course: es, cs, now: NOW, steps: [{ kind: 'listen', id: 'es03' }], minutes: 20, session: { queue: [], stats: { elapsed: 15 * 60000 } } });
   const list = Array.isArray(fill) ? fill : [fill];

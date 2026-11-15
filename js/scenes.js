@@ -276,6 +276,19 @@ const AND = { es: ['y', 'e'], fr: ['et'], it: ['e', 'ed'], pt: ['e'], de: ['und'
 // Two answers joined are tried only in an utterance of this many words at most.
 const JOIN_MAX_WORDS = 14;
 
+// A turn made ready ahead of its answer (js/views/scene.js, while the other person's line is said): its groups —
+// its answers in every wording, the most a turn's first answer waits for (up to some 70 ms on a laptop, four times
+// that on a mid-range phone) — the course's closings and the phrases that ask for the line again, each with the
+// words the sieve asks of its answers. All are kept, so gradeTurn finds them made. Returns the turn's groups.
+export function prepareTurn(course, scene, at) {
+  const turn = scene?.turns?.[at];
+  if (!turn) return [];
+  const lang = course.lang || '';
+  const groups = groupsOf(course, scene, turn);
+  for (const g of [...groups, closingsOf(course), ...(turn.repair ? [] : [againGroup(course, scene)])]) if (g.targets.length) keysOf(g, lang);
+  return groups;
+}
+
 // Grades an answer to turn `at`: said (the recogniser's guesses, best first) or typed (a string).
 // → { ok, group, heard, verdict, note, best, repair }    right: the group that took it; typed with a slip
 //                                                         (verdict 'accent' | 'typo' | 'spelling'), best is

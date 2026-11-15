@@ -123,6 +123,9 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
       const line = S.lineOf(scene, st);
       bubble = theirBubble(line);
       play(line, S.paceOf(scene, st));
+      // While the line is said, the turn's answers are made ready (S.prepareTurn), so the answer is checked at once.
+      const at = st.at;
+      setTimeout(() => { if (!ended && st.at === at) S.prepareTurn(course, scene, at); }, 0);
     }
     const cue = h('div.sc-cue', { 'data-focus': '' }, pick(tu.task));
     task.replaceChildren(h('div.label', t('scYourTurn')), cue);

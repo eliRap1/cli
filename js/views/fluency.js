@@ -764,13 +764,16 @@ function lastRetellLine(course, cs) {
   return h('p.hint.fl-last', t('flRetellLast', { when: dateText(r.ts) }), src ? [' · ', h('bdi', pick(src.title))] : null, wpm == null ? '' : ' · ' + t('flWpmN', { n: Math.round(wpm) }));
 }
 // Whether and when the daily session offers it (F.dailyOffer: the plan's own rules, for this learner's session
-// length and sound setting), said plainly. A retelling also needs a story heard again in that session (the
-// listening plan decides when one comes back), so its line says so rather than promising the next session.
-const dailyLine = (kind, cs, now) => {
-  const { why, next } = F.dailyOffer(kind, cs, { minutes: state.settings.minutes, audio: state.settings.audio !== false, now });
+// length, sound setting and course), said plainly. A retelling also needs a story heard again in that session (the
+// listening plan decides when one comes back), so its line says so rather than promising the next session; and
+// the plan offers one only to a learner past the first steps, or for a story of the fifth unit or later
+// (F.retellOpen: of the stories listed, the first it allows).
+const dailyLine = (kind, course, cs, now, src = null) => {
+  const { why, next } = F.dailyOffer(kind, cs, { minutes: state.settings.minutes, audio: state.settings.audio !== false, now, course, src });
   if (why === 'strong') return h('p.hint', t('flDailyOff'));
   if (why === 'short') return h('p.hint', t('flDailyShort', { n: state.settings.minutes }));
   if (why === 'sound') return h('p.hint', t('flDailySound'));
+  if (why === 'early') return h('p.hint', t('flDailyEarlyRetell'));
   const retell = kind === 'retell';
   if (next <= dayStart(now)) return h('p.hint', t(retell ? 'flDailySoonRetell' : 'flDailySoon'));
   return h('p.hint', t(retell ? 'flDailyFromRetell' : 'flDailyFrom', { when: dateText(next) }));
@@ -794,7 +797,7 @@ function fluencyView() {
       h('span.fl-count', n >= F.QUICK_MIN ? t('flReadyN', { n }) : t('flQuickFew', { n, min: F.QUICK_MIN })),
       h('button.btn.primary.small', { type: 'button', disabled: n < F.QUICK_MIN, onclick: () => go('fluency-run?run=quick') }, icon('clock', 18), ' ', t('flStart'))),
     lastQuickLine(cs),
-    n >= F.QUICK_MIN ? dailyLine('quick', cs, now) : null);
+    n >= F.QUICK_MIN ? dailyLine('quick', course, cs, now) : null);
 
   const list = F.retellSources(course, cs);
   const retell = h('section.card.fl-card.fl-hub',
@@ -806,7 +809,7 @@ function fluencyView() {
         icon('mic', 18), ' ', t('flRetellGo')))))
       : [h('p.hint.fl-left', t('flRetellNone')), h('a.btn.link.small', { href: '#/listen' }, t('flToListen'), icon('chev', 16))],
     lastRetellLine(course, cs),
-    list.length ? dailyLine('retell', cs, now) : null);
+    list.length ? dailyLine('retell', course, cs, now, list.find((s) => F.retellOpen(course, cs, s)) || null) : null);
 
   return h('div.page.fl-page', head,
     h('p.lead', t('flLead')),

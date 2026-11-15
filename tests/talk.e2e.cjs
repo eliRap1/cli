@@ -125,7 +125,14 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   check(await page.locator('#nav a[href="#/tutor"]').count() === 0, 'talk: the Tutor tab is still in the bar');
   check(await page.evaluate(() => document.activeElement?.tagName) === 'H1', 'talk: the screen does not start at its heading');
   const sceneTitles = await page.locator('.tk-scenes .tk-title').allInnerTexts();
-  check(sceneTitles.length === 3 && sceneTitles.includes('At the café'), 'talk: scenes listed: ' + sceneTitles.join(', '));
+  // (the scenes open to this learner, as the course data has them: the list grows with the course's scenes)
+  const openTitles = await page.evaluate(async () => {
+    const { COURSES } = await import('./js/courses.js');
+    const S = await import('./js/scenes.js');
+    const st = JSON.parse(localStorage.getItem('daber.v1'));
+    return S.openScenes(COURSES[st.course], st.courses[st.course]).map((sc) => sc.title.en);
+  });
+  check(sceneTitles.length >= 3 && sceneTitles.join('|') === openTitles.join('|') && sceneTitles.includes('At the café'), 'talk: scenes listed: ' + sceneTitles.join(', '));
   // "Be <name>": only once the story view takes the part to play (js/views/story.js STORY_ROLES)
   const storyRoles = await page.evaluate(async () => (await import('./js/views/story.js')).STORY_ROLES === true);
   const roleHref = await page.locator('.tk-conv .tk-role').count();
@@ -251,7 +258,22 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   await page.locator('.s-foot .btn.primary').click();
 
   // ── 3b. The day's scene inside a daily session (the `scene` slot), right after the first new item ──
+  // (the packages share 45% of the session — js/engine.js PACKAGE_SHARE — so on a day that also has a library text,
+  // a re-listen and the week's quick-fire, the scene waits for the next day: here those were done yesterday)
   await seed(page, { units: 6 });
+  await page.evaluate(async (DAY) => {
+    const { COURSES } = await import('./js/courses.js');
+    const L = await import('./js/listen.js');
+    const now = Date.now();
+    const s = JSON.parse(localStorage.getItem('daber.v1'));
+    const cs = s.courses.es;
+    const done = { s: 9, d: 5, due: now + 20 * DAY, last: now - DAY, reps: 2, lapses: 0 };
+    cs.ext.listen = { cards: Object.fromEntries(L.sources(COURSES.es).filter((x) => x.kind === 'story' ? cs.stories[x.id] : L.isOpen(COURSES.es, cs, x)).map((x) => [x.id, { ...done }])), meta: {} };
+    cs.ext.fluency = { quick: [{ ts: now - DAY, n: 10, ok: 8, fast: 6, lat: [2100] }], retell: [] };
+    localStorage.setItem('daber.v1', JSON.stringify(s));
+  }, DAY);
+  await page.reload();
+  await page.locator('.page, .session').first().waitFor();
   await page.goto(base + '#/session');
   let seenIntro = false, reached = false;
   for (let i = 0; i < 8 && !reached; i++) {

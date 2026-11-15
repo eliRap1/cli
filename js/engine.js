@@ -1271,8 +1271,10 @@ export class Session {
   // by up to STRETCH (a long text would otherwise never be heard, nor a retelling beside a long re-listen). In a
   // room that holds one step (ONE_STEP_ROOM_MS) a step marked `giveWay` is taken out again for another package's
   // first step that does not fit beside it — never one that a later step goes with (a retelling and the story it
-  // follows share an id). A provider is asked even when no room is left (it may still have work to do on the plan;
-  // it then returns nothing that fits). A provider that fails is skipped.
+  // follows share an id). A later step marked `spare` waits until every package has planned: it takes only room
+  // that no package asked for (js/listen.js: a third short re-listen, while the listening is under a fifth of the
+  // session). A provider is asked even when no room is left (it may still have work to do on the plan; it then
+  // returns nothing that fits). A provider that fails is skipped.
   planSlots(steps, now, story) {
     const total = this.minutes * 60000;
     let shared = packageShare(this.course) * total - steps.reduce((a, st) => a + (st.kind === 'reply' ? (st.ms || REPLY_MS) : st.kind === 'story' ? STORY_MS : 0), 0);
@@ -1294,6 +1296,7 @@ export class Session {
       }
     };
     let held = [];
+    const spareSteps = [];
     const flush = () => {
       for (const { own, st, ms } of held) {
         if (ms > own.left || ms > shared) continue;
@@ -1318,7 +1321,7 @@ export class Session {
       const later = [];
       list.forEach((st, k) => {
         const ms = Number.isFinite(st.ms) && st.ms > 0 ? st.ms : 60000;
-        if (k > 0) { later.push({ own, st, ms }); return; }
+        if (k > 0) { (st.spare ? spareSteps : later).push({ own, st, ms }); return; }
         const stretch = st.stretch === true && list.length === 1 ? STRETCH : 1;
         if (ms > stretch * Math.min(own.left, Math.max(0, shared))) {
           // over the slot's share or the shared cap: dropped — unless a step that gives way makes the room
@@ -1332,6 +1335,9 @@ export class Session {
       flush();
       held = later;
     }
+    flush();
+    // (the spare steps, last: in the room every package has left)
+    held = spareSteps;
     flush();
   }
 
