@@ -242,19 +242,25 @@ export function repairTargets(course, scene = null, { own = true, again = false 
 // face to face, "Danke, auf Wiederhören!" is no goodbye; a phone scene lists it among its own answers.)
 const CLOSING_UNITS = { es: ['es01', 'es40'], fr: ['fr01', 'fr31'], it: ['it01', 'it31'], pt: ['pt01', 'pt31'], de: ['de01', 'de16'] };
 const CLOSING = /\b(thank|thanks|bye|goodbye|see you|have a (nice|good|great)|good night|you too|same to you|likewise|enjoy your)\b/i;
+// (what takes leave or wishes well, as against a plain thanks: a turn whose task asks only for thanks — "Thank them,
+// and ask how much it is" — takes a joined thanks, never a goodbye; an item that only thanks is a thanks)
+const LEAVE = /\b(bye|goodbye|see you|have a (nice|good|great)|good night|you too|same to you|likewise|enjoy your|wish)\b/i;
+const THANKS = /\bthanks?\b/i;
 const closingCache = new WeakMap();
-export function closingsOf(course) {
-  if (closingCache.has(course)) return closingCache.get(course);
+// kind 'thanks': only the course's plain thanks ("Gracias", "Vielen Dank"); otherwise every closing.
+export function closingsOf(course, kind = 'all') {
+  let byKind = closingCache.get(course);
+  if (!byKind) closingCache.set(course, (byKind = {}));
+  if (byKind[kind]) return byKind[kind];
   const lang = course.lang || '';
   const yesNo = new Set([...noWords(lang), ...yesWords(lang)].map((w) => fold(w, lang)));
   const opensYesNo = (t) => yesNo.has(fold(words(t, lang).split(' ')[0] || '', lang));
   const units = CLOSING_UNITS[String(course.lang || course.id || '').slice(0, 2)] || [];
   const out = units.flatMap((u) => course.unitById?.[u]?.items || [])
     .filter((it) => !['r', 'l', 'd'].includes(it.k) && !/\?\s*$/.test(it.t) && CLOSING.test(it.en || '') && !opensYesNo(it.t))
+    .filter((it) => kind !== 'thanks' || (THANKS.test(it.en || '') && !LEAVE.test(it.en || '')))
     .flatMap((it) => [it.t, ...(it.alt || [])]);
-  const group = { index: -1, kind: 'closing', targets: wordings(course, out), anyNumber: false };
-  closingCache.set(course, group);
-  return group;
+  return (byKind[kind] = { index: -1, kind: 'closing', targets: wordings(course, out), anyNumber: false });
 }
 // The phrases that have a line said again on an ordinary turn (repairTargets), as a group of their own: made once
 // per scene.
@@ -285,8 +291,24 @@ export function prepareTurn(course, scene, at) {
   if (!turn) return [];
   const lang = course.lang || '';
   const groups = groupsOf(course, scene, turn);
-  for (const g of [...groups, closingsOf(course), ...(turn.repair ? [] : [againGroup(course, scene)])]) if (g.targets.length) keysOf(g, lang);
+  const kind = closingTurn(scene, at);
+  const closing = kind ? [closingsOf(course, kind)] : [];
+  for (const g of [...groups, ...closing, ...(turn.repair ? [] : [againGroup(course, scene)])]) if (g.targets.length) keysOf(g, lang);
   return groups;
+}
+
+// Which of the course's closings may be joined to an answer of turn `at` (gradeTurn): all of them ('all') on a turn
+// whose task takes leave or wishes well ("Thank him and say goodbye") and on a turn after which the scene can end;
+// only a plain thanks ('thanks') on a turn whose task asks for thanks in mid-conversation ("Thank them, and ask how
+// much it is"); none (null) anywhere else — "Adiós, tengo una reserva." where the task says "Greet them" mixes up
+// hello and goodbye, and "Gracias. ¿Cuánto es? Adiós." leaves before paying.
+export function closingTurn(scene, at) {
+  const turn = scene?.turns?.[at];
+  if (!turn) return null;
+  const task = turn.task?.en || '';
+  const n = scene.turns.length;
+  if (LEAVE.test(task) || at === n - 1 || Object.values(turn.next || {}).some((x) => Number.isInteger(x) && (x < 0 || x >= n))) return 'all';
+  return THANKS.test(task) ? 'thanks' : null;
 }
 
 // Grades an answer to turn `at`: said (the recogniser's guesses, best first) or typed (a string).
@@ -300,7 +322,8 @@ export function prepareTurn(course, scene, at) {
 // Israel and Tel Aviv ("Und ich komme aus Haifa."); other places, names, numbers and times only in a slot group,
 // where the turn asks for one ("Ich fahre nach Hamburg." is no answer where the turn wants Berlin). Two answers joined in one breath ("Grazie e arrivederci!", "Grazie, altrettanto! Arrivederci!") are
 // right too: one of the turn's answers, and either another of them (on the same branch) or one of the course's
-// thanks, goodbyes and wishes; the branch is the first one's. sieve: false checks every answer in full (tests).
+// thanks, goodbyes and wishes — a goodbye or a wish only where the task takes leave or the scene can end, a plain
+// thanks also where the task asks for thanks, neither anywhere else (closingTurn); the branch is the first one's. sieve: false checks every answer in full (tests).
 export function gradeTurn(course, scene, at, input, { typed = false, sieve = true } = {}) {
   const turn = scene?.turns?.[at];
   if (!turn) return { ok: false, heard: '' };
@@ -332,7 +355,7 @@ export function gradeTurn(course, scene, at, input, { typed = false, sieve = tru
     const again = againGroup(course, scene);
     if (again.targets.length && test(again, said, whole)) return { ok: false, repeat: true, heard: said[0] };
   }
-  const joined = joinedAnswer(course, turn, groups, said, test);
+  const joined = joinedAnswer(course, turn, groups, said, test, closingTurn(scene, at));
   if (joined) return joined;
   return { ok: false, heard: said[0] };
 }
@@ -340,8 +363,8 @@ export function gradeTurn(course, scene, at, input, { typed = false, sieve = tru
 // Two answers in one utterance (gradeTurn): cut once — at a word boundary (a comma or a stop goes with the word
 // before it), or at the language's "and", which goes — into two parts that each take an answer. One part takes an
 // answer of the turn, and the other another answer of the turn on the same branch, or one of the course's thanks,
-// goodbyes and wishes (closingsOf). Each part is graded once.
-function joinedAnswer(course, turn, groups, said, test) {
+// goodbyes and wishes (closingsOf) of the kind the turn takes (closings: closingTurn). Each part is graded once.
+function joinedAnswer(course, turn, groups, said, test, closings = null) {
   const lang = course.lang || '';
   const and = new Set((AND[lang.slice(0, 2)] || []).map((w) => fold(w, lang)));
   // (a "no" that opens the utterance with no pause after it, a comma or a stop — and a recogniser writes none — is
@@ -349,7 +372,7 @@ function joinedAnswer(course, turn, groups, said, test) {
   // answerForms). So there is no cut right after it; a part that opens with it is graded as any answer is:
   // "no gracias | adiós" said is two answers.)
   const no = new Set(noWords(lang).map((w) => fold(w, lang)));
-  const closing = closingsOf(course);
+  const closing = closings ? closingsOf(course, closings) : { index: -1, kind: 'closing', targets: [] };
   const cache = new Map();
   // → { g, r } for the turn's group (or the closings: g.index -1) that takes this part, or null
   const take = (text) => {

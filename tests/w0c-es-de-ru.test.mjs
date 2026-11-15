@@ -35,26 +35,26 @@ test('A-C es: Hebrew prompts say what an Israeli would say', () => {
   }
 });
 
-test('A-C es: "¿Cómo?" is taught inside a sentence (es16:como_vas_ir); es16:como_q is "¿Cómo?" again, understood only', () => {
-  const it = COURSES.es.byId['es16:como_vas_ir'];
+test('A-C es: "¿Cómo?" is taught inside a sentence (es16:como_q, its published sentence); "¿Cómo?" alone is es16:como_solo, understood only', () => {
+  const it = COURSES.es.byId['es16:como_q'];
   assert.equal(it.t, '¿Cómo vas a ir?');
   assert.equal(it.c, 'Cómo');
   assert.match(it.en, /\(informal\)/);
-  assert.equal(produce('es', 'es16:como_vas_ir', '¿Cómo vas a ir?'), 'ok');
-  assert.equal(produce('es', 'es16:como_vas_ir', '¿Cómo?'), 'wrong');
+  assert.equal(produce('es', 'es16:como_q', '¿Cómo vas a ir?'), 'ok');
+  assert.equal(produce('es', 'es16:como_q', '¿Cómo?'), 'wrong');
   // The prompt says "get there" / "להגיע לשם": its literal translations are right too — allí, allá and ahí are taught
   // in es08, and llegar is how a learner who knows it (from es25, when this item comes back) says "get there".
   for (const s of ['¿Cómo vas a ir allí?', '¿Cómo vas a ir allá?', '¿Cómo vas a ir ahí?', '¿Cómo vas a llegar?', '¿Cómo vas a llegar allí?', '¿Cómo vas a llegar ahí?']) {
-    assert.equal(produce('es', 'es16:como_vas_ir', s), 'ok', s);
+    assert.equal(produce('es', 'es16:como_q', s), 'ok', s);
   }
-  assert.equal(produce('es', 'es16:como_vas_ir', '¿Cómo vas?'), 'wrong', 'not "how is it going?"');
-  assert.ok(!COURSES.es.similar['es16:como_vas_ir']?.has('es07:como_dices'), 'not "similar" to es07:como_dices');
-  // a key never changes its sentence: es16:como_q is "¿Cómo?", as it was first — heard alone it is "Sorry, what?",
-  // so it is understood (k: r), and never offered as a wrong meaning of "¿Cómo dices?"
-  const q = COURSES.es.byId['es16:como_q'];
+  assert.equal(produce('es', 'es16:como_q', '¿Cómo vas?'), 'wrong', 'not "how is it going?"');
+  assert.ok(!COURSES.es.similar['es16:como_q']?.has('es07:como_dices'), 'not "similar" to es07:como_dices');
+  // a key never changes its sentence: "¿Cómo?" alone has its own key — heard alone it is "Sorry, what?", so it is
+  // understood (k: r), and never offered as a wrong meaning of "¿Cómo dices?"
+  const q = COURSES.es.byId['es16:como_solo'];
   assert.equal(q.t, '¿Cómo?');
   assert.equal(q.k, 'r');
-  assert.ok(COURSES.es.similar['es16:como_q']?.has('es07:como_dices'));
+  assert.ok(COURSES.es.similar['es16:como_solo']?.has('es07:como_dices'));
 });
 
 test('A-C es: what people say in Spain is right too', () => {

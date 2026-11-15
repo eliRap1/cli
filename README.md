@@ -98,10 +98,11 @@ simulations of a learner who practises every day and gets about 85% right, about
 (460–510, roughly 375–450 words): short of a solid A1. At fifteen minutes a day a year meets about 700 Spanish
 items (some 520–540 words), and the whole German or French course by month nine. A solid A1 needs more than ten
 minutes a day or more than a year, and more content than the courses have yet. From the third week about a fifth
-of the time goes to connected listening (reading, in Russian), and about 25–35% of the answers spoken aloud are in
-the language to something heard in it — a question answered, a turn of a scene, quick-fire — rather than said from
-a cue in your own language. Courses that take adults to
-everyday conversation (A2) plan 150–250 hours (Goethe-Institut: A1 60–150, A2 150–260). Add about 20 minutes of
+of the time goes to connected listening (in Russian reading takes more: over a quarter from the third week, about
+two-fifths over the year), and in the second month about 25–35% of the answers spoken aloud are in the language to
+something heard in it — a question answered, a turn of a scene, quick-fire — rather than said from a cue in your
+own language; more later in the year. Courses that take adults to
+everyday conversation (A2) plan 150–260 hours (Goethe-Institut: A1 60–150, A2 150–260). Add about 20 minutes of
 listening to known material on the way somewhere and one 30-minute conversation a week, and it comes to about
 190 hours a year: in our judgement, basic everyday conversation is realistic in 12–18 months for Spanish,
 French, Italian and Portuguese; German takes longer. It does not make anyone fluent. Conversation is learned

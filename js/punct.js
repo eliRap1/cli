@@ -23,6 +23,9 @@ const CONJ = new Set(['что', 'но', 'а', 'когда', 'если', 'пот�
 // Unit 29: little words set off by commas (вводные слова), and unit 30: words that open a question inside a sentence.
 const LITTLE = new Set(['конечно', 'наверное', 'кстати', 'во-первых', 'во-вторых', 'в-третьих', 'например', 'по-моему', 'по-твоему',
   'сожалению', 'счастью', 'значит', 'кажется', 'пожалуй', 'видимо', 'правда', 'вообще-то', 'может', 'наоборот', 'пожалуйста', 'общем', 'кстати']);
+// (of the little words, those that can be a reply of their own: "Конечно!", "Наверное.", "Правда?" — not "По-моему",
+// "К сожалению", "Кажется" or "Кстати", which lean on what follows them)
+const ALONE = new Set(['конечно', 'наверное', 'наоборот', 'правда', 'пожалуйста']);
 const QUESTION = new Set(['где', 'куда', 'откуда', 'кто', 'как', 'почему', 'зачем', 'сколько', 'какой', 'какая', 'какое', 'какие', 'чей', 'чья', 'чьё', 'чье', 'ли']);
 // Greetings and polite words that open a message and are set off by a comma (Привет, …; Доброе утро, …).
 const GREET = new Set(['привет', 'здравствуй', 'здравствуйте', 'пока', 'алло', 'доброе', 'добрый', 'спокойной', 'спасибо', 'извини', 'извините', 'прости', 'простите']);
@@ -150,18 +153,21 @@ export function missingMarks(input, target, { little = false, questions = false,
     if (CONJ.has(t[k].w)) issue = { kind: 'comma', word: t[k].raw };
     else if (lw) issue = { kind: 'little', word: lw.raw };
     else if (parts) issue = null;
-    else if (right.length <= 2 && closed && right.every(callWord)) issue = { kind: 'address', word: say(right) };
+    else if (right.length <= 2 && closed && right.every(callWord)) issue = { kind: 'address', word: say(right), after: true };
     else if (left.length <= 2 && (left[0].start || /,/.test(left[0].sep)) && left.every(callWord)) issue = { kind: 'address', word: say(left) };
     else if (left[0].start && left.length <= 2 && GREET.has(left[0].w)) issue = { kind: 'greeting', word: say(left) };
     else if (questions && (QUESTION.has(t[k].w) || t[k + 1]?.w === 'ли')) issue = { kind: 'comma', word: t[k].raw };
-    // (a greeting, a call or a little word that opens the sentence may be closed by a dash, or by a stop with a capital
-    // after it, as well as by the comma: "Привет! Как дела?", "Мама! Ты дома?" — never a joining word's comma)
+    // (a greeting, a call or a little word that can be said alone (ALONE) and opens the sentence may be closed by a
+    // dash, or by a stop with a capital after it, as well as by the comma: "Привет! Как дела?", "Мама! Ты дома?",
+    // "Конечно! Я приду!" — never a joining word's comma, never "По-моему. Это отличная идея.", and never the comma
+    // before a call that follows the opener: "Спасибо. Бабушка!" cuts the call off from the thanks it belongs to)
     let s0 = k - 1;
     while (s0 > 0 && !t[s0].start) s0--;
     const head = t.slice(s0, k);
-    const opener = head.length <= 3 && (head.every((x) => callWord(x) || GREET.has(x.w) || LITTLE.has(x.w))
-      || (head.length <= 2 && !/,/.test(head[1]?.sep || '') && (GREET.has(head[0].w) || LITTLE.has(head[head.length - 1].w))));
-    if (issue && issue.kind !== 'comma' && opener && (/[—–]/.test(u[j].sep) || (/[.!?…]/.test(u[j].sep) && isUpper(u[j].raw)))) issue = null;
+    const opener = head.length <= 3 && (head.every((x) => callWord(x) || GREET.has(x.w) || ALONE.has(x.w))
+      || (head.length <= 2 && !/,/.test(head[1]?.sep || '') && (GREET.has(head[0].w) || ALONE.has(head[head.length - 1].w))));
+    if (issue && issue.kind !== 'comma' && !issue.after && opener && (/[—–]/.test(u[j].sep) || (/[.!?…]/.test(u[j].sep) && isUpper(u[j].raw)))) issue = null;
+    if (issue) delete issue.after;
     if (issue && !out.some((x) => x.kind === issue.kind && x.word === issue.word)) out.push(issue);
   }
   // Capitals: the answer starts with one when the target is a sentence (starts with one); every word the

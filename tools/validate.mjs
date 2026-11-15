@@ -77,9 +77,10 @@ export function dictationProblems(course, dictationLine) {
 // ── Permanent keys (fix plan: CODE-3, CODE-m4) ──
 // Progress is stored under an item's id, a conversation line's (`es05:~3`, the line's place in its story:
 // js/courses.js), a drill's (`es02:d:eres_de_aqui`, its answer) and a words-lane word's (`es-w:casa`): a key must
-// keep its sentence, or a learner's memory of one sentence is asked as another ("es16:como_q" went from "¿Cómo?"
-// to "¿Cómo vas a ir?"). data/keys.json holds, per course, every such id published with its sentence, normalised
-// (keyText: case, punctuation and apostrophes do not count).
+// keep its sentence, or a learner's memory of one sentence is asked as another (a learner's "¿Cómo vas a ir?" under
+// es16:como_q would be asked as "¿Cómo?"; "¿Cómo?" alone got a key of its own, es16:como_solo). data/keys.json holds,
+// per course, every such id published with its sentence, normalised (keyText: case, punctuation and apostrophes do
+// not count).
 export const KEYS_FILE = 'keys.json';
 export const keyText = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 // { id: normalised sentence } for a built course (js/courses.js): its items, conversation lines, drills and words.

@@ -22,7 +22,7 @@ export default {
   meCity: ['City', 'עיר'],
   meCitySub: ['Any city you say is right in “I live in …”.', 'כל עיר שתגידו נחשבת נכונה במשפט „אני גר/ה ב…”.'],
   meJob: ['Work or studies', 'עבודה או לימודים'],
-  meJobSub: ['Any job you say is right where a sentence asks for yours.', 'כל עיסוק שתגידו נחשב נכון במשפט ששואל על שלכם.'],
+  meJobSub: ['Where a sentence asks for your job, any common job is right, and so is the one you write here in the course’s language.', 'במשפט ששואל על העיסוק שלכם, כל עיסוק נפוץ נחשב נכון, וגם זה שתכתבו כאן בשפת הקורס.'],
   meAge: ['Age', 'גיל'],
   meAgeSub: ['Any age is right in “I am … years old”.', 'כל גיל נחשב נכון במשפט „אני בן/בת …”.'],
   meFamily: ['Family', 'משפחה'],

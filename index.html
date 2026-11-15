@@ -15,6 +15,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <!-- the page comes from the network first, the stylesheets from the cache: on the first launch after an update they
+       can be the last build's, which knew no splash, so the rule that hides it once the app has drawn is here -->
+  <style>#app:not(:empty) ~ .splash { display: none; }</style>
   <link rel="stylesheet" href="css/app.css">
   <!-- one stylesheet per feature package, after the design system whose tokens they use -->
   <link rel="stylesheet" href="css/listen.css">

@@ -151,3 +151,29 @@ test('listening (§0 matrix): two short re-listens get a spare third, planned on
   const regular = r.filter((st) => !st.spare);
   assert.equal(r.some((st) => st.spare), regular.reduce((a, st) => a + st.ms, 0) < fifth);
 });
+
+// ── Review of the integration: a key keeps the sentence of the build learners have (CODE-m4) ──────────────────────
+test('permanent keys: a learner of the published build keeps "¿Cómo vas a ir?" under es16:como_q; "¿Cómo?" comes new', async () => {
+  const fs = await import('node:fs');
+  const es = COURSES.es;
+  // the published build stored "¿Cómo vas a ir?" under es16:como_q; data/keys.json records that, and never "¿Cómo?"
+  const keys = JSON.parse(fs.readFileSync(new URL('../data/keys.json', import.meta.url), 'utf8')).es;
+  assert.equal(keys['es16:como_q'], 'cómo vas a ir');
+  assert.equal(keys['es16:como_solo'], 'cómo');
+  assert.equal(es.byId['es16:como_q'].t, '¿Cómo vas a ir?');
+  // a learner who met es01–es16 on the published build (where es16 had no "¿Cómo?" alone)
+  const cs = blank(es, NOW - 120 * DAY);
+  const order = unitOrder(es, cs).map((u) => u.id);
+  const upto = new Set(order.slice(0, order.indexOf('es16') + 1));
+  for (const it of es.items) {
+    if (!upto.has(it.id.split(':')[0]) || it.x || it.k === 'd' || it.id === 'es16:como_solo') continue;
+    cs.intro[it.id] = NOW - 30 * DAY;
+    for (const t of ['c', 'p']) cs.cards[`${it.id}|${t}`] = { due: NOW + 20 * DAY, s: 40, d: 4, reps: 6, lapses: 0, last: NOW - 10 * DAY };
+  }
+  for (const u of upto) cs.stories[u] = { ts: NOW - 30 * DAY, ok: 2, n: 2 };
+  const s = new Session({ course: es, cs, minutes: 10, now: NOW, rng: () => 0.5, pace: 5, tog: { audio: true, mic: true } });
+  const intros = s.queue.filter((q) => q.kind === 'intro').map((q) => q.item.id);
+  assert.ok(intros.includes('es16:como_solo'), `"¿Cómo?" is introduced: ${intros.join(', ')}`);
+  assert.ok(!intros.includes('es16:como_q'), 'the question is not met again as new');
+  assert.ok(!s.queue.some((q) => q.item?.id === 'es16:como_q' && q.kind === 'intro'));
+});

@@ -21,7 +21,7 @@ export default {
     ['es01:perdon', 'es12:lo_siento'],
     ['es12:claro', 'es19:por_supuesto'],
     // "¿Cómo?" alone is "Sorry, what?": never offered as a wrong meaning of "¿Cómo dices?", nor the other way round
-    ['es07:como_dices', 'es16:como_q'],
+    ['es07:como_dices', 'es16:como_solo'],
     ['es16:no_hay_problema', 'es19:no_pasa_nada', 'es18:no_importa', 'es18:no_te_preocupes'],
     ['es19:vale', 'es19:bueno_vamos', 'es08:vamos'],
     ['es12:puedes_ayudarme', 'es20:me_puede_ayudar'],
@@ -246,7 +246,7 @@ export default {
     'es15:esta_rico': ['es03:que_bien', 'es18:tienes_razon', { t: 'Sí, está muy rico.', en: "Yes, it's very tasty.", he: 'כן, זה טעים מאוד.' }],
     'es15:otra': ['es19:vale', 'es15:algo_mas', { t: 'Ahora mismo.', en: 'Right away.', he: 'מיד.' }],
     'es16:que_es_esto': ['es07:no_se', 'es61:tapa_tortilla', { t: 'Es jamón.', en: "It's ham.", he: 'זה חמון.' }, { t: 'Es pan.', en: "It's bread.", he: 'זה לחם.' }],
-    'es16:como_vas_ir': ['es07:no_se', { t: 'En coche.', en: 'By car.', he: 'באוטו.', alt: ['Voy a ir en coche.', 'Voy en coche.'] }, { t: 'En taxi.', en: 'By taxi.', he: 'במונית.', alt: ['Voy a ir en taxi.', 'Voy en taxi.'] }, { t: 'En tren.', en: 'By train.', he: 'ברכבת.', alt: ['Voy a ir en tren.', 'Voy en tren.'] }],
+    'es16:como_q': ['es07:no_se', { t: 'En coche.', en: 'By car.', he: 'באוטו.', alt: ['Voy a ir en coche.', 'Voy en coche.'] }, { t: 'En taxi.', en: 'By taxi.', he: 'במונית.', alt: ['Voy a ir en taxi.', 'Voy en taxi.'] }, { t: 'En tren.', en: 'By train.', he: 'ברכבת.', alt: ['Voy a ir en tren.', 'Voy en tren.'] }],
     'es16:no_hay_problema': ['es01:gracias'],
     'es16:porque': ['es04:que_quieres', { t: '¿Qué quieres comer?', en: 'What do you want to eat?', he: 'מה אתה רוצה לאכול?' }],
     'es16:tengo_anos': ['es19:en_serio', 'es03:yo_tambien'],
@@ -1535,10 +1535,10 @@ export default {
         ['cuando_vas', '¿Cuándo vas a venir?', 'When are you going to come? (informal)', 'מתי אתה מתכוון לבוא?', { c: 'Cuándo' }],
         ['por_que', '¿Por qué?', 'Why?', 'למה?'],
         ['porque', 'Porque tengo hambre.', "Because I'm hungry.", 'כי אני רעב.', { hf: 'כי אני רעבה.', c: 'Porque' }],
-        // (es16:como_q is "¿Cómo?" again, as it was first: a key never changes its sentence. Heard alone it is mostly
-        // "Sorry, what?", so it is understood, not produced; the question is es16:como_vas_ir.)
-        ['como_q', '¿Cómo?', 'How? (alone, usually: Sorry, what?)', 'איך? (לבד, בדרך כלל: סליחה, מה?)', { k: 'r', n: { en: 'Said alone, [[¿Cómo?]] usually means "Sorry, what?": they did not catch you. In a question it is "how": [[¿Cómo vas a ir?]]', he: 'לבד, [[¿Cómo?]] הוא בדרך כלל "סליחה, מה?": לא שמעו אתכם. בתוך שאלה הוא "איך": [[¿Cómo vas a ir?]]' } }],
-        ['como_vas_ir', '¿Cómo vas a ir?', 'How are you going to get there? (informal)', 'איך אתה מתכוון להגיע לשם?', { c: 'Cómo', alt: ['¿Cómo vas a ir allí?', '¿Cómo vas a ir allá?', '¿Cómo vas a ir ahí?', '¿Cómo vas a llegar?', '¿Cómo vas a llegar allí?', '¿Cómo vas a llegar allá?', '¿Cómo vas a llegar ahí?'], n: { en: 'Alone, [[¿Cómo?]] also means "Sorry, what?"', he: 'לבד, [[¿Cómo?]] פירושו גם "סליחה, מה?"' } }],
+        // (A key never changes its sentence: es16:como_q is "¿Cómo vas a ir?", as in the first published build, so
+        // "¿Cómo?" alone has its own key. Heard alone it is mostly "Sorry, what?", so it is understood, not produced.)
+        ['como_solo', '¿Cómo?', 'How? (alone, usually: Sorry, what?)', 'איך? (לבד, בדרך כלל: סליחה, מה?)', { k: 'r', n: { en: 'Said alone, [[¿Cómo?]] usually means "Sorry, what?": they did not catch you. In a question it is "how": [[¿Cómo vas a ir?]]', he: 'לבד, [[¿Cómo?]] הוא בדרך כלל "סליחה, מה?": לא שמעו אתכם. בתוך שאלה הוא "איך": [[¿Cómo vas a ir?]]' } }],
+        ['como_q', '¿Cómo vas a ir?', 'How are you going to get there? (informal)', 'איך אתה מתכוון להגיע לשם?', { c: 'Cómo', alt: ['¿Cómo vas a ir allí?', '¿Cómo vas a ir allá?', '¿Cómo vas a ir ahí?', '¿Cómo vas a llegar?', '¿Cómo vas a llegar allí?', '¿Cómo vas a llegar allá?', '¿Cómo vas a llegar ahí?'], n: { en: 'Alone, [[¿Cómo?]] also means "Sorry, what?"', he: 'לבד, [[¿Cómo?]] פירושו גם "סליחה, מה?"' } }],
         ['cual', '¿Cuál quieres?', 'Which one do you want? (informal)', 'איזה אתה רוצה?'],
         ['con_quien', '¿Con quién vas?', 'Who are you going with? (informal)', 'עם מי אתה הולך?', { c: 'quién' }],
         ['cuantos_anos', '¿Cuántos años tienes?', 'How old are you? (informal)', 'בן כמה אתה?', { alt: ['¿Qué edad tienes?'], c: 'años', n: { en: 'Literally "how many years do you have?"', he: 'מילולית "כמה שנים יש לך?"' } }],

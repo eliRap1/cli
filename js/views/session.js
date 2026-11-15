@@ -85,21 +85,29 @@ const jobSet = (course) => {
   if (!jobSets.has(k)) jobSets.set(k, new Set((JOBS[k] || '').split(' ').filter(Boolean).map((w) => normalize(w, course.lang))));
   return jobSets.get(k);
 };
-// A job: the sentence's last word may be the learner's own (About me, written in the course's script); a job
-// (JOBS), taught or not; or a word of the course's script that is no word of the course and no misspelling of
-// one — a job the course does not teach and JOBS does not list.
+// (the jobs without their accents → the job written right: "medico" typed is "médico" with an accent slip)
+const jobFolds = new Map();
+const jobFold = (course) => {
+  const k = String(course?.lang || '').slice(0, 2);
+  if (!jobFolds.has(k)) jobFolds.set(k, new Map((JOBS[k] || '').split(' ').filter(Boolean).map((w) => [fold(normalize(w, course.lang), course.lang), w])));
+  return jobFolds.get(k);
+};
+// A job: the sentence's last word may be the learner's own (About me, written in the course's script), or a job
+// JOBS lists, taught or not. No other word: "Soy engineer.", "Ich bin müde." or "Sou happy." is no job of the
+// learner's — a job the course does not teach and JOBS does not list is set in About me.
 function jobTargets(all, course, me, said) {
   const script = scriptOf(course);
   const jobs = [];
   const own = String(me?.job || '').trim();
   if (own && own.length <= 40 && script.test(own) && own.split(/\s+/).length <= 3) jobs.push(own);
-  const known = jobSet(course);
+  const known = jobSet(course), folded = jobFold(course);
   for (const s of said) {
     for (const w of String(s || '').split(/[\s.,!?¿¡;:"«»()]+/)) {
       if (w.length < 3 || !lettersOnly.test(w) || !script.test(w)) continue;
       const n = normalize(w, course.lang);
-      if (!known.has(n) && (course.lexicon?.has(n) || nearLexicon(w, course))) continue;
-      if (!jobs.some((j) => normalize(j, course.lang) === n)) jobs.push(w);
+      const job = known.has(n) ? w : folded.get(fold(n, course.lang));
+      if (!job) continue;
+      if (!jobs.some((j) => normalize(j, course.lang) === normalize(job, course.lang))) jobs.push(job);
     }
   }
   const out = [];

@@ -112,6 +112,29 @@ test('About me: a job the course teaches elsewhere is a job too ("Soy profesora.
   }
 });
 
+test('About me: a job is one JOBS lists or the learner\'s own (About me) — never any other word ("Soy engineer.")', () => {
+  // (integration review: any word in the course's letters that was no course word stood for a job — English included)
+  const wrong = [['es07:soy_ingeniero', ['Soy engineer.', 'Soy student.', 'Soy tired.', 'Soy happy.', 'Soy Moshe.', 'Soy xkcdq.']],
+    ['de18:ich_bin_ingenieur', ['Ich bin engineer.', 'Ich bin tired.', 'Ich bin happy.', 'Ich bin doctor.']],
+    ['de18:ich_bin_ingenieurin', ['Ich bin engineer.', 'Ich bin happy.']],
+    ['pt13:sou_estudante', ['Sou engineer.', 'Sou teacher.', 'Sou happy.', 'Sou here.']]];
+  for (const [id, list] of wrong) {
+    for (const x of list) {
+      assert.equal(typedAnswer(id, x).result, 'wrong', `${id} typed: ${x}`);
+      assert.ok(!spokenAnswer(id, x.toLowerCase().replace(/[.]/g, '')).ok, `${id} heard: ${x}`);
+    }
+  }
+  // JOBS, taught or not, typed or heard; one written without its accent is the job with an accent slip
+  assert.notEqual(typedAnswer('es07:soy_ingeniero', 'Soy doctor.').result, 'wrong');
+  assert.notEqual(typedAnswer('de18:ich_bin_ingenieur', 'Ich bin Student.').result, 'wrong');
+  assert.equal(typedAnswer('es07:soy_ingeniero', 'Soy medico.').result, 'accent');
+  assert.ok(spokenAnswer('es07:soy_ingeniero', 'soy medico').ok);
+  // a job JOBS does not list: the learner's own, set in About me
+  assert.equal(typedAnswer('es07:soy_ingeniero', 'Soy fisioterapeuta.').result, 'wrong');
+  assert.notEqual(typedAnswer('es07:soy_ingeniero', 'Soy fisioterapeuta.', { job: 'fisioterapeuta' }).result, 'wrong');
+  assert.ok(spokenAnswer('es07:soy_ingeniero', 'soy fisioterapeuta', { job: 'fisioterapeuta' }).ok);
+});
+
 test('About me: an Italian age with its ten elided ("Ho quarant\'anni.") is any age too', () => {
   for (const s of ["Ho quarant'anni.", "Ho vent'anni.", "Ho cinquant'anni.", 'Ho quaranta anni.', 'Ho 41 anni.', "Io ho sessant'anni."]) {
     assert.notEqual(typedAnswer('it11:ho_trentanni', s).result, 'wrong', s);
@@ -347,6 +370,10 @@ test('splash: a mark and "Loading…" / "טוען…" while the app starts, hidd
   assert.match(html, /<span lang="en">Loading…<\/span>/);
   assert.match(html, /<span lang="he" dir="rtl">טוען…<\/span>/);
   assert.match(read('css/app.css'), /#app:not\(:empty\) ~ \.splash \{ display: none; \}/);
+  // and in the page itself, before any stylesheet: on the first launch after an update the stylesheets come from the
+  // last build's cache, which has no splash rules (the page comes from the network)
+  const head = html.slice(0, html.indexOf('<link rel="stylesheet"'));
+  assert.match(head, /<style>#app:not\(:empty\) ~ \.splash \{ display: none; \}<\/style>/);
 });
 
 test('css: focus never under the tab bar; the bar grows with the text; 44 px targets', () => {

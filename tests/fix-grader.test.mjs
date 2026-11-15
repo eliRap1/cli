@@ -385,9 +385,32 @@ test('two answers joined in one breath: one of the turn\'s, and another of it or
   }
   for (const [c, id, x] of [['de', 'de-baeckerei', 'Nein, danke. Tschüss.'], ['fr', 'fr-restaurant', 'Non, merci. Au revoir.']]) {
     const C = COURSES[c], sc = S.sceneById(C, id);
-    const at = sc ? sc.turns.findIndex((tu, k) => heardOk(C, sc, k, x.split('.')[0] + '.')) : -1;
+    const at = sc ? sc.turns.findIndex((tu, k) => S.closingTurn(sc, k) === 'all' && heardOk(C, sc, k, x.split('.')[0] + '.')) : -1;
     if (at >= 0) assert.ok(heardOk(C, sc, at, x), `${id}#${at}: ${x} heard`);
   }
+  // a goodbye joins only where the task takes leave or the scene can end: never the arrival greeting, nor a turn in
+  // mid-conversation — there a turn that asks for thanks takes a thanks joined, and still no goodbye
+  for (const [c, id, at, x, ok] of [
+    ['es', 'es-hotel', 0, 'Adiós, tengo una reserva.', false],
+    ['it', 'it-bar', 0, 'Arrivederci, un caffè, per favore.', false],
+    ['de', 'de-hotel', 0, 'Auf Wiedersehen, ich habe ein Zimmer reserviert.', false],
+    ['es', 'es-cafe', 3, 'Gracias. ¿Cuánto es? Adiós.', false],
+    ['fr', 'fr-restaurant', 2, 'Très bien, merci. Au revoir !', false],
+    ['de', 'de-baeckerei', 2, 'Das ist alles, danke. Tschüss!', false],
+    ['es', 'es-cafe', 3, '¿Cuánto es? Gracias.', true],
+    ['fr', 'fr-restaurant', 2, 'Oui, très bien. Merci beaucoup !', true],
+    ['de', 'de-baeckerei', 2, 'Das ist alles. Vielen Dank!', true],
+  ]) {
+    const C = COURSES[c], sc = S.sceneById(C, id);
+    assert.ok(sc, id);
+    assert.equal(typedOk(C, sc, at, x), ok, `${id}#${at} typed: ${x}`);
+    assert.equal(heardOk(C, sc, at, x), ok, `${id}#${at} heard: ${x}`);
+  }
+  assert.equal(S.closingTurn(S.sceneById(es, 'es-hotel'), 0), null);
+  assert.equal(S.closingTurn(S.sceneById(es, 'es-cafe'), 3), 'thanks');
+  assert.equal(S.closingTurn(S.sceneById(it, 'it-bar'), at), 'all');
+  assert.ok(!S.closingsOf(es, 'thanks').targets.some((x) => /adi[oó]s|hasta/i.test(x)), 'a thanks is no goodbye');
+  assert.ok(S.closingsOf(es, 'thanks').targets.some((x) => /gracias/i.test(x)));
   // face to face, the phone's goodbye joins no answer (de31 is no closing there)
   const de = COURSES.de;
   assert.ok(!S.closingsOf(de).targets.some((x) => /Wiederhören/.test(x)), 'Auf Wiederhören is no shared closing');
@@ -576,11 +599,30 @@ test('Russian: a stop after a greeting or a call, a pronoun added, "вам" for 
     if (!ru.byId[id]) continue;
     assert.equal(ruTyped(id, input).result, 'wrong', input);
   }
-  for (const [id, input] of [['ru29:k_sozhaleniyu_ne_smogu', 'К сожалению! Я не смогу.'], ['ru29:izvinite_gde_apteka', 'Извините! Пожалуйста, где здесь аптека?'],
-    ['ru29:mama_ty_doma', 'Мама — ты дома?']]) {
+  for (const [id, input] of [['ru29:izvinite_gde_apteka', 'Извините! Пожалуйста, где здесь аптека?'],
+    ['ru29:mama_ty_doma', 'Мама — ты дома?'], ['ru29:konechno_ya_pridu', 'Конечно! Я приду!'], ['ru29:on_navernoe_doma', 'Он, наверное, дома.']]) {
     if (!ru.byId[id]) continue;
     const r = ruTyped(id, input);
     assert.equal(r.result, 'ok', `${input} ${r.why?.en || ''}`);
+  }
+  // (integration review) …but not after a little word that cannot be said alone, nor before a call that follows
+  // the opener: unit 29 teaches exactly these commas
+  for (const [id, input] of [['ru29:k_sozhaleniyu_ne_smogu', 'К сожалению! Я не смогу.'], ['ru29:k_sozhaleniyu_ne_smogu', 'К сожалению. Я не смогу.'],
+    ['ru29:po_moemu_otlichnaya_ideya', 'По-моему. Это отличная идея.'], ['ru29:kazhetsya_my_opazdyvaem', 'Кажется. Мы опаздываем.'],
+    ['ru29:kstati_gde_klyuchi', 'Кстати. Где ключи?'], ['ru29:spasibo_babushka', 'Спасибо. Бабушка!'], ['ru29:spasibo_babushka', 'Спасибо — бабушка!'],
+    ['ru31:zdravstvuyte_irina_petrovna', 'Здравствуйте. Ирина Петровна!']]) {
+    if (!ru.byId[id]) continue;
+    assert.equal(ruTyped(id, input).result, 'wrong', input);
+  }
+  // an added «я» where the sentence already names the speaker is no subject: «Я у меня нет денег.»
+  for (const [id, input] of [['ru26:net_deneg', 'Я у меня нет денег.'], ['ru26:mnogo_del', 'Я у меня много дел.'], ['ru26:net_klyuchey', 'Я у меня нет ключей.'],
+    ['ru19:rabotayu_nochyu', 'Я ночью я работаю.']]) {
+    if (!ru.byId[id]) continue;
+    assert.equal(ruTyped(id, input).result, 'wrong', input);
+  }
+  for (const id of ['ru26:net_deneg', 'ru19:rabotayu_nochyu']) {
+    if (!ru.byId[id]) continue;
+    assert.equal(ruTyped(id, ru.byId[id].t).result, 'ok', ru.byId[id].t);
   }
   // two sentences run together keep the stop's capital (only words added before it excuse it: "Я жду Вашего ответа.")
   assert.deepEqual(missingMarks('Я дома мама ушла.', 'Я дома. Мама ушла.').map((x) => x.kind), ['capital']);

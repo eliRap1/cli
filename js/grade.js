@@ -122,8 +122,13 @@ const AGREES = {
   pt: { eu: (v) => /(o|ou|i|ei)$/.test(v), 'você': (v) => /([aeá]|ou|eu|iu)$/.test(v), 'nós': (v) => /mos$/.test(v), tu: (v) => /(s|ste)$/.test(v) },
   ru: { 'я': (v) => /(у|ю|л|ла|лся|лась)$/.test(v), 'ты': (v) => /(шь|шься|л|ла|лся|лась)$/.test(v), 'вы': (v) => /(те|тесь|ли|лись)$/.test(v), 'мы': (v) => /(м|мся|ли|лись)$/.test(v) },
 };
+// A person the answer already names (Russian): an added «я» before "У меня нет денег." or "Ночью я работаю." gives
+// the sentence no subject it lacked — "Я у меня нет денег.", "Я я люблю кофе." are wrong.
+const SAME_PERSON = { ru: { 'я': ['я', 'меня', 'мне', 'мной'], 'ты': ['ты', 'тебя', 'тебе', 'тобой'], 'мы': ['мы', 'нас', 'нам', 'нами'], 'вы': ['вы', 'вас', 'вам', 'вами'] } };
 function pronounFits(w, k, p, prompt, lang) {
   const id = lang.slice(0, 2);
+  const same = SAME_PERSON[id]?.[p];
+  if (same && w.some((x, j) => j !== k && same.includes(x))) return false;
   const informal = /\binformal\b/i.test(prompt), group = /\b(to a group|plural|you all)\b/i.test(prompt);
   const formal = /\bformal\b/i.test(prompt.replace(/\binformal\b/gi, ''));
   if (informal && (FORMAL_YOU[id] || []).includes(p) && !(id === 'ru' && group)) return false;

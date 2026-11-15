@@ -379,7 +379,7 @@ test('CODE-m4: validate fails when a key\'s sentence changes, and --write-keys a
   const merged = mergeKeys(changed, saved);
   assert.deepEqual(merged.changed, ['es01:hola']);
   assert.equal(merged.keys['es01:hola'], saved['es01:hola']);
-  // the command, in a copy of data/ with its own keys.json (es16:como_q held "¿Cómo?" and was given another sentence)
+  // the command, in a copy of data/ with its own keys.json (a saved key whose sentence is then changed)
   const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'daber-keys-'));
   try {

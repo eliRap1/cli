@@ -306,24 +306,25 @@ test('scene branches follow what was said: a weekend at the beach is asked about
 });
 
 // ── CODE-m4: a key keeps its sentence ───────────────────────────────────────────────────────────────────────────
-test('es16: "¿Cómo vas a ir?" has its own key; es16:como_q is "¿Cómo?" again, understood only', () => {
-  const ir = item('es16:como_vas_ir');
+test('es16: es16:como_q keeps "¿Cómo vas a ir?", its published sentence; "¿Cómo?" alone has its own key, understood only', () => {
+  const ir = item('es16:como_q');
   assert.equal(ir.t, '¿Cómo vas a ir?');
   assert.equal(ir.c, 'Cómo');
   const produce = (id, input) => { const it = item(id); return checkTyped(input, [it.t, ...it.alt], { lang: es.lang, lexicon: es.lexicon, typos: true, pronouns: true, prompt: it.en }).result; };
-  assert.equal(produce('es16:como_vas_ir', '¿Cómo vas a ir?'), 'ok');
-  assert.equal(produce('es16:como_vas_ir', '¿Cómo vas a llegar?'), 'ok');
-  assert.equal(produce('es16:como_vas_ir', '¿Cómo?'), 'wrong');
-  // its replies moved with it (the "answer it" step: "En coche.")
-  assert.ok(es.replies['es16:como_vas_ir']?.length >= 3);
-  assert.equal(es.replies['es16:como_q'], undefined);
-  // the old key holds the sentence it held first, as a receptive item: heard alone, "¿Cómo?" is "Sorry, what?"
-  const q = item('es16:como_q');
+  assert.equal(produce('es16:como_q', '¿Cómo vas a ir?'), 'ok');
+  assert.equal(produce('es16:como_q', '¿Cómo vas a llegar?'), 'ok');
+  assert.equal(produce('es16:como_q', '¿Cómo?'), 'wrong');
+  // its replies stay with it (the "answer it" step: "En coche.")
+  assert.ok(es.replies['es16:como_q']?.length >= 3);
+  assert.equal(es.replies['es16:como_solo'], undefined);
+  // "¿Cómo?" alone, a receptive item under a key of its own: heard alone, it is "Sorry, what?"
+  const q = item('es16:como_solo');
   assert.equal(q.t, '¿Cómo?');
   assert.equal(q.k, 'r');
   assert.deepEqual(typesFor(q, profile, es, {}), ['comp']);
-  assert.ok(es.similar['es16:como_q']?.has('es07:como_dices'), 'never offered as a wrong meaning of "¿Cómo dices?"');
-  // es16 keeps every key it had, in its order, with the new one after como_q
+  assert.ok(es.similar['es16:como_solo']?.has('es07:como_dices'), 'never offered as a wrong meaning of "¿Cómo dices?"');
+  // es16 keeps every key it had, in its order; "¿Cómo?" is met just before the question
   const keys = es.unitById.es16.items.map((i) => i.id.split(':')[1]);
-  assert.equal(keys.indexOf('como_vas_ir'), keys.indexOf('como_q') + 1);
+  assert.equal(keys.indexOf('como_q'), keys.indexOf('como_solo') + 1);
+  assert.equal(es.byId['es16:como_vas_ir'], undefined, 'the key used only between published builds is not used');
 });
