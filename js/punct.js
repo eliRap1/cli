@@ -11,8 +11,9 @@
 // quotation marks («Я дома», — сказал он), and the dash before the words that say who spoke, after a quote or
 // in a line of dialogue (— Я сейчас приду, — сказала мама). A capital that opens quoted speech, and the
 // capital of a polite Вы to one person (unit 31: Как у Вас дела?), are named as what they are, not as a name.
-// A greeting, a name or a little word may also be closed by a stop or a dash instead of the comma ("Привет!
-// Как дела?", "Мама! Ты дома?"); the comma before что, но, а, когда, если, потому что stays required.
+// A greeting, a name or a little word that opens the sentence may also be closed by a dash, or by a stop with a
+// capital after it, instead of the comma ("Привет! Как дела?", "Мама! Ты дома?"; never "Привет. как дела?"); the
+// comma before что, но, а, когда, если, потому что, and before a question inside a sentence, stays required.
 // The check follows the answer it is compared with: only a comma that answer has is asked for, and only
 // these kinds — a comma the learner adds, or one of another kind left out, is never held against them.
 // Before unit 16 a slip here is a warning (the answer counts, rated "hard"); from unit 16 on it costs the
@@ -129,8 +130,7 @@ export function missingMarks(input, target, { little = false, questions = false,
   for (let k = 1; k < t.length; k++) {
     if (!/,/.test(t[k].sep) || !at.has(k)) continue;
     const j = at.get(k);
-    // (a stop or a dash closes a greeting, a call or a little word as well as the comma does: "Привет! Как дела?")
-    if (j === 0 || /,/.test(u[j].sep) || (!CONJ.has(t[k].w) && /[.!?…—–]/.test(u[j].sep))) continue;
+    if (j === 0 || /,/.test(u[j].sep)) continue;
     // (the comma's left side: from the start of its sentence or the comma before)
     let s = k - 1;
     while (s > 0 && !t[s].start && !/[,;:—–]/.test(t[s].sep)) s--;
@@ -154,6 +154,14 @@ export function missingMarks(input, target, { little = false, questions = false,
     else if (left.length <= 2 && (left[0].start || /,/.test(left[0].sep)) && left.every(callWord)) issue = { kind: 'address', word: say(left) };
     else if (left[0].start && left.length <= 2 && GREET.has(left[0].w)) issue = { kind: 'greeting', word: say(left) };
     else if (questions && (QUESTION.has(t[k].w) || t[k + 1]?.w === 'ли')) issue = { kind: 'comma', word: t[k].raw };
+    // (a greeting, a call or a little word that opens the sentence may be closed by a dash, or by a stop with a capital
+    // after it, as well as by the comma: "Привет! Как дела?", "Мама! Ты дома?" — never a joining word's comma)
+    let s0 = k - 1;
+    while (s0 > 0 && !t[s0].start) s0--;
+    const head = t.slice(s0, k);
+    const opener = head.length <= 3 && (head.every((x) => callWord(x) || GREET.has(x.w) || LITTLE.has(x.w))
+      || (head.length <= 2 && !/,/.test(head[1]?.sep || '') && (GREET.has(head[0].w) || LITTLE.has(head[head.length - 1].w))));
+    if (issue && issue.kind !== 'comma' && opener && (/[—–]/.test(u[j].sep) || (/[.!?…]/.test(u[j].sep) && isUpper(u[j].raw)))) issue = null;
     if (issue && !out.some((x) => x.kind === issue.kind && x.word === issue.word)) out.push(issue);
   }
   // Capitals: the answer starts with one when the target is a sentence (starts with one); every word the
@@ -164,12 +172,22 @@ export function missingMarks(input, target, { little = false, questions = false,
   // (…и т. д. Потом…).
   const kindOf = (x) => (x.quote ? 'quote' : x.start ? 'capital' : POLITE.has(x.w) ? 'polite' : x.abbr && !placeName(x) ? 'capital' : 'name');
   const capital = isUpper(t[0].raw) && !isUpper(u[0].raw) ? { kind: 'capital', word: u[0].raw } : null;
+  // (the answer's words before word ui in its sentence are all added ones, none of the target's)
+  const takenU = new Set(pairs.map(([, ui]) => ui));
+  const addedBefore = (ui) => {
+    for (let j = ui - 1; j >= 0; j--) {
+      if (takenU.has(j)) return false;
+      if (u[j].start) return true;
+    }
+    return false;
+  };
   for (const [ti, ui] of pairs) {
     if (!isUpper(t[ti].raw) || isUpper(u[ui].raw)) continue;
     const kind = kindOf(t[ti]);
-    // (a word that opens the target's sentence but not the answer's — "Я жду Вашего ответа." for "Жду Вашего
-    // ответа.", a pronoun added before it — takes no capital there; after an abbreviation's dot it still does)
-    if (kind === 'capital' && t[ti].start && !u[ui].start && !u[ui].abbr) continue;
+    // (a word that opens the target's sentence but not the answer's because words were added before it — "Я жду
+    // Вашего ответа." for "Жду Вашего ответа.", a pronoun — takes no capital there; after an abbreviation's dot,
+    // or after the answer's own words — two sentences run together, "Я дома мама ушла." — it still does)
+    if (kind === 'capital' && t[ti].start && !u[ui].start && !u[ui].abbr && addedBefore(ui)) continue;
     const issue = { kind, word: kind === 'capital' ? u[ui].raw : t[ti].raw };
     if (issue.kind === 'capital' && capital) continue;
     if (!out.some((x) => x.kind === issue.kind)) out.push(issue);

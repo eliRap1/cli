@@ -488,7 +488,10 @@ export function slotIn(t) {
   const to = x.index + x[0].length;
   return { slot: t.slice(from, to), head: t.slice(0, from), tail: t.slice(to) };
 }
-function withSlots(list, input, lang, lexicon) {
+// The places that stand for the learner's own, as Dani stands for their name: outside a slot group only these are
+// the learner's to change (js/scenes.js) — a scene's own city ("Ich fahre nach Berlin.") is not.
+const OWN_PLACE = new Set(['Israel', 'Israël', 'Israele', 'Tel', 'Aviv']);
+function withSlots(list, input, lang, lexicon, ownOnly = false) {
   const typed = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
   const answerWords = new Set(list.flatMap((t) => words(t, lang).split(' ')).filter((w) => w.length >= 3));
   const fits = (w) => w.length >= 2 && /^\p{L}+(['’-]\p{L}+)*$/u.test(w) && nameish(w, lexicon, lang);
@@ -507,7 +510,7 @@ function withSlots(list, input, lang, lexicon) {
   const out = [];
   for (const t of list) {
     const m = slotIn(t);
-    if (!m) continue;
+    if (!m || (ownOnly && !m.slot.split(/\s+/).every((w) => OWN_PLACE.has(w.replace(/[^\p{L}]/gu, ''))))) continue;
     const { slot, head, tail } = m;
     for (const r of runs.slice(0, 6)) {
       if (near(r, slot)) continue;
@@ -588,10 +591,17 @@ const WARMER = {
   it: [['grazie mille', 'grazie'], ['grazie tante', 'grazie']], pt: [['muito obrigado', 'obrigado'], ['muito obrigada', 'obrigada']],
   de: [['danke schön', 'danke'], ['danke sehr', 'danke'], ['vielen Dank', 'danke']],
 };
-// Does this answer open with a greeting or an "OK" of POLITE_FRONT?
-function greets(answer, lang) {
-  const w = ` ${fold(words(answer, lang), lang)} `;
-  return (POLITE_FRONT[lang.slice(0, 2)] || []).some((f) => w.startsWith(` ${fold(words(f, lang), lang)} `));
+// Does this answer open with a word of POLITE_FRONT of the same kind as one put in front of it (front: the words
+// put there)? A greeting or an "OK" before a greeting or an "OK" ("Hola, buenos días" for "Buenos días") is another
+// greeting, said wrong; so is an "excuse me" before one ("Perdón, perdón, ¿cuánto?"). A greeting before an "excuse
+// me" is not: "Hola, perdón, ¿la playa?" for "Perdón, ¿la playa?".
+function greets(answer, lang, front = []) {
+  const key = (f) => fold(words(f, lang), lang);
+  const w = ` ${key(answer)} `;
+  const opens = (POLITE_FRONT[lang.slice(0, 2)] || []).find((f) => w.startsWith(` ${key(f)} `));
+  if (!opens) return false;
+  const sorry = (f) => POLITE_KINDS.sorry.some((x) => key(x) === key(f));
+  return front.some((f) => sorry(f) === sorry(opens));
 }
 // For each word of words(input), whether a pause — a comma, a stop, a dash — follows it in what was typed.
 function pausesAfter(input, lang) {
@@ -752,9 +762,9 @@ export function checkTyped(input, targets, opts = {}) {
     for (const { core, extra, single, plain, front } of politeCores(input, lang)) {
       const p = grade(core, targets, inner);
       if ((p.result !== 'ok' && p.result !== 'accent') || (!single && words(p.best, lang).split(' ').length < 2)) continue;
-      // (a greeting is no extra where the answer is a greeting or an "OK" itself: "Hola, buenos días" for "Buenos
-      // días" is another greeting, said wrong)
-      if (front.length && greets(p.best, lang)) continue;
+      // (a greeting is no extra where the answer opens with a greeting or an "OK" itself: "Hola, buenos días" for
+      // "Buenos días" is another greeting, said wrong — greets)
+      if (front.length && greets(p.best, lang, front)) continue;
       const note = plain ? { en: `Right — [[${extra}]] is a warmer [[${plain}]].`, he: `נכון — [[${extra}]] זה [[${plain}]] חם יותר.` }
         : { en: `Right — and adding [[${extra}]] is fine.`, he: `נכון — וגם התוספת [[${extra}]] בסדר.` };
       return { ...p, input: r.input, note: { code: 'polite', extra, ...note } };
@@ -827,7 +837,7 @@ function lazyBest(r, find) {
 // typed without it ("кто то", "ктото") the word is wrong. Not for speech, where the recogniser spells.
 function grade(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false, ownName = true, slots = false, hyphens = false } = {}) {
   // (names and places first: number masking lowercases the answers, and a slot is found by its capital)
-  if (slots) targets = withSlots(targets.filter(Boolean), input, lang, lexicon);
+  if (slots) targets = withSlots(targets.filter(Boolean), input, lang, lexicon, slots === 'own');
   if (anyNumber) {
     input = maskNumbers(input, lang);
     targets = targets.filter(Boolean).map((t) => maskNumbers(t, lang));

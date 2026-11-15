@@ -238,8 +238,9 @@ export function repairTargets(course, scene = null, { own = true, again = false 
 // may be joined to an answer of a turn (gradeTurn). The items of the units that teach them (the first unit, and
 // the unit of wishes and goodbyes where the course has one) whose meaning thanks, takes leave or wishes well —
 // not a greeting ("Good evening" says hello too), nor a refusal or an acceptance ("Non, merci.", "Nein, danke."):
-// a no or a yes joined to an answer changes it.
-const CLOSING_UNITS = { es: ['es01', 'es40'], fr: ['fr01', 'fr31'], it: ['it01', 'it31'], pt: ['pt01', 'pt31'], de: ['de01', 'de16', 'de31'] };
+// a no or a yes joined to an answer changes it. (Not de31: its one goodbye, "Auf Wiederhören!", is the phone's —
+// face to face, "Danke, auf Wiederhören!" is no goodbye; a phone scene lists it among its own answers.)
+const CLOSING_UNITS = { es: ['es01', 'es40'], fr: ['fr01', 'fr31'], it: ['it01', 'it31'], pt: ['pt01', 'pt31'], de: ['de01', 'de16'] };
 const CLOSING = /\b(thank|thanks|bye|goodbye|see you|have a (nice|good|great)|good night|you too|same to you|likewise|enjoy your)\b/i;
 const closingCache = new WeakMap();
 export function closingsOf(course) {
@@ -282,9 +283,9 @@ const JOIN_MAX_WORDS = 14;
 //   { ok: false, repeat: true, heard }                   asked for the line again (not on a repair turn)
 //   { ok: false, empty: true }                           nothing heard or typed
 //   { ok: false, heard }                                 not an answer to this turn
-// The learner's own name stands in for the course's in every group; their own places, names, numbers and times
-// only in a slot group, where the turn asks for one ("Ich fahre nach Hamburg." is no answer where the turn wants
-// Berlin). Two answers joined in one breath ("Grazie e arrivederci!", "Grazie, altrettanto! Arrivederci!") are
+// The learner's own name stands in for the course's in every group, and their own place for the stand-in places
+// Israel and Tel Aviv ("Und ich komme aus Haifa."); other places, names, numbers and times only in a slot group,
+// where the turn asks for one ("Ich fahre nach Hamburg." is no answer where the turn wants Berlin). Two answers joined in one breath ("Grazie e arrivederci!", "Grazie, altrettanto! Arrivederci!") are
 // right too: one of the turn's answers, and either another of them (on the same branch) or one of the course's
 // thanks, goodbyes and wishes; the branch is the first one's. sieve: false checks every answer in full (tests).
 export function gradeTurn(course, scene, at, input, { typed = false, sieve = true } = {}) {
@@ -300,7 +301,7 @@ export function gradeTurn(course, scene, at, input, { typed = false, sieve = tru
     if (!targets.length) return null;
     const list = keys ? formsFor(g, targets, lang, keys) : answerForms(targets, lang);
     if (!list.length) return null;
-    const opts = { anyNumber: g.anyNumber, ownName: true, slots: g.kind === 'slot' };
+    const opts = { anyNumber: g.anyNumber, ownName: true, slots: g.kind === 'slot' ? true : 'own' };
     if (typed) {
       const r = checkTyped(what[0], list, { lang, lexicon, typos: true, ...opts });
       return r.result === 'wrong' ? null : { heard: what[0], verdict: r.result, note: r.note || null, best: r.best || '' };
@@ -330,8 +331,10 @@ export function gradeTurn(course, scene, at, input, { typed = false, sieve = tru
 function joinedAnswer(course, turn, groups, said, test) {
   const lang = course.lang || '';
   const and = new Set((AND[lang.slice(0, 2)] || []).map((w) => fold(w, lang)));
-  // (a "no" that opens a part needs its pause, a comma or a stop, after it: without one — and a recogniser writes
-  // none — "No me gusta mucho" says the opposite of "No, me gusta mucho": js/grade.js answerForms)
+  // (a "no" that opens the utterance with no pause after it, a comma or a stop — and a recogniser writes none — is
+  // never an answer of its own: "No me gusta mucho" says the opposite of "No, me gusta mucho" (js/grade.js
+  // answerForms). So there is no cut right after it; a part that opens with it is graded as any answer is:
+  // "no gracias | adiós" said is two answers.)
   const no = new Set(noWords(lang).map((w) => fold(w, lang)));
   const closing = closingsOf(course);
   const cache = new Map();
@@ -353,8 +356,9 @@ function joinedAnswer(course, turn, groups, said, test) {
     if (toks.length < 2 || toks.length > JOIN_MAX_WORDS) continue;
     const cuts = [];
     const first = fold(words(toks[0], lang).split(' ')[0] || '', lang);
-    if (no.has(first) && !/[,.!?;:…—–]$/.test(toks[0])) continue;
+    const bareNo = no.has(first) && !/[,.!?;:…—–]$/.test(toks[0]);
     for (let k = 1; k < toks.length; k++) {
+      if (k === 1 && bareNo) continue;
       cuts.push([toks.slice(0, k).join(' '), toks.slice(k).join(' ')]);
       const w = fold(words(toks[k], lang), lang);
       if (and.has(w) && k + 1 < toks.length) cuts.push([toks.slice(0, k).join(' '), toks.slice(k + 1).join(' ')]);
