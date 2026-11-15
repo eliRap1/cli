@@ -7,7 +7,7 @@
 // your speed, and the text again with each line a tap away from being heard.
 
 import { h, icon, tl, leave, go, toast } from '../ui.js';
-import { t, STRINGS } from '../i18n.js';
+import { t } from '../i18n.js';
 import { state, save, courseState, addTime } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerRoute } from '../registry.js';
@@ -23,10 +23,6 @@ const KINDS = ['dialogue', 'message', 'voicemail', 'notice', 'menu', 'monologue'
 const daysBetween = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY);
 const inDays = (n) => (n <= 1 ? t('lsIn1') : n === 2 ? t('lsIn2') : t('lsInN', { n }));
 const BAND_KEYS = ['rdBand0', 'rdBand1', 'rdBand2', 'rdBand3'];
-// Lines shown once their strings are there (js/strings/reading.js, the strings' owner): what reading again gains
-// (RU-5), and why a read was not kept when its questions went wrong — meanwhile, the bands' note, which says
-// that understanding comes first and the questions check it.
-const GAIN = 'rdRereadGain', NOT_UNDERSTOOD = 'rdNotUnderstood';
 const mmss = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 // What a text is: "Level 1 · Dialogue · after unit 3", or a unit's own text.
@@ -80,7 +76,7 @@ function speedChart(runs) {
   svg.append(el('line', { x1: padL, x2: W - padR, y1: y(0), y2: y(0), class: 'rd-axis' }));
   if (firsts.length > 1) svg.append(el('polyline', { points: firsts.map(({ r, i }) => `${x(i)},${y(r.wpm)}`).join(' '), class: 'rd-line' }));
   runs.forEach((r, i) => svg.append(el('circle', r.re
-    ? { cx: x(i), cy: y(r.wpm), r: 3, class: 'rd-dot re', style: 'stroke: var(--muted); stroke-width: 1.5' }
+    ? { cx: x(i), cy: y(r.wpm), r: 3, class: 'rd-dot re' }
     : { cx: x(i), cy: y(r.wpm), r: i === lastAt ? 4.5 : 3, class: i === lastAt ? 'rd-dot last' : 'rd-dot' })));
   if (lastAt >= 0) svg.append(el('text', { x: Math.min(x(lastAt), W - padR - 6), y: Math.max(12, y(runs[lastAt].wpm) - 9), class: 'rd-last', 'text-anchor': 'middle' }, String(runs[lastAt].wpm)));
   return h('div.rd-chart-wrap', { dir: 'ltr' }, svg);
@@ -108,7 +104,7 @@ function readingView() {
     h('h2', t('rdSpeedTitle')),
     runs.length
       ? [current ? h('div.rd-now', h('span.rd-num', String(current)), h('span.rd-unit', t('rdWpm')), h('span.rd-band-name', t(BAND_KEYS[R.bandOf(current)]))) : null, speedChart(runs),
-        gain.texts && gain.wpm > 0 && STRINGS[GAIN] ? h('p.rd-reread', t(GAIN, { n: gain.wpm, k: gain.texts })) : null,
+        gain.texts && gain.wpm > 0 ? h('p.rd-reread', t('rdRereadGain', { n: gain.wpm, k: gain.texts })) : null,
         h('p.hint', t('rdBandsHint'))]
       : h('p.hint', t('rdSpeedEmpty')));
 
@@ -238,7 +234,7 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
     save();
     const change = run.kept && run.prev ? run.wpm - run.prev.wpm : null;
     // Not kept: too quick to be a read (a level-1 text: over 250 words a minute), or not understood.
-    const speedLine = !run.kept ? h('p.rd-note.warn', run.why === 'understood' ? t(STRINGS[NOT_UNDERSTOOD] ? NOT_UNDERSTOOD : 'rdBandsHint') : t('rdNotCounted'))
+    const speedLine = !run.kept ? h('p.rd-note.warn', run.why === 'understood' ? t('rdNotUnderstood') : t('rdNotCounted'))
       : h('div.rd-now', h('span.rd-num', String(run.wpm)), h('span.rd-unit', t('rdWpm')), h('span.rd-band-name', t(BAND_KEYS[run.band])));
     const changeLine = change == null ? (run.kept ? h('p.hint', t('rdFirstTime')) : null)
       : h('p.rd-change' + (change >= 0 ? '.up' : ''), change >= 0 ? t('rdFaster', { n: change }) : t('rdSlower', { n: -change }));
@@ -300,9 +296,9 @@ function runLadder(root, body, foot, course, cs, setEnter) {
     root._cleanup = () => time.stop();
     return;
   }
-  // Read aloud: the microphone when there is one and it is on in Settings (the word heard is checked), and
-  // always "I read it" / "Not yet".
-  const micBtn = (word, onOk, status) => {
+  // Read aloud: the microphone when there is one and it is on in Settings (the word heard is checked: a shortened
+  // word, "ул.", is read as the whole word, "улица" — RU-7), and always "I read it" / "Not yet".
+  const micBtn = (words, onOk, status) => {
     if (!canRecognize || state.settings.mic === false) return null;
     const b = h('button.btn.ghost', { type: 'button' }, icon('mic', 18), ' ', t('rdReadAloud'));
     b.onclick = () => {
@@ -313,7 +309,7 @@ function runLadder(root, body, foot, course, cs, setEnter) {
         if (listening !== mine) return;
         listening = null;
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
-        const ok = checkSpoken(guesses, [word], course.lang, course.lexicon, { pronouns: false, ownName: false }).ok;
+        const ok = checkSpoken(guesses, words, course.lang, course.lexicon, { pronouns: false, ownName: false }).ok;
         status.textContent = ok ? t('rdHeardRight', { w: guesses[0] }) : t('rdHeardOther', { w: guesses[0] });
         if (ok) onOk();
       }).catch(() => { if (listening === mine) listening = null; status.textContent = t('rdMicFailed'); });
@@ -327,20 +323,22 @@ function runLadder(root, body, foot, course, cs, setEnter) {
     const status = h('p.rd-heard', { 'aria-live': 'polite' });
     // (with sound off in Settings there is nothing to hear: no button)
     const hear = state.settings.audio === false ? null
-      : h('button.btn.link.small', { type: 'button', onclick: () => speak(x.w, course.lang, { rate: state.settings.rate }) }, icon('play', 18), ' ', t('rdHearIt'));
+      : h('button.btn.link.small', { type: 'button', onclick: () => speak(x.say?.[0] || x.w, course.lang, { rate: state.settings.rate }) }, icon('play', 18), ' ', t('rdHearIt'));
+    // (a shortened word is shown with its full stop, as it is printed; it is said and taken as the whole word)
+    const said = [x.w, ...(x.say || [])], dot = x.say ? '.' : '';
     const label = h('div.label', { 'data-focus': '' }, t('rdLadderN', { i: i + 1, n: list.length }));
     if (phase === 'syl') {
       const next = () => step('whole');
       show(h('div.card.rd-card.rd-ladder', label, h('p.hint', t('rdSylHint')),
-        h('div.rd-word.syl', { lang: course.lang, dir: 'ltr' }, x.syl.map((s, k) => [k ? h('span.rd-dash', { 'aria-hidden': 'true' }, '-') : null, h('span', s)])),
-        h('div.row.center', micBtn(x.w, next, status), hear), status),
+        h('div.rd-word.syl', { lang: course.lang, dir: 'ltr' }, x.syl.map((s, k) => [k ? h('span.rd-dash', { 'aria-hidden': 'true' }, '-') : null, h('span', s)]), dot),
+        h('div.row.center', micBtn(said, next, status), hear), status),
       primary(t('rdNextWhole'), next));
       return;
     }
     const answer = (ok) => { if (ok) smooth++; i++; step('syl'); };
     show(h('div.card.rd-card.rd-ladder', label, h('p.hint', t('rdWholeHint')),
-      h('div.rd-word', { lang: course.lang, dir: 'ltr' }, x.st),
-      h('div.row.center', micBtn(x.w, () => answer(true), status), hear), status),
+      h('div.rd-word', { lang: course.lang, dir: 'ltr' }, x.st + dot),
+      h('div.row.center', micBtn(said, () => answer(true), status), hear), status),
     [h('button.btn.bad', { type: 'button', onclick: () => answer(false) }, t('rdNotYet')), primary(t('rdReadIt'), () => answer(true))]);
   }
   const primary = (label, fn) => { const b = h('button.btn.primary', { type: 'button', onclick: fn }, label); setEnter(fn); return b; };

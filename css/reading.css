@@ -33,6 +33,8 @@
 .rd-chart .rd-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .rd-chart .rd-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
 .rd-chart .rd-dot.last { fill: var(--accent); }
+/* A text read again: a smaller grey dot, off the line of first reads (RU-5). */
+.rd-chart .rd-dot.re { stroke: var(--muted); stroke-width: 1.5; }
 .rd-chart .rd-last { fill: var(--ink); font-size: 12px; font-weight: 700; font-family: var(--font-ui); }
 
 /* The list of texts (as the listen screen draws its own). */

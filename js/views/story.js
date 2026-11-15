@@ -9,10 +9,11 @@ import { h, icon, tl, toast, go, leave } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime } from '../store.js';
 import { COURSES, lineTargets } from '../courses.js';
-import { completeStory, storyUnlocked } from '../engine.js';
+import { storyUnlocked } from '../engine.js';
 import { speak, stopSpeaking, canRecognize, recognize, speakerVoice } from '../tts.js';
 import { recordButton, shadowLines as shadowAll } from '../record.js';
-import { heardStory, syncCards, shadowLines } from '../listen.js';
+import { syncCards, shadowLines } from '../listen.js';
+import * as R from '../reading.js';
 import { checkSpoken } from '../grade.js';
 import { aiReady } from '../ai.js';
 
@@ -486,13 +487,10 @@ export function storyView({ unit: unitId, role = null, from = null }) {
   const kind = playing ? null : course.script ? 'reading' : 'listen';
   let since = Date.now();
   const book = () => { const now = Date.now(); addTime(Math.min(240000, Math.max(0, now - since)), course.id, now, kind); since = now; save(); };
-  // A story heard again from here is a re-listen: its card is rated from the questions (js/listen.js).
+  // A story heard again from here is a re-listen, rated from the questions when it is due, and not a review
+  // when replayed before then (js/reading.js finishStory).
   syncCards(course, cs);
-  const finish = ({ correct, total }) => {
-    const first = !cs.stories?.[unit.id];
-    completeStory(course, cs, unit, { correct, total });
-    heardStory(course, cs, unit.id, { correct, total }, { first });
-  };
+  const finish = ({ correct, total }) => R.finishStory(course, cs, unit, { correct, total });
   const ctl = renderStory({
     unit, course, body, foot, audio: state.settings.audio, role: playing ? role : null,
     setEnter: (fn) => { enter = fn; },

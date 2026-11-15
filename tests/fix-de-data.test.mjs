@@ -184,7 +184,7 @@ test('the closings of de-zug, de-termin and de-arzt: Auf Wiedersehen face to fac
 
 // The joined "thanks + Auf Wiederhören" at a counter is taken by the course's shared goodbyes (js/scenes.js
 // CLOSING_UNITS.de lists de31): the phone's goodbye leaves that list in PKG-1's file (de: ['de01', 'de16']).
-test('face to face, "Danke, auf Wiederhören!" is not taken either', { todo: 'PKG-1: js/scenes.js CLOSING_UNITS.de without de31' }, () => {
+test('face to face, "Danke, auf Wiederhören!" is not taken either', () => {
   const closing = (sc) => sc.turns.findIndex((tu) => /say goodbye/i.test(tu.task.en));
   for (const id of ['de-zug', 'de-arzt']) {
     const sc = scene(de, id);

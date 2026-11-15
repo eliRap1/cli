@@ -195,6 +195,22 @@ export function notDue(cs, id, rate) {
   return { ...res, rating: null, card: before || res.card, xp: Math.min(1, res.xp || 0) };
 }
 
+// A unit's story finished from the course map, the Talk tab or the Listen screen (js/views/story.js): the first
+// time, it is met as the session meets it (completeStory: lines released, points, its card made); heard again
+// when due, its re-listen is rated from the questions; replayed before then, it is not a review (notDue): counted
+// as heard, the card keeps its date, and the replay earns at most 1 point — where each replay paid
+// completeStory's 2 and moved the spaced re-listen later. Returns what js/listen.js heardStory returns.
+export function finishStory(course, cs, unit, { correct = 0, total = 0 } = {}, now = Date.now(), rng = Math.random) {
+  const first = !cs.stories?.[unit.id];
+  const due = first || dueNow(cs, unit.id, now);
+  const xp0 = cs.xp || 0;
+  completeStory(course, cs, unit, { correct, total }, now);
+  if (due) return L.heardStory(course, cs, unit.id, { correct, total }, { first }, now, rng);
+  const res = notDue(cs, unit.id, () => L.heardStory(course, cs, unit.id, { correct, total }, { first: false }, now, rng));
+  cs.xp = xp0 + Math.min(1, (cs.xp || 0) - xp0);
+  return res;
+}
+
 // ── Syllables and the word ladder ────────────────────────────────────────────
 const VOWELS = 'аеёиоуыэюя';
 const SONORANT = 'лмнрй';
@@ -234,21 +250,42 @@ export function syllables(word) {
   return out.filter(Boolean);
 }
 
+// The whole words a shortened word of an item is read as (ru35, RU-7: "ул." is read "улица", "руб." "рубль",
+// "рубля" or "рублей"): the words of its spoken form (say, hom) and of its note's examples that start with it and
+// are longer — a Russian abbreviation is cut after a consonant, so the whole word starts with it. Only for an
+// item with a spoken form of its own, and a word written with a full stop after it ("ул.,"). Returns abbr => [words] | null.
+function readOut(it) {
+  if (!it.say && !it.hom?.length) return () => null;
+  const note = typeof it.n === 'string' ? it.n : it.n?.en || '';
+  // (a note's example that is itself shortened, with its full stop — "never [[теле.]]" — is not a whole word)
+  const pool = [it.say || '', ...(it.hom || []), ...(note.match(/\[\[[^\]]+\]\]/g) || []).filter((x) => !/\.\]\]$/.test(x))].join(' ')
+    .replace(/́/g, '').toLowerCase().split(/[^\p{L}-]+/u).filter(Boolean);
+  return (abbr) => {
+    const out = [...new Set(pool.filter((w) => w.length > abbr.length && w.startsWith(abbr)))];
+    return out.length ? out : null;
+  };
+}
+
 // Eight words of growing length for the ladder, from what the learner has met (taught words; with their
-// stress marks where the course has them), shortest first. Each is { w, st, syl } — syl: its syllables.
+// stress marks where the course has them), shortest first. Each is { w, st, syl, say? } — syl: its syllables;
+// say: for a shortened word (ru35), the whole words it is read as, which the ladder says and takes read aloud.
 // A different set each time (rng), but always rising: one word from each eighth of the lengths available.
 export function ladderWords(course, cs, { n = LADDER_N, rng = Math.random } = {}) {
   const seen = new Map();
-  const add = (plain, st) => {
+  const add = (plain, st, say = null) => {
     const w = plain.toLowerCase().replace(/[^\p{L}-]/gu, '');
     if (w.length < 2 || w.includes('-') || seen.has(w)) return;
-    seen.set(w, { w, st: st && st.replace(/́/g, '').toLowerCase() === w ? st.toLowerCase() : w });
+    seen.set(w, { w, st: st && st.replace(/́/g, '').toLowerCase() === w ? st.toLowerCase() : w, ...(say ? { say } : {}) });
   };
   const met = (it) => !cs || cs.intro?.[it.id];
   for (const it of course.items || []) {
     if (it.k === 'l' || !met(it)) continue;
     const plain = it.t.split(/\s+/), marked = (it.st || '').split(/\s+/);
-    plain.forEach((p, i) => add(p.replace(/[^\p{L}-]/gu, ''), (marked[i] || '').replace(/[^\p{L}́-]/gu, '')));
+    const full = readOut(it);
+    plain.forEach((p, i) => {
+      const w = p.replace(/[^\p{L}-]/gu, '');
+      add(w, (marked[i] || '').replace(/[^\p{L}́-]/gu, ''), /\p{L}\.\W*$/u.test(p) ? full(w.toLowerCase()) : null);
+    });
   }
   // (too few met yet — the first days — so the first units' words stand in)
   if (seen.size < n) for (const it of (course.items || []).slice(0, 120)) if (it.k !== 'l') it.t.split(/\s+/).forEach((p, i) => add(p, (it.st || '').split(/\s+/)[i] || ''));

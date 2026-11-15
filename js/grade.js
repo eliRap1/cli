@@ -536,11 +536,14 @@ function withSlots(list, input, lang, lexicon, ownOnly = false) {
 // as well as the course's "Tengo treinta años"): every number, in words or digits, counts as the same.
 const numberSets = {};
 const ARTICLE_ONE = { es: ['un', 'una'], it: ['un', 'una', 'uno'], fr: ['un', 'une'], de: ['ein', 'eine'], pt: ['um', 'uma'] };
+// Italian elides a ten before a vowel — "quarant'anni", "vent'anni", "ventun anni" — and the ten left (as words()
+// leaves it: "quarant anni") is a number too: "Ho quarant'anni" answers "Quanti anni hai?" as "Ho 40 anni" does.
+const ELIDED_TENS = { it: ['vent', 'trent', 'quarant', 'cinquant', 'sessant', 'settant', 'ottant', 'novant'].flatMap((t) => [t, t + 'un']).concat('cent') };
 function maskNumbers(s, lang) {
   const id = lang.slice(0, 2);
   // (not the articles that are also "one" — un, una, ein, une, um: "una café" must stay wrong)
   const article = ARTICLE_ONE[id] || [];
-  const set = (numberSets[id] ||= new Set(Array.from({ length: 101 }, (_, n) => numberWords(n, lang)).flat()
+  const set = (numberSets[id] ||= new Set([...Array.from({ length: 101 }, (_, n) => numberWords(n, lang)).flat(), ...(ELIDED_TENS[id] || [])]
     .flatMap((w) => normalize(w, lang).split(' ')).filter((w) => (w.length > 1 || /\d/.test(w)) && !article.includes(w))));
   const out = words(s, lang).split(' ').map((w) => (/^\d+$/.test(w) || set.has(w) ? '#' : w)).join(' ');
   // "treinta y cuatro", "vingt et un", "treinta y un" → one number

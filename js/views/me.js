@@ -10,6 +10,7 @@ import { registerRoute } from '../registry.js';
 import { learner, meaningWithName, promptOf } from '../engine.js';
 import { segmented } from './parts.js';
 import { aiReady } from '../ai.js';
+import { genderSub } from '../strings/me.js';
 import {
   GENDERS, ME_LEN, AGE_MIN, AGE_MAX, updateMe, nameExample, goalsFor, tracksOf, setGoal, goalUnits, trackProgress,
   unitMet, tripPlanLater, planKey, packPlan, unpackPlan, planVerdict, planAccuracy, planPace, dateTs, dateOf, PLAN_PACE,
@@ -74,7 +75,8 @@ export function meQuick(course, { onChange = null } = {}) {
   return h('div.me-quick',
     field(t('meName'), name, t('meNameSub')),
     preview.node,
-    group(t('meGender'), gender, t('meGenderSub')));
+    // (with the course's own "I'm tired" as a woman and as a man says it, where it has one: IP-m3)
+    group(t('meGender'), gender, genderSub(t, course.id)));
 }
 
 function meView() {
