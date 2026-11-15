@@ -38,15 +38,16 @@ function nearLexicon(w, course) {
   return false;
 }
 // The city of a sentence where the grader finds no place it knows as a slot ("…j'habitais à Haïfa.",
-// "…à Tel-Aviv."): the last run of capitalised words that does not open a sentence. → { head, tail } or null.
+// "…à Tel-Aviv."): the last capitalised name right after a place preposition — one word, words joined by a
+// hyphen, or Tel Aviv. (Not any run of capitals: German writes its nouns with one, and "in Berlin Freunde" is a
+// city and a noun.) → { head, tail } or null.
+const CITY_AT = /(?:^|\s)(?:in|nach|aus|à|a|en|em|de|di|da|no|na)\s+(Tel Aviv|\p{Lu}\p{L}*(?:-\p{Lu}\p{L}*)*)/gu;
 function cityIn(text) {
   const s = String(text);
-  const runs = [...s.matchAll(/(^|[\s'’])(\p{Lu}\p{L}*(?:[- ]\p{Lu}\p{L}*)*)/gu)]
-    .filter((m) => { const at = m.index + m[1].length; return at > 0 && !/[.!?…¿¡]\s*$/.test(s.slice(0, at)); });
-  const m = runs[runs.length - 1];
+  const m = [...s.matchAll(CITY_AT)].pop();
   if (!m) return null;
-  const at = m.index + m[1].length;
-  return { head: s.slice(0, at), tail: s.slice(at + m[2].length) };
+  const at = m.index + m[0].length - m[1].length;
+  return { head: s.slice(0, at), tail: s.slice(at + m[1].length) };
 }
 // Jobs, in a man's and a woman's words, by language: a word of the course may be a job of the learner's own
 // ("Soy profesora." for "Soy ingeniero.", profesora being taught elsewhere), where any other word of the course
@@ -104,7 +105,17 @@ export function aboutMe(items, course, me = {}, said = []) {
       for (const x of all) {
         if (slotIn(x)) continue;
         const c = cityIn(x);
-        if (c) out.targets.push(`${c.head}Tel Aviv${c.tail}`);
+        if (!c) continue;
+        out.targets.push(`${c.head}Tel Aviv${c.tail}`);
+        // A capitalised word right after the city (German "…in Berlin Freunde habe.") hides it from the grader's
+        // slots: then the city written in its place, when it is no word of the course and no misspelling of one.
+        if (/^\s+\p{Lu}/u.test(c.tail)) {
+          for (const s of said) {
+            const sc = cityIn(s);
+            const city = sc ? String(s).slice(sc.head.length, String(s).length - sc.tail.length) : '';
+            if (city && !course?.lexicon?.has(normalize(city, course.lang)) && !nearLexicon(city, course)) out.targets.push(`${c.head}${city}${c.tail}`);
+          }
+        }
       }
     } else if (it.me === 'age') {
       out.anyNumber = true;
@@ -134,15 +145,26 @@ export function modelsFor(models, me = {}) {
 export const readAloudTargets = (item) => [item.t, item.k !== 'l' ? item.say : null, ...(item.hom || [])].filter(Boolean);
 
 // The literacy course (RU-2): a typed answer with exactly the words of a model answer in another order. Only for a
-// model of one sentence with no mark inside it (no comma, dash or quote, whose place would move with the words):
+// model of one sentence with no mark inside it (no comma, dash or quote, whose place would move with the words).
+// не / ни and a preposition move only with the word after them, as one piece: "Могу не вспомнить." says another
+// thing than "Не могу вспомнить.", and "Он школе в." is no Russian.
 // → { model, text } — text: the model's words in the order typed, spelled as the model spells them, with its
 // capital and its final mark — or null.
+const RU_BOUND = new Set('не ни в во на с со к ко у о об обо по за из от до без для про через под над при перед'.split(' '));
+const ruPieces = (keys) => {
+  const out = [];
+  let cur = [];
+  keys.forEach((k, i) => { cur.push(i); if (!RU_BOUND.has(k)) { out.push(cur); cur = []; } });
+  if (cur.length) out.push(cur);
+  return out.map((at) => ({ at, k: at.map((i) => keys[i]).join(' ') }));
+};
 export function reordered(input, targets, course) {
   const lang = course.lang;
   const said = words(input, lang).split(' ').filter(Boolean);
   if (said.length < 2) return null;
-  const bag = (list) => [...list].sort().join(' ');
+  const bag = (list) => list.map((p) => p.k).sort().join('|');
   const names = courseNames(course);
+  const saidPieces = ruPieces(said);
   for (const model of targets) {
     if (typeof model !== 'string') continue;
     const body = model.trim().replace(/[.!?…]+$/u, '');
@@ -150,9 +172,15 @@ export function reordered(input, targets, course) {
     const toks = body.split(/\s+/);
     const keys = toks.map((w) => words(w, lang));
     if (keys.some((k) => !k || k.includes(' '))) continue;
-    if (bag(keys) !== bag(said) || keys.join(' ') === said.join(' ')) continue;
-    const pool = toks.map((w, i) => ({ w: i === 0 && !names.has(keys[i]) ? w[0].toLocaleLowerCase() + w.slice(1) : w, k: keys[i], used: false }));
-    const out = said.map((k) => { const p = pool.find((x) => !x.used && x.k === k); p.used = true; return p.w; });
+    if (keys.join(' ') === said.join(' ')) continue;
+    const modelPieces = ruPieces(keys);
+    if (bag(modelPieces) !== bag(saidPieces)) continue;
+    const spelt = toks.map((w, i) => (i === 0 && !names.has(keys[i]) ? w[0].toLocaleLowerCase() + w.slice(1) : w));
+    const out = saidPieces.flatMap((sp) => {
+      const p = modelPieces.find((x) => !x.used && x.k === sp.k);
+      p.used = true;
+      return p.at.map((i) => spelt[i]);
+    });
     out[0] = out[0][0].toLocaleUpperCase() + out[0].slice(1);
     return { model, text: out.join(' ') + model.trim().slice(body.length) };
   }
@@ -173,14 +201,19 @@ const TSA_HEARD = /(?:ц|тс|тц|цц|тьс|тьц)[ая]$/;
 // The misspelled words of a word-by-word comparison (diffWords) for explainSlips, each with the word it should
 // have been and that word's stress-marked form. A word the letter comparison could not pair (нравица for
 // нравится: three letters apart) is paired with the word in the same place when both sentences have as many
-// words (RU-m3), or with the word written as -тся / -ться is heard.
+// words (RU-m3) and the two look alike — the same first letter, and not much more apart than a misspelling
+// (чай for сок is another word, with no spelling rule to name) — or with the word written as -тся / -ться is heard.
+const alike = (a, b) => {
+  const x = plainWord(a).replace(/ё/g, 'е'), y = plainWord(b).replace(/ё/g, 'е');
+  return !!x && x[0] === y[0] && distance(x, y) <= Math.max(2, Math.ceil(0.45 * Math.max(x.length, y.length)));
+};
 export function slipPairs(d, st = '') {
   if (!d) return [];
   const stressed = stressOf(st);
   const pairs = d.target.filter((w) => w.typed).map((w) => ({ typed: w.typed, target: w.w }));
   const lone = (w) => !w.ok && !w.typed && !w.letters && plainWord(w.w);
   if (d.target.length === d.input.length) {
-    d.target.forEach((w, k) => { if (lone(w) && lone(d.input[k])) pairs.push({ typed: d.input[k].w, target: w.w }); });
+    d.target.forEach((w, k) => { if (lone(w) && lone(d.input[k]) && alike(d.input[k].w, w.w)) pairs.push({ typed: d.input[k].w, target: w.w }); });
   } else {
     const free = d.input.filter(lone);
     for (const w of d.target.filter(lone)) {
@@ -194,23 +227,37 @@ export function slipPairs(d, st = '') {
 }
 
 // "My answer was right" under a wrong answer. In the spelling course a typed answer is judged letter by letter: a
-// word misspelled is nothing for a person to overrule — but an answer in words the course has, worded differently,
-// may be right (RU-2). (Reading aloud can still be misheard.) Never for a drill given back as it started.
-export function canOverrule({ course, correct, gaveUp = false, saidOther = null, unchanged = false, typedAnswer = false, spoken = false, answerIt = false, input = '' }) {
-  return !correct && !gaveUp && !saidOther && !unchanged && (typedAnswer || spoken || answerIt)
-    && !(course.script && typedAnswer && !allKnown(input, course.lexicon, course.lang));
+// word misspelled is nothing for a person to overrule — but a sentence written from its meaning in other words, each
+// a word the course has, spelled as it spells it (or a name of the course), may be right (RU-2). Not in a dictation
+// or a gap, where the words were given, and not for a word the course does not have: "малако" is no name. (Reading
+// aloud can still be misheard.) Never for a drill given back as it started.
+export function canOverrule({ course, ex = '', correct, gaveUp = false, saidOther = null, unchanged = false, typedAnswer = false, spoken = false, answerIt = false, input = '' }) {
+  if (correct || gaveUp || saidOther || unchanged || !(typedAnswer || spoken || answerIt)) return false;
+  if (!course.script || !typedAnswer) return true;
+  if (ex !== 'produce' || !course.lexicon) return false;
+  const names = courseNames(course);
+  const list = words(input, course.lang).split(' ').filter(Boolean);
+  return list.length > 0 && list.every((w) => course.lexicon.has(w) || course.lexicon.has(fold(w, course.lang)) || names.has(w));
 }
 // The item's note under the verdict. In the spelling course it is mostly about the item's spelling: under a wrong
-// typed answer it is shown only when a word was misspelled (letters marked, or a rule named), not for words left
-// out, added or put in another order (RU-2). Everywhere else, always.
-export function noteFits({ course, correct, typedAnswer, diff, why = [] }) {
-  return !course.script || correct || !typedAnswer || !diff || diff.target.some((w) => w.letters) || why.length > 0;
+// answer written from its meaning it is shown only when a word was misspelled (letters marked, a rule named, or a
+// word left over that looks like one of the sentence's — "делаеш" in another order) or the answer is the sentence's
+// letters, give or take two, with its words run together or split apart ("Незнаю.", "Я смамой.": the note says how
+// it is written) — not for other words or the same words in another order (RU-2). Everywhere else (a dictation, a
+// gap, other courses), always.
+const squash = (s, lang) => normalize(s, lang).replace(/[\s-]+/g, '');
+export function noteFits({ course, ex = '', correct, typedAnswer, diff, why = [], input = '', target = '' }) {
+  if (!course.script || correct || !typedAnswer || ex !== 'produce' || !diff) return true;
+  if (diff.target.some((w) => w.letters) || why.length > 0) return true;
+  const left = diff.target.filter((w) => !w.ok);
+  if (diff.input.some((u) => !u.ok && left.some((w) => plainWord(u.w) !== plainWord(w.w) && alike(u.w, w.w)))) return true;
+  return !!input && !!target && distance(squash(input, course.lang), squash(target, course.lang)) <= 2;
 }
 
 // A message answered in the spelling course (RU-3). The model answer closest to what was written, word by word;
 // when it is close (at most about 40% of the words to change), the two compared word by word with the rules the
-// misspellings break; and each written word the course does not have that is a letter or two from one it has
-// ("дама → дома?"). → { model, diff, slips, flags: [{ typed, word }] }, or null for an empty answer.
+// misspellings break, and each written word the course does not have that is a letter or two from a word of that
+// model ("дама → дома?"). → { model, diff, slips, flags: [{ typed, word }] }, or null for an empty answer.
 export function replyCheck(text, models, course, { unit = '' } = {}) {
   const lang = course.lang;
   const said = words(text, lang).split(' ').filter(Boolean);
@@ -230,8 +277,12 @@ export function replyCheck(text, models, course, { unit = '' } = {}) {
     const share = wordGap(said, ws) / Math.max(said.length, ws.length);
     if (!best || share < best.share) best = { m, share };
   }
-  const out = { model: null, diff: null, slips: [], flags: spellingFlags(text, course, best?.m) };
+  const out = { model: null, diff: null, slips: [], flags: [] };
   if (best && best.share <= 0.4) {
+    // Only a word of that model is suggested: the course's 1,095 words are not Russian, and a learner who speaks it
+    // writes many right words the course does not have (кошка is no misspelt водка).
+    const own = new Set(words(best.m.t, lang).split(' '));
+    out.flags = spellingFlags(text, course, best.m).filter((f) => own.has(words(f.word, lang)));
     out.model = best.m;
     out.diff = diffWords(text, best.m.t, lang, { strict: true });
     out.slips = explainSlips(course, slipPairs(out.diff, best.m.st), { unit });
@@ -264,6 +315,54 @@ export function spellingFlags(text, course, model = null) {
   }
   return out;
 }
+// The verdict on a written answer, as the session's typed() gives it (pure; tests/fix-session.test.mjs grades with it).
+// listed: the answers the step accepts; ex: the exercise; accept: a heard question's answers (About me); drill: a
+// pattern drill; gap: the word a gap stands for (cloze), so that a gap typed alone is checked in its sentence.
+// → { r: checkTyped's verdict, targets: the answers it was checked against, unchanged }
+export function gradeTyped({ course, item, ex, input, listed, me = {}, strict = false, pronouns = true, anyNumber = false, answerIt = false, prompt = null, drill = false, gap = '', accept = [] }) {
+  // In a drill, the sentence it starts from, typed back unchanged, is wrong — whatever the grader would forgive in
+  // it (a number drill starts from the digits the answer must spell out).
+  const unchanged = drill && drillUnchanged(item, input, course.lang);
+  // In the literacy course a written answer's commas and capitals count too (js/punct.js, B10) — a gap typed alone
+  // in the sentence it fills, without the capital only its place would give it (engine gapPunct).
+  const punct = course.script ? { course, unit: item.unit } : null;
+  const filled = gap && punct ? filledGap(item.t, gap, input, course.lang) : null;
+  const alone = !!filled && filled !== input.trim();
+  // A detail of the learner's own life (About me: a city, an age, a job) may stand in for the item's (ES-1).
+  const about = !drill && !gap && OWN_EX.includes(ex) ? aboutMe(answerIt ? accept : [item], course, me, [input]) : null;
+  // In a literacy course spelling is the skill: no slip is waved through as a typo. In a drill that starts from a
+  // number in digits, the digits are what is to change: typed again, they do not count as the words.
+  const opts = {
+    lang: course.lang, strict, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: prompt ?? (answerIt ? '' : item.en), anyNumber: anyNumber || !!about?.anyNumber,
+    ownName: !item.x && ex !== 'dictation', slots: answerIt || !!about?.slots, hyphens: true, ...(drill ? drillGrading(item) : {}),
+  };
+  const targets = about?.targets.length ? [...listed, ...about.targets] : listed;
+  let r = unchanged ? { result: 'wrong' }
+    : alone ? gapPunct(checkTyped(input, targets, opts), item.t, filled, punct)
+      : checkTyped(input, targets, { ...opts, punct });
+  // The spelling course: the very words of a model answer in another order are right, with a note naming the
+  // model's order (RU-2) — checked as that sentence, so its commas and capitals still count. Only for a sentence
+  // written from its meaning: in a dictation the order heard is the answer, in a gap the sentence was given.
+  if (course.script && ex === 'produce' && r.result === 'wrong' && !unchanged && !alone && !answerIt && !drill && !gap) {
+    const re = reordered(input, targets, course);
+    const again = re ? checkTyped(input, [re.text], { ...opts, punct }) : null;
+    if (again && again.result !== 'wrong') {
+      const order = orderNote(re.model);
+      r = { ...again, note: again.note ? { ...again.note, en: `${order.en} ${again.note.en}`, he: `${order.he} ${again.note.he}` } : order };
+    }
+  }
+  return { r, targets, unchanged };
+}
+// The verdict on what the recogniser heard, as the session's speakEx() gives it (pure). guesses: its transcripts.
+// → { r: checkSpoken's verdict, targets, opts: the options to grade the transcript with again (checkTyped) }
+export function gradeSpoken({ course, item, ex, guesses, listed, me = {}, pronouns = true, anyNumber = false, answerIt = false, prompt = null, accept = [] }) {
+  // A detail of the learner's own life (About me) may stand in for the item's (ES-1).
+  const about = OWN_EX.includes(ex) ? aboutMe(answerIt ? accept : [item], course, me, guesses) : null;
+  const targets = about?.targets.length ? [...listed, ...about.targets] : listed;
+  const opts = { pronouns, prompt: prompt ?? (answerIt ? '' : item.en), anyNumber: anyNumber || !!about?.anyNumber, ownName: !item.x, slots: answerIt || !!about?.slots };
+  return { r: checkSpoken(guesses, targets, course.lang, course.lexicon, opts), targets, opts };
+}
+
 // Nothing new is introduced in the last stretch of a session: there would be no time to practise it.
 const NEW_CUTOFF = 90000;
 // Saying a sentence known for three weeks or more — or answering a heard question about one — is timed:
@@ -971,36 +1070,12 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     if (step.hinted && hintable) showHint();
     const check = () => {
       if (!input.value.trim()) return input.focus();
-      // In a drill, the sentence it starts from, typed back unchanged, is wrong — whatever the grader would
-      // forgive in it (a number drill starts from the digits the answer must spell out).
-      const unchanged = drill && drillUnchanged(step.item, input.value, course.lang);
-      // In the literacy course a written answer's commas and capitals count too (js/punct.js, B10) — a gap typed
-      // alone in the sentence it fills, without the capital only its place would give it (engine gapPunct).
-      const punct = course.script ? { course, unit: step.item.unit } : null;
-      const filled = gap && punct ? filledGap(step.item.t, gap, input.value, course.lang) : null;
-      const alone = !!filled && filled !== input.value.trim();
-      // A detail of the learner's own life (About me: a city, an age, a job) may stand in for the item's (ES-1).
-      const about = !drill && !gap && OWN_EX.includes(step.ex) ? aboutMe(answerIt ? (step.accept || step.replies || []) : [step.item], course, session.me, [input.value]) : null;
-      // In a literacy course spelling is the skill: no slip is waved through as a typo. In a drill that starts
-      // from a number in digits, the digits are what is to change: typed again, they do not count as the words.
-      const opts = {
-        lang: course.lang, strict: state.settings.strictAccents, lexicon: course.lexicon, typos: !course.script, pronouns, prompt: prompt ?? (answerIt ? '' : step.item.en), anyNumber: anyNumber || !!about?.anyNumber,
-        ownName: !step.item.x && step.ex !== 'dictation', slots: answerIt || !!about?.slots, hyphens: true, ...(drill ? drillGrading(step.item) : {}),
-      };
-      const targets = about?.targets.length ? [...listed, ...about.targets] : listed;
-      let r = unchanged ? { result: 'wrong' }
-        : alone ? gapPunct(checkTyped(input.value, targets, opts), step.item.t, filled, punct)
-          : checkTyped(input.value, targets, { ...opts, punct });
-      // The spelling course: the very words of a model answer in another order are right, with a note naming the
-      // model's order (RU-2) — checked as that sentence, so its commas and capitals still count.
-      if (course.script && r.result === 'wrong' && !unchanged && !alone && !answerIt && !drill) {
-        const re = reordered(input.value, targets, course);
-        const again = re ? checkTyped(input.value, [re.text], { ...opts, punct }) : null;
-        if (again && again.result !== 'wrong') {
-          const order = orderNote(re.model);
-          r = { ...again, note: again.note ? { ...again.note, en: `${order.en} ${again.note.en}`, he: `${order.he} ${again.note.he}` } : order };
-        }
-      }
+      // (the drill given back unchanged, the commas and capitals of the spelling course, About me, another word
+      // order: gradeTyped)
+      const { r, targets, unchanged } = gradeTyped({
+        course, item: step.item, ex: step.ex, input: input.value, listed, me: session.me, strict: state.settings.strictAccents,
+        pronouns, anyNumber, answerIt, prompt, drill, gap, accept: step.accept || step.replies || [],
+      });
       const correct = r.result !== 'wrong';
       input.disabled = true;
       if (answerIt && !correct && allKnown(input.value, course.lexicon, course.lang) && !nearMiss(input.value, targets, course.lang, { question: step.item.t })) {
@@ -1064,12 +1139,10 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
         listening = null;
         mic.classList.remove('live');
         if (!guesses.length) { status.textContent = t('heardNothing'); return; }
-        const said = prompt ?? (answerIt ? '' : step.item.en);
-        // A detail of the learner's own life (About me) may stand in for the item's (ES-1).
-        const about = OWN_EX.includes(step.ex) ? aboutMe(answerIt ? (step.accept || step.replies || []) : [step.item], course, session.me, guesses) : null;
-        const heardTargets = about?.targets.length ? [...targets, ...about.targets] : targets;
-        const lifeOpts = { anyNumber: anyNumber || !!about?.anyNumber, slots: answerIt || !!about?.slots };
-        const r = checkSpoken(guesses, heardTargets, course.lang, course.lexicon, { pronouns, prompt: said, anyNumber: lifeOpts.anyNumber, ownName: !step.item.x, slots: lifeOpts.slots });
+        // (About me: gradeSpoken)
+        const { r, targets: heardTargets, opts: heardOpts } = gradeSpoken({
+          course, item: step.item, ex: step.ex, guesses, listed: targets, me: session.me, pronouns, anyNumber, answerIt, prompt, accept: step.accept || step.replies || [],
+        });
         // A drill said as it started (heard as its starting sentence).
         const drill = step.ex === 'transform';
         const unchanged = drill && !r.ok && checkSpoken([r.heard], [step.item.from], course.lang, course.lexicon, { pronouns, prompt: '', ownName: !step.item.x }).ok;
@@ -1110,7 +1183,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
         const slow = timed && r.ok && !step.spokenOnce && (firstSound || tapped) - step.shownAt > SLOW_MS;
         // The grader's line for what was heard: a polite word added to a right answer, or a sound the
         // language tells apart that was missed (caro for carro).
-        const g = r.heard ? checkTyped(r.heard, heardTargets, { lang: course.lang, lexicon: course.lexicon, typos: false, pronouns, prompt: said, anyNumber: lifeOpts.anyNumber, ownName: !step.item.x, slots: lifeOpts.slots }) : {};
+        const g = r.heard ? checkTyped(r.heard, heardTargets, { lang: course.lang, lexicon: course.lexicon, typos: false, ...heardOpts }) : {};
         feedback({ correct: r.ok, rating: r.ok ? (step.spokenOnce || step.peeked || slow ? 2 : 3) : 1, input: r.heard, spoken: !answerIt, answerIt, heardIt: answerIt, slow, why: r.ok ? null : unchanged ? { en: t('drillSame'), he: t('drillSame') } : g.why, note: r.ok ? g.note : null, unchanged });
       }).catch((e) => {
         if (listening !== mine) return;
@@ -1231,7 +1304,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
         }
       }
     }
-    if (item.n && noteFits({ course, correct, typedAnswer, diff: d, why })) rows.push(h('div.note', rich(item.n[ui], course)));
+    if (item.n && noteFits({ course, ex: current.ex, correct, typedAnswer, diff: d, why, input, target: item.t })) rows.push(h('div.note', rich(item.n[ui], course)));
 
     const rule = h('div.fb-rule', { hidden: true });
     const extra = h('div.fb-extra');
@@ -1247,7 +1320,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     } else {
       pending = commit;
       const side = [];
-      const overrulable = canOverrule({ course, correct, gaveUp, saidOther, unchanged, typedAnswer, spoken, answerIt, input });
+      const overrulable = canOverrule({ course, ex: current.ex, correct, gaveUp, saidOther, unchanged, typedAnswer, spoken, answerIt, input });
       commit.settled = !overrulable;
       if (overrulable) {
         const b = h('button.btn.link', {

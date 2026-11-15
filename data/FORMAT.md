@@ -51,7 +51,10 @@ export default {
   - `me: 'city' | 'job' | 'age'` — the item holds a detail of the learner's own life ("Vivo en Tel Aviv."): any
     city, job or age the learner says in its place is right, as a name is in place of "Dani", when the sentence is
     written or said from its meaning (or answers a heard question); never in a dictation or a gap. A city is any
-    place (written as a name); an age, any number; a job is the sentence's **last word** ("Soy ingeniero."), which
+    place (written as a name); where the grader finds no place in the sentence, the city is the name right after a
+    place word (in, nach, aus, à, a, en, em, de, di, da, no, na) — one word, words joined by a hyphen, or Tel Aviv —
+    so write the city there, and never as a run of capitalised words that includes a German noun ("in Berlin
+    Freunde": Berlin is the city). An age is any number; a job is the sentence's **last word** ("Soy ingeniero."), which
     may be the job in About me (written in the course's script), a job of the app's list in either gender (`JOBS` in
     `js/views/session.js`: "Soy profesora." for "Soy ingeniero.", taught or not), or any other word that is no word
     of the course and no misspelling of one ("Ich bin müde." stays wrong). In Italian an age may be an elided ten

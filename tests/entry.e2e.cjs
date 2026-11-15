@@ -855,8 +855,8 @@ async function firstRun(browser, { ui }) {
 
 // A checkpoint taken from the course map: the minutes' tasks with all their questions (ES-m3), "Back to Progress"
 // to Progress, in the checkpoint's place (ES-m5).
-async function checkpointBack(browser, { ui }) {
-  const L = `checkpoint ${ui}`;
+async function checkpointBack(browser, { ui, from = 'course' }) {
+  const L = `checkpoint ${ui} from ${from}`;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${L}: page error: ${e.message}`));
@@ -867,8 +867,14 @@ async function checkpointBack(browser, { ui }) {
   await page.evaluate(() => { const st = JSON.parse(localStorage.getItem('daber.v1')); st.settings.audio = false; localStorage.setItem('daber.v1', JSON.stringify(st)); });
   await page.reload();
   await page.locator('.hero').waitFor();
-  await nav(page, '#/course');
-  await page.locator('.units a[data-checkpoint="2"]').click();
+  if (from === 'course') {
+    await nav(page, '#/course');
+    await page.locator('.units a[data-checkpoint="2"]').click();
+  } else {
+    await nav(page, '#/progress');
+    await page.locator('.page h1').first().waitFor();
+    await nav(page, '#/checkpoint?n=2');
+  }
   await page.locator('.cp-run').waitFor();
   const qs = await page.evaluate(async () => {
     const { COURSES } = await import('./js/courses.js');
@@ -896,10 +902,12 @@ async function checkpointBack(browser, { ui }) {
   await page.locator('.page h1').first().waitFor();
   const minutes = seen.map((x) => x.n);
   check(minutes.length === qs.length && minutes.every((n, i) => n === qs[i]), `${L}: the minutes' questions on screen ${JSON.stringify(minutes)}, their cards have ${JSON.stringify(qs)}`);
-  // the checkpoint is gone from the history: Back leads to the course map, not into the checkpoint again
+  // the checkpoint is gone from the history: Back leads to where Progress or the map was opened from, never into
+  // the checkpoint again, nor to a second Progress
   await page.goBack();
   await page.waitForTimeout(200);
-  check(!page.url().includes('checkpoint'), `${L}: Back from Progress reopened the checkpoint (${page.url()})`);
+  check(!page.url().includes('checkpoint') && !page.url().endsWith('#/progress'), `${L}: Back from Progress led to ${page.url()}`);
+  check(page.url().endsWith(from === 'course' ? '#/course' : '#/'), `${L}: Back from Progress led to ${page.url()}, not ${from === 'course' ? 'the course map' : 'Home'}`);
   await ctx.close();
 }
 
@@ -939,7 +947,7 @@ async function literacy(browser) {
     await run(browser, { ui: 'en', theme: 'light' });
     await run(browser, { ui: 'he', theme: 'dark' });
     await literacy(browser);
-    for (const ui of ['en', 'he']) { await firstRun(browser, { ui }); await checkpointBack(browser, { ui }); }
+    for (const ui of ['en', 'he']) { await firstRun(browser, { ui }); await checkpointBack(browser, { ui, from: ui === 'en' ? 'course' : 'progress' }); }
     for (const [ui, theme] of [['en', 'light'], ['he', 'dark'], ['en', 'dark'], ['he', 'light']]) await screens(browser, { ui, theme });
   } catch (e) {
     errors.push('crashed: ' + (e.stack || e.message));

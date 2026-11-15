@@ -180,10 +180,11 @@ export default [
         accept: [
           'pt09:pode_repetir',
           'pt09:como',
-          { t: 'Como? Quanto é?', alt: ['Desculpa, quanto é?', 'Quanto?', 'Como? Quanto custa?', 'Desculpa, quanto custa?', 'Quanto é?', 'Como é?', 'Desculpa, pode repetir?', 'Desculpa, não entendi.', 'Desculpa, como?', 'Oi? Quanto é?', 'Quanto é, por favor?', 'Desculpa, quanto?', 'Não entendi. Quanto é?', 'Pode repetir, por favor? Quanto é?'] },
+          // (the model: Desculpa from pt31, quanto é from pt06 — the scene opens before pt09's Como? and Pode repetir?)
+          { t: 'Desculpa, quanto é?', alt: ['Como? Quanto é?', 'Quanto?', 'Como? Quanto custa?', 'Desculpa, quanto custa?', 'Quanto é?', 'Como é?', 'Desculpa, pode repetir?', 'Desculpa, não entendi.', 'Desculpa, como?', 'Oi? Quanto é?', 'Quanto é, por favor?', 'Desculpa, quanto?', 'Não entendi. Quanto é?', 'Pode repetir, por favor? Quanto é?'] },
           'pt06:quanto_custa',
         ],
-        model: 'Como? Quanto é?',
+        model: 'Desculpa, quanto é?',
       },
       {
         app: ['Nove reais.', 'Oito reais.'],

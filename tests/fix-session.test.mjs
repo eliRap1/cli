@@ -20,30 +20,19 @@ import * as S from '../js/views/session.js';
 const read = (f) => fs.readFileSync(f, 'utf8');
 const session = read('js/views/session.js');
 
-// A written answer graded as the session grades one written from its meaning (session.js typed(): About me, and
-// the word-order rule of the spelling course).
+// A written answer graded by the session's own grading (session.js gradeTyped, which typed() calls), with the
+// answers each exercise lists (session.js step()): written from its meaning, or a dictation.
 function typedAnswer(cid, input, me = {}, ex = 'produce') {
   const course = COURSES[cid.slice(0, 2)];
   const item = course.byId[cid];
-  const about = ['produce', 'speak', 'answer-it'].includes(ex) ? S.aboutMe([item], course, me, [input]) : { slots: false, anyNumber: false, targets: [] };
-  const opts = { lang: course.lang, strict: false, lexicon: course.lexicon, typos: !course.script, pronouns: ex !== 'dictation', prompt: item.en, anyNumber: about.anyNumber, ownName: !item.x, slots: about.slots, hyphens: true };
-  const targets = [item.t, ...item.alt, ...about.targets];
-  const punct = course.script ? { course, unit: item.unit } : null;
-  let r = checkTyped(input, targets, { ...opts, punct });
-  if (course.script && r.result === 'wrong') {
-    const re = S.reordered(input, targets, course);
-    const again = re ? checkTyped(input, [re.text], { ...opts, punct }) : null;
-    if (again && again.result !== 'wrong') r = { ...again, note: S.orderNote(re.model) };
-  }
-  return r;
+  const listed = ex === 'dictation' ? [item.t, ...(item.hom || [])] : [item.t, ...item.alt];
+  return S.gradeTyped({ course, item, ex, input, listed, me, pronouns: ex !== 'dictation' }).r;
 }
-// …and said (session.js speakEx).
+// …and said (session.js gradeSpoken, which speakEx() calls; a sentence said from its meaning).
 function spokenAnswer(cid, said, me = {}) {
   const course = COURSES[cid.slice(0, 2)];
   const item = course.byId[cid];
-  const about = S.aboutMe([item], course, me, [said]);
-  return checkSpoken([said], [item.t, ...item.alt, ...(item.hom || []), ...about.targets], course.lang, course.lexicon,
-    { prompt: item.en, anyNumber: about.anyNumber, ownName: true, slots: about.slots });
+  return S.gradeSpoken({ course, item, ex: 'speak', guesses: [said], listed: [item.t, ...item.alt, ...(item.hom || [])], me }).r;
 }
 
 // ── 1. About me is graded (ES-1) ─────────────────────────────────────────────
@@ -66,6 +55,18 @@ test('About me: a city the grader knows as no slot (fr29 "à Haïfa", "à Tel-Av
   assert.notEqual(typedAnswer('fr29:avant_je_travaillais_a_tel_aviv', 'Avant, je travaillais à Jérusalem.').result, 'wrong');
   assert.notEqual(typedAnswer('fr29:quand_j_etais_petite', "Quand j'étais petite, j'habitais à Netanya.").result, 'wrong');
   assert.ok(spokenAnswer('fr29:avant_je_travaillais_a_tel_aviv', 'avant je travaillais à haïfa').ok);
+});
+
+test('About me: the city is the name after a place word, never a noun after it (de32 "in Berlin Freunde")', () => {
+  // (review: "Berlin Freunde" was taken for the city, and an answer without Freunde was right)
+  const de32 = 'de32:weil_ich_freunde_in_berlin_habe';
+  assert.deepEqual(S.aboutMe([COURSES.de.byId[de32]], COURSES.de, {}, []).targets, ['Weil ich in Tel Aviv Freunde habe.']);
+  for (const s of ['Weil ich in Haifa habe.', 'Weil ich in Tel Aviv habe.', 'Weil ich in Kino Freunde habe.', 'Weil ich in Berln Freunde habe.']) {
+    assert.equal(typedAnswer(de32, s).result, 'wrong', s);
+  }
+  assert.ok(!spokenAnswer(de32, 'Weil ich in Haifa habe').ok);
+  for (const s of ['Weil ich Freunde in Haifa habe.', 'Weil ich in Haifa Freunde habe.']) assert.notEqual(typedAnswer(de32, s).result, 'wrong', s);
+  assert.ok(spokenAnswer(de32, 'Weil ich in Haifa Freunde habe').ok);
 });
 
 test('About me: any age; a job of the learner\'s own, never a word of the course or a misspelling', () => {
@@ -118,10 +119,11 @@ test('About me: an Italian age with its ten elided ("Ho quarant\'anni.") is any 
 test('About me: only where the sentence is the learner\'s own (written or said from its meaning, or an answer)', () => {
   // a dictation writes what was said: Tel Aviv
   assert.equal(typedAnswer('it13:abito_a_tel_aviv', 'Abito a Haifa.', {}, 'dictation').result, 'wrong');
-  // the session passes About me to both its typed and spoken checks, for those exercises only
+  // the session grades with gradeTyped / gradeSpoken, which take About me into account for those exercises only
   assert.match(session, /const OWN_EX = \['produce', 'speak', 'answer-it'\]/);
-  assert.equal((session.match(/aboutMe\(answerIt \?/g) || []).length, 2, 'typed() and speakEx() both use aboutMe');
-  assert.match(session, /slots: answerIt \|\| !!about\?\.slots/);
+  assert.equal((session.match(/aboutMe\(answerIt \? accept : \[item\]/g) || []).length, 2, 'gradeTyped and gradeSpoken both use aboutMe');
+  assert.match(session, /gradeTyped\(\{\s*course, item: step\.item, ex: step\.ex, input: input\.value, listed,/, 'typed() grades with gradeTyped');
+  assert.match(session, /gradeSpoken\(\{\s*course, item: step\.item, ex: step\.ex, guesses, listed: targets,/, 'speakEx() grades with gradeSpoken');
   // an item without a me mark is not changed
   assert.deepEqual(S.aboutMe([{ t: 'Vivo en Tel Aviv.', alt: [] }], COURSES.es, {}, ['Vivo en Haifa.']), { slots: false, anyNumber: false, targets: [] });
 });
@@ -160,6 +162,8 @@ test('ru16: the model\'s words in another order are right, with a note naming th
   assert.equal(r.result, 'ok');
   assert.equal(r.note.code, 'order');
   assert.ok(r.note.en.includes('[[Что ты делаешь сегодня вечером?]]') && /[א-ת]/.test(r.note.he));
+  assert.equal(typedAnswer('ru09:on_v_shkole', 'В школе он.').result, 'ok', 'a preposition moved with its noun');
+  assert.ok(S.reordered('Сегодня я не могу.', ['Я не могу сегодня.'], COURSES.ru), 'не moved with its verb');
   // a misspelling stays wrong, and so does a missing capital or mark (punctuation counts from ru16)
   assert.equal(typedAnswer('ru16:chto_delaesh_vecherom', 'Что ты сегодня вечером делаеш?').result, 'wrong');
   assert.equal(typedAnswer('ru16:chto_delaesh_vecherom', 'что ты сегодня вечером делаешь').result, 'wrong');
@@ -167,25 +171,56 @@ test('ru16: the model\'s words in another order are right, with a note naming th
   assert.equal(S.reordered('Что ты вечером делаешь?', ['Что ты делаешь сегодня вечером?'], COURSES.ru), null);
 });
 
-test('ru: an answer in words the course has may be overruled ("My answer was right"); a misspelled one may not', () => {
+test('ru: another order never moves не or a preposition away from its word, and is no answer to a dictation', () => {
+  // (review: "Могу не вспомнить." says another thing; "Он школе в." is no Russian)
+  for (const [cid, input] of [
+    ['ru20:ne_mogu_vspomnit', 'Могу не вспомнить.'], ['ru22:ne_mozhet_byt', 'Может не быть!'],
+    ['ru16:ne_mogu_govorit', 'Я могу не сейчас говорить.'], ['ru09:on_v_shkole', 'Он школе в.'],
+    ['ru07:do_svidaniya', 'Свидания до!'], ['ru10:zhivu_v_izraile', 'Я живу Израиле в.'],
+  ]) assert.equal(typedAnswer(cid, input).result, 'wrong', input);
+  // in a dictation the order heard is the answer; in a gap the sentence was given
+  assert.equal(typedAnswer('ru16:chto_delaesh_vecherom', 'Что ты сегодня вечером делаешь?', {}, 'dictation').result, 'wrong', 'dictation');
   const ru = COURSES.ru;
-  const base = { course: ru, correct: false, typedAnswer: true };
-  assert.equal(S.canOverrule({ ...base, input: 'Что ты делаешь вечером сегодня?' }), true);
-  assert.equal(S.canOverrule({ ...base, input: 'Что ты делаеш сегодня вечером?' }), false);
-  assert.equal(S.canOverrule({ ...base, input: 'Папа дома.', gaveUp: true }), false);
-  // other courses as before
-  assert.equal(S.canOverrule({ course: COURSES.es, correct: false, typedAnswer: true, input: 'Holla' }), true);
-  assert.equal(S.canOverrule({ course: COURSES.es, correct: true, typedAnswer: true, input: 'Hola' }), false);
+  const item = ru.byId['ru16:chto_delaesh_vecherom'];
+  assert.equal(S.gradeTyped({ course: ru, item, ex: 'cloze', input: 'Что ты сегодня вечером делаешь?', listed: [item.t], gap: 'делаешь' }).r.result, 'wrong', 'a whole sentence in a gap');
+  assert.match(session, /if \(course\.script && ex === 'produce' && r\.result === 'wrong'/);
 });
 
-test('ru: the item\'s spelling note only when a word was misspelled', () => {
+test('ru: "My answer was right" only for a sentence written from its meaning in words the course has, spelled as it spells them', () => {
   const ru = COURSES.ru;
-  const order = diffWords('Что ты сегодня вечером делаешь?', 'Что ты делаешь сегодня вечером?', 'ru', { strict: true });
-  assert.equal(S.noteFits({ course: ru, correct: false, typedAnswer: true, diff: order, why: [] }), false, 'another order: no spelling note');
-  const slip = diffWords('Папа дама, он спит.', 'Папа дома, он спит.', 'ru', { strict: true });
-  assert.equal(S.noteFits({ course: ru, correct: false, typedAnswer: true, diff: slip, why: [] }), true);
-  assert.equal(S.noteFits({ course: ru, correct: true, typedAnswer: true, diff: null }), true, 'a right answer keeps its note');
-  assert.equal(S.noteFits({ course: COURSES.es, correct: false, typedAnswer: true, diff: order }), true, 'other courses: always');
+  const base = { course: ru, ex: 'produce', correct: false, typedAnswer: true };
+  assert.equal(S.canOverrule({ ...base, input: 'Что ты делаешь вечером сегодня?' }), true);
+  assert.equal(S.canOverrule({ ...base, input: 'Я с Аней дома.' }), true, 'a name of the course');
+  assert.equal(S.canOverrule({ ...base, input: 'Что ты делаеш сегодня вечером?' }), false);
+  // two letters off is no name of the learner's own (review: allKnown takes one unknown word as a name)
+  for (const input of ['Мне очень харашо.', 'Дай мне, пажалуста, чай.', 'Я сиводня дома.', 'Я хочу малако.', 'Я пью малако.']) {
+    assert.equal(S.canOverrule({ ...base, input }), false, input);
+  }
+  // not in a dictation, a gap or a drill, where the words were given
+  for (const ex of ['dictation', 'cloze', 'transform']) assert.equal(S.canOverrule({ ...base, ex, input: 'Что ты делаешь вечером сегодня?' }), false, ex);
+  assert.equal(S.canOverrule({ ...base, input: 'Папа дома.', gaveUp: true }), false);
+  // reading aloud can still be misheard; other courses as before
+  assert.equal(S.canOverrule({ course: ru, ex: 'read-aloud', correct: false, spoken: true, input: 'Папа дама' }), true);
+  assert.equal(S.canOverrule({ course: COURSES.es, ex: 'dictation', correct: false, typedAnswer: true, input: 'Holla' }), true);
+  assert.equal(S.canOverrule({ course: COURSES.es, correct: true, typedAnswer: true, input: 'Hola' }), false);
+  assert.match(session, /canOverrule\(\{ course, ex: current\.ex,/);
+});
+
+test('ru: the item\'s spelling note under a wrong written answer: shown for a misspelling or words run together, not for another order', () => {
+  const ru = COURSES.ru;
+  const fits = (input, target, ex = 'produce', why = []) => S.noteFits({ course: ru, ex, correct: false, typedAnswer: true, diff: diffWords(input, target, 'ru', { strict: true }), why, input, target });
+  assert.equal(fits('Что ты сегодня вечером делаешь?', 'Что ты делаешь сегодня вечером?'), false, 'another order: no spelling note');
+  assert.equal(fits('Папа дама, он спит.', 'Папа дома, он спит.'), true);
+  assert.equal(fits('Что ты сегодня вечером делаеш?', 'Что ты делаешь сегодня вечером?'), true, 'another order with a misspelling');
+  assert.equal(fits('Могу не вспомнить.', 'Не могу вспомнить.'), false, 'the same words, moved');
+  // words run together or split (review: the note that explains exactly this was hidden)
+  for (const [input, target] of [['Незнаю.', 'Не знаю.'], ['Он вшколе.', 'Он в школе.'], ['Я смамой.', 'Я с мамой.'], ['Я смамай.', 'Я с мамой.'], ['Кто то пришёл.', 'Кто-то пришёл.']]) {
+    assert.equal(fits(input, target), true, input);
+  }
+  assert.equal(fits('Что ты сегодня вечером делаешь?', 'Что ты делаешь сегодня вечером?', 'dictation'), true, 'a dictation: always');
+  assert.equal(S.noteFits({ course: ru, ex: 'produce', correct: true, typedAnswer: true, diff: null }), true, 'a right answer keeps its note');
+  assert.equal(S.noteFits({ course: COURSES.es, ex: 'produce', correct: false, typedAnswer: true, diff: diffWords('b a', 'a b', 'es') }), true, 'other courses: always');
+  assert.match(session, /noteFits\(\{ course, ex: current\.ex, correct, typedAnswer, diff: d, why, input, target: item\.t \}\)/);
 });
 
 // ── 5. Reply spelling feedback (RU-3) ───────────────────────────────────────
@@ -198,13 +233,24 @@ test('ru03 reply "Папа дама, он спит.": compared with the closest 
   assert.ok(c.diff.input.find((w) => w.w === 'дама,').letters, 'the letter that differs is marked');
   assert.deepEqual(c.flags, [{ typed: 'дама', word: 'дома' }]);
   assert.ok(c.slips.length >= 1 && c.slips.every((s) => s.text.en && s.text.he), 'the rule the slip breaks');
-  // an answer far from every model: no comparison, still the words to check
+  assert.deepEqual(S.replyCheck('Нет, мне харашо. Окно закрыто, спасибо!', ru.unitById.ru07.reply.models, ru, { unit: 'ru07' }).flags, [{ typed: 'харашо', word: 'хорошо' }]);
+  // an answer far from every model: no comparison
   const far = S.replyCheck('Не знаю, где папа. Может, в магазине?', ru.unitById.ru03.reply.models, ru, { unit: 'ru03' });
   assert.equal(far.model, null);
   assert.equal(S.replyCheck('', ru.unitById.ru03.reply.models, ru), null);
   // the learner still rates the answer (the self-rating buttons stay), and the step uses the check for script courses
   assert.match(session, /course\.script \? replyCheck\(text, models, course/);
   assert.match(session, /t\('freeNo'\)[\s\S]{0,120}t\('freeYes'\)/);
+});
+
+test('reply: a right word the course does not have is never flagged as a misspelling (кошка is no misspelt водка)', () => {
+  const ru = COURSES.ru;
+  const flags = (u, text) => S.replyCheck(text, ru.unitById[u].reply.models, ru, { unit: u }).flags;
+  assert.deepEqual(flags('ru01', 'Там кошка!'), []);
+  assert.deepEqual(flags('ru08', 'Бабушка, я сейчас занята. Позвоню вечером!'), [], 'a woman\'s own form');
+  assert.deepEqual(flags('ru06', 'Я уже рядом, пять минут!'), []);
+  assert.deepEqual(flags('ru18', 'Бабушка готовит ужин и не слышит звонок.'), []);
+  assert.deepEqual(flags('ru13', 'Всё по-старому. Сегодня зайду!'), []);
 });
 
 test('spelling flags: a name of the learner\'s own and words of the course are never flagged', () => {
@@ -225,6 +271,18 @@ test('"Мне нравица." names the -тся rule of ru12', () => {
   const d2 = diffWords('Мне очень нравица.', 'Мне нравится.', 'ru', { strict: true });
   assert.deepEqual(S.slipPairs(d2).map((p) => [p.typed, p.target]), [['нравица.', 'нравится.']]);
   assert.match(session, /explainSlips\(course, slipPairs\(d, item\.st\)/);
+});
+
+test('slip pairs by place: only words that look alike; another word gets no spelling rule', () => {
+  const ru = COURSES.ru;
+  const pairs = (a, b) => S.slipPairs(diffWords(a, b, 'ru', { strict: true })).map((p) => [p.typed, p.target]);
+  assert.deepEqual(pairs('Я хочу чай.', 'Я хочу сок.'), []);
+  assert.deepEqual(explainSlips(ru, S.slipPairs(diffWords('Я хочу чай.', 'Я хочу сок.', 'ru', { strict: true })), { unit: 'ru36' }), [], 'no rule for another word');
+  assert.deepEqual(pairs('Даня пришла с мужем.', 'Она пришла с мужем.'), []);
+  assert.deepEqual(pairs('Сама прочитала письмо.', 'Она прочитала письмо.'), []);
+  // a misspelling far from its word in letters still is one
+  assert.deepEqual(pairs('Я хочу малако.', 'Я хочу молоко.'), [['малако.', 'молоко.']]);
+  assert.deepEqual(pairs('Мне очень харашо.', 'Мне очень хорошо.'), [['харашо.', 'хорошо.']]);
 });
 
 // ── 7. The pronunciation tip (ES-m1) ────────────────────────────────────────

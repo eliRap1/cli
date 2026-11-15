@@ -423,9 +423,11 @@ test('strings: every reference and notebook string in both languages, none taken
 
 test('the hooks of other packages are in the session and the Talk tab', () => {
   const session = fs.readFileSync('js/views/session.js', 'utf8');
-  assert.match(session, /const punct = course\.script \? \{ course, unit: step\.item\.unit \} : null/, 'the commas and capitals check in typed answers');
-  assert.match(session, /checkTyped\(input\.value, targets, \{ \.\.\.opts, punct \}\)/);
-  assert.match(session, /gapPunct\(checkTyped\(input\.value, targets, opts\), step\.item\.t, filled, punct\)/, 'a gap typed alone, in its sentence');
+  // (typed() grades with gradeTyped, review round 2 PKG-4)
+  assert.match(session, /gradeTyped\(\{\s*course, item: step\.item, ex: step\.ex, input: input\.value, listed,/);
+  assert.match(session, /const punct = course\.script \? \{ course, unit: item\.unit \} : null/, 'the commas and capitals check in typed answers');
+  assert.match(session, /checkTyped\(input, targets, \{ \.\.\.opts, punct \}\)/);
+  assert.match(session, /gapPunct\(checkTyped\(input, targets, opts\), item\.t, filled, punct\)/, 'a gap typed alone, in its sentence');
   assert.match(session, /boundarySlips\(course, input, item\.t, \{ unit: item\.unit, hyphens: false \}\)/, 'words run together or apart');
   const talk = fs.readFileSync('js/views/talk.js', 'utf8');
   assert.match(talk, /sayCard\(course, cs\),\s*kitCard\(course\),\s*aiCard\(\)/, 'the kit card between "Say it your way" and the tutor');

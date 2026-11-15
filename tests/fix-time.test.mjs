@@ -328,7 +328,7 @@ test('reading speed (RU-5): the reading screen records after the questions; the 
   const stopAt = screen.indexOf('function stopReading'), resultAt = screen.indexOf('function result(total)');
   assert.ok(stopAt > 0 && resultAt > stopAt);
   assert.doesNotMatch(screen.slice(stopAt, screen.indexOf('function question(')), /recordRun/, 'not when "Done" is tapped');
-  assert.match(screen.slice(resultAt, resultAt + 400), /recordRun\(cs, src\.id, \{ words, ms: readMs, re: again, level: R\.levelOf\(src\), correct, total \}\)/);
+  assert.match(screen.slice(resultAt, resultAt + 400), /recordRun\(cs, src\.id, \{ words, ms: readMs, level: R\.levelOf\(src\), correct, total \}\)/);
   const listen = fs.readFileSync(new URL('../js/views/listen.js', import.meta.url), 'utf8');
   assert.match(listen, /const timed = reads && kind !== 'read';/);
   assert.match(listen, /readRun\(total\);\n {4}if \(kind === 'listen'\)/);

@@ -11,7 +11,9 @@
 // And a word ladder: eight words of growing length, read in syllables first (пра-ви-тель-ство), then whole.
 //
 // Stored per course: cs.ext.reading = { runs: { textId: [{ ts, wpm, words, ms, re? }] }, ladder: { n, ts } } — re: 1
-// on a run of a text read before (a re-read), which says more about the text than about the reader (RU-5).
+// on every run of a text after the first one timed (a re-read), which says more about the text than about the
+// reader (RU-5). (A text read in a session before timing began there is timed the first time all the same: a
+// learner far into the course has read most texts, and would otherwise have no speed at all.)
 
 import { words as wordsOf } from './grade.js';
 import { registerSanitizer, sanitizer } from './registry.js';
@@ -89,10 +91,11 @@ export const bestWpm = (cs, id) => runsOf(cs, id).reduce((m, r) => Math.max(m, r
 export const lastRun = (cs, id) => runsOf(cs, id).slice(-1)[0] || null;
 
 // A silent read is done and its questions answered: kept when believable and understood (RU-5: recorded after
-// the questions, not before them). re: the text was read before (a re-read: kept apart from the speed now);
-// level: the text's (levelOf); correct, total: the questions (or the "Did you follow it?" answer, 1 of 1);
-// without them (null) nothing is checked. Returns { wpm, kept, why ('quick' | 'understood' | null: why it was
-// not kept), prev (the last run before, or null), best (before this one), band }.
+// the questions, not before them). A run of a text timed before is a re-read (re), kept apart from the speed
+// now; re: true marks one as such in any case. level: the text's (levelOf); correct, total: the questions (or
+// the "Did you follow it?" answer, 1 of 1); without them (null) nothing is checked. Returns { wpm, kept, why
+// ('quick' | 'understood' | null: why it was not kept), prev (the last run before, or null), best (before this
+// one), band }.
 export function recordRun(cs, id, { words, ms, re = false, level = null, correct = null, total = null }, now = Date.now()) {
   const wpm = wpmOf(words, ms);
   const prev = lastRun(cs, id), best = bestWpm(cs, id);
@@ -100,15 +103,14 @@ export function recordRun(cs, id, { words, ms, re = false, level = null, correct
   const kept = !why;
   if (kept) {
     const box = readingBox(cs);
-    // (a text with a run kept already is read again, whatever the caller thought)
     const again = re || (box.runs[id] || []).length > 0;
     box.runs[id] = trimRuns([...(box.runs[id] || []), { ts: now, wpm, words, ms: Math.round(ms), ...(again ? { re: 1 } : {}) }]);
   }
   return { wpm, kept, why, prev, best, band: bandOf(wpm) };
 }
 
-// Kept runs, oldest first: [{ ts, wpm, id, re? }]; the last `n` of them. first: the first reads only (a text
-// read for the first time: what the reader's speed is now, and what the chart shows).
+// Kept runs, oldest first: [{ ts, wpm, id, re? }]; the last `n` of them. first: the first reads only (each
+// text's first timed read: what the reader's speed is now).
 export function history(cs, n = 30, { first = false } = {}) {
   const all = [];
   for (const [id, list] of Object.entries(isObj(cs?.ext?.[PKG]?.runs) ? cs.ext[PKG].runs : {})) for (const r of list) if (!first || !r.re) all.push({ ...r, id });

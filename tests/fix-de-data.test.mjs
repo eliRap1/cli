@@ -84,7 +84,9 @@ test('de-cafe and de-kennenlernen: each model is said with what the unlock units
 test('de-cafe: a coffee and a pizza in one breath or one by one, the bill, a price asked again, a tip, goodbye', () => {
   const sc = scene(de, 'de-cafe');
   // both at once: straight to after the meal; one of them: the waiter asks for the other
-  for (const a of ['Einen Kaffee und eine Pizza, bitte.', 'Ich hätte gern eine Pizza und einen Kaffee.', 'Ein Kaffee und eine Pizza.', 'Guten Tag, ich möchte einen Kaffee und eine Pizza.']) {
+  for (const a of ['Einen Kaffee und eine Pizza, bitte.', 'Ich hätte gern eine Pizza und einen Kaffee.', 'Ein Kaffee und eine Pizza.', 'Guten Tag, ich möchte einen Kaffee und eine Pizza.',
+    // two whole orders, one after the other
+    'Ich möchte einen Kaffee, bitte. Und eine Pizza.', 'Ich möchte einen Kaffee und ich möchte eine Pizza.', 'Ich nehme eine Pizza und ich nehme einen Kaffee.']) {
     const r = typed(de, sc, 0, a);
     assert.ok(r.ok, a);
     assert.equal(nextAfter(sc, 0, r), 3, a);
@@ -99,12 +101,20 @@ test('de-cafe: a coffee and a pizza in one breath or one by one, the bill, a pri
   assert.ok(typed(de, sc, 3, 'Sehr gut, danke. Die Rechnung, bitte.').ok);
   assert.ok(typed(de, sc, 3, 'Ja, sehr gut! Zahlen, bitte.').ok);
   assert.ok(typed(de, sc, 3, 'Die Rechnung, bitte.').ok);
+  // (a plain "good" is as good an answer as "very good")
+  for (const a of ['Gut, danke. Die Rechnung, bitte.', 'Ja, es war gut. Die Rechnung, bitte.', 'Sehr gut, danke. Und die Rechnung, bitte.']) {
+    assert.ok(typed(de, sc, 3, a).ok, a);
+    assert.ok(heard(de, sc, 3, a).ok, `${a} (heard)`);
+  }
   assert.equal(typed(de, sc, 3, 'Sehr gut, danke.').ok, false);
+  assert.equal(typed(de, sc, 3, 'Gut, danke.').ok, false);
   // the fast price: asked again with what de01 and de06 teach
   assert.ok(sc.turns[4].repair);
   for (const a of ['Entschuldigung, wie viel?', 'Wie viel kostet das?', 'Entschuldigung, was kostet das?']) assert.ok(typed(de, sc, 4, a).ok, a);
   // the total with the tip: any amount
-  for (const a of ['Zwölf, bitte.', 'Machen Sie zwölf.', 'Dreizehn, bitte.', 'Stimmt so.']) assert.ok(typed(de, sc, 5, a).ok, a);
+  for (const a of ['Zwölf, bitte.', 'Machen Sie zwölf.', 'Dreizehn, bitte.', 'Stimmt so.', 'Hier, zwölf Euro. Stimmt so.', 'Machen Sie zwölf Euro, bitte.']) assert.ok(typed(de, sc, 5, a).ok, a);
+  // (euro is masculine in Hebrew: twelve euros, שנים־עשר יורו)
+  assert.match(sc.turns[5].task.he, /שנים־עשר יורו/);
   assert.ok(heard(de, sc, 5, 'zwölf bitte').ok);
   // goodbye: Tschüss or the formal Auf Wiedersehen
   for (const a of ['Danke, tschüss!', 'Danke schön, auf Wiedersehen!', 'Auf Wiedersehen!', 'Danke, Ihnen auch!']) assert.ok(typed(de, sc, 6, a).ok, a);
@@ -113,7 +123,14 @@ test('de-cafe: a coffee and a pizza in one breath or one by one, the bill, a pri
 test('de-kennenlernen: fine and asking back, a name and a place of the learner\'s own, asking again, "Ich lerne Deutsch"', () => {
   const sc = scene(de, 'de-kennenlernen');
   // asking back: she answers it; not asking back: she does not
-  for (const a of ['Gut, danke! Und dir?', 'Mir geht es gut. Und dir?', 'Sehr gut, und du?']) assert.equal(nextAfter(sc, 0, typed(de, sc, 0, a)), 1, a);
+  // (the full "Wie geht es dir?" that de03 teaches as well as the short one)
+  for (const a of ['Gut, danke! Und dir?', 'Mir geht es gut. Und dir?', 'Sehr gut, und du?', 'Gut, danke. Und wie geht es dir?', 'Mir geht es gut. Und wie geht es dir?',
+    'Danke, mir geht es gut. Wie geht es dir?']) {
+    const r = typed(de, sc, 0, a);
+    assert.ok(r.ok, a);
+    assert.equal(nextAfter(sc, 0, r), 1, a);
+    assert.equal(nextAfter(sc, 0, heard(de, sc, 0, a)), 1, `${a} (heard)`);
+  }
   for (const a of ['Gut, danke.', 'Mir geht\'s gut.', 'Sehr gut.']) assert.equal(nextAfter(sc, 0, typed(de, sc, 0, a)), 2, a);
   assert.equal(nextAfter(sc, 0, heard(de, sc, 0, 'gut danke und dir')), 1);
   for (const at of [1, 2]) {
@@ -123,7 +140,12 @@ test('de-kennenlernen: fine and asking back, a name and a place of the learner\'
       assert.equal(nextAfter(sc, at, r), 3, a);
     }
   }
-  for (const a of ['Ich komme aus Israel.', 'Aus Haifa.', 'Ich bin aus Israel. Und du?']) assert.ok(typed(de, sc, 3, a).ok, a);
+  // (asking back with de02's own question, or with a "Freut mich!" first)
+  for (const a of ['Ich komme aus Israel.', 'Aus Haifa.', 'Ich bin aus Israel. Und du?', 'Ich komme aus Israel. Woher kommst du?', 'Aus Israel. Und woher kommst du?',
+    'Freut mich! Ich komme aus Israel.']) {
+    assert.ok(typed(de, sc, 3, a).ok, a);
+    assert.ok(heard(de, sc, 3, a).ok, `${a} (heard)`);
+  }
   assert.ok(typed(de, sc, 4, 'Entschuldigung, langsamer, bitte.').ok);
   for (const a of ['Danke! Ich lerne Deutsch.', 'Danke, ich spreche ein bisschen Deutsch.', 'Ich lerne Deutsch.']) assert.ok(typed(de, sc, 5, a).ok, a);
   assert.equal(typed(de, sc, 5, 'Danke!').ok, false, 'the thanks alone says nothing about learning German');
@@ -155,9 +177,19 @@ test('the closings of de-zug, de-termin and de-arzt: Auf Wiedersehen face to fac
   const at = closing(termin);
   assert.equal(at, termin.turns.length - 1);
   for (const a of ['Auf Wiederhören!', 'Danke schön, auf Wiederhören!', 'Danke schön, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Ja, kein Problem. Vielen Dank! Auf Wiederhören!',
-    'Alles klar. Danke schön! Auf Wiedersehen!', 'Ja, kein Problem. Vielen Dank! Tschüss!']) assert.ok(typed(de, termin, at, a).ok, `de-termin: ${a}`);
+    'Alles klar. Danke schön! Auf Wiedersehen!', 'Ja, kein Problem. Vielen Dank! Tschüss!', 'Danke, tschüss!', 'Vielen Dank! Tschüss!', 'Tschüss!']) assert.ok(typed(de, termin, at, a).ok, `de-termin: ${a}`);
   assert.equal(termin.turns[at].model, 'Ja, kein Problem. Vielen Dank! Auf Wiederhören!');
   for (const sc of [zug, termin, arzt]) assert.ok(heard(de, sc, closing(sc), sc.turns[closing(sc)].model).ok, sc.id);
+});
+
+// The joined "thanks + Auf Wiederhören" at a counter is taken by the course's shared goodbyes (js/scenes.js
+// CLOSING_UNITS.de lists de31): the phone's goodbye leaves that list in PKG-1's file (de: ['de01', 'de16']).
+test('face to face, "Danke, auf Wiederhören!" is not taken either', { todo: 'PKG-1: js/scenes.js CLOSING_UNITS.de without de31' }, () => {
+  const closing = (sc) => sc.turns.findIndex((tu) => /say goodbye/i.test(tu.task.en));
+  for (const id of ['de-zug', 'de-arzt']) {
+    const sc = scene(de, id);
+    for (const a of ['Danke, auf Wiederhören!', 'Vielen Dank! Auf Wiederhören!']) assert.equal(typed(de, sc, closing(sc), a).ok, false, `${id}: ${a}`);
+  }
 });
 
 // ── drill cues (DF-m7) and the German Hebrew ────────────────────────────────────────────────────────────────────
@@ -182,7 +214,7 @@ test('German Hebrew: unit titles that fit anyone, and a feminine prompt where a 
 });
 
 // ── travel tracks and scene unlocks (IP-1, IP-2, DF-m6, KNOWN #6) ───────────────────────────────────────────────
-test('travel tracks: in course order, each unit once; de14 after de12, it17/it18 and pt17/pt18 on them', () => {
+test('travel tracks: in course order, each unit once; de14 after de12, it16–it18 and pt17/pt18 on them', () => {
   for (const id of ['fr', 'it', 'pt', 'de']) {
     const at = (u) => COURSES[id].units.findIndex((x) => x.id === u);
     const list = TRACKS[id].travel;
@@ -192,17 +224,41 @@ test('travel tracks: in course order, each unit once; de14 after de12, it17/it18
   }
   const de2 = TRACKS.de.travel;
   assert.equal(de2[de2.indexOf('de12') + 1], 'de14');
-  for (const [id, units] of [['it', ['it17', 'it18']], ['pt', ['pt17', 'pt18']]]) {
+  for (const [id, units] of [['it', ['it16', 'it17', 'it18']], ['pt', ['pt17', 'pt18']]]) {
     for (const u of units) assert.ok(TRACKS[id].travel.includes(u), `${id}: ${u}`);
   }
+  // (it16 before it17: it17's conversation asks "Ti piace ballare?")
+  assert.equal(TRACKS.it.travel[TRACKS.it.travel.indexOf('it17') - 1], 'it16');
   // the Spanish list stays the roadmap's (tests/kit.test.mjs)
   assert.deepEqual(TRACKS.es.travel, ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46', 'es59']);
+});
+
+test('travel tracks: each unit\'s conversation is at least nine words in ten known when it comes on the track', () => {
+  // (known as tools/known.mjs counts: the items of the track's units so far, the conversations before, the course's
+  // international words and the speakers' names)
+  for (const id of ['fr', 'it', 'pt', 'de']) {
+    const c = COURSES[id];
+    const known = intlOf(c), names = new Set([...castOf(c), STAND_IN.toLowerCase()]);
+    for (const u of TRACKS[id].travel) {
+      const unit = c.unitById[u];
+      for (const it of unit.items) if (it.k !== 'l') for (const s of [it.t, ...(it.alt || []), ...(it.hom || [])]) words(s, c.lang).split(' ').forEach((w) => w && known.add(w));
+      const lines = (unit.story?.lines || []).map((l) => l.t);
+      const total = lines.reduce((n, l) => n + words(l, c.lang).split(' ').filter(Boolean).length, 0);
+      const { unknown } = unknownIn(c, lines.join(' '), known, names);
+      assert.ok(!total || unknown.length / total <= 0.1, `${u}: ${unknown.length} of ${total} unknown (${[...new Set(unknown)].join(', ')})`);
+      for (const l of lines) words(l, c.lang).split(' ').forEach((w) => w && known.add(w));
+    }
+  }
 });
 
 test('scene unlocks: it and pt have a scene from unit 7, and the shop, market and phone scenes open on the travel track', () => {
   const it = COURSES.it, pt = COURSES.pt, fr = COURSES.fr;
   assert.deepEqual(scene(it, 'it-bar').unlock, ['it04', 'it06']);
   assert.deepEqual(scene(pt, 'pt-lanchonete').unlock, ['pt04', 'pt06', 'pt31']);
+  // (its repair model asks again with pt31's Desculpa, as it-bar's does without it09's Scusi: pt09's Como? comes later)
+  const lanch = scene(pt, 'pt-lanchonete'), rep = lanch.turns.findIndex((tu) => tu.repair);
+  assert.equal(lanch.turns[rep].model, 'Desculpa, quanto é?');
+  assert.ok(heard(pt, lanch, rep, lanch.turns[rep].model).ok);
   assert.ok(!scene(it, 'it-alimentari').unlock.includes('it17'));
   assert.ok(!scene(pt, 'pt-feira').unlock.includes('pt17'));
   assert.ok(!scene(it, 'it-telefono').unlock.some((u) => u === 'it13' || u === 'it27'));

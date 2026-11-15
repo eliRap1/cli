@@ -51,9 +51,10 @@ function clock(courseId, cap) {
 }
 
 // ── The speed chart ──────────────────────────────────────────────────────────
-// Each kept read as a dot, joined in order, against the three bands (60 · 120 · 180 words a minute). Drawn
-// left to right in both interfaces (time runs that way on every chart in the app); the colours are the
-// :root tokens, through classes, so dark mode needs nothing of its own.
+// Each kept read as a dot, in order, against the three bands (60 · 120 · 180 words a minute); the first reads
+// of texts joined — the speed now — and a text read again a dot of its own, muted and not joined (RU-5: a text
+// read again goes faster because it is known). Drawn left to right in both interfaces (time runs that way on
+// every chart in the app); the colours are the :root tokens, so dark mode needs nothing of its own.
 function speedChart(runs) {
   const W = 320, H = 150, padL = 8, padR = 42, padT = 14, padB = 12;
   const top = Math.max(200, ...runs.map((r) => r.wpm + 20));
@@ -66,16 +67,20 @@ function speedChart(runs) {
     if (text != null) n.textContent = text;
     return n;
   };
-  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'rd-chart', role: 'img', 'aria-label': t('rdChartLabel', { n: runs.length, last: runs.at(-1)?.wpm ?? 0, best: Math.max(0, ...runs.map((r) => r.wpm)) }) });
+  // (the speed now: the first reads; their last one is the dot marked and labelled)
+  const firsts = runs.map((r, i) => ({ r, i })).filter(({ r }) => !r.re);
+  const lastAt = firsts.at(-1)?.i ?? -1;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'rd-chart', role: 'img', 'aria-label': t('rdChartLabel', { n: runs.length, last: firsts.at(-1)?.r.wpm ?? 0, best: Math.max(0, ...firsts.map(({ r }) => r.wpm)) }) });
   for (const b of R.BANDS) {
     svg.append(el('line', { x1: padL, x2: W - padR, y1: y(b), y2: y(b), class: 'rd-band' }));
     svg.append(el('text', { x: W - padR + 10, y: y(b) + 4, class: 'rd-band-label' }, String(b)));
   }
   svg.append(el('line', { x1: padL, x2: W - padR, y1: y(0), y2: y(0), class: 'rd-axis' }));
-  if (runs.length > 1) svg.append(el('polyline', { points: runs.map((r, i) => `${x(i)},${y(r.wpm)}`).join(' '), class: 'rd-line' }));
-  runs.forEach((r, i) => svg.append(el('circle', { cx: x(i), cy: y(r.wpm), r: i === runs.length - 1 ? 4.5 : 3, class: i === runs.length - 1 ? 'rd-dot last' : 'rd-dot' })));
-  const last = runs.at(-1);
-  if (last) svg.append(el('text', { x: Math.min(x(runs.length - 1), W - padR - 6), y: Math.max(12, y(last.wpm) - 9), class: 'rd-last', 'text-anchor': 'middle' }, String(last.wpm)));
+  if (firsts.length > 1) svg.append(el('polyline', { points: firsts.map(({ r, i }) => `${x(i)},${y(r.wpm)}`).join(' '), class: 'rd-line' }));
+  runs.forEach((r, i) => svg.append(el('circle', r.re
+    ? { cx: x(i), cy: y(r.wpm), r: 3, class: 'rd-dot re', style: 'stroke: var(--muted); stroke-dasharray: 2 2' }
+    : { cx: x(i), cy: y(r.wpm), r: i === lastAt ? 4.5 : 3, class: i === lastAt ? 'rd-dot last' : 'rd-dot' })));
+  if (lastAt >= 0) svg.append(el('text', { x: Math.min(x(lastAt), W - padR - 6), y: Math.max(12, y(runs[lastAt].wpm) - 9), class: 'rd-last', 'text-anchor': 'middle' }, String(runs[lastAt].wpm)));
   return h('div.rd-chart-wrap', { dir: 'ltr' }, svg);
 }
 
@@ -90,9 +95,9 @@ function readingView() {
   L.syncCards(course, cs);
   const now = Date.now();
   const list = R.readingList(course, cs, now);
-  // The speed now and its chart are first reads (RU-5): a text read again goes faster because it is known, so
-  // what reading again gains is a line of its own.
-  const runs = R.history(cs, 30, { first: true });
+  // The speed now is first reads (RU-5): a text read again goes faster because it is known, so it is a dot of
+  // its own on the chart, and what reading again gains a line of its own.
+  const runs = R.history(cs, 30);
   const current = R.currentWpm(cs);
   const gain = R.rereadGain(cs);
 
@@ -100,7 +105,7 @@ function readingView() {
     h('h2', t('rdSpeedTitle')),
     runs.length
       ? [h('div.rd-now', h('span.rd-num', String(current)), h('span.rd-unit', t('rdWpm')), h('span.rd-band-name', t(BAND_KEYS[R.bandOf(current)]))), speedChart(runs),
-        gain.texts && STRINGS[GAIN] ? h('p.rd-reread', t(GAIN, { n: gain.wpm, k: gain.texts })) : null,
+        gain.texts && gain.wpm > 0 && STRINGS[GAIN] ? h('p.rd-reread', t(GAIN, { n: gain.wpm, k: gain.texts })) : null,
         h('p.hint', t('rdBandsHint'))]
       : h('p.hint', t('rdSpeedEmpty')));
 
@@ -140,8 +145,6 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
   const words = R.wordCount(src.lines, course.lang);
   const meta = L.metaOf(cs, src.id);
   const first = !L.heard(cs, src);
-  // (read before: on this screen, in a session, or timed here already)
-  const again = !first || R.runsOf(cs, src.id).length > 0;
   const qs = L.gistQuestions(src.questions, first ? 0 : meta.q, L.TEXT_QS);
   const voice = castOf(src.lines, course, 1);
   const time = clock(course.id, L.capMs('text', L.estimateMs(course, src, 'text')));
@@ -223,7 +226,7 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
   }
   // 4. The speed, the score, and the text to hear line by line. Leaving rates the text on the schedule.
   function result(total) {
-    run = R.recordRun(cs, src.id, { words, ms: readMs, re: again, level: R.levelOf(src), correct, total });
+    run = R.recordRun(cs, src.id, { words, ms: readMs, level: R.levelOf(src), correct, total });
     save();
     const change = run.kept && run.prev ? run.wpm - run.prev.wpm : null;
     // Not kept: too quick to be a read (a level-1 text: over 250 words a minute), or not understood.

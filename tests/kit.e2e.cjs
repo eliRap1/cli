@@ -4,7 +4,9 @@
 //   · #/me: the fields saved as typed (sanitised), the name shown in a sentence, the tutor switch off by default,
 //     cleared on request;
 //   · #/goal: travel puts the track in cs.track; with a trip date an estimate, one row per daily time, and when a
-//     longer day is needed the button that sets it; another goal restores the course order;
+//     longer day is needed the button that sets it; another goal restores the course order; the estimate is
+//     worked out at the learner's item pace (exercises a minute of the time on items, not of all the time:
+//     MEAS-6) and says so; the course map marks and opens the track's next unit as the current one (IP-3);
 //   · #/kit: the "Before you talk" card from known sentences (the learner's name and form), shared (share sheet,
 //     else the clipboard) and printed on its own; the weekly slot and its .ics (RRULE weekly); "After you talked"
 //     → own items, minutes as talk-real time, a missing word filled in later; one-tap outside time and undo;
@@ -198,10 +200,45 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   } else check(/before your trip|Even \d+ minutes/.test(verdict), '#/goal: neither covered nor a longer day offered: ' + verdict);
   st = await stored(page);
   check(st.courses.es.ext.goal.est?.rows?.length === 4, '#/goal: the estimate is not kept for Home');
+  // the course map follows the track: es01 and es02 met, the next unit taught is the track's (es04), not es03 (IP-3)
+  await go(page, 'course');
+  await page.locator('.units').waitFor();
+  const cur = await page.evaluate(() => [...document.querySelectorAll('.units .unit.current')].map((u) => u.dataset.unit));
+  const opened = await page.evaluate(() => [...document.querySelectorAll('.units details.unit[open]')].map((u) => u.dataset.unit));
+  check(JSON.stringify(cur) === JSON.stringify([travel[2]]) && JSON.stringify(opened) === JSON.stringify([travel[2]]), `#/course: the current unit on the travel track is ${cur.join(',')} (open: ${opened.join(',')}), not ${travel[2]}`);
+  await go(page, 'goal');
+  await page.locator('.gl-page').waitFor();
   await page.locator('.gl-opt[data-goal="social"]').click();
   st = await stored(page);
   check(!st.courses.es.track && st.courses.es.ext.goal.kind === 'social' && !st.courses.es.ext.goal.date, '#/goal: another goal keeps the track or the date: ' + JSON.stringify(st.courses.es.ext.goal));
+  await go(page, 'course');
+  await page.locator('.units').waitFor();
+  check(await page.evaluate(() => document.querySelector('.units .unit.current')?.dataset.unit) === 'es03', '#/course: with no track, the current unit is not the course order\'s next');
+  await go(page, 'goal');
+  await page.locator('.gl-page').waitFor();
   check(/usual order/.test(await page.locator('.gl-body').innerText()), '#/goal: the usual order is not said');
+  // the estimate's pace (MEAS-6): a week of 10 minutes a day with 3 of them listening and 1 a scene, 30 answers a
+  // day — 3 exercises a minute of all the time, 5 of the time on items: the estimate is worked out at 5
+  await seed(page, { units: 2 });
+  await page.evaluate(async ({ DAY }) => {
+    const { dayKey } = await import('./js/srs.js');
+    const st = JSON.parse(localStorage.getItem('daber.v1'));
+    const now = Date.now();
+    for (let i = 1; i <= 7; i++) {
+      const t = now - i * DAY;
+      st.days[dayKey(t)] = { ms: 600000, n: 30, ok: 26, new: 2, by: { es: 600000 }, kinds: { es: { listen: 180000, 'speak-open': 60000 } } };
+      for (let k = 0; k < 30; k++) st.log.push([t + k * 1000, 'es', 'es01:x|p', 'speak', 3, 1]);
+    }
+    st.courses.es.track = null;
+    localStorage.setItem('daber.v1', JSON.stringify(st));
+  }, { DAY });
+  await page.reload();
+  await go(page, 'goal');
+  await page.locator('.gl-opt[data-goal="travel"]').click();
+  await page.locator('.gl-how').waitFor({ timeout: 8000 });
+  check(/about 5 exercises a minute/.test(await page.locator('.gl-how').innerText()), '#/goal: the estimate is not worked out at the item pace: ' + await page.locator('.gl-how').innerText());
+  st = await stored(page);
+  check(/\|3\.0\|5\.0\|/.test(st.courses.es.ext.goal.est?.key || ''), '#/goal: the kept estimate does not depend on both paces: ' + st.courses.es.ext.goal.est?.key);
   // a trip already past
   await seed(page, { units: 2, csExt: { goal: { kind: 'travel', ts: 1, date: dayKey(Date.now() - 3 * DAY) } } });
   await go(page, 'goal');

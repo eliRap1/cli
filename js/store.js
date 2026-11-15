@@ -422,9 +422,9 @@ export function itemPace(courseId, now = Date.now(), fallback = ITEM_PACE) {
   return Math.min(6, Math.max(2, n / (ms / 60000)));
 }
 
-// New items met a day in one course, over the `days` whole days before today (since the course was started, at
-// least one): what the learner really meets now, which Home's "in weeks" note works from (DF-3) — not the
-// engine's budget for today, which the day's reviews move. → { perDay, days, practised (days with practice) }.
+// New items met a day in one course, over the `days` whole days before today (only those since the course was
+// started): what the learner really meets now, which Home's "in weeks" note works from (DF-3) — not the engine's
+// budget for today, which the day's reviews move. → { perDay, days (counted), practised (days with practice) }.
 export function newPerDay(courseId, { days = 7, now = Date.now(), started = null } = {}) {
   const from = Number.isFinite(started) ? dayStart(started) : -Infinity;
   let n = 0, span = 0, practised = 0;

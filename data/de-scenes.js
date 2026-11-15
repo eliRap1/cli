@@ -16,16 +16,23 @@ const COFFEE_AND_PIZZA = [...new Set(['', ...ORDER_VERBS].flatMap((v) => [
   ...(v ? ['einen Kaffee'] : ['einen Kaffee', 'ein Kaffee']).flatMap((k) => [`${cap(v + k)} und eine Pizza, bitte.`, `${cap(v + k)} und eine Pizza Margherita, bitte.`]),
   `${cap(v + 'eine Pizza')} und einen Kaffee, bitte.`, `${cap(v + 'eine Pizza Margherita')} und einen Kaffee, bitte.`,
 ])), 'Einen Kaffee, bitte. Und eine Pizza.', 'Einen Kaffee, bitte, und eine Pizza.', 'Eine Pizza, bitte. Und einen Kaffee.', 'Kaffee und Pizza, bitte.',
-'Einmal Kaffee und einmal Pizza, bitte.', 'Ich habe Hunger. Einen Kaffee und eine Pizza, bitte.'];
+'Einmal Kaffee und einmal Pizza, bitte.', 'Ich habe Hunger. Einen Kaffee und eine Pizza, bitte.',
+// …and two whole orders, one after the other ("Ich möchte einen Kaffee, bitte. Und eine Pizza.")
+...['Ich möchte ', 'Ich hätte gern ', 'Ich nehme '].flatMap((v) => [`${v}einen Kaffee, bitte. Und eine Pizza.`, `${v}einen Kaffee, bitte, und eine Pizza.`,
+  `${v}einen Kaffee und ${v.toLowerCase()}eine Pizza.`, `${v}eine Pizza, bitte. Und einen Kaffee.`, `${v}eine Pizza und ${v.toLowerCase()}einen Kaffee.`])];
 // After the meal (de-cafe): it was good, and the bill — each part in the ways people say it.
 const WAS_GOOD = ['Sehr gut, danke.', 'Ja, sehr gut, danke.', 'Danke, sehr gut.', 'Ja, danke, sehr gut.', 'Sehr gut!', 'Ja, sehr gut!', 'Ja, danke.', 'Alles gut, danke.',
-  'Ja, alles gut, danke.', 'Ja, alles gut.', 'Super, danke.', 'Ja, super, danke.', 'Es war sehr gut, danke.', 'Ja, es war sehr gut.', 'Es war super.', 'Sehr lecker, danke.', 'Ja, sehr lecker!', 'Lecker, danke!'];
+  'Ja, alles gut, danke.', 'Ja, alles gut.', 'Super, danke.', 'Ja, super, danke.', 'Es war sehr gut, danke.', 'Ja, es war sehr gut.', 'Es war super.', 'Sehr lecker, danke.', 'Ja, sehr lecker!', 'Lecker, danke!',
+  'Gut, danke.', 'Danke, gut.', 'Ja, gut, danke.', 'Ja, danke, gut.', 'Ja, gut.', 'Ja, es war gut.', 'Es war gut, danke.', 'Ja, lecker!', 'Lecker!', 'Ja, es war lecker.'];
 const THE_BILL = ['Die Rechnung, bitte.', 'Die Rechnung, bitte schön.', 'Zahlen, bitte.', 'Ich möchte zahlen.', 'Ich möchte bitte zahlen.', 'Ich möchte bezahlen.', 'Kann ich bitte zahlen?',
-  'Kann ich zahlen, bitte?', 'Ich hätte gern die Rechnung.', 'Was macht das?', 'Was kostet das?', 'Wie viel kostet das?', 'Wie viel macht das?'];
+  'Kann ich zahlen, bitte?', 'Ich hätte gern die Rechnung.', 'Was macht das?', 'Was kostet das?', 'Wie viel kostet das?', 'Wie viel macht das?',
+  'Und die Rechnung, bitte.'];
 // Fine, and asking back (de-kennenlernen); the name and the place, alone or with a "Freut mich!".
 const FINE = ['Gut', 'Gut, danke', 'Danke, gut', 'Sehr gut', 'Sehr gut, danke', 'Danke, sehr gut', 'Mir geht\'s gut', 'Mir geht\'s gut, danke', 'Danke, mir geht\'s gut',
-  'Mir geht\'s sehr gut', 'Mir geht\'s sehr gut, danke', 'Es geht mir gut', 'Es geht mir gut, danke', 'Alles gut', 'Alles gut, danke', 'Super', 'Super, danke'];
-const ASK_BACK = ['Und dir?', 'Und du?', 'Und wie geht\'s dir?', 'Und dir, wie geht\'s?', 'Wie geht\'s dir?'];
+  'Mir geht\'s sehr gut', 'Mir geht\'s sehr gut, danke', 'Es geht mir gut', 'Es geht mir gut, danke', 'Alles gut', 'Alles gut, danke', 'Super', 'Super, danke',
+  'Mir geht es gut', 'Mir geht es gut, danke', 'Danke, mir geht es gut', 'Mir geht es sehr gut', 'Mir geht es sehr gut, danke', 'Danke, es geht mir gut'];
+// (de03 teaches the full "Wie geht es dir?" beside "Wie geht's?": both ask back)
+const ASK_BACK = ['Und dir?', 'Und du?', 'Und wie geht\'s dir?', 'Und dir, wie geht\'s?', 'Wie geht\'s dir?', 'Und wie geht es dir?', 'Wie geht es dir?'];
 const FINE_BACK = FINE.flatMap((f) => ASK_BACK.map((b) => `${f}! ${b}`));
 const MY_NAME = ['Ich heiße Dani.', 'Ich bin Dani.', 'Mein Name ist Dani.', 'Dani.'];
 const MY_NAME_GLAD = MY_NAME.flatMap((n) => [n, `${n} Freut mich!`, `Freut mich! ${n}`, `${n} Freut mich sehr!`, `Hallo! ${n}`]);
@@ -128,11 +135,12 @@ export default [
       },
       {
         app: ['Elf Euro fünfzig.', 'Elf Euro zwanzig.'],
-        task: { en: 'Pay, and round it up to twelve euros as a tip: in Germany you tell the waiter the total you are paying.', he: 'שלמו ועגלו לשתים־עשרה יורו, כטיפ: בגרמניה אומרים למלצר כמה משלמים בסך הכול.' },
+        task: { en: 'Pay, and round it up to twelve euros as a tip: in Germany you tell the waiter the total you are paying.', he: 'שלמו ועגלו לשנים־עשר יורו, כטיפ: בגרמניה אומרים למלצר כמה משלמים בסך הכול.' },
         accept: [
           // (any total: a number slot)
           { slot: 'number', t: 'Zwölf, bitte.', alt: ['Zwölf Euro, bitte.', 'Zwölf.', 'Zwölf Euro.', 'Machen Sie zwölf.', 'Machen Sie zwölf, bitte.', 'Machen wir zwölf.', 'Zwölf, danke.',
-            'Zwölf, bitte. Danke!', 'Zwölf, stimmt so.', 'Zwölf Euro, stimmt so.', 'Hier sind zwölf Euro.', 'Hier sind zwölf Euro, stimmt so.', 'Das sind zwölf Euro.', 'Stimmt so.', 'Stimmt so, danke.'] },
+            'Zwölf, bitte. Danke!', 'Zwölf, stimmt so.', 'Zwölf Euro, stimmt so.', 'Hier sind zwölf Euro.', 'Hier sind zwölf Euro, stimmt so.', 'Das sind zwölf Euro.', 'Stimmt so.', 'Stimmt so, danke.',
+            'Hier, zwölf Euro. Stimmt so.', 'Hier, zwölf Euro.', 'Zwölf Euro, bitte. Stimmt so.', 'Machen Sie zwölf Euro, bitte.', 'Machen Sie zwölf Euro.'] },
         ],
         model: 'Zwölf, bitte.',
       },
@@ -195,7 +203,10 @@ export default [
           'de02:ich_komme_aus_israel',
           { slot: 'place', t: 'Ich komme aus Israel.', alt: ['Aus Israel.', 'Ich bin aus Israel.', 'Ich komme aus Tel Aviv.', 'Aus Tel Aviv.', 'Ich komme aus Israel, aus Tel Aviv.',
             'Aus Israel, aus Tel Aviv.', 'Ich komme aus Israel. Und du?', 'Aus Israel. Und du?', 'Ich bin aus Israel. Und du?', 'Freut mich auch! Ich komme aus Israel.',
-            'Mich auch! Ich komme aus Israel.', 'Ich komme aus Tel Aviv, in Israel.'] },
+            'Mich auch! Ich komme aus Israel.', 'Ich komme aus Tel Aviv, in Israel.', 'Ich komme aus Israel. Woher kommst du?', 'Ich komme aus Israel. Und woher kommst du?',
+            'Aus Israel. Und woher kommst du?', 'Aus Israel. Woher kommst du?', 'Ich bin aus Israel. Woher kommst du?', 'Ich bin aus Israel. Und woher kommst du?',
+            'Freut mich! Ich komme aus Israel.', 'Freut mich! Ich bin aus Israel.', 'Freut mich! Aus Israel.', 'Freut mich auch! Ich komme aus Israel. Und du?',
+            'Freut mich! Ich komme aus Israel. Und du?', 'Freut mich! Ich komme aus Israel. Woher kommst du?'] },
         ],
         model: 'Ich komme aus Israel.',
       },
@@ -726,9 +737,11 @@ export default [
           'de14:alles_klar',
           // (the thanks and the goodbye alone: on the phone they say "understood" as well)
           { t: 'Vielen Dank! Auf Wiederhören!', alt: ['Danke! Auf Wiederhören!', 'Danke schön! Auf Wiederhören!', 'Danke schön, auf Wiederhören!', 'Vielen Dank, auf Wiederhören!',
-            'Danke, auf Wiederhören!', 'Danke! Auf Wiedersehen!', 'Danke schön, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Danke, auf Wiedersehen!'] },
+            'Danke, auf Wiederhören!', 'Danke! Auf Wiedersehen!', 'Danke schön, auf Wiedersehen!', 'Vielen Dank, auf Wiedersehen!', 'Danke, auf Wiedersehen!',
+            'Danke, tschüss!', 'Danke schön, tschüss!', 'Vielen Dank, tschüss!', 'Danke! Tschüss!', 'Danke schön! Tschüss!', 'Vielen Dank! Tschüss!'] },
           'de31:auf_wiederhoeren',
           'de16:auf_wiedersehen',
+          'de01:tschuess',
         ],
         model: 'Ja, kein Problem. Vielen Dank! Auf Wiederhören!',
       },

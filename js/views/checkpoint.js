@@ -26,8 +26,17 @@ import * as CP from '../checkpoint.js';
 
 const pick = (o) => (o ? o[state.ui] || o.en : '');
 // "Back to Progress" goes to Progress (ES-m5): back in history it led wherever the checkpoint was opened from
-// (Home, the course map). In place of the checkpoint, so that Back from Progress does not open it again.
-const toProgress = () => location.replace('#/progress');
+// (Home, the course map). In the checkpoint's place in the history, so that Back from Progress does not open it
+// again — or back, when it was opened from Progress (no second Progress to step back over). (cameFrom: the
+// address before the last change of screen, noted before the screen is drawn: this module loads before js/app.js
+// adds its own listener.)
+let lastNav = { from: '', to: '' };
+globalThis.addEventListener?.('hashchange', (e) => { lastNav = { from: e.oldURL || '', to: e.newURL || '' }; });
+const cameFrom = () => (lastNav.to === location.href ? lastNav.from : '');
+const toProgress = (from = '') => {
+  if (window.__daberNav && /#\/progress$/.test(from)) history.back();
+  else location.replace('#/progress');
+};
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const pct = (x) => Math.round(x * 100);
 // "3 h 20 min", "45 min"
@@ -183,6 +192,7 @@ function checkpointView({ n: nParam = '' } = {}) {
     h('header.s-top', h('button.icon-btn', { type: 'button', 'aria-label': t('close'), onclick: () => { book(); leave('progress'); } }, icon('x')),
       h('div.cp-top', t('cpTitle'))),
     body, foot);
+  const from = cameFrom();
   const n = Math.max(1, Math.min(CP.reached(course, cs) || 1, Number(nParam) || CP.reached(course, cs) || 1));
   const order = unitOrder(course, cs);
   const picked = CP.reached(course, cs) ? CP.pickText(course, cs, n, order) : null;
@@ -233,7 +243,7 @@ function checkpointView({ n: nParam = '' } = {}) {
 
   if (!src) {
     show(h('div.prompt', h('h1', t('cpTitle')), h('p', t(CP.reached(course, cs) ? 'cpNoText' : 'cpNone'))),
-      h('button.btn.primary', { type: 'button', onclick: toProgress }, t('cpBack')));
+      h('button.btn.primary', { type: 'button', onclick: () => toProgress(from) }, t('cpBack')));
     return root;
   }
 
@@ -439,7 +449,7 @@ function checkpointView({ n: nParam = '' } = {}) {
         sp == null ? null : h('li', t(reads ? 'cpWrote' : 'cpSpoke'), ' ', t((reads ? 'cpW' : 'cpR') + sp)),
         run.cefr.a.length ? h('li', t(reads ? 'cpSelfScript' : 'cpSelf', { level, yes: run.cefr.a.filter((v) => v === 2).length, n: run.cefr.a.length })) : null),
       h('p.hint', t(fresh ? 'cpHonest' : reads ? 'cpHonestAgainRead' : 'cpHonestAgain')))],
-    primary(t('cpBack'), toProgress));
+    primary(t('cpBack'), () => toProgress(from)));
     toast(t('saved'));
   }
 
