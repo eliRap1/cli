@@ -209,6 +209,8 @@ export function sanitize(raw) {
     if (isObj(d.wordsBy)) s.days[k].wordsBy = stamps(d.wordsBy);
     if (isObj(d.doneBy)) s.days[k].doneBy = stamps(d.doneBy);
     if (isObj(d.extraBy)) s.days[k].extraBy = stamps(d.extraBy);
+    if (isObj(d.resetBy)) s.days[k].resetBy = stamps(d.resetBy);
+    if (isObj(d.resetKindBy)) s.days[k].resetKindBy = stamps(d.resetKindBy);
     if (isObj(d.kinds)) {
       const kinds = {};
       for (const [cid, o] of Object.entries(d.kinds)) {
@@ -319,6 +321,29 @@ export function timeOf(courseId, { kind = null, days = 1, now = Date.now() } = {
   return ms;
 }
 
+// A course started again ("Start again", or removed and added back: js/checkpoint.js resetCourse, removeCourse)
+// is a fresh course for its daily goal and its measured paces (CODE-m2): the practice time of the course today
+// and on the days before that a week's pace looks back on (seven, and one more for a clock change) is marked as
+// before the restart (days[k].resetBy, and of it the time booked by kind, resetKindBy). The time stays where it
+// is (.by, .ms): it was practised, and the streak, the hours and the week's minutes count it. Without this, a
+// course started again after its 10 minutes said "goal met" at once, and its pace divided the fresh answers
+// (the old ones go with the course: dropTraces) by the old minutes, down to the floor of 2, for a week.
+export function markRestart(days, courseId, now = Date.now()) {
+  for (let i = 0; i < 8; i++) {
+    const d = days?.[dayKey(addDays(now, -i))];
+    if (!d) continue;
+    const ms = d.by?.[courseId] || 0, kindMs = byKind(d, courseId);
+    if (ms > 0) (d.resetBy ||= {})[courseId] = ms;
+    if (kindMs > 0) (d.resetKindBy ||= {})[courseId] = kindMs;
+  }
+}
+// The practice time of a course on a day since it was last started again (all of it, when it was not), and of
+// it the part booked by kind (listening, reading, a scene: the packages' steps; never the extra kinds, which
+// are not practice time).
+const byKind = (d, courseId) => Object.entries(d?.kinds?.[courseId] || {}).reduce((a, [kind, v]) => a + (EXTRA_KINDS.includes(kind) ? 0 : v), 0);
+const practiceMs = (d, courseId) => Math.max(0, (d?.by?.[courseId] || 0) - (d?.resetBy?.[courseId] || 0));
+const practiceKindMs = (d, courseId) => Math.max(0, byKind(d, courseId) - (d?.resetKindBy?.[courseId] || 0));
+
 export function logAttempt({ courseId, cardId, ex, skills, correct, rating, review, now = Date.now() }) {
   const d = (state.days[dayKey(now)] ||= { ms: 0, n: 0, ok: 0, new: 0, by: {} });
   d.n++;
@@ -379,10 +404,11 @@ export function restoreDailySwitches(now = Date.now()) {
   if (changed) save();
 }
 
-// Today's practice time: in one course when it is given (the daily goal is per language), else in all.
+// Today's practice time: in one course when it is given (the daily goal is per language; since the course was
+// started again, when it was today: markRestart), else in all.
 export function todayMs(now = Date.now(), courseId = null) {
   const d = state.days[dayKey(now)];
-  return (courseId ? d?.by?.[courseId] : d?.ms) || 0;
+  return (courseId ? practiceMs(d, courseId) : d?.ms) || 0;
 }
 
 // Exercises a minute this learner really does in a course, over the last week of practice: plans built
@@ -394,7 +420,7 @@ export function pace(courseId, now = Date.now(), fallback = 5) {
   const since = dayStart(now - 6 * DAY);
   const n = state.log.filter((r) => r[1] === courseId && r[0] >= since).length;
   let ms = 0;
-  for (let i = 0; i < 7; i++) ms += state.days[dayKey(now - i * DAY)]?.by?.[courseId] || 0;
+  for (let i = 0; i < 7; i++) ms += practiceMs(state.days[dayKey(now - i * DAY)], courseId);
   if (n < 30 || ms < 10 * 60000) return fallback;
   return Math.min(6, Math.max(2, n / (ms / 60000)));
 }
@@ -414,9 +440,7 @@ export function itemPace(courseId, now = Date.now(), fallback = ITEM_PACE) {
   let ms = 0;
   for (let i = 0; i < 7; i++) {
     const d = state.days[dayKey(now - i * DAY)];
-    let day = d?.by?.[courseId] || 0;
-    for (const [kind, v] of Object.entries(d?.kinds?.[courseId] || {})) if (!EXTRA_KINDS.includes(kind)) day -= v;
-    ms += Math.max(0, day);
+    ms += Math.max(0, practiceMs(d, courseId) - practiceKindMs(d, courseId));
   }
   if (n < 30 || ms < 10 * 60000) return fallback;
   return Math.min(6, Math.max(2, n / (ms / 60000)));

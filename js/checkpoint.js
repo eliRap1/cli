@@ -29,6 +29,7 @@ import { DAY, dayKey, dayStart, addDays, cardR } from './srs.js';
 import { itemStrength } from './motivation.js';
 import { words } from './grade.js';
 import * as L from './listen.js';
+import { markRestart } from './store.js';
 
 export const PKG = 'checkpoint';
 // A checkpoint after every this many units met.
@@ -516,8 +517,11 @@ function dropTraces(st, id) {
 }
 // Today's counts of the course go too (CODE-m2): the new items met today (the day's ceiling on them), the
 // letters and words met, and "nothing left today" — kept, they made a course started again begin with a day
-// already met (Home: "all done") and a ceiling already used up. Its time today stays, as on every other day.
+// already met (Home: "all done") and a ceiling already used up. Its practice time of the last week stays, as
+// time practised (the streak, the hours), but is marked as before the restart (store.markRestart): the fresh
+// course's daily goal starts at 0 and its pace is measured on its own answers.
 function dropToday(st, id, now) {
+  markRestart(st.days, id, now);
   const d = st.days?.[dayKey(now)];
   if (!d) return;
   for (const key of ['newBy', 'freeBy', 'wordsBy', 'doneBy']) {

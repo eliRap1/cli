@@ -489,9 +489,18 @@ export function slotIn(t) {
   return { slot: t.slice(from, to), head: t.slice(0, from), tail: t.slice(to) };
 }
 // The places that stand for the learner's own, as Dani stands for their name: outside a slot group only these are
-// the learner's to change (js/scenes.js) — a scene's own city ("Ich fahre nach Berlin.") is not.
-const OWN_PLACE = new Set(['Israel', 'Israël', 'Israele', 'Tel', 'Aviv']);
+// the learner's to change (js/scenes.js) — a scene's own city ("Ich fahre nach Berlin.") is not. The first of them
+// in an answer is its slot, wherever it stands ("Me llamo Dani. Soy de Tel Aviv.": Dani is the learner's name).
+const OWN_PLACE = /(^|[\s'’])(Tel Aviv|Israel|Israël|Israele)(?![\p{L}])/u;
+function ownPlaceIn(t) {
+  const m = OWN_PLACE.exec(t);
+  if (!m) return null;
+  const from = m.index + m[1].length, to = from + m[2].length;
+  return { slot: t.slice(from, to), head: t.slice(0, from), tail: t.slice(to) };
+}
+// ownOnly: only the stand-in places are slots (ownPlaceIn), not every name and place of slotIn.
 function withSlots(list, input, lang, lexicon, ownOnly = false) {
+  if (ownOnly && !list.some((t) => OWN_PLACE.test(t))) return list;
   const typed = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
   const answerWords = new Set(list.flatMap((t) => words(t, lang).split(' ')).filter((w) => w.length >= 3));
   const fits = (w) => w.length >= 2 && /^\p{L}+(['’-]\p{L}+)*$/u.test(w) && nameish(w, lexicon, lang);
@@ -509,8 +518,8 @@ function withSlots(list, input, lang, lexicon, ownOnly = false) {
   if (!runs.length) return list;
   const out = [];
   for (const t of list) {
-    const m = slotIn(t);
-    if (!m || (ownOnly && !m.slot.split(/\s+/).every((w) => OWN_PLACE.has(w.replace(/[^\p{L}]/gu, ''))))) continue;
+    const m = ownOnly ? ownPlaceIn(t) : slotIn(t);
+    if (!m) continue;
     const { slot, head, tail } = m;
     for (const r of runs.slice(0, 6)) {
       if (near(r, slot)) continue;
@@ -833,6 +842,8 @@ function lazyBest(r, find) {
 
 // ownName: the stand-in name (Dani) may be the learner's own — only in sentences about the learner, not
 // in a conversation line where Dani is a character, and not in dictation, where it is what was said.
+// slots: the names and places of the answers stand for the learner's own (withSlots) — true: all of them (a scene's
+// slot group); 'own': only the stand-in places, Israel and Tel Aviv (a scene's other groups).
 // hyphens: a hyphen inside a Russian word is spelling (кто-то, что-нибудь, по-русски), taught as a rule:
 // typed without it ("кто то", "ктото") the word is wrong. Not for speech, where the recogniser spells.
 function grade(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false, ownName = true, slots = false, hyphens = false } = {}) {

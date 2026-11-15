@@ -5,9 +5,9 @@
 // shown has its Hebrew, and that each library text and words-lane frame is readable where it is placed.
 // --coverage also prints the coverage report (tools/coverage.mjs): word forms, estimated lemmas and the
 // share of everyday speech known after each unit.
-// Keys are permanent: once data/keys.json exists, an item or conversation line whose sentence changed under
-// its key is a problem (keyProblems). --write-keys records the current keys there: the new ones, and the
-// changes it prints (a correction of the same sentence, accepted on purpose).
+// Keys are permanent: once data/keys.json exists, an item, conversation line, drill or words-lane word whose
+// sentence changed under its key is a problem (keyProblems). --write-keys records the current keys there: the new
+// ones, and the changes it prints (a correction of the same sentence, accepted on purpose).
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -75,16 +75,17 @@ export function dictationProblems(course, dictationLine) {
 }
 
 // ── Permanent keys (fix plan: CODE-3, CODE-m4) ──
-// Progress is stored under an item's id and under a conversation line's (`es05:~3`, the line's place in its
-// story: js/courses.js): a key must keep its sentence, or a learner's memory of one sentence is asked as
-// another ("es16:como_q" went from "¿Cómo?" to "¿Cómo vas a ir?"). data/keys.json holds, per course, every
-// such id published with its sentence, normalised (keyText: case, punctuation and apostrophes do not count).
+// Progress is stored under an item's id, a conversation line's (`es05:~3`, the line's place in its story:
+// js/courses.js), a drill's (`es02:d:eres_de_aqui`, its answer) and a words-lane word's (`es-w:casa`): a key must
+// keep its sentence, or a learner's memory of one sentence is asked as another ("es16:como_q" went from "¿Cómo?"
+// to "¿Cómo vas a ir?"). data/keys.json holds, per course, every such id published with its sentence, normalised
+// (keyText: case, punctuation and apostrophes do not count).
 export const KEYS_FILE = 'keys.json';
 export const keyText = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-// { id: normalised sentence } for a built course (js/courses.js): its items and its conversation lines.
+// { id: normalised sentence } for a built course (js/courses.js): its items, conversation lines, drills and words.
 export function courseKeys(course, norm = keyText) {
   const out = {};
-  for (const it of [...(course.items || []), ...(course.transfer || [])]) {
+  for (const it of [...(course.items || []), ...(course.transfer || []), ...(course.drillItems || []), ...(course.wordItems || [])]) {
     if (typeof it?.id === 'string' && typeof it.t === 'string' && !it.own) out[it.id] = norm(it.t, course.lang);
   }
   return out;

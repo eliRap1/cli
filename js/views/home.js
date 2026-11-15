@@ -124,8 +124,10 @@ export function homeView() {
   const hero = heroFor(back);
   // Later weeks: when reviews fill the day and only one new item a day gets in, say so honestly, with what
   // a longer session would bring (a practised day with no new item at all counts too).
+  // (only the days since the course was started: one started again today — "Start again" — has no slow days)
   let slowDays = 0;
   for (let i = 1; i <= 5; i++) {
+    if (dayKey(addDays(now, -i)) < dayKey(cs.started)) break;
     const d = state.days[dayKey(addDays(now, -i))];
     if (d && practised(d) && (d.newBy?.[course.id] ?? 0) <= 1) slowDays++;
   }

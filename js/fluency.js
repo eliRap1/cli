@@ -20,7 +20,7 @@
 // halfway is kept (self 0: not rated). words and wpm are null for a round with no recogniser (timed only).
 
 import { DAY, dayStart, addDays } from './srs.js';
-import { SOLID, cid, parseCid, activeCard, otherGender, quickQuestions, unitOrder } from './engine.js';
+import { SOLID, STRETCH, cid, parseCid, activeCard, otherGender, quickQuestions, unitOrder } from './engine.js';
 import { words, answerForms } from './grade.js';
 import { chunkMarks } from './scenes.js';
 import { sources, timesHeard, lastHeard } from './listen.js';
@@ -425,17 +425,22 @@ export function weeklyTrend(cs, now = Date.now(), weeks = 6) {
 // again in this session (its second hearing at least: a re-listen step is only planned for what was heard
 // before), for a learner past the first steps (retellOpen), else quick-fire, about two-thirds of the way through
 // the plan, when there are enough solid sentences that are not part of it.
+// The retelling is the slot's only step: in a session long enough for one (minMinutes: what the Fluency screen
+// promises) it may run over the room left beside its re-listen by up to the engine's STRETCH. Without it, whether
+// it fitted was chance: in ten minutes 270 s are shared, and once a later unit's re-listen ran over 90 s the 180 s
+// retelling no longer fitted beside it (simulated, pt: 15 days between two retellings; with it 11 at most).
 export function provideFluency(ctx) {
   const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, minutes = 10, tog = null, budgetMs = Infinity } = ctx;
   const steps = Array.isArray(ctx.steps) ? ctx.steps : [];
   if (mode !== 'daily' || catchUp || !fits(course) || minutes < MIN_SESSION) return null;
   if ((cs.profile?.speak ?? 0) >= 2) return null;
   const heard = !tog || tog.audio !== false;
-  if (heard && RETELL_MS <= budgetMs && retellReady(cs, now)) {
+  const room = (minutes >= minMinutes(RETELL_MS) ? STRETCH : 1) * budgetMs;
+  if (heard && RETELL_MS <= room && retellReady(cs, now)) {
     // (a 'listen' step is a hearing again — js/listen.js plans a first hearing as a story or a 'text' step)
     const k = steps.findIndex((s) => isObj(s) && s.kind === 'listen' && sources(course).some((src) => src.id === s.id));
     const src = k >= 0 ? sources(course).find((x) => x.id === steps[k].id) : null;
-    if (src && retellOpen(course, cs, src)) return { kind: 'retell', id: src.id, at: k + 1, ms: RETELL_MS, maxMs: RETELL_CAP_MS, timeKind: 'speak-open' };
+    if (src && retellOpen(course, cs, src)) return { kind: 'retell', id: src.id, at: k + 1, ms: RETELL_MS, maxMs: RETELL_CAP_MS, timeKind: 'speak-open', stretch: RETELL_MS > budgetMs };
   }
   if (QUICK_MS <= budgetMs && quickReady(cs, now)) {
     const skip = new Set(steps.map((s) => s?.cid).filter(Boolean));

@@ -166,16 +166,33 @@ export const dueToReread = (course, cs, now = Date.now()) => (course?.script ? L
 // from its questions. A unit's own text read here for the first time is met as the course map and the session
 // meet it (js/engine.js completeStory): marked read, its lines released as practice, its card made (due in
 // two days) — so it says "Read again" here, comes back on the shared schedule, and the session does not offer
-// it as new. Returns what js/listen.js returns ({ rating, card, xp, first? }); xp is what is still to be added
-// (completeStory books the points of a first story itself).
-export function finishRead(course, cs, src, { correct = 0, total = 0 } = {}, now = Date.now(), rng = Math.random) {
+// it as new. due: whether a text read before was due when it was opened (dueNow); one read again before it was
+// due is not a review (notDue). Returns what js/listen.js returns ({ rating, card, xp, first? }); xp is what
+// is still to be added (completeStory books the points of a first story itself).
+export function finishRead(course, cs, src, { correct = 0, total = 0, due = true } = {}, now = Date.now(), rng = Math.random) {
   if (src.kind === 'story' && !L.heard(cs, src)) {
     completeStory(course, cs, src.unit, { correct, total }, now);
     L.heardStory(course, cs, src.id, { correct, total }, { first: true }, now, rng);
     return { rating: null, card: cs.ext?.[L.PKG]?.cards?.[src.id] || null, xp: 0, first: true };
   }
   if (src.kind === 'text' && !L.heard(cs, src)) return L.finishText(course, cs, src.id, { correct, total }, now, rng);
-  return L.finishListen(course, cs, src.id, { correct, total, asked: total }, now, rng);
+  const rate = () => L.finishListen(course, cs, src.id, { correct, total, asked: total }, now, rng);
+  return due ? rate() : notDue(cs, src.id, rate);
+}
+
+// Is a text's (or a story's) re-read due now? One never scheduled (a story with no card yet) is: it is rated as
+// it always was.
+export const dueNow = (cs, id, now = Date.now()) => (L.dueAt(cs, id) ?? -Infinity) <= now;
+// A text read or heard again before it was due — "Read again" here, a replay on the listen screen — is not a
+// review (CODE-m5): rate() (js/listen.js finishListen) still counts it as read (when, how often, which questions
+// come next), but the card keeps its date and stability, and it earns at most 1 point — where a re-read a minute
+// later earned 2 and a point per right answer, again and again, and moved the real spaced re-read later each
+// time. Returns rate()'s result with the card as it stays (its due date is the one to show).
+export function notDue(cs, id, rate) {
+  const before = L.listenBox(cs).cards[id] || null;
+  const res = rate();
+  if (before) L.listenBox(cs).cards[id] = before;
+  return { ...res, rating: null, card: before || res.card, xp: Math.min(1, res.xp || 0) };
 }
 
 // ── Syllables and the word ladder ────────────────────────────────────────────

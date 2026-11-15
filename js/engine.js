@@ -404,14 +404,17 @@ export function placementRows(course, cs) {
 // Marks the chosen units as known: introduced, and due again only after a long first interval —
 // so a too-generous answer corrects itself when the material comes back and is missed.
 // A placed unit's message to answer (a unit without a story: the Russian alphabet units) is not the next thing to
-// do either: it comes back, like the unit's items, after a long first interval (KNOWN #4: placed past ru15, a
-// reader got the messages of ru01–ru06 one after another, and then again).
+// do either: like the unit's items it is known (rated easy once, so a good answer then gives a long interval, not
+// a new card's first short one) and comes back after a long first interval (KNOWN #4: placed past ru15, a reader
+// got the messages of ru01–ru06 one after another, and again 18 days later).
 export const PLACED_REPLY_DAYS = 60;
 export function applyPlacement(course, cs, units, now = Date.now(), rng = Math.random) {
   for (const unit of units) {
     markKnown(course, cs, unit.items, now, rng);
     cs.units[unit.id] ||= now;
-    if (unit.reply && !unit.story && !cs.ext?.reply?.cards?.[unit.id]) addPseudo(cs, 'reply', unit.id, now, { due: dayStart(now) + PLACED_REPLY_DAYS * DAY });
+    if (unit.reply && !unit.story && !cs.ext?.reply?.cards?.[unit.id]) {
+      Object.assign(addPseudo(cs, 'reply', unit.id, now), review(newCard(now), 4, now, rng), { due: dayStart(now) + PLACED_REPLY_DAYS * DAY });
+    }
   }
 }
 
@@ -1048,7 +1051,8 @@ export const STORY_MS = 150000;
 // together (fix plan, DF-2). The literacy course reads its texts: they are its connected practice, so more.
 export const PACKAGE_SHARE = 0.45, LITERACY_SHARE = 0.65;
 export const packageShare = (course) => (course?.script ? LITERACY_SHARE : PACKAGE_SHARE);
-// How far a package's only step may run over its room (a long text: js/listen.js LONG_STEP).
+// How far a package's only step may run over its room (a long text: js/listen.js LONG_STEP; the week's retelling
+// beside its re-listen: js/fluency.js provideFluency).
 export const STRETCH = 1.4;
 // A room for the packages smaller than this (a session under ten minutes: 2¼ minutes in five) holds one step a
 // day. There a step marked `giveWay` (the daily listening) makes way for another package's step that does not
@@ -1264,11 +1268,11 @@ export class Session {
   // priority order; a package's second and later steps wait until the next package has planned its first, so a
   // second re-listen never takes the room of the week's quick-fire or retelling (fix plan, step 2). A step over
   // either limit is dropped — except a step marked `stretch` that is its package's only one, which may run over
-  // by up to STRETCH (a long text would otherwise never be heard). In a room that holds one step (ONE_STEP_ROOM_MS)
-  // a step marked `giveWay` is taken out again for another package's first step that does not fit beside it —
-  // never one that a later step goes with (a retelling and the story it follows share an id). A provider is asked
-  // even when no room is left (it may still have work to do on the plan; it then returns nothing that fits). A
-  // provider that fails is skipped.
+  // by up to STRETCH (a long text would otherwise never be heard, nor a retelling beside a long re-listen). In a
+  // room that holds one step (ONE_STEP_ROOM_MS) a step marked `giveWay` is taken out again for another package's
+  // first step that does not fit beside it — never one that a later step goes with (a retelling and the story it
+  // follows share an id). A provider is asked even when no room is left (it may still have work to do on the plan;
+  // it then returns nothing that fits). A provider that fails is skipped.
   planSlots(steps, now, story) {
     const total = this.minutes * 60000;
     let shared = packageShare(this.course) * total - steps.reduce((a, st) => a + (st.kind === 'reply' ? (st.ms || REPLY_MS) : st.kind === 'story' ? STORY_MS : 0), 0);

@@ -12,7 +12,9 @@ import { fileURLToPath } from 'node:url';
 import {
   Session, cid, parseCid, creditable, activeCard, answerable, isAsked, markKnown, applyPlacement, nextReply, completeStory,
   syncTransfer, unitOrder, SOLID, LINE_DONE, LINES_A_DAY, PACKAGE_SHARE, LITERACY_SHARE, STORY_MS, ONE_STEP_ROOM_MS, PLACED_REPLY_DAYS,
+  STRETCH, REPLY_EVERY,
 } from '../js/engine.js';
+import { ratePseudo } from '../js/pseudo.js';
 import { COURSES, buildCourse } from '../js/courses.js';
 import { DAY, dayStart } from '../js/srs.js';
 import { slots } from '../js/registry.js';
@@ -182,6 +184,34 @@ test('DF-2: in five minutes (room for one step) the daily listening gives way to
   assert.ok(k5.includes('listen') || k5.includes('pairs'), k5.join(', '));
 });
 
+test('done-when: the week\'s retelling fits beside a later unit\'s long re-listen (over 90 s), stretched; not where a session is too short for one', () => {
+  // es41's re-listen runs about 105 s: 270 s shared − 105 s leaves less than the retelling's 180 s, and without the
+  // stretch the retelling stopped fitting as the course went on (simulated, pt: 15 days between two retellings)
+  const n = unitOrder(es, blank(es)).findIndex((u) => u.id === 'es41') + 1;
+  const cs = listener(es, n, { due: (id) => (id === 'es41' ? NOW - DAY : NOW + 30 * DAY) });
+  assert.ok(F.retellReady(cs, NOW) && F.retellOpen(es, cs, L.sourceById(es, 'es41')));
+  const s = plan(es, cs);
+  const steps = slotSteps(s);
+  const listen = steps.find((st) => st.kind === 'listen' && st.id === 'es41');
+  assert.ok(listen && listen.ms > 90000, `the re-listen: ${listen && Math.round(listen.ms / 1000)} s`);
+  assert.ok(listen.ms + F.RETELL_MS > PACKAGE_SHARE * 10 * 60000, 'the two do not fit unstretched');
+  const retell = steps.find((st) => st.kind === 'retell');
+  assert.ok(retell, `a retelling: ${steps.map((st) => st.kind).join(', ')}`);
+  assert.equal(retell.id, 'es41');
+  assert.equal(retell.stretch, true);
+  assert.ok(steps.indexOf(retell) > steps.indexOf(listen), 'right after its re-listen');
+  assert.ok(packageMs(s) <= PACKAGE_SHARE * 10 * 60000 + F.RETELL_MS * (1 - 1 / STRETCH) + 1, `${Math.round(packageMs(s) / 1000)} s`);
+  // the provider: stretched by up to STRETCH where the Fluency screen says a retelling fits (minMinutes), not below
+  const ask = (minutes, budgetMs) => F.provideFluency({ course: es, cs, now: NOW, minutes, steps: [{ kind: 'listen', id: 'es41' }], budgetMs });
+  assert.equal(F.minMinutes(F.RETELL_MS), 9);
+  assert.equal(ask(10, 200000)?.stretch, false, 'room enough: not marked');
+  assert.equal(ask(10, 140000)?.kind, 'retell');
+  assert.notEqual(ask(10, 120000)?.kind, 'retell', 'more than STRETCH over: none');
+  assert.notEqual(ask(8, 140000)?.kind, 'retell', 'a session too short for a retelling is not stretched');
+  const eight = plan(es, listener(es, n, { due: (id) => (id === 'es41' ? NOW - DAY : NOW + 30 * DAY) }), { minutes: 8 });
+  assert.ok(!slotSteps(eight).some((st) => st.kind === 'retell'), 'nor in an eight-minute plan');
+});
+
 // ── 3. Listening (MEAS-3, MEAS-4, RU-4) ──────────────────────────────────────
 test('MEAS-3: a text not heard yet is planned first, before the due re-listens', () => {
   const cs = listener(es, 12, { due: () => NOW - DAY, texts: false });
@@ -326,6 +356,10 @@ test('CODE-m4: validate fails when a key\'s sentence changes, and --write-keys a
   const saved = courseKeys(built);
   assert.ok(Object.keys(saved).length > 20 && Object.keys(saved).some((k) => k.includes(':~')), 'items and conversation lines');
   assert.equal(saved['es01:hola'], keyText('¡Hola!'));
+  // a drill's progress is stored under its key too (es02:d:eres_de_aqui: its answer)
+  assert.equal(saved['es02:d:eres_de_aqui'], keyText(built.byId['es02:d:eres_de_aqui'].t));
+  assert.ok(built.drillItems.every((it) => typeof saved[it.id] === 'string'), 'every drill');
+  assert.match(keyProblems(built, { ...saved, 'es02:d:eres_de_aqui': 'eres de alli' }).errs.join(' '), /es02:d:eres_de_aqui/);
   assert.deepEqual(keyProblems(built, saved).errs, []);
   assert.equal(keyText('¿Cómo?'), keyText('Cómo'), 'case and punctuation do not count');
   const changed = { ...saved, 'es01:hola': 'buenas' };
@@ -375,6 +409,24 @@ test('KNOWN #4: placed past ru15, the placed units\' messages wait PLACED_REPLY_
   assert.ok(placed.length >= 5, `${placed.length} placed units have a message`);
   for (const u of placed) assert.equal(cs.ext.reply.cards[u.id].due, dayStart(NOW) + PLACED_REPLY_DAYS * DAY);
   assert.ok(nextReply(ru, cs, NOW + (PLACED_REPLY_DAYS + 1) * DAY), 'they come back after the long first interval');
+  // …as messages known (rated once): each answered well from day 60 (as Session.finishReply rates it) is not asked
+  // again within weeks — a new card's first short interval brought ru01–ru06 back 18 days later, one after another
+  const seen = [];
+  for (let d = PLACED_REPLY_DAYS; d < 110; d++) {
+    const now = dayStart(NOW) + d * DAY + 9 * 3600e3;
+    const u = nextReply(ru, cs, now);
+    if (!u) continue;
+    seen.push([d, u.id]);
+    ratePseudo(cs, 'reply', u.id, 3, now, { rng: rngFrom(d), minDays: REPLY_EVERY, maxDays: 60 });
+    cs.ext.reply.last = now;
+  }
+  const first = new Map();
+  for (const [d, id] of seen) {
+    if (!placed.some((u) => u.id === id)) continue;
+    if (first.has(id)) assert.fail(`${id} again on day ${d} (first on day ${first.get(id)})`);
+    first.set(id, d);
+  }
+  assert.equal(first.size, placed.length, `each placed message once from day 60: ${seen.map(([d, id]) => `d${d} ${id}`).join(', ')}`);
 });
 
 // ── 10. Retell gate and "Not now" (ES-m2, DF-m2, IP-m4) ──────────────────────

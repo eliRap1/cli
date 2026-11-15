@@ -150,6 +150,9 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
   const first = !L.heard(cs, src);
   // (read before: on this screen, in a session or as a unit's story — a re-read, kept apart from the speed now)
   const again = !first || R.runsOf(cs, src.id).length > 0;
+  // "Read again" before the text is due is not a review (CODE-m5, R.notDue): it keeps its date, and earns at
+  // most a point — whether it was due when the read opened.
+  const due = R.dueNow(cs, src.id);
   const qs = L.gistQuestions(src.questions, first ? 0 : meta.q, L.TEXT_QS);
   const voice = castOf(src.lines, course, 1);
   const time = clock(course.id, L.capMs('text', L.estimateMs(course, src, 'text')));
@@ -250,7 +253,7 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
       },
     }, t('lsShowTr'));
     const finish = () => {
-      const r = R.finishRead(course, cs, src, { correct, total }, Date.now());
+      const r = R.finishRead(course, cs, src, { correct, total, due }, Date.now());
       cs.xp = (cs.xp || 0) + (r?.xp || 0);
       save();
       end();

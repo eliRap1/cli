@@ -87,16 +87,16 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
   speaking within three seconds) and retelling a conversation you have heard at least twice, three times in
   shorter and shorter rounds (60, 45 and 30 seconds) with words a minute, pauses and the story's phrases
   counted. The daily session fits one in now and then (a retelling once you have finished five units and
-  practised on fourteen days; "Not now" puts both off for a week); the Talk tab and Progress (a weekly trend) lead
-  to both, and a conversation heard again from the Listen screen offers its retelling. A self-check, never a
-  pronunciation score.
+  practised on fourteen days, or for a story of the fifth unit or later; "Not now" puts both off for a week); the
+  Talk tab and Progress (a weekly trend) lead to both, and a conversation heard again from the Listen screen
+  offers its retelling. A self-check, never a pronunciation score.
 
 ## What it will not do on its own
 
 Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit: in our
 simulations of a learner who practises every day and gets about 85% right, about 500 items in the first year
-(470–520, roughly 400–450 words): short of a solid A1. At fifteen minutes a day a year meets about 700 Spanish
-items (some 530 words), and the whole German or French course by month nine. A solid A1 needs more than ten
+(470–520, roughly 380–450 words): short of a solid A1. At fifteen minutes a day a year meets about 700 Spanish
+items (some 540 words), and the whole German or French course by month nine. A solid A1 needs more than ten
 minutes a day or more than a year, and more content than the courses have yet. From the third week about a fifth
 of the time goes to connected listening (reading, in Russian), and about 25–35% of the answers spoken aloud are in
 the language to something heard in it — a question answered, a turn of a scene, quick-fire — rather than said from

@@ -8,8 +8,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  state, addTime, addKindTime, todayMs, pace, itemPace, newPerDay, newToday, countNew, EXTRA_KINDS, ITEM_PACE, sanitize,
+  state, addTime, addKindTime, todayMs, pace, itemPace, newPerDay, newToday, countNew, EXTRA_KINDS, ITEM_PACE, sanitize, streak,
 } from '../js/store.js';
+import { STRINGS } from '../js/i18n.js';
 import { Session, nextNewItems, unitOrder } from '../js/engine.js';
 import { COURSES } from '../js/courses.js';
 import { DAY, dayKey, dayStart } from '../js/srs.js';
@@ -279,6 +280,42 @@ test('replay (CODE-m5): a text heard again before it is due earns at most 1 poin
   assert.ok(box.cards[id].due > later && box.cards[id].reps === card.reps + 1, 'rated: next due later');
 });
 
+test('replay (CODE-m5): "Read again" on the reading screen before a text is due earns at most 1 point and is not rated again', () => {
+  const cs = learner(ru, 6);
+  L.syncCards(ru, cs);
+  const src = L.sources(ru).find((x) => x.kind === 'text' && L.isOpen(ru, cs, x));
+  assert.ok(src, 'a library text open after six units');
+  // read once, three days ago; due again in four days
+  L.listenBox(cs).meta[src.id] = { n: 1, ts: NOW - 3 * DAY, q: 0 };
+  const box = L.listenBox(cs);
+  box.cards[src.id] = { s: 8, d: 5, due: NOW + 4 * DAY, last: NOW - 3 * DAY, reps: 2, lapses: 0 };
+  const card = { ...box.cards[src.id] };
+  assert.equal(R.dueNow(cs, src.id, NOW), false);
+  // the reviewer's probe: read again five times in five minutes, all right — at most a point each, never rated
+  let xp = 0;
+  for (let k = 0; k < 5; k++) {
+    const r = R.finishRead(ru, cs, src, { correct: 3, total: 3, due: R.dueNow(cs, src.id, NOW + k * 60000) }, NOW + k * 60000);
+    assert.ok(r.xp <= 1, `an early re-read earned ${r.xp}`);
+    assert.equal(r.card.due, card.due);
+    xp += r.xp;
+  }
+  assert.ok(xp <= 5);
+  assert.deepEqual(box.cards[src.id], card, 'the card keeps its date and stability: the real re-read stays where it was');
+  assert.equal(L.metaOf(cs, src.id).n, 6, 'each still counts as read');
+  // once due: rated, full points
+  const later = NOW + 5 * DAY;
+  assert.equal(R.dueNow(cs, src.id, later), true);
+  const due = R.finishRead(ru, cs, src, { correct: 3, total: 3, due: true }, later);
+  assert.ok(due.xp > 1, `a due re-read earned ${due.xp}`);
+  assert.ok(box.cards[src.id].due > later && box.cards[src.id].reps === card.reps + 1, 'rated: next due later');
+  // the reading screen passes whether the text was due when the read opened
+  return import('node:fs').then((fs) => {
+    const screen = fs.readFileSync(new URL('../js/views/reading.js', import.meta.url), 'utf8');
+    assert.match(screen, /const due = R\.dueNow\(cs, src\.id\);/);
+    assert.match(screen, /R\.finishRead\(course, cs, src, \{ correct, total, due \}, Date\.now\(\)\)/);
+  });
+});
+
 // ── IP-3, DF-m1: the course map on a goal track ─────────────────────────────────────────────────────────
 test('course map (IP-3): for a travel learner the current unit is the one the engine teaches next', () => {
   const cs = learner(es, 2); // es01, es02 met
@@ -342,12 +379,21 @@ test('reading speed (RU-5): the reading screen records after the questions; the 
   assert.match(screen.slice(resultAt, resultAt + 400), /recordRun\(cs, src\.id, \{ words, ms: readMs, re: again, level: R\.levelOf\(src\), correct, total \}\)/);
   // a text heard before (in a session, as a unit's story) or timed already is a re-read there
   assert.match(screen, /const again = !first \|\| R\.runsOf\(cs, src\.id\)\.length > 0;/);
-  const listen = fs.readFileSync(new URL('../js/views/listen.js', import.meta.url), 'utf8');
-  assert.match(listen, /const timed = reads && kind !== 'read';/);
-  // in a session: a re-read step is a re-read; a library text's first round a first read
-  assert.match(listen, /const again = kind === 'listen' \|\| L\.heard\(cs, src\) \|\| R\.runsOf\(cs, src\.id\)\.length > 0;/);
-  assert.match(listen, /R\.recordRun\(cs, src\.id, \{ words: R\.wordCount\(src\.lines, course\.lang\), ms: readMs, re: again, level: R\.levelOf\(src\), correct, total \}\)/);
-  assert.match(listen, /readRun\(total\);\n {4}if \(kind === 'listen'\)/);
+  // (the session's and the listen screen's timed read — kept when understood, a re-read marked re: 1, a
+  // "yes" to "Did you follow it?" as 1 of 1 — is run in the browser: tests/entry.e2e.cjs, the literacy course)
+});
+
+// The lines that show what reading again gains and why a read was not kept wait for their strings, which the
+// strings' owner adds (js/strings/reading.js): without them the reading screen shows neither (RU-5). This test
+// keeps the hand-off from being lost — it fails until both are there, in both languages.
+test('reading speed (RU-5): the strings for the re-read gain and a read not understood are there', () => {
+  const want = {
+    rdRereadGain: ['Reading a text again: about {n} words a minute faster than the first time (texts read again: {k}). Your speed above counts first reads only.', 'בקריאה חוזרת: בערך {n} מילים לדקה מהר יותר מהפעם הראשונה (טקסטים שנקראו שוב: {k}). המהירות שלמעלה נמדדת רק בקריאה ראשונה.'],
+    rdNotUnderstood: ['The questions show this text is not clear yet, so this speed is not saved. Read it again on another day: understanding comes first.', 'מהשאלות נראה שהטקסט עוד לא ברור, ולכן המהירות הזאת לא נשמרה. קראו אותו שוב ביום אחר: ההבנה קודמת.'],
+  };
+  const missing = Object.keys(want).filter((k) => !Array.isArray(STRINGS[k]) || !STRINGS[k][0] || !/[֐-׿]/.test(STRINGS[k][1] || ''));
+  assert.deepEqual(missing, [], `hand-off to the strings' owner (PKG-4): add to js/strings/reading.js ${JSON.stringify(Object.fromEntries(missing.map((k) => [k, want[k]])))}`);
+  for (const lang of [0, 1]) assert.ok(STRINGS.rdRereadGain[lang].includes('{n}') && STRINGS.rdRereadGain[lang].includes('{k}'));
 });
 
 // ── ES-m3, PROD-m3, CODE-m2: the checkpoint and a course reset ──────────────────────────────────────────
@@ -375,14 +421,30 @@ test('reset (CODE-m2): a course started again is not "done today", and its ceili
   state.courses.es = cs;
   state.courses.de = learner(COURSES.de, 2);
   const k = dayKey(NOW);
-  state.days[k] = { ms: 4 * 60000, n: 20, ok: 18, new: 9, by: { es: 3 * 60000, de: 60000 }, newBy: { es: 7, de: 2 }, freeBy: { es: 1 }, wordsBy: { es: 2 }, doneBy: { es: 1 } };
+  // the auditor's scenario: today's whole goal of Spanish done (10 minutes, "all done"), and a minute of German
+  state.days[k] = { ms: 11 * 60000, n: 60, ok: 54, new: 9, by: { es: 10 * 60000, de: 60000 }, newBy: { es: 7, de: 2 }, freeBy: { es: 1 }, wordsBy: { es: 2 }, doneBy: { es: 1 }, kinds: { es: { listen: 2 * 60000 } } };
+  const met = (id) => todayMs(NOW, id) >= 10 * 60000 || !!state.days[k].doneBy?.[id];
+  assert.equal(met('es'), true);
   assert.equal(newToday('es', NOW), 6);
+  const streakBefore = streak(NOW), hoursBefore = CP.appMs(state.days, 'es');
   assert.ok(CP.resetCourse(state, 'es', NOW));
   const d = state.days[k];
   assert.equal(d.doneBy, undefined, 'Home: not "all done" for today');
   assert.deepEqual([d.newBy, d.freeBy, d.wordsBy, d.new], [{ de: 2 }, undefined, undefined, 2]);
-  assert.equal(d.by.es, 3 * 60000, 'the time practised stays');
+  assert.equal(todayMs(NOW, 'es'), 0, 'the fresh course\'s goal starts at 0');
+  assert.equal(met('es'), false, 'not met: Home offers its first 10 minutes, not "a bit more"');
+  assert.equal(todayMs(NOW, 'de'), 60000, 'the other course keeps its day');
+  assert.deepEqual([d.ms, d.by.es, streak(NOW), CP.appMs(state.days, 'es')], [11 * 60000, 10 * 60000, streakBefore, hoursBefore], 'the time practised stays: the day, the streak, the hours');
   assert.equal(newToday('es', NOW), 0);
+  // the time after the restart is the fresh course's
+  addTime(3 * 60000, 'es', NOW + 60000);
+  assert.equal(todayMs(NOW + 60000, 'es'), 3 * 60000);
+  // started again twice in a day: the second restart starts from 0 as well
+  CP.resetCourse(state, 'es', NOW + 120000);
+  assert.equal(todayMs(NOW + 120000, 'es'), 0);
+  // saved and loaded: the marks stay
+  const back = sanitize(JSON.parse(JSON.stringify(state)));
+  assert.deepEqual([back.days[k].resetBy, back.days[k].resetKindBy], [{ es: 13 * 60000 }, { es: 2 * 60000 }]);
   const room = new Session({ course: es, cs: state.courses.es, minutes: 10, now: NOW, newToday: newToday('es', NOW), me: {} }).newRoom;
   const clean = new Session({ course: es, cs: blank(es, NOW), minutes: 10, now: NOW, newToday: 0, me: {} }).newRoom;
   assert.equal(room, clean);
@@ -390,4 +452,31 @@ test('reset (CODE-m2): a course started again is not "done today", and its ceili
   state.days[k].newBy.de = 2; state.days[k].doneBy = { de: 1 };
   assert.ok(CP.removeCourse(state, 'de', NOW));
   assert.deepEqual([state.days[k].newBy, state.days[k].doneBy], [undefined, undefined]);
+  state.courses.de = learner(COURSES.de, 0, NOW);
+  assert.equal(todayMs(NOW, 'de'), 0, 'added back the same day: a fresh day');
+});
+
+test('reset (CODE-m2): the paces of a course started again are measured on its own answers, not the old minutes', () => {
+  fresh();
+  state.courses.es = learner(es, 4);
+  // the reviewer's probe: a week of 10 minutes and 40 answers a day, 2 of the minutes listening
+  for (let i = 1; i <= 6; i++) {
+    addTime(8 * 60000, 'es', NOW - i * DAY);
+    addTime(2 * 60000, 'es', NOW - i * DAY, 'listen');
+    for (let n = 0; n < 40; n++) state.log.push([NOW - i * DAY + n, 'es', 'es01:hola|p', 'speak', 3, 1]);
+  }
+  assert.deepEqual([pace('es', NOW), itemPace('es', NOW)], [4, 5]);
+  CP.resetCourse(state, 'es', NOW);
+  assert.deepEqual([pace('es', NOW, 3), itemPace('es', NOW)], [3, ITEM_PACE], 'nothing of the fresh course measured yet: the fallbacks');
+  // its sessions: the same 10 minutes and 40 answers a day — the same paces, not the floor of 2 (the item pace
+  // once 10 minutes on items are measured: 8 a day here)
+  const session = (t) => {
+    addTime(8 * 60000, 'es', t);
+    addTime(2 * 60000, 'es', t, 'listen');
+    for (let n = 0; n < 40; n++) state.log.push([t + n, 'es', 'es01:hola|p', 'speak', 3, 1]);
+  };
+  session(NOW + 60000);
+  assert.deepEqual([pace('es', NOW + 3600000), itemPace('es', NOW + 3600000)], [4, ITEM_PACE]);
+  session(NOW + DAY);
+  assert.deepEqual([pace('es', NOW + DAY + 3600000), itemPace('es', NOW + DAY + 3600000)], [4, 5], 'the next day');
 });

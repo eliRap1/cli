@@ -127,8 +127,9 @@ export function runListen({ src, course, cs, body, foot, audio, setEnter, kind =
     else if (hiddenAt) { hiddenMs += Date.now() - hiddenAt; hiddenAt = 0; }
   };
   if (timed) document.addEventListener('visibilitychange', onVis);
+  // (a text with no questions: "Did you follow it?" is 1 of 1 — a "yes" keeps the read, as the reading screen's)
   const readRun = (total) => {
-    if (timed && readMs) R.recordRun(cs, src.id, { words: R.wordCount(src.lines, course.lang), ms: readMs, re: again, level: R.levelOf(src), correct, total });
+    if (timed && readMs) R.recordRun(cs, src.id, { words: R.wordCount(src.lines, course.lang), ms: readMs, re: again, level: R.levelOf(src), correct, total: qs.length ? total : 1 });
   };
 
   const primary = (label, fn, disabled = false) => {
@@ -404,15 +405,13 @@ export function listenReview(item, course, card) {
 // (due: false — from the listen screen) is not a review (CODE-m5): the card keeps its date and stability, and
 // it earns at most 1 point, where a replay a minute later earned 2 and a point per right answer, again and
 // again. It still counts as heard (when, how often, which questions come next). Returns finishListen's result.
+// (The rule is js/reading.js notDue, which the reading screen's "Read again" follows too.)
 export function relisten(course, cs, id, opts, now = Date.now(), { due = true } = {}) {
-  const before = due ? null : L.listenBox(cs).cards[id] || null;
-  const res = L.finishListen(course, cs, id, opts, now);
-  if (due) return res;
-  if (before) L.listenBox(cs).cards[id] = before;
-  return { ...res, rating: null, card: before || res.card, xp: Math.min(1, res.xp) };
+  const rate = () => L.finishListen(course, cs, id, opts, now);
+  return due ? rate() : R.notDue(cs, id, rate);
 }
 // Due now (or never scheduled: a story with no card yet is rated as it always was).
-export const dueNow = (cs, id, now = Date.now()) => (L.dueAt(cs, id) ?? -Infinity) <= now;
+export const dueNow = R.dueNow;
 
 // ── In a session ─────────────────────────────────────────────────────────────
 function sessionStep(ctx) {

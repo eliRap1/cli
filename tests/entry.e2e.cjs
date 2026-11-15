@@ -941,12 +941,159 @@ async function literacy(browser) {
   await ctx.close();
 }
 
+// The literacy course's timed read where a session and the listen screen time it (views/listen.js runListen,
+// RU-5), and "Read again" on the reading screen before a text is due (CODE-m5). The clock is Date.now, moved on
+// by hand (window.__skew):
+//  · a unit's text heard before, read again in 30 s, its questions right: kept once, as a re-read (re: 1), about
+//    30 s; its questions wrong: not stored;
+//  · a text with no questions (none in the data today: one is made so here): "yes" to "Did you follow it?" is 1 of
+//    1 and keeps the read, "no" does not;
+//  · "Read again" before the text is due: at most a point, its card not moved.
+async function timedReads(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`ru timed read: page error: ${e.message}`));
+  await page.addInitScript(fakes);
+  await page.addInitScript(() => { const real = Date.now.bind(Date); window.__skew = 0; Date.now = () => real() + window.__skew; });
+  await page.goto(base);
+  await seed(page, { course: 'ru', units: 12 });
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('daber.v1')).courses.ru);
+  const runsOf = async (id) => (await saved()).ext.reading?.runs?.[id] || null;
+  // The questions on screen answered from the data (a unit's text, or a library text), right or each one wrong.
+  const answer = async (right) => {
+    for (let i = 0; i < 4; i++) {
+      if (!(await page.locator('.choices').count())) break;
+      const k = await page.evaluate(async (right) => {
+        const { COURSES } = await import('./js/courses.js');
+        const qText = document.querySelector('.prompt .meaning')?.textContent;
+        const shown = [...document.querySelectorAll('.choice')].map((b) => b.textContent);
+        const all = [...COURSES.ru.units.map((u) => u.story).filter(Boolean), ...(COURSES.ru.library || [])];
+        for (const src of all) for (const q of src.questions || []) {
+          if (q.q.en !== qText) continue;
+          const r = shown.findIndex((x) => x === q.options[q.answer].en);
+          if (r >= 0) return right ? r : (r + 1) % shown.length;
+        }
+        return 0;
+      }, right);
+      await page.locator('.choice').nth(k).click();
+      await page.locator('.s-foot .btn.primary:not([disabled])').click();
+    }
+  };
+  const listenPlay = async (id, { right = true, follow = null } = {}) => {
+    await nav(page, '#/listen-play?id=' + id);
+    await page.locator('.ls-card').waitFor();
+    await page.evaluate(() => { window.__skew += 30000; });
+    await page.locator('.s-foot .btn.primary').click();
+    if (follow == null) await answer(right);
+    else await page.locator(follow ? '.s-foot .btn.good' : '.s-foot .btn.bad').click();
+    await page.locator('.ls-next').waitFor();
+    await page.locator('.s-foot .btn.primary').click();
+    await page.waitForFunction(() => !location.hash.includes('listen-play'));
+  };
+  await listenPlay('ru09', { right: true });
+  const r09 = await runsOf('ru09');
+  check(r09?.length === 1 && r09[0].re === 1 && Math.abs(r09[0].ms - 30000) < 5000 && r09[0].wpm > 0, 'ru: a timed re-read with its questions right is not kept once as a re-read of about 30 s: ' + JSON.stringify(r09));
+  await listenPlay('ru08', { right: false });
+  check(await runsOf('ru08') === null, 'ru: a timed read with its questions wrong was kept: ' + JSON.stringify(await runsOf('ru08')));
+  // (the questions taken off two texts for this page only: the sources are the app's own objects)
+  await page.evaluate(async () => {
+    const { COURSES } = await import('./js/courses.js');
+    const Lm = await import('./js/listen.js');
+    for (const id of ['ru10', 'ru11']) Lm.sourceById(COURSES.ru, id).questions = [];
+  });
+  await listenPlay('ru10', { follow: true });
+  const r10 = await runsOf('ru10');
+  check(r10?.length === 1 && r10[0].re === 1, 'ru: a timed read followed ("yes", no questions) was not kept: ' + JSON.stringify(r10));
+  await listenPlay('ru11', { follow: false });
+  check(await runsOf('ru11') === null, 'ru: a timed read not followed ("no") was kept');
+  // "Read again" on the reading screen, four days before the text is due
+  const text = await page.evaluate(async () => {
+    const { COURSES } = await import('./js/courses.js');
+    const Lm = await import('./js/listen.js');
+    const { state, save } = await import('./js/store.js');
+    const cs = state.courses.ru, now = Date.now(), DAY = 864e5;
+    const src = Lm.openSources(COURSES.ru, cs).find((x) => x.kind === 'text' && x.questions?.length);
+    Lm.listenBox(cs).meta[src.id] = { n: 1, ts: now - 3 * DAY, q: 0 };
+    Lm.listenBox(cs).cards[src.id] = { s: 8, d: 5, due: now + 4 * DAY, last: now - 3 * DAY, reps: 2, lapses: 0 };
+    save();
+    return src.id;
+  });
+  const before = await saved();
+  for (let k = 0; k < 2; k++) {
+    await nav(page, '#/reading-run?id=' + text);
+    await page.locator('.rd-read h2').waitFor();
+    await page.locator('.s-foot .btn.primary').click();
+    await page.locator('.rd-text .rd-line').first().waitFor();
+    await page.evaluate(() => { window.__skew += 20000; });
+    await page.locator('.s-foot .btn.primary').click();
+    await answer(true);
+    await page.locator('.rd-result').waitFor();
+    await page.locator('.s-foot .btn.primary').click();
+    await page.waitForFunction(() => !location.hash.includes('reading-run'));
+  }
+  const after = await saved();
+  const xp = (after.xp || 0) - (before.xp || 0);
+  check(xp <= 2, `ru: two early re-reads on the reading screen earned ${xp} points (at most 1 each)`);
+  check(JSON.stringify(after.ext.listen.cards[text]) === JSON.stringify(before.ext.listen.cards[text]), 'ru: an early re-read moved the text\'s card: ' + JSON.stringify([before.ext.listen.cards[text], after.ext.listen.cards[text]]));
+  check(after.ext.listen.meta[text]?.n === 3, 'ru: an early re-read did not count as read: ' + JSON.stringify(after.ext.listen.meta[text]));
+  await ctx.close();
+}
+
+// "Start again" after today's goal (CODE-m2), from Settings: the fresh course is not "met" — Home offers its
+// first 10 minutes, not "a bit more", and no "reviews fill your day" note from the old course's week — while
+// the streak stays.
+async function restarted(browser, { ui }) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`${ui} restart: page error: ${e.message}`));
+  await page.addInitScript(fakes);
+  await page.goto(base);
+  await seed(page, { ui, course: 'es', units: 22 });
+  const home = () => page.evaluate(async () => {
+    const { t } = await import('./js/i18n.js');
+    const notes = [...document.querySelectorAll('.callout')].map((c) => c.textContent);
+    return {
+      button: document.querySelector('.hero .btn.primary')?.textContent.trim(),
+      slow: notes.some((x) => x.includes(t('slowTry', { longer: 15 })) || x.includes(t('slowPile'))),
+      streak: document.querySelector('.streak, .hero-streak, [data-streak]')?.textContent || '',
+      want: { start: t('startSession', { n: 10 }), more: t('startExtra') },
+    };
+  });
+  const first = await home();
+  check(first.slow, `${ui} restart: (setup) the old course's slow week shows no note before the restart`);
+  // today's 10 minutes of it, and "all done"
+  await page.evaluate(async () => {
+    const { state, save, addTime } = await import('./js/store.js');
+    const { dayKey } = await import('./js/srs.js');
+    addTime(10 * 60000, 'es', Date.now());
+    (state.days[dayKey(Date.now())].doneBy ||= {}).es = 1;
+    save();
+    history.replaceState(null, '', '#/');
+  });
+  await page.reload();
+  await page.locator('.hero').waitFor();
+  const met = await home();
+  check(met.button?.startsWith(met.want.more), `${ui} restart: (setup) today's goal met does not offer "a bit more": ${met.button}`);
+  await nav(page, '#/settings');
+  await page.locator('.cr-row .cr-btns .btn').first().click();
+  await page.locator('.cr-confirm .btn.danger').click();
+  await nav(page, '#/');
+  await page.locator('.hero').waitFor();
+  const fresh = await home();
+  check(fresh.button?.startsWith(fresh.want.start), `${ui} restart: a course started again is "met" today: ${fresh.button}`);
+  check(!fresh.slow, `${ui} restart: a course started again shows the old course's "reviews fill your day" note`);
+  check(fresh.streak === met.streak, `${ui} restart: the streak changed: ${met.streak} → ${fresh.streak}`);
+  await ctx.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
     await run(browser, { ui: 'en', theme: 'light' });
     await run(browser, { ui: 'he', theme: 'dark' });
     await literacy(browser);
+    await timedReads(browser);
+    for (const ui of ['en', 'he']) await restarted(browser, { ui });
     for (const ui of ['en', 'he']) { await firstRun(browser, { ui }); await checkpointBack(browser, { ui, from: ui === 'en' ? 'course' : 'progress' }); }
     for (const [ui, theme] of [['en', 'light'], ['he', 'dark'], ['en', 'dark'], ['he', 'light']]) await screens(browser, { ui, theme });
   } catch (e) {

@@ -4,11 +4,14 @@
 //     wording (built both ways), and the items and conversation lines hash as they did before them;
 //   · scenes: a taught item's other wording inside a listed answer, French without "ne", the learner's own gender, a
 //     listed answer without its polite word (but for one the turn asks for: "Thank them…"), two answers joined
-//     ("Grazie e arrivederci!"), a phone number of any word count — all right; a place of one's own only where the
-//     turn asks for one; the sieve that keeps grading a turn of a thousand answers fast never changes a verdict, and
+//     ("Grazie e arrivederci!", and said: "no gracias adiós"), a phone number of any word count — all right; a place of
+//     one's own only where the turn asks for one, or for the stand-in Israel / Tel Aviv; the phone's "Auf
+//     Wiederhören!" joins no answer face to face; the sieve that keeps grading a turn of a thousand answers fast never changes a verdict, and
 //     the worst turn grades a wrong answer, far off or a near miss, in 300 ms;
-//   · Spanish "Perdón," / "Disculpa," / "Disculpe," before an answer; Russian punctuation (a stop for a comma after a
-//     greeting, no capital after an added pronoun, "вам" for "Вам", quotation marks from unit 30), ё typed as е;
+//   · Spanish "Perdón," / "Disculpa," / "Disculpe," before an answer, and a greeting before them; Russian punctuation
+//     (a stop with a capital for a comma after a greeting, a call or a little word opening the sentence — never a
+//     joining word's or a question's comma; no capital after an added pronoun, but after two sentences run together;
+//     "вам" for "Вам", quotation marks from unit 30), ё typed as е;
 //   · role-play: the line in its listed and found wordings.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -82,6 +85,26 @@ test('"Perdón," "Disculpa," "Disculpe," before a Spanish answer: right, with th
   // (still only before the answer, and never the answer itself)
   assert.equal(produce('es', it.id, '¿Dónde está el baño? Perdón.').result, 'wrong');
   assert.equal(checkTyped('Perdón', ['Perdón'], { lang: es.lang, lexicon: es.lexicon }).result, 'ok');
+  // a greeting before an answer that opens with an "excuse me" is an extra, as before any answer; a second greeting
+  // before a greeting, or a second "excuse me" before one, is not
+  const opt = { lang: es.lang, lexicon: es.lexicon, typos: true };
+  for (const x of ['Hola, perdón, ¿cuánto?', 'Hola, disculpe, ¿cuánto?', 'Vale, perdón, ¿cuánto?']) {
+    const r = checkTyped(x, ['Perdón, ¿cuánto?', 'Disculpe, ¿cuánto?'], opt);
+    assert.equal(r.result, 'ok', x);
+    assert.equal(r.note?.code, 'polite', x);
+  }
+  for (const [x, list] of [['Perdón, perdón, ¿cuánto?', ['Perdón, ¿cuánto?']], ['Hola, buenos días.', ['Buenos días.']], ['Hola, vale, gracias.', ['Vale, gracias.']],
+    ['Hola, perdón, buenos días.', ['Buenos días.']]]) assert.equal(checkTyped(x, list, opt).result, 'wrong', x);
+  const de = COURSES.de;
+  assert.equal(checkTyped('Hallo, Entschuldigung, wo ist der Bahnhof?', ['Entschuldigung, wo ist der Bahnhof?'], { lang: de.lang, lexicon: de.lexicon }).result, 'ok');
+  // in the scenes too
+  for (const [id, x] of [['es-camino', 'Hola, perdón, ¿la playa?'], ['es-camino', 'Hola, disculpa, ¿la playa?'], ['es-cafe', 'Hola, perdón, ¿cuánto?']]) {
+    const sc = S.sceneById(es, id);
+    const at = sc ? sc.turns.findIndex((tu, k) => typedOk(es, sc, k, x.replace(/^Hola, (\p{L})/u, (m, ch) => ch.toUpperCase()))) : -1;
+    if (at < 0) continue;
+    assert.ok(typedOk(es, sc, at, x), `${id}#${at}: ${x}`);
+    assert.ok(heardOk(es, sc, at, x), `${id}#${at}: ${x} heard`);
+  }
 });
 
 // ── Scenes ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -354,6 +377,26 @@ test('two answers joined in one breath: one of the turn\'s, and another of it or
   assert.equal(S.gradeTurn(C, scene, 0, 'Sí, mucho. Me gusta mucho.', { typed: true }).group, 0, 'the same branch: the first part\'s group');
   assert.equal(S.gradeTurn(C, scene, 0, 'Gracias. Adiós.', { typed: true }).ok, false, 'no answer of the turn in it');
   assert.equal(S.gradeTurn(C, scene, 0, ['no me gusta mucho']).ok, false, 'a no without its pause');
+  // …but an answer that opens with a no, said, joins a goodbye as typed: a recogniser writes no comma
+  const es = COURSES.es, hotel = S.sceneById(es, 'es-hotel');
+  if (hotel?.turns?.[6]) {
+    assert.ok(typedOk(es, hotel, 6, 'No, gracias. Adiós.'), 'es-hotel 6 typed');
+    assert.ok(S.gradeTurn(es, hotel, 6, ['no gracias adiós']).ok, 'es-hotel 6 heard');
+  }
+  for (const [c, id, x] of [['de', 'de-baeckerei', 'Nein, danke. Tschüss.'], ['fr', 'fr-restaurant', 'Non, merci. Au revoir.']]) {
+    const C = COURSES[c], sc = S.sceneById(C, id);
+    const at = sc ? sc.turns.findIndex((tu, k) => heardOk(C, sc, k, x.split('.')[0] + '.')) : -1;
+    if (at >= 0) assert.ok(heardOk(C, sc, at, x), `${id}#${at}: ${x} heard`);
+  }
+  // face to face, the phone's goodbye joins no answer (de31 is no closing there)
+  const de = COURSES.de;
+  assert.ok(!S.closingsOf(de).targets.some((x) => /Wiederhören/.test(x)), 'Auf Wiederhören is no shared closing');
+  const zug = S.sceneById(de, 'de-zug');
+  const bye = zug ? zug.turns.findIndex((tu) => /say goodbye/i.test(tu.task?.en || '')) : -1;
+  if (bye >= 0) {
+    assert.equal(typedOk(de, zug, bye, 'Danke, auf Wiederhören!'), false, 'de-zug: Danke, auf Wiederhören!');
+    assert.ok(typedOk(de, zug, bye, 'Danke, auf Wiedersehen!') || typedOk(de, zug, bye, 'Danke schön! Auf Wiedersehen!'), 'de-zug: Auf Wiedersehen');
+  }
 });
 
 test('a phone number in words is right however many words it takes (fr-commissariat)', () => {
@@ -382,6 +425,21 @@ test('a place or a number of one\'s own only where the turn asks for one', () =>
   const it = COURSES.it, bar = S.sceneById(it, 'it-bar');
   const at = bar ? bar.turns.findIndex((tu) => tu.accept.some((a) => a?.slot === 'place')) : -1;
   if (at >= 0) assert.ok(typedOk(it, bar, at, 'Sono di Haifa.') && heardOk(it, bar, at, 'sono di haifa'));
+  // …and in any group, the learner's own place for the stand-in Israel or Tel Aviv, as their own name for Dani
+  const kenn = S.sceneById(de, 'de-kennenlernen');
+  const k5 = kenn ? kenn.turns.findIndex((tu) => S.groupsOf(de, kenn, tu).some((g) => g.kind !== 'slot' && g.targets.includes('Danke! Ich lerne Deutsch. Und ich komme aus Israel.'))) : -1;
+  if (k5 >= 0) {
+    assert.ok(typedOk(de, kenn, k5, 'Danke! Ich lerne Deutsch. Und ich komme aus Haifa.'), 'de-kennenlernen: Haifa typed');
+    assert.ok(heardOk(de, kenn, k5, 'Danke! Ich lerne Deutsch. Und ich komme aus Haifa.'), 'de-kennenlernen: Haifa heard');
+  }
+  const fam = S.sceneById(COURSES.es, 'es-familia');
+  if (fam && typedOk(COURSES.es, fam, 0, 'Me llamo Dani. Soy de Tel Aviv.')) {
+    assert.ok(typedOk(COURSES.es, fam, 0, 'Me llamo Noa. Soy de Haifa.'), 'es-familia: name and place typed');
+    assert.ok(heardOk(COURSES.es, fam, 0, 'Me llamo Noa. Soy de Haifa.'), 'es-familia: name and place heard');
+  }
+  // (a scene's own place stays fixed there)
+  const bigl = S.sceneById(COURSES.it, 'it-biglietto');
+  if (bigl) assert.equal(typedOk(COURSES.it, bigl, 0, 'Un biglietto per Milano, per favore.'), false, 'it-biglietto: Milano');
   // the learner's own name stays theirs in every group
   const es = COURSES.es;
   for (const sc of S.scenesOf(es)) {
@@ -510,6 +568,25 @@ test('Russian: a stop after a greeting or a call, a pronoun added, "вам" for 
   }
   // a stop never stands in for the comma before что, но, а, когда, если, потому что
   assert.deepEqual(missingMarks('Я думаю. Что он прав.', 'Я думаю, что он прав.').map((x) => x.kind), ['comma']);
+  // …nor for one that closes no greeting, call or little word opening the sentence, nor with a small letter after it
+  // (the literacy course teaches writing): unit 30's comma before a question inside a sentence stays required
+  for (const [id, input] of [['ru16:privet_kak_dela', 'Привет. как дела?'], ['ru29:mama_ty_doma', 'Мама. ты дома?'], ['ru29:on_navernoe_doma', 'Он. Наверное, дома.'],
+    ['ru29:kak_dela_dorogaya', 'Как дела. дорогая?'], ['ru30:ne_znayu_gde_on', 'Я не знаю. где он.'], ['ru30:ne_znayu_gde_on', 'Я не знаю. Где он.'],
+    ['ru30:znaesh_kuda_on_poshyol', 'Ты знаешь. куда он пошёл?'], ['ru30:sprosi_mozhno_li_voyti', 'Спроси. можно ли войти.'], ['ru32:kupi_hleb', 'Купи хлеб. пожалуйста.']]) {
+    if (!ru.byId[id]) continue;
+    assert.equal(ruTyped(id, input).result, 'wrong', input);
+  }
+  for (const [id, input] of [['ru29:k_sozhaleniyu_ne_smogu', 'К сожалению! Я не смогу.'], ['ru29:izvinite_gde_apteka', 'Извините! Пожалуйста, где здесь аптека?'],
+    ['ru29:mama_ty_doma', 'Мама — ты дома?']]) {
+    if (!ru.byId[id]) continue;
+    const r = ruTyped(id, input);
+    assert.equal(r.result, 'ok', `${input} ${r.why?.en || ''}`);
+  }
+  // two sentences run together keep the stop's capital (only words added before it excuse it: "Я жду Вашего ответа.")
+  assert.deepEqual(missingMarks('Я дома мама ушла.', 'Я дома. Мама ушла.').map((x) => x.kind), ['capital']);
+  assert.deepEqual(missingMarks('Привет как дела?', 'Привет! Как дела?').map((x) => x.kind), ['capital']);
+  assert.deepEqual(missingMarks('Я дома и мама ушла.', 'Я дома. Мама ушла.').map((x) => x.kind), ['capital']);
+  assert.deepEqual(missingMarks('Я жду Вашего ответа.', 'Жду Вашего ответа.'), []);
   // and a capital after an abbreviation's dot is still asked for
   assert.deepEqual(missingMarks('Молоко, хлеб и т. д. потом домой', 'Молоко, хлеб и т. д. Потом домой.').map((x) => x.kind), ['capital']);
 });
