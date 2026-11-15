@@ -67,6 +67,10 @@ test('About me: the city is the name after a place word, never a noun after it (
   assert.ok(!spokenAnswer(de32, 'Weil ich in Haifa habe').ok);
   for (const s of ['Weil ich Freunde in Haifa habe.', 'Weil ich in Haifa Freunde habe.']) assert.notEqual(typedAnswer(de32, s).result, 'wrong', s);
   assert.ok(spokenAnswer(de32, 'Weil ich in Haifa Freunde habe').ok);
+  // a transcript without capitals finds the city between the sentence's own words; a word of the course is none
+  assert.ok(spokenAnswer(de32, 'weil ich in haifa freunde habe').ok, 'heard without capitals');
+  assert.ok(!spokenAnswer(de32, 'weil ich in kino freunde habe').ok);
+  assert.equal(typedAnswer(de32, 'Weil ich in der Stadt Freunde habe.').result, 'wrong', 'der Stadt: words of the course');
 });
 
 test('About me: any age; a job of the learner\'s own, never a word of the course or a misspelling', () => {
@@ -251,6 +255,14 @@ test('reply: a right word the course does not have is never flagged as a misspel
   assert.deepEqual(flags('ru06', 'Я уже рядом, пять минут!'), []);
   assert.deepEqual(flags('ru18', 'Бабушка готовит ужин и не слышит звонок.'), []);
   assert.deepEqual(flags('ru13', 'Всё по-старому. Сегодня зайду!'), []);
+  // the model's word in a woman's form is no misspelling of it either (the ru24 model is a man's: "я съел")
+  assert.deepEqual(flags('ru24', 'Нашла! Спасибо, бабушка, я съела два пирожка с чёрным чаем.'), []);
+  for (const [a, b] of [['съела', 'съел'], ['съели', 'съела'], ['съел', 'съела'], ['занята', 'занят'], ['пришла', 'пришёл'], ['пришёл', 'пришла'], ['должна', 'должен'], ['рада', 'рад'], ['воду', 'вода'], ['рыбы', 'рыба']]) {
+    assert.equal(S.otherForm(a, b), true, `${a} / ${b}`);
+  }
+  for (const [a, b] of [['дама', 'дома'], ['харашо', 'хорошо'], ['пожалуйст', 'пожалуйста'], ['пожалуйсто', 'пожалуйста'], ['малако', 'молоко'], ['школи', 'школе']]) {
+    assert.equal(S.otherForm(a, b), false, `${a} / ${b}`);
+  }
 });
 
 test('spelling flags: a name of the learner\'s own and words of the course are never flagged', () => {

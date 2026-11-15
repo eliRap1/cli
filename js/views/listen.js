@@ -115,8 +115,11 @@ export function runListen({ src, course, cs, body, foot, audio, setEnter, kind =
   let readInstead = false;
   const missed = new Set();
   // The literacy course's silent read, timed (RU-5): from the text on screen to "To the questions", the time the
-  // app was in the background left out; kept after the questions (readRun).
+  // app was in the background left out; kept after the questions (readRun). A re-read step, or a text read before
+  // (in a session, as a unit's story, or on the reading screen), is a re-read: it goes faster because the text is
+  // known, so it is kept apart from the speed now. A library text's first round is a first read.
   const timed = reads && kind !== 'read';
+  const again = kind === 'listen' || L.heard(cs, src) || R.runsOf(cs, src.id).length > 0;
   let readFrom = 0, readMs = 0, hiddenAt = 0, hiddenMs = 0;
   const onVis = () => {
     if (!readFrom || readMs) return;
@@ -125,7 +128,7 @@ export function runListen({ src, course, cs, body, foot, audio, setEnter, kind =
   };
   if (timed) document.addEventListener('visibilitychange', onVis);
   const readRun = (total) => {
-    if (timed && readMs) R.recordRun(cs, src.id, { words: R.wordCount(src.lines, course.lang), ms: readMs, level: R.levelOf(src), correct, total });
+    if (timed && readMs) R.recordRun(cs, src.id, { words: R.wordCount(src.lines, course.lang), ms: readMs, re: again, level: R.levelOf(src), correct, total });
   };
 
   const primary = (label, fn, disabled = false) => {

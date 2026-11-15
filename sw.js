@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever any file changes so phones pick up the new build.
-const VERSION = 'daber-38';
+const VERSION = 'daber-39';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'css/listen.css', 'css/talk.css', 'css/sounds.css', 'css/numbers.css', 'css/kit.css', 'css/me.css',

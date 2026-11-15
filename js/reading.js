@@ -11,9 +11,10 @@
 // And a word ladder: eight words of growing length, read in syllables first (пра-ви-тель-ство), then whole.
 //
 // Stored per course: cs.ext.reading = { runs: { textId: [{ ts, wpm, words, ms, re? }] }, ladder: { n, ts } } — re: 1
-// on every run of a text after the first one timed (a re-read), which says more about the text than about the
-// reader (RU-5). (A text read in a session before timing began there is timed the first time all the same: a
-// learner far into the course has read most texts, and would otherwise have no speed at all.)
+// on a run of a text read before (a re-read: a session's re-read step, a unit's story, a text read on this screen
+// or timed already), which says more about the text than about the reader (RU-5). The speed now is first reads
+// only (currentWpm; until there is one, each text's earliest timed read). Runs kept before re-reads were marked:
+// the first of each text counts as its first read.
 
 import { words as wordsOf } from './grade.js';
 import { registerSanitizer, sanitizer } from './registry.js';
@@ -118,9 +119,23 @@ export function history(cs, n = 30, { first = false } = {}) {
 }
 // The learner's typical speed now: the median of the last five first reads (one slow text does not set it).
 // A text read again goes faster because it is known, not because the reader is: those gains are rereadGain's.
+// Until a first read is timed (every text timed so far was read before: a unit's story, which is first read as
+// a story, or a learner far into the course when timing began), each text's earliest timed read stands in — the
+// nearest those texts come to a first read, never the faster reads of the same text that follow it.
 export function currentWpm(cs) {
-  const last = history(cs, 5, { first: true }).map((r) => r.wpm).sort((a, b) => a - b);
-  return last.length ? last[Math.floor(last.length / 2)] : 0;
+  let last = history(cs, 5, { first: true });
+  if (!last.length) last = earliestRuns(cs).slice(-5);
+  const wpm = last.map((r) => r.wpm).sort((a, b) => a - b);
+  return wpm.length ? wpm[Math.floor(wpm.length / 2)] : 0;
+}
+// Each text's earliest kept run, oldest first: [{ ts, wpm, id, re? }].
+function earliestRuns(cs) {
+  const out = [];
+  for (const [id, list] of Object.entries(isObj(cs?.ext?.[PKG]?.runs) ? cs.ext[PKG].runs : {})) {
+    const r = list.reduce((a, b) => (!a || b.ts < a.ts ? b : a), null);
+    if (r) out.push({ ...r, id });
+  }
+  return out.sort((a, b) => a.ts - b.ts);
 }
 // What reading a text again gains, shown apart from the speed now: over the texts read more than once, the
 // median of (best re-read − first read). → { texts, wpm } (texts 0: nothing read again yet).

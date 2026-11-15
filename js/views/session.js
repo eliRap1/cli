@@ -49,6 +49,26 @@ function cityIn(text) {
   const at = m.index + m[0].length - m[1].length;
   return { head: s.slice(0, at), tail: s.slice(at + m[1].length) };
 }
+// The sentence { head, tail } (cityIn) with the city of what was said in its place: one to three words between
+// the head's words and the tail's, none of them a word of the course and together no misspelling of one ("in Kino
+// Freunde", "in Berln Freunde" are no cities). → the sentences, each city written with its capitals.
+function cityAt(c, said, course) {
+  const lang = course?.lang || '';
+  const keys = (s) => words(s, lang).split(' ').filter(Boolean);
+  const head = keys(c.head), tail = keys(c.tail);
+  const out = [];
+  for (const s of said) {
+    const raw = String(s).trim().split(/\s+/).filter((w) => keys(w).length);
+    const ks = raw.map((w) => keys(w).join(' '));
+    const n = ks.length - head.length - tail.length;
+    if (n < 1 || n > 3 || head.some((w, i) => ks[i] !== w) || tail.some((w, i) => ks[head.length + n + i] !== w)) continue;
+    const city = raw.slice(head.length, head.length + n).map((w) => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''));
+    const whole = normalize(city.join(' '), lang);
+    if (!whole || city.some((w) => course?.lexicon?.has(normalize(w, lang))) || nearLexicon(whole, course)) continue;
+    out.push(`${c.head}${city.map((w) => w[0].toLocaleUpperCase() + w.slice(1)).join(' ')}${c.tail}`);
+  }
+  return out;
+}
 // Jobs, in a man's and a woman's words, by language: a word of the course may be a job of the learner's own
 // ("Soy profesora." for "Soy ingeniero.", profesora being taught elsewhere), where any other word of the course
 // is not ("Ich bin müde.", "Soy cansado."). For the owners to check, like the Hebrew strings.
@@ -108,14 +128,9 @@ export function aboutMe(items, course, me = {}, said = []) {
         if (!c) continue;
         out.targets.push(`${c.head}Tel Aviv${c.tail}`);
         // A capitalised word right after the city (German "…in Berlin Freunde habe.") hides it from the grader's
-        // slots: then the city written in its place, when it is no word of the course and no misspelling of one.
-        if (/^\s+\p{Lu}/u.test(c.tail)) {
-          for (const s of said) {
-            const sc = cityIn(s);
-            const city = sc ? String(s).slice(sc.head.length, String(s).length - sc.tail.length) : '';
-            if (city && !course?.lexicon?.has(normalize(city, course.lang)) && !nearLexicon(city, course)) out.targets.push(`${c.head}${city}${c.tail}`);
-          }
-        }
+        // slots: then the city written or heard in its place — the words between the sentence's own, written with
+        // capitals or not (a transcript may have none) — when it is no word of the course and no misspelling of one.
+        if (/^\s+\p{Lu}/u.test(c.tail)) out.targets.push(...cityAt(c, said, course));
       }
     } else if (it.me === 'age') {
       out.anyNumber = true;
@@ -195,6 +210,24 @@ export const orderNote = (model) => ({ code: 'order', ...both('orderNote', { mod
 
 // Stress-marked forms of a sentence's words, by the plain word (so a slip under stress is not blamed on a vowel rule).
 const plainWord = (w) => String(w).replace(/́/g, '').toLowerCase().replace(/[^\p{L}]/gu, '');
+// A Russian word written as another form of the model's, not misspelled: a past tense or a short adjective in
+// another gender or number — съела / съели for съел, занята for занят, пришла for пришёл, должна for должен — or
+// a noun in -а / -я in another case or number (воду, рыбы for вода, рыба: no ear hears а as у or ы). A slip of
+// the ear stays one: "пожалуйст" (a final vowel dropped, where it is no past tense), "школи" for школе.
+export function otherForm(typed, word) {
+  const a = plainWord(typed).replace(/ё/g, 'е'), b = plainWord(word).replace(/ё/g, 'е');
+  const end = /[аоиы]$/;
+  if (a.length === b.length + 1 && a.startsWith(b) && end.test(a) && /[^аеёиоуыэюяьй]$/.test(b)) return true;
+  if (b.length === a.length + 1 && b.startsWith(a) && end.test(b) && /л$/.test(a)) return true;
+  if (a.length === b.length && a !== b && a.length >= 3 && a.slice(0, -1) === b.slice(0, -1)) {
+    if (/л$/.test(a.slice(0, -1)) && end.test(a) && end.test(b)) return true;
+    const noun = (x, y) => /[ая]$/.test(x) && /[уюыи]$/.test(y);
+    if (noun(a, b) || noun(b, a)) return true;
+  }
+  // the е that falls out: пришёл / пришла, должен / должна
+  const fall = (m, f) => /е[лн]$/.test(m) && end.test(f) && f === m.slice(0, -2) + m.slice(-1) + f.slice(-1);
+  return fall(a, b) || fall(b, a);
+}
 const stressOf = (st) => new Map(String(st || '').split(/\s+/).filter(Boolean).map((w) => [plainWord(w), w]));
 const TSA = /ть?ся$/;
 const TSA_HEARD = /(?:ц|тс|тц|цц|тьс|тьц)[ая]$/;
@@ -281,8 +314,9 @@ export function replyCheck(text, models, course, { unit = '' } = {}) {
   if (best && best.share <= 0.4) {
     // Only a word of that model is suggested: the course's 1,095 words are not Russian, and a learner who speaks it
     // writes many right words the course does not have (кошка is no misspelt водка).
+    // Nor is the model's word in another gender or number (a woman's "я съела" for the model's "я съел").
     const own = new Set(words(best.m.t, lang).split(' '));
-    out.flags = spellingFlags(text, course, best.m).filter((f) => own.has(words(f.word, lang)));
+    out.flags = spellingFlags(text, course, best.m).filter((f) => own.has(words(f.word, lang)) && !otherForm(f.typed, f.word));
     out.model = best.m;
     out.diff = diffWords(text, best.m.t, lang, { strict: true });
     out.slips = explainSlips(course, slipPairs(out.diff, best.m.st), { unit });

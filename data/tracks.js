@@ -17,7 +17,7 @@
 // votre or miei), which its first meetings carry: each travel unit knows at least four in five of the words of
 // its sentences from earlier units of the track, most of them nine in ten, and nine in ten of the words of its
 // conversation (tests/fix-de-data.test.mjs). That makes a travel track of twenty-one to twenty-seven units (275–360
-// items): six to nine weeks at 20 minutes a day, four to five and a half months at 10 (the kit's forward run of the
+// items): six to nine weeks at 20 minutes a day, sixteen to twenty-three weeks at 10 (the kit's forward run of the
 // engine, November 2026); the trip estimate on Home says what a date needs. Goals without a
 // track here (family and friends, work, reading and writing) keep the course order, which already starts with
 // talking about yourself and the people around you.
@@ -37,12 +37,12 @@ export default {
   // hotel (fr34), the phone (fr35) and an emergency (fr36). (The market and restaurant scenes open on it: they ask
   // nothing of fr16, fr17 or fr19, which it skips.)
   fr: { travel: ['fr01', 'fr02', 'fr03', 'fr31', 'fr04', 'fr05', 'fr06', 'fr07', 'fr08', 'fr09', 'fr10', 'fr12', 'fr14', 'fr20', 'fr21', 'fr22', 'fr23', 'fr24', 'fr32', 'fr33', 'fr34', 'fr35', 'fr36'] },
-  // As French, plus the polite Lei used with strangers (it09) and a table for two (it14); what you like (it16: "Le
-  // piace l'Italia?", the question every visitor is asked — and the piace and ballare of it17's conversation),
+  // As French, plus the polite Lei used with strangers (it09) and a table for two (it14); what you like (it16:
+  // "Le piace l'Italia?", the question every visitor is asked — and the piace and ballare of it17's conversation),
   // conversation glue and what happened yesterday (it17, it18: Davvero? Ma dai!, Ieri ho…; the texts of it16–it18
-  // open on the track, and it36 tells what went wrong in it18's past tense: Ho perso il passaporto); the greetings pack (it31: Salve, Buona
-  // giornata, Permesso?), and at the end the bar (it32), trains and strikes (it33), the hotel (it34), the phone
-  // (it35) and something gone wrong (it36).
+  // open on the track, and it36 tells what went wrong in it18's past tense: Ho perso il passaporto); the greetings
+  // pack (it31: Salve, Buona giornata, Permesso?), and at the end the bar (it32), trains and strikes (it33), the
+  // hotel (it34), the phone (it35) and something gone wrong (it36).
   it: { travel: ['it01', 'it02', 'it03', 'it31', 'it04', 'it05', 'it06', 'it07', 'it08', 'it09', 'it10', 'it11', 'it14', 'it15', 'it16', 'it17', 'it18', 'it21', 'it22', 'it23', 'it24', 'it25', 'it32', 'it33', 'it34', 'it35', 'it36'] },
   // Brazil: the greetings pack (pt31: Com licença, Desculpa, Valeu), "tenho / tem" (pt05), ordering politely
   // (pt10), the numbers to 100 (pt11), o senhor / a senhora (pt14), days and times (pt15), Nossa! Sério? and what

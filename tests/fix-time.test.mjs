@@ -320,6 +320,17 @@ test('reading speed (RU-5): kept after the questions only when understood; a lev
   assert.ok(again.kept && again.wpm > ok.wpm);
   assert.deepEqual(R.history(cs, 30, { first: true }).filter((r) => r.id === 'ruL001').map((r) => r.wpm), [ok.wpm]);
   assert.deepEqual(R.rereadGain(cs), { texts: 1, wpm: again.wpm - ok.wpm });
+  // texts read before only (a unit's story, re-read in sessions): until a first read is timed, each text's
+  // earliest timed read stands in for the speed now — never the faster reads of the same text after it
+  const known = blank(ru);
+  for (const [k, ms] of [[0, 60000], [2, 40000], [4, 30000]]) assert.equal(R.recordRun(known, 'ru05', { words: 40, ms, re: true, correct: 2, total: 2 }, NOW + k * DAY).kept, true);
+  assert.deepEqual([R.history(known, 30, { first: true }).length, R.rereadGain(known).texts], [0, 0]);
+  assert.equal(R.currentWpm(known), 40, 'the first timed read of ru05 (40 a minute), not 60 or 80');
+  R.recordRun(known, 'ru06', { words: 40, ms: 48000, re: true, correct: 2, total: 2 }, NOW + 5 * DAY);
+  assert.equal(R.currentWpm(known), 50, 'ru05 40 and ru06 50: the median of two is the upper one');
+  // a first read timed: from then on the speed now is first reads alone
+  R.recordRun(known, 'ruL001', { words: 21, ms: 21000, level: 1, correct: 3, total: 3 }, NOW + 6 * DAY);
+  assert.equal(R.currentWpm(known), 60);
 });
 
 test('reading speed (RU-5): the reading screen records after the questions; the session times its silent read', async () => {
@@ -328,9 +339,14 @@ test('reading speed (RU-5): the reading screen records after the questions; the 
   const stopAt = screen.indexOf('function stopReading'), resultAt = screen.indexOf('function result(total)');
   assert.ok(stopAt > 0 && resultAt > stopAt);
   assert.doesNotMatch(screen.slice(stopAt, screen.indexOf('function question(')), /recordRun/, 'not when "Done" is tapped');
-  assert.match(screen.slice(resultAt, resultAt + 400), /recordRun\(cs, src\.id, \{ words, ms: readMs, level: R\.levelOf\(src\), correct, total \}\)/);
+  assert.match(screen.slice(resultAt, resultAt + 400), /recordRun\(cs, src\.id, \{ words, ms: readMs, re: again, level: R\.levelOf\(src\), correct, total \}\)/);
+  // a text heard before (in a session, as a unit's story) or timed already is a re-read there
+  assert.match(screen, /const again = !first \|\| R\.runsOf\(cs, src\.id\)\.length > 0;/);
   const listen = fs.readFileSync(new URL('../js/views/listen.js', import.meta.url), 'utf8');
   assert.match(listen, /const timed = reads && kind !== 'read';/);
+  // in a session: a re-read step is a re-read; a library text's first round a first read
+  assert.match(listen, /const again = kind === 'listen' \|\| L\.heard\(cs, src\) \|\| R\.runsOf\(cs, src\.id\)\.length > 0;/);
+  assert.match(listen, /R\.recordRun\(cs, src\.id, \{ words: R\.wordCount\(src\.lines, course\.lang\), ms: readMs, re: again, level: R\.levelOf\(src\), correct, total \}\)/);
   assert.match(listen, /readRun\(total\);\n {4}if \(kind === 'listen'\)/);
 });
 

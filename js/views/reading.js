@@ -70,7 +70,9 @@ function speedChart(runs) {
   // (the speed now: the first reads; their last one is the dot marked and labelled)
   const firsts = runs.map((r, i) => ({ r, i })).filter(({ r }) => !r.re);
   const lastAt = firsts.at(-1)?.i ?? -1;
-  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'rd-chart', role: 'img', 'aria-label': t('rdChartLabel', { n: runs.length, last: firsts.at(-1)?.r.wpm ?? 0, best: Math.max(0, ...firsts.map(({ r }) => r.wpm)) }) });
+  // (the label's last and best: of the first reads, or of the re-reads when there is no first read among them)
+  const told = firsts.length ? firsts.map(({ r }) => r) : runs;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'rd-chart', role: 'img', 'aria-label': t('rdChartLabel', { n: runs.length, last: told.at(-1)?.wpm ?? 0, best: Math.max(0, ...told.map((r) => r.wpm)) }) });
   for (const b of R.BANDS) {
     svg.append(el('line', { x1: padL, x2: W - padR, y1: y(b), y2: y(b), class: 'rd-band' }));
     svg.append(el('text', { x: W - padR + 10, y: y(b) + 4, class: 'rd-band-label' }, String(b)));
@@ -78,7 +80,7 @@ function speedChart(runs) {
   svg.append(el('line', { x1: padL, x2: W - padR, y1: y(0), y2: y(0), class: 'rd-axis' }));
   if (firsts.length > 1) svg.append(el('polyline', { points: firsts.map(({ r, i }) => `${x(i)},${y(r.wpm)}`).join(' '), class: 'rd-line' }));
   runs.forEach((r, i) => svg.append(el('circle', r.re
-    ? { cx: x(i), cy: y(r.wpm), r: 3, class: 'rd-dot re', style: 'stroke: var(--muted); stroke-dasharray: 2 2' }
+    ? { cx: x(i), cy: y(r.wpm), r: 3, class: 'rd-dot re', style: 'stroke: var(--muted); stroke-width: 1.5' }
     : { cx: x(i), cy: y(r.wpm), r: i === lastAt ? 4.5 : 3, class: i === lastAt ? 'rd-dot last' : 'rd-dot' })));
   if (lastAt >= 0) svg.append(el('text', { x: Math.min(x(lastAt), W - padR - 6), y: Math.max(12, y(runs[lastAt].wpm) - 9), class: 'rd-last', 'text-anchor': 'middle' }, String(runs[lastAt].wpm)));
   return h('div.rd-chart-wrap', { dir: 'ltr' }, svg);
@@ -96,7 +98,8 @@ function readingView() {
   const now = Date.now();
   const list = R.readingList(course, cs, now);
   // The speed now is first reads (RU-5): a text read again goes faster because it is known, so it is a dot of
-  // its own on the chart, and what reading again gains a line of its own.
+  // its own on the chart, and what reading again gains a line of its own. (Until a first read is timed, each
+  // text's earliest timed read stands in: R.currentWpm.)
   const runs = R.history(cs, 30);
   const current = R.currentWpm(cs);
   const gain = R.rereadGain(cs);
@@ -104,7 +107,7 @@ function readingView() {
   const speed = h('section.card.rd-card.rd-speed',
     h('h2', t('rdSpeedTitle')),
     runs.length
-      ? [h('div.rd-now', h('span.rd-num', String(current)), h('span.rd-unit', t('rdWpm')), h('span.rd-band-name', t(BAND_KEYS[R.bandOf(current)]))), speedChart(runs),
+      ? [current ? h('div.rd-now', h('span.rd-num', String(current)), h('span.rd-unit', t('rdWpm')), h('span.rd-band-name', t(BAND_KEYS[R.bandOf(current)]))) : null, speedChart(runs),
         gain.texts && gain.wpm > 0 && STRINGS[GAIN] ? h('p.rd-reread', t(GAIN, { n: gain.wpm, k: gain.texts })) : null,
         h('p.hint', t('rdBandsHint'))]
       : h('p.hint', t('rdSpeedEmpty')));
@@ -145,6 +148,8 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
   const words = R.wordCount(src.lines, course.lang);
   const meta = L.metaOf(cs, src.id);
   const first = !L.heard(cs, src);
+  // (read before: on this screen, in a session or as a unit's story — a re-read, kept apart from the speed now)
+  const again = !first || R.runsOf(cs, src.id).length > 0;
   const qs = L.gistQuestions(src.questions, first ? 0 : meta.q, L.TEXT_QS);
   const voice = castOf(src.lines, course, 1);
   const time = clock(course.id, L.capMs('text', L.estimateMs(course, src, 'text')));
@@ -226,7 +231,7 @@ function runRead(root, body, foot, course, cs, src, setEnter) {
   }
   // 4. The speed, the score, and the text to hear line by line. Leaving rates the text on the schedule.
   function result(total) {
-    run = R.recordRun(cs, src.id, { words, ms: readMs, level: R.levelOf(src), correct, total });
+    run = R.recordRun(cs, src.id, { words, ms: readMs, re: again, level: R.levelOf(src), correct, total });
     save();
     const change = run.kept && run.prev ? run.wpm - run.prev.wpm : null;
     // Not kept: too quick to be a read (a level-1 text: over 250 words a minute), or not understood.
