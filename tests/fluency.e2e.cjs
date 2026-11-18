@@ -85,6 +85,9 @@ async function seed(page, { ui = 'en', theme = 'light', mic = true, audio = true
     }
     if (all) {
       (c.drillItems || []).forEach(meet);
+      // (and every word of the words lane, met as the lane meets them: one comprehension card — else, the units all
+      // finished, the lane's next word would be the day's new item)
+      for (const it of c.wordItems || []) { cs.intro[it.id] = now - 20 * DAY; cs.cards[`${it.id}|c`] = { s: 30, d: 5, due: now + 6 * DAY, last: now - 10 * DAY, reps: 4, lapses: 0 }; }
       cs.ext.reply = { cards: {}, last: now };
       cs.ext.scenes = { cards: {}, last: now };
     }

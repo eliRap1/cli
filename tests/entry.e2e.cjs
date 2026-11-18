@@ -92,6 +92,9 @@ async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 2
     const listen = {};
     if (all) {
       for (const d of c.drillItems || []) cs.cards[`${d.id}|p`] = { ...far };
+      // (every word of the words lane met too, as the lane meets them — one comprehension card: else, every unit
+      // finished, the lane's next word would be the day's new item)
+      for (const it of c.wordItems || []) { cs.intro[it.id] = now - 30 * DAY; cs.cards[`${it.id}|c`] = { ...far }; }
       for (const it of Object.values(c.byId)) if (it.x && !cs.cards[`${it.id}|p`]) cs.cards[`${it.id}|p`] = { ...far };
       for (const tx of c.library || []) listen[tx.id] = { ...far };
       for (const u of c.units) if (u.story) listen[u.id] = { ...far };

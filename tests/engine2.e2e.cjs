@@ -264,21 +264,24 @@ const fakes = () => {
     }
   }
 
-  // 5. The words lane (the data files are empty today): a fixture word, put into the loaded course, is met
-  // inside its known sentence after the unit items, and kept as a word of its own.
+  // 5. The words lane: once the first checkpoint's units are finished (js/engine.js WORDS_FROM_UNITS) its next word
+  // — the course's own, data/es-words.js — is met inside its known sentence after the unit items, and kept as a word
+  // of its own. (Before then, none: the units of the first weeks keep their time.)
   for (const ui of ['en', 'he']) {
-    await setup({ course: 'es', ui, theme: ui === 'he' ? 'dark' : 'light', intro: 3 });
+    const units = await page.evaluate(async () => (await import('./js/engine.js')).WORDS_FROM_UNITS);
+    await setup({ course: 'es', ui, theme: ui === 'he' ? 'dark' : 'light', intro: units });
     await page.reload();
     await page.locator('#app > *').first().waitFor();
-    await page.evaluate(async () => {
+    const word = await page.evaluate(async () => {
       const { COURSES } = await import('./js/courses.js');
-      const es = COURSES.es;
-      if (es.byId['es-w:mujer']) return;
-      const w = { id: 'es-w:mujer', unit: 'es-w', t: 'mujer', en: 'woman', he: 'אישה', n: null, alt: [], hom: [], st: null, g: null, hf: null, me: null,
-        k: 'r', words: 1, say: 'Es una mujer muy simpática.', frame: 'Es una ___ muy simpática.', after: 'es01', rank: 120, lane: 'words' };
-      es.wordItems.push(w);
-      es.byId[w.id] = w;
+      const { nextWords, laneOpen } = await import('./js/engine.js');
+      const cs = JSON.parse(localStorage.getItem('daber.v1')).courses.es;
+      const shut = { ...cs, intro: Object.fromEntries(Object.entries(cs.intro).slice(0, 20)) };
+      const w = nextWords(COURSES.es, cs, 1)[0];
+      return w && { id: w.id, t: w.t, en: w.en, he: w.he, open: laneOpen(COURSES.es, cs), shut: nextWords(COURSES.es, shut, 1).length };
     });
+    if (!word || !word.open) { errors.push(`${ui}: no words-lane word for a learner past the first checkpoint`); continue; }
+    if (word.shut) errors.push(`${ui}: a words-lane word before the lane opens`);
     await page.evaluate(() => { location.hash = '#/session'; });
     let met = false;
     for (let i = 0; i < 40 && !met; i++) {
@@ -287,7 +290,7 @@ const fakes = () => {
       if (await page.locator('.card.intro .word-frame').count()) {
         met = true;
         const txt = await page.locator('.card.intro').innerText();
-        if (!/mujer/.test(txt) || !(ui === 'he' ? /אישה/ : /woman/).test(txt)) errors.push(`${ui}: the word intro lacks the word or its meaning: ${txt}`);
+        if (!txt.includes(word.t) || !txt.includes(ui === 'he' ? word.he : word.en)) errors.push(`${ui}: the word intro lacks the word or its meaning (${word.t}): ${txt}`);
         if (await page.locator('.card.pattern').count()) errors.push('a word came with an explanation card');
         await shot(`c6-word-intro-${ui}`);
         await page.locator('.s-foot .btn.primary').click();
@@ -307,7 +310,7 @@ const fakes = () => {
     await page.locator('.s-body > *').first().waitFor();
     const st = await page.evaluate(() => JSON.parse(localStorage.getItem('daber.v1')));
     const k = Object.keys(st.days)[0];
-    if (!st.courses.es.cards['es-w:mujer|c'] || st.courses.es.cards['es-w:mujer|p']) errors.push('the word did not get exactly one comprehension card');
+    if (!st.courses.es.cards[`${word.id}|c`] || st.courses.es.cards[`${word.id}|p`]) errors.push('the word did not get exactly one comprehension card');
     if (st.days[k]?.wordsBy?.es !== 1) errors.push('the word was not counted as a word: ' + JSON.stringify(st.days[k]));
   }
 

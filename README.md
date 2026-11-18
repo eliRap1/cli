@@ -5,23 +5,27 @@ offline, keeps all progress on the device, and has an English and a Hebrew (righ
 
 | Course | For | Where it takes you (judgement) | Size now (November 2026) |
 | --- | --- | --- | --- |
-| Spanish | starting from zero | from zero to A1, with most A2 grammar (about 600 words) | 61 units, 853 items, 61 conversations, 16 scenes, 30 texts |
-| German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1) | 40 units, 540 items, 40 conversations, 10 scenes, 30 texts |
-| French | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 539 items, 40 conversations, 10 scenes, 40 texts |
-| Italian | starting from zero | from zero toward A2 (40 units now: short of a solid A1) | 40 units, 545 items, 40 conversations, 10 scenes, 40 texts |
-| Portuguese (Brazil) | starting from zero | from zero toward A2 (40 units now: short of a solid A1) | 40 units, 537 items, 40 conversations, 10 scenes, 40 texts |
+| Spanish | starting from zero | from zero to A1, with most A2 grammar (about 600 words) | 61 units, 853 items, 61 conversations, 16 scenes, 30 texts, 313 lane words |
+| German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1) | 40 units, 540 items, 40 conversations, 10 scenes, 30 texts, 259 lane words |
+| French | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 539 items, 40 conversations, 10 scenes, 40 texts, 269 lane words |
+| Italian | starting from zero | from zero toward A2 (40 units now: short of a solid A1) | 40 units, 545 items, 40 conversations, 10 scenes, 40 texts, 261 lane words |
+| Portuguese (Brazil) | starting from zero | from zero toward A2 (40 units now: short of a solid A1) | 40 units, 537 items, 40 conversations, 10 scenes, 40 texts, 260 lane words |
 | Russian | people who understand spoken Russian but can't read or write it | reading Cyrillic, the main spelling rules, short messages and texts (literacy: no CEFR level is claimed) | 36 units, 464 items, 30 unit texts to read, 40 graded texts |
 
 The content is still growing: units, scenes (short spoken situations answered in your own words) and texts
 (the graded library heard or read beside the units) are being added to every course, so these sizes are a
-snapshot. Every Spanish, German, French, Italian and Portuguese unit lists what it lets you do and has its
-conversation, a free-speaking task, a message to answer and (all but a few) its pattern drills. In Russian, a
-reading course whose units come with texts rather than conversations to speak, the units from ru19 on list
-what they let you do and have a message to answer and drills.
+snapshot. Lane words are the words lane's: frequent words outside the units, each met in a sentence you already
+know and learned to understand, not to say (none in Russian, whose learners already speak it). Every Spanish,
+German, French, Italian and Portuguese unit lists what it lets you do and has its conversation, a free-speaking
+task, a message to answer and (all but a few) its pattern drills. In Russian, a reading course whose units come
+with texts rather than conversations to speak, the units from ru19 on list what they let you do and have a message
+to answer and drills.
 
 The levels are estimates from vocabulary and grammar covered, not from a test: the word counts are lemmas in the
 item targets (`node tools/validate.mjs <id> --coverage`), and no course reaches the roughly 700–1,000 words of a
-solid A1 yet. The app says the same: Progress shows "working toward A1" or "toward A2", never "you are A2".
+solid A1 yet. With the words lane a course holds about 610–820 words to understand (the report's "with the words
+lane" line); the counts above leave them out, since they are understood but never practised aloud. The app says
+the same: Progress shows "working toward A1" or "toward A2", never "you are A2".
 
 ## How it teaches
 
@@ -44,6 +48,12 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
   say one side of the conversation yourself.
 - **Transfer.** Lines of that conversation then return as sentences you must write and say although they
   were never taught as items.
+- **Words to understand.** Once ten units are finished (the first checkpoint's), the words lane adds frequent
+  words the units do not teach, most frequent first: each is heard inside a sentence you already know, then
+  recalled for its meaning — you are asked what it means, never to say it. One a day in the plan, after the
+  day's new items, while answers go well and reviews are not piling up; up to three on a day with time to spare
+  once the day's own work (and its listening) is done. Earlier it would slow the units just when the first
+  conversations are being heard.
 - **Practise what you lack.** You rate your listening, reading, speaking and writing per language; skills you
   have are skipped. Home points to your weakest skill, and single-skill and weak-spot drills are always there.
 - **Strict where it matters.** Only a real finger slip counts as a typo: a doubled or dropped letter, a
@@ -94,11 +104,14 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
 ## What it will not do on its own
 
 Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit: in our
-simulations of a learner who practises every day and gets about 85% right, about 500 items in the first year
-(460–510, roughly 375–450 words): short of a solid A1. At fifteen minutes a day a year meets about 700 Spanish
-items (some 520–540 words), and the whole German or French course by month nine. A solid A1 needs more than ten
-minutes a day or more than a year, and more content than the courses have yet. From the third week about a fifth
-of the time goes to connected listening (in Russian reading takes more: over a quarter from the third week, about
+simulations of a learner who practises every day and gets about 85% right, about 450–470 items in the first year
+(roughly 355–435 words), and about 105–140 words more to understand from the words lane — some 440–515 words in
+all: short of a solid A1. (Without the lane the year meets about 500 items: its reviews take a little of the
+time the units would get.) At fifteen minutes a day a year meets about 650 Spanish items (some 475–490 words,
+615–635 with the lane's), and the whole German, French, Italian or Portuguese course in about ten months (days
+290–310), with 200–240 lane words besides (600–640 words in all). A solid A1 needs more than ten minutes a day
+or more than a year, and more content than the courses have yet. From the third week about a fifth of the time
+goes to connected listening (in Russian reading takes more: over a quarter from the third week, about
 two-fifths over the year), and in the second month about 25–35% of the answers spoken aloud are in the language to
 something heard in it — a question answered, a turn of a scene, quick-fire — rather than said from a cue in your
 own language; more later in the year. Courses that take adults to
@@ -184,7 +197,8 @@ js/views/          screens: home, session, story, course, progress, checkpoint (
                    settings, onboarding, placement
 data/              course content and stories — see data/FORMAT.md
 data/<id>-library.js, -scenes.js, -sounds.js, -words.js
-                   graded texts, spoken scenes, sound contrasts and the words lane (filled as content grows)
+                   graded texts, spoken scenes, sound contrasts and the words lane (frequent words met in a known
+                   sentence; tools/coverage.mjs checks each sentence and reports the lane beside the units)
 data/forms/        real word forms per language, so a wrong form is never taken for a typo
 data/keys.json     every published key with its sentence (node tools/validate.mjs --write-keys): a key never changes
                    its sentence, and the validator checks it (not loaded by the app)

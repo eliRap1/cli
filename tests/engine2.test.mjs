@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import {
   Session, typesFor, activeCard, pickExercise, dueCards, nextNewItems, nextWords, unitOrder, buildChoices, cid, parseCid,
   creditable, creditCard, recordMiss, needsContrast, contrastOf, retryHint, noteLatency, literacyWriting, freeItem,
-  otherGender, promptOf, exSkills, SOLID, MAX_RETRIES, LEECH, WORDS_CAP, WORDS_A_SESSION, WORDS_ACCURACY, WORDS_LOAD,
+  otherGender, promptOf, exSkills, SOLID, MAX_RETRIES, LEECH, WORDS_CAP, WORDS_A_SESSION, WORDS_ACCURACY, WORDS_LOAD, WORDS_FROM_UNITS, laneOpen, unitsFinished,
   MODES, DRILLS_A_DAY, DRILL_DONE, REPLY_EVERY, releaseDrills, drillsReady, quickQuestions, quickSteps, drillCount, syncReplies, nextReply,
   addOwnItem, removeOwnItem, syncOwn, withName, meaningWithName, lookAlikes, filledGap, drillUnchanged, drillGrading,
 } from '../js/engine.js';
@@ -19,6 +19,7 @@ import { COURSES, buildCourse, registerOwn } from '../js/courses.js';
 import { review, newCard, intervalFor, cardR, DAY, dayStart } from '../js/srs.js';
 import { sanitize, state, countNew, newToday, countWords, wordsToday, MISS_MAX, OWN_MAX, recentAccuracy } from '../js/store.js';
 import { checkTyped } from '../js/grade.js';
+import { EVERY } from '../js/checkpoint.js';
 import esRaw from '../data/es.js';
 import ptRaw from '../data/pt.js';
 import deRaw from '../data/de.js';
@@ -457,13 +458,39 @@ test('words lane: receptive items from course.words, most frequent first, once t
   const cs = blank(es);
   assert.deepEqual(nextWords(es, cs, 3), [], 'nothing before es01 is known');
   for (const it of es.unitById.es01.items) cs.intro[it.id] = NOW - DAY;
+  // the lane opens with the first checkpoint: its units finished (every item met, in any order)
+  assert.equal(WORDS_FROM_UNITS, EVERY, 'the first checkpoint\'s units');
+  assert.deepEqual(nextWords(es, cs, 9), [], 'es01 is known, but the lane is not open yet');
+  const first = es.units.slice(0, WORDS_FROM_UNITS);
+  for (const u of first.slice(0, -1)) for (const it of u.items) cs.intro[it.id] = NOW - DAY;
+  for (const it of first.at(-1).items.slice(1)) cs.intro[it.id] = NOW - DAY;
+  assert.deepEqual([unitsFinished(es, cs), laneOpen(es, cs), nextWords(es, cs, 9).length], [WORDS_FROM_UNITS - 1, false, 0], 'one item short of it');
+  cs.intro[first.at(-1).items[0].id] = NOW - DAY;
+  assert.ok(laneOpen(es, cs) && !first.includes(es.unitById.es30));
   assert.deepEqual(nextWords(es, cs, 9).map((x) => x.id), ['es-w:casa', 'es-w:mujer', 'es-w:hombre', 'es-w:perro'], 'tarde waits for es30');
-  assert.equal(COURSES.es.wordItems.length, COURSES.es.words.length, 'the real files load (empty today)');
+  // (any ten units: a learner placed further on, or who skipped a unit, has them too)
+  const skipped = blank(es);
+  for (const u of es.units.slice(1, WORDS_FROM_UNITS + 1)) for (const it of u.items) skipped.intro[it.id] = NOW - DAY;
+  assert.ok(laneOpen(es, skipped) && nextWords(es, skipped, 9).length === 0, 'open, but casa\'s frame waits for es01');
+  assert.equal(COURSES.es.wordItems.length, COURSES.es.words.length, 'the real files load');
 });
 
 test('words lane: one a day in the plan (up to three as it runs), on top of the unit items, never in their place', () => {
   const withWords = buildCourse(esRaw, { words: WORDS }), without = buildCourse(esRaw, { words: [] });
-  const make = () => { const cs = blank(withWords); for (const it of withWords.items.slice(0, 30)) { cs.intro[it.id] = NOW - 5 * DAY; cs.units[it.unit] = NOW - 5 * DAY; } return cs; };
+  // (a learner past the first checkpoint, where the lane opens: the rest of its units met earlier, none of their
+  // cards due today)
+  const opened = (cs) => {
+    for (const u of withWords.units.slice(0, WORDS_FROM_UNITS)) {
+      cs.units[u.id] ||= NOW - 20 * DAY;
+      for (const it of u.items) {
+        if (cs.intro[it.id]) continue;
+        cs.intro[it.id] = NOW - 20 * DAY;
+        for (const type of typesFor(it, cs.profile, withWords, ME)) cs.cards[cid(it.id, type)] = card({ due: NOW + 20 * DAY });
+      }
+    }
+    return cs;
+  };
+  const make = () => { const cs = blank(withWords); for (const it of withWords.items.slice(0, 30)) { cs.intro[it.id] = NOW - 5 * DAY; cs.units[it.unit] = NOW - 5 * DAY; } return opened(cs); };
   const a = new Session({ course: withWords, cs: make(), minutes: 10, now: NOW, rng: rngFrom(1), me: ME });
   const b = new Session({ course: without, cs: make(), minutes: 10, now: NOW, rng: rngFrom(1), me: ME });
   const intros = (s) => s.queue.filter((x) => x.kind === 'intro');
@@ -478,6 +505,13 @@ test('words lane: one a day in the plan (up to three as it runs), on top of the 
   const lane = (o) => intros(new Session({ course: withWords, cs: make(), minutes: 10, now: NOW, rng: rngFrom(1), me: ME, ...o })).filter((x) => x.item.lane).length;
   assert.equal(lane({ wordsToday: WORDS_CAP }), 0);
   assert.equal(lane({ wordsToday: WORDS_CAP - 1 }), 1);
+  // none before the lane opens (the first checkpoint's units), in the plan or once the day's work is done
+  const before = blank(withWords);
+  for (const it of withWords.items.slice(0, 30)) { before.intro[it.id] = NOW - 5 * DAY; before.units[it.unit] = NOW - 5 * DAY; }
+  const shut = new Session({ course: withWords, cs: before, minutes: 10, now: NOW, rng: rngFrom(1), me: ME, newToday: 99 });
+  assert.equal(intros(shut).filter((x) => x.item.lane).length, 0, 'not in the plan');
+  shut.queue = [];
+  assert.equal(shut.extendWords(), false, 'nor as the session runs');
   // MEAS-2: whatever the reviews (a day full of them still gets its word), but not while answers go badly
   const busy = make();
   for (const it of withWords.items.slice(0, 30)) for (const t of ['p', 'c']) busy.cards[`${it.id}|${t}`] = card();
@@ -588,13 +622,15 @@ test('simulation: at ten minutes a day, comprehension of solid items is credited
   assert.ok(out.every((x) => x.ms <= 11 * 60000), 'ten minutes a day');
   // (the faster pace, 0.85, adds more again over a year — 2.69 a day in months 3–12 — but within three months
   // one run is too noisy to show it: the pace test above checks the intervals instead)
-  // With the words lane filled (data/es-words.js), its word comes on top: in month 3 about one a day, and the unit
-  // items keep most of their pace — their time is shared with the lane's reviews (2.00 a day here against 2.30;
-  // 1.77–2.07 against 2.03–2.33 over seeds 1–4), the backlog stays small.
+  // With the words lane filled (data/es-words.js), its word comes on top once the lane opens at the first checkpoint
+  // (day 45–47 here, seeds 1–4): none in the first weeks, almost one a day in month 3 (0.83–0.97), and the unit items
+  // keep most of their pace — their time is shared with the lane's reviews, which are at their most in its first
+  // weeks (1.87–2.17 a day against 2.03–2.33 without it over seeds 1–4: 81–99%); the backlog stays small.
   const lane = simulate(COURSES.es, 90).out, third2 = lane.slice(60, 90);
+  assert.ok(lane.slice(0, 30).every((x) => x.words === 0), 'none in the first month: the lane is not open yet');
   const words = avg(third2, (x) => x.words), units = avg(third2, (x) => x.intros - x.words);
   assert.ok(words >= 0.5, `lane words a day in month 3: ${words.toFixed(2)}`);
-  assert.ok(units >= 0.8 * avg(third, (x) => x.intros), `unit items a day in month 3 with the lane: ${units.toFixed(2)} (without: ${avg(third, (x) => x.intros).toFixed(2)})`);
+  assert.ok(units >= 0.75 * avg(third, (x) => x.intros), `unit items a day in month 3 with the lane: ${units.toFixed(2)} (without: ${avg(third, (x) => x.intros).toFixed(2)})`);
   assert.ok(Math.max(...lane.slice(30).map((x) => x.due)) <= 60, 'the backlog after a session stays small with the lane');
   assert.ok(lane.every((x) => x.ms <= 11 * 60000), 'ten minutes a day with the lane');
 });

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import * as L from '../js/listen.js';
 import { castVoices, castPool, rankVoices, rosterVoice, rotateVoice, reviewVoice, regionOf, regionName, speakerVoice, ROTATE_RATES } from '../js/tts.js';
-import { Session, WORDS_CAP } from '../js/engine.js';
+import { Session, WORDS_CAP, WORDS_FROM_UNITS } from '../js/engine.js';
 import { COURSES, buildCourse } from '../js/courses.js';
 import esRaw from '../data/es.js';
 import { sanitize, state } from '../js/store.js';
@@ -423,10 +423,13 @@ test('filler: when the plan runs out, a re-listen comes first — never one hear
   s.queue = [];
   assert.equal(s.extend(NOW), true);
   assert.equal(s.next({ now: NOW }).kind, 'listen');
-  // With the words lane's room left, the re-listen still comes first: the lane is on top of the day's own work
-  // (data/FORMAT.md), and its word comes once the fillers are done — not in their place.
+  // With the words lane's room left (and the lane open: the first checkpoint's units met), the re-listen still comes
+  // first: the lane is on top of the day's own work (data/FORMAT.md), and its word comes once the fillers are done —
+  // not in their place.
   const withWord = buildCourse(esRaw, { words: [{ key: 'casa', t: 'casa', en: 'house', he: 'בית', frame: 'Es mi ___.', rank: 50, after: 'es01' }] });
-  const w = new Session({ course: withWord, cs: structuredClone(cs), minutes: 10, now: NOW, newToday: 99 });
+  const open = structuredClone(cs);
+  for (const u of withWord.units.slice(0, WORDS_FROM_UNITS)) for (const it of u.items) open.intro[it.id] ||= NOW - 20 * DAY;
+  const w = new Session({ course: withWord, cs: open, minutes: 10, now: NOW, newToday: 99 });
   w.queue = [];
   const served = [];
   for (let k = 0; k < 8 && (w.queue.length || w.extend(NOW)); k++) {

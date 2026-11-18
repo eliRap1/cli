@@ -63,8 +63,8 @@ const rngFrom = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79
 // the app shows (views/me.js planArgs → kit.simulateTrack): on the first day, nothing measured yet (the
 // onboarding's), and four weeks in. It must land within ±15% of the day the run met the whole track. The first
 // day's estimate is the same for every learner (nothing is measured yet), and one run is a noisy reference for it:
-// with the words lanes filled, the same engine meets the Spanish track on days 98–109 as the answers fall (forward
-// seeds 1–15; the estimate, a typical learner's, is 6–17% over those, 12% over their mean). So it is held against
+// with the words lanes filled, the same engine meets the Spanish track on days 89–100 as the answers fall (forward
+// seeds 1–15; the estimate, a typical learner's, is 2–15% over those, 9% over their mean). So it is held against
 // the mean of five runs; the estimate four weeks in, made from one run's own state, against that run.
 function forward(course, { at = [0, 28], minutes = 10, seed = 3 } = {}) {
   fresh();

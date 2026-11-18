@@ -39,9 +39,19 @@ export const WORDS_A_SESSION = 1, WORDS_ACCURACY = 0.8;
 // brought its word whatever the reviews (MEAS-2) added more reviews than a ten-minute day can do: simulated
 // with the filled lanes (seeds 3/5/7, a year), the cards left due at the end of a session went from about 10
 // to 30–45 in months 7–12 and kept growing (about 90 in month 11, 40 of them overdue by three days and more).
-// At 1.25 they stay at 16–20, with about 0.4 lane words a day from month 3 (0.75 a day in the first months,
-// when the reviews are few). A ceiling of "not overloaded" (1) gave the lane nothing from month 3.
+// At 1.25 they stay at 16–20, with about 0.4 lane words a day from month 3. A ceiling of "not overloaded" (1)
+// gave the lane nothing from month 3.
 export const WORDS_LOAD = 1.25;
+// The lane opens once this many units are finished (every item met, in any order): the first checkpoint's
+// (js/checkpoint.js EVERY). Open from the first day, its words and their first reviews took about a minute of
+// every ten-minute session from week 3 — slowing the units, so fewer texts and stories were there to hear — and
+// Spanish's connected listening in weeks 3–8 fell from 20.2% to 19.0% (simulated, seeds 3/5/7; ROADMAP §E: at least
+// 20%). Opened at the first checkpoint (about day 50–70 at ten minutes), the share is as without the lane, and the
+// lane still brings about 0.4 words a day from month 3. (Opened from unit 8 Spanish kept 20.2% too, from day 28
+// it did not: 19.1–20.6%.)
+export const WORDS_FROM_UNITS = 10;
+export const unitsFinished = (course, cs) => (course.units || []).filter((u) => u.items.length && u.items.every((i) => cs.intro?.[i.id])).length;
+export const laneOpen = (course, cs) => unitsFinished(course, cs) >= Math.min(WORDS_FROM_UNITS, (course.units || []).length);
 // Is this card or item one of the words lane's? (Its reviews are the lane's own: they do not count against
 // the unit items' budget — on top of the unit items, never in their place.)
 const laneItem = (course, itemId) => course.byId[itemId]?.lane === 'words';
@@ -370,10 +380,10 @@ export function nextNewItems(course, cs, n, { free = null, maxFree = 0 } = {}) {
 }
 
 // The next words of the words lane (B24): most frequent first, each once its frame is known — the unit
-// it waits for (after) has been met in full.
+// it waits for (after) has been met in full — and none before the lane opens (WORDS_FROM_UNITS).
 export function nextWords(course, cs, n) {
   const out = [];
-  if (n <= 0) return out;
+  if (n <= 0 || !course.wordItems?.length || !laneOpen(course, cs)) return out;
   for (const item of course.wordItems || []) {
     if (cs.intro[item.id]) continue;
     const after = item.after && course.unitById[item.after];

@@ -334,13 +334,20 @@ export default [
 - `frame`: a sentence with one `___` where the word goes; every other word of it is known at `after` (validator).
 - `rank`: the word's place in the frequency list (`tools/freq/<id>.txt`); take words from the coverage
   report's "most frequent subtitle forms not known yet, the words lane's counted".
-- `after`: the unit whose items must all be met before the word comes (the earliest its frame allows).
+- `after`: the unit whose items must all be met before the word comes (the earliest its frame allows); no word
+  comes before the lane opens (below).
 
 How the lane runs (js/engine.js): a word is understood, never said — one comprehension card, heard in its frame and
-then recalled. Three words a day at most, on top of the unit items, never in their place: the daily plan brings one,
-after the day's unit items, while answers go well (80% right) and the reviews due are not piling up (at most
-`WORDS_LOAD` = 1.25 times what the day holds); its reviews do not count against the unit items' budget. More come
-only once the day's own work is done — the plan, then the packages' fillers (a re-listen first) — up to the three.
+then recalled. The lane opens once ten units are finished (`WORDS_FROM_UNITS`, the first checkpoint's; any ten, every
+item met): open from the first day, its words and their first reviews slowed the units in the first weeks, and
+Spanish's connected listening in weeks 3–8 fell under a fifth (19.0%, simulated). Three words a day at most, on top
+of the unit items, never in their place: the daily plan brings one, after the day's unit items, while answers go
+well (80% right) and the reviews due are not piling up (at most `WORDS_LOAD` = 1.25 times what the day holds); its
+reviews do not count against the unit items' budget. More come only once the day's own work is done — the plan,
+then the packages' fillers (a re-listen first) — up to the three. Its reviews do share the session's minutes: in a
+year at ten minutes a day (simulated, seeds 3/5/7) the lane brings 110–130 words, about 0.4 a day from month 3, and
+the unit items met by day 365 fall by about 6% (Spanish 466 against 500): the extra ones a day brings when its plan
+runs out early. The lemmas met grow by 10–20% (Spanish about 450 against 380).
 
 **Known words, strictly.** The validator's error check counts every word the other checks count (an item's accepted
 wordings, every word of a speaker's label). A frame is also held to a stricter rule, reported as a note (not an
