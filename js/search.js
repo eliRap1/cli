@@ -282,7 +282,12 @@ const cleanDiff = (d) => !!d && d.target.every((w) => w.ok) && d.input.every((w)
 export function missView(course, cs, entry, me, ui = 'en') {
   const { item, miss } = entry;
   const input = String(miss.input || '').trim();
-  if (!input) return { kind: 'none' };
+  // (nothing given — "I don't know", or a spoken answer marked "not yet": the item in the learner's own gender
+  // all the same, as the answer screen showed it)
+  if (!input) {
+    const own = drillModel(item, me, [], course.lang, { ex: miss.ex, ui });
+    return own !== item.t ? { kind: 'none', shown: shownAs(item, own) } : { kind: 'none' };
+  }
   if (CHOICE_EX.includes(miss.ex)) {
     const picked = [...course.items, ...(course.wordItems || [])].find((o) => o.id !== item.id && (o.t === input || o.st === input)) || null;
     return { kind: 'picked', input, picked };

@@ -122,6 +122,10 @@ export default [
     id: 'fr-chemin',
     // (after fr08, the unit of où est… ? and the directions: the repair turn takes fr01's "Plus lentement, s'il vous
     // plaît." and "Pardon ?", and fr09's phrases once they are taught — the scene no longer waits for fr09)
+    // (the cost, simulated on seeds 3/5/7: at 10 minutes French scene turns in weeks 5–8 rise 19.7 → 24.3; at 5
+    // minutes, whose reviews do not all fit on any day from month 4 on, 0.1–0.3 fewer exercises a day, so the cards
+    // left due at a session's end in months 7–12 rise 78 → 100 — es and de are at 89 and 91; at 15 minutes
+    // days ending early 1 → 1.7. Keeping scenes out of a full 5-minute session instead would leave it none at all.)
     unlock: ['fr08'],
     title: { en: 'Asking the way', he: 'לשאול איך מגיעים' },
     role: { en: 'You are in Lyon, looking for the way.', he: 'אתם בליון ומחפשים את הדרך.' },

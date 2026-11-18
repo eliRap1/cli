@@ -1407,17 +1407,21 @@ export function markForm(form, answers = [], lang = '') {
   for (const b of [...(BACK[id] || [])].sort((x, y) => y.length - x.length)) {
     if (low(text).endsWith(`, ${b}`)) { tail = b; text = text.slice(0, text.length - b.length - 2).trimEnd(); break; }
   }
-  // the yes or no in front
-  const yn = new RegExp(`^(${(YES_NO[id] || []).join('|')}),\\s+`, 'iu').exec(text);
-  if (!yn && !tail) return form;
+  const bare = (a) => a.trim().replace(/[.!?¡¿…]+\s*$/u, '').replace(/^[¡¿]/u, '').trim();
+  const firstLow = (x) => (x ? x[0].toLocaleLowerCase() + x.slice(1) : x);
+  const strings = answers.filter((a) => typeof a === 'string' && a.trim());
+  const listed = (x) => strings.find((a) => bare(a) === x || firstLow(bare(a)) === x) || null;
+  // the yes or no in front — unless the whole text is a listed answer that starts with its own ("Sí, vale. ¿Dónde
+  // estáis?": no lead was put before it, and its "Sí," is not taken off)
+  let yn = new RegExp(`^(${(YES_NO[id] || []).join('|')}),\\s+`, 'iu').exec(text);
+  const whole = yn ? listed(text) : null;
+  if (whole) yn = null;
+  if (!yn && !tail && !whole) return form;
   const lead = yn ? yn[0] : '';
   const body = yn ? text.slice(lead.length) : text;
   // (the answer it was made from: the one the form was made of, as answerForms makes it — else, where a name or a
   // number in it is the learner's own, the most words in common with the body, the first listed on a tie)
-  const bare = (a) => a.trim().replace(/[.!?¡¿…]+\s*$/u, '').replace(/^[¡¿]/u, '').trim();
-  const firstLow = (x) => (x ? x[0].toLocaleLowerCase() + x.slice(1) : x);
-  const strings = answers.filter((a) => typeof a === 'string' && a.trim());
-  let src = strings.find((a) => bare(a) === body || firstLow(bare(a)) === body) || null;
+  let src = whole || listed(body);
   if (!src) {
     const have = new Set(words(body, lang).split(' '));
     let most = 0;

@@ -102,6 +102,23 @@ test('R3 integration 2: the mistake notebook shows and plays a drill or a line i
   const [e2] = R.recentMisses(pt, cp, { now: NOW });
   assert.equal(R.missView(pt, cp, e2, { gender: 'f' }, 'he').shown.t, line.gt.f);
   assert.equal(R.missView(pt, cp, e2, { gender: 'm' }, 'he').shown, undefined);
+  // nothing given ("I don't know", a spoken answer marked "not yet": input '') — still her own form, as the answer
+  // screen showed it; a man's, the item as written
+  cs.miss = { [cid(d.id, 'prod')]: { input: '', ts: NOW - DAY, ex: 'transform' } };
+  const [e3] = R.recentMisses(fr, cs, { now: NOW });
+  const herNone = R.missView(fr, cs, e3, { gender: 'f' }, 'en');
+  assert.equal(herNone.kind, 'none');
+  assert.equal(herNone.shown.t, d.gt.f);
+  assert.equal(R.missView(fr, cs, e3, { gender: 'm' }, 'en').shown, undefined);
+  assert.equal(R.missView(fr, cs, e3, {}, 'en').shown, undefined, 'no gender chosen: the drill as written');
+  cp.miss = { [cid(line.id, 'prod')]: { input: '', ts: NOW - DAY, ex: 'produce' } };
+  const [e4] = R.recentMisses(pt, cp, { now: NOW });
+  const herLine = R.missView(pt, cp, e4, { gender: 'f' }, 'he');
+  assert.equal(herLine.kind, 'none');
+  assert.equal(herLine.shown.t, line.gt.f);
+  assert.equal(R.missView(pt, cp, e4, { gender: 'm' }, 'he').shown, undefined);
+  const [g2] = R.notebook(pt, cp, { now: NOW, me: { gender: 'f' }, ui: 'he' });
+  assert.equal(g2.entries[0].view.shown.t, line.gt.f);
   // a heard question's miss keeps its own answer (no gender form put in its place)
   const view = fs.readFileSync(new URL('js/views/mistakes.js', ROOT), 'utf8');
   assert.match(view, /const right = view\.shown \|\| item;/);
@@ -161,6 +178,19 @@ test('R3 integration 4: a form with a yes or no, or an "and you?", is shown with
   assert.equal(markForm('Ponme una caña', ['Ponme una caña.'], 'es'), 'Ponme una caña');
   assert.equal(markForm('¿Cuánto cuesta?', ['¿Cuánto cuesta?'], 'es'), '¿Cuánto cuesta?');
   assert.equal(markForm('sí, me llamo Noa', ['Me llamo Dani.'], 'es'), 'sí, me llamo Noa.');
+  // a listed answer that starts with its own yes ("Sí, vale. ¿Dónde estáis?", es-scenes.js es-llamada): its "Sí," is not
+  // taken for a lead, so the correction is not built from another answer ("¡Vale! ¿Dónde estáis?") with its ¡ left open
+  const vale = ['¡Vale! ¿Dónde estáis?', 'Sí, vale. ¿Dónde estáis?', 'Vale. ¿Dónde?', 'Sí. ¿Dónde estáis?'];
+  assert.equal(markForm('Sí, vale. ¿Dónde estáis, y tú', vale, 'es'), 'Sí, vale. ¿Dónde estáis?, ¿y tú?');
+  assert.equal(markForm('Sí, vale. ¿Dónde estáis, gracias y tú', vale, 'es'), 'Sí, vale. ¿Dónde estáis?, gracias, ¿y tú?');
+  assert.equal(markForm('Sí, vale. ¿Dónde estáis', vale, 'es'), 'Sí, vale. ¿Dónde estáis?');
+  // (and a lead before an answer that has none of its own is still taken off: "sí, ¡vale! ¿Dónde estáis?")
+  assert.equal(markForm('sí, vale! ¿Dónde estáis', vale, 'es'), 'sí, ¡vale! ¿Dónde estáis?');
+  for (const f of answerForms(vale, 'es').map((x) => x.split(PAUSE_MARK).join('')).filter((x) => !vale.includes(x))) {
+    const v = markForm(f, vale, 'es');
+    assert.match(v, /[.!?]$/u, v);
+    assert.ok(!/[¿¡][^?!]*$/u.test(v) && !/¡[^!]*$/u.test(v), `open ¿ or ¡: ${f} → ${v}`);
+  }
   // the grader's forms themselves are unchanged (grading is not touched)
   assert.ok(answerForms(['Claro, dime.'], 'es').includes('sí, claro, dime'));
 });
