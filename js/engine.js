@@ -89,7 +89,9 @@ const REPLY_MS = 120000;
 // Where the message to answer is planned among the packages' steps (their slot priorities, js/registry.js): after
 // the day's scene (25) and sounds round (26), before the week's fluency (28) — once it has waited a day (replyLate),
 // before the sounds round; after two, right after the steps that waited (LATE_PRIORITY); after three, the daily
-// listening also gives way to it where needed, so that it waits three days at most. See Session.planSlots.
+// listening also gives way to it where needed. The steps that waited are still planned first, and a retelling tied
+// to its re-listen does not give way, so on a crowded day it can wait longer (simulated at ten minutes, seeds 3/5/7:
+// left out again on 6 of the 305 days it had waited three or more; at five minutes on 21 of 116). See planSlots.
 export const REPLY_PRIORITY = 27, REPLY_WAITED_PRIORITY = 25.5;
 // A package whose step has waited a day (its provider's `waited`, planSlots) is asked right after the daily
 // listening (priority 10).
@@ -861,8 +863,12 @@ export function noteLatency(cs, id, ms) {
 
 // The literacy course is behind when the reviews it plans against (load: today's, or the average of the next three
 // days if heavier) fill the session's capacity: then nothing new comes that day (Session.build). Other courses keep
-// their one new item a day (newBudget).
-export const behindOn = (course, load, capacity) => !!course?.script && load >= capacity;
+// their one new item a day (newBudget), and so does a session shorter than BEHIND_MINUTES: in five minutes the
+// Russian reviews fill the session on most days from the third month, and the rule stopped the course on a third
+// of them — 1.09 → 0.72 new items a day in months 3–12, 441 → 323 items met in the year (simulated, seeds 3/5/7);
+// the rule was measured, and is needed, at ten minutes (fix plan R3-D).
+export const BEHIND_MINUTES = 10;
+export const behindOn = (course, load, capacity, minutes) => !!course?.script && minutes >= BEHIND_MINUTES && load >= capacity;
 
 // How many new items today's session can afford. Reviews come first: the more that are due,
 // the fewer new items — this keeps a 10-minute habit sustainable instead of building a backlog.
@@ -1294,8 +1300,9 @@ export class Session {
       // in full in about eight months, and each new item there brings its reviews into a day already full: with
       // one a day the reviews left at the session's end in months 7–12 rose from 1.4 to 2.9 a day once the
       // library's texts took their reading time (simulated, seeds 3/5/7); with none on such days 1.7, every item
-      // still met in the year and new items a day as many as before (fix plan R3-D).
-      const behind = behindOn(course, load, capacity);
+      // still met in the year and new items a day as many as before (fix plan R3-D). Not in a session under ten
+      // minutes, whose reviews fill it most days: there it would stop the course (behindOn).
+      const behind = behindOn(course, load, capacity, minutes);
       const n = behind ? 0 : Math.min(budget, this.newRoom);
       fresh = this.catchUp || behind ? [] : nextNewItems(course, cs, n, { free: (it) => freeItem(course, it), maxFree: Math.min(n, this.freeRoom) });
       freeIds = fresh.free || new Set();
@@ -1369,8 +1376,9 @@ export class Session {
   // quick-fire or retelling, so it is never two days late). Each provider is asked once.
   // The message to answer (`reply`, with `waited`: the days it has waited) is planned among the packages' steps at
   // REPLY_PRIORITY — after the day's scene and sounds round — or, once it has waited a day, at
-  // REPLY_WAITED_PRIORITY, after two at LATE_PRIORITY (after three the daily listening gives way to it); it waits
-  // for the next day when no room is left.
+  // REPLY_WAITED_PRIORITY, after two at LATE_PRIORITY (after three the daily listening also gives way to it where
+  // needed); it waits for the next day when no room is left — after three days too, when the steps that waited
+  // (planned first) or a retelling beside its re-listen (which does not give way) have taken the room.
   // Planned before the packages every time, as it was, a message every third day left no room on its day for a
   // scene or a sounds round (fix plan R3-D).
   planSlots(steps, now, story, reply = null) {

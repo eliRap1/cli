@@ -258,7 +258,7 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   await page.locator('.s-foot .btn.primary').click();
 
   // ── 3b. The day's scene inside a daily session (the `scene` slot), right after the first new item ──
-  // (the packages share 45% of the session — js/engine.js PACKAGE_SHARE — so on a day that also has a library text,
+  // (the packages share half of the session — js/engine.js PACKAGE_SHARE — so on a day that also has a library text,
   // a re-listen and the week's quick-fire, the scene waits for the next day: here those were done yesterday)
   await seed(page, { units: 6 });
   await page.evaluate(async (DAY) => {

@@ -597,7 +597,7 @@ test('estimate: a package\'s step is counted, but not every simulated day (its o
   K.setGoal(es, cs, 'travel', { now: NOW });
   const units = K.goalUnits(es, cs);
   const plain = K.simulateTrack({ course: es, cs, units, minutes: 10, days: 300, now: NOW });
-  // a package that would fill most of the packages' room in every session, every day (four of the four and a half
+  // a package that would fill most of the packages' room in every session, every day (four of the five
   // minutes that all of them share in ten: js/engine.js PACKAGE_SHARE — a step over that is not planned at all)
   let asked = 0;
   registerSlot('t-kit-heavy', { priority: 1, maxShare: 0.5, provide: () => { asked++; return { kind: 't-kit-heavy', at: 'warmup', ms: 4 * 60000 }; } });

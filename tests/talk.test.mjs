@@ -255,7 +255,7 @@ test('in a real session the scene comes right after the first new item, within i
   assert.equal(s.queue[i].id, 'es-cafe');
   assert.equal(s.queue[i - 1].kind, 'intro', 'right after the first new item');
   assert.equal(s.queue.findIndex((x) => x.kind === 'intro'), i - 1);
-  // A five-minute session: the packages, the day's story and the message to answer share 45% of it (2¼ minutes:
+  // A five-minute session: the packages, the day's story and the message to answer share half of it (2½ minutes:
   // js/engine.js PACKAGE_SHARE, fix plan DF-2). With the story of es06 waiting (about 2½ minutes), there is no room
   // for a scene as well — the story is that day's, the scene comes the next day.
   const five = (cs) => new Session({ course: es, cs, minutes: 5, now: NOW, rng: () => 0.42, recentAccuracy: 0.95, me: {} });

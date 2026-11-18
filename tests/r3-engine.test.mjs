@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import {
   Session, cid, unitOrder, promptOf, dueCards, replyLate, behindOn, nextReply, PACKAGE_SHARE, LATE_PRIORITY, REPLY_PRIORITY,
-  REPLY_WAITED_PRIORITY, REPLY_EVERY, STORY_MS,
+  REPLY_WAITED_PRIORITY, REPLY_EVERY, STORY_MS, BEHIND_MINUTES, parseCid,
 } from '../js/engine.js';
 import { COURSES, loadAll } from '../js/courses.js';
 // (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
@@ -58,6 +58,9 @@ const plan = (course, cs, opts = {}) => new Session({ course, cs, minutes: 10, n
 
 // A small daily simulation (85% right, 12 s an exercise), the app's packages registered: what each day planned and
 // what was wanted before it was built (a scene: S.sceneForToday). As in R/measure/full-sim2.mjs, shorter.
+// Each day also keeps the unit reviews due once the plan was built (after the credited ones: dueUnits — at most
+// the load Session.build plans against), the new unit items it planned (planNew), the session's capacity in
+// exercises, and the items still to meet (left).
 function simulate(course, days, { minutes = 10, seed = 3 } = {}) {
   const rng = rngFrom(seed);
   let now = new Date('2026-03-01T08:00:00').getTime();
@@ -70,6 +73,12 @@ function simulate(course, days, { minutes = 10, seed = 3 } = {}) {
     const pace = n7 < 30 || ms7 < 600000 ? 5 : Math.min(6, Math.max(2, n7 / (ms7 / 60000)));
     const s = new Session({ course, cs, minutes, now, rng, pace, recentAccuracy: 0.85, me: {}, tog: { audio: true, mic: true }, onLog: () => answers.push(now) });
     const day = { d, start: now, ms: 0, wanted, planned: kinds(s), cap: slotSteps(s).reduce((a, st) => a + st.ms, 0) + s.queue.filter((st) => st.kind === 'reply').reduce((a, st) => a + st.ms, 0) + (s.queue.some((st) => st.kind === 'story') ? STORY_MS : 0), stretch: slotSteps(s).some((st) => st.stretch), done: [], new: 0, dueEnd: 0 };
+    Object.assign(day, {
+      dueUnits: dueCards(course, cs, now, {}).filter(({ id }) => course.byId[parseCid(id).itemId]?.lane !== 'words').length,
+      planNew: s.queue.filter((st) => st.kind === 'intro' && st.item.lane !== 'words').length,
+      capacity: Math.round(minutes * pace),
+      left: course.items.filter((it) => it.lane !== 'words' && !(it.id in cs.intro)).length,
+    });
     let elapsed = 0, step, n = 0, after = false;
     while (n++ < 400 && (elapsed < minutes * 60000 || after)) {
       step = s.next({ allowNew: after || minutes * 60000 - elapsed > 90000, now }) || (s.extend(now) ? s.next({ now }) : null);
@@ -119,7 +128,7 @@ test('R3-D 1: the order the packages are asked in — listening, a step that wai
   assert.equal(SND.SLOT_PRIORITY, 26);
 });
 
-test('R3-D 1: a scene that is due keeps its day; the message to answer waits — three days at most', () => {
+test('R3-D 1: a scene that is due keeps its day; the message to answer waits — and after three days the listening gives way to it', () => {
   // es, eight units: the café scene new, two stories due to be heard again, no quick-fire this week; a message
   // due today, since yesterday, or since three days
   const day = (dueAgo, answeredAgo) => {
@@ -253,33 +262,60 @@ test('R3-D 3: quick-fire is never more than eight days apart (simulated, es, fr 
 });
 
 // ── 4. The Russian reading course: nothing new on a day already full of reviews ──────────────────────────────────
-test('R3-D 4: the literacy course takes nothing new on a day whose reviews fill the session; other courses still one', () => {
-  assert.equal(behindOn(ru, 30, 25), true);
-  assert.equal(behindOn(ru, 20, 25), false);
-  assert.equal(behindOn(es, 30, 25), false, 'one new item a day keeps the other courses moving');
+test('R3-D 4: the literacy course takes nothing new on a day whose reviews fill the session; other courses still one; a five-minute session still one', () => {
+  assert.equal(BEHIND_MINUTES, 10);
+  assert.equal(behindOn(ru, 30, 25, 10), true);
+  assert.equal(behindOn(ru, 20, 25, 10), false);
+  assert.equal(behindOn(ru, 80, 75, 15), true);
+  assert.equal(behindOn(es, 30, 25, 10), false, 'one new item a day keeps the other courses moving');
+  // (in five minutes the Russian reviews fill the session most days from the third month: the rule would stop the
+  // course on a third of them — R3-D review, simulated seeds 3/5/7: 1.09 → 0.72 new items a day in months 3–12)
+  assert.equal(behindOn(ru, 30, 25, 5), false, 'a five-minute session keeps its one new item a day');
   const full = (course) => {
     const cs = learnerOf(course, 6);
     for (const c of Object.values(cs.cards)) c.due = NOW - DAY;
     return cs;
   };
-  const intros = (course, cs) => plan(course, cs, { pace: 3 }).queue.filter((st) => st.kind === 'intro').length;
+  const intros = (course, cs, minutes = 10) => plan(course, cs, { pace: 3, minutes }).queue.filter((st) => st.kind === 'intro').length;
   const r = full(ru), e = full(es);
   assert.ok(Object.keys(r.cards).length > 10 * 3, 'more reviews due than ten minutes hold');
   assert.equal(intros(ru, r), 0, 'Russian: no new letter or word');
+  assert.equal(intros(ru, r, 15), 0, 'nor in fifteen minutes');
+  assert.ok(intros(ru, r, 5) >= 1, 'in five minutes, one all the same');
   assert.ok(intros(es, e) >= 1, 'Spanish: one new item all the same');
   // with room for the reviews, Russian has its new items again
   const calm = learnerOf(ru, 6);
   assert.ok(intros(ru, calm) >= 1);
 });
 
-test('R3-D 4: the Russian reviews left at the end of a session in months 7–12: two at most, every item still met (simulated, a year)', () => {
-  // (in this simulation, seeds 3/5/7: 2.7/3.9/2.8 a day before R3-D, 1.9/1.4/1.7 after; the full measurement: 2.9 → 1.7)
+test('R3-D 4: the Russian reviews left at the end of a session in months 7–12: two at most, every item met — nothing new on the days the reviews fill the session (simulated, a year)', () => {
   const days = sim(ru, 365, { seed: 3 });
+  // the rule at work: from the third month, while items are left, a day whose reviews (due once the plan was built)
+  // fill the session plans no new item — on many days (in this simulation, seeds 3/5/7: 98/85/113 such days; without
+  // the rule each of them had one)
+  const full = days.filter((x) => x.d > 60 && x.left > 0 && x.dueUnits >= x.capacity);
+  assert.ok(full.length >= 30, `${full.length} days full of reviews`);
+  const fresh = full.filter((x) => x.planNew > 0);
+  assert.equal(fresh.length, 0, `new items planned on days ${fresh.map((x) => x.d).join(' ')}`);
+  // a guard on the outcome, which this one seed cannot tell from the rule's absence (it gives 1.72 without it, 1.90
+  // with; seeds 5 and 7 give 3.05 and 2.45 without, 1.97 and 2.38 with): the full measurement over seeds 3/5/7 is
+  // 2.27 without → 1.67 with (R/measure/full-sim2.mjs, the package's report)
   const late = days.filter((x) => x.d > 180);
   const mean = late.reduce((a, x) => a + x.dueEnd, 0) / late.length;
   assert.ok(mean <= 2, `${mean.toFixed(2)} reviews left a day`);
   const met = days.reduce((a, x) => a + x.new, 0);
   assert.equal(met, ru.items.length, 'every item met in the year');
+});
+
+test('R3-D 4: a five-minute Russian learner keeps a new item a day, the reviews filling the session or not (simulated, four months)', () => {
+  // (with the rule in five minutes, this simulation, seeds 3/5/7: no new item on 24/22/37 of days 61–200 and
+  // 240/246/235 items met by day 200; without it on none, and 346/340/342)
+  const days = sim(ru, 120, { minutes: 5 });
+  const m3 = days.filter((x) => x.d > 60 && x.left > 0);
+  assert.ok(m3.length >= 50);
+  assert.ok(m3.filter((x) => x.dueUnits >= x.capacity).length >= 30, 'the reviews fill the five minutes on most days');
+  const none = m3.filter((x) => x.planNew === 0);
+  assert.equal(none.length, 0, `no new item on days ${none.map((x) => x.d).join(' ')}`);
 });
 
 // ── A hand-off from R3-B (js/engine.js is this package's file): a line's hm is a man's prompt ──────────────────
