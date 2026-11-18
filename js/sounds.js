@@ -12,10 +12,11 @@
 //   · after that — or once the learner has gone past `until` — once a month, as a check;
 //   · a day at <80% after mastery takes the mastery back (the ear has not kept it).
 // Two contrasts are learnt at a time (OPEN_MAX), and the daily slot plans a round every other day (GAP_DAYS;
-// one left out for want of room comes the next day without moving the rest: roundToday): with every contrast of a course open at once, a learner at 85% met a 90 s round every single
-// day for weeks — far over the time the roadmap gives sounds (§2: a weekly 90 s block). Two at a time,
-// each comes every 3–4 days, as B5 asks, and a learner meets about three rounds a week. A contrast that
-// takes long gives way after a turn (TURN_DAYS days of practice) and comes back once the others had theirs.
+// one left out for want of room comes the next day without moving the rest: roundToday): with every contrast
+// of a course open at once, a learner at 85% met a 90 s round every single day for weeks — far over the time
+// the roadmap gives sounds (§2: a weekly 90 s block). Two at a time, each comes every 3–4 days, as B5 asks, and
+// a learner meets about three rounds a week. A contrast that takes long gives way after a turn (TURN_DAYS days of
+// practice) and comes back once the others had theirs.
 // "Units begun" counts units with any item met, so a learner on a goal track (B25) or placed further on is
 // measured by how far they have come, not by the number of the unit they started with.
 //

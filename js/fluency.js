@@ -148,7 +148,6 @@ export const retellNext = (cs) => nextDay(Math.max(lastRetell(cs), skipTs(cs)));
 export const quickReady = (cs, now = Date.now()) => dayStart(now) >= quickNext(cs);
 export const retellReady = (cs, now = Date.now()) => dayStart(now) >= retellNext(cs);
 
-
 // ── A retelling for a learner past the first steps ───────────────────────────
 // Days with practice in this course: the days on which an item was met, a story finished or a card reviewed
 // (counted up to `enough`).

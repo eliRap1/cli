@@ -88,8 +88,8 @@ export const REPLY_EVERY = 3;
 const REPLY_MS = 120000;
 // Where the message to answer is planned among the packages' steps (their slot priorities, js/registry.js): after
 // the day's scene (25) and sounds round (26), before the week's fluency (28) — once it has waited a day (replyLate),
-// before the sounds round, and once it has waited two, right after the daily listening (LATE_PRIORITY), so that it
-// waits two days at most. See Session.planSlots.
+// before the sounds round; after two, right after the steps that waited (LATE_PRIORITY); after three, the daily
+// listening also gives way to it where needed, so that it waits three days at most. See Session.planSlots.
 export const REPLY_PRIORITY = 27, REPLY_WAITED_PRIORITY = 25.5;
 // A package whose step has waited a day (its provider's `waited`, planSlots) is asked right after the daily
 // listening (priority 10).
@@ -1082,7 +1082,8 @@ export function nextReply(course, cs, now) {
 }
 
 // Was a message already waiting yesterday — its REPLY_EVERY days up and one due before today began — and left
-// out? Then it does not wait a second day (planSlots: REPLY_WAITED_PRIORITY).
+// out? Then it comes earlier in the plan, the more so the longer it has waited (Session.build counts the days,
+// planSlots places it).
 export function replyLate(course, cs, now) {
   const last = cs.ext?.reply?.last;
   if (Number.isFinite(last) && dayStart(now) - DAY - dayStart(last) < REPLY_EVERY * DAY) return false;
@@ -1340,7 +1341,10 @@ export class Session {
     if (story) steps.splice(Math.min(steps.length, 6), 0, { kind: 'story', unit: story, timeKind: course.script ? 'reading' : 'listen' });
     // The message to answer goes in the middle of the plan, where the time will not have run out — planned with the
     // packages' steps, in the shared room (planSlots).
-    this.planSlots(steps, now, story, reply ? { kind: 'reply', unit: reply, ms: REPLY_MS, waited: replyLate(course, cs, now) ? (replyLate(course, cs, now - DAY) ? 2 : 1) : 0 } : null);
+    // (waited: the days it has waited — 0 to 3, and 3 for longer)
+    let waited = 0;
+    while (reply && waited < 3 && replyLate(course, cs, now - waited * DAY)) waited++;
+    this.planSlots(steps, now, story, reply ? { kind: 'reply', unit: reply, ms: REPLY_MS, waited } : null);
     this.queue = steps;
     this.planned = steps.length;
   }
@@ -1365,9 +1369,10 @@ export class Session {
   // quick-fire or retelling, so it is never two days late). Each provider is asked once.
   // The message to answer (`reply`, with `waited`: the days it has waited) is planned among the packages' steps at
   // REPLY_PRIORITY — after the day's scene and sounds round — or, once it has waited a day, at
-  // REPLY_WAITED_PRIORITY, and after two at LATE_PRIORITY; it waits for the next day when no room is left. Planned
-  // before the packages, as it was, a message every third day left no room on its day for a scene or a sounds
-  // round (fix plan R3-D).
+  // REPLY_WAITED_PRIORITY, after two at LATE_PRIORITY (after three the daily listening gives way to it); it waits
+  // for the next day when no room is left.
+  // Planned before the packages every time, as it was, a message every third day left no room on its day for a
+  // scene or a sounds round (fix plan R3-D).
   planSlots(steps, now, story, reply = null) {
     const total = this.minutes * 60000;
     let shared = packageShare(this.course) * total - (story ? STORY_MS : 0);
@@ -1379,9 +1384,10 @@ export class Session {
     const owns = {};
     const oneStep = packageShare(this.course) * total < ONE_STEP_ROOM_MS;
     const tied = (s) => steps.some((o) => o !== s && o.slot && o.slot !== s.slot && o.id != null && o.id === s.id);
-    const giving = (name) => (oneStep ? steps.filter((s) => s.giveWay && s.slot && s.slot !== name && !tied(s)) : []);
-    const makeRoom = (name, need) => {
-      for (const s of giving(name).reverse()) {
+    // (any: in any room — for a message that has waited three days)
+    const giving = (name, any = false) => (oneStep || any ? steps.filter((s) => s.giveWay && s.slot && s.slot !== name && !tied(s)) : []);
+    const makeRoom = (name, need, any = false) => {
+      for (const s of giving(name, any).reverse()) {
         if (shared >= need) break;
         steps.splice(steps.indexOf(s), 1);
         shared += s.ms;
@@ -1440,12 +1446,14 @@ export class Session {
       .map((slot) => ({ slot, late: waited(slot) }))
       .map((x) => ({ ...x, at: x.late ? LATE_PRIORITY : x.slot.priority }))
       .sort((a, b) => a.at - b.at);
-    // (a message that has waited two days comes right after the package steps that waited; in a room for one step —
-    // a session under ten minutes — so does one that has waited a day, the daily listening giving way to it as to
-    // them: after the packages it never fitted there, and a five-minute learner answered a third as many)
+    // (a message that has waited two days comes right after the package steps that waited, and for one that has
+    // waited three the daily listening gives way where there is no room — a long text heard first could leave none
+    // day after day; in a room for one step — a session under ten minutes — one that has waited a day comes right
+    // after the steps that waited, the daily listening giving way to it as to them: after the packages it never
+    // fitted there, and a five-minute learner answered a third as many)
     const replyAt = !reply?.waited ? REPLY_PRIORITY : reply.waited > 1 || oneStep ? LATE_PRIORITY : REPLY_WAITED_PRIORITY;
     const planReply = () => {
-      if (reply.ms > shared && reply.waited) makeRoom('reply', reply.ms);
+      if (reply.ms > shared && reply.waited) makeRoom('reply', reply.ms, reply.waited > 2);
       if (reply.ms <= shared) put(null, { kind: 'reply', unit: reply.unit, at: Math.min(steps.length, 9) }, reply.ms);
       reply = null;
       // (planned with the steps that waited, it lets the listening's later step wait for the next package, as they do)

@@ -457,14 +457,20 @@ export function gradeTurn(course, scene, at, input, { typed = false, sieve = tru
   return { ok: false, heard: said[0] };
 }
 // The answer an answer was taken for, as the learner wrote theirs: with a capital first where they wrote one, and the
-// stop, mark or comma they ended with ("sí, tengo dos hermanos", a listed answer after its yes, shown as "Sí, tengo dos
-// hermanos."): the learner's own sentence with only the slip put right.
+// stop, mark or comma they ended with where the answer has none of its own ("sí, tengo dos hermanos", a listed answer
+// after its yes, shown as "Sí, tengo dos hermanos."): the learner's own sentence with only the slip put right. An answer
+// that ends with its own mark keeps it: a question is shown with its "?" ("¿Cuánto cuesta?" for "Cuanto cuesta."),
+// never as "¿Cuánto cuesta."; and a Spanish ¿ or ¡ left open where the answer lost its mark after its yes or no
+// ("no, nada más, gracias. ¿Me cobras") is closed by its own mark, whatever the learner ended with.
 function asTyped(best, typed) {
   if (!best) return best;
   let out = best;
   if (/^[^\p{L}]*\p{Lu}/u.test(typed)) out = out.replace(/^([^\p{L}]*)(\p{Ll})/u, (m, pre, ch) => pre + ch.toLocaleUpperCase());
+  if (/[.!?…»"”]$/u.test(out.trim())) return out;
+  const open = /[¡¿][^¡¿!?]*$/u.exec(out);
+  if (open) return out.trim().replace(/\s*[.!?…,;:]+$/u, '') + (open[0][0] === '¿' ? '?' : '!');
   const end = /\s*[.!?…,;:]+$/u.exec(String(typed).trim());
-  if (end && !/[»"”]$/u.test(out.trim())) out = out.trim().replace(/\s*[.!?…,;:]+$/u, '') + end[0];
+  if (end) out = out.trim().replace(/\s*[.!?…,;:]+$/u, '') + end[0];
   return out;
 }
 // (a French word that loses its vowel before a vowel or an h, before one — si before il; or an elided word before a
@@ -472,10 +478,13 @@ function asTyped(best, typed) {
 const ELIDABLE_FR = / (de|le|la|je|me|te|se|ne|que|ce) [aeiouyàâäéèêëîïôöûüœæh]| si ils? | (d|l|j|m|t|s|n|qu|c) [bcçdfgjklmnpqrstvwxz]/u;
 
 // Two answers in one utterance (gradeTurn): cut once — at a word boundary (a comma or a stop goes with the word
-// before it), or at the language's "and", which goes — into two parts that each take an answer. One part takes an
-// answer of the turn, and the other another answer of the turn on the same branch, or one of the course's thanks,
-// goodbyes and wishes of the kind the turn takes, at the scene's time of day (closing: turnClosings) — or, after a
-// name, where one is from (placeGroup). Each part is graded once.
+// before it, also where it stands alone: "Merci beaucoup ! | Bonne journée !"; an opening mark with the word after
+// it: "Gracias | ¡ adiós !"), or at the language's "and", which goes — into two parts that each take an answer. One
+// part takes an answer of the turn, and the other another answer of the turn on the same branch, or one of the
+// course's thanks, goodbyes and wishes of the kind the turn takes, at the scene's time of day (closing: turnClosings)
+// — or, after a name, where one is from (placeGroup). Each part is graded once.
+// (a token that is only opening marks: ¡ ¿ « „ “ ‚ ‘ and an opening bracket)
+const OPENING_MARK = /^[¡¿«„“‚‘(]+$/u;
 function joinedAnswer(course, scene, turn, groups, said, test, closing = null) {
   const lang = course.lang || '';
   const and = new Set((AND[lang.slice(0, 2)] || []).map((w) => fold(w, lang)));
@@ -508,6 +517,8 @@ function joinedAnswer(course, scene, turn, groups, said, test, closing = null) {
     const bareNo = no.has(first) && !/[,.!?;:…—–]$/.test(toks[0]);
     for (let k = 1; k < toks.length; k++) {
       if (k === 1 && bareNo) continue;
+      // (a mark that stands alone stays with its word: the cut is on its other side, which grades the same words)
+      if ((!/[\p{L}\p{N}]/u.test(toks[k]) && !OPENING_MARK.test(toks[k])) || OPENING_MARK.test(toks[k - 1])) continue;
       // (never inside a place of two words: "de Tel | Aviv" is no name after a place)
       if (knownPlace(fold(words(toks[k - 1], lang), lang)) && knownPlace(fold(words(toks[k], lang), lang))) continue;
       cuts.push([toks.slice(0, k).join(' '), toks.slice(k).join(' ')]);
@@ -530,9 +541,15 @@ function joinedAnswer(course, scene, turn, groups, said, test, closing = null) {
       const both = [a.g, b.g].some((x) => x.kind === 'place') ? groups.find((x) => x.index === place.of) : null;
       const g = both || (turnA ? a.g : b.g);
       const verdict = [a.r.verdict, b.r.verdict].find((v) => v && v !== 'ok') || 'ok';
-      // (written right: the part with a slip put right, the other as it was said)
-      const part = (p, text) => (p.r.verdict !== 'ok' && p.r.best ? p.r.best : text);
-      const best = verdict === 'ok' ? '' : `${part(a, left)} ${part(b, right)}`;
+      // (written right: the part with a slip put right, the other as it was said; a first part shown with the stop of
+      // the answer it was taken for ends with the comma the learner went on with instead: "…quatro, oito, três…", not
+      // "…quatro, oito. três…")
+      const part = (p, text, first = false) => {
+        if (p.r.verdict === 'ok' || !p.r.best) return text;
+        const comma = first && /\.\s*$/u.test(p.r.best) ? /[,;:]$/u.exec(text.trim()) : null;
+        return comma ? p.r.best.trim().replace(/\s*\.+$/u, '') + comma[0] : p.r.best;
+      };
+      const best = verdict === 'ok' ? '' : `${part(a, left, true)} ${part(b, right)}`;
       return { ok: true, group: g.index, heard: one, verdict, note: a.r.note || b.r.note || null, best, repair: g.kind === 'repair', joined: true };
     }
   }

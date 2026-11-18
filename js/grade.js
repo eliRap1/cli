@@ -418,8 +418,9 @@ const GIVEN = new Set(['tal', 'bar', 'or', 'tom', 'dan', 'mia', 'ella', 'ana', '
   'lee', 'shai', 'chen', 'hen', 'neta', 'yuval', 'ariel', 'daniel', 'david', 'sara', 'sarah', 'rina', 'hila', 'ofir', 'matan', 'noam', 'tamar', 'michal',
   'avi', 'eli', 'yossi', 'moshe', 'rachel', 'leah', 'miriam', 'ruth', 'rut', 'ori', 'eyal', 'assaf', 'gil', 'yoav', 'ayala', 'inbar', 'keren', 'liat',
   'maor', 'nadav', 'oren', 'rotem', 'shani', 'stav', 'tali', 'tomer', 'uri', 'yarden', 'ziv', 'luis', 'marta', 'pedro', 'giulia', 'léa', 'lukas', 'dani', 'reut', 'aviv',
-  // (Israel is a given name too: "Je m'appelle Israël." — but never with its "from": "Je suis d'Israël.")
-  'israel', 'israël', 'israele']);
+  // (places that are given names too — "Je m'appelle Israël.", "Me llamo Eilat.", "Ich heiße Roma." — but never with
+  // their "from": "Je suis d'Israël.", "Soy de Eilat.")
+  'israel', 'israël', 'israele', 'eilat', 'netanya', 'haifa', 'haïfa', 'sheva', 'roma', 'rom', 'paris', 'france']);
 const PLACES = new Set(['israel', 'israël', 'israele', 'tel', 'aviv', 'tel-aviv', 'jerusalén', 'jerusalem', 'jérusalem', 'gerusalemme', 'jerusalém',
   'haifa', 'haïfa', 'ramat', 'gan', 'beer', 'sheva', 'eilat', 'netanya', 'herzliya', 'ashdod', 'holon', 'rehovot', 'raanana', 'modiin', 'nazareth', 'akko',
   'españa', 'spanien', 'espagne', 'spagna', 'espanha', 'madrid', 'barcelona', 'berlin', 'roma', 'rom', 'rome', 'brasil', 'brasilien', 'brésil', 'brasile',
@@ -437,7 +438,7 @@ const nameish = (w, lexicon, lang) => {
 // Israel." answer where one is from, never what one is called. A word glued to an elided word (d'Israël, l'ami) is never
 // a name; nor is a place (PLACES, or a listed place of SLOT_NAMES) right after one of these words — unless the listed
 // answer has that word before its name itself ("A nombre de Dani.", "Au nom de Dani.": "A nombre de Aviv.") — nor a
-// place that is no given name (Haifa, Tel Aviv — Aviv alone is a name, and so is Israel).
+// place that is no given name (Tel Aviv, Madrid — Aviv alone is a name, and so are Israel, Eilat and Haifa).
 const FROM = { es: ['de', 'desde'], fr: ['de', 'du', 'des'], it: ['di', 'da', 'dal', 'dalla', 'dallo', 'dall', 'dai', 'dagli', 'dalle'], pt: ['de', 'do', 'da', 'dos', 'das'], de: ['aus', 'von', 'vom'] };
 // (an elided word glued to the next: French d' l' j' m' qu', Italian d' l' — one letter, or qu, and an apostrophe)
 const ELIDED_HEAD = /^(\p{L}|qu)['’](?=\p{L})/iu;
@@ -452,7 +453,7 @@ function withOwnName(list, input, lang, lexicon) {
   if (!list.some((t) => has.test(t))) return list;
   // A name: not a word of the course, or a common given name (Tal, Bar, Or are words too), with an
   // apostrophe or hyphen inside if need be (Re'ut); a first name with a surname as well (Noa Cohen). Not a word glued
-  // to an elided "d'" (d'Israël), nor a place that is no given name (Haifa). (A place after its "from" could only stand
+  // to an elided "d'" (d'Israël), nor a place that is no given name (Madrid). (A place after its "from" could only stand
   // where the listed answer has the "from" before its name: "A nombre de Aviv.")
   const toks = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
   const ok = (w) => w.length >= 2 && /^\p{L}+(['’-]\p{L}+)*$/u.test(w) && !ELIDED_HEAD.test(w) && !placeOnly(w, lang)

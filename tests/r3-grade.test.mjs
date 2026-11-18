@@ -11,13 +11,17 @@
 //   4. a one-letter slip in a word of the course that is no finger slip ("fromaje") is a near miss, the word shown right;
 //   5. a closing that names a time of day joins an answer only at the scene's time of day: no "Boa noite" in pt-rua's
 //      morning.
+// Review fixes: a place that is also a given name (Eilat, Netanya, Haifa, Roma) is a name when said without its "from";
+// the answer shown written right keeps its own "?" or "!" (never "¿Cuánto cuesta.", and a Spanish ¿ is never left
+// open); a joined answer keeps a mark that stands alone ("Merci beaucoup ! Bonne journée !"), and the comma the
+// learner went on with after its first part.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { COURSES, loadAll } from '../js/courses.js';
 await loadAll();
 import * as S from '../js/scenes.js';
-import { checkTyped, words, maskNumbers, withNumbersOf, NEAR_MISS } from '../js/grade.js';
+import { checkTyped, words, maskNumbers, withNumbersOf, NEAR_MISS, answerForms } from '../js/grade.js';
 
 const C = COURSES;
 const typed = (c, id, at, x) => S.gradeTurn(C[c], S.sceneById(C[c], id), at, x, { typed: true });
@@ -28,11 +32,13 @@ const turnOf = (c, id, pred) => S.sceneById(C[c], id).turns.findIndex(pred);
 
 // ── 1. A place phrase is no name ─────────────────────────────────────────────
 const PLACE_PHRASES = {
-  fr: ["Je suis d'Israël.", "D'Israël.", "Je m'appelle d'Israël.", "Je suis d'Eilat.", "D'Ashkelon.", 'Je suis de Tel Aviv.', 'Je viens de Haïfa.', 'De Haïfa.', 'Tel Aviv.', 'Haïfa.'],
-  es: ['Soy de Israel.', 'De Israel.', 'Soy de Tel Aviv.', 'Me llamo de Israel.', 'Soy de Haifa.', 'De Haifa.', 'Tel Aviv.'],
-  it: ['Sono di Tel Aviv.', 'Sono di Israele.', 'Di Tel Aviv.', 'Vengo da Israele.', 'Di Haifa.', "Sono d'Israele.", 'Tel Aviv.'],
-  pt: ['Sou de Israel.', 'De Israel.', 'Sou de Tel Aviv.', 'De Haifa.', 'Sou de Haifa.', 'Tel Aviv.'],
-  de: ['Ich bin aus Israel.', 'Aus Israel.', 'Ich komme aus Tel Aviv.', 'Ich bin aus Haifa.', 'Aus Haifa.', 'Tel Aviv.'],
+  // (a place that is also a given name — Eilat, Netanya, Haifa, Roma, Paris — only with its "from": alone it is a name)
+  fr: ["Je suis d'Israël.", "D'Israël.", "Je m'appelle d'Israël.", "Je suis d'Eilat.", "D'Ashkelon.", 'Je suis de Tel Aviv.', 'Je viens de Haïfa.', 'De Haïfa.', 'Tel Aviv.',
+    'Je suis de Netanya.', 'De Paris.', 'Je viens de Beer Sheva.'],
+  es: ['Soy de Israel.', 'De Israel.', 'Soy de Tel Aviv.', 'Me llamo de Israel.', 'Soy de Haifa.', 'De Haifa.', 'Tel Aviv.', 'Soy de Eilat.', 'Soy de Roma.', 'Madrid.'],
+  it: ['Sono di Tel Aviv.', 'Sono di Israele.', 'Di Tel Aviv.', 'Vengo da Israele.', 'Di Haifa.', "Sono d'Israele.", 'Tel Aviv.', "Sono d'Eilat.", 'Sono di Roma.'],
+  pt: ['Sou de Israel.', 'De Israel.', 'Sou de Tel Aviv.', 'De Haifa.', 'Sou de Haifa.', 'Tel Aviv.', 'Sou de Eilat.', 'De Netanya.'],
+  de: ['Ich bin aus Israel.', 'Aus Israel.', 'Ich komme aus Tel Aviv.', 'Ich bin aus Haifa.', 'Aus Haifa.', 'Tel Aviv.', 'Ich komme aus Rom.', 'Aus Netanya.'],
 };
 test('R3-A 1: no name turn of any course takes a place said with its "from" (typed or heard)', () => {
   let turns = 0;
@@ -51,7 +57,8 @@ test('R3-A 1: no name turn of any course takes a place said with its "from" (typ
 test('R3-A 1: every name turn still takes its model answer with the learner\'s own name in it', () => {
   for (const c of Object.keys(PLACE_PHRASES)) {
     for (const [sc, at, tu] of nameTurns(c)) {
-      for (const n of ['Noa', 'Yoav', 'Noa Cohen', 'Tal', 'Shira', 'Avi', 'Aviv', 'Israel']) {
+      // (also the places that are given names too: a learner may be called Eilat, Netanya, Haifa, Roma or Rom)
+      for (const n of ['Noa', 'Yoav', 'Noa Cohen', 'Tal', 'Shira', 'Avi', 'Aviv', 'Israel', 'Eilat', 'Netanya', 'Haifa', 'Haïfa', 'Roma', 'Rom', 'Paris']) {
         const x = tu.model.replace(/Dani/g, n);
         assert.equal(typed(c, sc.id, at, x).ok, true, `${sc.id} T${at} typed ${x}`);
         assert.equal(heard(c, sc.id, at, x).ok, true, `${sc.id} T${at} heard ${x}`);
@@ -263,4 +270,78 @@ test('R3-A 5: an evening scene keeps its evening goodbyes, and a scene that name
   const bar = S.sceneById(C.it, 'it-bar'), bye = bar.turns.length - 1;
   assert.equal(S.gradeTurn(C.it, bar, bye, 'Grazie! Buonanotte!', { typed: true }).ok, false);
   assert.equal(S.gradeTurn(C.it, bar, bye, 'Grazie! Arrivederci!', { typed: true }).ok, true);
+});
+
+// ── Review fixes ─────────────────────────────────────────────────────────────
+test('R3-A review 1: a place that is also a given name is a name, said alone; with its "from" it is still no name', () => {
+  for (const [c, id, at, x] of [['es', 'es-familia', 0, 'Me llamo Eilat.'], ['es', 'es-familia', 0, 'Me llamo Netanya.'], ['fr', 'fr-famille', 0, "Je m'appelle Haïfa."],
+    ['de', 'de-kennenlernen', 1, 'Ich heiße Roma.'], ['it', 'it-festa', 1, 'Mi chiamo Eilat.'], ['fr', 'fr-restaurant', 1, 'Haïfa.']]) {
+    assert.equal(typed(c, id, at, x).ok, true, `${id} typed ${x}`);
+    assert.equal(heard(c, id, at, x).ok, true, `${id} heard ${x}`);
+  }
+  // (and in a session item with the stand-in name)
+  assert.equal(checkTyped('Me llamo Eilat.', ['Me llamo Dani.'], { lang: C.es.lang, lexicon: C.es.lexicon }).result, 'ok');
+  // a place that is no name stays no name: "Tel Aviv.", "Madrid." on a name turn (above), and after "au nom de" too
+  const res = turnOf('fr', 'fr-restaurant', (tu) => (tu.accept || []).some((a) => a && a.slot === 'name'));
+  assert.equal(typed('fr', 'fr-restaurant', res, 'Au nom de Tel Aviv.').ok, false);
+  assert.equal(typed('fr', 'fr-restaurant', res, "Au nom d'Eilat.").ok, true);
+  assert.equal(typed('fr', 'fr-restaurant', res, 'Au nom de Eilat.').best, "Au nom d'Eilat.");
+});
+
+test('R3-A review 2: the answer shown written right keeps its own "?" or "!"; the learner\'s mark only where it has none', () => {
+  for (const [c, id, at, x, best] of [
+    ['es', 'es-cafe', 3, 'Cuanto cuesta.', '¿Cuánto cuesta?'],
+    ['es', 'es-cafe', 4, 'Como dices.', '¿Cómo dices?'],
+    ['es', 'es-camino', 0, 'Perdon, donde esta la playa.', 'Perdón, ¿dónde está la playa?'],
+  ]) assert.equal(typed(c, id, at, x).best, best, x);
+  // every slip on an answer that is a question or an exclamation, in every scene: shown with the mark of the answer it
+  // was taken for — the learner's own mark only where that answer has none (an answer after its yes or no, as
+  // answerForms makes it: "Oui, dimanche, ça marche." for "Oui, dimanche, ca marche.") — and a Spanish ¿ or ¡ is never
+  // left open, nor closed by a full stop ("No, nada más, gracias. ¿Me cobras?" for "No, nada mas, gracias. ¿Me cobras.")
+  const bare = (x) => x.replace(/\u2063/gu, '').replace(/\s+/gu, ' ').trim().toLowerCase();
+  let n = 0, kept = 0;
+  for (const c of ['es', 'fr', 'it', 'pt', 'de']) {
+    for (const sc of S.scenesOf(C[c])) sc.turns.forEach((tu, at) => {
+      const groups = S.groupsOf(C[c], sc, tu);
+      const listed = new Set(groups.flatMap((g) => g.targets).map(bare));
+      const unmarked = new Set(answerForms(groups.flatMap((g) => g.targets), C[c].lang).filter((f) => !/[.!?…]\s*$/u.test(f)).map(bare));
+      for (const g of groups) {
+        for (const t of g.targets.slice(0, 4)) {
+          if (!/[?!]\s*$/u.test(t)) continue;
+          for (const end of ['.', '']) {
+            const x = t.normalize('NFD').replace(/[\u0300-\u036f]/gu, '').normalize('NFC').replace(/\s*[?!]+\s*$/u, end);
+            const r = S.gradeTurn(C[c], sc, at, x, { typed: true });
+            if (!r.ok || r.verdict === 'ok' || !r.best) continue;
+            n++;
+            if (/[?!]\s*$/u.test(r.best)) kept++;
+            // (or another listed answer, which ends as it is listed: "Ponme una caña." for "¿Ponme una cana.")
+            else assert.ok(unmarked.has(bare(r.best.replace(/\s*[.,;:…]+$/u, ''))) || listed.has(bare(r.best)), `${sc.id} T${at} ${x} → ${r.best}`);
+            const opens = [...r.best].filter((ch) => ch === '¿').length, closes = [...r.best].filter((ch) => ch === '?').length;
+            assert.ok(opens <= closes && !/[¿¡][^?!]*$/u.test(r.best), `${sc.id} T${at} ${x} → ${r.best}`);
+          }
+        }
+      }
+    });
+  }
+  assert.ok(kept >= 100 && kept > n * 0.9, `slips checked: ${n}, shown with their own mark: ${kept}`);
+});
+
+test('R3-A review 3: a joined answer keeps a mark that stands alone with its word (French "Merci beaucoup !")', () => {
+  const sc = S.sceneById(C.fr, 'fr-cafe'), last = sc.turns.length - 1;
+  for (const [x, best] of [['Merci beaucoup ! Bonne journee !', 'Merci beaucoup ! Bonne journée !'], ['Merci beaucoup ! À bientot !', 'Merci beaucoup ! À bientôt !']]) {
+    const r = typed('fr', 'fr-cafe', last, x);
+    assert.equal(r.ok, true, x);
+    assert.equal(r.joined, true, x);
+    assert.equal(r.best, best, x);
+  }
+  // (a first part shown with the stop of the answer it was taken for ends with the learner's comma, as they went on)
+  const del = S.sceneById(C.pt, 'pt-delegacia'), tel = del.turns.findIndex((tu) => /telefone/.test(tu.model || ''));
+  const joined = typed('pt', 'pt-delegacia', tel, 'Eu sou Dani. Meu telefone e dois, cinco, quatro, oito, tres, nove, sete, zero.');
+  assert.equal(joined.ok, true);
+  assert.ok(/oito, tr/.test(joined.best) && !/oito\. /.test(joined.best), joined.best);
+  // (an opening mark that stands alone goes with the word after it)
+  const es = S.sceneById(C.es, 'es-cafe'), bye = es.turns.length - 1;
+  const r = typed('es', 'es-cafe', bye, 'Gracias ¡ que tengas un buen dia !');
+  assert.equal(r.ok, true);
+  assert.equal(r.best, 'Gracias ¡Que tengas un buen día!');
 });

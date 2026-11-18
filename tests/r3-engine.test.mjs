@@ -111,6 +111,7 @@ const gaps = (list) => list.slice(1).map((d, i) => d - list[i]);
 // ── 1. Scene turns in weeks 5–8: the order of the packages, the message to answer ──────────────────────────────
 test('R3-D 1: the order the packages are asked in — listening, a step that waited, the scene, the sounds round, the message, the week\'s fluency', () => {
   assert.equal(PACKAGE_SHARE, 0.5, 'half the session for the packages, the story and the message');
+  // (a message that has waited two days or more: at LATE_PRIORITY, after the steps that waited)
   const order = [priority('listen'), LATE_PRIORITY, priority('scene'), REPLY_WAITED_PRIORITY, priority('sounds'), REPLY_PRIORITY, priority('fluency')];
   assert.deepEqual(order, [...order].sort((a, b) => a - b), order.join(' < '));
   assert.equal(new Set(order).size, order.length);
@@ -118,7 +119,7 @@ test('R3-D 1: the order the packages are asked in — listening, a step that wai
   assert.equal(SND.SLOT_PRIORITY, 26);
 });
 
-test('R3-D 1: a scene that is due keeps its day; the message to answer waits — two days at most, then it comes right after the listening', () => {
+test('R3-D 1: a scene that is due keeps its day; the message to answer waits — three days at most', () => {
   // es, eight units: the café scene new, two stories due to be heard again, no quick-fire this week; a message
   // due today, since yesterday, or since three days
   const day = (dueAgo, answeredAgo) => {
@@ -134,8 +135,9 @@ test('R3-D 1: a scene that is due keeps its day; the message to answer waits —
     assert.ok(nextReply(es, cs, NOW), 'and a message');
     return cs;
   };
-  const today = day(0, 4), oneDay = day(1, 4), twoDays = day(3, 6);
-  assert.deepEqual([today, oneDay, twoDays].map((cs) => [replyLate(es, cs, NOW), replyLate(es, cs, NOW - DAY)]), [[false, false], [true, false], [true, true]]);
+  const today = day(0, 4), oneDay = day(1, 4), twoDays = day(2, 5), threeDays = day(3, 6);
+  const waited = (cs) => [0, 1, 2].map((k) => replyLate(es, cs, NOW - k * DAY));
+  assert.deepEqual([today, oneDay, twoDays, threeDays].map(waited), [[false, false, false], [true, false, false], [true, true, false], [true, true, true]]);
   const shared = PACKAGE_SHARE * 10 * 60000;
   const used = (s) => s.queue.reduce((a, st) => a + (st.slot || st.kind === 'reply' ? st.ms : 0), 0);
   const listens = (k) => k.filter((x) => x === 'listen' || x === 'text').length;
@@ -146,12 +148,14 @@ test('R3-D 1: a scene that is due keeps its day; the message to answer waits —
     assert.ok(k.includes('scene') && listens(k) >= 2, k.join(', '));
     assert.ok(!k.includes('reply') || used(s) <= shared + 1, k.join(', '));
   }
-  // waiting since before yesterday: right after the first re-listen — the scene still comes, the second re-listen
-  // gives its place
-  const s = plan(es, twoDays);
-  const k = kinds(s);
-  assert.ok(k.includes('reply') && k.includes('scene') && listens(k) >= 1, k.join(', '));
-  assert.ok(used(s) <= shared + 1, `${used(s) / 1000} s of ${shared / 1000} s`);
+  // waiting for two days or three: right after the first re-listen (after three it may take a re-listen's place) — the
+  // scene still comes, the second re-listen gives its place
+  for (const cs of [twoDays, threeDays]) {
+    const s = plan(es, cs);
+    const k = kinds(s);
+    assert.ok(k.includes('reply') && k.includes('scene') && listens(k) >= 1, k.join(', '));
+    assert.ok(used(s) <= shared + 1, `${used(s) / 1000} s of ${shared / 1000} s`);
+  }
   // answered: the next one REPLY_EVERY days on, as before
   assert.equal(REPLY_EVERY, 3);
 });
