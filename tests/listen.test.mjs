@@ -7,8 +7,9 @@ import assert from 'node:assert/strict';
 
 import * as L from '../js/listen.js';
 import { castVoices, castPool, rankVoices, rosterVoice, rotateVoice, reviewVoice, regionOf, regionName, speakerVoice, ROTATE_RATES } from '../js/tts.js';
-import { Session } from '../js/engine.js';
-import { COURSES } from '../js/courses.js';
+import { Session, WORDS_CAP } from '../js/engine.js';
+import { COURSES, buildCourse } from '../js/courses.js';
+import esRaw from '../data/es.js';
 import { sanitize, state } from '../js/store.js';
 import { DAY, dayStart } from '../js/srs.js';
 import { slots, sanitizer } from '../js/registry.js';
@@ -416,11 +417,26 @@ test('filler: when the plan runs out, a re-listen comes first — never one hear
   // only as much as the time left allows (the first always)
   const two = list(L.fillListening({ course: es, cs, now: NOW, steps: [], minutes: 10, session: { queue: [], stats: { elapsed: 10 * 60000 - 1000 } } }));
   assert.equal(two.length, 1, 'one when the time is nearly up');
-  // In the engine: nothing due, no new items left today → the filler's re-listen before "That's everything".
-  const s = new Session({ course: es, cs, minutes: 10, now: NOW, newToday: 99 });
+  // In the engine: nothing due, no new items left today (the unit items' ceiling reached, and the words lane's)
+  // → the filler's re-listen before "That's everything".
+  const s = new Session({ course: es, cs, minutes: 10, now: NOW, newToday: 99, wordsToday: WORDS_CAP });
   s.queue = [];
   assert.equal(s.extend(NOW), true);
   assert.equal(s.next({ now: NOW }).kind, 'listen');
+  // With the words lane's room left, the re-listen still comes first: the lane is on top of the day's own work
+  // (data/FORMAT.md), and its word comes once the fillers are done — not in their place.
+  const withWord = buildCourse(esRaw, { words: [{ key: 'casa', t: 'casa', en: 'house', he: 'בית', frame: 'Es mi ___.', rank: 50, after: 'es01' }] });
+  const w = new Session({ course: withWord, cs: structuredClone(cs), minutes: 10, now: NOW, newToday: 99 });
+  w.queue = [];
+  const served = [];
+  for (let k = 0; k < 8 && (w.queue.length || w.extend(NOW)); k++) {
+    const st = w.next({ now: NOW });
+    if (!st) break;
+    served.push(st.kind === 'intro' && st.item.lane === 'words' ? 'word' : st.kind);
+    if (st.kind === 'intro') w.finishIntro(st, {}, NOW);
+  }
+  assert.equal(served[0], 'listen', served.join());
+  assert.ok(served.includes('word'), `the lane's word after it: ${served.join()}`);
 });
 
 test('shadow lines: missed answer lines first, then lines marked use, never a line wrong on purpose', () => {

@@ -35,6 +35,16 @@ export const WORDS_CAP = 3;
 // …of which the daily plan brings at most this many, while the recent answers are at least this often right
 // (more come only when the plan has run out: Session.extend).
 export const WORDS_A_SESSION = 1, WORDS_ACCURACY = 0.8;
+// …and while the reviews due are at most this many times what the day holds (minutes × pace). A lane that
+// brought its word whatever the reviews (MEAS-2) added more reviews than a ten-minute day can do: simulated
+// with the filled lanes (seeds 3/5/7, a year), the cards left due at the end of a session went from about 10
+// to 30–45 in months 7–12 and kept growing (about 90 in month 11, 40 of them overdue by three days and more).
+// At 1.25 they stay at 16–20, with about 0.4 lane words a day from month 3 (0.75 a day in the first months,
+// when the reviews are few). A ceiling of "not overloaded" (1) gave the lane nothing from month 3.
+export const WORDS_LOAD = 1.25;
+// Is this card or item one of the words lane's? (Its reviews are the lane's own: they do not count against
+// the unit items' budget — on top of the unit items, never in their place.)
+const laneItem = (course, itemId) => course.byId[itemId]?.lane === 'words';
 // Transformation drills released a day once a unit's story is done (B12, judgement: "2–3 a day").
 export const DRILLS_A_DAY = 3;
 // Drills released per unit: their reviews add up (a simulation gave them over 2 of 10 minutes from month 2
@@ -1195,9 +1205,11 @@ export class Session {
       syncTransfer(course, cs, now);
       kept = this.creditDue(now);
       let due = dueCards(course, cs, now, this.me);
-      const overloaded = due.length >= capacity || (recentAccuracy != null && recentAccuracy < 0.7);
+      // (the units' own reviews: the words lane's are not counted against the units' work — data/FORMAT.md)
+      const unitDue = () => due.filter((d) => !laneItem(course, parseCid(d.id).itemId)).length;
+      const overloaded = unitDue() >= capacity || (recentAccuracy != null && recentAccuracy < 0.7);
       // Transformation drills of the units whose story is done, a few a day, while the reviews fit.
-      if (!this.catchUp && !overloaded && releaseDrills(course, cs, now, capacity - due.length).length) {
+      if (!this.catchUp && !overloaded && releaseDrills(course, cs, now, capacity - unitDue()).length) {
         this.stats.drills = (course.drillItems || []).filter((it) => cs.intro[it.id] >= dayStart(now)).length;
         due = dueCards(course, cs, now, this.me);
       }
@@ -1212,16 +1224,19 @@ export class Session {
       }
       // Plan against the heavier of today and the average of the next three days — counting only the
       // reviews the learner will actually get (not the comprehension that will be credited).
+      // (the words lane's reviews left out here too: they do not take the place of unit items)
       const soon = Object.entries(cs.cards).filter(([id, c]) => c.due <= now + 3 * DAY && activeCard(course, cs, id, this.me)
-        && !(c.due > now && creditable(course, cs, id, c.due, this.me))).length;
-      const budget = newBudget(minutes, Math.max(due.length, Math.round(soon / 3)), recentAccuracy, this.pace);
+        && !laneItem(course, parseCid(id).itemId) && !(c.due > now && creditable(course, cs, id, c.due, this.me))).length;
+      const budget = newBudget(minutes, Math.max(unitDue(), Math.round(soon / 3)), recentAccuracy, this.pace);
       const n = Math.min(budget, this.newRoom);
       fresh = this.catchUp ? [] : nextNewItems(course, cs, n, { free: (it) => freeItem(course, it), maxFree: Math.min(n, this.freeRoom) });
       freeIds = fresh.free || new Set();
-      // The words lane: after the unit items, never in their place — one word a day while answers go well,
-      // whatever the reviews (gated on "not overloaded", a lane that once had words never got them from month
-      // 3, when the reviews of a ten-minute day always fill it: MEAS-2).
-      if (!this.catchUp && (recentAccuracy == null || recentAccuracy >= WORDS_ACCURACY)) fresh = [...fresh, ...nextWords(course, cs, Math.min(this.wordRoom, WORDS_A_SESSION))];
+      // The words lane: after the unit items, never in their place — one word a day while answers go well and
+      // the reviews due (the lane's own with them) are not piling up: up to WORDS_LOAD times what the day holds,
+      // so a day full of reviews still gets its word (MEAS-2), a day that leaves more and more of them does not.
+      if (!this.catchUp && (recentAccuracy == null || recentAccuracy >= WORDS_ACCURACY) && due.length <= WORDS_LOAD * capacity) {
+        fresh = [...fresh, ...nextWords(course, cs, Math.min(this.wordRoom, WORDS_A_SESSION))];
+      }
     } else if (mode === 'qa') {
       // Quick questions: every question the learner can answer, heard and answered, due or not (FSRS
       // takes an early review in its stride). Nothing new, no story.
@@ -1426,10 +1441,7 @@ export class Session {
       const n = force ? 2 : Math.min(2, this.newRoom);
       const free = (it) => !this.queue.some((s) => s.item === it);
       const next = force || calm ? nextNewItems(this.course, this.cs, n, { free: (it) => freeItem(this.course, it), maxFree: Math.min(2, this.freeRoom) }) : [];
-      let fresh = next.filter(free);
-      // The unit items are done for today (or the course has none left): the words lane, within its own
-      // small ceiling.
-      if (!fresh.length && (force || calm)) fresh = nextWords(this.course, this.cs, Math.min(2, this.wordRoom)).filter(free);
+      const fresh = next.filter(free);
       if (fresh.length) {
         for (const it of fresh) this.queue.push(...this.introSteps(it, !!next.free?.has(it.id)));
         return true;
@@ -1437,10 +1449,23 @@ export class Session {
     }
     if (this.mode !== 'daily') return this.pad(now, 10, { broad: true }) > 0;
     // Extra practice once today's plan is done: what is nearly due when the time runs on by itself; then the
-    // packages' fillers (connected listening first); and anything learned when the learner asked for more.
+    // packages' fillers (connected listening first); then the words lane, on top of all of it; and anything
+    // learned when the learner asked for more.
     if (!force && this.pad(now, 10, { broad: false }) > 0) return true;
     if ((!this.catchUp || force) && this.fillFromSlots(now) > 0) return true;
+    if (this.extendWords({ force, allowNew })) return true;
     return force && this.pad(now, 10, { broad: true }) > 0;
+  }
+
+  // The words lane once the day's own work is done — the unit items of today, the plan and the packages'
+  // fillers (a re-listen first: connected listening is the day's, a word not met today comes tomorrow):
+  // up to two more words, within the lane's own small ceiling. Returns whether any were added.
+  extendWords({ force = false, allowNew = true } = {}) {
+    if (this.mode !== 'daily' || !allowNew || (this.catchUp && !force)) return false;
+    if (!force && this.recentAccuracy != null && this.recentAccuracy < 0.7) return false;
+    const fresh = nextWords(this.course, this.cs, Math.min(2, this.wordRoom)).filter((it) => !this.queue.some((s) => s.item === it));
+    for (const it of fresh) this.queue.push(...this.introSteps(it));
+    return fresh.length > 0;
   }
 
   // Extra practice: up to n of the weakest memories that are not part of this session yet.

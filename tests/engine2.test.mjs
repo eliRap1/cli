@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import {
   Session, typesFor, activeCard, pickExercise, dueCards, nextNewItems, nextWords, unitOrder, buildChoices, cid, parseCid,
   creditable, creditCard, recordMiss, needsContrast, contrastOf, retryHint, noteLatency, literacyWriting, freeItem,
-  otherGender, promptOf, exSkills, SOLID, MAX_RETRIES, LEECH, WORDS_CAP, WORDS_A_SESSION, WORDS_ACCURACY,
+  otherGender, promptOf, exSkills, SOLID, MAX_RETRIES, LEECH, WORDS_CAP, WORDS_A_SESSION, WORDS_ACCURACY, WORDS_LOAD,
   MODES, DRILLS_A_DAY, DRILL_DONE, REPLY_EVERY, releaseDrills, drillsReady, quickQuestions, quickSteps, drillCount, syncReplies, nextReply,
   addOwnItem, removeOwnItem, syncOwn, withName, meaningWithName, lookAlikes, filledGap, drillUnchanged, drillGrading,
 } from '../js/engine.js';
@@ -484,6 +484,18 @@ test('words lane: one a day in the plan (up to three as it runs), on top of the 
   const full = new Session({ course: withWords, cs: busy, minutes: 10, now: NOW, rng: rngFrom(1), me: ME, recentAccuracy: 0.9 });
   assert.ok(full.queue.filter((x) => x.kind === 'ex').length >= Math.round(10 * full.pace), 'the reviews fill the day');
   assert.equal(intros(full).filter((x) => x.item.lane).length, 1, 'and the word still comes');
+  // …while the reviews due are at most WORDS_LOAD times what the day holds: past that they are piling up, and a word
+  // would only add to them (simulated: the cards left due at the session's end grew all year)
+  const cap = Math.round(10 * full.pace);
+  const pile = (n) => { const cs = make(); let k = 0; for (const it of withWords.items) { if (k >= n) break; for (const t of ['p', 'c']) if (k < n) { cs.intro[it.id] = NOW - 5 * DAY; cs.cards[`${it.id}|${t}`] = card(); k++; } } return cs; };
+  const wordsWith = (n) => intros(new Session({ course: withWords, cs: pile(n), minutes: 10, now: NOW, rng: rngFrom(1), me: ME, recentAccuracy: 0.9 })).filter((x) => x.item.lane).length;
+  assert.equal(wordsWith(Math.floor(WORDS_LOAD * cap)), 1, 'up to the ceiling: the word');
+  assert.equal(wordsWith(Math.floor(WORDS_LOAD * cap) + 6), 0, 'past it: none today');
+  // (the lane's own reviews do not count against the unit items' budget: the same unit items with them due)
+  const laneDue = make();
+  for (const it of withWords.wordItems) { laneDue.intro[it.id] = NOW - 5 * DAY; laneDue.cards[`${it.id}|c`] = card(); }
+  const unitIds = (s) => intros(s).filter((x) => !x.item.lane).map((x) => x.item.id);
+  assert.deepEqual(unitIds(new Session({ course: withWords, cs: laneDue, minutes: 10, now: NOW, rng: rngFrom(1), me: ME })), unitIds(b), 'the lane\'s reviews take no unit item\'s place');
   assert.equal(lane({ recentAccuracy: WORDS_ACCURACY }), 1);
   assert.equal(lane({ recentAccuracy: WORDS_ACCURACY - 0.05 }), 0, 'not while answers go badly');
   // more as the session runs, once its plan is done and no unit item is left for today: up to the day's three
@@ -534,7 +546,7 @@ function simulate(course, days, { seed = 1, retention = null } = {}) {
     const rows = log.slice(-40);
     const acc = rows.length < 15 ? null : rows.filter(Boolean).length / rows.length;
     const s = new Session({ course, cs, minutes: 10, now, rng, recentAccuracy: acc, me: ME, retention });
-    let elapsed = 0, intros = 0;
+    let elapsed = 0, intros = 0, words = 0;
     while (elapsed < 600000) {
       const allowNew = 600000 - elapsed > 90000;
       const step = s.next({ allowNew, now }) || (s.extend(now, { allowNew }) ? s.next({ allowNew, now }) : null);
@@ -542,7 +554,7 @@ function simulate(course, days, { seed = 1, retention = null } = {}) {
       let sec = 14;
       if (step.kind === 'pattern') { s.finishPattern(step, now); sec = 30; }
       else if (step.kind === 'story') { s.finishStory(step, { correct: 2, total: 3 }, now); sec = 120; }
-      else if (step.kind === 'intro') { s.finishIntro(step, {}, now); intros++; sec = 12; }
+      else if (step.kind === 'intro') { s.finishIntro(step, {}, now); intros++; if (step.item.lane === 'words') words++; sec = 12; }
       else if (step.kind === 'contrast') { s.finishContrast(step, {}, now); sec = 12; }
       else if (step.kind === 'reply') { s.finishReply(step, { rating: 3 }, now); sec = 100; }
       else {
@@ -555,14 +567,15 @@ function simulate(course, days, { seed = 1, retention = null } = {}) {
       elapsed += sec * 1000;
       now += sec * 1000;
     }
-    out.push({ intros, credited: s.stats.credited + s.stats.implied, kept: s.stats.kept, due: dueCards(course, cs, now, ME).length, ms: elapsed });
+    out.push({ intros, words, credited: s.stats.credited + s.stats.implied, kept: s.stats.kept, due: dueCards(course, cs, now, ME).length, ms: elapsed });
     now = dayStart(now) + DAY + 8 * 3600000;
   }
   return { out, cs };
 }
 
 test('simulation: at ten minutes a day, comprehension of solid items is credited and new items keep coming', () => {
-  const { out } = simulate(COURSES.es, 90);
+  // (the units alone, as this was measured: the words lane, on top, is checked below)
+  const { out } = simulate(buildCourse(esRaw, { words: [] }), 90);
   const month = (m) => out.slice(m * 30, m * 30 + 30);
   const avg = (list, f) => list.reduce((a, x) => a + f(x), 0) / list.length;
   const third = month(2);
@@ -575,6 +588,15 @@ test('simulation: at ten minutes a day, comprehension of solid items is credited
   assert.ok(out.every((x) => x.ms <= 11 * 60000), 'ten minutes a day');
   // (the faster pace, 0.85, adds more again over a year — 2.69 a day in months 3–12 — but within three months
   // one run is too noisy to show it: the pace test above checks the intervals instead)
+  // With the words lane filled (data/es-words.js), its word comes on top: in month 3 about one a day, and the unit
+  // items keep most of their pace — their time is shared with the lane's reviews (2.00 a day here against 2.30;
+  // 1.77–2.07 against 2.03–2.33 over seeds 1–4), the backlog stays small.
+  const lane = simulate(COURSES.es, 90).out, third2 = lane.slice(60, 90);
+  const words = avg(third2, (x) => x.words), units = avg(third2, (x) => x.intros - x.words);
+  assert.ok(words >= 0.5, `lane words a day in month 3: ${words.toFixed(2)}`);
+  assert.ok(units >= 0.8 * avg(third, (x) => x.intros), `unit items a day in month 3 with the lane: ${units.toFixed(2)} (without: ${avg(third, (x) => x.intros).toFixed(2)})`);
+  assert.ok(Math.max(...lane.slice(30).map((x) => x.due)) <= 60, 'the backlog after a session stays small with the lane');
+  assert.ok(lane.every((x) => x.ms <= 11 * 60000), 'ten minutes a day with the lane');
 });
 
 // ════ Pass 2: new practice kinds (B2 answer-it and Quick questions, B8 own items, B9 the learner's name,

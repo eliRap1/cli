@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { review, newCard, intervalFor, retrievability, DAY, dayStart } from '../js/srs.js';
 import { checkTyped, checkSpoken, diffWords, normalize } from '../js/grade.js';
-import { Session, cardTypes, typesFor, pickExercise, clozeGap, newBudget, buildChoices, dueCards, drillCount, markKnown, cid, isWeak, releaseDrills } from '../js/engine.js';
+import { Session, cardTypes, typesFor, pickExercise, clozeGap, newBudget, buildChoices, dueCards, drillCount, markKnown, cid, isWeak, releaseDrills, WORDS_A_SESSION } from '../js/engine.js';
 import { sanitize, state, recentAccuracy, todayMs } from '../js/store.js';
 import { COURSES, COURSE_LIST } from '../js/courses.js';
 import { KEYS, METHOD, TIPS, SCENARIOS, STRINGS } from '../js/i18n.js';
@@ -842,7 +842,9 @@ test('engine: a switched-off skill is neither served, counted nor drilled; lette
   assert.deepEqual(typesFor(drill, cs.profile, course), []);
   assert.deepEqual(releaseDrills(course, { ...cs, intro: { ...cs.intro }, cards: { ...cs.cards } }, now), [], 'no drills released');
   const s = new Session({ course, cs, minutes: 10, now, rng: rngFrom(6) });
-  const planned = s.queue.filter((x) => x.kind === 'intro').length;
+  // (the unit items: a word of the words lane comes on top of them, within its own ceiling — data/FORMAT.md)
+  const planned = s.queue.filter((x) => x.kind === 'intro' && x.item.lane !== 'words').length;
+  assert.ok(s.queue.filter((x) => x.kind === 'intro' && x.item.lane === 'words').length <= WORDS_A_SESSION, 'the words lane on top, one at most');
   // (counted after the session is set up: it adds the cards the new profile needs, e.g. for story lines)
   const dueNow = dueCards(course, cs, now);
   const soon = Object.entries(cs.cards).filter(([id, c]) => id.endsWith('|c') && c.due <= now + 3 * DAY).length;

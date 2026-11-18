@@ -61,7 +61,11 @@ const rngFrom = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79
 // app's own session (every package's slot, the session screen's step times and caps), its time booked as the
 // session screen books it (addTime with the step's time kind) and its answers logged. The estimate is the one
 // the app shows (views/me.js planArgs → kit.simulateTrack): on the first day, nothing measured yet (the
-// onboarding's), and four weeks in. It must land within ±15% of the day the run met the whole track.
+// onboarding's), and four weeks in. It must land within ±15% of the day the run met the whole track. The first
+// day's estimate is the same for every learner (nothing is measured yet), and one run is a noisy reference for it:
+// with the words lanes filled, the same engine meets the Spanish track on days 98–109 as the answers fall (forward
+// seeds 1–15; the estimate, a typical learner's, is 6–17% over those, 12% over their mean). So it is held against
+// the mean of five runs; the estimate four weeks in, made from one run's own state, against that run.
 function forward(course, { at = [0, 28], minutes = 10, seed = 3 } = {}) {
   fresh();
   const rng = rngFrom(seed);
@@ -144,11 +148,15 @@ for (const course of [es, fr]) {
   test(`trip estimate (MEAS-6): a 12 s/exercise learner on the ${course.id} travel track — within ±15% of a forward run`, () => {
     const { done, est } = forward(course);
     assert.ok(done != null, `${course.id}: the forward run met the track within a year`);
-    for (const [day, e] of Object.entries(est)) {
-      const left = done - Number(day);
+    const within = (day, e, left) => {
       const off = (e.days - left) / left;
       assert.ok(Math.abs(off) <= 0.15, `${course.id}, day ${day}: the estimate says ${e.days} more days, the run took ${left} (${Math.round(off * 100)}%; ${JSON.stringify(e)})`);
-    }
+    };
+    // the first day: against the mean of five runs (the same estimate for each: nothing measured yet)
+    const more = [4, 5, 6, 7].map((seed) => forward(course, { at: [0], seed }));
+    assert.ok(more.every((r) => r.done != null && r.est[0].days === est[0].days), 'the first day\'s estimate is every learner\'s');
+    within(0, est[0], [done, ...more.map((r) => r.done)].reduce((a, b) => a + b, 0) / 5);
+    within(28, est[28], done - 28);
     // the first day: nothing measured, so what a typical learner settles at (not the engine's first 5)
     assert.deepEqual([est[0].pace, est[0].itemPace], [K.PLAN_PACE, ITEM_PACE]);
     // four weeks in: one exercise costs more than all the time over all the answers would say (the packages'

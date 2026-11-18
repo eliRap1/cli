@@ -7,8 +7,9 @@ import assert from 'node:assert/strict';
 
 import * as N from '../js/numdrill.js';
 import { cardinal, time, price, date, phone } from '../js/numbers.js';
-import { COURSES } from '../js/courses.js';
-import { Session } from '../js/engine.js';
+import { COURSES, buildCourse } from '../js/courses.js';
+import { Session, WORDS_CAP } from '../js/engine.js';
+import esRaw from '../data/es.js';
 import { sanitize } from '../js/store.js';
 import { STRINGS } from '../js/i18n.js';
 import { DAY } from '../js/srs.js';
@@ -510,14 +511,25 @@ test('filler: a round when the plan runs out — once a day, the level to move u
   assert.equal(N.fillNumbers({ course: es, cs: learner(es, 'es05'), now: NOW, steps: [] }), null, 'nothing open yet');
   const ru = COURSES.ru;
   assert.equal(N.fillNumbers({ course: ru, cs: learner(ru, 'ru11'), now: NOW, steps: [] }).dir, 'read', 'the literacy course reads');
-  // In the engine: nothing due, no new items left today → the numbers round before "That's everything".
-  const s = new Session({ course: es, cs: learner(es, 'es27'), minutes: 10, now: NOW, newToday: 99 });
+  // In the engine: nothing due, no new items left today (the unit items' ceiling reached, and the words lane's)
+  // → the numbers round before "That's everything".
+  const s = new Session({ course: es, cs: learner(es, 'es27'), minutes: 10, now: NOW, newToday: 99, wordsToday: WORDS_CAP });
   s.queue = [];
   assert.equal(s.extend(NOW), true);
   const got = s.next({ now: NOW });
   assert.equal(got.kind, 'numbers');
   assert.equal(got.slot, 'numbers');
   assert.equal(s.extend(NOW), false, 'asked once per session');
+  // With the words lane's room left, the round still comes first; the lane's words come after it (on top of the
+  // day's own work, data/FORMAT.md), and the round is not asked again.
+  const withWord = buildCourse(esRaw, { words: [{ key: 'casa', t: 'casa', en: 'house', he: 'בית', frame: 'Es mi ___.', rank: 50, after: 'es01' }] });
+  const w = new Session({ course: withWord, cs: learner(withWord, 'es27'), minutes: 10, now: NOW, newToday: 99 });
+  w.queue = [];
+  assert.equal(w.extend(NOW), true);
+  assert.equal(w.next({ now: NOW }).kind, 'numbers');
+  assert.equal(w.extend(NOW), true, 'then the words lane');
+  const more = w.queue.splice(0);
+  assert.ok(more.length && more.every((st) => st.kind === 'intro' && st.item.lane === 'words'), more.map((st) => st.kind).join());
   // a stray step of a level the course does not have is passed over by the view (levelsFor)
   assert.ok(!N.levelsFor(ru).includes('phone'));
 });

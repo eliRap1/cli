@@ -16,6 +16,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { words } from '../js/grade.js';
 import { numberWords } from '../js/numbers.js';
+import esForms from '../data/forms/es.js';
+import deForms from '../data/forms/de.js';
+import frForms from '../data/forms/fr.js';
+import itForms from '../data/forms/it.js';
+import ptForms from '../data/forms/pt.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -128,6 +133,115 @@ export function checkWords(course) {
     if (r.unknown.length) errs.push(`words ${w.key}: frame words not known at ${w.after}: ${[...new Set(r.unknown)].join(', ')}`);
   }
   return errs;
+}
+
+// ── Words lane, strictly: what the learner has been shown ─────────────────────
+// checkWords counts what the other checks count (every accepted wording, every word of a speaker's label). A
+// lane word's frame is held to more: its words must have been shown to the learner by the time the word can
+// come — when every item of its unit (after) has been met:
+//   · the item targets of the units up to and including it (not their alternatives or homophones: an accepted
+//     answer is never shown unless the learner types it), with the international words (intl) and numbers;
+//   · the conversations of the units before it (a unit's own conversation unlocks the day after its last item,
+//     and the word may come first), and their culture notes (shown after the conversation);
+//   · the target-language snippets ([[…]]) of the patterns and item notes of the units up to and including it;
+//   · the lane's earlier words: those placed at an earlier unit, or at the same unit with a smaller rank (the
+//     order the lane brings them in);
+//   · names: a capitalised word after the first of its sentence (not in German), and the name part of a speaker's
+//     label — "Rossi" of "Signora Rossi", "Weber" of "Frau Weber", none of "Una signora", "L'employée" or
+//     "Cameriere". Words, not names: a label's first word when it has more than one (L' too), a title, a word in
+//     lower case, a word the course writes in lower case, and a one-word label that is a word of the language (a
+//     common subtitle form, or in data/forms) the course does not write as a name: capitalised after the first word
+//     of a sentence ("Gracias, Rosa."); in German, where nouns have capitals too, a word of data/forms, or a common
+//     form the course writes after an article or a possessive ("das Radio"). (A rare role word in none of those
+//     lists still passes for a name.)
+// A frame that fails is a note, not an error, with the earliest unit where it would pass (validate.mjs).
+const SNIPPET = /\[\[([^\]]+)\]\]/g;
+const snippets = (x) => [x?.en, x?.he].filter((s) => typeof s === 'string').flatMap((s) => [...s.matchAll(SNIPPET)].map((m) => m[1]));
+const LABEL_TITLES = new Set(['frau', 'herr', 'dr', 'doktor', 'professor', 'professorin', 'señor', 'señora', 'señorita', 'don', 'doña', 'profesor',
+  'profesora', 'madame', 'monsieur', 'mademoiselle', 'signor', 'signora', 'signore', 'signorina', 'senhor', 'senhora', 'dona', 'seu', 'professora']);
+const DE_ARTICLES = new Set(('der die das den dem des ein eine einen einem einer eines mein meine meinen meinem meiner meines dein deine ' +
+  'deinen deinem deiner sein seine seinen seinem seiner ihr ihre ihren ihrem ihrer unser unsere unseren unserem euer eure').split(' '));
+// How a course writes its words (items, conversation lines, library texts): in lower case somewhere ("camarero");
+// capitalised after the first word of a sentence ("Gracias, Marta."); after an article or a possessive (German).
+function writtenAs(course) {
+  const lower = new Set(), named = new Set(), noun = new Set();
+  const add = (s) => {
+    for (const sentence of String(s || '').split(/(?<=[.!?…])\s+/)) {
+      const toks = sentence.split(/\s+/).filter(Boolean).map((tok) => tok.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''));
+      toks.forEach((w, i) => {
+        const set = /^\p{Ll}/u.test(w) ? lower : i > 0 && /^\p{Lu}/u.test(w) ? named : null;
+        for (const x of tokens(w, course.lang)) {
+          if (set) set.add(x);
+          if (i > 0 && DE_ARTICLES.has(toks[i - 1].toLowerCase())) noun.add(x);
+        }
+      });
+    }
+  };
+  for (const u of course.units) {
+    for (const it of u.items) if (it.k !== 'l') add(it.t);
+    for (const l of u.story?.lines || []) add(l.t);
+  }
+  for (const t of course.library || []) for (const l of t.lines || []) add(l.t);
+  return { lower, named, noun };
+}
+const FORMS = { es: esForms, de: deForms, fr: frForms, it: itForms, pt: ptForms };
+const formsCache = {};
+const formsOf = (course) => (formsCache[course.id] ||= new Set(tokens(FORMS[String(course.id)] || '', course.lang)));
+// The name part of every speaker's label (above). freq: the subtitle list (its common forms), when there is one.
+export function speakerNames(course, { freq = loadFreq(course.id) } = {}) {
+  const { lower, named, noun } = writtenAs(course), out = new Set(), forms = formsOf(course);
+  const common = new Set((freq?.rows || []).map((r) => r.w)), german = String(course.lang).startsWith('de');
+  const word = (w) => (german ? forms.has(w) || (common.has(w) && noun.has(w)) : (common.has(w) || forms.has(w)) && !named.has(w));
+  const labels = [...course.units.flatMap((u) => u.story?.lines || []), ...(course.library || []).flatMap((t) => t.lines || [])].map((l) => l.who).filter(Boolean);
+  for (const who of new Set(labels)) {
+    const toks = String(who).split(/[\s'’]+/).map((tok) => tok.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')).filter(Boolean);
+    toks.forEach((tok, i) => {
+      if ((toks.length > 1 && i === 0) || !/^\p{Lu}/u.test(tok)) return;
+      for (const w of tokens(tok, course.lang)) if (!LABEL_TITLES.has(w) && !(toks.length === 1 && (lower.has(w) || word(w)))) out.add(w);
+    });
+  }
+  return out;
+}
+// The word forms shown to a learner when every item of the unit at `index` is met; `lane`: the lane's words
+// shown before then (by default, those placed at an earlier unit).
+export function shownAfter(course, index, { lane = null } = {}) {
+  const known = new Set();
+  const add = (s) => tokens(s, course.lang).forEach((w) => known.add(w));
+  (Array.isArray(course.intl) ? course.intl : []).forEach(add);
+  for (const u of course.units) {
+    if (u.index > index) break;
+    for (const it of u.items) {
+      if (it.k === 'l') continue;
+      add(it.t);
+      snippets(it.n).forEach(add);
+    }
+    snippets(u.pattern).forEach(add);
+    if (u.index < index) {
+      for (const l of u.story?.lines || []) add(l.t);
+      snippets(u.culture).forEach(add);
+    }
+  }
+  const at = (w) => course.unitById[w?.after]?.index ?? Infinity;
+  for (const w of lane || (course.words || []).filter((w) => at(w) < index)) if (typeof w?.t === 'string') add(w.t);
+  return known;
+}
+// → [notes]: each lane word whose frame holds a word not shown at its unit, with the earliest unit it would pass at.
+export function checkWordsStrict(course) {
+  const notes = [], names = speakerNames(course), words = (course.words || []).filter((w) => w && typeof w.frame === 'string');
+  const at = (w) => course.unitById[w.after]?.index ?? -1;
+  const fails = (w, index) => {
+    const before = words.filter((o) => o !== w && (at(o) < index || (at(o) === index && o.rank < w.rank)));
+    return [...new Set(unknownIn(w.frame.replace('___', ' '), shownAfter(course, index, { lane: before }), course, { names }).unknown)];
+  };
+  for (const w of words) {
+    const u = course.unitById[w.after];
+    if (!u) continue;
+    const missing = fails(w, u.index);
+    if (!missing.length) continue;
+    const pass = course.units.find((v) => v.index > u.index && !fails(w, v.index).length);
+    notes.push(`words ${w.key}: frame words not shown by ${w.after} (only in an accepted answer, a speaker's label or later): ${missing.join(', ')} — ${pass ? `passes from ${pass.id}` : 'passes at no unit: change the frame'}`);
+  }
+  return notes;
 }
 
 // Drills: the sentence to change uses known words only; what it becomes may hold the changed words
@@ -262,6 +376,11 @@ export function loadFreq(id, dir = path.join(HERE, 'freq')) {
 // ── The report ───────────────────────────────────────────────────────────────
 // Per unit (teaching order), cumulative: forms taught, new forms, estimated lemmas, share of the top 1,000
 // and 2,000 subtitle forms known, running-text coverage, conversation words; and the frequent forms missing.
+// The same again with the words lane (data/<id>-words.js): the lane's words placed at or before the unit count
+// as known too (lane*: words, forms, lemmas, top1k, top2k, text) — receptive words, met in a sentence and
+// understood, never said. The units-only figures stay the course's size (README.md); the lane's are beside them.
+// gaps: the frequent forms the units do not teach; laneGaps: those the lane does not hold either (where the
+// lane's next words come from).
 export function report(course, { freq = loadFreq(course.id), missing = 300 } = {}) {
   const lang = course.lang, names = speakers(course), nums = numberSet(lang);
   // (a subtitle form is known when each of its pieces is: c'est → c + est)
@@ -273,28 +392,49 @@ export function report(course, { freq = loadFreq(course.id), missing = 300 } = {
   const targetsOf = (u) => u.items.filter((it) => it.k !== 'l').flatMap((it) => wordsOf(it.t, lang, common))
     .filter(({ w, name }) => !name && !names.has(w) && !/\d/.test(w)).map(({ w }) => w);
   const taught = new Set(), targets = new Set();
+  // (the words lane, by the unit each word waits for: its word only — the rest of its frame is known there)
+  const laneAt = new Map();
+  for (const w of course.words || []) {
+    const u = course.unitById[w?.after];
+    if (!u || typeof w.t !== 'string') continue;
+    if (!laneAt.has(u.id)) laneAt.set(u.id, []);
+    laneAt.get(u.id).push(w);
+  }
+  const lane = new Set();
+  let laneWords = 0;
   const rows = [];
   let storyTotal = 0;
   for (const u of course.units) {
     const before = taught.size;
     for (const w of taughtOf(u)) if (!names.has(w) && !/^\d/.test(w)) taught.add(w);
     for (const w of targetsOf(u)) targets.add(w);
+    for (const w of laneAt.get(u.id) || []) { laneWords++; for (const f of tokens(w.t, lang)) lane.add(f); }
     const known = knownAfter(course, u.index, { stories: 'through' });
+    const withLane = new Set([...known, ...lane]);
     const storyWords = u.story ? u.story.lines.reduce((n, l) => n + tokens(l.t, lang).length, 0) : 0;
     storyTotal += storyWords;
+    const both = new Set([...taught, ...lane]);
     const row = { unit: u.id, newForms: taught.size - before, forms: taught.size, lemmas: new Set([...taught].map((w) => lemma(w, lang))).size,
-      targetLemmas: new Set([...targets].map((w) => lemma(w, lang))).size, storyWords, storyTotal };
+      targetLemmas: new Set([...targets].map((w) => lemma(w, lang))).size, storyWords, storyTotal,
+      laneWords, laneForms: both.size, laneLemmas: new Set([...both].map((w) => lemma(w, lang))).size,
+      laneTargetLemmas: new Set([...targets, ...lane].map((w) => lemma(w, lang))).size };
     if (freq) {
-      const share = (n) => (100 * freq.rows.slice(0, n).filter((r) => covered(known, r.w)).length) / Math.min(n, freq.rows.length);
-      row.top1k = share(1000);
-      row.top2k = share(2000);
-      row.text = (100 * freq.rows.filter((r) => covered(known, r.w)).reduce((a, r) => a + r.n, 0)) / freq.total;
+      const share = (set, n) => (100 * freq.rows.slice(0, n).filter((r) => covered(set, r.w)).length) / Math.min(n, freq.rows.length);
+      const text = (set) => (100 * freq.rows.filter((r) => covered(set, r.w)).reduce((a, r) => a + r.n, 0)) / freq.total;
+      row.top1k = share(known, 1000);
+      row.top2k = share(known, 2000);
+      row.text = text(known);
+      row.laneTop1k = share(withLane, 1000);
+      row.laneTop2k = share(withLane, 2000);
+      row.laneText = text(withLane);
     }
     rows.push(row);
   }
   const last = course.units.length ? knownAfter(course, course.units[course.units.length - 1].index, { stories: 'through' }) : new Set();
+  const lastLane = new Set([...last, ...lane]);
   const gaps = freq ? freq.rows.filter((r) => !covered(last, r.w)).slice(0, missing).map((r) => r.w) : [];
-  return { rows, gaps, freq: !!freq };
+  const laneGaps = freq ? freq.rows.filter((r) => !covered(lastLane, r.w)).slice(0, missing).map((r) => r.w) : [];
+  return { rows, gaps, laneGaps, lane: laneWords, freq: !!freq };
 }
 
 const pad = (x, n) => String(x).padStart(n);
@@ -302,21 +442,34 @@ const pct = (x) => (x === undefined ? '    —' : `${x.toFixed(1)}%`.padStart(6)
 export function printReport(course, out = console.log) {
   const r = report(course);
   out(`${course.id} — word forms known after each unit (items with their alternatives; conversations count once heard)`);
-  out('unit   new  forms  lemmas~   top1k   top2k    text   conversation words (unit / so far)');
+  out(`${r.lane ? 'with the words lane: its words placed by then (lane), and the forms, lemmas and coverage with them (+)' : '(no words lane yet)'}`);
+  out(`unit   new  forms  lemmas~   top1k   top2k    text   conversation words (unit / so far)${r.lane ? '    lane  forms+ lemmas+  top1k+  top2k+   text+' : ''}`);
   for (const x of r.rows) {
-    out(`${x.unit.padEnd(5)} ${pad(x.newForms, 4)} ${pad(x.forms, 6)} ${pad(x.lemmas, 8)}  ${pct(x.top1k)}  ${pct(x.top2k)}  ${pct(x.text)}   ${pad(x.storyWords, 5)} / ${x.storyTotal}`);
+    const plus = r.lane ? `   ${pad(x.laneWords, 5)} ${pad(x.laneForms, 7)} ${pad(x.laneLemmas, 7)}  ${pct(x.laneTop1k)}  ${pct(x.laneTop2k)}  ${pct(x.laneText)}` : '';
+    out(`${x.unit.padEnd(5)} ${pad(x.newForms, 4)} ${pad(x.forms, 6)} ${pad(x.lemmas, 8)}  ${pct(x.top1k)}  ${pct(x.top2k)}  ${pct(x.text)}   ${pad(x.storyWords, 5)} / ${String(x.storyTotal).padEnd(6)}${plus}`);
   }
   const end = r.rows[r.rows.length - 1];
   if (end) {
     out(`total: ${end.forms} forms, about ${end.lemmas} lemmas with the alternatives (A1 ≈ 700–800 reachable lemmas, A2 ≈ 1,500: judgement, research-sla);`);
     out(`       about ${end.targetLemmas} lemmas in the item targets alone (no alternatives, no names: the measure behind the word counts in README.md);`);
     out(`       ${end.storyTotal} words of conversation${r.freq ? `; ${end.text.toFixed(1)}% of running subtitle text known (comfortable listening needs ~95%)` : ''}.`);
+    if (r.lane) {
+      const share = r.freq ? `; top 1,000 forms ${end.top1k.toFixed(1)}% → ${end.laneTop1k.toFixed(1)}%, top 2,000 ${end.top2k.toFixed(1)}% → ${end.laneTop2k.toFixed(1)}%, running subtitle text ${end.text.toFixed(1)}% → ${end.laneText.toFixed(1)}%` : '';
+      out(`with the words lane (${end.laneWords} words, understood in a known sentence, never said): ${end.laneForms} forms, about ${end.laneLemmas} lemmas with the alternatives,`);
+      out(`       about ${end.laneTargetLemmas} in the item targets and the lane's words${share}.`);
+      out('       (the units-only figures above stay the course\'s size: the lane adds words to understand, not to say)');
+    }
   }
   if (!r.freq) {
     out(`(no frequency list: tools/freq/${course.id}.txt is missing — see tools/freq/README.md for how to fetch it)`);
     return r;
   }
-  out(`the ${r.gaps.length} most frequent subtitle forms not known yet (most frequent first):`);
-  for (let i = 0; i < r.gaps.length; i += 15) out('  ' + r.gaps.slice(i, i + 15).join(' '));
+  if (r.lane) {
+    out(`the ${r.laneGaps.length} most frequent subtitle forms not known yet, the words lane's counted (the lane's next words come from here; most frequent first):`);
+    for (let i = 0; i < r.laneGaps.length; i += 15) out('  ' + r.laneGaps.slice(i, i + 15).join(' '));
+  } else {
+    out(`the ${r.gaps.length} most frequent subtitle forms not known yet (most frequent first):`);
+    for (let i = 0; i < r.gaps.length; i += 15) out('  ' + r.gaps.slice(i, i + 15).join(' '));
+  }
   return r;
 }

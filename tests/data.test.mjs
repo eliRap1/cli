@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { COURSES, COURSE_LIST } from '../js/courses.js';
-import { knownAfter, unknownIn, checkLibrary, checkWords, checkDrills, lemma, loadFreq, report, printReport, lettersAfter } from '../tools/coverage.mjs';
+import { knownAfter, unknownIn, checkLibrary, checkWords, checkDrills, lemma, loadFreq, report, printReport, lettersAfter, checkWordsStrict, shownAfter, speakerNames } from '../tools/coverage.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -165,6 +165,70 @@ test('coverage: what a learner knows at a unit, and whether a text is readable t
   const d = checkDrills({ ...es, units: es.units.map((u) => (u.id === 'es05' ? unit : u)) });
   assert.match(d.errs[0], /es05 drill d: "from" words not known: .*aeropuerto, cierra/);
   assert.deepEqual(d.warns, [], 'what the drill becomes is known here');
+});
+
+test('coverage: the words lane beside the units — its words count from their unit; the units-only figures stay', () => {
+  const es = COURSES.es, freq = loadFreq('es');
+  const units = report({ ...es, words: [] }, { freq });
+  // the most frequent form neither the units nor this fixture's other words teach, placed at es05
+  const g = freq ? units.gaps[0] : 'aeropuertos';
+  const lane = report({ ...es, words: [{ key: 'w', t: g, en: 'x', he: 'x', frame: 'Hola ___.', rank: 1, after: 'es05' }] }, { freq });
+  for (const k of ['forms', 'lemmas', 'targetLemmas', 'top1k', 'top2k', 'text']) assert.deepEqual(lane.rows.map((r) => r[k]), units.rows.map((r) => r[k]), `${k}: the units alone, as before`);
+  const at = (r, id) => r.rows.find((x) => x.unit === id);
+  assert.deepEqual([at(lane, 'es04').laneWords, at(lane, 'es05').laneWords, lane.lane], [0, 1, 1]);
+  assert.equal(at(lane, 'es04').laneForms, at(lane, 'es04').forms, 'nothing before its unit');
+  assert.equal(at(lane, 'es05').laneForms, at(lane, 'es05').forms + 1);
+  assert.ok(lane.rows.every((x) => x.laneLemmas >= x.lemmas && x.laneTargetLemmas >= x.targetLemmas));
+  if (freq) {
+    assert.ok(at(lane, 'es05').laneText > at(lane, 'es05').text && lane.rows.every((x) => x.laneText >= x.text && x.laneTop1k >= x.top1k));
+    assert.ok(units.gaps.includes(g) && lane.gaps.includes(g) && !lane.laneGaps.includes(g), 'the missing forms: without the lane\'s');
+  }
+  // printed: the lane's columns and its own total line, the course's size as before
+  const printed = [];
+  printReport({ ...es, words: [{ key: 'w', t: g, en: 'x', he: 'x', frame: 'Hola ___.', rank: 1, after: 'es05' }] }, (l) => printed.push(l));
+  assert.ok(printed.some((l) => /^with the words lane \(1 words/.test(l)) && printed.some((l) => /about \d+ lemmas in the item targets alone/.test(l)));
+  const none = [];
+  printReport({ ...es, words: [] }, (l) => none.push(l));
+  assert.ok(!none.some((l) => /^with the words lane/.test(l)), 'no lane, no lane line');
+});
+
+test('coverage: a lane frame strictly — only words the learner has been shown, with the earliest unit it passes at', () => {
+  const lang = 'es-ES';
+  const item = (unit, key, t, extra = {}) => ({ id: `${unit}:${key}`, unit, t, alt: [], hom: [], k: t.split(' ').length <= 2 ? 'w' : 's', n: null, ...extra });
+  const units = [
+    { id: 'xx01', index: 0, pattern: { en: '[[Soy]] = I am.', he: '[[Soy]] = אני.' },
+      items: [item('xx01', 'hola', 'Hola', { alt: ['Buenas'] }), item('xx01', 'soy', 'Soy Ana.', { n: { en: 'Also: [[me llamo]] Ana.', he: 'גם: [[me llamo]] Ana.' } })],
+      story: { lines: [{ who: 'La señora', t: 'Hola, Ana. ¿Qué tal?' }, { who: 'Ana', t: 'Bien.' }, { who: 'Camarero', t: 'Hola.' }] }, culture: null },
+    { id: 'xx02', index: 1, pattern: null, items: [item('xx02', 'hambre', 'Tengo hambre.'), item('xx02', 'cam', 'El camarero.')], story: null, culture: null },
+  ];
+  const W = (key, t, frame, rank, after = 'xx01') => ({ key, t, en: 'x', he: 'x', frame, rank, after });
+  const words = [
+    W('alt', 'ana', 'Buenas, ___.', 1),             // "buenas": only an accepted answer
+    W('own', 'ana', '¿Qué tal, ___?', 2),           // only in xx01's own conversation: from xx02
+    W('label', 'x', 'La ___.', 3),                   // "la": only a speaker's label — no unit
+    W('role', 'x', '___, camarero.', 4),             // "Camarero" labels a speaker; the word is taught in xx02
+    W('note', 'x', 'Me llamo ___.', 5),              // a note's [[snippet]]: shown
+    W('name', 'x', 'Ana, ___.', 6),                  // a name
+    W('casa', 'casa', 'Soy ___.', 7),
+    W('after', 'grande', 'Casa ___.', 9),            // an earlier lane word at the same unit (rank 7)
+    W('before', 'nueva', 'Casa ___.', 6.5),          // …but not one the lane brings after it: from xx02
+  ];
+  const course = { id: 'xx', lang, units, unitById: Object.fromEntries(units.map((u) => [u.id, u])), library: [], intl: [], words };
+  assert.deepEqual([...speakerNames(course, { freq: null })].sort(), ['ana'], 'the name part only: not "la", "señora", "camarero"');
+  const shown = shownAfter(course, 0);
+  assert.ok(shown.has('hola') && shown.has('soy') && shown.has('me') && shown.has('llamo') && !shown.has('buenas') && !shown.has('qué'));
+  assert.ok(shownAfter(course, 1).has('qué'), 'the conversation of an earlier unit');
+  const notes = checkWordsStrict(course);
+  const of = (key) => notes.find((n) => n.startsWith(`words ${key}:`));
+  assert.match(of('alt'), /: buenas — passes at no unit/);
+  assert.match(of('own'), /: qué, tal — passes from xx02/);
+  assert.match(of('label'), /: la — passes at no unit/);
+  assert.match(of('role'), /: camarero — passes from xx02/);
+  assert.match(of('before'), /: casa — passes from xx02/);
+  for (const ok of ['note', 'name', 'casa', 'after']) assert.equal(of(ok), undefined, ok);
+  // the lenient check (an error when it fails) lets the accepted answer and the labels through, as before
+  const lenient = checkWords(course).join('\n');
+  assert.doesNotMatch(lenient, /buenas|\bla\b|camarero/);
 });
 
 test('coverage: lemmas are folded by ending and a few irregular forms', () => {

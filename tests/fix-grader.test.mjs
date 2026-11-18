@@ -31,10 +31,12 @@ function outputHash(c) {
   for (const u of c.units) for (const t of u.transfer || []) h.update(JSON.stringify([t.id, t.t, t.alt]));
   return h.digest('hex');
 }
-// …and what they are built from (units, teaching order, conversations, word forms, the words lane).
+// …and what they are built from (units, teaching order, conversations, word forms). The words lane was in the
+// snapshot as an empty list; it builds no item and no conversation line (its words are items of their own, outside
+// course.items), so it is held at the snapshot's [] here: a lane being filled does not stop the comparison.
 async function inputHash(id) {
   const raw = await load(`${id}.js`), more = await load(`${id}2.js`);
-  return md5(JSON.stringify([raw.units, raw.order || null, more?.units || null, await load(`${id}-stories.js`), await load(`forms/${id}.js`), await load(`${id}-words.js`)]));
+  return md5(JSON.stringify([raw.units, raw.order || null, more?.units || null, await load(`${id}-stories.js`), await load(`forms/${id}.js`), []]));
 }
 
 // ── Start-up ─────────────────────────────────────────────────────────────────────────────────────────────

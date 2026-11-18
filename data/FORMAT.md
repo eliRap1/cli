@@ -333,7 +333,31 @@ export default [
 - `key`: `[a-z0-9_]+`, unique in the file, never renamed (progress is stored under it).
 - `frame`: a sentence with one `___` where the word goes; every other word of it is known at `after` (validator).
 - `rank`: the word's place in the frequency list (`tools/freq/<id>.txt`); take words from the coverage
-  report's "most frequent subtitle forms not known yet".
+  report's "most frequent subtitle forms not known yet, the words lane's counted".
+- `after`: the unit whose items must all be met before the word comes (the earliest its frame allows).
+
+How the lane runs (js/engine.js): a word is understood, never said — one comprehension card, heard in its frame and
+then recalled. Three words a day at most, on top of the unit items, never in their place: the daily plan brings one,
+after the day's unit items, while answers go well (80% right) and the reviews due are not piling up (at most
+`WORDS_LOAD` = 1.25 times what the day holds); its reviews do not count against the unit items' budget. More come
+only once the day's own work is done — the plan, then the packages' fillers (a re-listen first) — up to the three.
+
+**Known words, strictly.** The validator's error check counts every word the other checks count (an item's accepted
+wordings, every word of a speaker's label). A frame is also held to a stricter rule, reported as a note (not an
+error) with the earliest unit where it would pass — move the word there, or change the frame. A word of the frame
+counts only if the learner has been *shown* it when every item of `after` is met:
+
+- the item targets of the units up to and including `after` — not their alternatives or homophones (an accepted
+  answer is never shown unless the learner types it), with the course's `intl` words and numbers;
+- the conversations of the units *before* `after` (a unit's own conversation unlocks the day after its last item,
+  and the word may come first), and their culture notes;
+- the `[[…]]` snippets of the patterns and item notes of the units up to and including `after`;
+- the lane's earlier words: those placed at an earlier unit, or at the same unit with a smaller `rank` (the order
+  the lane brings them in) — the word itself, not its frame;
+- names: a capitalised word after the first of its sentence (not in German), and only the name part of a speaker's
+  label — *Rossi* of "Signora Rossi", *Weber* of "Frau Weber"; nothing of "Una signora", "L'employée",
+  "Cameriere" (a label's first word when it has several, a title, and a one-word label that is a word of the
+  language which the course does not write as a name).
 
 ## Measuring a course
 
@@ -342,4 +366,8 @@ estimated lemmas, the share of the 1,000 and 2,000 most frequent subtitle forms 
 (the share of all words heard in subtitles that are known), conversation words, and the 300 most frequent forms
 still missing. The total gives two lemma estimates: with the alternatives (everything a learner meets), and in the
 item targets alone, without names — the figure to quote as a course's size. Number words count as known (with
-the Italian elided tens, *quarant'anni*). Paste it into the commit message of a content change.
+the Italian elided tens, *quarant'anni*). With a words lane, each row also gives the lane's words placed by then
+and the forms, lemmas, top-1,000/2,000 shares and running-text coverage *with* them (`+`), and the total a line
+"with the words lane": words understood in a known sentence, never said — beside the course's size, not in it.
+The missing forms are then those neither the units nor the lane hold. Paste it into the commit message of a
+content change.

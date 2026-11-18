@@ -2,9 +2,10 @@
 //
 // Checks the shape of every field documented in data/FORMAT.md — units and items, stories, the graded
 // library, scenes, sound contrasts and the words lane — that every id named resolves, that every prompt
-// shown has its Hebrew, and that each library text and words-lane frame is readable where it is placed.
+// shown has its Hebrew, and that each library text and words-lane frame is readable where it is placed (and notes
+// a frame that holds a word not yet shown to the learner there: tools/coverage.mjs checkWordsStrict).
 // --coverage also prints the coverage report (tools/coverage.mjs): word forms, estimated lemmas and the
-// share of everyday speech known after each unit.
+// share of everyday speech known after each unit, with and without the words lane.
 // Keys are permanent: once data/keys.json exists, an item, conversation line, drill or words-lane word whose
 // sentence changed under its key is a problem (keyProblems). --write-keys records the current keys there: the new
 // ones, and the changes it prints (a correction of the same sentence, accepted on purpose).
@@ -362,6 +363,9 @@ for (const id of ids) {
       const built = COURSES[id];
       if (built) {
         errs.push(...cov.checkLibrary(built), ...cov.checkWords(built));
+        // (and, strictly, only with words the learner has been shown by then: notes, each with the earliest unit
+        // where the frame would pass — data/FORMAT.md "Words lane")
+        warns.push(...cov.checkWordsStrict(built));
         const d = cov.checkDrills(built);
         errs.push(...d.errs);
         warns.push(...d.warns);
