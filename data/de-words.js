@@ -202,7 +202,7 @@ export default [
   { key: 'zeigen', t: 'zeigen', en: 'show', he: 'להראות', frame: 'Ich kann es dir ___.', rank: 520, after: 'de12' },
   { key: 'ernst', t: 'Ernst', en: 'serious', he: 'ברצינות', frame: 'Ist das dein ___?', rank: 522, after: 'de15' },
   { key: 'unserer', t: 'unserer', en: 'our', he: 'שלנו', frame: 'In ___ Wohnung ist es kalt.', rank: 523, after: 'de25' },
-  { key: 'ort', t: 'Ort', en: 'place', he: 'מקום', frame: 'Kennst du einen guten ___ für Kinder?', rank: 525, after: 'de16' },
+  { key: 'ort', t: 'Ort', en: 'place', he: 'מקום', frame: 'Das ist kein ___ für Kinder.', rank: 525, after: 'de16' },
   { key: 'bleibt', t: 'bleibt', en: 'stays', he: 'נשאר', frame: 'Tom ___ bis Montag in Berlin.', rank: 526, after: 'de23' },
   { key: 'wuerdest', t: 'würdest', en: 'would (you)', he: 'היית', frame: 'Was ___ du machen?', rank: 527, after: 'de08' },
   { key: 'manchmal', t: 'manchmal', en: 'sometimes', he: 'לפעמים', frame: 'Ich arbeite ___ am Samstag.', rank: 528, after: 'de19' },
