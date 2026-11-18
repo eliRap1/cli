@@ -7,9 +7,9 @@ offline, keeps all progress on the device, and has an English and a Hebrew (righ
 | --- | --- | --- | --- |
 | Spanish | starting from zero | from zero to A1, with most A2 grammar (about 600 words) | 61 units, 853 items, 61 conversations, 16 scenes, 30 texts, 313 lane words |
 | German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1) | 40 units, 540 items, 40 conversations, 10 scenes, 30 texts, 259 lane words |
-| French | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 539 items, 40 conversations, 10 scenes, 40 texts, 269 lane words |
-| Italian | starting from zero | from zero toward A2 (40 units now: short of a solid A1) | 40 units, 545 items, 40 conversations, 10 scenes, 40 texts, 261 lane words |
-| Portuguese (Brazil) | starting from zero | from zero toward A2 (40 units now: short of a solid A1) | 40 units, 537 items, 40 conversations, 10 scenes, 40 texts, 260 lane words |
+| French | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 553 items, 40 conversations, 11 scenes, 40 texts, 269 lane words |
+| Italian | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 545 items, 40 conversations, 12 scenes, 40 texts, 261 lane words |
+| Portuguese (Brazil) | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 537 items, 40 conversations, 12 scenes, 40 texts, 260 lane words |
 | Russian | people who understand spoken Russian but can't read or write it | reading Cyrillic, the main spelling rules, short messages and texts (literacy: no CEFR level is claimed) | 36 units, 464 items, 30 unit texts to read, 40 graded texts |
 
 The content is still growing: units, scenes (short spoken situations answered in your own words) and texts
@@ -140,6 +140,11 @@ To use it on a phone, host the repository root on any static host. With GitHub P
 **Settings → Pages → Build and deployment → Deploy from a branch**, pick the branch and `/ (root)`.
 Open the published address on the phone and choose *Add to Home Screen* / *Install app*.
 
+A first visit downloads about 0.6 MB (compressed, as GitHub Pages serves it) before the language picker, and then
+only the language picked: about 1 MB in all to Home. Installed for offline use, the app also caches its other
+screens and the learner's own languages, about 1.7 MB in all with one language; each further language adds its own
+files (measured in November 2026, Spanish, on an emulated phone).
+
 Progress lives in the browser's storage on that device. *Settings → Export backup* saves it to a file that
 can be imported on another device. *Settings → Your languages* starts one language again or removes it (each
 asks first, with a backup offered); *Text size* scales the whole interface (100–150%).
@@ -207,8 +212,9 @@ data/<id>-library.js, -scenes.js, -sounds.js, -words.js
                    graded texts, spoken scenes, sound contrasts and the words lane (frequent words met in a known
                    sentence; tools/coverage.mjs checks each sentence and reports the lane beside the units)
 data/forms/        real word forms per language, so a wrong form is never taken for a typo
-data/keys.json     every published key with its sentence (node tools/validate.mjs --write-keys): a key never changes
-                   its sentence, and the validator checks it (not loaded by the app)
+data/keys.json     every published key with its sentence (node tools/validate.mjs --write-keys) — items, conversation
+                   lines, drills and the words lane's words: a key never changes its sentence (or word), and the
+                   validator checks it (not loaded by the app)
 tests/run.mjs      logic tests, including simulated learners; tests/*.test.mjs, one file per feature
 tests/*.e2e.cjs    browser walkthroughs (need Playwright and a local server): e2e.cjs and speech.cjs for the core;
                    one per feature: engine2, listen, talk, sounds, numbers, kit, reading, reference, progress2,
@@ -234,4 +240,5 @@ BASE=http://localhost:8080/ node tests/e2e.cjs    # browser walkthrough (likewis
 
 When any file changes, bump `VERSION` in `sw.js` so installed copies pick up the update.
 
-To add or edit content, follow `data/FORMAT.md`. Item keys are permanent — progress is stored under them.
+To add or edit content, follow `data/FORMAT.md`. Keys are permanent — of items, conversation lines, drills and
+lane words alike: progress is stored under them.

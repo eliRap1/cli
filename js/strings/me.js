@@ -83,6 +83,34 @@ export default {
   glHomeSet: ['Choose a goal', 'בחירת מטרה'],
   glHomeTrip: ['Trip on {trip}', 'טיול ב-{trip}'],
   glYourGoal: ['Your goal', 'המטרה שלכם'],
+
+  // ── Moving there (the goal "live": German and French, data/tracks.js) ──
+  gl_live: ['Moving there', 'מעבר לגור שם'],
+  gl_liveSub: ['Settling in: forms and appointments, where you live, work, the shops, the doctor, the phone, the neighbours. These units come first.', 'להתמקם במקום חדש: טפסים ותורים, איפה גרים, עבודה, קניות, רופא, טלפון ושכנים. היחידות האלה באות קודם.'],
+  // (the goal screen and Home with this goal: in place of the travel lines glUnits, glAllMet, glNoDate, glNoDateYear)
+  glUnits_live: ['Units for living there met: {n} of {of}', 'יחידות למגורים שם שפגשתם: {n} מתוך {of}'],
+  glAllMet_live: ['You have met every unit for living there. The rest of the course follows.', 'פגשתם את כל היחידות למגורים שם. מכאן ממשיכים לשאר הקורס.'],
+  glNoDate_live: ['At {min} minutes a day: all {of} units for living there by about {date}.', 'ב-{min} דקות ביום: כל {of} היחידות למגורים שם עד {date} בערך.'],
+  glNoDateYear_live: ['At {min} minutes a day: {n} of {of} units for living there within a year.', 'ב-{min} דקות ביום: {n} מתוך {of} היחידות למגורים שם בתוך שנה.'],
+
+  // ── "Learn this unit next" (the course map, js/views/course.js; js/kit.js learnNext) ──
+  // ({list}: unit numbers as the map shows them, "3-5, 9"; {n} with nx…N: how many)
+  nxLearn: ['Learn this unit next', 'להקדים את היחידה הזאת'],
+  nxWhy0: ['Its new sentences come first in your next sessions; the rest of your order follows.', 'המשפטים החדשים שלה יבואו ראשונים בתרגולים הבאים, ואחריהם שאר הסדר שלכם.'],
+  nxWhy1: ['First unit {list}, which it builds on, then this one: your next new sentences come from them.', 'קודם יחידה {list}, שהיא נשענת עליה, ואחר כך היא: המשפטים החדשים הבאים יבואו מהן.'],
+  nxWhyN: ['First the {n} units it builds on ({list}), then this one: your next new sentences come from them.', 'קודם {n} היחידות שהיא נשענת עליהן ({list}), ואחר כך היא: המשפטים החדשים הבאים יבואו מהן.'],
+  nxAlready: ['It comes next in your order already.', 'היא כבר הבאה בתור.'],
+  nxMoved0: ['Moved to the front of your order: its new sentences come next.', 'הוקדמה לראש הסדר שלכם: המשפטים החדשים שלה באים עכשיו.'],
+  nxMoved1: ['Moved to the front of your order, after unit {list}, which it builds on.', 'הוקדמה לראש הסדר שלכם, אחרי יחידה {list}, שהיא נשענת עליה.'],
+  nxMovedN: ['Moved to the front of your order, after the {n} units it builds on ({list}).', 'הוקדמה לראש הסדר שלכם, אחרי {n} היחידות שהיא נשענת עליהן ({list}).'],
+  nxUndo: ['Put it back', 'להחזיר למקומה'],
+  nxDone: ['Unit {n} moved to the front.', 'יחידה {n} הוקדמה.'],
+  nxUndone: ['Unit {n} is back in its place.', 'יחידה {n} חזרה למקומה.'],
+  nxTag: ['moved forward', 'הוקדמה'],
+  nxHead: ['Next up: unit {n}, {title}', 'הבאה בתור: יחידה {n}, {title}'],
+  nxHeadSub0: ['You moved it to the front; the rest of your order follows.', 'הקדמתם אותה לראש הסדר, ושאר הסדר שלכם בא אחריה.'],
+  nxHeadSub1: ['You moved it to the front, after unit {list}, which it builds on.', 'הקדמתם אותה לראש הסדר, אחרי יחידה {list}, שהיא נשענת עליה.'],
+  nxHeadSubN: ['You moved it to the front, after the {n} units it builds on that are still to learn ({list}).', 'הקדמתם אותה לראש הסדר, אחרי {n} היחידות שהיא נשענת עליהן ועוד לא נלמדו ({list}).'],
 };
 
 // "I'm tired" as a woman and as a man says it, per course, for the line under "Talk to me as" (meGenderSubEx).

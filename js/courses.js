@@ -91,6 +91,65 @@ export function otherGender(courseId, text, real = () => true) {
   return out;
 }
 
+// A drill whose answer speaks of the speaker and is right in both genders (fr03 "Say it about yourself": "Je suis très
+// content." and "…contente."): its answer as a man and as a woman says it, so that each learner is shown their own
+// (js/views/session.js drillModel). From the data's toF (the answer as a woman says it, where `to` is a man's) or toM
+// (the other way round), or else the other gender's form (otherGender) where the drill's alternatives hold it —
+// written as they write it. Not a drill that asks for one gender ("Say it as a woman": its alternatives do not hold
+// the other). → { m, f } or null. courseId: a course id or a language; lang: the course's BCP-47 tag (normalize).
+const WOMAN_ENDING = { fr: /e$/, ru: /а$/, es: /a$/, it: /a$/, pt: /a$/ };
+// (a man's word and a woman's: contento / contenta, content / contente, fatigué / fatiguée, heureux / heureuse, разбил /
+// разбила, пришёл / пришла, согласен / согласна — the woman's second)
+const GENDER_PAIR = {
+  fr: (m, f) => f === `${m}e` || (m.endsWith('eux') && f === `${m.slice(0, -1)}se`),
+  ru: (m, f) => f === `${m}а` || (m.endsWith('ёл') && f === `${m.slice(0, -2)}ла`) || (m.endsWith('ен') && f === `${m.slice(0, -2)}на`),
+  ...Object.fromEntries(['es', 'it', 'pt'].map((id) => [id, (m, f) => m.length > 2 && m.endsWith('o') && f === `${m.slice(0, -1)}a`])),
+};
+// (a word that puts the speaker in the sentence — I, me, my, I am / was — and one that speaks to the listener; not
+// Italian "sono", which is also "they are": "Sono le tre e mezza")
+const PERSON = {
+  fr: ['je j me m moi mon ma mes', 'tu t te toi vous ton ta tes votre vos'],
+  es: ['yo me mi mis conmigo soy estoy era estaba fui', 'tú tu te ti usted eres estás eras'],
+  it: ['io mi me mio mia sto ero ho', 'tu ti te lei sei stai eri'],
+  pt: ['eu me mim meu minha sou estou tô era estava', 'você tu te ti senhor senhora'],
+  ru: ['я меня мне мной мой моя', 'ты тебя тебе тобой вы вас вам'],
+};
+const PERSON_SETS = Object.fromEntries(Object.entries(PERSON).map(([id, [me, you]]) => [id, { me: new Set(me.split(' ')), you: new Set(you.split(' ')) }]));
+export function drillGenders(courseId, d, lang = courseId) {
+  const id = String(courseId).slice(0, 2).toLowerCase();
+  const str = (x) => (typeof x === 'string' && x.trim() ? x.trim() : null);
+  const to = str(d?.to);
+  if (!to) return null;
+  const toF = str(d.toF), toM = str(d.toM);
+  if (toF && toF !== to) return { m: to, f: toF };
+  if (toM && toM !== to) return { m: toM, f: to };
+  if (!WOMAN_ENDING[id]) return null;
+  const alts = (Array.isArray(d.alt) ? d.alt : []).map(str).filter(Boolean);
+  const key = (s) => normalize(s, lang);
+  const toks = (s) => s.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+  // The other gender's form: after "I am" (otherGender) — or any wording whose every word that differs is the same
+  // word in the other gender, in a sentence with the speaker in it and no listener ("Ero stanco.", "Giulia mi ha
+  // chiamato.", "Je mangeais quand tu m'as appelé."; never "Tu es fatigué ?", "Quando sei venuto?").
+  const other = otherGender(id, to);
+  let alt = other === to ? null : alts.find((a) => key(a) === key(other));
+  const a = toks(to);
+  const person = PERSON_SETS[id];
+  const speaker = person && a.some((w) => person.me.has(w)) && (!a.some((w) => person.you.has(w)) || a.some((w) => w === 'm' || w === 'mi' || w === 'me'));
+  if (!alt && speaker) {
+    alt = alts.find((x) => {
+      const b = toks(x);
+      const diff = b.length === a.length ? a.map((w, i) => [w, b[i]]).filter(([p, q]) => p !== q) : [];
+      return diff.length > 0 && diff.every(([p, q]) => GENDER_PAIR[id](p, q) || GENDER_PAIR[id](q, p));
+    }) || null;
+  }
+  if (!alt) return null;
+  // (which of the two is the woman's: the first word where they differ, by its ending — French -e, -ée, -euse; -a)
+  const b = toks(alt);
+  const k = a.findIndex((w, i) => w !== b[i]);
+  if (k < 0) return null;
+  return WOMAN_ENDING[id].test(a[k]) ? { m: alt, f: to } : { m: to, f: alt };
+}
+
 // Clauses that hang on the words before them open with one of these: "Ich weiß nicht, ob…", "No sé, si…".
 const SUBORD = Object.fromEntries(Object.entries({
   es: 'que si porque cuando como donde quien quienes cual cuales cuál cuáles qué dónde cómo cuándo quién quiénes aunque mientras para',
@@ -485,9 +544,13 @@ export function buildCourse(raw, extra = {}) {
       if (course.byId[id]) continue;
       const cue = { en: d.cue?.en || '', he: d.cue?.he || d.cue?.en || '' };
       const words = d.to.trim().split(/\s+/);
+      // (the answer in the speaker's other gender, toF / toM, is right like an alternative)
+      const alt = [...(d.alt || []), d.toF, d.toM].filter((a, i, all) => typeof a === 'string' && a.trim() && a.trim() !== d.to.trim() && all.indexOf(a) === i);
       const item = {
         id, unit: u.id, k: 'd', t: d.to.trim(), from: d.from.trim(), cue, en: cue.en, he: cue.he,
-        n: null, alt: (d.alt || []).filter((a) => typeof a === 'string' && a.trim()), hom: [], say: null, st: null, g: null, hf: null, me: null,
+        n: null, alt, hom: [], say: null, st: null, g: null, hf: null, me: null,
+        // gt: the answer as a man and as a woman says it, where the drill speaks of the speaker in either (drillGenders)
+        gt: drillGenders(lid, d, raw.lang),
         words: words.length,
       };
       // (the new forms a drill teaches are real words: a slip into one of them is a wrong word, not a typo)
@@ -803,7 +866,13 @@ export function buildCourse(raw, extra = {}) {
       taken.t.add(normalize(l.t, raw.lang)); taken.en.add(l.en); taken.he.add(l.he);
       // (other wordings the data lists for the line, `alt`, come first: data/FORMAT.md)
       const listed = lineAlts(l);
-      const item = { id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, n: null, alt: altsOf(l.t, listed), hom: [], say: null, st: l.st || null, k: 's', words: n, x: true };
+      // (hf / hm: the line's Hebrew prompt for a woman, and for a man where `he` is a woman's — "אני צמאה" — when the
+      // learner says it as their own: engine promptOf; data/FORMAT.md)
+      const prompt = (x) => (typeof x === 'string' && x.trim() && x !== l.he ? x : null);
+      const item = {
+        id: `${unit.id}:~${i}`, unit: unit.id, t: l.t, en: l.en, he: l.he, hf: prompt(l.hf), hm: prompt(l.hm),
+        n: null, alt: altsOf(l.t, listed), hom: [], say: null, st: l.st || null, k: 's', words: n, x: true,
+      };
       // The gap word: the longest word that is no name or place (gapWord).
       item.c = gapWord(l.t, course.names, raw.lang);
       for (const s of [l.t, ...listed]) wordsOf(s, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));

@@ -165,11 +165,37 @@ export function checkWords(course) {
 // A frame that fails is a note, not an error, with the earliest unit where it would pass (validate.mjs).
 // [pattern, the unit that teaches it] per course: a meaning or a set phrase the word forms do not show (judgement;
 // content editors add to it — data/FORMAT.md "Known words, strictly").
+// (German: the verb forms that go with ihr, you to several friends; the adjectives and adverbs after zu, too; the
+// determiners that keep a "zu den …" from reading as zu + a verb)
+const DE_IHR_VERBS = 'habt|seid|wart|hattet|könnt|wollt|wisst|müsst|dürft|sollt|möchtet|kommt|macht|fahrt|esst|trinkt|wohnt|arbeitet|spielt|'
+  + 'lernt|braucht|seht|sprecht|nehmt|bleibt|kennt|findet|wartet|sucht|kauft|bestellt|versteht';
+const DE_TOO = 'hoch|viel|wenig|klein|groß|spät|früh|teuer|billig|müde|lang|lange|kurz|alt|jung|kalt|warm|heiß|laut|leise|schnell|langsam|'
+  + 'schwer|leicht|weit|nah|voll|leer|dunkel|hell|eng|dick|dünn|schwierig|einfach|gefährlich|oft|selten|stark|schwach|süß|scharf|hart|weich|'
+  + 'nett|ernst|kompliziert|anstrengend|stressig|gut|schlecht|krank|nervös|neu|ruhig|wichtig|klar|sicher|trocken|offen';
+const DE_DET = 'den|einen|meinen|deinen|seinen|ihren|unseren|euren|keinen|diesen|allen|vielen|anderen|beiden|guten|neuen|alten|netten';
 export const SENSES = {
   it: [
     [/(^|[.!?…,;]\s*)(ma\s+)?dai\s*[,.!?…]/iu, 'it17'], // "Dai!", "Ma dai!", "…, dai!": come on (not "mi dai", you give)
     [/\bfa(nno)?\s+male\b/iu, 'it25'], // "mi fa male": it hurts (not "male", bad, nor "fa", makes)
     [/\bci\s+(vuole|vogliono)\b/iu, 'it38'], // "ci vuole un'ora": it takes (not "vuole", wants)
+  ],
+  // (German writes its nouns with capitals, so these spell the case out: with the i flag \p{Lu} matches any letter)
+  de: [
+    // ihr = you, to several friends: "Habt ihr Zeit?", "Ihr seid nett", "Wohin geht ihr?", "ihr zwei" — de28 (ihr → euch).
+    // Before it, Ihr is only "your" to a stranger (de16: "Wie ist Ihr Name?"). Not "Es geht ihr gut" (her, de29).
+    [new RegExp(`\\b(?:${DE_IHR_VERBS})\\s+ihr\\b|(?<![Ee]s\\s)\\bgeht\\s+ihr\\b|(?:^|[^\\p{L}])[Ii]hr\\s+(?:${DE_IHR_VERBS}|zwei|drei|beide|alle)\\b`, 'u'), 'de28'],
+    // ihr = (to) her, the dative: "Es geht ihr nicht gut", "Kannst du ihr helfen?", "nett zu ihr", "mit ihr" — de29
+    // (not "ihr Bruder", her brother; not "Ihr Name", your name).
+    [/\b(?:[Zz]u|[Mm]it|[Bb]ei|[Vv]on|[Nn]ach|[Ss]eit|[Aa]us|[Gg]egenüber|es|du|[Hh]ilf|helfe|hilft|helfen|[Gg]ib|gebe|gibt|[Ss]ag|sage|sagt|[Zz]eig|zeige|zeigt|[Ss]chreib|schreibe|schreibt|danke|dankt|gefällt|schmeckt|passt|gehört)\s+ihr\b(?!\s+\p{Lu})|\b[Ee]s\s+geht\s+ihr\b|\bIhr\s+geht\s+es\b/u, 'de29'],
+    // zu + an adjective = too: "zu hoch", "zu spät", "zu viel" — de24 (before it zu is only "to": zu Hause, zu mir).
+    [new RegExp(`\\b[Zz]u\\s+(?:${DE_TOO})(?!\\p{L})`, 'u'), 'de24'],
+    // zu + a verb at the end of its clause: "viele Dinge zu tun", "Lust, ins Kino zu gehen" — de39 (not "zu meinen
+    // Eltern", "zu den Nachbarn": a determiner before a noun).
+    [new RegExp(`\\b[Zz]u\\s+(?!(?:${DE_DET})\\b)(?:\\p{Ll}+(?:en|ern|eln)|tun|sein)(?=\\s*(?:[.,;:!?…—–)]|$|und\\b|oder\\b|aber\\b))`, 'u'), 'de39'],
+    // doch inside a sentence, softening it: "Komm doch mit!", "Das weiß doch jeder" — de22. de14 teaches only "Doch!",
+    // the yes to a negative question, which opens its sentence ("Doch, ich habe Zeit!").
+    // (not after an interjection: "Ja doch!", "Ach doch")
+    [/(?<=\p{L}\s+)(?<!(?:^|[^\p{L}])(?:[Jj]a|[Oo]h|[Aa]ch|[Nn]a)\s+)doch(?!\p{L})/u, 'de22'],
   ],
 };
 const SNIPPET = /\[\[([^\]]+)\]\]/g;

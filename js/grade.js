@@ -417,30 +417,55 @@ const GIVEN = new Set(['tal', 'bar', 'or', 'tom', 'dan', 'mia', 'ella', 'ana', '
   'rosa', 'paz', 'sol', 'luz', 'alma', 'dor', 'gal', 'lior', 'amit', 'omer', 'itay', 'ido', 'yoni', 'ben', 'lea', 'lia', 'dana', 'nir', 'ron', 'guy', 'liv',
   'lee', 'shai', 'chen', 'hen', 'neta', 'yuval', 'ariel', 'daniel', 'david', 'sara', 'sarah', 'rina', 'hila', 'ofir', 'matan', 'noam', 'tamar', 'michal',
   'avi', 'eli', 'yossi', 'moshe', 'rachel', 'leah', 'miriam', 'ruth', 'rut', 'ori', 'eyal', 'assaf', 'gil', 'yoav', 'ayala', 'inbar', 'keren', 'liat',
-  'maor', 'nadav', 'oren', 'rotem', 'shani', 'stav', 'tali', 'tomer', 'uri', 'yarden', 'ziv', 'luis', 'marta', 'pedro', 'giulia', 'léa', 'lukas', 'dani']);
+  'maor', 'nadav', 'oren', 'rotem', 'shani', 'stav', 'tali', 'tomer', 'uri', 'yarden', 'ziv', 'luis', 'marta', 'pedro', 'giulia', 'léa', 'lukas', 'dani', 'reut', 'aviv',
+  // (Israel is a given name too: "Je m'appelle Israël." — but never with its "from": "Je suis d'Israël.")
+  'israel', 'israël', 'israele']);
 const PLACES = new Set(['israel', 'israël', 'israele', 'tel', 'aviv', 'tel-aviv', 'jerusalén', 'jerusalem', 'jérusalem', 'gerusalemme', 'jerusalém',
   'haifa', 'haïfa', 'ramat', 'gan', 'beer', 'sheva', 'eilat', 'netanya', 'herzliya', 'ashdod', 'holon', 'rehovot', 'raanana', 'modiin', 'nazareth', 'akko',
   'españa', 'spanien', 'espagne', 'spagna', 'espanha', 'madrid', 'barcelona', 'berlin', 'roma', 'rom', 'rome', 'brasil', 'brasilien', 'brésil', 'brasile',
   'francia', 'frankreich', 'france', 'frança', 'londres', 'london', 'londra', 'paris', 'parís', 'argentina', 'méxico', 'deutschland', 'alemania', 'italia', 'italien']);
 // Is this word (lower case) one of those common names and places? (js/courses.js namesOf: never a gap word)
 export const knownName = (w) => GIVEN.has(w) || PLACES.has(w);
+// …one of those places (a word of one: tel, aviv)? (js/scenes.js: a place of two words is never cut in two)
+export const knownPlace = (w) => PLACES.has(w);
 // A word that may stand for a name or a place: one of those, or not a word of the course at all.
 const nameish = (w, lexicon, lang) => {
   const n = normalize(w, lang);
   return GIVEN.has(n) || PLACES.has(n) || PLACES.has(w.toLowerCase()) || !(lexicon && lexicon.has(n));
 };
+// A place said with its "from" is no name: "Je suis d'Israël.", "Soy de Israel.", "Sono di Tel Aviv.", "Ich bin aus
+// Israel." answer where one is from, never what one is called. A word glued to an elided word (d'Israël, l'ami) is never
+// a name; nor is a place (PLACES, or a listed place of SLOT_NAMES) right after one of these words — unless the listed
+// answer has that word before its name itself ("A nombre de Dani.", "Au nom de Dani.": "A nombre de Aviv.") — nor a
+// place that is no given name (Haifa, Tel Aviv — Aviv alone is a name, and so is Israel).
+const FROM = { es: ['de', 'desde'], fr: ['de', 'du', 'des'], it: ['di', 'da', 'dal', 'dalla', 'dallo', 'dall', 'dai', 'dagli', 'dalle'], pt: ['de', 'do', 'da', 'dos', 'das'], de: ['aus', 'von', 'vom'] };
+// (an elided word glued to the next: French d' l' j' m' qu', Italian d' l' — one letter, or qu, and an apostrophe)
+const ELIDED_HEAD = /^(\p{L}|qu)['’](?=\p{L})/iu;
+const isPlace = (w, lang) => PLACES.has(normalize(w, lang)) || PLACES.has(String(w).toLowerCase()) || (SLOT_NAMES.has(w) && !GIVEN.has(normalize(w, lang)));
+const placeOnly = (w, lang) => isPlace(w, lang) && !GIVEN.has(normalize(w, lang));
+const afterFrom = (prev, lang) => !!prev && (FROM[lang.slice(0, 2)] || []).includes(normalize(prev, lang));
+// Does a listed answer have such a word right before its name (head: the text before the name)?
+const fromBefore = (head, lang) => new RegExp(`(^|[\\s'’])(${[...(FROM[lang.slice(0, 2)] || []), 'd'].join('|')})(\\s+|['’])$`, 'iu').test(head);
 function withOwnName(list, input, lang, lexicon) {
   const has = new RegExp(`\\b${STAND_IN}\\b`, 'i'); // no g flag: .test() must not keep state
   const re = new RegExp(`\\b${STAND_IN}\\b`, 'gi');
   if (!list.some((t) => has.test(t))) return list;
   // A name: not a word of the course, or a common given name (Tal, Bar, Or are words too), with an
-  // apostrophe or hyphen inside if need be (Re'ut); a first name with a surname as well (Noa Cohen).
+  // apostrophe or hyphen inside if need be (Re'ut); a first name with a surname as well (Noa Cohen). Not a word glued
+  // to an elided "d'" (d'Israël), nor a place that is no given name (Haifa). (A place after its "from" could only stand
+  // where the listed answer has the "from" before its name: "A nombre de Aviv.")
   const toks = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
-  const ok = (w) => w.length >= 2 && /^\p{L}+(['’-]\p{L}+)*$/u.test(w) && (GIVEN.has(normalize(w, lang)) || !(lexicon && lexicon.has(normalize(w, lang))));
+  const ok = (w) => w.length >= 2 && /^\p{L}+(['’-]\p{L}+)*$/u.test(w) && !ELIDED_HEAD.test(w) && !placeOnly(w, lang)
+    && (GIVEN.has(normalize(w, lang)) || !(lexicon && lexicon.has(normalize(w, lang))));
   const names = [...new Set([...toks.filter(ok), ...toks.slice(1).map((w, i) => (ok(toks[i]) && ok(w) ? `${toks[i]} ${w}` : null)).filter(Boolean)])].slice(0, 6);
   // (shown as a name: "Me llamo Noa", whatever the case it was typed in)
   const cap = (n) => n[0].toLocaleUpperCase(lang || undefined) + n.slice(1);
-  return [...list, ...list.flatMap((t) => (has.test(t) ? names.map((n) => t.replace(re, cap(n))) : []))];
+  // (French "de" before the name as before a place: "Au nom d'Aviv", "Au nom de Noa" — placeAfter)
+  const put = (t, n) => {
+    const at = t.search(has);
+    return placeAfter(t.slice(0, at), cap(n), lang).map((x) => x + t.slice(at + STAND_IN.length).replace(re, cap(n)));
+  };
+  return [...list, ...list.flatMap((t) => (has.test(t) ? names.flatMap((n) => put(t, n)) : []))];
 }
 
 // Answering a heard question about yourself: the names and places in the listed answers ("Soy de
@@ -450,6 +475,8 @@ function withOwnName(list, input, lang, lexicon) {
 // but not by a misspelling of the slot's own word (Isreal).
 const SLOT_NAMES = new Set(['Dani', 'Israel', 'Israël', 'Israele', 'Tel', 'Aviv', 'Luis', 'Marta', 'Ana', 'Tom', 'Anna', 'Lukas',
   'Hugo', 'Léa', 'Giulia', 'Marco', 'Pedro', 'España', 'Madrid', 'Barcelona', 'Deutschland', 'Berlin', 'Paris', 'Roma', 'Brasil']);
+// …of which these are people (a slot that takes a name, never a place: withSlots).
+const PERSON_SLOTS = new Set(['Dani', 'Luis', 'Marta', 'Ana', 'Tom', 'Anna', 'Lukas', 'Hugo', 'Léa', 'Giulia', 'Marco', 'Pedro']);
 // One edit apart (a letter changed, added or dropped).
 function lev1(a, b) {
   if (a === b) return false;
@@ -504,9 +531,25 @@ function ownPlaceIn(t) {
   return { slot: t.slice(from, to), head: t.slice(0, from), tail: t.slice(to) };
 }
 // ownOnly: only the stand-in places are slots (ownPlaceIn), not every name and place of slotIn.
+// French "de" before the learner's own place, as it is written there: d' before a vowel (d'Israël, d'Eilat), de before
+// a consonant (de Berlin), either before an h (de Haïfa, d'Haïfa). head ends with the listed answer's "d'" or "de ";
+// → the text with the place in, in each form that is right.
+const VOWEL_START = /^[aeiouyàâäéèêëîïôöûüœæ]/iu;
+function placeAfter(head, r, lang) {
+  const m = lang.startsWith('fr') ? /(^|[\s'’])([dD])(['’]|e\s+)$/u.exec(head) : null;
+  if (!m) return [head + r];
+  const base = head.slice(0, m.index + m[1].length), d = m[2], apo = m[3].length === 1 ? m[3] : "'";
+  const elided = base + d + apo + r, full = base + d + 'e ' + r;
+  return VOWEL_START.test(r) ? [elided] : /^h/iu.test(r) ? [elided, full] : [full];
+}
 function withSlots(list, input, lang, lexicon, ownOnly = false) {
   if (ownOnly && !list.some((t) => OWN_PLACE.test(t))) return list;
-  const typed = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean);
+  // (each word typed with the word before it; a word glued to an elided word — "d'Eilat" — is the place, Eilat,
+  // after its "d'")
+  const typed = String(input).split(/[\s.,!?¿¡;:]+/).filter(Boolean).map((w) => {
+    const m = ELIDED_HEAD.exec(w);
+    return m ? { w: w.slice(m[0].length), glued: m[0] } : { w, glued: '' };
+  });
   const answerWords = new Set(list.flatMap((t) => words(t, lang).split(' ')).filter((w) => w.length >= 3));
   const fits = (w) => w.length >= 2 && /^\p{L}+(['’-]\p{L}+)*$/u.test(w) && nameish(w, lexicon, lang);
   const known = (w) => GIVEN.has(normalize(w, lang)) || PLACES.has(normalize(w, lang)) || PLACES.has(w.toLowerCase());
@@ -514,10 +557,17 @@ function withSlots(list, input, lang, lexicon, ownOnly = false) {
   for (let i = 0; i < typed.length; i++) {
     for (let n = 1; n <= 3 && i + n <= typed.length; n++) {
       const run = typed.slice(i, i + n);
-      if (!run.every(fits)) break;
+      // (an elided word opens a run, never stands inside one)
+      if (run.slice(1).some((x) => x.glued)) break;
+      const ws = run.map((x) => x.w);
+      if (!ws.every(fits)) break;
       // (a misspelling of a word of these answers — "Soy de aqu" — is not a place of one's own)
-      if (!run.every(known) && run.some((w) => [...answerWords].some((a) => near(normalize(w, lang), a)))) break;
-      runs.push(run.map((w) => w[0].toLocaleUpperCase(lang || undefined) + w.slice(1)).join(' '));
+      if (!ws.every(known) && ws.some((w) => [...answerWords].some((a) => near(normalize(w, lang), a)))) break;
+      // (a place alone fills a place, never a name; so does a place said with its "from" — d'Israël, de Haifa, aus
+      // Israel — but where the listed answer has the "from" before its name: "A nombre de Aviv.")
+      const place = ws.some((w) => placeOnly(w, lang));
+      const from = !!run[0].glued || (ws.some((w) => isPlace(w, lang)) && afterFrom(typed[i - 1]?.w, lang));
+      runs.push({ r: ws.map((w) => w[0].toLocaleUpperCase(lang || undefined) + w.slice(1)).join(' '), place, from });
     }
   }
   if (!runs.length) return list;
@@ -526,11 +576,11 @@ function withSlots(list, input, lang, lexicon, ownOnly = false) {
     const m = ownOnly ? ownPlaceIn(t) : slotIn(t);
     if (!m) continue;
     const { slot, head, tail } = m;
-    for (const r of runs.slice(0, 6)) {
-      if (near(r, slot)) continue;
-      out.push(head + r + tail);
-      // French: "d'Israël" but "de Haïfa" (or "d'Haïfa") — both forms of the learner's place.
-      if (/d['’]$/.test(head)) out.push(head.slice(0, -2) + 'de ' + r + tail);
+    const person = PERSON_SLOTS.has(slot);
+    for (const { r, place, from } of runs.slice(0, 6)) {
+      if (near(r, slot) || (person && (place || (from && !fromBefore(head, lang))))) continue;
+      // (French: "d'Israël" but "de Berlin", and "de Haïfa" or "d'Haïfa" — placeAfter)
+      for (const x of placeAfter(head, r, lang)) out.push(x + tail);
     }
   }
   return out.length ? [...list, ...out] : list;
@@ -544,21 +594,72 @@ const ARTICLE_ONE = { es: ['un', 'una'], it: ['un', 'una', 'uno'], fr: ['un', 'u
 // Italian elides a ten before a vowel — "quarant'anni", "vent'anni", "ventun anni" — and the ten left (as words()
 // leaves it: "quarant anni") is a number too: "Ho quarant'anni" answers "Quanti anni hai?" as "Ho 40 anni" does.
 const ELIDED_TENS = { it: ['vent', 'trent', 'quarant', 'cinquant', 'sessant', 'settant', 'ottant', 'novant'].flatMap((t) => [t, t + 'un']).concat('cent') };
-function maskNumbers(s, lang) {
+// The "and" inside a number ("treinta y cuatro", "vingt et un"): never a number of its own. ("J'ai un frère et une sœur":
+// the et there joins two things, and stays a word.)
+const NUMBER_AND = new Set(['y', 'e', 'et', 'und', 'и', 'i']);
+// The words that are (part of) a number, per language: as words(…) writes them.
+function numberSet(lang) {
   const id = lang.slice(0, 2);
   // (not the articles that are also "one" — un, una, ein, une, um: "una café" must stay wrong)
   const article = ARTICLE_ONE[id] || [];
-  const set = (numberSets[id] ||= new Set([...Array.from({ length: 101 }, (_, n) => numberWords(n, lang)).flat(), ...(ELIDED_TENS[id] || [])]
-    .flatMap((w) => normalize(w, lang).split(' ')).filter((w) => (w.length > 1 || /\d/.test(w)) && !article.includes(w))));
-  const out = words(s, lang).split(' ').map((w) => (/^\d+$/.test(w) || set.has(w) ? '#' : w)).join(' ');
-  // "treinta y cuatro", "vingt et un", "treinta y un" → one number
-  const one = article.length ? `|${article.join('|')}` : '';
-  const tail = new RegExp(`# (?:y|e|et|und|и|i) (?:#${one})(?= |$)`, 'g');
-  // …and a run of numbers of any length is one: a phone number said in pairs, in threes or digit by digit
-  // ("cero seis, cuarenta y dos, quince…") is the same answer however many words it takes — "one" too, between two
-  // numbers ("zéro six un deux…": no article there).
-  const inRun = article.length ? new RegExp(`# (?:${article.join('|')})(?= #)`, 'g') : null;
-  return (inRun ? out.replace(inRun, '# #') : out).replace(tail, '#').replace(/#(?:(?: (?:y|e|et|und|и|i))? #)+/g, '#');
+  return (numberSets[id] ||= new Set([...Array.from({ length: 101 }, (_, n) => numberWords(n, lang)).flat(), ...(ELIDED_TENS[id] || [])]
+    .flatMap((w) => normalize(w, lang).split(' ')).filter((w) => (w.length > 1 || /\d/.test(w)) && !article.includes(w) && !NUMBER_AND.has(w))));
+}
+// The words of a text with where each stands in it: words(…) cuts a text at spaces, punctuation and apostrophes.
+const WORD_RE = /[^\s¿¡?!.,;:"«»„“”‚()[\]…—–\-/\u2063'’‘`´]+/gu;
+// A text with its numbers each made one '#' (every number counts as the same: anyNumber), as words(…) writes it, and
+// where each of those numbers stands in the text: { masked, runs: [[from, to]] }, a run for each '#' in order.
+//   · "treinta y cuatro", "vingt et un", "treinta y un" are one number;
+//   · …and so is a run of numbers of any length: a phone number said in pairs, in threes or digit by digit ("cero
+//     seis, cuarenta y dos, quince…") is the same answer however many words it takes — "one" too, between two numbers
+//     ("zéro six un deux…": no article there).
+const numberRuns = memo((s, lang) => numberRunsOf(s, lang));
+function numberRunsOf(s, lang) {
+  const id = lang.slice(0, 2);
+  const article = new Set(ARTICLE_ONE[id] || []);
+  const set = numberSet(lang);
+  // each word as words(…) writes it ('' for a piece it drops), with its place
+  const toks = [];
+  for (const m of String(s).matchAll(WORD_RE)) {
+    for (const w of words(m[0], lang).split(' ')) if (w) toks.push({ w, from: m.index, to: m.index + m[0].length, n: /^\d+$/.test(w) || set.has(w) });
+  }
+  // ("one" between two numbers is one of them)
+  for (let i = 1; i + 1 < toks.length; i++) if (toks[i - 1].n && !toks[i].n && article.has(toks[i].w) && toks[i + 1].n) toks[i].n = true;
+  // (a number, its "and", and "one": vingt et un)
+  for (let i = 0; i + 2 < toks.length; i++) {
+    if (toks[i].n && NUMBER_AND.has(toks[i + 1].w) && !toks[i + 2].n && article.has(toks[i + 2].w)) { toks[i + 2].n = true; i += 2; }
+  }
+  const out = [], runs = [];
+  for (let i = 0; i < toks.length; i++) {
+    if (!toks[i].n) { out.push(toks[i].w); continue; }
+    let j = i;
+    // (numbers in a row, with an "and" between two of them or none, are one)
+    while (true) {
+      if (j + 1 < toks.length && toks[j + 1].n) j += 1;
+      else if (j + 2 < toks.length && NUMBER_AND.has(toks[j + 1].w) && toks[j + 2].n) j += 2;
+      else break;
+    }
+    out.push('#');
+    runs.push([toks[i].from, toks[j].to]);
+    i = j;
+  }
+  return { masked: out.join(' '), runs };
+}
+export const maskNumbers = (s, lang) => numberRuns(s, lang).masked;
+// A listed answer taken with its numbers free (anyNumber), written with the learner's own numbers in it: what is shown
+// as the answer written right is the learner's sentence ("Trois kilos de tomates, s'il vous plaît."), not the answer
+// with its own number in, nor its masked form. A number keeps the capital its place in the answer has.
+export function withNumbersOf(target, input, lang = '') {
+  const t = numberRuns(String(target), lang), u = numberRuns(String(input), lang);
+  if (!t.runs.length || t.runs.length !== u.runs.length) return target;
+  let out = String(target);
+  for (let k = t.runs.length - 1; k >= 0; k--) {
+    const [a, b] = t.runs[k], [c, d] = u.runs[k];
+    let said = String(input).slice(c, d);
+    if (/^\p{Lu}/u.test(out.slice(a, b)) && /^\p{Ll}/u.test(said)) said = said[0].toLocaleUpperCase(lang || undefined) + said.slice(1);
+    out = out.slice(0, a) + said + out.slice(b);
+  }
+  return out;
 }
 
 // ── Right answers with a little more ─────────────────────────────────────────
@@ -857,10 +958,13 @@ function lazyBest(r, find) {
 function grade(input, targets, { lang = '', strict = false, lexicon = null, typos = true, pronouns = true, prompt = '', anyNumber = false, ownName = true, slots = false, hyphens = false } = {}) {
   // (names and places first: number masking lowercases the answers, and a slot is found by its capital)
   if (slots) targets = withSlots(targets.filter(Boolean), input, lang, lexicon, slots === 'own');
-  if (anyNumber) {
-    input = maskNumbers(input, lang);
-    targets = targets.filter(Boolean).map((t) => maskNumbers(t, lang));
-  }
+  const said = input;
+  if (anyNumber) input = maskNumbers(input, lang);
+  // The answers as they are shown (written right: the learner's own name in, and with a number free, the learner's
+  // own numbers — withNumbersOf), and as they are compared (masked, with a number free).
+  const written = ownName ? withOwnName(targets.filter(Boolean), input, lang, lexicon) : targets.filter(Boolean);
+  const shown = anyNumber ? written.map((t) => maskNumbers(t, lang)) : written;
+  const display = anyNumber ? (i) => withNumbersOf(written[i], said, lang) : (i) => shown[i];
   const keepHyphens = hyphens && lang.startsWith('ru');
   if (keepHyphens) input = joinHyphens(input);
   const u = normalize(input, lang);
@@ -873,7 +977,6 @@ function grade(input, targets, { lang = '', strict = false, lexicon = null, typo
     return w.map((x, k) => (fold(x, lang) === fold(p, lang) && w.length > 2 && pronounFits(w, k, p, prompt, lang) ? w.filter((_, j) => j !== k).join(' ') : null)).filter(Boolean);
   })];
   const added = typedForms.slice(1);
-  const shown = ownName ? withOwnName(targets.filter(Boolean), input, lang, lexicon) : targets.filter(Boolean);
   const list = keepHyphens ? shown.map(joinHyphens) : shown;
   const exactForms = list.map((t) => normalize(t, lang));
   const spaced = list.map((t) => words(t, lang));
@@ -889,9 +992,9 @@ function grade(input, targets, { lang = '', strict = false, lexicon = null, typo
         if (d < bestDist) { bestDist = d; near = i; }
       });
     }
-    return shown[near];
+    return display(near);
   };
-  const out = (result, i) => (i === undefined ? lazyBest({ result, input: u }, nearest) : { result, best: shown[i], input: u });
+  const out = (result, i) => (i === undefined ? lazyBest({ result, input: u }, nearest) : { result, best: display(i), input: u });
   if (!us) return out('wrong');
 
   const exact = spaced.findIndex((t, i) => t === us || exactForms[i] === u);
@@ -931,7 +1034,7 @@ function grade(input, targets, { lang = '', strict = false, lexicon = null, typo
   const known = (a) => !!lexicon && (lexicon.has(a) || (loose && foldedLexicon(lexicon, lang).has(fold(a, lang))));
   // Word by word, both with the apostrophes as word breaks and with them taken out.
   const pairs = [];
-  let why = null;
+  let why = null, slip = null;
   for (let i = 0; i < forms.length; i++) {
     for (const form of forms[i]) pairs.push([i, form, us, false]);
     if (exactForms[i] !== spaced[i] && glueOk[i]) pairs.push([i, exactForms[i], u, true]);
@@ -964,6 +1067,9 @@ function grade(input, targets, { lang = '', strict = false, lexicon = null, typo
       const reg = regularised(a, b, lang, lexicon);
       if (reg) { why ||= { ...irregularNote(reg), at: i }; continue; }
       if (fb.length >= 5 && fingerSlip(fa, fb) && !known(a) && !(glued && knownGlued(a, i)) && !gerund && !(heard && heard(fa) === heard(fb))) return out('typo', i);
+      // (any other one-letter slip in a word of the course, the rest right — "fromaje" for "fromage": no typo, and so
+      // wrong, but a near miss, with the word written right — NEAR_MISS)
+      if (!slip && !glued && b.length >= 3 && !gerund && !known(a) && known(b) && distance(fa, fb, 2) === 1) slip = { i, a, b };
     }
   }
   // Spelled the way it sounds (Spanish: a silent h left out, b for v, y for ll): the learner knows the
@@ -982,8 +1088,69 @@ function grade(input, targets, { lang = '', strict = false, lexicon = null, typo
     const hit = forms.findIndex((f) => f.some(heardRight));
     if (hit >= 0) return out('spelling', hit);
   }
-  return why ? { ...out('wrong', why.at), why: { code: why.code, en: why.en, he: why.he } } : out('wrong');
+  // French "de Israël" for "d'Israël", "je ai" for "j'ai" (or "d'Paris" for "de Paris"): the answer, but for its
+  // elision. Wrong, and a near miss: the answer written right, and why (NEAR_MISS).
+  const el = lang.startsWith('fr') ? elisionSlip(us, forms, lang) : null;
+  if (el) {
+    const r = out('wrong', el.at);
+    return { ...r, why: elisionNote(el, piece(said, el.typed, lang) || el.typed.join(el.keep ? "'" : ' '), piece(r.best, el.right, lang) || el.right.join(el.keep ? ' ' : "'")) };
+  }
+  if (why) return { ...out('wrong', why.at), why: { code: why.code, en: why.en, he: why.he } };
+  if (slip) {
+    const r = out('wrong', slip.i);
+    return { ...r, why: oneLetterNote(piece(said, [slip.a], lang) || slip.a, piece(r.best, [slip.b], lang) || slip.b) };
+  }
+  return out('wrong');
 }
+
+// ── Near misses ──────────────────────────────────────────────────────────────
+// A wrong answer that is a listed answer but for one small thing, said with why (a `why` of one of these codes) and
+// the answer written right (best): a French elision ("de Israël" for "d'Israël"), or one letter off in a word of the
+// course that is no finger slip ("fromaje" for "fromage"). Not counted as right — a scene shows it as a near miss
+// (js/scenes.js gradeTurn: near), the session as a wrong answer with the line why.
+export const NEAR_MISS = new Set(['elision', 'one-letter']);
+// The French words that lose their vowel before a vowel or a silent h, and what they become (as words(…) writes them).
+const ELIDES_FR = new Map(Object.entries({ de: 'd', le: 'l', la: 'l', je: 'j', me: 'm', te: 't', se: 's', ne: 'n', que: 'qu', ce: 'c' }));
+const UNELIDES_FR = new Map(Object.entries({ d: ['de'], l: ['le', 'la'], j: ['je'], m: ['me'], t: ['te'], s: ['se'], n: ['ne'], qu: ['que'], c: ['ce'] }));
+const VOWEL_OR_H = /^[aeiouyàâäéèêëîïôöûüœæh]/u, CONSONANT_START = /^[bcçdfgjklmnpqrstvwxz]/u;
+// What was typed (words(…)) is a listed answer once its elisions are made right: each word that should lose its vowel
+// before a vowel or an h made to lose it (si before il: s'il), or the other way — an elided word before a consonant
+// written in full. → { at, typed: [word, next], right: [elided word, next] (or the full ones), keep } or null.
+function elisionSlip(us, forms, lang) {
+  const w = us.split(' ');
+  const tries = [];
+  const fwd = w.map((x, k) => ((ELIDES_FR.has(x) && VOWEL_OR_H.test(w[k + 1] || '')) || (x === 'si' && /^ils?$/.test(w[k + 1] || '')) ? (ELIDES_FR.get(x) || 's') : x));
+  if (fwd.some((x, k) => x !== w[k])) tries.push([fwd, false]);
+  for (const pick of [0, 1]) {
+    const back = w.map((x, k) => (UNELIDES_FR.has(x) && CONSONANT_START.test(w[k + 1] || '') ? UNELIDES_FR.get(x)[Math.min(pick, UNELIDES_FR.get(x).length - 1)] : x));
+    if (back.some((x, k) => x !== w[k])) tries.push([back, true]);
+  }
+  for (const [fixed, keep] of tries) {
+    const f = fold(fixed.join(' '), lang);
+    const at = forms.findIndex((list) => list.some((t) => fold(t, lang) === f));
+    if (at < 0) continue;
+    const k = fixed.findIndex((x, j) => x !== w[j]);
+    return { at, keep, word: keep ? fixed[k] : w[k], typed: [w[k], w[k + 1]], right: [fixed[k], w[k + 1]] };
+  }
+  return null;
+}
+// The words of a text, each with where it stands (WORD_RE).
+const wordsAt = (s, lang) => [...String(s ?? '').matchAll(WORD_RE)].map((m) => ({ k: fold(words(m[0], lang), lang), from: m.index, to: m.index + m[0].length }));
+// The piece of a text that is these words (as words(…) writes them, accents aside), as it is written there: "Israël"
+// for israel, "d'Israël" for [d, israël]. '' if it is not there.
+function piece(text, ws, lang) {
+  const keys = ws.map((x) => fold(x, lang)), at = wordsAt(text, lang);
+  for (let i = 0; i + keys.length <= at.length; i++) {
+    if (keys.every((x, j) => at[i + j].k === x)) return String(text).slice(at[i].from, at[i + keys.length - 1].to);
+  }
+  return '';
+}
+function elisionNote({ word, keep }, typed, right) {
+  return keep
+    ? { code: 'elision', en: `In French [[${word}]] keeps its vowel before a consonant: [[${right}]], not [[${typed}]].`, he: `בצרפתית המילה [[${word}]] שומרת על התנועה שלה לפני עיצור: [[${right}]], לא [[${typed}]].` }
+    : { code: 'elision', en: `In French [[${word}]] drops its vowel before a vowel or a silent h: [[${right}]], not [[${typed}]].`, he: `בצרפתית המילה [[${word}]] מאבדת את התנועה שלה לפני תנועה או h אילמת: [[${right}]], לא [[${typed}]].` };
+}
+const oneLetterNote = (typed, right) => ({ code: 'one-letter', en: `Almost — one letter is off: [[${right}]], not [[${typed}]].`, he: `כמעט — הבדל של אות אחת: [[${right}]], לא [[${typed}]].` });
 
 // A hyphen between two letters becomes a non-breaking hyphen, which the comparison keeps as a letter.
 const joinHyphens = (s) => String(s).replace(/(\p{L})[-‐‑](?=\p{L})/gu, '$1\u2011');
@@ -1016,6 +1183,10 @@ export function letterDiff(typed, target, lang = '', { strict = false } = {}) {
     L[i][j] = ka[i] && ka[i] === kb[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
   }
   const aOk = ka.map((k) => !k), bOk = kb.map((k) => !k); // punctuation is never "wrong"
+  // …but an elision's apostrophe is a letter's place: "d'" for "de" (and "de" for "d'") has it to put right
+  const apo = (x) => /['’‘`´]$/.test(x.join(''));
+  if (apo(b) && !apo(a)) bOk[n - 1] = false;
+  if (apo(a) && !apo(b)) aOk[m - 1] = false;
   let i = 0, j = 0;
   while (i < m && j < n) {
     if (ka[i] && ka[i] === kb[j]) { aOk[i] = bOk[j] = true; i++; j++; }

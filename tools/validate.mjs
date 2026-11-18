@@ -58,6 +58,33 @@ export function lineAltProblems(l, where = 'line') {
   return out;
 }
 
+// A story line's Hebrew prompts by the learner's gender, used when the line is practised as the learner's own (js/engine.js
+// promptOf): hf for a woman, where `he` speaks as a man ("אני עייף" → "אני עייפה"), and hm for a man, where `he` is a
+// woman's ("אני צמאה" → "אני צמא"). Each only where the Hebrew differs: Hebrew, different from `he` and from each
+// other. → [problems]
+export function linePromptProblems(l, where = 'line') {
+  const out = [];
+  for (const [k, who] of [['hf', 'a woman'], ['hm', 'a man']]) {
+    if (l?.[k] === undefined) continue;
+    if (!hebrew(l[k]) || !hebrew(l.he) || l[k].trim() === String(l.he).trim()) out.push(`${where}: ${k} must be the Hebrew prompt for ${who}, only where it differs from he`);
+  }
+  if (typeof l?.hf === 'string' && typeof l?.hm === 'string' && l.hf.trim() === l.hm.trim()) out.push(`${where}: hf and hm are the same: give he alone`);
+  return out;
+}
+
+// A drill's answer in the speaker's other gender (data/FORMAT.md, drills): toF, the answer as a woman says it where
+// `to` is a man's; toM, the other way round. One of them, a sentence other than `to` and `from`. → [problems]
+export function drillGenderProblems(d, where = 'drill') {
+  const out = [];
+  for (const k of ['toF', 'toM']) {
+    if (d?.[k] !== undefined && !(text(d[k]) && d[k].trim() !== String(d.to || '').trim() && d[k].trim() !== String(d.from || '').trim())) {
+      out.push(`${where}: ${k} must be the answer as ${k === 'toF' ? 'a woman' : 'a man'} says it, a sentence other than to and from`);
+    }
+  }
+  if (d?.toF !== undefined && d?.toM !== undefined) out.push(`${where}: give toF (to is a man's) or toM (to is a woman's), not both`);
+  return out;
+}
+
 // A story line's alt speaks to the listener as the line does: never formally and as a friend in one breath ("Pardon,
 // madame… Excuse-moi, …", "Perdona, señor") where the line keeps one register. registersOf: js/courses.js. → [notes]
 export function lineAltRegisterNotes(l, lang, registersOf, where = 'line') {
@@ -107,6 +134,9 @@ export function keyProblems(course, saved, norm = keyText) {
   }
   const gone = Object.keys(saved).filter((id) => !(id in now));
   if (gone.length) notes.push(`${gone.length} key(s) of data/keys.json are gone (the progress stored under them is no longer asked; never reuse them): ${gone.slice(0, 12).join(', ')}${gone.length > 12 ? ' …' : ''}`);
+  // (a key not recorded yet is not protected: the words lane's were left out until round 3 — record each once published)
+  const fresh = Object.keys(now).filter((id) => typeof saved[id] !== 'string');
+  if (fresh.length) notes.push(`${fresh.length} key(s) not in data/keys.json yet, so a change of their sentence goes unseen: ${fresh.slice(0, 12).join(', ')}${fresh.length > 12 ? ' …' : ''} — record them with --write-keys once they are published`);
   return { errs, notes };
 }
 // The saved keys merged with a course's current ones: new keys added, changed sentences taken as they are now, and
@@ -258,6 +288,7 @@ for (const id of ids) {
         need(pair(d?.cue), `${at}: cue needs en+he`);
         need(text(d?.from) && text(d?.to) && d.from !== d.to, `${at}: from and to must be two different sentences`);
         if (d?.alt !== undefined) need(strings(d.alt), `${at}: alt must be string[]`);
+        errs.push(...drillGenderProblems(d, at));
       }
     }
   }
@@ -315,6 +346,7 @@ for (const id of ids) {
     for (const [i, l] of (st?.lines || []).entries()) {
       if (l.use !== undefined) need(l.use === true && !l.nx, `stories ${u} line ${i}: use must be true, and never with nx`);
       errs.push(...lineAltProblems(l, `stories ${u} line ${i}`));
+      errs.push(...linePromptProblems(l, `stories ${u} line ${i}`));
     }
   }
 

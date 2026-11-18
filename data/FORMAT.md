@@ -144,6 +144,15 @@ A unit may also carry (all optional, all checked by the validator):
 - `drills`: `id` is `[a-z0-9_]+`, unique in the unit (progress is kept under it). Every word of `from` must be
   known by the end of the unit (validator); `to` may hold the new forms the drill teaches (the validator notes
   them). `alt`: other right answers.
+- **Drills in the learner's gender.** A drill whose answer speaks of the speaker ("Say it about yourself": "Je suis
+  très content.") lists the other gender's answer in `alt` ("Je suis très contente."): both are right, and the answer
+  screen shows, plays and compares the one of the gender chosen in About me (with none chosen, the one the learner
+  gave). The app finds the pair itself after "I am" (*je suis, sono, estoy, sou*: as for a conversation line), and
+  where the two differ only in the speaker's words (*content / contente*, *stanco / stanca*, *разбил / разбила*) in a
+  sentence with the speaker in it (*je, me, mi, ero, yo, soy, era, eu, я*) and no listener (*tu, vous, sei*): "Tu es
+  fatigué ?" is about the listener, whose gender the app does not know. Where it cannot ("Je suis né", "déjà pris"), say it: `toF: '…'`, the answer as a woman says it where `to` is
+  a man's, or `toM: '…'` the other way round — right like an `alt`, a sentence other than `to` and `from`. A drill
+  that asks for one gender ("Say it as a woman") lists only that one.
 - Hebrew in all of them: natural Israeli Hebrew, gender-neutral where it can be (plural imperatives: "אמרו",
   "שאלו").
 
@@ -205,6 +214,17 @@ A line practised that way is also right in other wordings, which the app finds i
 
 What the app cannot find, list on the line: `alt: ['Chi è lei?']` — other wordings of the line itself (a word
 order, a second way to say it), each different from `t`; never on an `nx` line. They come first and are always kept.
+
+Its Hebrew prompt, when the line is practised that way, is the learner's own sentence, so it follows the gender chosen
+in About me, as an item's does (`hf`):
+- `hf: '…'` — the prompt for a woman, where `he` speaks as a man ("אני עייף" → `hf: 'אני עייפה'`, "ואני מדבר…" →
+  "ואני מדברת…"): shown to a learner who chose the feminine.
+- `hm: '…'` — the prompt for a man, where `he` is a woman's, said by a woman in the story ("אני צמאה" → `hm: 'אני צמא'`):
+  shown to a learner who chose the masculine. A learner who chose neither sees `he` as written.
+
+Each only where the Hebrew differs: Hebrew, different from `he` (and `hf` from `hm`; the validator checks it). Change
+only the speaker's own words ("אני עייפה"); "את יודעת…" said to another character stays as it is. A line that speaks
+in the other gender in the language too ("Je suis fatigué") is right in both forms already (above).
 
 The word blanked out of such a line (when it is filled in) is its longest word that is not a name or a place: not a
 speaker (`who`), not the stand-in Dani, not a common name or place, and not a word written with its capital after
@@ -331,7 +351,9 @@ export default [
 ];
 ```
 
-- `key`: `[a-z0-9_]+`, unique in the file, never renamed (progress is stored under it).
+- `key`: `[a-z0-9_]+`, unique in the file, never renamed (progress is stored under it, as `es-w:mujer`). Like an item's,
+  it keeps its word: data/keys.json records it (`node tools/validate.mjs <id> --write-keys` once the word is published),
+  and the validator then fails when the word under a key changes — give a new word a new key.
 - `frame`: a sentence with one `___` where the word goes; every other word of it is known at `after` (validator).
 - `rank`: the word's place in the frequency list (`tools/freq/<id>.txt`); take words from the coverage
   report's "most frequent subtitle forms not known yet, the words lane's counted".
@@ -375,7 +397,10 @@ the lane opens if that is later (the tenth unit in teaching order, for a learner
 The check works on word forms: a word shown earlier in another meaning (Italian *mi dai*, you give, before *Dai!*,
 come on) or a set phrase taught as one later (*mi fa male*, *ci vuole*) passes it. `SENSES` in tools/coverage.mjs
 lists those found so far, each with the unit that teaches it; a frame (with its word in place) that holds one
-earlier is a note too. Add to it when a review finds another.
+earlier is a note too — in German *ihr* = you, to several friends (*habt ihr*, de28; before it only the formal *Ihr*,
+your) and *ihr* = (to) her (*es geht ihr*, *zu ihr*, de29), *zu* + an adjective = too (*zu hoch*, de24), *zu* + a verb
+(*viel zu tun*, de39) and *doch* softening a sentence (*Komm doch mit!*, de22; de14 teaches only the answer *Doch!*).
+Add to it when a review finds another.
 
 ## Measuring a course
 

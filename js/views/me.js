@@ -3,7 +3,7 @@
 // The logic is in js/kit.js; this file only draws it.
 
 import { h, icon, go, leave, toast, tl } from '../ui.js';
-import { t } from '../i18n.js';
+import { t, STRINGS } from '../i18n.js';
 import { state, save, courseState, pace, itemPace, todayMs, newToday } from '../store.js';
 import { COURSES } from '../courses.js';
 import { registerRoute } from '../registry.js';
@@ -158,18 +158,21 @@ export function goalPicker(course, { kind = null, date = '', onChange, compact =
   return wrap;
 }
 
-// What the estimate says, in words, for the verdict of kit.js planVerdict.
-function verdictText(v, plan, minutes) {
+// A goal's own wording where it has one (glUnits_live… for moving there), else the travel wording.
+const tg = (key, kind, vars) => t(kind && STRINGS[`${key}_${kind}`] ? `${key}_${kind}` : key, vars);
+
+// What the estimate says, in words, for the verdict of kit.js planVerdict (kind: the goal's).
+function verdictText(v, plan, minutes, kind = 'travel') {
   const trip = plan.until ? fmtDate(plan.until) : '';
   const all = (r) => fmtDate(r.doneAt);
   switch (v.kind) {
-    case 'met': return t('glAllMet');
+    case 'met': return tg('glAllMet', kind);
     case 'past': return t('glPast', { date: trip });
     case 'mineDone': return t('glMineDone', { min: minutes, of: plan.of, date: all(v.mine), trip });
     case 'need': return `${t('glMineShort', { min: minutes, n: v.mine?.by ?? plan.doneNow, of: plan.of, trip })} ${t('glNeed', { min: v.need.min, of: plan.of, date: all(v.need) })}`;
     case 'none': return t('glNone', { min: v.best.min, n: v.best.by, of: plan.of, trip });
-    case 'noDate': return t('glNoDate', { min: minutes, of: plan.of, date: all(v.mine) });
-    default: return t('glNoDateYear', { min: minutes, n: v.mine?.by ?? plan.doneNow, of: plan.of });
+    case 'noDate': return tg('glNoDate', kind, { min: minutes, of: plan.of, date: all(v.mine) });
+    default: return tg('glNoDateYear', kind, { min: minutes, n: v.mine?.by ?? plan.doneNow, of: plan.of });
   }
 }
 
@@ -220,7 +223,7 @@ export function planBlock(course, cs, { minutes = state.settings.minutes, keep =
     const { plan, pace: p } = res;
     if (!plan) { box.replaceChildren(); return; }
     const v = planVerdict(plan, minutes);
-    const kids = [h('p.gl-verdict', verdictText(v, plan, minutes))];
+    const kids = [h('p.gl-verdict', verdictText(v, plan, minutes, cs.ext?.goal?.kind))];
     if (v.kind === 'need' && onUse !== false) {
       // (in the onboarding a quiet button: "Start learning" stays the one main action there)
       kids.push(h(keep ? 'button.btn.primary.small.gl-use' : 'button.btn.ghost.small.gl-use', {
@@ -268,7 +271,7 @@ function unitsList(course, cs) {
     return h('li' + (met ? '.met' : ''), met ? icon('check', 18) : h('span.gl-dot', { 'aria-hidden': 'true' }), h('span', pick(u.title)), met ? h('span.gl-sr', ` (${t('glUnitMet')})`) : null);
   }));
   const btn = h('button.btn.link.small', { type: 'button', 'aria-expanded': 'false', onclick: () => { list.hidden = !list.hidden; btn.setAttribute('aria-expanded', String(!list.hidden)); } }, t('glShowUnits'));
-  return h('div.gl-track', h('div.me-k', t('glUnits', { n: prog.done, of: prog.of })), btn, list);
+  return h('div.gl-track', h('div.me-k', tg('glUnits', cs.ext?.goal?.kind, { n: prog.done, of: prog.of })), btn, list);
 }
 
 function goalView() {
@@ -329,7 +332,7 @@ export function goalLine(course, cs, now = Date.now()) {
   if (prog.done === prog.of) return null;
   const until = goal.kind === 'travel' ? dateTs(goal.date) : null;
   if (until && until < now - 14 * 86400000) return null; // a trip long past: nothing to say on Home
-  const text = h('div.gl-home-t', until ? t('glHomeTrip', { trip: fmtDate(until) }) : t('glUnits', { n: prog.done, of: prog.of }));
+  const text = h('div.gl-home-t', until ? t('glHomeTrip', { trip: fmtDate(until) }) : tg('glUnits', goal.kind, { n: prog.done, of: prog.of }));
   const box = h('section.card.callout.gl-home', icon(until ? 'calendar' : 'target'), h('div', text, link(t('glYourGoal'))));
   if (until) {
     const minutes = state.settings.minutes;

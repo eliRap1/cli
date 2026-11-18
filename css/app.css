@@ -979,6 +979,21 @@ details.unit .btn.link { align-self: flex-start; margin-inline-start: -12px; }
 .dot.solid { border-color: var(--accent); background: var(--accent); }
 .legend .dot { margin-inline-start: 8px; }
 .legend .dot:first-child { margin-inline-start: 0; }
+/* "Learn this unit next" (js/views/course.js): the action and its one line in an open unit, the unit's tag in the
+   list, and the line at the top of the list while the unit asked for is still to learn */
+.nx { display: flex; flex-direction: column; gap: 4px; }
+.nx:empty { display: none; }
+.nx .nx-btn { align-self: flex-start; }
+.nx .nx-line { font-size: var(--t-sm); line-height: 1.45; }
+details.unit .nx .btn.link { margin-inline-start: -12px; }
+.nx-tag {
+  display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: var(--r-pill);
+  background: var(--accent-soft); color: var(--accent); font-size: var(--t-xs); font-weight: 650; vertical-align: 2px; white-space: nowrap;
+}
+.nx-head { flex-wrap: wrap; }
+.nx-head .nx-head-t { flex: 1 1 12rem; min-width: 0; }
+.nx-head .nx-head-t .sub { font-size: var(--t-sm); margin-top: 2px; }
+.nx-head .nx-head-undo { flex: none; margin-inline-start: auto; }
 
 .method { flex-direction: row; gap: 14px; align-items: flex-start; box-shadow: none; background: none; border: 0; border-radius: 0; padding: var(--s4) 0; border-top: 1px solid var(--line); }
 .method .unit-n { background: none; width: 36px; height: auto; align-items: flex-start; justify-content: flex-start; font-size: var(--t-2xl); font-weight: 300; line-height: 1; color: var(--accent); letter-spacing: -.03em; }

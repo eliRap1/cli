@@ -11,12 +11,16 @@
 //   cs.ext.kit         { log: [{ ts, min, words: [{ l1, t }], fixes: [t], own: [key] }] }   "After you talked".
 //   cs.ext.goal        { kind, date?, ts, est? }   what the learner is learning for (B25); cs.track holds the
 //                      units to teach first (the engine follows it). est: the last trip estimate, cached.
+//   cs.ext.next        [{ u, units, ts }]   "Learn this unit next" (DF-4), newest first: the unit asked for and the
+//                      units moved to the front with it (those it builds on, then itself). cs.track is these, then
+//                      the goal's track (orderOf).
 
 import { registerSanitizer, sanitizer } from './registry.js';
 import { state } from './store.js';
 import { Session, learner, otherGender, withName, meaningWithName, promptOf, addOwnItem, unitOrder } from './engine.js';
 import { itemStrength, reminderIcs } from './motivation.js';
 import { dayKey, dayStart, DAY } from './srs.js';
+import { words } from './grade.js';
 import TRACKS from '../data/tracks.js';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -68,9 +72,16 @@ export function nameExample(course, me) {
 }
 
 // ── Goal and order (B25) ──────────────────────────────────────────────────────────────────────────────────
-export const GOALS = ['travel', 'social', 'work', 'read', 'none'];
+// live: moving there — settling in where the language is spoken (a track in data/tracks.js, German and French).
+export const GOALS = ['travel', 'live', 'social', 'work', 'read', 'none'];
+// Goals offered only where the course has a track for them (the others are offered everywhere: without a track
+// they keep the course's order, which already starts with talking about yourself).
+const TRACK_ONLY = ['live'];
+// (course may be the catalogue's entry, without its units: the onboarding asks before the course is loaded)
+const hasTrack = (course, goal) => Array.isArray(TRACKS[course.id]?.[goal]) || Array.isArray(course.tracks?.[goal]);
 // What a course offers: a trip makes no sense for learning to read and write a language you already speak.
-export const goalsFor = (course) => (course.script ? ['read', 'social', 'work'] : ['travel', 'social', 'work']);
+export const goalsFor = (course) => (course.script ? ['read', 'social', 'work']
+  : ['travel', ...TRACK_ONLY.filter((g) => hasTrack(course, g)), 'social', 'work']);
 
 // The tracks of a course: data/tracks.js, with the course file's own `tracks` winning for the same goal. Only
 // units that exist, each once.
@@ -110,8 +121,9 @@ export function setGoal(course, cs, kind, { date = null, now = Date.now() } = {}
   const goal = { kind, ts: now };
   if (kind === 'travel' && dateOk(date)) goal.date = date;
   (cs.ext ||= {}).goal = goal;
-  const track = tracksOf(course)[kind];
-  if (track) cs.track = [...track];
+  // (the units the learner moved to the front stay in front: "Learn this unit next" below)
+  const track = orderOf(course, cs);
+  if (track) cs.track = track;
   else delete cs.track;
   return goal;
 }
@@ -127,19 +139,19 @@ export function goalUnits(course, cs) {
 // Spanish travel track: 13 units in daber-41, 20 now): the trip plan and goalUnits count the new units while the
 // engine (unitOrder) still teaches the old order, and the units added for the scenes come dozens of units late. The
 // app brings it up to date when the course is opened (js/app.js); the trip estimate kept with the goal goes too (it
-// was worked out on the old order, and its key does not name the track). Without a goal nothing changes.
+// was worked out on the old order, and its key does not name the track). Units the learner moved to the front
+// ("Learn this unit next", cs.ext.next) stay in front of it. Without a goal or such a unit nothing changes.
 // → true when cs changed (the caller saves).
 export function syncTrack(course, cs) {
-  const kind = cs?.ext?.goal?.kind;
-  if (!course || !kind) return false;
-  const track = tracksOf(course)[kind] || null;
+  if (!course || (!cs?.ext?.goal?.kind && !nextPicks(course, cs).length)) return false;
+  const track = orderOf(course, cs);
   const same = track
     ? Array.isArray(cs.track) && cs.track.length === track.length && cs.track.every((id, k) => id === track[k])
     : !Object.prototype.hasOwnProperty.call(cs, 'track');
   if (same) return false;
-  if (track) cs.track = [...track];
+  if (track) cs.track = track;
   else delete cs.track;
-  delete cs.ext.goal.est;
+  if (cs.ext.goal) delete cs.ext.goal.est;
   return true;
 }
 
@@ -149,6 +161,233 @@ export const unitMet = (course, cs, id) => !!course.unitById[id]?.items.every((i
 export function trackProgress(course, cs, units) {
   const done = units.filter((id) => unitMet(course, cs, id));
   return { of: units.length, done: done.length, next: units.find((id) => !unitMet(course, cs, id)) || null };
+}
+
+// ── "Learn this unit next" (DF-4) ─────────────────────────────────────────────────────────────────────────
+// A unit asked for out of order moves to the front of the learner's order, after the units it builds on that are
+// not met yet; the goal's track (or the course's order) follows. The engine needs nothing new: cs.track is the
+// order it teaches (engine unitOrder), and the session's new items come from the front of it.
+//
+// What a unit builds on, told by its words (a course has no prerequisite list: each unit is written with the
+// words of the units before it in the course's order). Counted as tools/known.mjs counts: the words of item targets
+// (with their alternatives and homophones) and of the conversations heard; numbers, the conversations' speakers,
+// a capitalised word after the first of its sentence (not in German, where every noun has one) and the course's
+// international words pass. A unit is ready when its sentences hold at least NEXT_SAYS of the known words the
+// course's order gives them (the rest of their words are the unit's own new ones), and its conversation, heard the
+// day after it, NEXT_TALK of its words (or as many as the course's order gives it). Short of that, the earlier unit
+// (in the course's order) that teaches most of the missing words is taken — the earliest of equals — and the same is
+// asked of it in turn. Why these two: the hand-made travel tracks (data/tracks.js) meet them — 0.85 or more of the
+// course order's known words in their units' sentences for 111 of their 117 units (none under 0.72), and nine words
+// in ten of each conversation (tests/fix-de-data.test.mjs) — so a unit moved forward is as well prepared as a travel
+// unit is. Asking for every word the course's order knows would bring most of the course along (German, from the
+// start: 657 units moved over its 40 units, against 392; a unit of the second half comes with 9 to 20 now).
+export const NEXT_SAYS = 0.85, NEXT_TALK = 0.9;
+// Picks kept (the newest first); an older one past this many has long been taught.
+export const NEXT_MAX = 12;
+
+const wordIndexes = new WeakMap();
+// The words of a course, unit by unit (worked out once per course object).
+function wordIndex(course) {
+  let ix = wordIndexes.get(course);
+  if (ix) return ix;
+  const lang = course.lang || '';
+  const capsAreNouns = /^de/.test(lang);
+  const W = (s) => words(String(s ?? ''), lang).split(' ').filter(Boolean);
+  const names = new Set(course.units.flatMap((u) => (u.story?.lines || []).flatMap((l) => W(l.who))));
+  const intl = new Set((Array.isArray(course.intl) ? course.intl : []).flatMap(W));
+  // the words of a text that must be known: not a number, a name, a letter spelled out or an international word
+  const counted = (text) => {
+    const out = [];
+    for (const sentence of String(text ?? '').split(/(?<=[.!?…])\s+/)) {
+      sentence.split(/\s+/).filter(Boolean).forEach((tok, i) => {
+        const bare = tok.replace(/^[^\p{L}]+/u, '');
+        if (capsAreNouns && /^\p{Lu}$/u.test(bare.replace(/[^\p{L}]/gu, ''))) return;
+        if (!capsAreNouns && i > 0 && /^\p{Lu}/u.test(bare)) return;
+        for (const w of W(tok)) if (!/^\d/.test(w) && !names.has(w) && !intl.has(w)) out.push(w);
+      });
+    }
+    return out;
+  };
+  const at = new Map(course.units.map((u, i) => [u.id, i]));
+  const teaches = new Map(), says = new Map(), talk = new Map(), heard = new Map();
+  for (const u of course.units) {
+    const items = u.items.filter((it) => it.k !== 'l');
+    teaches.set(u.id, new Set(items.flatMap((it) => [it.t, ...(it.alt || []), ...(it.hom || [])].flatMap(W))));
+    says.set(u.id, items.flatMap((it) => counted(it.t)));
+    const lines = u.story?.lines || [];
+    talk.set(u.id, lines.flatMap((l) => counted(l.t)));
+    heard.set(u.id, new Set(lines.flatMap((l) => W(l.t))));
+  }
+  // How much of each unit is known in the course's own order: the most that can be asked of it.
+  const full = new Map();
+  const known = new Set();
+  for (const u of course.units) {
+    const before = share(says.get(u.id), known);
+    for (const w of teaches.get(u.id)) known.add(w);
+    full.set(u.id, { says: before, talk: share(talk.get(u.id), known) });
+    for (const w of heard.get(u.id)) known.add(w);
+  }
+  ix = { W, at, teaches, says, talk, heard, full };
+  wordIndexes.set(course, ix);
+  return ix;
+}
+function share(list, known) {
+  if (!list.length) return 1;
+  let n = 0;
+  for (const w of list) if (known.has(w)) n++;
+  return n / list.length;
+}
+// The words the learner knows: the items met (unit items and the words lane), the conversations heard.
+function knownWords(course, cs, ix) {
+  const known = new Set();
+  for (const u of course.units) {
+    for (const it of u.items) if (it.k !== 'l' && cs.intro?.[it.id]) for (const s of [it.t, ...(it.alt || []), ...(it.hom || [])]) for (const w of ix.W(s)) known.add(w);
+    if (cs.stories?.[u.id]) for (const w of ix.heard.get(u.id)) known.add(w);
+  }
+  for (const it of course.wordItems || []) if (cs.intro?.[it.id]) for (const w of ix.W(it.t)) known.add(w);
+  return known;
+}
+
+// The units `id` builds on that the learner has not met in full, in the course's order (see above). [] for a
+// unit that needs nothing more; the literacy course is not asked (its units build letter by letter on all before).
+export function unitNeeds(course, cs, id) {
+  if (!course.unitById?.[id] || course.script) return [];
+  const ix = wordIndex(course);
+  const base = knownWords(course, cs, ix);
+  const open = (u) => !unitMet(course, cs, u.id);
+  const chosen = new Set();
+  for (let guard = 0; guard <= course.units.length; guard++) {
+    const seq = [...chosen].sort((a, b) => ix.at.get(a) - ix.at.get(b)).concat(id);
+    const known = new Set(base);
+    let add = null;
+    for (const v of seq) {
+      const full = ix.full.get(v);
+      let miss = [];
+      if (share(ix.says.get(v), known) < NEXT_SAYS * full.says - 1e-9) miss = ix.says.get(v).filter((w) => !known.has(w));
+      const then = new Set([...known, ...ix.teaches.get(v)]);
+      if (!miss.length && share(ix.talk.get(v), then) < Math.min(NEXT_TALK, full.talk) - 1e-9) miss = ix.talk.get(v).filter((w) => !then.has(w));
+      if (miss.length) {
+        // the unit before it that teaches (or lets the learner hear) most of the missing words; the earliest of equals
+        let best = null, most = 0;
+        for (const u of course.units) {
+          if (ix.at.get(u.id) >= ix.at.get(v)) break;
+          if (chosen.has(u.id) || !open(u)) continue;
+          let n = 0;
+          for (const w of miss) if (ix.teaches.get(u.id).has(w) || ix.heard.get(u.id).has(w)) n++;
+          if (n > most) { most = n; best = u.id; }
+        }
+        if (best) { add = best; break; }
+      }
+      for (const w of ix.teaches.get(v)) known.add(w);
+      for (const w of ix.heard.get(v)) known.add(w);
+    }
+    if (!add) break;
+    chosen.add(add);
+  }
+  return [...chosen].sort((a, b) => ix.at.get(a) - ix.at.get(b));
+}
+
+const isUnitId = (x) => typeof x === 'string' && /^[a-z0-9-]{1,32}$/.test(x);
+// The learner's picks (cs.ext.next) whose unit this course has, each with its units that still exist.
+export function nextPicks(course, cs) {
+  const list = Array.isArray(cs?.ext?.next) ? cs.ext.next : [];
+  return list.filter((p) => course?.unitById?.[p?.u])
+    .map((p) => ({ ...p, units: (Array.isArray(p.units) ? p.units : [p.u]).filter((id) => course.unitById[id]) }));
+}
+// The order the learner is taught in (cs.track): the units of their picks, newest pick first, then their goal's
+// track. null: the course's own order.
+export function orderOf(course, cs) {
+  const out = [];
+  const seen = new Set();
+  const put = (id) => { if (!seen.has(id)) { seen.add(id); out.push(id); } };
+  for (const p of nextPicks(course, cs)) p.units.forEach(put);
+  const kind = cs?.ext?.goal?.kind;
+  for (const id of (kind && tracksOf(course)[kind]) || []) put(id);
+  return out.length ? out : null;
+}
+// Unit ids in the order taught now, the ones met in full left out.
+const openOrder = (course, cs) => unitOrder(course, cs).filter((u) => !unitMet(course, cs, u.id)).map((u) => u.id);
+
+// What "Learn this unit next" would do for unit `id`: { unit, needs: [ids it builds on, not met], units: those and
+// itself (the unit's own place last, if not met), already: these come first anyway (nothing would move) }; null
+// for a unit met in full, an unknown unit, or the literacy course.
+export function nextPlan(course, cs, id) {
+  const unit = course.unitById?.[id];
+  if (!unit || course.script || unitMet(course, cs, id)) return null;
+  const needs = unitNeeds(course, cs, id);
+  const units = [...needs, id];
+  const head = openOrder(course, cs).slice(0, units.length);
+  const already = head.length === units.length && units.every((u) => head.includes(u));
+  return { unit, needs, units, already };
+}
+
+// Moves unit `id` (and what it builds on) to the front: a pick saved in cs.ext.next, cs.track made again. A pick of
+// the same unit before is replaced. The trip estimate kept with the goal goes (it was worked out on the old order).
+// → the pick (to undo with), or null when there is nothing to move.
+export function learnNext(course, cs, id, { now = Date.now() } = {}) {
+  const plan = nextPlan(course, cs, id);
+  if (!plan || plan.already) return null;
+  const pick = { u: id, units: plan.units, ts: now };
+  const ext = (cs.ext ||= {});
+  ext.next = [pick, ...(Array.isArray(ext.next) ? ext.next : []).filter((p) => p?.u !== id)].slice(0, NEXT_MAX);
+  applyOrder(course, cs);
+  return pick;
+}
+// Takes a pick back (Undo, "Put it back"): the unit returns to its place in the goal's or the course's order.
+export function undoNext(course, cs, pick) {
+  const list = Array.isArray(cs?.ext?.next) ? cs.ext.next : [];
+  const k = list.findIndex((p) => p?.u === pick?.u && p?.ts === pick?.ts);
+  if (k < 0) return false;
+  list.splice(k, 1);
+  if (!list.length) delete cs.ext.next;
+  applyOrder(course, cs);
+  return true;
+}
+function applyOrder(course, cs) {
+  const track = orderOf(course, cs);
+  if (track) cs.track = track;
+  else delete cs.track;
+  if (cs.ext?.goal) delete cs.ext.goal.est;
+}
+// The pick that moved unit `id`, while it is not met in full (the course map offers to put it back).
+export const pickOf = (course, cs, id) => (unitMet(course, cs, id) ? null : nextPicks(course, cs).find((p) => p.u === id) || null);
+// The newest pick whose unit is not met in full yet: { pick, unit, needs: its other units not met yet }, or null.
+export function activePick(course, cs) {
+  for (const p of nextPicks(course, cs)) {
+    if (unitMet(course, cs, p.u)) continue;
+    return { pick: p, unit: course.unitById[p.u], needs: p.units.filter((id) => id !== p.u && !unitMet(course, cs, id)) };
+  }
+  return null;
+}
+
+// cs.ext.next as saved: picks with a unit id, its units (unit ids, the unit itself among them) and a time.
+export function cleanNext(raw, { scope = 'course' } = {}) {
+  if (scope !== 'course' || !Array.isArray(raw)) return undefined;
+  const seen = new Set();
+  const out = [];
+  for (const p of raw) {
+    if (!isObj(p) || !isUnitId(p.u) || !Number.isFinite(p.ts) || !Array.isArray(p.units) || seen.has(p.u)) continue;
+    const units = [...new Set(p.units.filter(isUnitId))].slice(0, 100);
+    if (!units.includes(p.u)) continue;
+    seen.add(p.u);
+    out.push({ u: p.u, units, ts: p.ts });
+    if (out.length >= NEXT_MAX) break;
+  }
+  return out.length ? out : undefined;
+}
+
+// Unit numbers as the course map shows them, runs joined: [1, 3, 4, 5, 9] → "1, 3-5, 9" (a hyphen: it stays
+// between its numbers in right-to-left text too).
+export function unitNumbers(course, ids) {
+  const ns = [...new Set(ids.map((id) => course.unitById[id]?.index).filter(Number.isInteger).map((i) => i + 1))].sort((a, b) => a - b);
+  const out = [];
+  for (let i = 0; i < ns.length; i++) {
+    let j = i;
+    while (j + 1 < ns.length && ns[j + 1] === ns[j] + 1) j++;
+    out.push(j - i >= 2 ? `${ns[i]}-${ns[j]}` : j > i ? `${ns[i]}, ${ns[j]}` : `${ns[i]}`);
+    i = j;
+  }
+  return out.join(', ');
 }
 
 // A small seeded generator, so that the same learner on the same day always gets the same estimate.
@@ -728,6 +967,6 @@ export function fillWord(course, cs, ts, index, target, { ui = 'en', now = Date.
 
 // ── Registration ──────────────────────────────────────────────────────────────────────────────────────────
 // (the same guard as the other packages: a name another module registered first keeps its sanitizer)
-for (const [name, fn] of [['me', cleanMe], ['outside', cleanOutside], ['kit', cleanKit], ['goal', cleanGoal]]) {
+for (const [name, fn] of [['me', cleanMe], ['outside', cleanOutside], ['kit', cleanKit], ['goal', cleanGoal], ['next', cleanNext]]) {
   if (!sanitizer(name)) registerSanitizer(name, fn);
 }

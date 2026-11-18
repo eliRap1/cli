@@ -26,7 +26,7 @@
 // state.ext.talk = { formal?, call?, ai? }: the tutor's address and mode, and that the cheapest model was
 // made the default once (js/ai.js).
 
-import { checkTyped, checkSpoken, answerForms, words, fold, STAND_IN, politeBare, sieveKeys, sieveInput, sievePasses, noWords, yesWords } from './grade.js';
+import { checkTyped, checkSpoken, answerForms, words, fold, STAND_IN, politeBare, sieveKeys, sieveInput, sievePasses, noWords, yesWords, NEAR_MISS, knownPlace } from './grade.js';
 import { time as clockTime, cardinal } from './numbers.js';
 import { ratePseudo, duePseudo, cleanPseudoCards } from './pseudo.js';
 import { DAY, dayStart } from './srs.js';
@@ -262,6 +262,51 @@ export function closingsOf(course, kind = 'all') {
     .flatMap((it) => [it.t, ...(it.alt || [])]);
   return (byKind[kind] = { index: -1, kind: 'closing', targets: wordings(course, out), anyNumber: false });
 }
+
+// A closing that names a time of day joins an answer only at that time of day: "Obrigada! Boa noite!" is no goodbye on
+// a morning in Rio. The time is what the scene itself says: the turn's own answers (pt-rua lists "Tchau, bom dia!" and
+// leaves "boa tarde" out), the other person's lines, and the scene's setting ("A busy morning in Rio"). Where these
+// name daytime only, or evening only, a closing of the other time does not join; where they name both or neither, any
+// does, as before. 1: daytime (morning, the day, the afternoon), 2: the evening and the night.
+const TIME_OF_DAY = {
+  es: [['buenos días', 1], ['buen día', 1], ['buenas tardes', 1], ['buenas noches', 2], ['que descanses', 2]],
+  pt: [['bom dia', 1], ['boa tarde', 1], ['boa noite', 2]],
+  fr: [['bonne journée', 1], ['bon après-midi', 1], ['bonsoir', 2], ['bonne soirée', 2], ['bonne nuit', 2]],
+  it: [['buongiorno', 1], ['buona giornata', 1], ['buon pomeriggio', 1], ['buonasera', 2], ['buona sera', 2], ['buona serata', 2], ['buonanotte', 2], ['buona notte', 2]],
+  de: [['guten Morgen', 1], ['schönen Tag', 1], ['guten Abend', 2], ['schönen Abend', 2], ['gute Nacht', 2]],
+};
+const ROLE_TIME = [[/\b(morning|afternoon)\b/i, 1], [/\b(evening|night|tonight)\b/i, 2]];
+// The times of day these texts name: a bit each (1 | 2), 0 for none.
+export function timesOfDay(texts, lang = '') {
+  const key = (x) => ` ${fold(words(x, lang), lang)} `;
+  const phrases = (TIME_OF_DAY[lang.slice(0, 2)] || []).map(([p, bit]) => [key(p), bit]);
+  let out = 0;
+  for (const x of texts) {
+    if (typeof x !== 'string') continue;
+    const k = key(x);
+    for (const [p, bit] of phrases) if (k.includes(p)) out |= bit;
+    if (out === 3) break;
+  }
+  return out;
+}
+// The course's closings of this kind (closingsOf) that may join an answer of turn `at`: those of the scene's time of
+// day, where the scene names one (above). Made once per turn.
+const turnClosingsCache = new WeakMap();
+export function turnClosings(course, scene, at, kind) {
+  const base = closingsOf(course, kind);
+  const turn = scene?.turns?.[at];
+  if (kind !== 'all' || !turn || !base.targets.length) return base;
+  const sig = JSON.stringify([turn.accept || [], (scene.turns || []).map((tu) => tu.app || []), scene.role?.en || '', course.lang || '']);
+  const hit = turnClosingsCache.get(turn);
+  if (hit && hit.sig === sig && hit.base === base) return hit.group;
+  const lang = course.lang || '';
+  const role = ROLE_TIME.reduce((m, [re, bit]) => (re.test(scene.role?.en || '') ? m | bit : m), 0);
+  const when = role | timesOfDay([...groupsOf(course, scene, turn).flatMap((g) => g.targets), ...(scene.turns || []).flatMap((tu) => tu.app || [])], lang);
+  const targets = when === 1 || when === 2 ? base.targets.filter((x) => { const t = timesOfDay([x], lang); return !t || (t & when); }) : base.targets;
+  const group = targets.length === base.targets.length ? base : { index: -1, kind: 'closing', targets, anyNumber: false };
+  turnClosingsCache.set(turn, { sig, base, group });
+  return group;
+}
 // The phrases that have a line said again on an ordinary turn (repairTargets), as a group of their own: made once
 // per scene.
 const againCache = new WeakMap();
@@ -274,6 +319,34 @@ function againGroup(course, scene) {
   if (hit && hit.sig === sig) return hit.group;
   const group = { index: -1, kind: 'again', targets: repairTargets(course, scene), anyNumber: false };
   byCourse.set(key, { sig, group });
+  return group;
+}
+
+// Where one is from, said after one's name: a turn whose answers say both at once ("Je m'appelle Dani. Je suis
+// d'Israël.") takes them with more in between ("Bonjour madame, je suis Dani, un ami de Léa. Je suis d'Israël."): a
+// name answer of the turn joined to a sentence of those answers that says where one is from (the learner's own place
+// standing in), on the branch of the answers that say both (gradeTurn, joinedAnswer). A place is never a name, so
+// this is the one way such an answer is taken. → { index: -1, kind: 'place', of, targets } (of: the group that says
+// both), or null where no answer of the turn says both. Made once per turn.
+const OWN_PLACE_AT = /(^|[\s'’])(Tel Aviv|Israel|Israël|Israele)(?![\p{L}])/u;
+const placeCache = new WeakMap();
+export function placeGroup(course, scene, turn) {
+  if (!isObj(turn)) return null;
+  const groups = groupsOf(course, scene, turn);
+  const hit = placeCache.get(turn);
+  if (hit && hit.groups === groups) return hit.group;
+  let group = null;
+  const name = new RegExp(`\\b${STAND_IN}\\b`);
+  for (const g of groups) {
+    if (g.kind === 'repair') continue;
+    // (each sentence, or piece between commas, of an answer that says both, that says where one is from and no name;
+    // no lookbehind: older Safari cannot parse it)
+    const pieces = g.targets.filter((t) => name.test(t) && OWN_PLACE_AT.test(t))
+      .flatMap((t) => t.match(/[^.!?…,]+[.!?…,]*/gu) || []).map((x) => x.trim().replace(/,$/, '.'))
+      .filter((x) => OWN_PLACE_AT.test(x) && !name.test(x));
+    if (pieces.length) { group = { index: -1, kind: 'place', of: g.index, targets: [...new Set(pieces)], anyNumber: false }; break; }
+  }
+  placeCache.set(turn, { groups, group });
   return group;
 }
 
@@ -292,7 +365,7 @@ export function prepareTurn(course, scene, at) {
   const lang = course.lang || '';
   const groups = groupsOf(course, scene, turn);
   const kind = closingTurn(scene, at);
-  const closing = kind ? [closingsOf(course, kind)] : [];
+  const closing = kind ? [turnClosings(course, scene, at, kind)] : [];
   for (const g of [...groups, ...closing, ...(turn.repair ? [] : [againGroup(course, scene)])]) if (g.targets.length) keysOf(g, lang);
   return groups;
 }
@@ -317,30 +390,44 @@ export function closingTurn(scene, at) {
 //                                                         the answer it was taken for, to show it written right
 //   { ok: false, repeat: true, heard }                   asked for the line again (not on a repair turn)
 //   { ok: false, empty: true }                           nothing heard or typed
+//   { ok: false, near: true, heard, group, best, why }   a near miss (grade.js NEAR_MISS): an answer of the turn but
+//                                                         for a French elision ("Je suis de Israël."), or, typed, one
+//                                                         letter off in a word of the course ("J'adore le fromaje.") —
+//                                                         not right (a try is spent), but shown written right (best),
+//                                                         with why ({ code, en, he }: [[…]] marks the target language)
 //   { ok: false, heard }                                 not an answer to this turn
 // The learner's own name stands in for the course's in every group, and their own place for the stand-in places
 // Israel and Tel Aviv ("Und ich komme aus Haifa."); other places, names, numbers and times only in a slot group,
-// where the turn asks for one ("Ich fahre nach Hamburg." is no answer where the turn wants Berlin). Two answers joined in one breath ("Grazie e arrivederci!", "Grazie, altrettanto! Arrivederci!") are
-// right too: one of the turn's answers, and either another of them (on the same branch) or one of the course's
-// thanks, goodbyes and wishes — a goodbye or a wish only where the task takes leave or the scene can end, a plain
-// thanks also where the task asks for thanks, neither anywhere else (closingTurn); the branch is the first one's. sieve: false checks every answer in full (tests).
+// where the turn asks for one ("Ich fahre nach Hamburg." is no answer where the turn wants Berlin). A place said with
+// its "from" ("Je suis d'Israël.", "Soy de Haifa.") is never a name. Two answers joined in one breath ("Grazie e
+// arrivederci!", "Grazie, altrettanto! Arrivederci!") are right too: one of the turn's answers, and either another of
+// them (on the same branch) or one of the course's thanks, goodbyes and wishes — a goodbye or a wish only where the
+// task takes leave or the scene can end, a plain thanks also where the task asks for thanks, neither anywhere else
+// (closingTurn), and one that names a time of day only at the scene's time of day (turnClosings); the branch is the
+// first one's. sieve: false checks every answer in full (tests).
 export function gradeTurn(course, scene, at, input, { typed = false, sieve = true } = {}) {
   const turn = scene?.turns?.[at];
   if (!turn) return { ok: false, heard: '' };
   const lang = course.lang || '', lexicon = course.lexicon || null;
   const said = (typed ? [String(input ?? '')] : (Array.isArray(input) ? input : [input])).map((x) => String(x ?? '')).filter((x) => x.trim());
   if (!said.length) return { ok: false, empty: true, heard: '' };
+  // The first near miss of the turn's own groups, in their order (returned when nothing takes the answer).
+  let near = null;
   // (the answers that share too few words with what was said are not checked in full: grade.js sievePasses)
-  const test = (g, what, keys = sieve ? sieveInput(what, lang) : null) => {
+  // spoken: checked as heard (checkSpoken), or as written (checkTyped — a near miss looked for in what was heard is
+  // checked as written, with no slip forgiven); look: a near miss is noted.
+  const test = (g, what, keys = sieve ? sieveInput(what, lang) : null, { spoken = !typed, look = false } = {}) => {
     const need = keys ? keysOf(g, lang).keys : null;
     const targets = keys ? g.targets.filter((x, i) => sievePasses(need[i], keys)) : g.targets;
     if (!targets.length) return null;
     const list = keys ? formsFor(g, targets, lang, keys) : answerForms(targets, lang);
     if (!list.length) return null;
     const opts = { anyNumber: g.anyNumber, ownName: true, slots: g.kind === 'slot' ? true : 'own' };
-    if (typed) {
-      const r = checkTyped(what[0], list, { lang, lexicon, typos: true, ...opts });
-      return r.result === 'wrong' ? null : { heard: what[0], verdict: r.result, note: r.note || null, best: r.best || '' };
+    if (!spoken) {
+      const r = checkTyped(what[0], list, { lang, lexicon, typos: typed, ...opts });
+      if (r.result !== 'wrong') return { heard: what[0], verdict: r.result, note: r.note || null, best: asTyped(r.best || '', what[0]) };
+      if (look && !near && r.why && NEAR_MISS.has(r.why.code)) near = { heard: what[0], group: g.index, best: asTyped(r.best || '', what[0]), why: { code: r.why.code, en: r.why.en, he: r.why.he } };
+      return null;
     }
     const r = checkSpoken(what, list, lang, lexicon, opts);
     return r.ok ? { heard: r.heard, verdict: 'ok', note: null, best: '' } : null;
@@ -348,23 +435,48 @@ export function gradeTurn(course, scene, at, input, { typed = false, sieve = tru
   const groups = groupsOf(course, scene, turn).filter((g) => g.targets.length);
   const whole = sieve ? sieveInput(said, lang) : null;
   for (const g of groups) {
-    const r = test(g, said, whole);
+    const r = test(g, said, whole, { look: true });
     if (r) return { ok: true, group: g.index, ...r, repair: g.kind === 'repair' };
   }
   if (!turn.repair) {
     const again = againGroup(course, scene);
     if (again.targets.length && test(again, said, whole)) return { ok: false, repeat: true, heard: said[0] };
   }
-  const joined = joinedAnswer(course, turn, groups, said, test, closingTurn(scene, at));
+  const kind = closingTurn(scene, at);
+  const joined = joinedAnswer(course, scene, turn, groups, said, test, kind ? turnClosings(course, scene, at, kind) : null);
   if (joined) return joined;
+  // (heard: only an elision can be a near miss — a recogniser writes real words — and only where what was heard has a
+  // word that could lose its vowel, or one that lost it before a consonant: each guess checked as written)
+  if (!typed && !near && lang.startsWith('fr') && said.some((x) => ELIDABLE_FR.test(` ${words(x, lang)} `))) {
+    for (const g of groups) {
+      for (const x of said) if (!near) test(g, [x], whole, { spoken: false, look: true });
+      if (near) break;
+    }
+  }
+  if (near) return { ok: false, near: true, ...near };
   return { ok: false, heard: said[0] };
 }
+// The answer an answer was taken for, as the learner wrote theirs: with a capital first where they wrote one, and the
+// stop, mark or comma they ended with ("sí, tengo dos hermanos", a listed answer after its yes, shown as "Sí, tengo dos
+// hermanos."): the learner's own sentence with only the slip put right.
+function asTyped(best, typed) {
+  if (!best) return best;
+  let out = best;
+  if (/^[^\p{L}]*\p{Lu}/u.test(typed)) out = out.replace(/^([^\p{L}]*)(\p{Ll})/u, (m, pre, ch) => pre + ch.toLocaleUpperCase());
+  const end = /\s*[.!?…,;:]+$/u.exec(String(typed).trim());
+  if (end && !/[»"”]$/u.test(out.trim())) out = out.trim().replace(/\s*[.!?…,;:]+$/u, '') + end[0];
+  return out;
+}
+// (a French word that loses its vowel before a vowel or an h, before one — si before il; or an elided word before a
+// consonant: as words(…) writes them, with a space on each side)
+const ELIDABLE_FR = / (de|le|la|je|me|te|se|ne|que|ce) [aeiouyàâäéèêëîïôöûüœæh]| si ils? | (d|l|j|m|t|s|n|qu|c) [bcçdfgjklmnpqrstvwxz]/u;
 
 // Two answers in one utterance (gradeTurn): cut once — at a word boundary (a comma or a stop goes with the word
 // before it), or at the language's "and", which goes — into two parts that each take an answer. One part takes an
 // answer of the turn, and the other another answer of the turn on the same branch, or one of the course's thanks,
-// goodbyes and wishes (closingsOf) of the kind the turn takes (closings: closingTurn). Each part is graded once.
-function joinedAnswer(course, turn, groups, said, test, closings = null) {
+// goodbyes and wishes of the kind the turn takes, at the scene's time of day (closing: turnClosings) — or, after a
+// name, where one is from (placeGroup). Each part is graded once.
+function joinedAnswer(course, scene, turn, groups, said, test, closing = null) {
   const lang = course.lang || '';
   const and = new Set((AND[lang.slice(0, 2)] || []).map((w) => fold(w, lang)));
   // (a "no" that opens the utterance with no pause after it, a comma or a stop — and a recogniser writes none — is
@@ -372,13 +484,14 @@ function joinedAnswer(course, turn, groups, said, test, closings = null) {
   // answerForms). So there is no cut right after it; a part that opens with it is graded as any answer is:
   // "no gracias | adiós" said is two answers.)
   const no = new Set(noWords(lang).map((w) => fold(w, lang)));
-  const closing = closings ? closingsOf(course, closings) : { index: -1, kind: 'closing', targets: [] };
+  closing ||= { index: -1, kind: 'closing', targets: [] };
+  const place = placeGroup(course, scene, turn);
   const cache = new Map();
   // → { g, r } for the turn's group (or the closings: g.index -1) that takes this part, or null
   const take = (text) => {
     if (cache.has(text)) return cache.get(text);
     let hit = null;
-    for (const g of [...groups, closing]) {
+    for (const g of [...groups, closing, ...(place ? [place] : [])]) {
       if (!g.targets.length) continue;
       const r = test(g, [text]);
       if (r) { hit = { g, r }; break; }
@@ -395,6 +508,8 @@ function joinedAnswer(course, turn, groups, said, test, closings = null) {
     const bareNo = no.has(first) && !/[,.!?;:…—–]$/.test(toks[0]);
     for (let k = 1; k < toks.length; k++) {
       if (k === 1 && bareNo) continue;
+      // (never inside a place of two words: "de Tel | Aviv" is no name after a place)
+      if (knownPlace(fold(words(toks[k - 1], lang), lang)) && knownPlace(fold(words(toks[k], lang), lang))) continue;
       cuts.push([toks.slice(0, k).join(' '), toks.slice(k).join(' ')]);
       const w = fold(words(toks[k], lang), lang);
       if (and.has(w) && k + 1 < toks.length) cuts.push([toks.slice(0, k).join(' '), toks.slice(k + 1).join(' ')]);
@@ -411,9 +526,13 @@ function joinedAnswer(course, turn, groups, said, test, closings = null) {
       const turnA = a.g.index >= 0, turnB = b.g.index >= 0;
       if (!turnA && !turnB) continue;
       if (turnA && turnB && branch(a.g) !== branch(b.g)) continue;
-      const g = turnA ? a.g : b.g;
+      // (a name and where one is from: the branch of the answers that say both)
+      const both = [a.g, b.g].some((x) => x.kind === 'place') ? groups.find((x) => x.index === place.of) : null;
+      const g = both || (turnA ? a.g : b.g);
       const verdict = [a.r.verdict, b.r.verdict].find((v) => v && v !== 'ok') || 'ok';
-      const best = verdict === 'ok' ? '' : `${a.r.best || left} ${b.r.best || right}`;
+      // (written right: the part with a slip put right, the other as it was said)
+      const part = (p, text) => (p.r.verdict !== 'ok' && p.r.best ? p.r.best : text);
+      const best = verdict === 'ok' ? '' : `${part(a, left)} ${part(b, right)}`;
       return { ok: true, group: g.index, heard: one, verdict, note: a.r.note || b.r.note || null, best, repair: g.kind === 'repair', joined: true };
     }
   }
