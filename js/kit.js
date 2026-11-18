@@ -140,10 +140,13 @@ export function goalUnits(course, cs) {
 // engine (unitOrder) still teaches the old order, and the units added for the scenes come dozens of units late. The
 // app brings it up to date when the course is opened (js/app.js); the trip estimate kept with the goal goes too (it
 // was worked out on the old order, and its key does not name the track). Units the learner moved to the front
-// ("Learn this unit next", cs.ext.next) stay in front of it. Without a goal or such a unit nothing changes.
-// → true when cs changed (the caller saves).
+// ("Learn this unit next", cs.ext.next) stay in front of it. An order left with neither a goal nor such a unit goes
+// (the course's own order): only those two make one, and a course started again (js/checkpoint.js resetCourse)
+// keeps the order but not the picks that made it, so without a goal the units once moved would stay in front for
+// good, with nothing on the course map to say so or to put them back. Without a goal, a pick or a stored order
+// nothing changes. → true when cs changed (the caller saves).
 export function syncTrack(course, cs) {
-  if (!course || (!cs?.ext?.goal?.kind && !nextPicks(course, cs).length)) return false;
+  if (!course || !cs) return false;
   const track = orderOf(course, cs);
   const same = track
     ? Array.isArray(cs.track) && cs.track.length === track.length && cs.track.every((id, k) => id === track[k])
@@ -151,7 +154,7 @@ export function syncTrack(course, cs) {
   if (same) return false;
   if (track) cs.track = track;
   else delete cs.track;
-  if (cs.ext.goal) delete cs.ext.goal.est;
+  if (cs.ext?.goal) delete cs.ext.goal.est;
   return true;
 }
 
@@ -182,7 +185,9 @@ export function trackProgress(course, cs, units) {
 // unit is. Asking for every word the course's order knows would bring most of the course along (German, from the
 // start: 657 units moved over its 40 units, against 392; a unit of the second half comes with 9 to 20 now).
 export const NEXT_SAYS = 0.85, NEXT_TALK = 0.9;
-// Picks kept (the newest first); an older one past this many has long been taught.
+// Picks kept (the newest first). Past this many, a pick that moves nothing the learner sees goes first (its unit met
+// in full, or gone from the course), and only then the oldest: its unit goes back to its place, and the course map
+// says so when it happens (js/views/course.js).
 export const NEXT_MAX = 12;
 
 const wordIndexes = new WeakMap();
@@ -322,14 +327,22 @@ export function nextPlan(course, cs, id) {
 }
 
 // Moves unit `id` (and what it builds on) to the front: a pick saved in cs.ext.next, cs.track made again. A pick of
-// the same unit before is replaced. The trip estimate kept with the goal goes (it was worked out on the old order).
+// the same unit before is replaced; past NEXT_MAX picks, one that moves nothing any more goes before the oldest.
+// The trip estimate kept with the goal goes (it was worked out on the old order).
 // → the pick (to undo with), or null when there is nothing to move.
 export function learnNext(course, cs, id, { now = Date.now() } = {}) {
   const plan = nextPlan(course, cs, id);
   if (!plan || plan.already) return null;
   const pick = { u: id, units: plan.units, ts: now };
   const ext = (cs.ext ||= {});
-  ext.next = [pick, ...(Array.isArray(ext.next) ? ext.next : []).filter((p) => p?.u !== id)].slice(0, NEXT_MAX);
+  const list = [pick, ...(Array.isArray(ext.next) ? ext.next : []).filter((p) => p?.u !== id)];
+  while (list.length > NEXT_MAX) {
+    // the oldest pick whose unit is met in full or gone (never the new one); none: the oldest of all
+    let k = list.length - 1;
+    while (k > 0 && course.unitById[list[k]?.u] && !unitMet(course, cs, list[k].u)) k--;
+    list.splice(k > 0 ? k : list.length - 1, 1);
+  }
+  ext.next = list;
   applyOrder(course, cs);
   return pick;
 }

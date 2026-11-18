@@ -3,7 +3,8 @@
 //     prepared as a travel unit — its sentences and its conversation measured as tools/known.mjs measures;
 //   · learnNext / undoNext: the unit and what it needs move to the front of the learner's order (cs.track), the
 //     goal's track follows, the session's new items come from them, and one step puts it all back; with the travel and
-//     the moving-there tracks, a goal changed afterwards, saved states of daber-41/42 and the store's repair;
+//     the moving-there tracks, a goal changed afterwards, saved states of daber-41/42 and the store's repair; a course
+//     started again without a goal goes back to the course's order; past NEXT_MAX picks, one that moves nothing goes first;
 //   · the "live" goal: offered where a course has the track (the catalogue's entry too), chosen as travel is, its
 //     units picked for living there and every unit their words need before them, its scenes, its estimate;
 //   · the strings, English and Hebrew.
@@ -171,6 +172,48 @@ test('learnNext: nothing to move for the unit taught now, a unit met, the litera
   assert.equal(many.ext.next.length, K.NEXT_MAX);
 });
 
+test('learnNext past NEXT_MAX picks: one that moves nothing any more goes first, a unit still to learn keeps its place in front', () => {
+  // (the review's case: de38 asked for first, then twelve more; one of the older picks' units met meanwhile)
+  const cs = blank(de);
+  const first = K.learnNext(de, cs, 'de38', { now: NOW });
+  const at = (id) => unitOrder(de, cs).map((u) => u.id).indexOf(id);
+  const place = at('de38');
+  assert.ok(place < first.units.length, 'de38 in front');
+  const more = de.units.slice(20, 37).map((u) => u.id).filter((id) => id !== 'de38');
+  let k = 0;
+  for (const id of more) {
+    if (cs.ext.next.length >= K.NEXT_MAX) break;
+    K.learnNext(de, cs, id, { now: NOW + ++k });
+  }
+  assert.equal(cs.ext.next.length, K.NEXT_MAX);
+  assert.equal(cs.ext.next.at(-1).u, 'de38', 'the oldest pick');
+  // one of the newer picks' units met in full: the thirteenth pick drops it, not de38
+  const metId = cs.ext.next[3].u;
+  metIn(de, [metId], cs);
+  const extra = more.find((id) => !cs.ext.next.some((p) => p.u === id) && !K.unitMet(de, cs, id) && K.nextPlan(de, cs, id) && !K.nextPlan(de, cs, id).already);
+  assert.ok(extra, 'a thirteenth unit to ask for');
+  assert.ok(K.learnNext(de, cs, extra, { now: NOW + 100 }));
+  assert.equal(cs.ext.next.length, K.NEXT_MAX);
+  assert.equal(cs.ext.next[0].u, extra);
+  assert.ok(!cs.ext.next.some((p) => p.u === metId), `the pick of ${metId}, met, goes`);
+  assert.ok(K.pickOf(de, cs, 'de38'), 'de38 is still moved forward (tag, "Put it back")');
+  assert.ok(at('de38') < cs.track.length, 'and still in the order in front');
+  // a unit gone from the course (a later build) goes before a unit still to learn too
+  cs.ext.next.splice(5, 0, { u: 'de99', units: ['de99'], ts: NOW - 1 });
+  cs.ext.next.length = K.NEXT_MAX;
+  const keep = cs.ext.next.map((p) => p.u).filter((u) => u !== 'de99');
+  const extra2 = de.units.map((u) => u.id).find((id) => !cs.ext.next.some((p) => p.u === id) && K.nextPlan(de, cs, id) && !K.nextPlan(de, cs, id).already);
+  assert.ok(K.learnNext(de, cs, extra2, { now: NOW + 101 }));
+  assert.deepEqual(cs.ext.next.map((p) => p.u), [extra2, ...keep]);
+  // every pick still to learn: the oldest goes (its unit back in its place; the course map says so)
+  const oldest = cs.ext.next.at(-1).u;
+  const extra3 = de.units.map((u) => u.id).find((id) => !cs.ext.next.some((p) => p.u === id) && K.nextPlan(de, cs, id) && !K.nextPlan(de, cs, id).already);
+  assert.ok(K.learnNext(de, cs, extra3, { now: NOW + 102 }));
+  assert.equal(cs.ext.next.length, K.NEXT_MAX);
+  assert.ok(!cs.ext.next.some((p) => p.u === oldest), 'the oldest pick goes');
+  assert.equal(K.pickOf(de, cs, oldest), null);
+});
+
 test('learnNext with a goal: the travel and moving-there tracks follow the moved units; a goal chosen later keeps them', () => {
   for (const goal of ['travel', 'live']) {
     const cs = blank(de);
@@ -255,6 +298,25 @@ test('cleanNext: the store repairs cs.ext.next; a course started again forgets t
   assert.equal(s2.courses.de.ext.next, undefined);
   assert.equal(K.syncTrack(de, s2.courses.de), true);
   assert.deepEqual(s2.courses.de.track, TRACKS.de.live);
+  // started again without a goal: the moved units do not stay in front (the order left behind goes: the course's)
+  const s3 = { courses: { de: blank(de) }, days: {}, log: [], ext: {} };
+  K.learnNext(de, s3.courses.de, 'de30', { now: NOW });
+  assert.ok(s3.courses.de.track.length > 1);
+  resetCourse(s3, 'de', NOW);
+  assert.equal(s3.courses.de.ext.next, undefined);
+  assert.equal(K.syncTrack(de, s3.courses.de), true);
+  assert.equal(Object.prototype.hasOwnProperty.call(s3.courses.de, 'track'), false);
+  assert.deepEqual(unitOrder(de, s3.courses.de).map((u) => u.id), de.units.map((u) => u.id));
+  assert.equal(K.activePick(de, s3.courses.de), null);
+  assert.equal(K.syncTrack(de, s3.courses.de), false, 'once');
+  // the same through the store (a reload after "Start again"): the order goes, the state is saved without it
+  const s4 = { v: 1, ui: 'en', onboarded: true, course: 'de', courses: { de: blank(de) }, days: {}, log: [], ext: {} };
+  K.learnNext(de, s4.courses.de, 'de24', { now: NOW });
+  resetCourse(s4, 'de', NOW);
+  const back = sanitize(JSON.parse(JSON.stringify(s4))).courses.de;
+  assert.ok(Array.isArray(back.track) && back.ext.next === undefined, 'the store keeps the order left behind');
+  assert.equal(K.syncTrack(de, back), true);
+  assert.equal(back.track, undefined);
 });
 
 test('unitNumbers: unit numbers as the map shows them, runs joined', () => {
@@ -353,7 +415,7 @@ test('live goal: the estimate runs the track (no date: when, at the learner\'s d
 
 // ── strings ─────────────────────────────────────────────────────────────────────────────────────────────
 test('strings: every new key in English and Hebrew, with the same placeholders, none taken twice', () => {
-  const keys = Object.keys(meStrings).filter((k) => /^nx|^gl_live|_live$/.test(k));
+  const keys = Object.keys(meStrings).filter((k) => /^nx|^gl_live|_live$|^glUsualNext$|^glTrackNext/.test(k));
   assert.ok(keys.length >= 20, keys.join(' '));
   const vars = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
   for (const k of keys) {
@@ -363,7 +425,8 @@ test('strings: every new key in English and Hebrew, with the same placeholders, 
     assert.equal(vars(en), vars(he), `${k}: placeholders`);
     assert.deepEqual(STRINGS[k], meStrings[k], `${k}: served by t()`);
   }
-  for (const k of ['glUnits', 'glAllMet', 'glNoDate', 'glNoDateYear']) assert.equal(vars(STRINGS[k + '_live'][0]), vars(STRINGS[k][0]), `${k}_live: the travel line's placeholders`);
+  for (const k of ['glUnits', 'glAllMet', 'glNoDate', 'glNoDateYear', 'glTrackNext']) assert.equal(vars(STRINGS[k + '_live'][0]), vars(STRINGS[k][0]), `${k}_live: the travel line's placeholders`);
   for (const n of ['0', '1', 'N']) for (const k of ['nxWhy', 'nxMoved', 'nxHeadSub']) assert.ok(STRINGS[k + n], k + n);
+  for (const k of ['nxDoneBack', 'glUsualNext', 'glTrackNext', 'glTrackNext_live']) assert.ok(keys.includes(k), k);
   assert.deepEqual(DUPLICATES.filter((d) => d.startsWith('me:')), []);
 });

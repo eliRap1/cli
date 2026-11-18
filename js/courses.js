@@ -92,9 +92,10 @@ export function otherGender(courseId, text, real = () => true) {
 }
 
 // A drill whose answer speaks of the speaker and is right in both genders (fr03 "Say it about yourself": "Je suis très
-// content." and "…contente."): its answer as a man and as a woman says it, so that each learner is shown their own
-// (js/views/session.js drillModel). From the data's toF (the answer as a woman says it, where `to` is a man's) or toM
-// (the other way round), or else the other gender's form (otherGender) where the drill's alternatives hold it —
+// content." and "…contente."), or a conversation line of that kind (pt03:~3 "Tô cansado, Ana."): its answer as a man
+// and as a woman says it, so that each learner is shown their own (js/views/session.js drillModel). From the data's
+// toF (the answer as a woman says it, where `to` is a man's) or toM (the other way round), or else the other gender's
+// form (otherGender) where the drill's alternatives hold it —
 // written as they write it. Not a drill that asks for one gender ("Say it as a woman": its alternatives do not hold
 // the other). → { m, f } or null. courseId: a course id or a language; lang: the course's BCP-47 tag (normalize).
 const WOMAN_ENDING = { fr: /e$/, ru: /а$/, es: /a$/, it: /a$/, pt: /a$/ };
@@ -875,6 +876,10 @@ export function buildCourse(raw, extra = {}) {
       };
       // The gap word: the longest word that is no name or place (gapWord).
       item.c = gapWord(l.t, course.names, raw.lang);
+      // gt: the line as a man and as a woman says it, where it speaks of the speaker in either and its other wordings
+      // hold both ("Tô cansado…" / "Tô cansada…"): said from its meaning, the answer screen shows the learner's own
+      // (js/views/session.js drillModel), as for a drill.
+      item.gt = drillGenders(lid, { to: l.t, alt: item.alt }, raw.lang);
       for (const s of [l.t, ...listed]) wordsOf(s, raw.lang).split(' ').forEach((w) => w && course.lexicon.add(w));
       unit.transfer.push(item);
       course.transfer.push(item);

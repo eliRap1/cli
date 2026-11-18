@@ -3,7 +3,10 @@
 //     learner's own gender: a woman accepted with "contente" is shown, played and hinted "contente", also when she
 //     wrote the man's form or gave up; a man sees "content"; a learner with no gender the form they gave; the contrast
 //     card before a leech's next showing compares with her own form too;
-//   · a practised conversation line prompted to a woman in the feminine (its hf: pt03:~3 "אני עייפה"), in Hebrew;
+//   · a practised conversation line prompted to a woman in the feminine (its hf: pt03:~3 "אני עייפה"), in Hebrew; her
+//     answer "Tô cansada…" shown, played and compared as hers, as for a drill; a slip in the man's form of a drill
+//     compared with hers; a line whose Hebrew is a woman's (es39:~1, no hm yet) answered by a man in Hebrew shown as
+//     he gave it, never against the prompt — in English his own;
 //   · no "null" on screen, no sideways scrolling at phone width.
 //   BASE=http://localhost:8093/ node tests/r3-pipeline.e2e.cjs [screenshot-folder]
 const { chromium } = require('playwright');
@@ -142,6 +145,12 @@ async function drills(browser) {
   r = await drill(page, 'Je suis très heureuse.');
   check(/\bbad\b/.test(r.cls) && r.answer.replace(/\s+/g, ' ').startsWith(HERS), `a woman's wrong answer is compared with "${r.answer}"`);
 
+  // a slip in the man's form (a typo): the answer row is her form, the one played
+  await seed(page, { gender: 'f', cards: [DRILL] });
+  r = await drill(page, 'Je suis très contnt.');
+  check(r.answer.replace(/\s+/g, ' ').startsWith(HERS) && !r.answer.includes(HIS), `a woman's typo in "content" is compared with "${r.answer}"`);
+  check(r.spoken.includes(HERS) && !r.spoken.includes(HIS), 'a woman\'s typo: the answer said aloud is not hers: ' + JSON.stringify(r.spoken));
+
   // the contrast card before a leech's next showing (four lapses and a miss): her form
   await seed(page, { gender: 'f', cards: [DRILL], lapses: 5, miss: 'Je suis content' });
   await nav(page, '#/session?mode=custom&ids=' + encodeURIComponent(`${DRILL}|p`));
@@ -179,11 +188,65 @@ async function hebrewLine(browser) {
   await ctx.close();
 }
 
+// A conversation line said from its meaning (produce: write, microphone off), answered. → what the answer screen shows
+async function answerLine(page, id, typed) {
+  await nav(page, '#/session?mode=custom&ids=' + encodeURIComponent(`${id}|p`));
+  await page.locator('.s-body .prompt input.answer, .s-body input.answer').first().waitFor();
+  await page.evaluate(() => { window.__spoken = []; });
+  await page.locator('input.answer').fill(typed);
+  await page.locator('.s-foot .btn.primary').click();
+  await page.locator('.fb').waitFor();
+  await page.waitForTimeout(120);
+  return {
+    cls: await page.locator('.fb').getAttribute('class'),
+    answer: (await page.locator('.fb .fb-answer').innerText()).replace(/\s+/g, ' ').trim(),
+    spoken: await page.evaluate(() => window.__spoken.slice()),
+  };
+}
+
+// A line said as the learner's own, answered in their gender: the answer screen agrees with the prompt and the answer.
+async function lineAnswers(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`line pageerror: ${e.message}`));
+  await page.addInitScript(fakes);
+  await page.goto(base);
+  const HIS = 'Tô cansado, Ana. Muito cansado.', HERS = 'Tô cansada, Ana. Muito cansada.';
+  for (const ui of ['he', 'en']) {
+    // a woman (prompted "אני עייפה" in Hebrew): "cansada" is right, and shown, said and compared as hers
+    await seed(page, { ui, course: 'pt', units: 10, gender: 'f', cards: ['pt03:~3'] });
+    let r = await answerLine(page, 'pt03:~3', HERS);
+    check(/\bok\b/.test(r.cls) && r.answer.startsWith(HERS), `${ui}: a woman's "${HERS}" is shown "${r.answer}" (${r.cls})`);
+    check(r.spoken.includes(HERS) && !r.spoken.includes(HIS), `${ui}: the line said aloud to a woman is not hers: ` + JSON.stringify(r.spoken));
+    await screen(page, `line answer, woman, ${ui}`);
+    if (ui === 'he') await shot(page, 'r3b-4-line-answer-woman');
+    // …a wrong answer compared with her form
+    await seed(page, { ui, course: 'pt', units: 10, gender: 'f', cards: ['pt03:~3'] });
+    r = await answerLine(page, 'pt03:~3', 'Tô cansada, Ana. Muito feliz.');
+    check(/\bbad\b/.test(r.cls) && r.answer.startsWith(HERS), `${ui}: a woman's wrong answer is compared with "${r.answer}"`);
+    // a man: his own
+    await seed(page, { ui, course: 'pt', units: 10, gender: 'm', cards: ['pt03:~3'] });
+    r = await answerLine(page, 'pt03:~3', HIS);
+    check(/\bok\b/.test(r.cls) && r.answer.startsWith(HIS), `${ui}: a man is shown "${r.answer}"`);
+  }
+  // es39:~1, Marta's "אני מאוד עייפה" (no hm yet): a man in Hebrew who answers as the prompt asks sees it as he gave it;
+  // in English ("I'm very tired") his own form
+  const CANSADA = 'Hoy no me apetece. Estoy muy cansada.', CANSADO = 'Hoy no me apetece. Estoy muy cansado.';
+  await seed(page, { ui: 'he', course: 'es', units: 40, gender: 'm', cards: ['es39:~1'] });
+  let r = await answerLine(page, 'es39:~1', CANSADA);
+  check(/\bok\b/.test(r.cls) && r.answer.startsWith(CANSADA), `he: a man answering the feminine prompt is shown "${r.answer}"`);
+  await seed(page, { ui: 'en', course: 'es', units: 40, gender: 'm', cards: ['es39:~1'] });
+  r = await answerLine(page, 'es39:~1', CANSADA);
+  check(/\bok\b/.test(r.cls) && r.answer.startsWith(CANSADO), `en: a man is shown "${r.answer}"`);
+  await ctx.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
     await drills(browser);
     await hebrewLine(browser);
+    await lineAnswers(browser);
   } finally {
     await browser.close();
   }

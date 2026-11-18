@@ -130,7 +130,9 @@ test('goal: a track saved by an older build becomes this build\'s (syncTrack): t
   const row = (cs) => K.tripPlan({ course: es, cs, minutes: 10, now: NOW }).mine;
   assert.deepEqual(row(old), row(chosen));
   assert.ok(row(old).doneAt, 'ten minutes a day covers the track');
-  // a goal without a track keeps the course order (a stored order goes); no goal: nothing is touched
+  // a goal without a track keeps the course order (a stored order goes); no goal and no unit moved forward (R3-C,
+  // "Learn this unit next"): a stored order goes too — only a goal or a pick makes one, and a course started again
+  // keeps the order without the picks that made it (tests/r3-next.test.mjs); nothing stored: nothing is touched
   const social = blank(es);
   K.setGoal(es, social, 'social', { now: NOW });
   social.track = DABER41.slice();
@@ -139,8 +141,10 @@ test('goal: a track saved by an older build becomes this build\'s (syncTrack): t
   assert.equal(K.syncTrack(es, social), false);
   const none = blank(es);
   none.track = DABER41.slice();
+  assert.equal(K.syncTrack(es, none), true);
+  assert.equal(Object.prototype.hasOwnProperty.call(none, 'track'), false);
   assert.equal(K.syncTrack(es, none), false);
-  assert.deepEqual(none.track, DABER41);
+  assert.equal(K.syncTrack(es, blank(es)), false);
   assert.equal(K.syncTrack(es, undefined), false);
   // every course with a travel track: an emptied or reordered stored track comes back whole
   for (const id of ['de', 'fr', 'it', 'pt']) {

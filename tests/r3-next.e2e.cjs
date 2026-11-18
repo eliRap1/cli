@@ -2,6 +2,8 @@
 //   · the course map, in an open unit: the action, its one line (what moves, the units it builds on), done by keyboard;
 //     then the unit tagged and the line at the top of the list, the focus on the way back, and the session's first
 //     new item taken from the units moved; "Put it back" from the top of the list returns the course's order;
+//   · the goal screen with a unit moved forward names it, whatever the goal; "Start again" without a goal leaves
+//     no unit in front; past the most picks kept, the toast says which unit went back to its place;
 //   · a travel goal saved by daber-41 (tests/fixtures/state-daber-41-trip.json): a unit moved in front of this
 //     build's travel track, kept across a reload, the goal untouched, then put back;
 //   · the onboarding of German (the course loaded only once picked): "Moving there" among the goals, chosen as a trip
@@ -162,6 +164,58 @@ async function reachIntro(page, max = 40) {
   check(!(await page.locator('.nx-head').count()), 'the top of the list still names the unit');
   check(await page.locator('#toast').innerText() === 'Unit 30 is back in its place.', 'toast after putting back: ' + await page.locator('#toast').innerText());
   check(/nx-btn.*\|Learn this unit next$/.test(await focusIs(page)), 'focus after putting back: ' + await focusIs(page));
+
+  // ── 1b. The goal screen names the unit moved forward, whatever the goal (never "nothing moves") ──
+  const de30pick = { u: 'de30', units: plan.units, ts: Date.now() };
+  await seed(page, { course: 'de', units: first10, csExt: { next: [de30pick] } });
+  cs = await stored(page, 'de');
+  check(JSON.stringify(cs.track) === JSON.stringify(plan.units), 'a saved pick without its order: the order is not made again on opening: ' + JSON.stringify(cs.track));
+  await go(page, 'goal');
+  await page.locator('.gl-page').waitFor();
+  const usualNext = "The usual order of the course, after unit 30, At the doctor's, which you moved to the front.";
+  for (const g of ['social', 'work', 'none']) {
+    await page.locator(`.gl-opt[data-goal="${g}"]`).click();
+    await page.waitForTimeout(120);
+    const said = (await page.locator('.gl-body').innerText()).trim();
+    check(said === usualNext, `#/goal ${g} with a unit moved: ` + JSON.stringify(said));
+  }
+  cs = await stored(page, 'de');
+  check(cs.ext.goal?.kind === 'none' && cs.track?.[cs.track.length - 1] === 'de30', 'the goal changed: the moved units stay the order: ' + JSON.stringify(cs.track));
+  await page.locator('.gl-opt[data-goal="travel"]').click();
+  await page.locator('.gl-next').waitFor();
+  check(await page.locator('.gl-next').innerText() === "Before the travel units: unit 30, At the doctor's, which you moved to the front.", '#/goal travel with a unit moved: ' + await page.locator('.gl-next').innerText());
+  check(/^Travel units met: \d+ of \d+$/.test(await page.locator('.gl-track .me-k').innerText()), '#/goal travel: the track line: ' + await page.locator('.gl-track .me-k').innerText());
+  await page.locator('.gl-opt[data-goal="live"]').click();
+  await page.locator('.gl-next').waitFor();
+  check(await page.locator('.gl-next').innerText() === "Before the units for living there: unit 30, At the doctor's, which you moved to the front.", '#/goal live with a unit moved: ' + await page.locator('.gl-next').innerText());
+  await shot(page, 'r3c-1b-goal');
+  await axe(page, 'goal screen, moved');
+
+  // ── 1c. "Start again" without a goal: the units once moved do not stay in front ──
+  await seed(page, { course: 'de', units: first10, csExt: { next: [de30pick] } });
+  await go(page, 'settings');
+  await page.locator('.cr-btns button', { hasText: 'Start again' }).click();
+  await page.locator('.cr-confirm button', { hasText: 'Start German again' }).click();
+  await page.waitForTimeout(200);
+  cs = await stored(page, 'de');
+  check(!Object.keys(cs.intro).length && !cs.ext.next && !('track' in cs), 'started again without a goal: the moved order stays: ' + JSON.stringify({ next: cs.ext.next, track: cs.track }));
+  await go(page, 'course');
+  await page.locator('details.unit.current').waitFor();
+  check(!(await page.locator('.nx-head, .nx-tag, .nx-undo').count()), 'started again: the map still shows a unit moved');
+  check(await page.locator('details.unit.current').getAttribute('data-unit') === 'de01', 'started again: the unit taught is not the first: ' + await page.locator('details.unit.current').getAttribute('data-unit'));
+
+  // ── 1d. Past the most picks kept: the oldest unit still to learn goes back, and the toast says so ──
+  const twelve = await page.evaluate(async () => (await (await import('./js/courses.js')).loadAll()).COURSES.de.units.slice(16, 28).map((u) => ({ id: u.id, n: u.index + 1 })));
+  const now0 = Date.now();
+  await seed(page, { course: 'de', units: first10, csExt: { next: twelve.map((u, k) => ({ u: u.id, units: [u.id], ts: now0 - k })) } }); // (the newest first)
+  await go(page, 'course?unit=de30');
+  await page.locator('[data-unit="de30"] .nx-btn').click();
+  await page.locator('[data-unit="de30"] .nx-undo').waitFor();
+  const oldest = twelve[twelve.length - 1];
+  check(await page.locator('#toast').innerText() === `Unit 30 moved to the front. Unit ${oldest.n} is back in its place: at most 12 units you moved stay in front.`, 'toast past the most picks: ' + await page.locator('#toast').innerText());
+  cs = await stored(page, 'de');
+  check(cs.ext.next.length === 12 && cs.ext.next[0].u === 'de30' && !cs.ext.next.some((p) => p.u === oldest.id), 'past the most picks: ' + JSON.stringify(cs.ext.next.map((p) => p.u)));
+  check(!(await page.locator(`[data-unit="${oldest.id}"] .nx-tag`).count()), 'the unit put back is still tagged');
 
   // ── 2. A travel goal saved by daber-41: a unit moved in front of this build's track ──
   await page.evaluate((s) => localStorage.setItem('daber.v1', s), TRIP41);

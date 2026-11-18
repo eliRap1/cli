@@ -11,7 +11,7 @@ import { t } from '../i18n.js';
 import { state, save, courseState } from '../store.js';
 import { COURSES } from '../courses.js';
 import { markKnown, storyUnlocked, placementRows, unitOrder } from '../engine.js';
-import { nextPlan, learnNext, undoNext, pickOf, activePick, unitNumbers, unitMet } from '../kit.js';
+import { nextPlan, learnNext, undoNext, pickOf, activePick, unitNumbers, unitMet, nextPicks, NEXT_MAX } from '../kit.js';
 import { itemStrength } from './progress.js';
 import { readingLink } from './reading.js';
 import { referenceView } from './reference.js';
@@ -55,9 +55,13 @@ export function courseView({ unit: focus, tab = 'units', q = '', topic = '' } = 
     document.querySelector(`[data-unit="${unit.id}"] ${sel}`)?.focus();
   };
   function moveUp(unit) {
+    // (past NEXT_MAX picks the oldest may go while its unit is still to learn: it goes back to its place, said here)
+    const waiting = nextPicks(course, cs).filter((p) => !unitMet(course, cs, p.u)).map((p) => p.u);
     if (!learnNext(course, cs, unit.id)) return;
     save();
-    toast(t('nxDone', { n: unit.index + 1 }));
+    const kept = new Set(nextPicks(course, cs).map((p) => p.u));
+    const back = waiting.find((u) => u !== unit.id && !kept.has(u));
+    toast(back ? t('nxDoneBack', { n: unit.index + 1, m: course.unitById[back].index + 1, max: NEXT_MAX }) : t('nxDone', { n: unit.index + 1 }));
     redraw(unit, '.nx-undo');
   }
   function putBack(unit, pick) {

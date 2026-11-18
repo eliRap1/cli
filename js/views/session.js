@@ -163,22 +163,49 @@ export function modelsFor(models, me = {}) {
   return mine.length ? mine : list;
 }
 
+// The exercises where a conversation line is said or written from its meaning, as the learner's own sentence; in the
+// others (a dictation, reading aloud, a choice) it is the sentence heard or read, as written.
+const LINE_OWN_EX = ['produce', 'speak'];
+// The gender pair a drill or a line is shown in (gt { m, f }: js/courses.js drillGenders), for exercise ex. → gt or null
+export function genderPair(item, ex = '') {
+  const gt = item?.k === 'd' || (item?.x && LINE_OWN_EX.includes(ex)) ? item.gt : null;
+  return gt && typeof gt.m === 'string' && typeof gt.f === 'string' ? gt : null;
+}
 // A drill's answer as this learner says it (R3-B): where the drill speaks of the speaker and is right in either gender
 // (js/courses.js drillGenders: gt { m, f } — "Say it about yourself": "Je suis très content." / "…contente."), the
 // form of the gender chosen in About me; with none chosen, the form the answer took (said: what was typed or heard,
-// and the answer the grader matched), else the drill's own. Any other item: its target. → the sentence
-export function drillModel(item, me = {}, said = [], lang = '') {
-  const gt = item?.k === 'd' ? item.gt : null;
-  if (!gt || typeof gt.m !== 'string' || typeof gt.f !== 'string') return item?.t;
-  const g = me?.gender;
-  if (g === 'm' || g === 'f') return gt[g];
+// and the answer the grader matched), else the drill's own. A conversation line said from its meaning (ex: produce,
+// speak) likewise — but in Hebrew its prompt may be a man's or a woman's ("אני עייף"), so the learner's own form only
+// where the prompt shown was theirs (hf, hm: engine promptOf) or the line is in their gender already; elsewhere as
+// with none chosen, never a model that contradicts the prompt. Any other item or exercise: its target. → the sentence
+export function drillModel(item, me = {}, said = [], lang = '', { ex = '', ui = 'en' } = {}) {
+  const gt = genderPair(item, ex);
+  if (!gt) return item?.t;
+  let g = me?.gender === 'm' || me?.gender === 'f' ? me.gender : null;
+  if (g && item.x && ui === 'he' && gt[g] !== item.t && promptOf(item, ui, me) === item.he) g = null;
+  if (g) return gt[g];
   // (an accent left out still tells which: "Je suis tres contente")
   const key = (x) => fold(normalize(x, lang), lang);
   const heard = (Array.isArray(said) ? said : [said]).filter((x) => typeof x === 'string' && x.trim()).map(key);
   return ['f', 'm'].map((k) => gt[k]).find((x) => heard.includes(key(x))) || item.t;
 }
-// The item as the answer screen shows, plays and records it: a drill in the learner's own gender (drillModel).
-export const shownAs = (item, model) => (item && typeof model === 'string' && model !== item.t ? { ...item, t: model, st: null, say: null } : item);
+// An answer taken with a slip (an accent, a typo) is shown against the answer the grader matched — unless that is the
+// other gender's form of the learner's own (a woman's "Je suis très contnt." matched "content"): then against the model,
+// hers, the form played and recorded (drillModel). → the sentence to compare with, or null for the model
+export function slipAgainst(item, ex, best, model) {
+  const pair = genderPair(item, ex);
+  return best && !(pair && best !== model && [pair.m, pair.f].includes(best)) ? best : null;
+}
+// The item as the answer screen shows, plays and records it: a drill or a line in the learner's own gender (drillModel).
+// (a line shown with its stress marks, `st`: the words the two forms share keep theirs — "Сейча́с не могу́, я о́чень
+// занята." — and the word that changed is shown bare, its stress not being in the data)
+export const shownAs = (item, model) => (item && typeof model === 'string' && model !== item.t ? { ...item, t: model, st: restress(item.st, item.t, model), say: null } : item);
+function restress(st, t, model) {
+  const bare = (x) => x.normalize('NFD').replace(/\u0301/g, '').normalize('NFC');
+  if (typeof st !== 'string' || !st || bare(st) !== t) return null;
+  const a = st.split(' '), b = t.split(' '), c = model.split(' ');
+  return a.length === c.length ? c.map((w, i) => (w === b[i] ? a[i] : w)).join(' ') : null;
+}
 
 // Reading aloud (RU-7): what may be heard for the text on screen — the target, the words it is read as (`say`: ru35
 // "г. Хайфа" is read "город Хайфа"; not for a letter, whose `say` is an example word) and its homophones.
@@ -813,7 +840,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     const { item } = current;
     const c = contrastOf(course, item, current.miss, session.me, { cs });
     // (a drill that speaks of the speaker: its answer in the learner's own gender — drillModel)
-    const model = drillModel(item, session.me, [c.said], course.lang);
+    const model = drillModel(item, session.me, [c.said], course.lang, { ex: current.miss?.ex, ui });
     if (model !== item.t && c.said) c.diff = diffWords(c.said, named(item, model), course.lang);
     const unit = course.unitById[item.unit];
     const rule = unit?.pattern?.[ui] ? unit.pattern[ui].split('\n').find((x) => x.trim()) : null;
@@ -1129,7 +1156,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     const showHint = () => {
       step.hinted = true;
       // (a drill's answer in the learner's own gender: drillModel)
-      hintBox.replaceChildren(tl(drillModel(step.item, session.me, [], course.lang).replace(/(\p{L})(\p{L}*)/gu, (m, a, b) => a + '·'.repeat(b.length)), course, 'mono'));
+      hintBox.replaceChildren(tl(drillModel(step.item, session.me, [], course.lang, { ex: step.ex, ui }).replace(/(\p{L})(\p{L}*)/gu, (m, a, b) => a + '·'.repeat(b.length)), course, 'mono'));
     };
     if (step.hinted && hintable) showHint();
     const check = () => {
@@ -1304,10 +1331,11 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     const said = spoken || ['speak', 'read-aloud'].includes(current.ex) || (current.ex === 'transform' && current.how === 'speak');
     // (the language's pronunciation tip once a session, under the first sentence it is about: ES-m1)
     // (a drill that speaks of the speaker: its answer in the learner's own gender, shown, played and recorded — drillModel)
-    const model = drillModel(item, session.me, [best, input], course.lang);
+    const model = drillModel(item, session.me, [best, input], course.lang, { ex: current.ex, ui });
     const shown = shownAs(item, model);
     const rec = said ? recordButton({ text: model, lang: course.lang, rate: state.settings.rate, tip: canRecord() && tipNow(item.t) }) : null;
-    const d = compared ? diffWords(input, near && best ? best : named(shown, model), course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
+    const slipOf = near && best ? slipAgainst(item, current.ex, best, model) : null;
+    const d = compared ? diffWords(input, slipOf || named(shown, model), course.lang, { strict: near || state.settings.strictAccents || !!course.script }) : null;
     // One line under the verdict, as the grader gave it.
     const graderLine = (x) => (x && (x[ui] || x.en) ? rich(x[ui] || x.en, course) : null);
     if (whyLine && !correct && graderLine(whyLine)) rows.push(h('div.fb-why.fb-grader', ...graderLine(whyLine)));

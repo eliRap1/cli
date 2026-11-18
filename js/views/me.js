@@ -12,7 +12,7 @@ import { segmented } from './parts.js';
 import { aiReady } from '../ai.js';
 import { genderSub } from '../strings/me.js';
 import {
-  GENDERS, ME_LEN, AGE_MIN, AGE_MAX, updateMe, nameExample, goalsFor, tracksOf, setGoal, goalUnits, trackProgress,
+  GENDERS, ME_LEN, AGE_MIN, AGE_MAX, updateMe, nameExample, goalsFor, tracksOf, setGoal, goalUnits, trackProgress, activePick,
   unitMet, tripPlanLater, planKey, packPlan, unpackPlan, planVerdict, planAccuracy, planPace, dateTs, dateOf, PLAN_PACE,
 } from '../kit.js';
 
@@ -283,8 +283,14 @@ function goalView() {
     const g = cs.ext.goal;
     body.querySelectorAll('.gl-est').forEach((b) => b._cleanup?.());
     const hasTrack = !!(g && tracksOf(course)[g.kind]);
-    body.replaceChildren(...(g && g.kind !== 'none' ? [h('section.card.gl-card',
-      hasTrack ? unitsList(course, cs) : h('p.sub', t('glUsual')),
+    // (a unit moved to the front on the course map, still to learn, stays first whatever the goal: js/kit.js orderOf)
+    const a = activePick(course, cs);
+    const moved = a ? h('p.sub.gl-next', hasTrack
+      ? tg('glTrackNext', g.kind, { n: a.unit.index + 1, title: pick(a.unit.title) })
+      : t('glUsualNext', { n: a.unit.index + 1, title: pick(a.unit.title) })) : null;
+    body.replaceChildren(...(g && (g.kind !== 'none' || moved) ? [h('section.card.gl-card',
+      hasTrack ? unitsList(course, cs) : moved || h('p.sub', t('glUsual')),
+      hasTrack ? moved : null,
       hasTrack ? planBlock(course, cs) : null)] : []));
   };
   const picker = goalPicker(course, {

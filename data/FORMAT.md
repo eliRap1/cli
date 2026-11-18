@@ -224,7 +224,12 @@ in About me, as an item's does (`hf`):
 
 Each only where the Hebrew differs: Hebrew, different from `he` (and `hf` from `hm`; the validator checks it). Change
 only the speaker's own words ("אני עייפה"); "את יודעת…" said to another character stays as it is. A line that speaks
-in the other gender in the language too ("Je suis fatigué") is right in both forms already (above).
+in the other gender in the language too ("Je suis fatigué") is right in both forms already (above), and said from its
+meaning the answer screen shows, plays and compares it in the learner's gender, as for a drill ("Tô cansada, Ana."
+for a woman, pt03:~3) — where the prompt agrees: in Hebrew, only when the prompt shown was the learner's own (`hf`,
+`hm`) or the line is in their gender already; otherwise the form they gave. So a line without its `hf` / `hm` still
+reads right, but the learner sees their own form only once it has one. Heard or read (a dictation, reading aloud) a
+line is always shown as written.
 
 The word blanked out of such a line (when it is filled in) is its longest word that is not a name or a place: not a
 speaker (`who`), not the stand-in Dani, not a common name or place, and not a word written with its capital after

@@ -165,10 +165,13 @@ export function checkWords(course) {
 // A frame that fails is a note, not an error, with the earliest unit where it would pass (validate.mjs).
 // [pattern, the unit that teaches it] per course: a meaning or a set phrase the word forms do not show (judgement;
 // content editors add to it — data/FORMAT.md "Known words, strictly").
-// (German: the verb forms that go with ihr, you to several friends; the adjectives and adverbs after zu, too; the
-// determiners that keep a "zu den …" from reading as zu + a verb)
-const DE_IHR_VERBS = 'habt|seid|wart|hattet|könnt|wollt|wisst|müsst|dürft|sollt|möchtet|kommt|macht|fahrt|esst|trinkt|wohnt|arbeitet|spielt|'
-  + 'lernt|braucht|seht|sprecht|nehmt|bleibt|kennt|findet|wartet|sucht|kauft|bestellt|versteht';
+// (German: the verb forms that go with ihr, you to several friends — those that go with nothing else, and those that
+// are also er / sie's: "Wo arbeitet ihr?" and "Wo arbeitet ihr Mann?", where her husband works; the adjectives and
+// adverbs after zu, too; the determiners that keep a "zu den …" from reading as zu + a verb)
+const DE_IHR_ONLY = 'habt|seid|wart|hattet|könnt|wollt|wisst|müsst|dürft|sollt|möchtet|esst|seht|sprecht|nehmt|fahrt';
+const DE_IHR_SHARED = 'kommt|macht|trinkt|wohnt|arbeitet|spielt|lernt|braucht|bleibt|kennt|findet|wartet|sucht|kauft|bestellt|versteht';
+// (either case on the first letter: the verb opens a question — "Habt ihr Zeit?")
+const anyCase = (list) => list.split('|').map((v) => `[${v[0].toUpperCase()}${v[0]}]${v.slice(1)}`).join('|');
 const DE_TOO = 'hoch|viel|wenig|klein|groß|spät|früh|teuer|billig|müde|lang|lange|kurz|alt|jung|kalt|warm|heiß|laut|leise|schnell|langsam|'
   + 'schwer|leicht|weit|nah|voll|leer|dunkel|hell|eng|dick|dünn|schwierig|einfach|gefährlich|oft|selten|stark|schwach|süß|scharf|hart|weich|'
   + 'nett|ernst|kompliziert|anstrengend|stressig|gut|schlecht|krank|nervös|neu|ruhig|wichtig|klar|sicher|trocken|offen';
@@ -181,12 +184,16 @@ export const SENSES = {
   ],
   // (German writes its nouns with capitals, so these spell the case out: with the i flag \p{Lu} matches any letter)
   de: [
-    // ihr = you, to several friends: "Habt ihr Zeit?", "Ihr seid nett", "Wohin geht ihr?", "ihr zwei" — de28 (ihr → euch).
-    // Before it, Ihr is only "your" to a stranger (de16: "Wie ist Ihr Name?"). Not "Es geht ihr gut" (her, de29).
-    [new RegExp(`\\b(?:${DE_IHR_VERBS})\\s+ihr\\b|(?<![Ee]s\\s)\\bgeht\\s+ihr\\b|(?:^|[^\\p{L}])[Ii]hr\\s+(?:${DE_IHR_VERBS}|zwei|drei|beide|alle)\\b`, 'u'), 'de28'],
-    // ihr = (to) her, the dative: "Es geht ihr nicht gut", "Kannst du ihr helfen?", "nett zu ihr", "mit ihr" — de29
-    // (not "ihr Bruder", her brother; not "Ihr Name", your name).
-    [/\b(?:[Zz]u|[Mm]it|[Bb]ei|[Vv]on|[Nn]ach|[Ss]eit|[Aa]us|[Gg]egenüber|es|du|[Hh]ilf|helfe|hilft|helfen|[Gg]ib|gebe|gibt|[Ss]ag|sage|sagt|[Zz]eig|zeige|zeigt|[Ss]chreib|schreibe|schreibt|danke|dankt|gefällt|schmeckt|passt|gehört)\s+ihr\b(?!\s+\p{Lu})|\b[Ee]s\s+geht\s+ihr\b|\bIhr\s+geht\s+es\b/u, 'de29'],
+    // ihr = you, to several friends: "Habt ihr Zeit?", "Wann habt ihr Zeit?", "Kommt ihr mit?", "Ihr seid nett", "Wohin
+    // geht ihr?", "ihr zwei" — de28 (ihr → euch). Before it, Ihr is only "your" to a stranger (de16: "Wie ist Ihr
+    // Name?"). A verb that is also er / sie's, or geht, only where no noun follows ("Wo arbeitet ihr Mann?", "Geht ihr
+    // Sohn schon zur Schule?": her). Not "Es geht ihr gut", "Ihr geht's gut" (her, de29).
+    [new RegExp(`(?:^|[^\\p{L}])(?:${anyCase(DE_IHR_ONLY)})\\s+ihr(?!\\p{L})`
+      + `|(?:^|[^\\p{L}])(?:${anyCase(DE_IHR_SHARED)}|(?<![Ee]s\\s)[Gg]eht)\\s+ihr(?!\\p{L})(?!\\s+\\p{Lu})`
+      + `|(?:^|[^\\p{L}])[Ii]hr\\s+(?:${DE_IHR_ONLY}|${DE_IHR_SHARED}|geht(?!['’]?s(?!\\p{L})|\\s+es(?!\\p{L}))|zwei|drei|beide|alle)(?!\\p{L})`, 'u'), 'de28'],
+    // ihr = (to) her, the dative: "Es geht ihr nicht gut", "Ihr geht's gut", "Wie geht's ihr?", "Kannst du ihr helfen?",
+    // "nett zu ihr", "mit ihr" — de29 (not "ihr Bruder", her brother; not "Ihr Name", your name).
+    [/\b(?:[Zz]u|[Mm]it|[Bb]ei|[Vv]on|[Nn]ach|[Ss]eit|[Aa]us|[Gg]egenüber|es|du|[Hh]ilf|helfe|hilft|helfen|[Gg]ib|gebe|gibt|[Ss]ag|sage|sagt|[Zz]eig|zeige|zeigt|[Ss]chreib|schreibe|schreibt|danke|dankt|gefällt|schmeckt|passt|gehört)\s+ihr\b(?!\s+\p{Lu})|\b[Ee]s\s+geht\s+ihr\b|\bIhr\s+geht(?:\s+es\b|['’]?s\b)|\b[Gg]eht['’]s\s+ihr\b/u, 'de29'],
     // zu + an adjective = too: "zu hoch", "zu spät", "zu viel" — de24 (before it zu is only "to": zu Hause, zu mir).
     [new RegExp(`\\b[Zz]u\\s+(?:${DE_TOO})(?!\\p{L})`, 'u'), 'de24'],
     // zu + a verb at the end of its clause: "viele Dinge zu tun", "Lust, ins Kino zu gehen" — de39 (not "zu meinen

@@ -11,8 +11,8 @@
 //     (every OFTEN_DAYS, ROADMAP B5) until it is heard right ≥90% on two separate days;
 //   · after that — or once the learner has gone past `until` — once a month, as a check;
 //   · a day at <80% after mastery takes the mastery back (the ear has not kept it).
-// Two contrasts are learnt at a time (OPEN_MAX), and the daily slot plans a round at most every other day
-// (GAP_DAYS): with every contrast of a course open at once, a learner at 85% met a 90 s round every single
+// Two contrasts are learnt at a time (OPEN_MAX), and the daily slot plans a round every other day (GAP_DAYS;
+// one left out for want of room comes the next day without moving the rest: roundToday): with every contrast of a course open at once, a learner at 85% met a 90 s round every single
 // day for weeks — far over the time the roadmap gives sounds (§2: a weekly 90 s block). Two at a time,
 // each comes every 3–4 days, as B5 asks, and a learner meets about three rounds a week. A contrast that
 // takes long gives way after a turn (TURN_DAYS days of practice) and comes back once the others had theirs.
@@ -216,6 +216,19 @@ export function practisedWithin(course, cs, now, days = GAP_DAYS) {
   return contrasts(course).some((c) => { const d = lastDay(recordOf(cs, c.id)); return !!d && daysSince(d, now) < days; });
 }
 
+// May the daily session plan a round today? Every GAP_DAYS days — and a round that came a day late (left out on
+// its day for want of room in the session) does not move the next one: the day after a late round may have one
+// too, so the rounds keep their every-other-day rhythm. Never two today. Without it each round squeezed out of
+// a full day pushed every later one back by a day: a simulated year had 15–22% fewer rounds than the learner was
+// due (fix plan R3-D); a round may still come on two days running only to make up one that was left out.
+export function roundToday(course, cs, now) {
+  const ago = [...new Set(contrasts(course).flatMap((c) => recordOf(cs, c.id).days.map((x) => x.d)))]
+    .map((d) => daysSince(d, now)).filter((k) => k >= 0).sort((a, b) => a - b);
+  const [last, before] = ago;
+  if (last == null || last >= GAP_DAYS) return true;
+  return last > 0 && before != null && before - last > GAP_DAYS && last + 1 >= GAP_DAYS;
+}
+
 // Trials that fit a budget: up to 20, at least 10 (fewer would not say much about the day).
 export function trialsFor(budgetMs = Infinity) {
   const n = Math.floor(budgetMs / TRIAL_MS);
@@ -228,14 +241,15 @@ export const stepFor = (contrast, n = TRIALS) => ({ kind: 'pairs', id: contrast.
 // ── The daily slot (js/registry.js) ──────────────────────────────────────────
 // A round in the middle of the day's plan (a change of pace, and early enough not to be cut off by the
 // time running out), only: in a daily session (not the catch-up), with sound on, after the learner's first
-// day (day one is for the first words), at most every other day (GAP_DAYS, any contrast, a round from the
-// Sounds screen too), and when a contrast is due and can be heard.
+// day (day one is for the first words), every other day (GAP_DAYS, any contrast, a round from the Sounds
+// screen too; a round that came a day late is made up without moving the next: roundToday), and when a
+// contrast is due and can be heard.
 export function provideSounds(ctx) {
   const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, tog = null, budgetMs = Infinity, voices = null } = ctx;
   if (mode !== 'daily' || catchUp || (tog && tog.audio === false)) return null;
   if (!contrasts(course).length) return null;
   if (Number.isFinite(cs.started) && dayStart(cs.started) >= dayStart(now)) return null;
-  if (practisedWithin(course, cs, now, GAP_DAYS)) return null;
+  if (!roundToday(course, cs, now)) return null;
   const n = trialsFor(budgetMs);
   if (!n) return null;
   const next = dueContrasts(course, cs, now, { voices })[0];
@@ -243,7 +257,11 @@ export function provideSounds(ctx) {
   return { ...stepFor(next, n), at: Math.round((ctx.steps?.length || 0) * 0.5) };
 }
 
-export const SOUNDS_SLOT = { priority: 25, maxShare: SHARE, provide: provideSounds };
+// Priority 26: after the day's scene (25) and before the message to answer (js/engine.js REPLY_PRIORITY), which
+// waits for the next day when the two do not fit (a message every third day had taken the room of a round due
+// every other day); after a message that has already waited a day (REPLY_WAITED_PRIORITY).
+export const SLOT_PRIORITY = 26;
+export const SOUNDS_SLOT = { priority: SLOT_PRIORITY, maxShare: SHARE, provide: provideSounds };
 
 // Registers the slot and the sanitizer once. provide: the browser's version, which knows the voices.
 let registered = false;

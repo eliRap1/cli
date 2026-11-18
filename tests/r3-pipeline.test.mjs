@@ -12,7 +12,7 @@ await loadAll();
 import { promptOf } from '../js/engine.js';
 import { checkWordsStrict, SENSES } from '../tools/coverage.mjs';
 import { linePromptProblems, drillGenderProblems, courseKeys, keyProblems, keyText, catalogueOf } from '../tools/validate.mjs';
-import { drillModel, shownAs, gradeTyped } from '../js/views/session.js';
+import { drillModel, shownAs, gradeTyped, genderPair, slipAgainst } from '../js/views/session.js';
 
 const ROOT = new URL('..', import.meta.url);
 const read = (f) => fs.readFileSync(new URL(f, ROOT), 'utf8');
@@ -73,26 +73,32 @@ test('R3-B 1–2: the validator takes a line\'s hf and hm only where the Hebrew 
 });
 
 // ── 2. A line a woman says, prompted to a man (hm) ─────────────────────────────────────────────────────────────────
-// (it06:~3: Giulia's "כן, אני צמאה!", practised by every learner)
-async function withHm() {
-  const raw = (await import('../data/it.js')).default;
-  const stories = structuredClone(await storiesOf('it'));
-  stories.it06.lines[3].hm = 'כן, אני צמא! כמה זה עולה?';
-  return buildCourse(raw, { stories });
-}
+// (the two lines the plan names, practised by every learner: it06:~3 Giulia's "כן, אני צמאה!", it37:~1 "אני לא מכירה
+// אותו" — the others are the content editors' list)
+const HM = { 'it06:~3': 'כן, אני צמא! כמה זה עולה?', 'it37:~1': 'בסדר, גברתי. אבל איך לוקה נראה? אני לא מכיר אותו.' };
 test('R3-B 2: a line\'s hm reaches its practice item; he stays as written', async () => {
-  const it = (await withHm()).byId['it06:~3'];
-  assert.equal(it.hm, 'כן, אני צמא! כמה זה עולה?');
-  assert.match(it.he, /צמאה/);
-  assert.equal(promptOf(it, 'he', { gender: 'f' }), it.he, 'a woman: the line as written');
-  assert.equal(promptOf(it, 'he', {}), it.he, 'no gender chosen: the line as written');
-  assert.equal(COURSES.it.byId['it06:~3'].hm, null, 'no hm in the data yet: the content editors\' list');
+  const stories = await storiesOf('it');
+  for (const [id, hm] of Object.entries(HM)) {
+    const it = COURSES.it.byId[id];
+    assert.ok(it, `${id} is practised`);
+    const [u, i] = id.split(':~');
+    assert.equal(stories[u].lines[+i].hm, hm, `${id}: in the data`);
+    assert.equal(it.hm, hm, `${id}: on the practice item`);
+    assert.match(it.he, /צמאה|מכירה/);
+    assert.equal(promptOf(it, 'he', { gender: 'f' }), it.he, 'a woman: the line as written');
+    assert.equal(promptOf(it, 'he', {}), it.he, 'no gender chosen: the line as written');
+    assert.equal(promptOf(it, 'en', { gender: 'm' }), it.en, 'English has no gender here');
+  }
+  // (a line given hm the same as he has none)
+  const raw = (await import('../data/it.js')).default;
+  const same = structuredClone(stories);
+  same.it06.lines[3].hm = same.it06.lines[3].he;
+  assert.equal(buildCourse(raw, { stories: same }).byId['it06:~3'].hm, null);
 });
 // promptOf is js/engine.js's (another package's file): until it reads hm this is a todo, then an ordinary test.
 const engineReadsHm = promptOf({ he: 'אני צמאה', hm: 'אני צמא', en: 'I\'m thirsty' }, 'he', { gender: 'm' }) === 'אני צמא';
-test('R3-B 2: a man is prompted with a line\'s hm (js/engine.js promptOf)', { todo: engineReadsHm ? false : 'js/engine.js promptOf does not read hm yet (hand-off)' }, async () => {
-  const it = (await withHm()).byId['it06:~3'];
-  assert.equal(promptOf(it, 'he', { gender: 'm' }), it.hm);
+test('R3-B 2: a man is prompted with a line\'s hm (js/engine.js promptOf)', { todo: engineReadsHm ? false : 'js/engine.js promptOf does not read hm yet (hand-off)' }, () => {
+  for (const [id, hm] of Object.entries(HM)) assert.equal(promptOf(COURSES.it.byId[id], 'he', { gender: 'm' }), hm, id);
 });
 
 // ── 3. Drills in the learner's gender ──────────────────────────────────────────────────────────────────────────────
@@ -178,6 +184,100 @@ test('R3-B 3: the answer screen shows a drill in the learner\'s gender (session.
     /tl\(named\(shown\), course\), playBtn\(shown, course\)/, /say\(shown, course\)/, /drillModel\(item, session\.me, \[c\.said\]/]) assert.match(src, re);
 });
 
+// A slip (a typo, an accent) in the other gender's form: the answer row shows it against the learner's own form, the one
+// played and recorded — not against the man's sentence the grader matched.
+test('R3-B 3: a slip in the other gender\'s form is compared with the learner\'s own (session.js slipAgainst)', () => {
+  const fr = COURSES.fr;
+  const d = fr.byId['fr03:d:je_suis_content'];
+  for (const [typed, strict] of [['Je suis très contnt.', false], ['Je suis tres content.', true]]) {
+    const { r } = gradeTyped({ course: fr, item: d, ex: 'transform', input: typed, listed: [d.t, ...d.alt], me: { gender: 'f' }, drill: true, strict });
+    assert.ok(['typo', 'accent', 'wrong'].includes(r.result), `${typed}: ${r.result}`);
+    assert.equal(r.best, 'Je suis très content.', typed);
+    const model = drillModel(d, { gender: 'f' }, [r.best, typed], fr.lang, { ex: 'transform' });
+    assert.equal(model, 'Je suis très contente.');
+    assert.equal(slipAgainst(d, 'transform', r.best, model), null, `${typed}: compared with her form, the model`);
+    // a man, or no gender chosen: the grader's match is the model itself
+    const his = drillModel(d, { gender: 'm' }, [r.best, typed], fr.lang, { ex: 'transform' });
+    assert.equal(slipAgainst(d, 'transform', r.best, his), r.best);
+    assert.equal(slipAgainst(d, 'transform', r.best, drillModel(d, {}, [r.best, typed], fr.lang)), r.best);
+  }
+  // any other item: the grader's match, as before
+  const item = fr.items.find((x) => x.alt.length);
+  assert.equal(slipAgainst(item, 'produce', item.alt[0], item.t), item.alt[0]);
+  // the session screen compares with it
+  assert.match(read('js/views/session.js'), /diffWords\(input, slipOf \|\| named\(shown, model\)/);
+});
+
+// ── 1 + 3. A conversation line said as the learner's own, in their gender ─────────────────────────────────────────────
+// A woman prompted "אני עייפה" (pt03:~3's hf) answers "Tô cansada…" and is right: the answer screen shows, plays and
+// records "Tô cansada…", as for a drill — not the man's sentence the line is written in.
+test('R3-B 1: a line said from its meaning is shown in the learner\'s gender, never against its prompt', () => {
+  const pt = COURSES.pt;
+  const line = pt.byId['pt03:~3'];
+  const HIS = 'Tô cansado, Ana. Muito cansado.', HERS = 'Tô cansada, Ana. Muito cansada.';
+  assert.deepEqual(line.gt, { m: HIS, f: HERS });
+  const { r } = gradeTyped({ course: pt, item: line, ex: 'produce', input: HERS, listed: [line.t, ...line.alt], me: { gender: 'f' } });
+  assert.equal(r.result, 'ok');
+  for (const ui of ['he', 'en']) {
+    for (const ex of ['produce', 'speak']) {
+      assert.equal(drillModel(line, { gender: 'f' }, [r.best, HERS], pt.lang, { ex, ui }), HERS, `${ui} ${ex}: a woman`);
+      assert.equal(drillModel(line, { gender: 'f' }, [], pt.lang, { ex, ui }), HERS, `${ui} ${ex}: a woman, before she answers`);
+      assert.equal(drillModel(line, { gender: 'm' }, [HERS], pt.lang, { ex, ui }), HIS, `${ui} ${ex}: a man`);
+      assert.equal(drillModel(line, {}, [HERS], pt.lang, { ex, ui }), HERS, `${ui} ${ex}: no gender, the form given`);
+      assert.equal(drillModel(line, {}, [], pt.lang, { ex, ui }), HIS, `${ui} ${ex}: no gender, no answer`);
+    }
+    // heard or read, the line is the sentence on screen or in the ear
+    for (const ex of ['dictation', 'read-aloud', 'read-mc', 'listen-mc', '']) {
+      assert.equal(drillModel(line, { gender: 'f' }, [HERS], pt.lang, { ex, ui }), line.t, `${ui} ${ex || 'no exercise'}: as written`);
+      assert.equal(genderPair(line, ex), null);
+    }
+  }
+  // the other lines the hf-scan names: her form where the line has one
+  for (const id of ['fr03:~3', 'fr31:~3', 'fr04:~1', 'fr05:~7', 'fr39:~3', 'it09:~5', 'it18:~3', 'it19:~2', 'it28:~8', 'it31:~6']) {
+    const c = COURSES[id.slice(0, 2)], it = c.byId[id];
+    assert.ok(it.hf && it.gt && it.gt.m === it.t, id);
+    assert.equal(drillModel(it, { gender: 'f' }, [], c.lang, { ex: 'produce', ui: 'he' }), it.gt.f, id);
+  }
+  // a Russian line keeps the stress marks of the words the two forms share
+  const ru = COURSES.ru.byId['ru08:~1'];
+  assert.equal(ru.st, 'Сейча́с не могу́, я о́чень за́нят.');
+  const hers = shownAs(ru, drillModel(ru, { gender: 'f' }, [], 'ru-RU', { ex: 'produce', ui: 'en' }));
+  assert.equal(hers.t, 'Сейчас не могу, я очень занята.');
+  assert.equal(hers.st, 'Сейча́с не могу́, я о́чень занята.');
+  assert.equal(shownAs(ru, ru.t), ru, 'his: the line as it is, stress and all');
+  // pt27:~5 "já estou indo": the Hebrew changes (יוצאת), the Portuguese does not — no pair
+  assert.equal(pt.byId['pt27:~5'].gt, null);
+  // In Hebrew a line's prompt may be in the other gender (no hf / hm for this learner yet: the content editors' lists).
+  // Then the answer is shown as it was given, never in a gender the prompt contradicts.
+  const es = COURSES.es;
+  const cansada = es.byId['es39:~1']; // Marta: "אני מאוד עייפה", no hm yet
+  assert.ok(!cansada.hm && cansada.t.endsWith('cansada.'));
+  const herLine = cansada.t, hisLine = cansada.gt.m;
+  assert.equal(drillModel(cansada, { gender: 'm' }, [herLine], es.lang, { ex: 'produce', ui: 'he' }), herLine, 'he: as the feminine prompt asked');
+  assert.equal(drillModel(cansada, { gender: 'm' }, [hisLine], es.lang, { ex: 'produce', ui: 'he' }), hisLine, 'he: his own, as he gave it');
+  assert.equal(drillModel(cansada, { gender: 'm' }, [], es.lang, { ex: 'produce', ui: 'he' }), herLine, 'he, no answer: as written');
+  assert.equal(drillModel(cansada, { gender: 'm' }, [herLine], es.lang, { ex: 'produce', ui: 'en' }), hisLine, 'English ("I\'m very tired"): his own');
+  assert.equal(drillModel(cansada, { gender: 'f' }, [hisLine], es.lang, { ex: 'produce', ui: 'he' }), herLine, 'a woman: the line is hers already');
+  // …and with an hm for him, his own form — once the prompt shown is his (js/engine.js promptOf reads hm; until then
+  // he still sees the woman's prompt, and the line as written)
+  assert.equal(drillModel({ ...cansada, hm: 'היום לא בא לי. אני מאוד עייף.' }, { gender: 'm' }, [herLine], es.lang, { ex: 'produce', ui: 'he' }),
+    engineReadsHm ? hisLine : herLine);
+  // every pair of a line: a speaker's two genders, both right answers, one of them the line as written
+  let n = 0;
+  for (const c of Object.values(COURSES)) {
+    for (const it of c.transfer.filter((x) => x.gt)) {
+      n++;
+      assert.ok([it.gt.m, it.gt.f].includes(it.t) && [it.gt.m, it.gt.f].every((x) => [it.t, ...it.alt].includes(x)), it.id);
+    }
+  }
+  assert.ok(n >= 35, `${n} lines`);
+  // the session screen passes the exercise and the interface language
+  const src = read('js/views/session.js');
+  for (const re of [/drillModel\(item, session\.me, \[best, input\], course\.lang, \{ ex: current\.ex, ui \}\)/,
+    /drillModel\(item, session\.me, \[c\.said\], course\.lang, \{ ex: current\.miss\?\.ex, ui \}\)/,
+    /drillModel\(step\.item, session\.me, \[\], course\.lang, \{ ex: step\.ex, ui \}\)/]) assert.match(src, re);
+});
+
 // ── 4. German senses of the lane's strict check ────────────────────────────────────────────────────────────────────
 test('R3-B 4: German SENSES — ihr (you, to several; to her), zu (too; + a verb), doch (softening)', () => {
   for (const [, unit] of SENSES.de) assert.ok(COURSES.de.unitById[unit], unit);
@@ -200,6 +300,8 @@ test('R3-B 4: German SENSES — ihr (you, to several; to her), zu (too; + a verb
     W('x_hause', 'Papa', '___ ist heute zu Hause.', 'de16'),     // zu Hause: de15
     W('x_bruder', 'meinem', 'Ich gehe heute zu ___ Bruder.', 'de16'), // zu = to (a person's place): de09
     W('x_name', 'Name', 'Wie ist Ihr ___?', 'de16'),             // Ihr = your, to a stranger: de16
+    W('x_zeit', 'Zeit', 'Habt ihr ___?', 'de16'),                // the verb first: still you, to several friends
+    W('x_mann', 'Mann', 'Wo arbeitet ihr ___?', 'de16'),          // her husband: no sense to wait for
   ];
   const notes = checkWordsStrict({ ...de, words: [...de.words, ...drafts] });
   const of = (key) => notes.find((n) => n.startsWith(`words ${key}:`)) || '';
@@ -209,7 +311,8 @@ test('R3-B 4: German SENSES — ihr (you, to several; to her), zu (too; + a verb
   assert.match(of('x_lang'), /"zu lang" in this sense is taught at de24 — passes from de24/);
   assert.match(of('x_dinge'), /"zu tun" in this sense is taught at de39 — passes from de39/);
   assert.match(of('x_jeder'), /"doch" in this sense is taught at de22 — passes from de22/);
-  for (const ok of ['x_habt28', 'x_sei29', 'x_lang24', 'x_jeder22', 'x_doch', 'x_hause', 'x_bruder', 'x_name']) assert.equal(of(ok), '', ok);
+  assert.match(of('x_zeit'), /"habt ihr" in this sense is taught at de28 — passes from de28/i);
+  for (const ok of ['x_habt28', 'x_sei29', 'x_lang24', 'x_jeder22', 'x_doch', 'x_hause', 'x_bruder', 'x_name', 'x_mann']) assert.equal(of(ok), '', ok);
   // the patterns one by one
   const which = (s) => SENSES.de.filter(([re]) => re.test(s)).map(([, u]) => u).join(',');
   for (const [s, u] of [['Ihr seid nett.', 'de28'], ['Wohin geht ihr?', 'de28'], ['Hallo, ihr zwei!', 'de28'], ['Was macht ihr heute?', 'de28'],
@@ -217,6 +320,11 @@ test('R3-B 4: German SENSES — ihr (you, to several; to her), zu (too; + a verb
     ['Der Pullover ist zu groß.', 'de24'], ['Das ist zu viel für mich.', 'de24'], ['Zu spät!', 'de24'],
     ['Hast du Lust, ins Kino zu gehen?', 'de39'], ['Ich habe vergessen, die Pizza zu bestellen.', 'de39'],
     ['Komm doch mit!', 'de22'], ['Komm doch zu mir!', 'de22'],
+    // (the verb first, as a yes / no question asks; a verb that is also er / sie's only where no noun follows: her)
+    ['Habt ihr Zeit?', 'de28'], ['Seid ihr müde?', 'de28'], ['Kommt ihr mit?', 'de28'], ['Könnt ihr mir helfen?', 'de28'], ['Wollt ihr einen Kaffee?', 'de28'],
+    ['Geht ihr heute ins Kino?', 'de28'], ['Ihr geht nach Hause.', 'de28'], ['Wo wohnt ihr?', 'de28'],
+    ['Wo arbeitet ihr Mann?', ''], ['Was macht ihr Bruder?', ''], ['Wo wohnt ihr Freund?', ''], ['Geht ihr Sohn schon zur Schule?', ''],
+    ["Ihr geht's nicht gut.", 'de29'], ["Wie geht's ihr?", 'de29'], ["Wie geht's?", ''],
     ['Wie ist Ihr Name?', ''], ['Ist das ihr Bruder?', ''], ['Ich war zu Hause.', ''], ['Ich fahre zu meinen Eltern.', ''], ['Ich gehe zu den Nachbarn.', ''],
     ['Doch, ich habe Zeit!', ''], ['Du kommst nicht? — Doch!', ''], ['Einen Moment … Doch! Ein Zimmer ist frei.', ''], ['Ja doch!', ''], ['Das ist jedoch gut.', '']]) {
     assert.equal(which(s), u, s);

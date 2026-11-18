@@ -86,6 +86,14 @@ export function drillsOf(unit, max = DRILLS_PER_UNIT) {
 // about two minutes of a ten-minute day, every few days.
 export const REPLY_EVERY = 3;
 const REPLY_MS = 120000;
+// Where the message to answer is planned among the packages' steps (their slot priorities, js/registry.js): after
+// the day's scene (25) and sounds round (26), before the week's fluency (28) — once it has waited a day (replyLate),
+// before the sounds round, and once it has waited two, right after the daily listening (LATE_PRIORITY), so that it
+// waits two days at most. See Session.planSlots.
+export const REPLY_PRIORITY = 27, REPLY_WAITED_PRIORITY = 25.5;
+// A package whose step has waited a day (its provider's `waited`, planSlots) is asked right after the daily
+// listening (priority 10).
+export const LATE_PRIORITY = 12;
 
 // The learner's own details (state.ext.me, written by "About me"): { name?, gender?: 'f' | 'm' | 'x', … }.
 // Every function that needs them takes them as an argument and falls back to the saved state.
@@ -104,6 +112,8 @@ export function otherGender(item, me) {
 // item has that form. ui: 'en' | 'he'.
 export function promptOf(item, ui = state.ui || 'en', me) {
   if (ui === 'he' && item.hf && learner(me).gender === 'f') return item.hf;
+  // (a line a woman says, prompted to a man in his own gender; a learner who chose neither sees it as written)
+  if (ui === 'he' && item.hm && learner(me).gender === 'm') return item.hm;
   return item[ui] || item.en;
 }
 
@@ -849,6 +859,11 @@ export function noteLatency(cs, id, ms) {
   return ext.lat[id];
 }
 
+// The literacy course is behind when the reviews it plans against (load: today's, or the average of the next three
+// days if heavier) fill the session's capacity: then nothing new comes that day (Session.build). Other courses keep
+// their one new item a day (newBudget).
+export const behindOn = (course, load, capacity) => !!course?.script && load >= capacity;
+
 // How many new items today's session can afford. Reviews come first: the more that are due,
 // the fewer new items — this keeps a 10-minute habit sustainable instead of building a backlog.
 // pace: exercises a minute this learner really does (about 5 by default; measured from their sessions).
@@ -1066,6 +1081,14 @@ export function nextReply(course, cs, now) {
   return due.length ? course.unitById[due[0].id] : null;
 }
 
+// Was a message already waiting yesterday — its REPLY_EVERY days up and one due before today began — and left
+// out? Then it does not wait a second day (planSlots: REPLY_WAITED_PRIORITY).
+export function replyLate(course, cs, now) {
+  const last = cs.ext?.reply?.last;
+  if (Number.isFinite(last) && dayStart(now) - DAY - dayStart(last) < REPLY_EVERY * DAY) return false;
+  return duePseudo(cs, 'reply', dayStart(now) - 1).some(({ id }) => course.unitById[id]?.reply);
+}
+
 // Literacy course: a letter, or a word whose spelling holds no trap (мама, кот), costs next to nothing to
 // learn — it does not count against the day's ceiling on new items (B3).
 export const freeItem = (course, item) => !!course.script && !item.x && item.k !== 'r' && (item.k === 'l' || !spellingTrap(item.t, item.st || ''));
@@ -1083,13 +1106,18 @@ const START_DAYS = 3, START_CAP = 1.4, DAILY_CAP = 0.9;
 // and one side said: about two and a half minutes; js/kit.js plans with the same figure).
 export const STORY_MS = 150000;
 // The share of a daily session that the packages' steps, the day's story and the message to answer take at most
-// together (fix plan, DF-2). The literacy course reads its texts: they are its connected practice, so more.
-export const PACKAGE_SHARE = 0.45, LITERACY_SHARE = 0.65;
+// together (fix plan, DF-2): the reviews and new items keep the other half. The literacy course reads its texts:
+// they are its connected practice, so more. At 45% the daily listening, the scenes, the sounds rounds, the week's
+// fluency and the message to answer did not all fit in the second month: a year had 15–22% fewer sounds rounds
+// than before the cap, fewer scene turns in weeks 5–8 and quick-fire nine days apart (fix plan R3-D, simulated at
+// 10 minutes, seeds 3/5/7 and 1–12). Half the session, with the order planSlots gives, brings each back to its
+// level before the cap, with as many new items a day as at 45% (12 seeds: 1.10–1.14 in months 3–12 in each course).
+export const PACKAGE_SHARE = 0.5, LITERACY_SHARE = 0.65;
 export const packageShare = (course) => (course?.script ? LITERACY_SHARE : PACKAGE_SHARE);
 // How far a package's only step may run over its room (a long text: js/listen.js LONG_STEP; the week's retelling
 // beside its re-listen: js/fluency.js provideFluency).
 export const STRETCH = 1.4;
-// A room for the packages smaller than this (a session under ten minutes: 2¼ minutes in five) holds one step a
+// A room for the packages smaller than this (a session under ten minutes: 2½ minutes in five) holds one step a
 // day. There a step marked `giveWay` (the daily listening) makes way for another package's step that does not
 // fit beside it — a scene, the week's quick-fire — and comes back the next day. Without it a five-minute learner
 // got the listening every day and never a scene or a quick-fire round (simulated, es/fr: 0 a year, from about
@@ -1258,9 +1286,17 @@ export class Session {
       // (the words lane's reviews left out here too: they do not take the place of unit items)
       const soon = Object.entries(cs.cards).filter(([id, c]) => c.due <= now + 3 * DAY && activeCard(course, cs, id, this.me)
         && !laneItem(course, parseCid(id).itemId) && !(c.due > now && creditable(course, cs, id, c.due, this.me))).length;
-      const budget = newBudget(minutes, Math.max(unitDue(), Math.round(soon / 3)), recentAccuracy, this.pace);
-      const n = Math.min(budget, this.newRoom);
-      fresh = this.catchUp ? [] : nextNewItems(course, cs, n, { free: (it) => freeItem(course, it), maxFree: Math.min(n, this.freeRoom) });
+      const load = Math.max(unitDue(), Math.round(soon / 3));
+      const budget = newBudget(minutes, load, recentAccuracy, this.pace);
+      // The literacy course: on a day whose reviews already fill the session (behindOn), nothing new — not even a
+      // free letter or word. Elsewhere one new item a day keeps a course moving (newBudget); this course is met
+      // in full in about eight months, and each new item there brings its reviews into a day already full: with
+      // one a day the reviews left at the session's end in months 7–12 rose from 1.4 to 2.9 a day once the
+      // library's texts took their reading time (simulated, seeds 3/5/7); with none on such days 1.7, every item
+      // still met in the year and new items a day as many as before (fix plan R3-D).
+      const behind = behindOn(course, load, capacity);
+      const n = behind ? 0 : Math.min(budget, this.newRoom);
+      fresh = this.catchUp || behind ? [] : nextNewItems(course, cs, n, { free: (it) => freeItem(course, it), maxFree: Math.min(n, this.freeRoom) });
       freeIds = fresh.free || new Set();
       // The words lane: after the unit items, never in their place — one word a day while answers go well, while
       // every review the lane has due fits in the plan beside the units' own (a new word whose reviews would be
@@ -1302,33 +1338,42 @@ export class Session {
     const story = mode === 'daily' && !this.catchUp ? nextStory(course, cs, now) : null;
     // (its minutes are connected listening — reading, in the literacy course: ROADMAP B19)
     if (story) steps.splice(Math.min(steps.length, 6), 0, { kind: 'story', unit: story, timeKind: course.script ? 'reading' : 'listen' });
-    // The message to answer goes in the middle of the plan, where the time will not have run out.
-    if (reply) steps.splice(slotIndex(steps, Math.min(steps.length, 9)), 0, { kind: 'reply', unit: reply, ms: REPLY_MS });
-    this.planSlots(steps, now, story);
+    // The message to answer goes in the middle of the plan, where the time will not have run out — planned with the
+    // packages' steps, in the shared room (planSlots).
+    this.planSlots(steps, now, story, reply ? { kind: 'reply', unit: reply, ms: REPLY_MS, waited: replyLate(course, cs, now) ? (replyLate(course, cs, now - DAY) ? 2 : 1) : 0 } : null);
     this.queue = steps;
     this.planned = steps.length;
   }
 
   // Feature packages add their own steps to the plan (js/registry.js), each within its share of the session's
   // minutes, and all of them together — with the day's story and the message to answer — within one shared cap
-  // (PACKAGE_SHARE), so that the reviews and new items always keep the larger part of the session (DF-2: each
-  // within its own share, the packages reserved 8–10 of 10 minutes from week 3). The packages are asked in
-  // priority order; a package's second and later steps wait until the next package has planned its first, so a
-  // second re-listen never takes the room of the week's quick-fire or retelling (fix plan, step 2). A step over
-  // either limit is dropped — except a step marked `stretch` that is its package's only one, which may run over
-  // by up to STRETCH (a long text would otherwise never be heard, nor a retelling beside a long re-listen). In a
-  // room that holds one step (ONE_STEP_ROOM_MS) a step marked `giveWay` is taken out again for another package's
-  // first step that does not fit beside it — never one that a later step goes with (a retelling and the story it
-  // follows share an id). A later step marked `spare` waits until every package has planned: it takes only room
-  // that no package asked for (js/listen.js: a third short re-listen, while the listening is under a fifth of the
-  // session). A provider is asked even when no room is left (it may still have work to do on the plan; it then
-  // returns nothing that fits). A provider that fails is skipped.
-  planSlots(steps, now, story) {
+  // (PACKAGE_SHARE), so that the reviews and new items always keep half of the session (DF-2: each within its own
+  // share, the packages reserved 8–10 of 10 minutes from week 3). The packages are asked in priority order; a
+  // package's second and later steps wait until the next package has planned its first, so a second re-listen
+  // never takes the room of the day's scene (fix plan, step 2). A step over either limit is dropped — except a step
+  // marked `stretch` that is its package's only one, which may run over by up to STRETCH (a long text would
+  // otherwise never be heard, nor a retelling beside a long re-listen). In a room that holds one step
+  // (ONE_STEP_ROOM_MS) a step marked `giveWay` is taken out again for another package's first step that does not
+  // fit beside it — never one that a later step goes with (a retelling and the story it follows share an id). A
+  // later step marked `spare` waits until every package has planned: it takes only room that no package asked for
+  // (js/listen.js: a third short re-listen, while the listening is under a fifth of the session). A provider is
+  // asked even when no room is left (it may still have work to do on the plan; it then returns nothing that fits).
+  // A provider that fails is skipped.
+  // A package whose step today has waited — it was due on an earlier day and left out for want of room — does not
+  // wait again: its provider says so beforehand (a function `provide.waited(ctx)` on the provider, true) and it is
+  // asked right after the daily listening, at LATE_PRIORITY, before everything else (js/fluency.js: the week's
+  // quick-fire or retelling, so it is never two days late). Each provider is asked once.
+  // The message to answer (`reply`, with `waited`: the days it has waited) is planned among the packages' steps at
+  // REPLY_PRIORITY — after the day's scene and sounds round — or, once it has waited a day, at
+  // REPLY_WAITED_PRIORITY, and after two at LATE_PRIORITY; it waits for the next day when no room is left. Planned
+  // before the packages, as it was, a message every third day left no room on its day for a scene or a sounds
+  // round (fix plan R3-D).
+  planSlots(steps, now, story, reply = null) {
     const total = this.minutes * 60000;
-    let shared = packageShare(this.course) * total - steps.reduce((a, st) => a + (st.kind === 'reply' ? (st.ms || REPLY_MS) : st.kind === 'story' ? STORY_MS : 0), 0);
+    let shared = packageShare(this.course) * total - (story ? STORY_MS : 0);
     const put = (name, st, ms) => {
       shared -= ms;
-      steps.splice(slotIndex(steps, st.at), 0, { ...st, ms, slot: name });
+      steps.splice(slotIndex(steps, st.at), 0, name ? { ...st, ms, slot: name } : { ...st, ms });
     };
     // (giving way: the planned steps another package's step may take the place of, and taking them out)
     const owns = {};
@@ -1353,18 +1398,19 @@ export class Session {
       }
       held = [];
     };
-    for (const slot of slots()) {
-      if (!slot.provide || !slot.modes.includes(this.mode) || (this.catchUp && !slot.catchUp)) continue;
+    const ask = (slot) => {
       const spare = giving(slot.name).reduce((a, s) => a + s.ms, 0);
       const budgetMs = Math.max(0, Math.min(slot.maxShare * total, shared + spare));
-      let got;
       try {
-        got = slot.provide(this.slotContext(now, { story, steps: steps.slice(), budgetMs }));
+        return { list: slotSteps(slot.provide(this.slotContext(now, { story, steps: steps.slice(), budgetMs }))), spare };
       } catch (e) {
         console.error(`slot ${slot.name} failed:`, e);
-        continue;
+        return null;
       }
-      const list = slotSteps(got);
+    };
+    // late: a package asked early because its step has waited (below) — its later steps still wait for the next
+    // package's first step
+    const plan = (slot, { list, spare }, late = false) => {
       const own = owns[slot.name] = { name: slot.name, left: slot.maxShare * total };
       const later = [];
       list.forEach((st, k) => {
@@ -1379,10 +1425,38 @@ export class Session {
         own.left -= ms;
         put(slot.name, st, ms);
       });
+      if (late) { held.push(...later); return; }
       // (the steps the package before this one held back, now that this one has had its first)
       flush();
       held = later;
+    };
+    // (the order the packages are asked in: their priority — or LATE_PRIORITY for one whose step today has waited a
+    // day, as its provider says beforehand: provide.waited(ctx))
+    const head = this.slotContext(now, { story, steps: steps.slice() });
+    const waited = (slot) => {
+      try { return slot.priority > LATE_PRIORITY && typeof slot.provide.waited === 'function' && slot.provide.waited(head) === true; } catch { return false; }
+    };
+    const order = slots().filter((slot) => slot.provide && slot.modes.includes(this.mode) && (!this.catchUp || slot.catchUp))
+      .map((slot) => ({ slot, late: waited(slot) }))
+      .map((x) => ({ ...x, at: x.late ? LATE_PRIORITY : x.slot.priority }))
+      .sort((a, b) => a.at - b.at);
+    // (a message that has waited two days comes right after the package steps that waited; in a room for one step —
+    // a session under ten minutes — so does one that has waited a day, the daily listening giving way to it as to
+    // them: after the packages it never fitted there, and a five-minute learner answered a third as many)
+    const replyAt = !reply?.waited ? REPLY_PRIORITY : reply.waited > 1 || oneStep ? LATE_PRIORITY : REPLY_WAITED_PRIORITY;
+    const planReply = () => {
+      if (reply.ms > shared && reply.waited) makeRoom('reply', reply.ms);
+      if (reply.ms <= shared) put(null, { kind: 'reply', unit: reply.unit, at: Math.min(steps.length, 9) }, reply.ms);
+      reply = null;
+      // (planned with the steps that waited, it lets the listening's later step wait for the next package, as they do)
+      if (replyAt > LATE_PRIORITY) flush();
+    };
+    for (const { slot, late, at } of order) {
+      if (reply && at > replyAt) planReply();
+      const got = ask(slot);
+      if (got) plan(slot, got, late);
     }
+    if (reply) planReply();
     flush();
     // (the spare steps, last: in the room every package has left)
     held = spareSteps;

@@ -120,8 +120,10 @@ test('MEAS-1: a conversation line said right for a month is retired, as drills a
 });
 
 // ── 2. One cap for all packages (DF-2) ───────────────────────────────────────
-test('DF-2: the packages, the day\'s story and the message to answer stay within 45% of the session (65% in the literacy course)', () => {
-  assert.equal(PACKAGE_SHARE, 0.45);
+// (R3-D: half the session, from 45% — at 45% the scenes, the sounds rounds and the week's fluency did not all fit
+// in the second month: tests/r3-engine.test.mjs)
+test('DF-2: the packages, the day\'s story and the message to answer stay within half of the session (65% in the literacy course)', () => {
+  assert.equal(PACKAGE_SHARE, 0.5);
   assert.equal(LITERACY_SHARE, 0.65);
   const check = (course, cs, minutes, label) => {
     const s = plan(course, cs, { minutes });
@@ -161,7 +163,9 @@ test('DF-2: the week\'s quick-fire is planned even on a day with two re-listens 
   assert.ok(kinds.includes('quick') || kinds.includes('retell'), `a fluency step: ${kinds.join(', ')}`);
   assert.ok(kinds.filter((k) => k === 'listen' || k === 'text').length >= 1, 'and the listening');
   assert.equal(F.FLUENCY_SLOT.priority, F.SLOT_PRIORITY);
-  assert.ok(F.SLOT_PRIORITY < slots().find((x) => x.name === 'scene').priority, 'asked right after the listening');
+  // (R3-D: asked after the day's scene — but once a round has waited a day, right after the listening:
+  // tests/r3-engine.test.mjs)
+  assert.ok(F.SLOT_PRIORITY > slots().find((x) => x.name === 'scene').priority, 'after the scene on its first day');
 });
 
 test('DF-2: in five minutes (room for one step) the daily listening gives way to a scene or quick-fire, and comes back the next day', () => {
@@ -187,8 +191,10 @@ test('DF-2: in five minutes (room for one step) the daily listening gives way to
 });
 
 test('done-when: the week\'s retelling fits beside a later unit\'s long re-listen (over 90 s), stretched; not where a session is too short for one', () => {
-  // es41's re-listen runs about 105 s: 270 s shared − 105 s leaves less than the retelling's 180 s, and without the
-  // stretch the retelling stopped fitting as the course went on (simulated, pt: 15 days between two retellings)
+  // es41's re-listen runs about 105 s: with 270 s shared (before R3-D) that left less than the retelling's 180 s,
+  // and without the stretch the retelling stopped fitting as the course went on (simulated, pt: 15 days between two
+  // retellings). With half the session shared the two fit side by side, and the retelling is stretched only where
+  // they do not.
   const n = unitOrder(es, blank(es)).findIndex((u) => u.id === 'es41') + 1;
   const cs = listener(es, n, { due: (id) => (id === 'es41' ? NOW - DAY : NOW + 30 * DAY) });
   assert.ok(F.retellReady(cs, NOW) && F.retellOpen(es, cs, L.sourceById(es, 'es41')));
@@ -196,11 +202,9 @@ test('done-when: the week\'s retelling fits beside a later unit\'s long re-liste
   const steps = slotSteps(s);
   const listen = steps.find((st) => st.kind === 'listen' && st.id === 'es41');
   assert.ok(listen && listen.ms > 90000, `the re-listen: ${listen && Math.round(listen.ms / 1000)} s`);
-  assert.ok(listen.ms + F.RETELL_MS > PACKAGE_SHARE * 10 * 60000, 'the two do not fit unstretched');
   const retell = steps.find((st) => st.kind === 'retell');
   assert.ok(retell, `a retelling: ${steps.map((st) => st.kind).join(', ')}`);
   assert.equal(retell.id, 'es41');
-  assert.equal(retell.stretch, true);
   assert.ok(steps.indexOf(retell) > steps.indexOf(listen), 'right after its re-listen');
   assert.ok(packageMs(s) <= PACKAGE_SHARE * 10 * 60000 + F.RETELL_MS * (1 - 1 / STRETCH) + 1, `${Math.round(packageMs(s) / 1000)} s`);
   // the provider: stretched by up to STRETCH where the Fluency screen says a retelling fits (minMinutes), not below

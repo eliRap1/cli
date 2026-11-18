@@ -618,6 +618,7 @@ export default {
     "t": "Sì, ho sete! Quanto costa?",
     "en": "Yes, I'm thirsty! How much is it?",
     "he": "כן, אני צמאה! כמה זה עולה?",
+    "hm": "כן, אני צמא! כמה זה עולה?",
     "use": true
    },
    {
@@ -5559,6 +5560,7 @@ export default {
     "t": "Va bene, signora. Ma com'è Luca? Non lo conosco.",
     "en": "All right, signora. But what's Luca like? I don't know him.",
     "he": "בסדר, גברתי. אבל איך לוקה נראה? אני לא מכירה אותו.",
+    "hm": "בסדר, גברתי. אבל איך לוקה נראה? אני לא מכיר אותו.",
     "use": true
    },
    {

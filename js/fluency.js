@@ -143,8 +143,11 @@ export const lastRetell = (cs) => lastTs(retellLog(cs));
 // The first day the daily plan may offer it again (0: at once). Counted in days (the app's days, which
 // start at 4:00), so a round at 21:00 does not push the next one to 21:00 a week later.
 export const nextDay = (last) => (last > 0 ? dayStart(addDays(dayStart(last), WEEK_DAYS) + 3600e3) : 0);
-export const quickReady = (cs, now = Date.now()) => dayStart(now) >= nextDay(Math.max(lastQuick(cs), skipTs(cs)));
-export const retellReady = (cs, now = Date.now()) => dayStart(now) >= nextDay(Math.max(lastRetell(cs), skipTs(cs)));
+export const quickNext = (cs) => nextDay(Math.max(lastQuick(cs), skipTs(cs)));
+export const retellNext = (cs) => nextDay(Math.max(lastRetell(cs), skipTs(cs)));
+export const quickReady = (cs, now = Date.now()) => dayStart(now) >= quickNext(cs);
+export const retellReady = (cs, now = Date.now()) => dayStart(now) >= retellNext(cs);
+
 
 // ── A retelling for a learner past the first steps ───────────────────────────
 // Days with practice in this course: the days on which an item was met, a story finished or a card reviewed
@@ -427,7 +430,7 @@ export function weeklyTrend(cs, now = Date.now(), weeks = 6) {
 // the plan, when there are enough solid sentences that are not part of it.
 // The retelling is the slot's only step: in a session long enough for one (minMinutes: what the Fluency screen
 // promises) it may run over the room left beside its re-listen by up to the engine's STRETCH. Without it, whether
-// it fitted was chance: in ten minutes 270 s are shared, and once a later unit's re-listen ran over 90 s the 180 s
+// it fitted was chance: with 270 s shared in ten minutes, once a later unit's re-listen ran over 90 s the 180 s
 // retelling no longer fitted beside it (simulated, pt: 15 days between two retellings; with it 11 at most).
 export function provideFluency(ctx) {
   const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, minutes = 10, tog = null, budgetMs = Infinity } = ctx;
@@ -436,26 +439,46 @@ export function provideFluency(ctx) {
   if ((cs.profile?.speak ?? 0) >= 2) return null;
   const heard = !tog || tog.audio !== false;
   const room = (minutes >= minMinutes(RETELL_MS) ? STRETCH : 1) * budgetMs;
-  if (heard && RETELL_MS <= room && retellReady(cs, now)) {
+  const retell = () => {
+    if (!heard || RETELL_MS > room || !retellReady(cs, now)) return null;
     // (a 'listen' step is a hearing again — js/listen.js plans a first hearing as a story or a 'text' step)
     const k = steps.findIndex((s) => isObj(s) && s.kind === 'listen' && sources(course).some((src) => src.id === s.id));
     const src = k >= 0 ? sources(course).find((x) => x.id === steps[k].id) : null;
-    if (src && retellOpen(course, cs, src)) return { kind: 'retell', id: src.id, at: k + 1, ms: RETELL_MS, maxMs: RETELL_CAP_MS, timeKind: 'speak-open', stretch: RETELL_MS > budgetMs };
-  }
-  if (QUICK_MS <= budgetMs && quickReady(cs, now)) {
+    if (!src || !retellOpen(course, cs, src)) return null;
+    return { kind: 'retell', id: src.id, at: k + 1, ms: RETELL_MS, maxMs: RETELL_CAP_MS, timeKind: 'speak-open', stretch: RETELL_MS > budgetMs };
+  };
+  const quick = () => {
+    if (QUICK_MS > budgetMs || !quickReady(cs, now)) return null;
     const skip = new Set(steps.map((s) => s?.cid).filter(Boolean));
     const n = quickPool(course, cs, { me: ctx.session?.me, now, rng: ctx.rng || Math.random, skip, heard }).length;
-    if (n >= QUICK_MIN) return { kind: 'quick', at: Math.round(steps.length * 0.65), ms: QUICK_MS, maxMs: QUICK_CAP_MS };
-  }
-  return null;
+    return n >= QUICK_MIN ? { kind: 'quick', at: Math.round(steps.length * 0.65), ms: QUICK_MS, maxMs: QUICK_CAP_MS } : null;
+  };
+  // (both ready: quick-fire first when a round is waiting since an earlier day or became ready first, the retelling
+  // the day after — quick-fire held back by a retelling two days running made a nine-day gap, fix plan R3-D; the
+  // retelling on a tie, and before the very first round)
+  const quickFirst = quickReady(cs, now) && ((quickNext(cs) > 0 && quickReady(cs, now - DAY)) || quickNext(cs) < retellNext(cs));
+  return quickFirst ? quick() || retell() : retell() || quick();
 }
 
-// Priority 15: right after the listening (a retelling follows a story heard again in the plan), and before the
-// scenes and sounds. All the packages share one cap (js/engine.js PACKAGE_SHARE), and asked after them the week's
-// quick-fire or retelling rarely found room (fix plan, step 2: none in weeks 5–8 of a simulated year). It comes
-// once a week each; a scene left out that day is still due the next.
+// Has today's step waited — quick-fire or a retelling ready since yesterday or before (left out for want of room)?
+// Then the engine asks the slot before the other packages, right after the daily listening (js/engine.js
+// LATE_PRIORITY, planSlots), so that neither comes more than a day late.
+provideFluency.waited = (ctx) => {
+  const { course, cs, now = Date.now(), mode = 'daily', catchUp = false, minutes = 10 } = ctx || {};
+  if (!cs || mode !== 'daily' || catchUp || !fits(course) || minutes < MIN_SESSION || (cs.profile?.speak ?? 0) >= 2) return false;
+  // (one never done counts as ready since its first day: the first round is not crowded out day after day either;
+  // the provider returns nothing while there is not enough to ask)
+  return quickReady(cs, now - DAY) || retellReady(cs, now - DAY);
+};
+
+// Priority 28: after the day's scene, the sounds round and the message to answer — but once a step has waited a
+// day (provideFluency.waited) the slot is asked before all of them, right after the daily listening (js/engine.js
+// LATE_PRIORITY). All the packages share one cap (js/engine.js PACKAGE_SHARE). Asked after the others without that,
+// the week's quick-fire or retelling rarely found room (fix plan, step 2: none in weeks 5–8 of a simulated year);
+// asked before them (priority 15), it took the room of the scenes in weeks 5–8 (es 28.7 → 24.7 turns, fr 22 →
+// 19.3) and quick-fire still came nine days apart (fix plan R3-D). Now each comes once a week, a day late at most.
 export const SLOT_SHARE = 0.35;
-export const SLOT_PRIORITY = 15;
+export const SLOT_PRIORITY = 28;
 export const FLUENCY_SLOT = { priority: SLOT_PRIORITY, maxShare: SLOT_SHARE, provide: provideFluency };
 
 // The shortest daily session that has room for a step of this length (the plan gives the slot SLOT_SHARE of

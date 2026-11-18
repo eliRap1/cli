@@ -77,6 +77,9 @@ export default {
   glYours: ['your time now', 'הזמן שלכם עכשיו'],
   glHow: ['An estimate, not a promise: the app’s own planning, run forward at your pace (about {pace} exercises a minute) with one session every day. Missed days push it back. Meeting a sentence is only the start: the reviews make it stick.', 'הערכה, לא הבטחה: התכנון של האפליקציה עצמה, מורץ קדימה בקצב שלכם (בערך {pace} תרגילים בדקה) עם תרגול אחד בכל יום. ימים שמפספסים דוחים את זה. מפגש ראשון עם משפט הוא רק ההתחלה: החזרות הן שמקבעות אותו.'],
   glUsual: ['The usual order of the course: nothing moves.', 'הסדר הרגיל של הקורס: שום דבר לא זז.'],
+  // (the goal screen while a unit moved to the front ("Learn this unit next") is still to learn: it stays first)
+  glUsualNext: ['The usual order of the course, after unit {n}, {title}, which you moved to the front.', 'הסדר הרגיל של הקורס, אחרי יחידה {n}, {title}, שהקדמתם לראש הסדר.'],
+  glTrackNext: ['Before the travel units: unit {n}, {title}, which you moved to the front.', 'לפני יחידות הטיול: יחידה {n}, {title}, שהקדמתם לראש הסדר.'],
   glFirst: ['These come first', 'אלה באות קודם'],
   // Home (one line, js/views/home.js) and Settings
   glHomeAsk: ['Learning for a trip? Say so, and the travel units come first.', 'לומדים לקראת טיול? ספרו, ויחידות הטיול יבואו קודם.'],
@@ -91,6 +94,7 @@ export default {
   glUnits_live: ['Units for living there met: {n} of {of}', 'יחידות למגורים שם שפגשתם: {n} מתוך {of}'],
   glAllMet_live: ['You have met every unit for living there. The rest of the course follows.', 'פגשתם את כל היחידות למגורים שם. מכאן ממשיכים לשאר הקורס.'],
   glNoDate_live: ['At {min} minutes a day: all {of} units for living there by about {date}.', 'ב-{min} דקות ביום: כל {of} היחידות למגורים שם עד {date} בערך.'],
+  glTrackNext_live: ['Before the units for living there: unit {n}, {title}, which you moved to the front.', 'לפני היחידות למגורים שם: יחידה {n}, {title}, שהקדמתם לראש הסדר.'],
   glNoDateYear_live: ['At {min} minutes a day: {n} of {of} units for living there within a year.', 'ב-{min} דקות ביום: {n} מתוך {of} היחידות למגורים שם בתוך שנה.'],
 
   // ── "Learn this unit next" (the course map, js/views/course.js; js/kit.js learnNext) ──
@@ -105,6 +109,8 @@ export default {
   nxMovedN: ['Moved to the front of your order, after the {n} units it builds on ({list}).', 'הוקדמה לראש הסדר שלכם, אחרי {n} היחידות שהיא נשענת עליהן ({list}).'],
   nxUndo: ['Put it back', 'להחזיר למקומה'],
   nxDone: ['Unit {n} moved to the front.', 'יחידה {n} הוקדמה.'],
+  // (a pick past the most kept, js/kit.js NEXT_MAX: the oldest whose unit is still to learn goes back to its place)
+  nxDoneBack: ['Unit {n} moved to the front. Unit {m} is back in its place: at most {max} units you moved stay in front.', 'יחידה {n} הוקדמה. יחידה {m} חזרה למקומה: לכל היותר {max} יחידות שהקדמתם נשארות בראש הסדר.'],
   nxUndone: ['Unit {n} is back in its place.', 'יחידה {n} חזרה למקומה.'],
   nxTag: ['moved forward', 'הוקדמה'],
   nxHead: ['Next up: unit {n}, {title}', 'הבאה בתור: יחידה {n}, {title}'],
