@@ -773,6 +773,7 @@ export default {
     "t": "Sì. E parlo un po' di ebraico.",
     "en": "Yes. And I speak a little Hebrew.",
     "he": "כן. ואני מדבר קצת עברית.",
+    "hf": "כן. ואני מדברת קצת עברית.",
     "use": true
    },
    {

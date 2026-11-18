@@ -74,19 +74,24 @@ const HOTEL_PHONE = [`O telefone do hotel é ${HOTEL_DIGITS}.`, `O número do ho
 // change. (The grader takes a greeting before an answer, and an "e você?" or a thanks after it: none listed here.)
 const HOW = both(['Tudo bem', 'Tudo bom', 'Tudo ótimo', 'Tudo certo', 'Tudo', 'Estou bem', 'Eu estou bem', 'Bem', 'Muito bem', 'Tudo bem, tudo ótimo', 'Mais ou menos',
   'Estou cansado', 'Estou cansada', 'Estou muito cansado', 'Estou muito cansada', 'Estou feliz', 'Estou muito feliz']);
-const HOW_BACK = HOW.flatMap((x) => [`${x}, e você?`, `${x}, obrigado. E você?`, `${x}, obrigada. E você?`, `${x}. E você, tudo bem?`, `${x}. E você, como está?`, `${x}. E você, como vai?`,
+const HOW_BACK = HOW.flatMap((x) => [`${x}, e você?`, `${x}, e com você?`, `${x}. E você, tudo bom?`, `${x}, obrigado. E você?`, `${x}, obrigada. E você?`, `${x}. E você, tudo bem?`, `${x}. E você, como está?`, `${x}. E você, como vai?`,
   `${x}. Como você está?`]);
 const HOW_ONLY = HOW.map((x) => `${x}!`);
 // …her name: the learner's own (Dani stands for it), with or without "nice to meet you" — o Dani for a man, a Dani
 // for a woman.
 const MY_NAME = ['Eu sou Dani.', 'Sou Dani.', 'Meu nome é Dani.', 'O meu nome é Dani.', 'Me chamo Dani.', 'Eu me chamo Dani.', 'Eu sou o Dani.', 'Eu sou a Dani.', 'Sou o Dani.', 'Sou a Dani.', 'Dani.'];
-const PRAZER = ['Prazer!', 'Muito prazer!', 'Prazer em te conhecer!', 'Prazer em conhecer você!'];
-const NAME_PRAZER = [...new Set([...lead(['', 'Oi, Bia! ', 'Prazer, Bia! ', ...PRAZER.map((p) => p + ' ')], MY_NAME), ...MY_NAME.flatMap((n) => PRAZER.map((p) => `${n} ${p}`)),
+const PRAZER = ['Prazer!', 'Muito prazer!', 'Prazer em te conhecer!', 'Prazer em conhecer você!', 'Prazer em conhecer!'];
+const NAME_PRAZER = [...new Set([...lead(['', 'Oi, Bia! ', 'Prazer, Bia! ', ...PRAZER.map((p) => p + ' ')], MY_NAME), ...lead(['', 'Oi, Bia! '], MY_NAME.flatMap((n) => PRAZER.map((p) => `${n} ${p}`))),
   'Dani, prazer!', 'Dani. Muito prazer!'])];
 // …where from: the learner's own place (Israel and Tel Aviv stand for it), with or without "and you?" after it.
 const FROM = lead(['', 'Prazer! '], ['Não, não sou daqui. Sou de Israel.', 'Não sou daqui, sou de Israel.', 'Não, eu não sou daqui. Eu sou de Israel.', 'Não, sou de Israel.', 'Sou de Israel.',
   'Eu sou de Israel.', 'Não, de Israel.', 'De Israel.', 'Não, não sou daqui. Sou de Tel Aviv.', 'Não, sou de Tel Aviv.', 'Sou de Tel Aviv.', 'De Tel Aviv.', 'Sou de Tel Aviv, em Israel.',
-  'Não, eu moro em Israel.', 'Não, não sou. Sou de Israel.']);
+  'Não, eu moro em Israel.', 'Não, não sou. Sou de Israel.', 'Não, eu sou de Israel.', 'Não, eu sou de Tel Aviv.', 'Não, sou de Tel Aviv, em Israel.',
+  'Eu sou de Tel Aviv, em Israel.', 'De Tel Aviv, em Israel.']);
+// …a town and its country with no verb: in the slot group the learner's own place would be the run that is all names,
+// Israel ("De Tel Aviv, em Israel." takes "De Tel Aviv, em Haifa."); as text it is the first stand-in place, Tel Aviv
+// ("De Haifa, em Israel.", "De Ramat Gan, em Israel.").
+const FROM_TOWN = lead(['', 'Não, ', 'Prazer! '], ['De Tel Aviv, em Israel.', 'Tel Aviv, em Israel.']);
 const FROM_BACK = FROM.flatMap((x) => [`${x} E você?`, `${x} E você, é daqui?`, `${x} E você, é de onde?`, `${x} Você é daqui?`]);
 const NOT_HERE = ['Não, não sou daqui.', 'Não sou daqui.', 'Eu não sou daqui.', 'Não, eu não sou daqui.', 'Não.', 'Não sou.', 'Não, não sou.', 'Não, eu não sou.'];
 
@@ -153,8 +158,10 @@ export default [
           // (not from here, and no more: she asks where from)
           'pt02:nao_sou_daqui',
           { t: 'Não, não sou daqui.', alt: NOT_HERE },
+          // (a town and its country, as text: see FROM_TOWN)
+          { t: 'De Tel Aviv, em Israel.', alt: FROM_TOWN },
         ],
-        next: { 0: 6, 1: 5, 2: 4, 3: 4 },
+        next: { 0: 6, 1: 5, 2: 4, 3: 4, 4: 5 },
         model: 'Não sou daqui, sou de Israel.',
       },
       {
@@ -164,8 +171,9 @@ export default [
           { t: 'Sou de Israel. E você?', alt: FROM_BACK },
           { slot: 'place', t: 'Sou de Israel.', alt: FROM },
           'pt02:sou_de_israel',
+          { t: 'De Tel Aviv, em Israel.', alt: FROM_TOWN },
         ],
-        next: { 0: 6, 1: 5, 2: 5 },
+        next: { 0: 6, 1: 5, 2: 5, 3: 5 },
         model: 'Sou de Israel.',
       },
       {
@@ -176,7 +184,7 @@ export default [
           'pt02:voce_e_daqui',
           { t: 'E você, é de onde?', alt: lead(['', 'Obrigado! ', 'Obrigada! ', 'Valeu! ', 'Sim! '], ['E você?', 'E você, é de onde?', 'E você? De onde você é?', 'E você, de onde você é?', 'E você é de onde?',
             'E você, é daqui?', 'E você? Você é daqui?', 'E você é daqui?', 'De onde você é?', 'Você é de onde?', 'Você é daqui?', 'E você, é brasileira?', 'Você é brasileira?',
-            'E você, é de São Paulo?', 'Você é de São Paulo?']) },
+            'E você, é de São Paulo?', 'Você é de São Paulo?', 'E você, de onde é?', 'E você, Bia?', 'E você, Bia? De onde você é?']) },
         ],
         model: 'E você, é de onde?',
       },
@@ -202,7 +210,8 @@ export default [
           'pt31:com_licenca_fala_ingles',
           'pt02:sos_fala_ingles',
           { t: 'Desculpa, você fala inglês?', alt: lead(['', 'Desculpa, ', 'Desculpa! ', 'Desculpe, ', 'Me desculpa, ', 'Ah, desculpa… ', 'Desculpa, não entendo. ', 'Não entendo. ',
-            'Não entendo, desculpa. ', 'Desculpa, eu não entendo. '], ['Você fala inglês?', 'Fala inglês?']) },
+            'Não entendo, desculpa. ', 'Desculpa, eu não entendo. ', 'Desculpa, Bia! ', 'Desculpa, eu não falo português. ', 'Desculpa, não falo português. ',
+            'Eu não falo português. ', 'Não falo português. ', 'Desculpa, eu falo um pouco de português. ', 'Eu falo um pouco de português. '], ['Você fala inglês?', 'Fala inglês?']) },
         ],
         model: 'Desculpa, você fala inglês?',
       },
@@ -213,7 +222,9 @@ export default [
           { t: 'Prazer! Tchau, até mais!', alt: lead(['', 'Tá bom! ', 'Tudo bem! ', 'Beleza! ', 'Ah, tá! ', 'Não foi nada! ', 'Imagina! '], ['Prazer! Tchau, até mais!', 'Prazer! Tchau!', 'Prazer! Até mais!',
             'Muito prazer! Tchau!', 'Muito prazer! Até mais!', 'Prazer, Bia! Tchau!', 'Prazer, Bia! Até mais!', 'Prazer em te conhecer! Tchau!', 'Prazer em conhecer você! Até mais!',
             'Tchau, prazer!', 'Tchau, Bia! Prazer!', 'Tchau, Bia! Muito prazer!', 'Tchau, até mais!', 'Até mais, tchau!', 'Tchau, Bia! Até mais!', 'Até mais!', 'Até mais, Bia!',
-            'Tchau!', 'Tchau, Bia!', 'Tchau, tchau!', 'Até logo!', 'Tchau, até logo!', 'Tchau, boa noite!', 'Boa noite! Até mais!', 'Até mais! Boa noite!']) },
+            'Tchau!', 'Tchau, Bia!', 'Tchau, tchau!', 'Até logo!', 'Tchau, até logo!', 'Tchau, boa noite!', 'Boa noite! Até mais!', 'Até mais! Boa noite!',
+            'Foi um prazer!', 'Foi um prazer, Bia!', 'Foi um prazer te conhecer!', 'Foi um prazer! Tchau!', 'Foi um prazer! Até mais!', 'Foi um prazer, Bia! Tchau!',
+            'Foi um prazer, Bia! Até mais!', 'Foi um prazer te conhecer! Tchau!', 'Foi um prazer te conhecer! Até mais!', 'Tchau, Bia! Foi um prazer!', 'Tchau, foi um prazer!']) },
           'pt31:tchau_ate_mais',
           'pt02:prazer',
           'pt01:tchau',
@@ -370,7 +381,7 @@ export default [
         accept: [
           'pt10:com_licenca',
           { t: 'Com licença!', alt: lead(['', 'Desculpa, ', 'Oi, ', 'Ô, '], ['Com licença!', 'Licença!', 'Com licença, por favor.', 'Licença, por favor.', 'Com licença, moço.', 'Licença, moço!'])
-            .concat(['Com licença, desculpa.', 'Moço, com licença!', 'Por favor, com licença.', 'Com licença, com licença!']) },
+            .concat(['Com licença, desculpa.', 'Moço, com licença!', 'Por favor, com licença.', 'Com licença, com licença!', 'Com licença, posso passar?', 'Licença, posso passar?']) },
         ],
         model: 'Com licença!',
       },
@@ -384,7 +395,7 @@ export default [
           'pt31:muito_obrigado',
           'pt31:muito_obrigada',
           'pt31:beleza_valeu',
-          { t: 'Valeu!', alt: lead(['', 'Tudo bem! ', 'Tudo bem, ', 'Não foi nada! ', 'Imagina! ', 'Beleza! '], THANK) },
+          { t: 'Valeu!', alt: [...lead(['', 'Tudo bem! ', 'Tudo bem, ', 'Não foi nada! ', 'Imagina! ', 'Beleza! '], THANK), 'Obrigado, moço!', 'Obrigada, moço!', 'Valeu, moço!'] },
           // (answering his sorry, and no more: as natural, and as polite)
           { t: 'Não foi nada!', alt: ['Tudo bem!', 'Imagina!', 'Não foi nada, não.', 'Tudo bem, não foi nada.', 'Imagina, tudo bem!', 'Beleza!'] },
         ],
@@ -397,8 +408,9 @@ export default [
           'pt31:desculpa_foi_sem_querer',
           'pt10:desculpa',
           'pt31:foi_mal',
-          { t: 'Desculpa!', alt: lead(['', 'Ai, ', 'Ai! ', 'Nossa, ', 'Opa, '], ['Desculpa!', 'Desculpa, desculpa!', 'Desculpe!', 'Me desculpa!', 'Me desculpe!', 'Desculpa, foi mal!', 'Foi mal, desculpa!',
-            'Desculpa, foi sem querer.', 'Foi sem querer!', 'Foi sem querer, desculpa!', 'Desculpa! Tudo bem?', 'Desculpa, tudo bem?', 'Desculpa, foi sem querer! Tudo bem?', 'Perdão!', 'Desculpa, perdão!']) },
+          { t: 'Desculpa!', alt: both(lead(['', 'Ai, ', 'Ai! ', 'Nossa, ', 'Opa, '], ['Desculpa!', 'Desculpa, desculpa!', 'Desculpe!', 'Me desculpa!', 'Me desculpe!', 'Desculpa, foi mal!', 'Foi mal, desculpa!',
+            'Desculpa, foi sem querer.', 'Foi sem querer!', 'Foi sem querer, desculpa!', 'Desculpa! Tudo bem?', 'Desculpa, tudo bem?', 'Desculpa, foi sem querer! Tudo bem?', 'Perdão!', 'Desculpa, perdão!',
+            'Foi mal!', 'Desculpa! Você está bem?', 'Desculpa, tá tudo bem?'])) },
         ],
         model: 'Desculpa, foi sem querer!',
       },
@@ -412,7 +424,7 @@ export default [
       },
       {
         // said fast, with words the learner has not met (fácil, depois, vira)
-        app: ['A praia? É fácil: segue em frente e depois à direita!', 'A praia? Segue em frente e depois vira à esquerda, tá?'],
+        app: ['A praia? É fácil: segue em frente e depois à direita!', 'A praia? Segue em frente e depois vira à direita, tá?'],
         task: { en: 'That went by fast. Ask her to say it again, more slowly.', he: 'זה עבר מהר. בקשו שתגיד את זה שוב, לאט יותר.' },
         repair: true,
         accept: [
@@ -427,11 +439,11 @@ export default [
         model: 'Mais devagar, por favor.',
       },
       {
-        app: ['Segue em frente… e depois à direita.', 'Segue em frente… e depois à esquerda.'],
+        app: ['Segue em frente… e depois à direita.', 'Segue em frente… e depois vira à direita.'],
         task: { en: 'Now you have it. Ask her whether it is near.', he: 'עכשיו הבנתם. שאלו אותה אם זה קרוב.' },
         accept: [
           'pt08:fica_perto',
-          { t: 'Fica perto daqui?', alt: lead(['', 'Tá. ', 'Tá bom. ', 'Obrigado! ', 'Obrigada! ', 'Valeu! ', 'Em frente e à direita? ', 'Em frente e à esquerda? ', 'À direita? ', 'À esquerda? ', 'Entendi! ', 'Ah, tá! '],
+          { t: 'Fica perto daqui?', alt: lead(['', 'Tá. ', 'Tá bom. ', 'Obrigado! ', 'Obrigada! ', 'Valeu! ', 'Em frente e à direita? ', 'À direita? ', 'Entendi! ', 'Ah, tá! '],
             ['Fica perto daqui?', 'Fica perto?', 'É perto?', 'É perto daqui?', 'A praia fica perto daqui?', 'A praia fica perto?', 'A praia é perto?', 'A praia é perto daqui?', 'É longe?', 'Fica longe?', 'É longe daqui?']) },
         ],
         model: 'Fica perto daqui?',
@@ -439,16 +451,15 @@ export default [
       {
         app: ['Fica, sim! Pertinho daqui.', 'Fica, fica! É pertinho.'],
         task: { en: 'It is close. Thank her, and say goodbye.', he: 'זה קרוב. הודו לה, והיפרדו.' },
+        // (a thanks in every answer — a goodbye alone thanks no one — and no boa tarde on a morning)
         accept: [
-          { t: 'Valeu! Tchau!', alt: [...goodbyes('Ótimo! ', 'Que bom! ', 'Ah, tá! '), ...lead(['', 'Ótimo! ', 'Que bom! '], THANK), 'Beleza, valeu!', 'Valeu! Tchau, bom dia!'] },
+          { t: 'Valeu! Tchau!', alt: [...goodbyes('Ótimo! ', 'Que bom! ', 'Ah, tá! ').filter((x) => !/tarde/.test(x) && /obrigad|valeu/i.test(x)), ...lead(['', 'Ótimo! ', 'Que bom! '], THANK), 'Beleza, valeu!', 'Valeu! Tchau, bom dia!'] },
           'pt01:obrigado',
           'pt01:obrigada',
           'pt31:valeu',
           'pt31:muito_obrigado',
           'pt31:muito_obrigada',
           'pt31:beleza_valeu',
-          'pt31:tchau_ate_mais',
-          'pt01:tchau',
         ],
         model: 'Valeu! Tchau!',
       },

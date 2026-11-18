@@ -20,6 +20,9 @@ const MY_NAME_FAMILLE = [
     "oui, je m'appelle Dani.", 'oui, je suis Dani.', "oui, c'est moi. Je m'appelle Dani.", 'mon nom est Dani.', "mon nom, c'est Dani."], NICE),
   ...said(['Enchanté !', 'Enchantée !', 'Enchanté, madame !', 'Enchantée, madame !', 'Bonjour, enchanté !', 'Bonjour, enchantée !'], ME_FAMILLE),
   'Dani.', 'Dani. Enchanté !', 'Dani. Enchantée !',
+  ...said(['Bonjour, madame !'], ['Enchanté !', 'Enchantée !'], ME_FAMILLE),
+  ...said(['', 'Bonjour !', 'Bonjour, madame !'], ["Je m'appelle Dani. Je suis un ami de Léa.", "Je m'appelle Dani. Je suis une amie de Léa.", "Moi, je m'appelle Dani."]),
+  ...said(["Je m'appelle Dani.", 'Je suis Dani.'], ['Enchanté, madame !', 'Enchantée, madame !']),
 ];
 // (your name and where you are from at once: she goes straight on, without asking where you are from)
 // (fewer combinations than for the name alone: every answer listed here is weighed against what was said)
@@ -32,16 +35,18 @@ const MY_NAME_AND_PLACE_FAMILLE = [
 ];
 // asking Thomas (a man of your age: tu or vous) how old his children are, with a hello in front or not
 const HELLO_THOMAS = ['', 'Bonjour !', 'Bonjour, monsieur !', 'Bonjour, Thomas !', 'Bonjour, Bernard ! Bonjour, Thomas !', 'Salut, Thomas !', 'Salut !',
-  'Enchanté !', 'Enchantée !', 'Bonjour ! Enchanté !', 'Bonjour ! Enchantée !', 'Bonjour, Thomas ! Enchanté !', 'Bonjour, Thomas ! Enchantée !'];
+  'Enchanté !', 'Enchantée !', 'Bonjour ! Enchanté !', 'Bonjour ! Enchantée !', 'Bonjour, Thomas ! Enchanté !', 'Bonjour, Thomas ! Enchantée !', 'Enchanté, Thomas !', 'Enchantée, Thomas !'];
 const HOW_OLD = ['Ils ont quel âge ?', 'Ils ont quel âge, les enfants ?', 'Les enfants ont quel âge ?', 'Et les enfants, ils ont quel âge ?', 'Quel âge ils ont ?', 'Quel âge ont-ils ?',
   'Quel âge ont les enfants ?', 'Ils ont quel âge, tes enfants ?', 'Tes enfants ont quel âge ?', 'Quel âge ont tes enfants ?', 'Ils ont quel âge, vos enfants ?',
-  'Vos enfants ont quel âge ?', 'Quel âge ont vos enfants ?', 'Ils ont quel âge, ses enfants ?', 'Ses enfants ont quel âge ?'];
+  'Vos enfants ont quel âge ?', 'Quel âge ont vos enfants ?', 'Ils ont quel âge, ses enfants ?', 'Ses enfants ont quel âge ?',
+  'Les enfants, ils ont quel âge ?', 'Tes enfants, ils ont quel âge ?', 'Vos enfants, ils ont quel âge ?', 'Quel âge ont-ils, les enfants ?'];
 const SIBLINGS_FR = ['un frère.', 'une sœur.', 'deux frères.', 'deux sœurs.', 'un frère et une sœur.', 'une sœur et un frère.', 'deux frères et une sœur.',
   'deux sœurs et un frère.', 'un frère et deux sœurs.', 'une sœur et deux frères.', 'deux frères et deux sœurs.'];
 const LIKE_CHEESE = [
   ...said(['', 'Oui,', 'Oh oui,', 'Ah oui,', 'Oui, oui,'], ["j'adore le fromage !", "j'aime beaucoup le fromage.", "j'aime le fromage.", "j'aime bien le fromage.", "j'adore ça !",
-    "j'adore !", "j'aime beaucoup ça.", "j'aime beaucoup.", "j'aime bien.", "j'adore le fromage français !"]),
+    "j'adore !", "j'aime beaucoup ça.", "j'aime beaucoup.", "j'aime bien.", "j'aime bien ça.", "j'adore le fromage français !", "j'aime le fromage français."]),
   "Moi aussi, j'adore le fromage !", "Oui ! Moi aussi, j'adore le fromage.", "Oui, moi aussi ! J'adore le fromage.", 'Oui, beaucoup !', 'Oui, beaucoup.',
+  'Moi aussi !', 'Oui, moi aussi !', "Moi aussi, j'adore ça !", "Oui, moi aussi, j'adore ça !",
 ];
 const NO_CHEESE = [
   ...said(['', 'Non,', 'Euh… non,', 'En fait,', 'Non, désolé,', 'Non, désolée,', 'Désolé,', 'Désolée,', 'Euh…'], ["je n'aime pas le fromage.", "je n'aime pas beaucoup le fromage.",
@@ -206,7 +211,7 @@ export default [
         task: { en: 'She introduces everyone very fast. Ask her to say it again, more slowly.', he: 'היא מציגה את כולם מהר מאוד. בקשו שתגיד את זה שוב, לאט יותר.' },
         repair: true,
         accept: [
-          { t: 'Pardon ? Vous pouvez répéter, s\'il vous plaît ?', alt: ['Pardon ?', 'Pardon, vous pouvez répéter ?', 'Vous pouvez répéter ?', 'Vous pouvez répéter plus lentement ?', 'Vous pouvez répéter, plus lentement, s\'il vous plaît ?', 'Pardon, plus lentement, s\'il vous plaît.', 'Pardon, je ne comprends pas.', 'Excusez-moi, vous pouvez répéter ?', 'Pardon, vous parlez trop vite pour moi.', 'Vous parlez trop vite !', 'Comment ?', 'Pardon, c\'est qui ?', 'C\'est qui ?'] },
+          { t: 'Pardon ? Vous pouvez répéter, s\'il vous plaît ?', alt: ['Pardon ?', 'Pardon, vous pouvez répéter ?', 'Vous pouvez répéter ?', 'Vous pouvez répéter plus lentement ?', 'Vous pouvez répéter, plus lentement, s\'il vous plaît ?', 'Vous pouvez parler plus lentement ?', 'Vous pouvez parler plus lentement, s\'il vous plaît ?', 'Pardon, vous pouvez parler plus lentement ?', 'Pardon, plus lentement, s\'il vous plaît.', 'Pardon, je ne comprends pas.', 'Excusez-moi, vous pouvez répéter ?', 'Pardon, vous parlez trop vite pour moi.', 'Vous parlez trop vite !', 'Comment ?', 'Pardon, c\'est qui ?', 'C\'est qui ?'] },
           'fr09:vous_pouvez_repeter',
           'fr01:lentement_svp',
           'fr09:vous_parlez_trop_vite',
@@ -223,11 +228,11 @@ export default [
         model: 'Bonjour ! Ils ont quel âge, les enfants ?',
       },
       {
-        app: ['Neuf ans et six ans ! Et vous, vous avez des frères et sœurs ?', 'Lucas a neuf ans, et Emma, six ans. Et vous, vous avez des frères et sœurs ?'],
+        app: ['Huit ans et cinq ans ! Et vous, vous avez des frères et sœurs ?', 'Lucas a huit ans, et Emma, cinq ans. Et vous, vous avez des frères et sœurs ?'],
         task: { en: 'Say whether you have brothers or sisters, and how many.', he: 'אמרו אם יש לכם אחים או אחיות, וכמה.' },
         accept: [
           // (a number slot: "trois frères" is as right as "deux")
-          { slot: 'number', t: 'Oui, j\'ai un frère et une sœur.', alt: but([...said(['', 'Oui,'], ['j\'ai'], SIBLINGS_FR), ...said(['', 'Oui,'], SIBLINGS_FR), 'Oui, deux.', 'Oui, trois.', 'Oui, j\'ai une sœur. Elle habite à Tel Aviv.', 'Oui, j\'ai un frère. Il habite à Tel Aviv.'], 'Oui, j\'ai un frère et une sœur.') },
+          { slot: 'number', t: 'Oui, j\'ai un frère et une sœur.', alt: but([...said(['', 'Oui,'], ['j\'ai'], SIBLINGS_FR), ...said(['', 'Oui,'], SIBLINGS_FR), 'Oui, deux.', 'Oui, trois.', 'Oui, j\'ai une sœur. Elle habite à Tel Aviv.', 'Oui, j\'ai un frère. Il habite à Tel Aviv.', ...said(['', 'Oui,'], ['j\'ai une sœur. Elle s\'appelle Noa.', 'j\'ai une sœur, Noa.', 'j\'ai un frère. Il s\'appelle Hugo.', 'j\'ai un frère, Hugo.'])], 'Oui, j\'ai un frère et une sœur.') },
           'fr11:un_frere_et_une_soeur',
           { t: 'Non, je n\'ai pas de frères et sœurs.', alt: ['Non, je n\'ai pas de frère.', 'Non, je n\'ai pas de sœur.', 'Non, je n\'ai pas de frères.', 'Je n\'ai pas de frères et sœurs.', 'Non, je n\'ai pas de frère ni de sœur.', 'Non, pas de frères et sœurs.', 'Non, je suis fils unique.', 'Non, je suis fille unique.', 'Non.'] },
         ],
@@ -535,6 +540,7 @@ export default [
           'fr26:avec_plaisir',
           { t: 'Oui, avec plaisir !', alt: ['Bonjour, Camille ! Oui, avec plaisir !', 'Avec plaisir, merci !', 'Oui, avec plaisir. Merci !', 'Oui, bonne idée !', 'Oui, super !', 'Oui, ça marche !', 'Oui, pourquoi pas ?', 'Oui, je suis libre samedi.', 'Oui, samedi, je suis libre.', 'Super, merci !', 'Oui, avec plaisir ! Merci, Camille !', 'Super ! Avec plaisir !', 'Avec plaisir ! À quelle heure ?', 'Oui, avec plaisir ! À quelle heure ?', 'Oui, bonne idée ! Avec plaisir.'] },
           'fr26:samedi_je_suis_deja_pris',
+          'fr26:samedi_je_suis_deja_prise',
           { t: 'Désolé, samedi, je ne peux pas.', alt: ['Désolée, samedi, je ne peux pas.', 'Samedi, je ne peux pas, désolé.', 'Samedi, je ne peux pas, désolée.', 'Désolé, samedi, je suis déjà pris.', 'Désolée, samedi, je suis déjà prise.', 'C\'est dommage, samedi, je ne peux pas.', 'Désolé, je ne suis pas libre samedi.', 'Désolée, je ne suis pas libre samedi.', 'Samedi, je travaille. Désolé !', 'Samedi, je travaille. Désolée !', 'Samedi, je suis déjà pris. Désolé !', 'Samedi, je suis déjà prise. Désolée !', 'Je suis déjà pris samedi. Désolé !', 'Je suis déjà prise samedi. Désolée !', 'Samedi ? Désolé, je ne peux pas.', 'Samedi ? Désolée, je ne peux pas.', 'Ah non, désolé, samedi, je ne peux pas.', 'Ah non, désolée, samedi, je ne peux pas.', 'Samedi, je ne peux pas.', 'Samedi, je ne suis pas libre.'] },
           'fr22:desole_je_ne_peux_pas',
           'fr22:desolee_je_ne_peux_pas',

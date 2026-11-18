@@ -14,20 +14,33 @@ const NAME_PIACERE = ['Piacere! Mi chiamo Dani.', 'Piacere, Dani.', 'Piacere, so
   'Ciao! Mi chiamo Dani. Piacere!', 'Ciao! Sono Dani. Piacere!', 'Ciao! Piacere, Dani.', 'Dani. Piacere!', 'Dani, piacere!',
   // (the name alone: "piacere" is hers to say, too)
   'Mi chiamo Dani.', 'Sono Dani.', 'Io sono Dani.', 'Io mi chiamo Dani.', 'Ciao! Mi chiamo Dani.', 'Ciao! Sono Dani.', 'Ciao, Sara! Mi chiamo Dani.',
-  'Ciao, Sara! Sono Dani.'];
+  'Ciao, Sara! Sono Dani.',
+  // ("nice to meet you" after the name, as well as before it)
+  'Sono Dani. Piacere di conoscerti!', 'Io sono Dani. Piacere di conoscerti!', 'Piacere di conoscerti! Sono Dani.', 'Molto piacere, Sara! Sono Dani.',
+  'Molto piacere, Sara! Mi chiamo Dani.'];
+// How you are (it03), and the same asked back in every way it03 teaches ("E tu?", "E tu, come stai?", "Tu come stai?",
+// "E tu, come va?"): asked back, she answers first. A list built from the other, so no plain answer lacks its
+// asked-back form — a missing one would be taken for the plain answer with "e tu?" forgiven, and she would not answer.
+const HOW = ['Bene, grazie.', 'Bene!', 'Bene, bene.', 'Molto bene, grazie.', 'Molto bene!', 'Benissimo, grazie!', 'Benissimo!', 'Sto bene, grazie.', 'Sto bene.',
+  'Io sto bene.', 'Sto molto bene, grazie.', 'Tutto bene, grazie!', 'Tutto bene!', 'Sì, tutto bene!', 'Sì, bene, grazie!', 'Sì, grazie!', 'Ciao! Bene!',
+  'Ciao! Bene, grazie.', 'Ciao! Tutto bene!', 'Ciao! Sto bene, grazie.', 'Così così.', 'Ciao! Così così.', 'Non sto bene.', 'Sono stanco.', 'Sono molto stanco.',
+  'Bene, ma sono molto stanco.', 'Così così: sono molto stanco.', 'Benissimo! Sono molto contento.', 'Sono molto contento!'];
+const HOW_BACK = HOW.flatMap((x) => [`${x} E tu?`, `${x} E tu, come stai?`, `${x} Tu come stai?`, `${x} E tu, come va?`])
+  .concat(['Bene, grazie! Come stai?', 'Bene, tu?', 'Bene, grazie. Tu?', 'Tutto bene, tu?']);
 // ("di Tel Aviv." in lower case on purpose, as in it-bar: a capital "Di" hides the place from the slot)
 const FROM = ['No, non sono di qui. Sono di Tel Aviv.', 'No, sono di Tel Aviv.', 'Sono di Tel Aviv.', 'Io sono di Tel Aviv.', 'No, io sono di Tel Aviv.',
   'No, vengo da Tel Aviv.', 'Vengo da Tel Aviv.', 'No, non sono di qui. Vengo da Tel Aviv.', 'No, non sono di qua. Sono di Tel Aviv.', 'No, sono di Israele.',
   'Sono di Israele.', 'No, vengo da Israele.', 'Vengo da Israele.', 'No, non sono di qui. Sono di Israele.', 'No, sono di Tel Aviv, in Israele.',
-  'Sono di Tel Aviv, in Israele.', 'No, di Tel Aviv.', 'di Tel Aviv.', 'No, Tel Aviv.', 'Tel Aviv.'];
+  'Sono di Tel Aviv, in Israele.', 'No, non sono di qui. Sono di Tel Aviv, in Israele.', 'Non sono di qui, sono di Tel Aviv, in Israele.',
+  'No, di Tel Aviv.', 'di Tel Aviv.', 'No, Tel Aviv.', 'Tel Aviv.'];
 // (not from Rome: a text group — in a slot group the first place, Roma, would be the slot; here only Tel Aviv and
 // Israele stand for the learner's own)
 const FROM_ROMA = ['No, non sono di Roma. Sono di Tel Aviv.', 'Non sono di Roma, sono di Tel Aviv.', 'No, non sono di Roma. Sono di Israele.',
   'No, non sono di Roma. Vengo da Tel Aviv.'];
-// (with "and you?": a text group, not a slot — a slot also takes a place said bare, and that is the next one's. The
-// learner's own place still stands in for Tel Aviv and Israele there.)
-const FROM_BACK = ['Non sono di qui, sono di Tel Aviv.', ...FROM, ...FROM_ROMA].flatMap((x) => [`${x} E tu?`, `${x} E tu, di dove sei?`]).concat(['No, sono di Tel Aviv. Tu sei di qui?',
-  'No, sono di Tel Aviv. E tu, sei di qui?', 'No, sono di Tel Aviv. E tu, sei di Roma?', 'Sono di Tel Aviv. E tu, sei di Roma?', 'Sono di Tel Aviv. Tu sei di Roma?']);
+// (with "and you?" — or any other way it02 asks it back: a text group, not a slot — a slot also takes a place said
+// bare, and that is the next one's. The learner's own place still stands in for Tel Aviv and Israele there.)
+const FROM_BACK = ['Non sono di qui, sono di Tel Aviv.', ...FROM, ...FROM_ROMA].flatMap((x) => [`${x} E tu?`, `${x} E tu, di dove sei?`, `${x} Tu di dove sei?`,
+  `${x} E tu, da dove vieni?`, `${x} E tu, sei di qui?`, `${x} Tu sei di qui?`, `${x} E tu, sei di Roma?`, `${x} Tu sei di Roma?`]);
 
 export default [
   {
@@ -39,22 +52,16 @@ export default [
     // "Sono stanca", are taken in both forms)
     unlock: ['it02', 'it03', 'it31'],
     title: { en: 'At a party', he: 'במסיבה' },
-    role: { en: 'You are at a party at Giulia’s in Rome and do not know anyone yet. A young woman comes over to talk to you. At a party, people your age say tu.', he: 'אתם במסיבה אצל ג׳וליה ברומא ועוד לא מכירים אף אחד. בחורה צעירה ניגשת לדבר איתכם. במסיבה, בני אותו גיל פונים זה לזה ב־tu.' },
+    role: { en: 'You are at Giulia’s party in Rome and know no one there but her. A young woman comes over to talk to you. At a party, people your age say tu.', he: 'אתם במסיבה של ג׳וליה ברומא, ולא מכירים שם אף אחד חוץ ממנה. בחורה צעירה ניגשת לדבר איתכם. במסיבה, בני אותו גיל פונים זה לזה ב־tu.' },
     turns: [
       {
         app: ['Ciao! Come va?', 'Ciao! Tutto bene?'],
         task: { en: 'Say how you are, and ask how she is.', he: 'אמרו מה שלומכם, ושאלו מה שלומה.' },
         accept: [
-          { t: 'Bene, grazie! E tu?', alt: ['Bene! E tu?', 'Bene, e tu?', 'Molto bene, grazie! E tu?', 'Benissimo, grazie! E tu?', 'Sto bene, grazie. E tu?', 'Sto bene, e tu?', 'Io sto bene, e tu?',
-            'Bene, grazie! E tu, come stai?', 'Bene, grazie! Tu come stai?', 'Bene, grazie! Come stai?', 'Bene, grazie! E tu, come va?', 'Molto bene! E tu, come stai?',
-            'Ciao! Bene, grazie. E tu?', 'Ciao! Bene, e tu?', 'Ciao! Sto bene, grazie. E tu?', 'Ciao! Tutto bene, e tu?', 'Tutto bene, grazie! E tu?', 'Tutto bene! E tu?',
-            'Sì, tutto bene! E tu?', 'Sì, bene, grazie! E tu?', 'Così così. E tu?', 'Ciao! Così così. E tu?', 'Non sto bene. E tu?', 'Sono stanco. E tu?',
-            'Sono molto stanco. E tu?', 'Bene, ma sono molto stanco. E tu?', 'Benissimo! Sono molto contento. E tu?'] },
+          // (HOW_BACK[0] is the model itself)
+          { t: 'Bene, grazie! E tu?', alt: HOW_BACK.slice(1) },
           // (how you are, without asking back: she does not answer what was not asked)
-          { t: 'Bene, grazie.', alt: ['Bene!', 'Molto bene, grazie.', 'Benissimo, grazie!', 'Benissimo!', 'Sto bene, grazie.', 'Sto bene.', 'Io sto bene.', 'Tutto bene, grazie!',
-            'Tutto bene!', 'Sì, tutto bene!', 'Sì, bene, grazie!', 'Sì, grazie!', 'Ciao! Bene, grazie.', 'Ciao! Tutto bene!', 'Ciao! Sto bene, grazie.', 'Così così.',
-            'Ciao! Così così.', 'Non sto bene.', 'Sono stanco.', 'Sono molto stanco.', 'Bene, ma sono molto stanco.', 'Così così: sono molto stanco.',
-            'Benissimo! Sono molto contento.', 'Sono molto contento!'] },
+          { t: 'Bene, grazie.', alt: HOW.slice(1) },
         ],
         // asked back: she answers first
         next: { 0: 2 },
@@ -82,8 +89,10 @@ export default [
         task: { en: 'Say you are not from here, and where you are from.', he: 'אמרו שאתם לא מכאן, ומאיפה אתם.' },
         accept: [
           // (where from, and "and you?": she answers it at once)
-          { t: 'Non sono di qui, sono di Tel Aviv. E tu?', alt: [...FROM_BACK.slice(1), 'Piacere! Non sono di qui, sono di Tel Aviv. E tu?', 'Piacere! No, sono di Tel Aviv. E tu?'] },
-          { slot: 'place', t: 'Non sono di qui, sono di Tel Aviv.', alt: [...FROM, 'Piacere! Non sono di qui, sono di Tel Aviv.', 'Piacere! No, sono di Tel Aviv.', 'Piacere! Sono di Tel Aviv.'] },
+          { t: 'Non sono di qui, sono di Tel Aviv. E tu?', alt: [...FROM_BACK.slice(1), 'Piacere! Non sono di qui, sono di Tel Aviv. E tu?', 'Piacere! No, sono di Tel Aviv. E tu?',
+            'Piacere! No, non sono di qui. Sono di Tel Aviv. E tu?'] },
+          { slot: 'place', t: 'Non sono di qui, sono di Tel Aviv.', alt: [...FROM, 'Piacere! Non sono di qui, sono di Tel Aviv.', 'Piacere! No, sono di Tel Aviv.', 'Piacere! Sono di Tel Aviv.',
+            'Piacere! No, non sono di qui. Sono di Tel Aviv.'] },
           { t: FROM_ROMA[0], alt: FROM_ROMA.slice(1) },
           // (not from here, and no more: she asks where from)
           'it02:non_sono_di_qui',
@@ -135,7 +144,7 @@ export default [
           'it02:sos_parli_inglese',
           { t: 'Scusa, parli inglese?', alt: ['Scusa, non capisco. Parli inglese?', 'Non capisco. Parli inglese?', 'Non capisco, scusa. Parli inglese?', 'Scusa, non capisco. Tu parli inglese?',
             'Scusami, parli inglese?', 'Scusa, tu parli inglese?', 'Tu parli inglese?', 'Ah, scusa! Parli inglese?', 'Scusa, parli l\'inglese?', 'Parli l\'inglese?',
-            'Scusa, non capisco. Parli l\'inglese?'] },
+            'Scusa, non capisco. Parli l\'inglese?', 'Mi dispiace, non capisco. Parli inglese?', 'Mi dispiace, parli inglese?', 'Scusa, parli inglese? Non capisco.'] },
         ],
         model: 'Scusa, parli inglese?',
       },
@@ -147,7 +156,7 @@ export default [
           { t: 'Ciao, a dopo!', alt: ['Ciao, Sara! A dopo!', 'Va bene, ciao! A dopo!', 'Ok, ciao! A dopo!', 'Ok, a dopo!', 'Va bene, a dopo!', 'A dopo, ciao!', 'Ciao, ci vediamo dopo!',
             'Ciao, Sara! Ci vediamo dopo!', 'Ciao! Ci vediamo!', 'Ciao, a più tardi!', 'Ciao, a presto!', 'Ciao ciao!', 'Ok, ciao!', 'Va bene, ciao!',
             'Ciao! Piacere di conoscerti!', 'Ciao, Sara! Piacere di conoscerti!', 'Piacere di conoscerti! A dopo!', 'Ciao! Buona serata!', 'Ciao, buona serata!',
-            'Buona serata! A dopo!'] },
+            'Buona serata! A dopo!', 'A dopo, Sara!', 'Ci vediamo dopo, Sara!', 'Ciao, a dopo, Sara!', 'Certo, a dopo!'] },
           'it31:ci_vediamo',
           'it31:a_presto',
           'it01:ciao',
@@ -273,7 +282,9 @@ export default [
         task: { en: 'You are on a crowded tram, and this is your stop. A woman in front of the door asks whether you are getting off. Say yes, and ask to get past.', he: 'אתם בחשמלית צפופה, וזאת התחנה שלכם. אישה שעומדת מול הדלת שואלת אם אתם יורדים. אמרו כן, ובקשו לעבור.' },
         accept: [
           { t: 'Sì, permesso!', alt: ['Sì, sì. Permesso!', 'Sì! Permesso, scusi.', 'Sì, scusi. Permesso!', 'Sì, mi scusi. Permesso!', 'Sì, grazie. Permesso!', 'Sì, permesso, grazie.',
-            'Permesso!', 'Permesso, scusi!', 'Scusi, permesso!', 'Mi scusi, permesso!', 'Permesso, grazie!', 'Sì, scendo. Permesso!', 'Sì, scendo. Permesso, scusi.'] },
+            'Permesso!', 'Permesso, scusi!', 'Scusi, permesso!', 'Mi scusi, permesso!', 'Permesso, grazie!', 'Sì, scendo. Permesso!', 'Sì, scendo. Permesso, scusi.',
+            // ("Scusi!" asks to get past, too — with "Sì" before it: a bare "Scusi?" still asks for the line again)
+            'Sì, scusi!', 'Sì, mi scusi!', 'Sì, scusi, scusi!', 'Scusi, permesso, scendo!', 'Permesso, scendo!', 'Sì, scusi, posso passare?', 'Scusi, posso passare?'] },
           'it31:permesso',
         ],
         model: 'Sì, permesso!',
@@ -284,44 +295,49 @@ export default [
         accept: [
           'it09:scusi',
           { t: 'Mi scusi!', alt: ['Oh, mi scusi!', 'Oh, scusi!', 'Scusi, scusi!', 'Mi scusi, mi scusi!', 'Scusi tanto!', 'Mi scusi tanto!', 'Mi scusi, signore!', 'Scusi, signore!',
-            'Oh, scusi, signore!', 'Scusi! Mi dispiace.', 'Mi scusi, mi dispiace!'] },
+            'Oh, scusi, signore!', 'Scusi! Mi dispiace.', 'Mi scusi, mi dispiace!', 'Oh, mi scusi tanto!', 'Ah, mi scusi!', 'Ah, scusi!', 'Oddio, mi scusi!',
+            'Mi scusi, signore, mi dispiace.', 'Mi dispiace!', 'Oh, mi dispiace!'] },
         ],
         model: 'Mi scusi!',
       },
       {
-        app: ['Niente, niente. Non si preoccupi.', 'Va bene, va bene… niente.'],
+        app: ['Niente, niente. Non si preoccupi.', 'Va bene, va bene… non fa niente.'],
         task: { en: 'He is fine. You are late: ask him the time.', he: 'הוא בסדר. אתם מאחרים: שאלו אותו מה השעה.' },
         accept: [
           'it06:che_ore_sono',
           { t: 'Scusi, che ore sono?', alt: ['Mi scusi, che ore sono?', 'Scusi, che ora è?', 'Mi scusi, che ora è?', 'Scusi, che ore sono, per favore?', 'Che ore sono, per favore?',
             'Scusi, signore, che ore sono?', 'Grazie. Scusi, che ore sono?', 'Grazie! Che ore sono, per favore?', 'Grazie, è molto gentile. Che ore sono?',
-            'Scusi, ha un minuto? Che ore sono?', 'Scusi, sa che ore sono?'] },
+            'Scusi, ha un minuto? Che ore sono?', 'Scusi, sa che ore sono?', 'Mi scusi, sa che ore sono?', 'Mi scusi, sa che ora è?', 'Scusi, sa che ora è?',
+            'Scusi, signore, che ora è?', 'Scusi, ha l\'ora?', 'Mi scusi, ha l\'ora?', 'Scusi, che ore sono adesso?'] },
         ],
         model: 'Scusi, che ore sono?',
       },
       {
-        // said fast
-        app: ['Sono le dieci e venticinque.', 'Sono le undici e cinque.'],
+        // said fast (the numbers of it06: the line said slowly next is one the learner can follow)
+        app: ['Sono le dieci e cinque.', 'Sono le nove e dieci.'],
         task: { en: 'That went by fast. Ask him to say it again, more slowly.', he: 'זה עבר מהר. בקשו שיגיד את זה שוב, לאט יותר.' },
         repair: true,
         accept: [
           { t: 'Scusi, più piano, per favore.', alt: ['Mi scusi, più piano, per favore.', 'Più piano, per favore.', 'Più piano, per piacere.', 'Più lentamente, per favore.',
             'Scusi, non capisco.', 'Mi scusi, non capisco.', 'Non capisco, scusi.', 'Scusi, non capisco. Più piano, per favore.', 'Scusi?', 'Come, scusi?', 'Scusi, come?',
-            'Scusi, che ore sono?', 'Che ore sono, scusi?', 'Scusi, può ripetere?', 'Può ripetere, per favore?', 'Può parlare più piano?', 'Scusi, non ho capito.'] },
+            'Scusi, che ore sono?', 'Che ore sono, scusi?', 'Scusi, può ripetere?', 'Può ripetere, per favore?', 'Può parlare più piano?', 'Scusi, non ho capito.',
+            'Scusi, può ripetere più piano?', 'Mi scusi, può ripetere più piano?'] },
           'it01:sos_piu_piano',
           'it01:sos_non_capisco',
         ],
         model: 'Scusi, più piano, per favore.',
       },
       {
-        app: ['Sono le dieci e venticinque.', 'Sono le undici e cinque.'],
+        app: ['Sono le dieci e cinque.', 'Sono le nove e dieci.'],
         task: { en: 'Thank him — that was very kind of him.', he: 'הודו לו — זה היה נחמד מאוד מצדו.' },
         accept: [
           'it09:e_molto_gentile',
           { t: 'Grazie mille!', alt: ['Grazie mille, è molto gentile!', 'Grazie, molto gentile!', 'Molto gentile, grazie!', 'Grazie, signore!', 'Grazie mille, signore!', 'Ah, grazie!',
-            'Grazie tante!', 'Ok, grazie!', 'Va bene, grazie!', 'Va bene, grazie mille!', 'Le dieci e venticinque? Grazie!', 'Le dieci e venticinque. Grazie mille!',
-            'Ah, le dieci e venticinque! Grazie, è molto gentile.', 'Le undici e cinque? Grazie!', 'Le undici e cinque. Grazie mille!',
-            'Ah, le undici e cinque! Grazie, è molto gentile.'] },
+            'Grazie tante!', 'Ok, grazie!', 'Va bene, grazie!', 'Va bene, grazie mille!', 'Ah, grazie mille!', 'Grazie, signore. È molto gentile.',
+            'Le dieci e cinque? Grazie!', 'Le dieci e cinque. Grazie mille!', 'Ah, le dieci e cinque! Grazie, è molto gentile.', 'Le nove e dieci? Grazie!',
+            'Le nove e dieci. Grazie mille!', 'Ah, le nove e dieci! Grazie, è molto gentile.', 'Grazie, è gentilissimo!', 'Grazie, gentilissimo!', 'Perfetto, grazie!',
+            // (thanks and goodbye at once: a goodbye cannot be joined on to a thanks here)
+            'Grazie, è molto gentile. Arrivederci!', 'Grazie mille, arrivederci!'] },
           'it01:grazie',
         ],
         model: 'Grazie, è molto gentile!',
@@ -337,7 +353,7 @@ export default [
             'Grazie, buona giornata! Arrivederci!'] },
           'it31:buona_giornata',
           // (a goodbye with no wish is what many say, too)
-          { t: 'Grazie, arrivederci!', alt: ['Grazie mille, arrivederci!', 'Va bene, grazie. Arrivederci!', 'Arrivederci, grazie!'] },
+          { t: 'Grazie, arrivederci!', alt: ['Grazie mille, arrivederci!', 'Va bene, grazie. Arrivederci!', 'Arrivederci, grazie!', 'Arrivederla!', 'Grazie, arrivederla!'] },
           'it01:arrivederci',
         ],
         model: 'Grazie, anche a Lei! Arrivederci!',

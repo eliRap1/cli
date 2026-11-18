@@ -5213,6 +5213,7 @@ export default {
    {
     "who": "Dani",
     "t": "Oi, aqui é o Dani. A Carla está?",
+    "alt": ["Oi, aqui é a Dani. A Carla está?", "Oi, é a Dani. A Carla está?"],
     "en": "Hi, it's Dani here. Is Carla there?",
     "he": "היי, מדבר דני. קרלה נמצאת?",
     "hf": "היי, מדברת דני. קרלה נמצאת?",
