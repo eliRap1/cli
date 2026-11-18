@@ -947,13 +947,28 @@ const importData = (f) => import(`../${f}${failed[f] ? `?try=${failed[f]}` : ''}
   failed[f] = (failed[f] || 0) + 1;
   throw err;
 });
+// A page and the course files it builds must be of one build. Once a new build's service worker has taken this page
+// over (sw.js: it installs, takes charge of the open pages and deletes the cache of the build before), every course
+// file comes from the new build while the code running here is the old one; before PROD-2 all data came with the
+// code at start-up, so no page ever mixed two builds. From then on loadCourse builds no course that is not built
+// already: it refuses with err.newBuild (one being loaded at that moment too), and the app reloads the page instead
+// (js/app.js, js/views/onboarding.js), which starts on the new build's code and data together, on the same screen
+// (progress is saved as it is made). A page that started without a worker in charge (a first visit) is never
+// refused: the worker that takes it over is of the build the page was served from.
+export let newBuild = false;
+if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => { newBuild = true; });
+}
+const refused = () => Object.assign(new Error('a new build of the app took over this page: reload it'), { newBuild: true });
 // → Promise of the built course. The same promise to every caller while it loads; a failure (offline, and the
-// course not cached yet) is not kept, so the next call tries again.
+// course not cached yet; a new build, err.newBuild) is not kept, so the next call tries again.
 export function loadCourse(id) {
   if (COURSES[id]) return Promise.resolve(COURSES[id]);
   const info = courseInfo(id);
   if (!info) return Promise.reject(new Error(`no course ${id}`));
+  if (newBuild) return Promise.reject(refused());
   return (loading[id] ||= Promise.all(info.files.map(importData)).then((mods) => {
+    if (newBuild && !COURSES[id]) throw refused();
     let raw = null;
     MORE_UNITS[id] = [];
     info.files.forEach((f, k) => {

@@ -63,6 +63,42 @@ test('loadCourse: only the course asked for, built once; loadAll: every course, 
   assert.equal(all.COURSES.de, a, 'a course is never built twice');
 });
 
+// A courses.js started in a page that a service worker controls (or, controlled: false, a first visit's page): the
+// worker container, an EventTarget, is what the page hears of a new build's worker taking over.
+async function underWorker({ controlled = true } = {}) {
+  const sw = new EventTarget();
+  sw.controller = controlled ? {} : null;
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: { serviceWorker: sw }, configurable: true, writable: true });
+  try {
+    return { sw, m: await freshCourses() };
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'navigator', had);
+    else delete globalThis.navigator;
+  }
+}
+test('loadCourse: once a new build\'s worker has taken the page over, no course is built from its files (err.newBuild)', async () => {
+  const { sw, m } = await underWorker();
+  const es = await m.loadCourse('es');
+  assert.equal(m.newBuild, false);
+  const de = m.loadCourse('de'); // (its files on their way when the worker changes)
+  sw.dispatchEvent(new Event('controllerchange'));
+  assert.equal(m.newBuild, true);
+  await assert.rejects(de, (e) => e.newBuild === true, 'a course loading at that moment');
+  await assert.rejects(m.loadCourse('fr'), (e) => e.newBuild === true, 'a course asked for afterwards');
+  await assert.rejects(m.loadAll(), (e) => e.newBuild === true);
+  assert.equal(await m.loadCourse('es'), es, 'a course built before stays');
+  assert.deepEqual(Object.keys(m.COURSES), ['es']);
+  assert.deepEqual(m.COURSE_LIST.map((c) => c.id), ['es']);
+  // a first visit's page: the worker that takes it over is of the build the page came from
+  const first = await underWorker({ controlled: false });
+  first.sw.dispatchEvent(new Event('controllerchange'));
+  assert.equal(first.m.newBuild, false);
+  assert.equal((await first.m.loadCourse('de')).id, 'de');
+  // what the app does then: the page again (the screens that load a course)
+  for (const f of ['js/app.js', 'js/views/onboarding.js']) assert.match(read(f), /if \(err\?\.newBuild\) \{[^}]{0,200}location\.reload\(\);/, f);
+});
+
 test('a course built from its files is the same course whichever way it is loaded', async () => {
   const one = await freshCourses(), all = await freshCourses();
   const es = await one.loadCourse('es');

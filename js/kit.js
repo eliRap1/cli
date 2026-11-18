@@ -122,6 +122,27 @@ export function goalUnits(course, cs) {
   return (kind && tracksOf(course)[kind]) || [];
 }
 
+// The teaching order saved with a goal (cs.track) is the goal's track as this build lists it. setGoal copies the
+// track into the course state, so a track saved by an older build stays behind when data/tracks.js grows (the
+// Spanish travel track: 13 units in daber-41, 20 now): the trip plan and goalUnits count the new units while the
+// engine (unitOrder) still teaches the old order, and the units added for the scenes come dozens of units late. The
+// app brings it up to date when the course is opened (js/app.js); the trip estimate kept with the goal goes too (it
+// was worked out on the old order, and its key does not name the track). Without a goal nothing changes.
+// → true when cs changed (the caller saves).
+export function syncTrack(course, cs) {
+  const kind = cs?.ext?.goal?.kind;
+  if (!course || !kind) return false;
+  const track = tracksOf(course)[kind] || null;
+  const same = track
+    ? Array.isArray(cs.track) && cs.track.length === track.length && cs.track.every((id, k) => id === track[k])
+    : !Object.prototype.hasOwnProperty.call(cs, 'track');
+  if (same) return false;
+  if (track) cs.track = [...track];
+  else delete cs.track;
+  delete cs.ext.goal.est;
+  return true;
+}
+
 export const unitMet = (course, cs, id) => !!course.unitById[id]?.items.every((i) => cs.intro[i.id]);
 
 // How far the learner is along a list of units: { of, done (units met in full), next (first unit not yet) }.

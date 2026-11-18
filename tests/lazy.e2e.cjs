@@ -4,10 +4,14 @@
 //   · deep links on a cold start (#/session, #/scene?id=…, #/course) draw once the course has loaded;
 //   · a saved state of the deployed build (daber-41, tests/fixtures/state-daber-41.json: Spanish and German): Home,
 //     the German chip (which loads German), Settings' two languages, and the saved progress unchanged;
+//   · a travel goal set in the deployed build (tests/fixtures/state-daber-41-trip.json, its 13-unit track saved): the
+//     saved track becomes this build's, the next units are taught in its order, the old trip estimate goes, and the
+//     goal screen counts the track it teaches;
 //   · offline, a language never downloaded: "did not load", in English and Hebrew, Try again and the other language;
 //     axe on that screen with AXE=…;
 //   · the service worker: the chosen course is cached, the app opens offline, and the list of the learner's courses
-//     is kept for the next build.
+//     is kept for the next build; once a new build's worker has taken the page over, a course is loaded by
+//     reloading the page (adding a language, a language chip), never built by the old page's code.
 //   BASE=http://localhost:8093/ node tests/lazy.e2e.cjs
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -15,6 +19,7 @@ const path = require('path');
 const base = process.env.BASE || 'http://localhost:8093/';
 const AXE = process.env.AXE && fs.existsSync(process.env.AXE) ? fs.readFileSync(process.env.AXE, 'utf8') : null;
 const STATE41 = fs.readFileSync(path.join(__dirname, 'fixtures', 'state-daber-41.json'), 'utf8');
+const TRIP41 = fs.readFileSync(path.join(__dirname, 'fixtures', 'state-daber-41-trip.json'), 'utf8');
 const errors = [];
 const check = (ok, msg) => { if (!ok) errors.push(msg); };
 const dataOf = (url) => (url.startsWith(base) && url.includes('/data/') ? url.slice(base.length).split('?')[0] : null);
@@ -154,6 +159,42 @@ const dataOf = (url) => (url.startsWith(base) && url.includes('/data/') ? url.sl
     await ctx.close();
   }
 
+  // ── a travel goal set in the deployed build ───────────────────────────────────────────────────────────────
+  {
+    const ctx = await browser.newContext({ serviceWorkers: 'block' });
+    await ctx.addInitScript((st) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('daber.v1', st); sessionStorage.setItem('seeded', '1'); } }, TRIP41);
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push('daber-41 trip: ' + e.message));
+    const before = JSON.parse(TRIP41).courses.es;
+    check(before.track.length === 13 && before.ext.goal.est?.of === 13, 'the fixture is not a daber-41 travel goal');
+    await page.goto(base);
+    await page.locator('.hero').waitFor();
+    const got = await page.evaluate(async () => {
+      const travel = (await import('./data/tracks.js')).default.es.travel;
+      const { COURSES } = await import('./js/courses.js');
+      const { nextNewItems } = await import('./js/engine.js');
+      const saved = JSON.parse(localStorage.getItem('daber.v1')).courses.es;
+      const units = [...new Set(nextNewItems(COURSES.es, saved, 120).map((i) => i.unit))];
+      // (the track's units not met in full yet, in its order)
+      const ahead = travel.filter((u) => COURSES.es.unitById[u].items.some((i) => !saved.intro[i.id]));
+      return { travel, track: saved.track, est: saved.ext.goal.est || null, goal: saved.ext.goal, units, ahead };
+    });
+    check(JSON.stringify(got.track) === JSON.stringify(got.travel), 'daber-41 trip: the saved track is not this build\'s: ' + (got.track || []).join(','));
+    check(!got.est || got.est.of === got.travel.length, 'daber-41 trip: the estimate of the old track is kept: ' + JSON.stringify(got.est));
+    check(got.goal.kind === 'travel' && got.goal.date === before.ext.goal.date && got.goal.ts === before.ext.goal.ts, 'daber-41 trip: the goal changed: ' + JSON.stringify(got.goal));
+    const ahead = got.ahead.slice(0, 4);
+    check(ahead.length === 4 && JSON.stringify(got.units.slice(0, 4)) === JSON.stringify(ahead), `daber-41 trip: next units ${got.units.slice(0, 4).join(',')}, not the track's ${ahead.join(',')}`);
+    // the goal screen: the plan of the track taught (worked out again, and kept)
+    await page.goto(base + '#/goal');
+    await page.locator('.gl-est').waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => !/Working/i.test(document.querySelector('.gl-est')?.textContent || ''), null, { timeout: 120000, polling: 500 }).catch(() => {});
+    const est = await page.evaluate(() => JSON.parse(localStorage.getItem('daber.v1')).courses.es.ext.goal.est || null);
+    check(!est || est.of === got.travel.length, 'daber-41 trip: the goal screen\'s estimate: ' + JSON.stringify(est));
+    const after = JSON.parse(await page.evaluate(() => localStorage.getItem('daber.v1'))).courses.es;
+    for (const k of ['intro', 'cards', 'units', 'stories', 'profile', 'started']) check(JSON.stringify(before[k]) === JSON.stringify(after[k]), `daber-41 trip: es.${k} changed`);
+    await ctx.close();
+  }
+
   // ── the service worker: the chosen course cached, the app offline ──────────────────────────────────────────
   if (/^http:\/\/localhost[:/]|^https:/.test(base)) {
     const ctx = await browser.newContext({ serviceWorkers: 'allow' });
@@ -167,16 +208,21 @@ const dataOf = (url) => (url.startsWith(base) && url.includes('/data/') ? url.sl
     await page.locator('.hero').waitFor();
     const cat = await catalogue(page);
     const de = cat.find((c) => c.id === 'de').files;
-    // the worker caches German once told (the page fetched it before the worker was in charge)
-    const cached = await page.waitForFunction(async (files) => {
-      const keys = await caches.keys();
-      const build = keys.find((k) => /^daber-\d+$/.test(k));
-      if (!build) return false;
-      const c = await caches.open(build);
-      for (const f of files) if (!(await c.match(f))) return false;
-      const meta = await (await caches.open('daber-meta')).match('chosen-courses.json');
-      return meta ? (await meta.json()).join() : false;
-    }, de, { timeout: 30000, polling: 500 }).then((h) => h.jsonValue(), () => null);
+    // the worker caches German once told (the page fetched it before the worker was in charge). Asked again every
+    // half second for up to 30 s: page.waitForFunction cannot wait for this (an async predicate returns a Promise,
+    // which it takes as an answer at once).
+    let cached = null;
+    for (const t0 = Date.now(); cached !== 'de' && Date.now() - t0 < 30000; await page.waitForTimeout(500)) {
+      cached = await page.evaluate(async (files) => {
+        const keys = await caches.keys();
+        const build = keys.find((k) => /^daber-\d+$/.test(k));
+        if (!build) return null;
+        const c = await caches.open(build);
+        for (const f of files) if (!(await c.match(f))) return null;
+        const meta = await (await caches.open('daber-meta')).match('chosen-courses.json');
+        return meta ? (await meta.json()).join() : null;
+      }, de).catch(() => null);
+    }
     check(cached === 'de', 'the worker has not cached German, or not kept the list of courses: ' + cached);
     // nothing of another course in the cache
     const others = await page.evaluate(async (files) => {
@@ -198,6 +244,32 @@ const dataOf = (url) => (url.startsWith(base) && url.includes('/data/') ? url.sl
     check(/The Spanish course did not load/.test(note) && /Connect to the internet/.test(note), 'offline, adding Spanish: ' + note);
     check(await page.locator('.pick.course').count() > 0, 'offline, adding Spanish: the picker is gone');
     await ctx.setOffline(false);
+
+    // A new build's worker takes this page over (sw.js: it installs, takes charge of the open pages and deletes the
+    // old build's cache): its course files are the new build's, and this page's code builds none of them — it
+    // reloads, on the same screen, and goes on (js/courses.js newBuild). The worker's controllerchange event is
+    // what the page hears of it; window.__sameBuild marks the page that heard it.
+    const takeOver = () => page.evaluate(() => { window.__sameBuild = true; navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); });
+    const reloaded = () => page.evaluate(() => !window.__sameBuild);
+    check(await page.evaluate(() => !!navigator.serviceWorker.controller), 'the page has no worker in charge');
+    await takeOver();
+    await page.locator('.pick.course', { hasText: 'Español' }).click();
+    const profile = await page.getByRole('button', { name: 'Continue' }).waitFor({ timeout: 15000 }).then(() => true, () => false);
+    check(profile && await reloaded(), `adding Spanish after a new build took over: reloaded ${await reloaded()}, the pick went on ${profile}`);
+    check(await page.evaluate(() => sessionStorage.getItem('daber.picked')) === null, 'the pick is still kept after the reload');
+    if (profile) {
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await page.locator('.hero').waitFor();
+      check(await page.locator('.chips .chip.on').innerText() === 'Spanish', 'after the reload, Spanish was not added');
+    }
+    // a language chip: German, not loaded in this page
+    await page.reload();
+    await page.locator('.hero').waitFor();
+    check(await page.evaluate(async () => !(await import('./js/courses.js')).COURSES.de), 'German is loaded before its chip');
+    await takeOver();
+    await page.locator('.chips .chip', { hasText: 'German' }).click();
+    const german = await page.waitForFunction(() => !window.__sameBuild && document.querySelector('.chips .chip.on')?.textContent === 'German', null, { timeout: 15000 }).then(() => true, () => false);
+    check(german, 'the German chip after a new build took over: no reload, or not German');
     await ctx.close();
   }
 

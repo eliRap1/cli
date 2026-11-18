@@ -5,6 +5,7 @@ import { t } from './i18n.js';
 import { state, save, restoreDailySwitches } from './store.js';
 import { COURSES, courseInfo, loadCourse } from './courses.js';
 import { route, routes } from './registry.js';
+import { syncTrack } from './kit.js';
 import { homeView } from './views/home.js';
 import { sessionView } from './views/session.js';
 import { progressView } from './views/progress.js';
@@ -111,8 +112,11 @@ function waitFor(id, keepScroll) {
   loadCourse(id).then(() => {
     loadingId = null;
     render(keepScroll, kept);
-  }, () => {
+  }, (err) => {
     loadingId = null;
+    // (a new build's worker took this page over: the page again, on the new build's code and its course files
+    // together — js/courses.js newBuild; the course switched to is saved, so the reload opens it)
+    if (err?.newBuild) { location.reload(); return; }
     if (state.course === id) loadFailed(id);
   });
 }
@@ -154,6 +158,8 @@ function render(keepScroll = false, kept = null) {
   else document.documentElement.dataset.theme = state.settings.theme;
   const want = state.onboarded && courseInfo(state.course) ? state.course : null;
   if (want && !COURSES[want]) return waitFor(want, keepScroll);
+  // (a goal's teaching order saved by an older build, brought up to this build's track: js/kit.js syncTrack)
+  if (want && syncTrack(COURSES[want], state.courses[want])) save();
   tellWorker();
   const scroll = keepScroll !== true ? 0 : kept ? kept.scroll : window.scrollY;
   const mark = keepScroll !== true ? null : kept ? kept.mark : focusMark();

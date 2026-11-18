@@ -124,8 +124,15 @@ export function onboardingView({ add = false } = {}) {
       if (btn && !btn.isConnected) return;
       course = full;
       stepProfile();
-    }, () => {
+    }, (err) => {
       end();
+      // A new build took this page over (js/courses.js newBuild): the page again, on the new build, and the pick
+      // goes on from there (below).
+      if (err?.newBuild) {
+        try { sessionStorage.setItem(PICKED, c.id); } catch { /* (the reload starts at the picker then) */ }
+        location.reload();
+        return;
+      }
       loadNote.textContent = `${t('loadFailTitle', { lang })}. ${t('loadFailBody')}`;
     });
   }
@@ -237,7 +244,15 @@ export function onboardingView({ add = false } = {}) {
   stepProfile = enter('stepProfile', STEPS.stepProfile);
   stepPlacement = enter('stepPlacement', STEPS.stepPlacement);
   stepMinutes = enter('stepMinutes', STEPS.stepMinutes);
+  // (a course picked just before the page was reloaded for a new build: picked again, the interface language kept)
+  let again = null;
+  try { again = CATALOGUE.find((c) => c.id === sessionStorage.getItem(PICKED)) || null; sessionStorage.removeItem(PICKED); } catch { /* none */ }
+  if (again && (add ? state.courses[again.id] : !state.ui)) again = null;
   if (add) stepCourse();
+  else if (again) pickUi(state.ui);
   else stepUi();
+  if (again) pick(again, null);
   return root;
 }
+// (sessionStorage: a pick that reloaded the page, for the page that follows; this tab only)
+const PICKED = 'daber.picked';

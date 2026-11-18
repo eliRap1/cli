@@ -10,7 +10,7 @@ import TRACKS from '../data/tracks.js';
 import { COURSES, loadAll } from '../js/courses.js';
 // (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
 await loadAll();
-import { nextNewItems, promptOf, learner, cid } from '../js/engine.js';
+import { nextNewItems, promptOf, learner, cid, unitOrder } from '../js/engine.js';
 import { state, sanitize, timeOf, pace, todayMs, addTime } from '../js/store.js';
 import { sanitizer } from '../js/registry.js';
 import { reminderIcs, streakInfo } from '../js/motivation.js';
@@ -105,6 +105,51 @@ test('goal sanitizer: kinds, dates and the cached estimate are checked', () => {
   assert.deepEqual(K.cleanGoal({ kind: 'work', date: '2027-01-15', ts: 5 }), { kind: 'work', ts: 5 });
   const est = { key: 'k', at: 1, of: 12, rows: [[10, 123, 12], [5, 0, 7], ['x', 1, 2], [1, 2]] };
   assert.deepEqual(K.cleanGoal({ kind: 'travel', ts: 1, est }).est, { key: 'k', at: 1, of: 12, rows: [[10, 123, 12], [5, 0, 7]] });
+});
+
+test('goal: a track saved by an older build becomes this build\'s (syncTrack): the order taught, the plan, the kept estimate', () => {
+  // (data/tracks.js in daber-41: the roadmap's 13 units; setGoal copied them into the course state)
+  const DABER41 = ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46', 'es59'];
+  const date = dayKey(NOW + 120 * DAY);
+  const chosen = blank(es);
+  K.setGoal(es, chosen, 'travel', { date, now: NOW });
+  const old = blank(es);
+  K.setGoal(es, old, 'travel', { date, now: NOW });
+  old.track = DABER41.slice();
+  old.ext.goal.est = { key: 'kept', at: NOW, of: 20, rows: [[10, 0, 16]] };
+  // before: the plan counts this build's 20 units, the engine teaches the old 13 first (es22 far behind them)
+  assert.equal(K.goalUnits(es, old).length, TRACKS.es.travel.length);
+  assert.ok(unitOrder(es, old).findIndex((u) => u.id === 'es22') >= TRACKS.es.travel.length, 'the old order (the finding)');
+  assert.equal(K.syncTrack(es, old), true);
+  assert.deepEqual(old.track, TRACKS.es.travel);
+  assert.deepEqual(unitOrder(es, old).slice(0, TRACKS.es.travel.length).map((u) => u.id), TRACKS.es.travel);
+  assert.deepEqual(old.ext.goal, { kind: 'travel', ts: NOW, date }, 'the goal stays; the estimate of the old order goes');
+  assert.equal(K.syncTrack(es, old), false, 'nothing more to change');
+  assert.equal(K.syncTrack(es, chosen), false, 'a goal set in this build is left as it is');
+  // the 10-minute row of the trip plan is that of a learner who chose the goal now
+  const row = (cs) => K.tripPlan({ course: es, cs, minutes: 10, now: NOW }).mine;
+  assert.deepEqual(row(old), row(chosen));
+  assert.ok(row(old).doneAt, 'ten minutes a day covers the track');
+  // a goal without a track keeps the course order (a stored order goes); no goal: nothing is touched
+  const social = blank(es);
+  K.setGoal(es, social, 'social', { now: NOW });
+  social.track = DABER41.slice();
+  assert.equal(K.syncTrack(es, social), true);
+  assert.equal(Object.prototype.hasOwnProperty.call(social, 'track'), false);
+  assert.equal(K.syncTrack(es, social), false);
+  const none = blank(es);
+  none.track = DABER41.slice();
+  assert.equal(K.syncTrack(es, none), false);
+  assert.deepEqual(none.track, DABER41);
+  assert.equal(K.syncTrack(es, undefined), false);
+  // every course with a travel track: an emptied or reordered stored track comes back whole
+  for (const id of ['de', 'fr', 'it', 'pt']) {
+    const cs = blank(COURSES[id]);
+    K.setGoal(COURSES[id], cs, 'travel', { now: NOW });
+    cs.track = cs.track.slice(1).reverse();
+    assert.equal(K.syncTrack(COURSES[id], cs), true, id);
+    assert.deepEqual(cs.track, K.tracksOf(COURSES[id]).travel, id);
+  }
 });
 
 // ── the trip estimate ───────────────────────────────────────────────────────
@@ -328,7 +373,13 @@ test('card: the learner\'s own form where the other gender is only an alternativ
   assert.equal(K.ownText(es.byId['es24:ocupada'], { gender: 'm' }), 'Estoy muy ocupado.', 'the target is the woman\'s');
   assert.equal(K.ownText(es.byId['es24:ocupado'], { gender: 'f' }), 'Ahora estoy ocupada, te llamo luego.');
   assert.equal(K.ownText(es.byId['es07:soy_ingeniero'], { gender: 'f' }), 'Soy ingeniera.');
-  assert.equal(K.ownText(fr.byId['fr18:je_suis_ne_en_israel'], { gender: 'f' }), 'Je suis née en Israël.');
+  // French by its endings (né / née). The course's own fr18 sentence is two items now, one per gender (g): the
+  // learner's own is the item the engine gives them, and the item has no pair of its own.
+  const ne = { unit: 'fr18', t: 'Je suis né en Israël.', en: 'I was born in Israel.', alt: ['Je suis née en Israël.'] };
+  assert.equal(K.ownText(ne, { gender: 'f' }), 'Je suis née en Israël.');
+  assert.equal(K.ownText(ne, { gender: 'm' }), 'Je suis né en Israël.');
+  assert.equal(K.genderPair(fr.byId['fr18:je_suis_ne_en_israel']), null, 'a gender twin');
+  assert.equal(K.ownText(fr.byId['fr18:je_suis_nee_en_israel'], { gender: 'm' }), 'Je suis née en Israël.', 'a twin keeps its own text');
   // not the speaker's ending: "my boss", "we", what is taken; German "gern" / "gerne" (an ending of French only)
   for (const id of ['es26:por_telefono', 'es21:estamos_cansados', 'es30:me_lo_llevo']) assert.equal(K.genderPair(es.byId[id]), null, id);
   for (const id of ['de10:ich_hoere_gern_musik', 'de31:ich_haette_gern_einen_termin']) if (de.byId[id]) assert.equal(K.genderPair(de.byId[id]), null, id);
