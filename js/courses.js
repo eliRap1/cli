@@ -953,11 +953,12 @@ const importData = (f) => import(`../${f}${failed[f] ? `?try=${failed[f]}` : ''}
 // code at start-up, so no page ever mixed two builds. From then on loadCourse builds no course that is not built
 // already: it refuses with err.newBuild (one being loaded at that moment too), and the app reloads the page instead
 // (js/app.js, js/views/onboarding.js), which starts on the new build's code and data together, on the same screen
-// (progress is saved as it is made). A page that started without a worker in charge (a first visit) is never
-// refused: the worker that takes it over is of the build the page was served from.
+// (progress is saved as it is made). A page that started without a worker in charge (a first visit) is first taken
+// over by the worker it registered, of the build it was served from: only a second worker after that is a new build.
 export let newBuild = false;
-if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
-  navigator.serviceWorker.addEventListener('controllerchange', () => { newBuild = true; });
+if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+  let changes = navigator.serviceWorker.controller ? 1 : 0;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (++changes > 1) newBuild = true; });
 }
 const refused = () => Object.assign(new Error('a new build of the app took over this page: reload it'), { newBuild: true });
 // → Promise of the built course. The same promise to every caller while it loads; a failure (offline, and the

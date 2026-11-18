@@ -799,7 +799,14 @@ test('engine: the daily ceiling is exact, and extra practice does not move a sch
   const served = play(s, now, { max: 40 });
   assert.equal(s.stats.implied, 0, 'a recognition card that is not due is not credited');
   const shown = new Set(served.map((x) => x.cid));
-  for (const [id, c] of Object.entries(cs.cards)) if (!shown.has(id)) assert.deepEqual(c, before[id], `${id} was rescheduled without being shown`);
+  // (what is still new in a finished course is the words lane's: a word introduced here gets its cards at its
+  // introduction, which shows it — not a schedule moved)
+  const introduced = new Set(served.filter((x) => x.kind === 'intro').map((x) => x.item.id));
+  assert.ok([...introduced].every((id) => course.byId[id]?.lane === 'words'), 'only words of the lane are new: ' + [...introduced].join(', '));
+  for (const [id, c] of Object.entries(cs.cards)) {
+    if (shown.has(id) || (!before[id] && introduced.has(parseCid(id).itemId))) continue;
+    assert.deepEqual(c, before[id], `${id} was rescheduled without being shown`);
+  }
   served.forEach((x, i) => {
     if (x.type !== 'prod') return;
     const near = served.slice(Math.max(0, i - 3), i).some((y) => y.item === x.item && y.type === 'comp');

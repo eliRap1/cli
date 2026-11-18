@@ -90,13 +90,16 @@ test('loadCourse: once a new build\'s worker has taken the page over, no course 
   assert.equal(await m.loadCourse('es'), es, 'a course built before stays');
   assert.deepEqual(Object.keys(m.COURSES), ['es']);
   assert.deepEqual(m.COURSE_LIST.map((c) => c.id), ['es']);
-  // a first visit's page: the worker that takes it over is of the build the page came from
+  // a first visit's page: the worker that first takes it over is of the build the page came from; one after it is not
   const first = await underWorker({ controlled: false });
   first.sw.dispatchEvent(new Event('controllerchange'));
   assert.equal(first.m.newBuild, false);
   assert.equal((await first.m.loadCourse('de')).id, 'de');
+  first.sw.dispatchEvent(new Event('controllerchange'));
+  assert.equal(first.m.newBuild, true);
+  await assert.rejects(first.m.loadCourse('it'), (e) => e.newBuild === true);
   // what the app does then: the page again (the screens that load a course)
-  for (const f of ['js/app.js', 'js/views/onboarding.js']) assert.match(read(f), /if \(err\?\.newBuild\) \{[^}]{0,200}location\.reload\(\);/, f);
+  for (const f of ['js/app.js', 'js/views/onboarding.js']) assert.match(read(f), /if \(err\?\.newBuild\) \{[\s\S]{0,200}?location\.reload\(\);/, f);
 });
 
 test('a course built from its files is the same course whichever way it is loaded', async () => {

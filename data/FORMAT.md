@@ -87,7 +87,8 @@ render left-to-right and bold inside Hebrew text.
 - `tracks: { travel: ['es01', 'es02', 'es04', …], social: […] }` — teaching orders for a goal the learner
   chose. Each list holds existing unit ids, each once; units left out follow in the usual order. Tracks live in
   `data/tracks.js` (`{ es: { travel: […] }, … }`, kept by the goal feature so that a track can change without
-  editing a course file); a course file's own `tracks` wins for the same goal.
+  editing a course file); a course file's own `tracks` wins for the same goal. A track may change between builds:
+  learners who chose that goal earlier follow the new list from their next start (js/kit.js `syncTrack`).
 - `look: [['брат', 'брать'], …]` — Russian look-alike pairs, offered as each other's wrong options in reading.
 - `intl: ['pizza', 'taxi', …]` — international words a learner understands without being taught (lower case, one
   word each, a short list). `node tools/known.mjs <id> --stories` counts them as known from the first unit, so a

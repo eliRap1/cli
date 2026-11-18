@@ -170,7 +170,8 @@ index.html, manifest.webmanifest, sw.js   app shell, install metadata, offline c
                                           learner's languages, cached per course)
 css/app.css                               design system and shared styling (light/dark, RTL-aware)
 css/<feature>.css                         one file per feature (listen, talk, sounds, numbers, engine …), same tokens
-js/app.js          routing and the tab bar; loads the learner's course before its first screen
+js/app.js          routing and the tab bar; loads the learner's course before its first screen (and reloads the page
+                   instead once a new build's service worker has taken it over: code and data of one build)
 js/courses.js      loads a course's data files when it is first needed (loadCourse; loadAll for tests and tools) and
                    indexes them for the engine
 js/catalogue.js    the courses without their data (names, script, size, files), for the language picker, Home and
@@ -212,7 +213,9 @@ tests/run.mjs      logic tests, including simulated learners; tests/*.test.mjs, 
 tests/*.e2e.cjs    browser walkthroughs (need Playwright and a local server): e2e.cjs and speech.cjs for the core;
                    one per feature: engine2, listen, talk, sounds, numbers, kit, reading, reference, progress2,
                    walk, fluency; integration.e2e.cjs and entry.e2e.cjs for how the screens link up; lazy.e2e.cjs
-                   for loading one course at a time, offline and from a saved state of the last build (tests/fixtures)
+                   for loading one course at a time, offline, from saved states of the last build (tests/fixtures:
+                   two languages; a travel goal, whose saved track follows this build's), and after a new build's
+                   service worker has taken the page over
 tools/             course validator and coverage report, known-words checker, proofreading-fix applier, icon generator
 tools/freq/        subtitle word-frequency lists for the coverage report (CC BY-SA 4.0; see its README)
 ```
