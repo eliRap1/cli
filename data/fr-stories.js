@@ -488,6 +488,7 @@ export default {
     "t": "Je n'ai pas de voiture, et je suis contente.",
     "en": "I don't have a car, and I'm happy.",
     "he": "לי אין מכונית, ואני שמחה.",
+    "hm": "לי אין מכונית, ואני שמח.",
     "use": true
    },
    {
@@ -1185,6 +1186,7 @@ export default {
     "t": "Non ! J'ai trente-deux ans. Et toi ?",
     "en": "No! I'm thirty-two. And you?",
     "he": "לא! אני בן שלושים ושתיים. ואתה?",
+    "hf": "לא! אני בת שלושים ושתיים. ואתה?",
     "use": true
    },
    {
@@ -1198,6 +1200,7 @@ export default {
     "t": "Quatre-vingts ans ? Non ! J'ai soixante et onze ans !",
     "en": "Eighty? No! I'm seventy-one!",
     "he": "שמונים? לא! אני בת שבעים ואחת!",
+    "hm": "שמונים? לא! אני בן שבעים ואחת!",
     "use": true
    },
    {
@@ -1809,6 +1812,7 @@ export default {
     "t": "À midi ? Le dimanche, je mange à une heure.",
     "en": "At noon? On Sundays I eat at one.",
     "he": "ב-12? בימי ראשון אני אוכלת באחת.",
+    "hm": "ב-12? בימי ראשון אני אוכל באחת.",
     "use": true
    },
    {
@@ -1938,6 +1942,7 @@ export default {
     "t": "Le fromage ? Non. Je n'aime pas le fromage.",
     "en": "Cheese? No. I don't like cheese.",
     "he": "גבינה? לא. אני לא אוהבת גבינה.",
+    "hm": "גבינה? לא. אני לא אוהב גבינה.",
     "use": true
    },
    {
@@ -3545,6 +3550,7 @@ export default {
     "t": "Bon, je t'appelle. Tu l'entends ?",
     "en": "Right, I'm calling you. Can you hear it?",
     "he": "טוב, אני מתקשרת אליך. אתה שומע אותו?",
+    "hm": "טוב, אני מתקשר אליך. אתה שומע אותו?",
     "use": true
    },
    {
@@ -3867,6 +3873,7 @@ export default {
     "t": "Non. Le dimanche, je me repose. Je ne me lève pas avant neuf heures !",
     "en": "No. On Sundays I rest. I don't get up before nine!",
     "he": "לא. בימי ראשון אני נחה. אני לא קמה לפני תשע!",
+    "hm": "לא. בימי ראשון אני נח. אני לא קם לפני תשע!",
     "use": true
    },
    {
@@ -3905,6 +3912,7 @@ export default {
     "t": "Bon, il est tard. Je suis fatiguée… je vais me coucher !",
     "en": "Right, it's late. I'm tired… I'm going to bed!",
     "he": "טוב, מאוחר. אני עייפה… אני הולכת לישון!",
+    "hm": "טוב, מאוחר. אני עייף… אני הולך לישון!",
     "use": true
    }
   ],
@@ -5658,6 +5666,7 @@ export default {
     "t": "Oui, j'y vais avec Thomas. Hugo, tu es déjà allé à Lyon ?",
     "en": "Yes, I'm going with Thomas. Hugo, have you ever been to Lyon?",
     "he": "כן, אני נוסעת לשם עם תומא. הוגו, היית פעם בליון?",
+    "hm": "כן, אני נוסע לשם עם תומא. הוגו, היית פעם בליון?",
     "use": true,
     "alt": [
      "Oui, j'y vais avec Thomas. Hugo, est-ce que tu es déjà allé à Lyon ?",

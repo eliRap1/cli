@@ -221,6 +221,7 @@ export default {
     "t": "Io? Non sto bene. Sono molto stanca.",
     "en": "Me? I'm not well. I'm very tired.",
     "he": "אני? אני לא מרגישה טוב. אני מאוד עייפה.",
+    "hm": "אני? אני לא מרגיש טוב. אני מאוד עייף.",
     "use": true
    },
    {
@@ -1199,6 +1200,7 @@ export default {
     "t": "Io lo so! È a sinistra e sempre dritto.",
     "en": "I know! It's to the left and then straight on.",
     "he": "אני יודעת! שמאלה ואז ישר.",
+    "hm": "אני יודע! שמאלה ואז ישר.",
     "use": true
    },
    {
@@ -1957,6 +1959,7 @@ export default {
     "t": "Martedì non posso. Il martedì lavoro.",
     "en": "I can't on Tuesday. I work on Tuesdays.",
     "he": "ביום שלישי אני לא יכולה. בימי שלישי אני עובדת.",
+    "hm": "ביום שלישי אני לא יכול. בימי שלישי אני עובד.",
     "use": true
    },
    {
@@ -3846,6 +3849,7 @@ export default {
     "t": "Stasera? Mi dispiace, non posso: ho già un impegno.",
     "en": "Tonight? I'm sorry, I can't: I've already got plans.",
     "he": "הערב? מצטערת, אני לא יכולה: כבר יש לי תוכניות.",
+    "hm": "הערב? מצטער, אני לא יכול: כבר יש לי תוכניות.",
     "use": true
    },
    {
@@ -3871,6 +3875,7 @@ export default {
     "t": "Facciamo alle nove? Domani lavoro tutto il giorno.",
     "en": "Shall we make it nine? Tomorrow I'm working all day.",
     "he": "נקבע לתשע? מחר אני עובדת כל היום.",
+    "hm": "נקבע לתשע? מחר אני עובד כל היום.",
     "use": true
    },
    {
@@ -3890,6 +3895,7 @@ export default {
     "t": "Il cinema? Che bello! Anche a me piace il cinema!",
     "en": "The cinema? How lovely! I like the cinema too!",
     "he": "קולנוע? איזה יופי! גם אני אוהבת קולנוע!",
+    "hm": "קולנוע? איזה יופי! גם אני אוהב קולנוע!",
     "use": true
    },
    {

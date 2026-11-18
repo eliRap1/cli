@@ -364,6 +364,7 @@ export default {
     "t": "Eu quero uma cerveja. Não tô cansada!",
     "en": "I want a beer. I'm not tired!",
     "he": "אני רוצה בירה. אני לא עייפה!",
+    "hm": "אני רוצה בירה. אני לא עייף!",
     "use": true
    }
   ],
@@ -896,6 +897,7 @@ export default {
     "t": "Tudo bem, obrigada. Eu vou para o hotel.",
     "en": "OK, thanks. I'm going to the hotel.",
     "he": "בסדר, תודה. אני הולכת למלון.",
+    "hm": "בסדר, תודה. אני הולך למלון.",
     "use": true
    },
    {
@@ -1359,6 +1361,7 @@ export default {
     "t": "Eu? Tenho vinte e cinco.",
     "en": "Me? I'm twenty-five.",
     "he": "אני? אני בת עשרים וחמש.",
+    "hm": "אני? אני בן עשרים וחמש.",
     "use": true
    },
    {
@@ -1796,6 +1799,7 @@ export default {
     "t": "Preciso, sim. A gente não é daqui.",
     "en": "Yes, I do. We're not from here.",
     "he": "כן, אני צריכה. אנחנו לא מכאן.",
+    "hm": "כן, אני צריך. אנחנו לא מכאן.",
     "use": true
    },
    {
@@ -1962,6 +1966,7 @@ export default {
     "t": "De manhã eu não posso. À tarde?",
     "en": "I can't in the morning. In the afternoon?",
     "he": "בבוקר אני לא יכולה. אחר הצהריים?",
+    "hm": "בבוקר אני לא יכול. אחר הצהריים?",
     "use": true
    },
    {
@@ -3568,6 +3573,7 @@ export default {
     "t": "Com a Carla? Quem é ela? Eu não conheço ela.",
     "en": "With Carla? Who's she? I don't know her.",
     "he": "עם קרלה? מי זאת? אני לא מכירה אותה.",
+    "hm": "עם קרלה? מי זאת? אני לא מכיר אותה.",
     "use": true
    },
    {
@@ -3733,6 +3739,7 @@ export default {
     "t": "No sábado não vai dar. Vou viajar pra São Paulo.",
     "en": "Saturday's no good. I'm going to São Paulo.",
     "he": "בשבת זה לא יסתדר. אני נוסעת לסאו פאולו.",
+    "hm": "בשבת זה לא יסתדר. אני נוסע לסאו פאולו.",
     "use": true
    },
    {
@@ -4041,6 +4048,7 @@ export default {
     "t": "Eu tomo banho, tomo um café e às seis já estou aqui.",
     "en": "I have a shower, have a coffee, and by six I'm already here.",
     "he": "אני מתקלחת, שותה קפה, ובשש אני כבר כאן.",
+    "hm": "אני מתקלח, שותה קפה, ובשש אני כבר כאן.",
     "use": true
    },
    {
@@ -4238,6 +4246,7 @@ export default {
     "t": "Acho que no sábado. Eu preciso trabalhar menos!",
     "en": "On Saturday, I think. I need to work less!",
     "he": "נראה לי שבשבת. אני צריכה לעבוד פחות!",
+    "hm": "נראה לי שבשבת. אני צריך לעבוד פחות!",
     "use": true
    },
    {
@@ -6081,6 +6090,7 @@ export default {
     "t": "Mas não tem praia! Por isso que eu gosto daqui.",
     "en": "But it doesn't have a beach! That's why I like it here.",
     "he": "אבל אין בה חוף! בגלל זה אני אוהבת פה.",
+    "hm": "אבל אין בה חוף! בגלל זה אני אוהב פה.",
     "use": true
    },
    {

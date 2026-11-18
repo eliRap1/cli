@@ -457,6 +457,7 @@ export default {
     "t": "Hola, Ana. ¿Tienes tiempo? Necesito ayuda.",
     "en": "Hi, Ana. Do you have time? I need help.",
     "he": "היי, אנה. יש לך זמן? אני צריך עזרה.",
+    "hf": "היי, אנה. יש לך זמן? אני צריכה עזרה.",
     "use": true
    },
    {
@@ -470,6 +471,7 @@ export default {
     "t": "No muy bien. Tengo hambre, sed y frío.",
     "en": "Not great. I'm hungry, thirsty and cold.",
     "he": "לא משהו. אני רעב, צמא וקר לי.",
+    "hf": "לא משהו. אני רעבה, צמאה וקר לי.",
     "use": true
    },
    {
@@ -489,6 +491,7 @@ export default {
     "t": "Perdón, Tomer, no tengo tiempo. Tengo que irme.",
     "en": "Sorry, Tomer, I don't have time. I have to go.",
     "he": "סליחה, תומר, אין לי זמן. אני חייבת ללכת.",
+    "hm": "סליחה, תומר, אין לי זמן. אני חייב ללכת.",
     "use": true
    },
    {
@@ -742,6 +745,7 @@ export default {
     "t": "No, no hablo inglés. Y español, un poco.",
     "en": "No, I don't speak English. And Spanish, a little.",
     "he": "לא, אני לא מדברת אנגלית. וספרדית, קצת.",
+    "hm": "לא, אני לא מדבר אנגלית. וספרדית, קצת.",
     "use": true
    },
    {
@@ -755,6 +759,7 @@ export default {
     "t": "No, soy de Israel. Estudio español aquí.",
     "en": "No, I'm from Israel. I'm studying Spanish here.",
     "he": "לא, אני מישראל. אני לומדת כאן ספרדית.",
+    "hm": "לא, אני מישראל. אני לומד כאן ספרדית.",
     "use": true
    },
    {
@@ -862,6 +867,7 @@ export default {
     "t": "Voy al trabajo. ¿Y tú?",
     "en": "I'm going to work. And you?",
     "he": "אני הולך לעבודה. ואת?",
+    "hf": "אני הולכת לעבודה. ואת?",
     "use": true
    },
    {
@@ -869,6 +875,7 @@ export default {
     "t": "Marta y yo vamos a la playa.",
     "en": "Marta and I are going to the beach.",
     "he": "מרתה ואני הולכות לים.",
+    "hm": "מרתה ואני הולכים לים.",
     "use": true
    },
    {
@@ -996,6 +1003,7 @@ export default {
     "t": "Esta noche voy a trabajar.",
     "en": "Tonight I'm going to work.",
     "he": "הערב אני הולכת לעבוד.",
+    "hm": "הערב אני הולך לעבוד.",
     "use": true
    },
    {
@@ -1021,6 +1029,7 @@ export default {
     "t": "Voy a descansar. ¿Quieres un café? Ahora tengo tiempo.",
     "en": "I'm going to rest. Do you want a coffee? I have time now.",
     "he": "אני הולכת לנוח. רוצה קפה? עכשיו יש לי זמן.",
+    "hm": "אני הולך לנוח. רוצה קפה? עכשיו יש לי זמן.",
     "use": true
    },
    {
@@ -1122,6 +1131,7 @@ export default {
     "t": "Esta noche voy a bailar. ¿Quieres venir?",
     "en": "Tonight I'm going dancing. Do you want to come?",
     "he": "הערב אני הולכת לרקוד. רוצה לבוא?",
+    "hm": "הערב אני הולך לרקוד. רוצה לבוא?",
     "use": true
    },
    {
@@ -1129,6 +1139,7 @@ export default {
     "t": "No, gracias. No me gusta bailar.",
     "en": "No, thanks. I don't like dancing.",
     "he": "לא, תודה. אני לא אוהב לרקוד.",
+    "hf": "לא, תודה. אני לא אוהבת לרקוד.",
     "use": true
    },
    {
@@ -1551,6 +1562,7 @@ export default {
     "t": "No, nunca como aquí. Siempre como en casa.",
     "en": "No, I never eat here. I always eat at home.",
     "he": "לא, אני אף פעם לא אוכלת כאן. אני תמיד אוכלת בבית.",
+    "hm": "לא, אני אף פעם לא אוכל כאן. אני תמיד אוכל בבית.",
     "use": true
    },
    {
@@ -1564,6 +1576,7 @@ export default {
     "t": "No, vivo lejos, cerca de la playa.",
     "en": "No, I live far away, near the beach.",
     "he": "לא, אני גרה רחוק, קרוב לים.",
+    "hm": "לא, אני גר רחוק, קרוב לים.",
     "use": true
    },
    {
@@ -1848,6 +1861,7 @@ export default {
     "t": "Lo siento, yo no como carne.",
     "en": "Sorry, I don't eat meat.",
     "he": "מצטערת, אני לא אוכלת בשר.",
+    "hm": "מצטער, אני לא אוכל בשר.",
     "use": true
    },
    {
@@ -1980,6 +1994,7 @@ export default {
     "t": "Voy a comer con Ana.",
     "en": "I'm going to eat with Ana.",
     "he": "אני הולך לאכול עם אנה.",
+    "hf": "אני הולכת לאכול עם אנה.",
     "use": true
    },
    {
@@ -2296,6 +2311,7 @@ export default {
     "t": "Al baño. No me siento bien.",
     "en": "To the bathroom. I don't feel well.",
     "he": "לשירותים. אני לא מרגיש טוב.",
+    "hf": "לשירותים. אני לא מרגישה טוב.",
     "use": true
    },
    {
@@ -2303,6 +2319,7 @@ export default {
     "t": "Creo que tú también tienes miedo.",
     "en": "I think you're scared too.",
     "he": "אני חושבת שגם אתה מפחד.",
+    "hm": "אני חושב שגם אתה מפחד.",
     "use": true
    },
    {
@@ -2905,6 +2922,7 @@ export default {
     "t": "Pues yo me voy a casa de mis padres.",
     "en": "Well, I'm going to my parents' place.",
     "he": "טוב, אז אני הולכת להורים שלי.",
+    "hm": "טוב, אז אני הולך להורים שלי.",
     "use": true
    }
   ],
@@ -2995,6 +3013,7 @@ export default {
     "t": "Yo me levanto a las diez. ¿Y tú?",
     "en": "I get up at ten. And you?",
     "he": "אני קם בעשר. ואת?",
+    "hf": "אני קמה בעשר. ואת?",
     "use": true
    },
    {
@@ -3032,6 +3051,7 @@ export default {
     "t": "Me acuesto a las dos o a las tres.",
     "en": "I go to bed at two or three.",
     "he": "אני הולך לישון בשתיים או בשלוש.",
+    "hf": "אני הולכת לישון בשתיים או בשלוש.",
     "use": true
    },
    {
@@ -3051,6 +3071,7 @@ export default {
     "t": "Sí, los domingos me levanto tarde: a las siete.",
     "en": "Yes, on Sundays I get up late: at seven.",
     "he": "כן, בימי ראשון אני קמה מאוחר: בשבע.",
+    "hm": "כן, בימי ראשון אני קם מאוחר: בשבע.",
     "use": true
    }
   ],
@@ -3147,6 +3168,7 @@ export default {
     "t": "Estoy trabajando. Ahora estoy muy ocupado.",
     "en": "I'm working. I'm very busy right now.",
     "he": "אני עובד. אני מאוד עסוק עכשיו.",
+    "hf": "אני עובדת. אני מאוד עסוקה עכשיו.",
     "use": true
    },
    {
@@ -3190,6 +3212,7 @@ export default {
     "t": "Yo también estoy aprendiendo español. ¿Voy a tu casa?",
     "en": "I'm learning Spanish too. Shall I come over?",
     "he": "גם אני לומדת ספרדית. לבוא אליך?",
+    "hm": "גם אני לומד ספרדית. לבוא אליך?",
     "use": true
    },
    {
@@ -3292,6 +3315,7 @@ export default {
     "t": "Hoy no me apetece. Estoy muy cansada.",
     "en": "I don't feel like it today. I'm very tired.",
     "he": "היום לא בא לי. אני מאוד עייפה.",
+    "hm": "היום לא בא לי. אני מאוד עייף.",
     "use": true
    },
    {
@@ -3325,6 +3349,7 @@ export default {
     "t": "Vale. ¿Y un café mañana? Te invito.",
     "en": "OK. What about a coffee tomorrow? My treat.",
     "he": "בסדר. ומה עם קפה מחר? אני מזמין.",
+    "hf": "בסדר. ומה עם קפה מחר? אני מזמינה.",
     "use": true
    },
    {
@@ -3584,6 +3609,7 @@ export default {
     "t": "Por la mañana trabajo y por la tarde estudio.",
     "en": "In the morning I work, and in the afternoon I study.",
     "he": "בבוקר אני עובדת ואחר הצהריים אני לומדת.",
+    "hm": "בבוקר אני עובד ואחר הצהריים אני לומד.",
     "use": true
    },
    {
@@ -3635,6 +3661,7 @@ export default {
     "t": "El sábado salgo con mi novio. Por teléfono, ¿vale?",
     "en": "On Saturday I'm going out with my boyfriend. By phone, OK?",
     "he": "בשבת אני יוצאת עם החבר שלי. בטלפון, בסדר?",
+    "hm": "בשבת אני יוצא עם החבר שלי. בטלפון, בסדר?",
     "use": true
    }
   ],
@@ -3742,6 +3769,7 @@ export default {
     "t": "Veintidós. Y yo tengo cuarenta y cuatro.",
     "en": "Twenty-two. And I'm forty-four.",
     "he": "עשרים ושתיים. ואני בן ארבעים וארבע.",
+    "hf": "עשרים ושתיים. ואני בת ארבעים וארבע.",
     "use": true
    },
    {
@@ -4014,6 +4042,7 @@ export default {
     "t": "Necesito una camisa para el sábado.",
     "en": "I need a shirt for Saturday.",
     "he": "אני צריך חולצה ליום שבת.",
+    "hf": "אני צריכה חולצה ליום שבת.",
     "use": true
    },
    {
@@ -4166,6 +4195,7 @@ export default {
     "t": "Sí, la conozco del trabajo. ¿Por qué?",
     "en": "Yes, I know her from work. Why?",
     "he": "כן, אני מכיר אותה מהעבודה. למה?",
+    "hf": "כן, אני מכירה אותה מהעבודה. למה?",
     "use": true
    },
    {
@@ -4205,6 +4235,7 @@ export default {
     "t": "Sí, lo conozco muy bien.",
     "en": "Yes, I know him very well.",
     "he": "כן, אני מכיר אותו טוב מאוד.",
+    "hf": "כן, אני מכירה אותו טוב מאוד.",
     "use": true
    },
    {
@@ -4661,6 +4692,7 @@ export default {
     "t": "Vale, vale. Espera ahí, ahora voy.",
     "en": "OK, OK. Wait there, I'm coming.",
     "he": "טוב, טוב. חכה שם, אני באה.",
+    "hm": "טוב, טוב. חכה שם, אני בא.",
     "use": true
    }
   ],
@@ -4907,6 +4939,7 @@ export default {
     "t": "Hoy no puedo ir. Me siento muy mal.",
     "en": "I can't go today. I feel really unwell.",
     "he": "היום אני לא יכול ללכת. אני מרגיש ממש לא טוב.",
+    "hf": "היום אני לא יכולה ללכת. אני מרגישה ממש לא טוב.",
     "use": true
    },
    {
@@ -4920,6 +4953,7 @@ export default {
     "t": "Sí, y creo que tengo fiebre.",
     "en": "Yes, and I think I have a fever.",
     "he": "כן, ואני חושב שיש לי חום.",
+    "hf": "כן, ואני חושבת שיש לי חום.",
     "use": true
    },
    {
@@ -6324,6 +6358,7 @@ export default {
     "t": "Mañana hará buen tiempo, y el sábado también, creo.",
     "en": "The weather will be nice tomorrow, and on Saturday too, I think.",
     "he": "מחר יהיה מזג אוויר יפה, וגם בשבת, אני חושב.",
+    "hf": "מחר יהיה מזג אוויר יפה, וגם בשבת, אני חושבת.",
     "use": true
    },
    {
@@ -6494,6 +6529,7 @@ export default {
     "t": "Entonces prefiero ir al cine.",
     "en": "Then I'd rather go to the cinema.",
     "he": "אז אני מעדיפה ללכת לקולנוע.",
+    "hm": "אז אני מעדיף ללכת לקולנוע.",
     "use": true
    }
   ],
@@ -6788,6 +6824,7 @@ export default {
     "t": "Sí, a las ocho y media. Perdone, llego tarde.",
     "en": "Yes, at half past eight. Sorry, I'm late.",
     "he": "כן, בשמונה וחצי. סליחה, אני מאחר.",
+    "hf": "כן, בשמונה וחצי. סליחה, אני מאחרת.",
     "use": true
    },
    {
@@ -6802,6 +6839,7 @@ export default {
     "t": "Lo siento. Es que no pude dormir: me duele la espalda.",
     "en": "I'm sorry. The thing is, I couldn't sleep: my back hurts.",
     "he": "אני מצטער. העניין הוא שלא הצלחתי לישון: כואב לי הגב.",
+    "hf": "אני מצטערת. העניין הוא שלא הצלחתי לישון: כואב לי הגב.",
     "use": true
    },
    {
@@ -7277,6 +7315,7 @@ export default {
     "t": "Ya lo sé. Bueno, mira: no lo dejes solo todo el día, y no abras la ventana, que hace frío.",
     "en": "I know. Well, look: don't leave him alone all day, and don't open the window, it's cold.",
     "he": "אני יודעת. טוב, תראה: אל תשאיר אותו לבד כל היום, ואל תפתח את החלון, קר.",
+    "hm": "אני יודע. טוב, תראה: אל תשאיר אותו לבד כל היום, ואל תפתח את החלון, קר.",
     "use": true
    },
    {
@@ -7496,6 +7535,7 @@ export default {
     "t": "¿Sin ascensor? ¿Hasta el piso ocho? Yo prefiero quedarme en la ciento doce.",
     "en": "With no lift? All the way up to the eighth floor? I'd rather stay in 112.",
     "he": "בלי מעלית? עד הקומה השמינית? אני מעדיף להישאר ב־112.",
+    "hf": "בלי מעלית? עד הקומה השמינית? אני מעדיפה להישאר ב־112.",
     "use": true
    },
    {
@@ -7651,6 +7691,7 @@ export default {
     "t": "No hace falta que traigas nada. Pero te pido una cosa: no llegues tarde.",
     "en": "You don't need to bring anything. But I'm asking you one thing: don't be late.",
     "he": "אין צורך שתביא שום דבר. אבל אני מבקשת ממך דבר אחד: אל תאחר.",
+    "hm": "אין צורך שתביא שום דבר. אבל אני מבקש ממך דבר אחד: אל תאחר.",
     "use": true
    },
    {
@@ -7774,6 +7815,7 @@ export default {
     "t": "Hola. Busco una cosa, pero no me sale la palabra.",
     "en": "Hi. I'm looking for something, but the word won't come.",
     "he": "שלום. אני מחפש משהו, אבל המילה לא יוצאת לי.",
+    "hf": "שלום. אני מחפשת משהו, אבל המילה לא יוצאת לי.",
     "use": true
    },
    {
@@ -7799,6 +7841,7 @@ export default {
     "t": "No, eso es para abrir cerveza. Lo que necesito es algo para el vino.",
     "en": "No, that's for opening beer. What I need is something for wine.",
     "he": "לא, זה לפתוח בירה. מה שאני צריך זה משהו בשביל יין.",
+    "hf": "לא, זה לפתוח בירה. מה שאני צריכה זה משהו בשביל יין.",
     "use": true
    },
    {
@@ -8006,6 +8049,7 @@ export default {
     "t": "¡Hola a todos! Siento llegar tarde. Es que había mucho tráfico.",
     "en": "Hi, everyone! Sorry I'm late. There was a lot of traffic.",
     "he": "שלום לכולם! סליחה שאני מאחר. היו המון פקקים.",
+    "hf": "שלום לכולם! סליחה שאני מאחרת. היו המון פקקים.",
     "use": true
    },
    {
@@ -8323,6 +8367,7 @@ export default {
     "t": "Creo que es una buena idea. En diciembre en Tel Aviv no hace frío, y hace sol.",
     "en": "I think it's a good idea. In December it isn't cold in Tel Aviv, and it's sunny.",
     "he": "אני חושב שזה רעיון טוב. בדצמבר בתל אביב לא קר, ויש שמש.",
+    "hf": "אני חושבת שזה רעיון טוב. בדצמבר בתל אביב לא קר, ויש שמש.",
     "use": true
    },
    {
@@ -8516,6 +8561,7 @@ export default {
     "t": "¡No, no! Le dije a Rosa que iba a Israel en diciembre. Solo quince días.",
     "en": "No, no! I told Rosa I was going to Israel in December. Just fifteen days.",
     "he": "לא, לא! אמרתי לרוזה שאני נוסעת לישראל בדצמבר. רק חמישה־עשר יום.",
+    "hm": "לא, לא! אמרתי לרוזה שאני נוסע לישראל בדצמבר. רק חמישה־עשר יום.",
     "use": true
    },
    {
@@ -8650,6 +8696,7 @@ export default {
     "t": "El día veinte. Cuando vuelva, te invito a cenar.",
     "en": "On the twentieth. When I'm back, dinner's on me.",
     "he": "בעשרים בחודש. כשאחזור, אני מזמינה אותך לארוחת ערב.",
+    "hm": "בעשרים בחודש. כשאחזור, אני מזמין אותך לארוחת ערב.",
     "use": true
    },
    {
@@ -8846,6 +8893,7 @@ export default {
     "t": "No puedo: se me ha roto el móvil. Y mi amiga está en Israel.",
     "en": "I can't: my phone has broken. And my friend is in Israel.",
     "he": "אני לא יכול: נשבר לי הנייד. והחברה שלי בישראל.",
+    "hf": "אני לא יכולה: נשבר לי הנייד. והחברה שלי בישראל.",
     "use": true
    },
    {
@@ -9009,6 +9057,7 @@ export default {
     "t": "Por otro lado, echo de menos a mi familia y la playa de Tel Aviv.",
     "en": "On the other hand, I miss my family and the beach in Tel Aviv.",
     "he": "מצד שני, אני מתגעגע למשפחה שלי ולים של תל אביב.",
+    "hf": "מצד שני, אני מתגעגעת למשפחה שלי ולים של תל אביב.",
     "use": true
    },
    {
@@ -9028,6 +9077,7 @@ export default {
     "t": "Lo bueno es que ahora me defiendo, y cada vez hablo mejor.",
     "en": "The good thing is that now I get by, and I speak better and better.",
     "he": "מה שטוב זה שעכשיו אני מסתדר, ואני מדבר יותר ויותר טוב.",
+    "hf": "מה שטוב זה שעכשיו אני מסתדרת, ואני מדברת יותר ויותר טוב.",
     "use": true
    },
    {

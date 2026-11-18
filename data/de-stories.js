@@ -229,6 +229,7 @@ export default {
     "t": "Nein, nein. Ich bin nicht müde.",
     "en": "No, no. I'm not tired.",
     "he": "לא, לא. אני לא עייף.",
+    "hf": "לא, לא. אני לא עייפה.",
     "use": true
    },
    {
@@ -482,6 +483,7 @@ export default {
     "t": "Eine Pizza? Ich habe auch Hunger!",
     "en": "A pizza? I'm hungry too!",
     "he": "פיצה? גם אני רעבה!",
+    "hm": "פיצה? גם אני רעב!",
     "use": true
    },
    {
@@ -736,6 +738,7 @@ export default {
     "t": "Entschuldigung, ich verstehe das nicht.",
     "en": "Sorry, I don't understand that.",
     "he": "סליחה, אני לא מבין את זה.",
+    "hf": "סליחה, אני לא מבינה את זה.",
     "use": true
    },
    {
@@ -749,6 +752,7 @@ export default {
     "t": "Bitte kein Englisch! Ich lerne Deutsch.",
     "en": "Please, no English! I'm learning German.",
     "he": "בבקשה, בלי אנגלית! אני לומד גרמנית.",
+    "hf": "בבקשה, בלי אנגלית! אני לומדת גרמנית.",
     "use": true
    },
    {
@@ -774,6 +778,7 @@ export default {
     "t": "Ich verstehe! Um halb acht habe ich keine Zeit.",
     "en": "I understand! At half past seven I don't have time.",
     "he": "אני מבין! בשבע וחצי אין לי זמן.",
+    "hf": "אני מבינה! בשבע וחצי אין לי זמן.",
     "use": true
    }
   ],
@@ -869,6 +874,7 @@ export default {
     "t": "Morgen arbeite ich. Und heute auch.",
     "en": "Tomorrow I'm working. And today too.",
     "he": "מחר אני עובדת. וגם היום.",
+    "hm": "מחר אני עובד. וגם היום.",
     "use": true
    },
    {
@@ -894,6 +900,7 @@ export default {
     "t": "Ja! Morgen arbeite ich nicht. Ich komme auch.",
     "en": "Yes! Tomorrow I'm not working. I'm coming too.",
     "he": "כן! מחר אני לא עובדת. גם אני באה.",
+    "hm": "כן! מחר אני לא עובד. גם אני בא.",
     "use": true
    },
    {
@@ -1002,6 +1009,7 @@ export default {
     "t": "Zum Bahnhof. Um zehn fahre ich nach Berlin.",
     "en": "To the train station. I'm going to Berlin at ten.",
     "he": "לתחנת הרכבת. בעשר אני נוסעת לברלין.",
+    "hm": "לתחנת הרכבת. בעשר אני נוסע לברלין.",
     "use": true
    },
    {
@@ -1135,6 +1143,7 @@ export default {
     "t": "Mir auch! Ich höre sehr gern Musik.",
     "en": "Me too! I really like listening to music.",
     "he": "גם בעיניי! אני מאוד אוהבת לשמוע מוזיקה.",
+    "hm": "גם בעיניי! אני מאוד אוהב לשמוע מוזיקה.",
     "use": true
    },
    {
@@ -1148,6 +1157,7 @@ export default {
     "t": "Nein. Ich mag kein Bier.",
     "en": "No. I don't like beer.",
     "he": "לא. אני לא אוהבת בירה.",
+    "hm": "לא. אני לא אוהב בירה.",
     "use": true
    },
    {
@@ -1173,6 +1183,7 @@ export default {
     "t": "Alles gut! Du magst Bier, ich mag Kaffee.",
     "en": "It's all good! You like beer, I like coffee.",
     "he": "הכול בסדר! אתה אוהב בירה, אני אוהבת קפה.",
+    "hm": "הכול בסדר! אתה אוהב בירה, אני אוהב קפה.",
     "use": true
    }
   ],
@@ -1407,6 +1418,7 @@ export default {
     "t": "Morgen kann ich nicht. Ich muss arbeiten.",
     "en": "Tomorrow I can't. I have to work.",
     "he": "מחר אני לא יכולה. אני צריכה לעבוד.",
+    "hm": "מחר אני לא יכול. אני צריך לעבוד.",
     "use": true
    },
    {
@@ -1433,6 +1445,7 @@ export default {
     "t": "Pizza? Dann kann ich vielleicht kommen.",
     "en": "Pizza? Then maybe I can come.",
     "he": "פיצה? אז אולי אני יכולה לבוא.",
+    "hm": "פיצה? אז אולי אני יכול לבוא.",
     "use": true
    },
    {
@@ -1552,6 +1565,7 @@ export default {
     "t": "Einen Moment! Ich brauche noch einen Tee.",
     "en": "Just a moment! I still need a tea.",
     "he": "רגע אחד! אני עוד צריך תה.",
+    "hf": "רגע אחד! אני עוד צריכה תה.",
     "use": true
    },
    {
@@ -1565,6 +1579,7 @@ export default {
     "t": "Dann nehmen wir ein Taxi. Ich kann zahlen.",
     "en": "Then we'll take a taxi. I can pay.",
     "he": "אז ניקח מונית. אני יכול לשלם.",
+    "hf": "אז ניקח מונית. אני יכולה לשלם.",
     "use": true
    },
    {
@@ -1603,6 +1618,7 @@ export default {
     "t": "Okay, okay. Ich brauche keinen Tee.",
     "en": "Okay, okay. I don't need a tea.",
     "he": "טוב, טוב. אני לא צריך תה.",
+    "hf": "טוב, טוב. אני לא צריכה תה.",
     "use": true
    }
   ],
@@ -2193,6 +2209,7 @@ export default {
     "t": "Ich auch! Gut, jetzt brauche ich Ihre Telefonnummer.",
     "en": "Me too! Good, now I need your phone number. (formal)",
     "he": "גם אני! טוב, עכשיו אני צריכה את מספר הטלפון שלך. (רשמי)",
+    "hm": "גם אני! טוב, עכשיו אני צריך את מספר הטלפון שלך. (רשמי)",
     "use": true
    },
    {
@@ -2335,6 +2352,7 @@ export default {
     "t": "In Berlin. Die Arbeit macht mir viel Spaß.",
     "en": "In Berlin. I really enjoy the work.",
     "he": "בברלין. אני מאוד נהנית בעבודה.",
+    "hm": "בברלין. אני מאוד נהנה בעבודה.",
     "use": true
    },
    {
@@ -2480,6 +2498,7 @@ export default {
     "t": "Am Abend bin ich müde. Aber am Sonntag habe ich Zeit.",
     "en": "In the evening I'm tired. But on Sunday I'm free.",
     "he": "בערב אני עייפה. אבל ביום ראשון יש לי זמן.",
+    "hm": "בערב אני עייף. אבל ביום ראשון יש לי זמן.",
     "use": true
    },
    {
@@ -2670,6 +2689,7 @@ export default {
     "t": "Super, danke! Wo muss ich aussteigen?",
     "en": "Great, thanks! Where do I have to get off?",
     "he": "מעולה, תודה! איפה אני צריך לרדת?",
+    "hf": "מעולה, תודה! איפה אני צריכה לרדת?",
     "use": true
    },
    {
@@ -2940,6 +2960,7 @@ export default {
     "t": "Am Bahnhof. Wie komme ich zu dir?",
     "en": "At the station. How do I get to you? (informal)",
     "he": "בתחנה. איך אני מגיע אליך? (לא רשמי)",
+    "hf": "בתחנה. איך אני מגיעה אליך? (לא רשמי)",
     "use": true
    },
    {
@@ -3139,6 +3160,7 @@ export default {
     "t": "Seit einem Jahr. Aber ich verstehe noch nicht alles.",
     "en": "For a year. But I don't understand everything yet.",
     "he": "כבר שנה. אבל אני עוד לא מבין הכול.",
+    "hf": "כבר שנה. אבל אני עוד לא מבינה הכול.",
     "use": true
    },
    {
@@ -3152,6 +3174,7 @@ export default {
     "t": "Um acht. Ich muss morgen früh aufstehen.",
     "en": "At eight. I have to get up early tomorrow.",
     "he": "בשמונה. מחר אני צריך לקום מוקדם.",
+    "hf": "בשמונה. מחר אני צריכה לקום מוקדם.",
     "use": true
    },
    {
@@ -3310,6 +3333,7 @@ export default {
     "t": "Lukas und Anna? Dann nehme ich die Wohnung! Ab wann ist sie frei?",
     "en": "Lukas and Anna? Then I'll take the flat! From when is it free?",
     "he": "לוקאס ואנה? אז אני לוקח את הדירה! ממתי היא פנויה?",
+    "hf": "לוקאס ואנה? אז אני לוקחת את הדירה! ממתי היא פנויה?",
     "use": true
    },
    {
@@ -4084,6 +4108,7 @@ export default {
     "t": "Echt? Kann ich ihm helfen?",
     "en": "Really? Can I help him?",
     "he": "באמת? אני יכול לעזור לו?",
+    "hf": "באמת? אני יכולה לעזור לו?",
     "use": true
    },
    {
@@ -4220,6 +4245,7 @@ export default {
     "t": "Ich fühle mich nicht gut. Ich habe Fieber und Kopfschmerzen.",
     "en": "I don't feel well. I have a temperature and a headache.",
     "he": "אני לא מרגיש טוב. יש לי חום וכאב ראש.",
+    "hf": "אני לא מרגישה טוב. יש לי חום וכאב ראש.",
     "use": true
    },
    {
@@ -4271,6 +4297,7 @@ export default {
     "t": "Bis Montag? Aber ich muss arbeiten!",
     "en": "Until Monday? But I have to work!",
     "he": "עד יום שני? אבל אני צריך לעבוד!",
+    "hf": "עד יום שני? אבל אני צריכה לעבוד!",
     "use": true
    },
    {
@@ -4540,6 +4567,7 @@ export default {
     "t": "Ich weiß nicht. Ich glaube, dass er noch im Zug ist.",
     "en": "I don't know. I think that he's still on the train.",
     "he": "אני לא יודעת. אני חושבת שהוא עוד ברכבת.",
+    "hm": "אני לא יודע. אני חושב שהוא עוד ברכבת.",
     "use": true
    },
    {
@@ -4735,6 +4763,7 @@ export default {
     "t": "Um sieben, glaube ich. Weißt du, wann der Film anfängt?",
     "en": "At seven, I think. Do you know when the film starts?",
     "he": "בשבע, אני חושב. את יודעת מתי הסרט מתחיל?",
+    "hf": "בשבע, אני חושבת. את יודעת מתי הסרט מתחיל?",
     "use": true
    },
    {
@@ -5146,6 +5175,7 @@ export default {
     "t": "Und ich trinke lieber Bier!",
     "en": "And I'd rather drink beer!",
     "he": "ואני מעדיף לשתות בירה!",
+    "hf": "ואני מעדיפה לשתות בירה!",
     "use": true
    },
    {
