@@ -352,8 +352,9 @@ counts only if the learner has been *shown* it when every item of `after` is met
 - the conversations of the units *before* `after` (a unit's own conversation unlocks the day after its last item,
   and the word may come first), and their culture notes;
 - the `[[…]]` snippets of the patterns and item notes of the units up to and including `after`;
-- the lane's earlier words: those placed at an earlier unit, or at the same unit with a smaller `rank` (the order
-  the lane brings them in) — the word itself, not its frame;
+- the lane's earlier words: those it surely brings first — a smaller `rank` (the order it brings them in), placed
+  at the same unit or an earlier one — the word itself, not its frame. A word placed earlier with a larger `rank`
+  does not count: the lane runs behind the units, and once both are open the smaller rank comes first;
 - names: a capitalised word after the first of its sentence (not in German), and only the name part of a speaker's
   label — *Rossi* of "Signora Rossi", *Weber* of "Frau Weber"; nothing of "Una signora", "L'employée",
   "Cameriere" (a label's first word when it has several, a title, and a one-word label that is a word of the

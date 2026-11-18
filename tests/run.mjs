@@ -845,9 +845,11 @@ test('engine: a switched-off skill is neither served, counted nor drilled; lette
   // (the unit items: a word of the words lane comes on top of them, within its own ceiling — data/FORMAT.md)
   const planned = s.queue.filter((x) => x.kind === 'intro' && x.item.lane !== 'words').length;
   assert.ok(s.queue.filter((x) => x.kind === 'intro' && x.item.lane === 'words').length <= WORDS_A_SESSION, 'the words lane on top, one at most');
-  // (counted after the session is set up: it adds the cards the new profile needs, e.g. for story lines)
-  const dueNow = dueCards(course, cs, now);
-  const soon = Object.entries(cs.cards).filter(([id, c]) => id.endsWith('|c') && c.due <= now + 3 * DAY).length;
+  // (counted after the session is set up: it adds the cards the new profile needs, e.g. for story lines; the words
+  // lane's own reviews are left out, as the engine leaves them out: they take no unit item's place)
+  const unitCard = (id) => course.byId[parseCid(id).itemId]?.lane !== 'words';
+  const dueNow = dueCards(course, cs, now).filter((c) => unitCard(c.id));
+  const soon = Object.entries(cs.cards).filter(([id, c]) => id.endsWith('|c') && unitCard(id) && c.due <= now + 3 * DAY).length;
   assert.equal(planned, Math.min(newBudget(10, Math.max(dueNow.length, Math.round(soon / 3)), null), s.newCap), 'the budget ignores the abandoned cards');
   const weak = new Session({ course, cs, minutes: 10, mode: 'weak', now, rng: rngFrom(6) });
   assert.ok(weak.queue.length > 0 && weak.queue.every((x) => x.type === 'comp'), 'weak spots come from the active skills only');

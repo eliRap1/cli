@@ -211,8 +211,10 @@ test('coverage: a lane frame strictly — only words the learner has been shown,
     W('name', 'x', 'Ana, ___.', 6),                  // a name
     W('casa', 'casa', 'Soy ___.', 7),
     W('after', 'grande', 'Casa ___.', 9),            // an earlier lane word at the same unit (rank 7)
-    W('before', 'nueva', 'Casa ___.', 6.5),          // …but not one the lane brings after it: from xx02
-  ];
+    W('later', 'roja', 'Casa ___.', 8, 'xx02'),      // …or at an earlier unit, with a smaller rank
+    W('before', 'nueva', 'Casa ___.', 6.5),          // …but not one the lane brings after it (a larger rank)
+    W('behind', 'vieja', 'Casa ___.', 6.7, 'xx02'),  // …even placed at an earlier unit: the lane runs behind the units,
+  ];                                                 // and once both are open, the smaller rank comes first
   const course = { id: 'xx', lang, units, unitById: Object.fromEntries(units.map((u) => [u.id, u])), library: [], intl: [], words };
   assert.deepEqual([...speakerNames(course, { freq: null })].sort(), ['ana'], 'the name part only: not "la", "señora", "camarero"');
   const shown = shownAfter(course, 0);
@@ -224,8 +226,9 @@ test('coverage: a lane frame strictly — only words the learner has been shown,
   assert.match(of('own'), /: qué, tal — passes from xx02/);
   assert.match(of('label'), /: la — passes at no unit/);
   assert.match(of('role'), /: camarero — passes from xx02/);
-  assert.match(of('before'), /: casa — passes from xx02/);
-  for (const ok of ['note', 'name', 'casa', 'after']) assert.equal(of(ok), undefined, ok);
+  assert.match(of('before'), /: casa — passes at no unit/);
+  assert.match(of('behind'), /: casa — passes at no unit/);
+  for (const ok of ['note', 'name', 'casa', 'after', 'later']) assert.equal(of(ok), undefined, ok);
   // the lenient check (an error when it fails) lets the accepted answer and the labels through, as before
   const lenient = checkWords(course).join('\n');
   assert.doesNotMatch(lenient, /buenas|\bla\b|camarero/);

@@ -144,8 +144,10 @@ export function checkWords(course) {
 //   · the conversations of the units before it (a unit's own conversation unlocks the day after its last item,
 //     and the word may come first), and their culture notes (shown after the conversation);
 //   · the target-language snippets ([[…]]) of the patterns and item notes of the units up to and including it;
-//   · the lane's earlier words: those placed at an earlier unit, or at the same unit with a smaller rank (the
-//     order the lane brings them in);
+//   · the lane's earlier words: those it surely brings first — a smaller rank (the order it brings them in: rank,
+//     then file order, js/courses.js), placed at the same unit or an earlier one. Not a word placed earlier with a
+//     larger rank: the lane runs behind the units (a word or so a day), and once both are open the smaller rank
+//     comes first;
 //   · names: a capitalised word after the first of its sentence (not in German), and the name part of a speaker's
 //     label — "Rossi" of "Signora Rossi", "Weber" of "Frau Weber", none of "Una signora", "L'employée" or
 //     "Cameriere". Words, not names: a label's first word when it has more than one (L' too), a title, a word in
@@ -203,7 +205,8 @@ export function speakerNames(course, { freq = loadFreq(course.id) } = {}) {
   return out;
 }
 // The word forms shown to a learner when every item of the unit at `index` is met; `lane`: the lane's words
-// shown before then (by default, those placed at an earlier unit).
+// shown before then (by default, those placed at an earlier unit; checkWordsStrict passes those the lane surely
+// brings before the word it checks).
 export function shownAfter(course, index, { lane = null } = {}) {
   const known = new Set();
   const add = (s) => tokens(s, course.lang).forEach((w) => known.add(w));
@@ -228,9 +231,13 @@ export function shownAfter(course, index, { lane = null } = {}) {
 // → [notes]: each lane word whose frame holds a word not shown at its unit, with the earliest unit it would pass at.
 export function checkWordsStrict(course) {
   const notes = [], names = speakerNames(course), words = (course.words || []).filter((w) => w && typeof w.frame === 'string');
-  const at = (w) => course.unitById[w.after]?.index ?? -1;
+  // (a word without after comes from the start; one whose unit is not in the course never comes: js/engine.js nextWords)
+  const at = (w) => (w.after ? course.unitById[w.after]?.index ?? Infinity : -1);
+  // (the lane's order, as js/courses.js builds it: rank, then file order)
+  const rankOf = (w) => (Number.isFinite(w.rank) ? w.rank : 1e9);
+  const pos = new Map(words.map((w, i) => ({ w, i })).sort((a, b) => rankOf(a.w) - rankOf(b.w) || a.i - b.i).map(({ w }, k) => [w, k]));
   const fails = (w, index) => {
-    const before = words.filter((o) => o !== w && (at(o) < index || (at(o) === index && o.rank < w.rank)));
+    const before = words.filter((o) => o !== w && at(o) <= index && pos.get(o) < pos.get(w));
     return [...new Set(unknownIn(w.frame.replace('___', ' '), shownAfter(course, index, { lane: before }), course, { names }).unknown)];
   };
   for (const w of words) {
