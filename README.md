@@ -49,11 +49,12 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
 - **Transfer.** Lines of that conversation then return as sentences you must write and say although they
   were never taught as items.
 - **Words to understand.** Once ten units are finished (the first checkpoint's), the words lane adds frequent
-  words the units do not teach, most frequent first: each is heard inside a sentence you already know, then
-  recalled for its meaning — you are asked what it means, never to say it. One a day in the plan, after the
-  day's new items, while answers go well and reviews are not piling up; up to three on a day with time to spare
-  once the day's own work (and its listening) is done. Earlier it would slow the units just when the first
-  conversations are being heard.
+  words the units do not teach, most frequent first: each is meant to be heard inside a sentence you already know
+  (the validator lists the exceptions), then recalled for its meaning — you are asked what it means, never to say
+  it. One a day in the plan, after the day's new items, while answers go well and the lane's own reviews still
+  fit in the plan once the units' reviews have their place; up to three on a day with time to spare once the
+  day's own work (and its listening) is done. Earlier it would slow the units just when the first conversations
+  are being heard.
 - **Practise what you lack.** You rate your listening, reading, speaking and writing per language; skills you
   have are skipped. Home points to your weakest skill, and single-skill and weak-spot drills are always there.
 - **Strict where it matters.** Only a real finger slip counts as a typo: a doubled or dropped letter, a
@@ -104,15 +105,15 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
 ## What it will not do on its own
 
 Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit: in our
-simulations of a learner who practises every day and gets about 85% right, about 450–470 items in the first year
-(roughly 355–435 words), and about 105–140 words more to understand from the words lane — some 440–515 words in
-all: short of a solid A1. (Without the lane the year meets about 500 items: its reviews take a little of the
-time the units would get.) At fifteen minutes a day a year meets about 650 Spanish items (some 475–490 words,
-615–635 with the lane's), and the whole German, French, Italian or Portuguese course in about ten months (days
-290–310), with 200–240 lane words besides (600–640 words in all). A solid A1 needs more than ten minutes a day
-or more than a year, and more content than the courses have yet. From the third week about a fifth of the time
-goes to connected listening (in Russian reading takes more: over a quarter from the third week, about
-two-fifths over the year), and in the second month about 25–35% of the answers spoken aloud are in the language to
+simulations of a learner who practises every day and gets about 85% right, about 455–485 items in the first year
+(roughly 360–440 words), and about 45–75 words more to understand from the words lane — some 415–485 words in all:
+short of a solid A1. (Without the lane the year meets about 480–500 items: its new words and reviews take a little
+of the time the units would get.) At fifteen minutes a day a year meets about 670 Spanish items (some 485–495
+words, 570–580 with the lane's), and the whole German, French, Italian or Portuguese course in nine to ten months
+(days 273–311), with 135–170 lane words besides (560–600 words in all). A solid A1 needs more than ten minutes a
+day or more than a year, and more content than the courses have yet. From the third week about a fifth of the time
+goes to connected listening (in Russian reading takes more: over a quarter from the third week, about two-fifths
+over the year), and in the second month about 25–35% of the answers spoken aloud are in the language to
 something heard in it — a question answered, a turn of a scene, quick-fire — rather than said from a cue in your
 own language; more later in the year. Courses that take adults to
 everyday conversation (A2) plan 150–260 hours (Goethe-Institut: A1 60–150, A2 150–260). Add about 20 minutes of

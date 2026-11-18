@@ -9,7 +9,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { COURSES, COURSE_LIST } from '../js/courses.js';
-import { knownAfter, unknownIn, checkLibrary, checkWords, checkDrills, lemma, loadFreq, report, printReport, lettersAfter, checkWordsStrict, shownAfter, speakerNames } from '../tools/coverage.mjs';
+import { knownAfter, unknownIn, checkLibrary, checkWords, checkDrills, lemma, loadFreq, report, printReport, lettersAfter, checkWordsStrict, shownAfter, speakerNames, SENSES } from '../tools/coverage.mjs';
+import { WORDS_FROM_UNITS } from '../js/engine.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -220,7 +221,8 @@ test('coverage: a lane frame strictly — only words the learner has been shown,
   const shown = shownAfter(course, 0);
   assert.ok(shown.has('hola') && shown.has('soy') && shown.has('me') && shown.has('llamo') && !shown.has('buenas') && !shown.has('qué'));
   assert.ok(shownAfter(course, 1).has('qué'), 'the conversation of an earlier unit');
-  const notes = checkWordsStrict(course);
+  // (judged at each word's unit: the lane open from the first unit on)
+  const notes = checkWordsStrict(course, { from: 1 });
   const of = (key) => notes.find((n) => n.startsWith(`words ${key}:`));
   assert.match(of('alt'), /: buenas — passes at no unit/);
   assert.match(of('own'), /: qué, tal — passes from xx02/);
@@ -229,9 +231,39 @@ test('coverage: a lane frame strictly — only words the learner has been shown,
   assert.match(of('before'), /: casa — passes at no unit/);
   assert.match(of('behind'), /: casa — passes at no unit/);
   for (const ok of ['note', 'name', 'casa', 'after', 'later']) assert.equal(of(ok), undefined, ok);
+  // No word comes before the lane opens (js/engine.js WORDS_FROM_UNITS units finished; here both of the two): a
+  // frame is judged there when its own unit is earlier — xx01's conversation has been heard by then.
+  const gated = checkWordsStrict(course), g = (key) => gated.find((n) => n.startsWith(`words ${key}:`));
+  assert.ok(WORDS_FROM_UNITS >= units.length, 'opens with both units finished');
+  assert.equal(g('own'), undefined, 'qué, tal: shown by the time the lane opens');
+  assert.match(g('alt'), /not shown by xx02 \(where the lane opens; only in an accepted answer.*: buenas — passes at no unit/);
+  assert.match(g('behind'), /: casa — passes at no unit/, 'both come from where the lane opens: the smaller rank first');
+  assert.equal(g('later'), undefined);
   // the lenient check (an error when it fails) lets the accepted answer and the labels through, as before
   const lenient = checkWords(course).join('\n');
   assert.doesNotMatch(lenient, /buenas|\bla\b|camarero/);
+});
+
+test('coverage: a lane frame strictly — a meaning or a set phrase taught later (SENSES), not just the forms', () => {
+  // (the Italian editors' own catches: each form is shown early — "mi dai", "quanto fa", "meno male", "vuole" —
+  // but not in this sense, nor the phrase)
+  for (const [id, list] of Object.entries(SENSES)) for (const [, unit] of list) assert.ok(COURSES[id]?.unitById[unit], `${id}: ${unit} is a unit`);
+  const it = COURSES.it;
+  const W = (key, t, frame, after) => ({ key, t, en: 'x', he: 'x', frame, rank: 1e6, after });
+  const drafts = [
+    W('x_forza', 'forza', 'Dai, ___, andiamo a casa!', 'it11'),
+    W('x_mano', 'mano', 'Mi fa male la ___.', 'it11'),
+    W('x_arrivare', 'arrivare', 'Quanto ci vuole per ___ alla stazione?', 'it10'),
+    W('x_mano25', 'mano', 'Mi fa male la ___.', 'it25'),          // where "mi fa male" is taught
+    W('x_numero', 'numero', 'Mi dai il tuo ___?', 'it11'),         // "mi dai": you give, as taught
+    W('x_dimmi', 'dimmi', 'Allora, ___ tutto, dai!', 'it18'),     // "dai", come on: taught at it17
+  ];
+  const notes = checkWordsStrict({ ...it, words: [...it.words, ...drafts] });
+  const of = (key) => notes.find((n) => n.startsWith(`words ${key}:`)) || '';
+  assert.match(of('x_forza'), /"Dai" in this sense is taught at it17 — passes from it17/);
+  assert.match(of('x_mano'), /"fa male" in this sense is taught at it25 — passes from it25/);
+  assert.match(of('x_arrivare'), /"ci vuole" in this sense is taught at it38 — passes from it38/);
+  for (const ok of ['x_mano25', 'x_numero', 'x_dimmi']) assert.doesNotMatch(of(ok), /in this sense/, ok);
 });
 
 test('coverage: lemmas are folded by ending and a few irregular forms', () => {

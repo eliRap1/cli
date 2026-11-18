@@ -530,6 +530,22 @@ test('words lane: one a day in the plan (up to three as it runs), on top of the 
   for (const it of withWords.wordItems) { laneDue.intro[it.id] = NOW - 5 * DAY; laneDue.cards[`${it.id}|c`] = card(); }
   const unitIds = (s) => intros(s).filter((x) => !x.item.lane).map((x) => x.item.id);
   assert.deepEqual(unitIds(new Session({ course: withWords, cs: laneDue, minutes: 10, now: NOW, rng: rngFrom(1), me: ME })), unitIds(b), 'the lane\'s reviews take no unit item\'s place');
+  // …nor a unit review's: with more of the units' reviews due than the plan holds, the lane's (a fresh lane card is
+  // weak, and would sort first) take only the room they leave — none here — and the word waits while its reviews
+  // are left out; with room to spare they are in the plan, weakest first as ever, and the word comes
+  const withLane = (cs) => { for (const it of withWords.wordItems.slice(0, 2)) { cs.intro[it.id] = NOW - 4 * DAY; cs.cards[`${it.id}|c`] = card({ s: 2, last: NOW - 4 * DAY }); } return cs; };
+  const plan = (cs) => new Session({ course: withWords, cs, minutes: 10, now: NOW, rng: rngFrom(1), me: ME, recentAccuracy: 0.9 });
+  const reviews = (s) => s.queue.filter((x) => x.kind === 'ex'), laneWords = (s) => intros(s).filter((x) => x.item.lane).length;
+  const over = plan(withLane(pile(cap + 10))), unitsOnly = plan(pile(cap + 10));
+  assert.ok(dueCards(withWords, over.cs, NOW, ME).filter((d) => withWords.byId[parseCid(d.id).itemId].lane).length === 2, 'the lane\'s two are due');
+  assert.equal(reviews(unitsOnly).length, cap);
+  assert.deepEqual(reviews(over).map((x) => x.cid), reviews(unitsOnly).map((x) => x.cid), 'the same unit reviews: the lane\'s take none of their slots');
+  assert.deepEqual([laneWords(over), laneWords(unitsOnly)], [0, 1], 'no new word while the lane\'s own reviews are left out');
+  const roomy = plan(withLane(pile(cap - 10))), lanes = reviews(roomy).filter((x) => x.item.lane);
+  assert.equal(lanes.length, 2, 'room to spare: the lane\'s reviews are in');
+  const r = new Map(dueCards(withWords, roomy.cs, NOW, ME).map((d) => [d.id, d.r])), first = reviews(roomy).indexOf(lanes[0]);
+  assert.ok(first < reviews(roomy).length - 2 && reviews(roomy).slice(0, first).every((x) => r.get(x.cid) <= r.get(lanes[0].cid)), 'weakest first, not last');
+  assert.equal(laneWords(roomy), 1, 'and the word comes');
   assert.equal(lane({ recentAccuracy: WORDS_ACCURACY }), 1);
   assert.equal(lane({ recentAccuracy: WORDS_ACCURACY - 0.05 }), 0, 'not while answers go badly');
   // more as the session runs, once its plan is done and no unit item is left for today: up to the day's three
@@ -623,14 +639,14 @@ test('simulation: at ten minutes a day, comprehension of solid items is credited
   // (the faster pace, 0.85, adds more again over a year — 2.69 a day in months 3–12 — but within three months
   // one run is too noisy to show it: the pace test above checks the intervals instead)
   // With the words lane filled (data/es-words.js), its word comes on top once the lane opens at the first checkpoint
-  // (day 45–47 here, seeds 1–4): none in the first weeks, almost one a day in month 3 (0.83–0.97), and the unit items
-  // keep most of their pace — their time is shared with the lane's reviews, which are at their most in its first
-  // weeks (1.87–2.17 a day against 2.03–2.33 without it over seeds 1–4: 81–99%); the backlog stays small.
+  // (day 46–48 here, seeds 1–4): none in the first weeks, 0.67–0.83 a day in month 3, and the unit items keep most
+  // of their pace — their reviews come first, but their time is shared with the lane's, which are at their most in
+  // its first weeks (1.93–2.23 a day against 2.03–2.33 without it over seeds 1–4: 88–100%); the backlog stays small.
   const lane = simulate(COURSES.es, 90).out, third2 = lane.slice(60, 90);
   assert.ok(lane.slice(0, 30).every((x) => x.words === 0), 'none in the first month: the lane is not open yet');
   const words = avg(third2, (x) => x.words), units = avg(third2, (x) => x.intros - x.words);
   assert.ok(words >= 0.5, `lane words a day in month 3: ${words.toFixed(2)}`);
-  assert.ok(units >= 0.75 * avg(third, (x) => x.intros), `unit items a day in month 3 with the lane: ${units.toFixed(2)} (without: ${avg(third, (x) => x.intros).toFixed(2)})`);
+  assert.ok(units >= 0.8 * avg(third, (x) => x.intros), `unit items a day in month 3 with the lane: ${units.toFixed(2)} (without: ${avg(third, (x) => x.intros).toFixed(2)})`);
   assert.ok(Math.max(...lane.slice(30).map((x) => x.due)) <= 60, 'the backlog after a session stays small with the lane');
   assert.ok(lane.every((x) => x.ms <= 11 * 60000), 'ten minutes a day with the lane');
 });

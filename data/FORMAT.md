@@ -340,32 +340,41 @@ export default [
 How the lane runs (js/engine.js): a word is understood, never said — one comprehension card, heard in its frame and
 then recalled. The lane opens once ten units are finished (`WORDS_FROM_UNITS`, the first checkpoint's; any ten, every
 item met): open from the first day, its words and their first reviews slowed the units in the first weeks, and
-Spanish's connected listening in weeks 3–8 fell under a fifth (19.0%, simulated). Three words a day at most, on top
-of the unit items, never in their place: the daily plan brings one, after the day's unit items, while answers go
-well (80% right) and the reviews due are not piling up (at most `WORDS_LOAD` = 1.25 times what the day holds); its
-reviews do not count against the unit items' budget. More come only once the day's own work is done — the plan,
-then the packages' fillers (a re-listen first) — up to the three. Its reviews do share the session's minutes: in a
-year at ten minutes a day (simulated, seeds 3/5/7) the lane brings 110–130 words, about 0.4 a day from month 3, and
-the unit items met by day 365 fall by about 6% (Spanish 466 against 500): the extra ones a day brings when its plan
-runs out early. The lemmas met grow by 10–20% (Spanish about 450 against 380).
+Spanish's connected listening in weeks 3–8 fell under a fifth (about 19.6%, simulated). Three words a day at most, on
+top of the unit items, never in their place: the daily plan brings one, after the day's unit items, while answers go
+well (80% right), while every review the lane has due fits in the plan, and while the reviews due are not piling up
+(at most `WORDS_LOAD` = 1.25 times what the day holds). Its reviews do not count against the unit items' budget, and
+take only the review slots the units' own reviews leave: a fresh lane card is weak and would otherwise come first,
+leaving the units' reviews for the next day. More words come only once the day's own work is done — the plan, then
+the packages' fillers (a re-listen first) — up to the three. Its words and reviews do share the session's minutes:
+in a year at ten minutes a day (simulated, seeds 3/5/7) the lane brings 45–75 words, about 0.2 a day from month 3
+(110–170 at fifteen minutes), and the unit items met by day 365 fall by about 4% (Spanish 480 against 500): the
+extra ones a day brings when its plan runs out early. The lemmas met grow by 4–12% (Spanish about 425 against 380).
 
 **Known words, strictly.** The validator's error check counts every word the other checks count (an item's accepted
 wordings, every word of a speaker's label). A frame is also held to a stricter rule, reported as a note (not an
 error) with the earliest unit where it would pass — move the word there, or change the frame. A word of the frame
-counts only if the learner has been *shown* it when every item of `after` is met:
+counts only if the learner has been *shown* it when the word can come: when every item of `after` is met, or when
+the lane opens if that is later (the tenth unit in teaching order, for a learner who takes them in order) — below,
+"`after`" is that unit:
 
 - the item targets of the units up to and including `after` — not their alternatives or homophones (an accepted
   answer is never shown unless the learner types it), with the course's `intl` words and numbers;
 - the conversations of the units *before* `after` (a unit's own conversation unlocks the day after its last item,
   and the word may come first), and their culture notes;
 - the `[[…]]` snippets of the patterns and item notes of the units up to and including `after`;
-- the lane's earlier words: those it surely brings first — a smaller `rank` (the order it brings them in), placed
-  at the same unit or an earlier one — the word itself, not its frame. A word placed earlier with a larger `rank`
-  does not count: the lane runs behind the units, and once both are open the smaller rank comes first;
+- the lane's earlier words: those it surely brings first — a smaller `rank` (the order it brings them in), able to
+  come at the same unit or an earlier one — the word itself, not its frame. A word placed earlier with a larger
+  `rank` does not count: the lane runs behind the units, and once both are open the smaller rank comes first;
 - names: a capitalised word after the first of its sentence (not in German), and only the name part of a speaker's
   label — *Rossi* of "Signora Rossi", *Weber* of "Frau Weber"; nothing of "Una signora", "L'employée",
   "Cameriere" (a label's first word when it has several, a title, and a one-word label that is a word of the
   language which the course does not write as a name).
+
+The check works on word forms: a word shown earlier in another meaning (Italian *mi dai*, you give, before *Dai!*,
+come on) or a set phrase taught as one later (*mi fa male*, *ci vuole*) passes it. `SENSES` in tools/coverage.mjs
+lists those found so far, each with the unit that teaches it; a frame (with its word in place) that holds one
+earlier is a note too. Add to it when a review finds another.
 
 ## Measuring a course
 

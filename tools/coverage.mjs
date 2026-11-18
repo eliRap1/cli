@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { words } from '../js/grade.js';
 import { numberWords } from '../js/numbers.js';
+import { WORDS_FROM_UNITS } from '../js/engine.js';
 import esForms from '../data/forms/es.js';
 import deForms from '../data/forms/de.js';
 import frForms from '../data/forms/fr.js';
@@ -138,16 +139,18 @@ export function checkWords(course) {
 // ── Words lane, strictly: what the learner has been shown ─────────────────────
 // checkWords counts what the other checks count (every accepted wording, every word of a speaker's label). A
 // lane word's frame is held to more: its words must have been shown to the learner by the time the word can
-// come — when every item of its unit (after) has been met:
+// come — when every item of its unit (after) has been met, and not before the lane opens (js/engine.js
+// WORDS_FROM_UNITS: the first ten units finished — for a learner who takes them in order, the tenth in teaching
+// order); the frame is judged at the later of the two:
 //   · the item targets of the units up to and including it (not their alternatives or homophones: an accepted
 //     answer is never shown unless the learner types it), with the international words (intl) and numbers;
 //   · the conversations of the units before it (a unit's own conversation unlocks the day after its last item,
 //     and the word may come first), and their culture notes (shown after the conversation);
 //   · the target-language snippets ([[…]]) of the patterns and item notes of the units up to and including it;
 //   · the lane's earlier words: those it surely brings first — a smaller rank (the order it brings them in: rank,
-//     then file order, js/courses.js), placed at the same unit or an earlier one. Not a word placed earlier with a
-//     larger rank: the lane runs behind the units (a word or so a day), and once both are open the smaller rank
-//     comes first;
+//     then file order, js/courses.js), able to come at the same unit or an earlier one (a word placed before the
+//     lane opens comes from where it opens). Not a word placed earlier with a larger rank: the lane runs behind
+//     the units (a word or so a day), and once both are open the smaller rank comes first;
 //   · names: a capitalised word after the first of its sentence (not in German), and the name part of a speaker's
 //     label — "Rossi" of "Signora Rossi", "Weber" of "Frau Weber", none of "Una signora", "L'employée" or
 //     "Cameriere". Words, not names: a label's first word when it has more than one (L' too), a title, a word in
@@ -156,7 +159,19 @@ export function checkWords(course) {
 //     of a sentence ("Gracias, Rosa."); in German, where nouns have capitals too, a word of data/forms, or a common
 //     form the course writes after an article or a possessive ("das Radio"). (A rare role word in none of those
 //     lists still passes for a name.)
+// The check works on forms: a word shown earlier in another meaning ("mi dai", you give, before "Dai!", come on)
+// or a set phrase taught as one later ("mi fa male", "ci vuole") passes it. SENSES lists those the editors have
+// found, each with the unit that teaches it; a frame (the word in its place) that holds one earlier is a note too.
 // A frame that fails is a note, not an error, with the earliest unit where it would pass (validate.mjs).
+// [pattern, the unit that teaches it] per course: a meaning or a set phrase the word forms do not show (judgement;
+// content editors add to it — data/FORMAT.md "Known words, strictly").
+export const SENSES = {
+  it: [
+    [/(^|[.!?…,;]\s*)(ma\s+)?dai\s*[,.!?…]/iu, 'it17'], // "Dai!", "Ma dai!", "…, dai!": come on (not "mi dai", you give)
+    [/\bfa(nno)?\s+male\b/iu, 'it25'], // "mi fa male": it hurts (not "male", bad, nor "fa", makes)
+    [/\bci\s+(vuole|vogliono)\b/iu, 'it38'], // "ci vuole un'ora": it takes (not "vuole", wants)
+  ],
+};
 const SNIPPET = /\[\[([^\]]+)\]\]/g;
 const snippets = (x) => [x?.en, x?.he].filter((s) => typeof s === 'string').flatMap((s) => [...s.matchAll(SNIPPET)].map((m) => m[1]));
 const LABEL_TITLES = new Set(['frau', 'herr', 'dr', 'doktor', 'professor', 'professorin', 'señor', 'señora', 'señorita', 'don', 'doña', 'profesor',
@@ -228,25 +243,35 @@ export function shownAfter(course, index, { lane = null } = {}) {
   for (const w of lane || (course.words || []).filter((w) => at(w) < index)) if (typeof w?.t === 'string') add(w.t);
   return known;
 }
-// → [notes]: each lane word whose frame holds a word not shown at its unit, with the earliest unit it would pass at.
-export function checkWordsStrict(course) {
+// → [notes]: each lane word whose frame holds a word not shown when it can come (or a meaning or set phrase of
+// SENSES taught later), with the earliest unit it would pass at. from: the units finished when the lane opens.
+export function checkWordsStrict(course, { from = WORDS_FROM_UNITS } = {}) {
   const notes = [], names = speakerNames(course), words = (course.words || []).filter((w) => w && typeof w.frame === 'string');
-  // (a word without after comes from the start; one whose unit is not in the course never comes: js/engine.js nextWords)
-  const at = (w) => (w.after ? course.unitById[w.after]?.index ?? Infinity : -1);
+  // (the lane opens with `from` units finished: for a learner in order, at the from-th in teaching order)
+  const open = course.units[Math.min(from, course.units.length) - 1]?.index ?? -1;
+  // (a word without after comes from the start; one whose unit is not in the course never comes: js/engine.js
+  // nextWords — and none before the lane opens)
+  const at = (w) => Math.max(open, w.after ? course.unitById[w.after]?.index ?? Infinity : -1);
   // (the lane's order, as js/courses.js builds it: rank, then file order)
   const rankOf = (w) => (Number.isFinite(w.rank) ? w.rank : 1e9);
   const pos = new Map(words.map((w, i) => ({ w, i })).sort((a, b) => rankOf(a.w) - rankOf(b.w) || a.i - b.i).map(({ w }, k) => [w, k]));
+  const senses = (SENSES[course.id] || []).map(([re, unit]) => ({ re, unit: course.unitById[unit] })).filter((x) => x.unit);
   const fails = (w, index) => {
     const before = words.filter((o) => o !== w && at(o) <= index && pos.get(o) < pos.get(w));
-    return [...new Set(unknownIn(w.frame.replace('___', ' '), shownAfter(course, index, { lane: before }), course, { names }).unknown)];
+    const missing = [...new Set(unknownIn(w.frame.replace('___', ' '), shownAfter(course, index, { lane: before }), course, { names }).unknown)];
+    const said = w.frame.replace('___', String(w.t));
+    const later = senses.filter((x) => x.unit.index > index && x.re.test(said)).map((x) => `"${said.match(x.re)[0].replace(/^[\s.!?…,;]+|[\s.!?…,;]+$/gu, '')}" in this sense is taught at ${x.unit.id}`);
+    return { missing, later, n: missing.length + later.length };
   };
   for (const w of words) {
     const u = course.unitById[w.after];
     if (!u) continue;
-    const missing = fails(w, u.index);
-    if (!missing.length) continue;
-    const pass = course.units.find((v) => v.index > u.index && !fails(w, v.index).length);
-    notes.push(`words ${w.key}: frame words not shown by ${w.after} (only in an accepted answer, a speaker's label or later): ${missing.join(', ')} — ${pass ? `passes from ${pass.id}` : 'passes at no unit: change the frame'}`);
+    const index = at(w), { missing, later, n } = fails(w, index);
+    if (!n) continue;
+    const pass = course.units.find((v) => v.index > index && !fails(w, v.index).n);
+    const by = course.units.find((v) => v.index === index)?.id, opens = index > u.index ? 'where the lane opens; ' : '';
+    const parts = [...(missing.length ? [`frame words not shown by ${by} (${opens}only in an accepted answer, a speaker's label or later): ${missing.join(', ')}`] : []), ...later];
+    notes.push(`words ${w.key}: ${parts.join('; ')} — ${pass ? `passes from ${pass.id}` : 'passes at no unit: change the frame'}`);
   }
   return notes;
 }

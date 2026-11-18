@@ -30,30 +30,35 @@ export const SOLID = 21;
 export const MAX_RETRIES = 2;
 // A card missed this often over its life is a leech: its next showing is preceded by a contrast card.
 export const LEECH = 4;
-// New words of the words lane a day (B24, judgement): on top of the unit items, never in their place.
+// New words of the words lane a day (B24, judgement): on top of the unit items, never in their place — their
+// reviews too take only the room the units' own leave in the plan (Session.build).
 export const WORDS_CAP = 3;
 // …of which the daily plan brings at most this many, while the recent answers are at least this often right
 // (more come only when the plan has run out: Session.extend).
 export const WORDS_A_SESSION = 1, WORDS_ACCURACY = 0.8;
-// …and while the reviews due are at most this many times what the day holds (minutes × pace). A lane that
-// brought its word whatever the reviews (MEAS-2) added more reviews than a ten-minute day can do: simulated
-// with the filled lanes (seeds 3/5/7, a year), the cards left due at the end of a session went from about 10
-// to 30–45 in months 7–12 and kept growing (about 90 in month 11, 40 of them overdue by three days and more).
-// At 1.25 they stay at 16–20, with about 0.4 lane words a day from month 3. A ceiling of "not overloaded" (1)
-// gave the lane nothing from month 3.
+// …while every review the lane has due fits in the plan beside the units' own (Session.build), and while the
+// reviews due are at most this many times what the day holds (minutes × pace). A lane that brought its word
+// whatever the reviews (MEAS-2) added more reviews than a ten-minute day can do: simulated with the filled lanes
+// (seeds 3/5/7, a year), the cards left due at the end of a session went from about 10 to 30–45 in months 7–12 and
+// kept growing. A lane whose reviews took the units' slots (sorted with them, weakest first: a fresh lane card is
+// weak) left the units' reviews to the next day: their cards left due went from 8–12 to 14–18 at ten minutes.
+// Behind the units' reviews, and with its word waiting while its own reviews are left out, the units' backlog is
+// as without the lane (8–12), the lane's own stays at 4–7, and the lane brings about 0.2 words a day from month 3
+// (0.35–0.5 at fifteen minutes). With that rule this ceiling only matters on a day with none of the lane's cards
+// due: 1, 1.25 or no ceiling gave about the same year (lane words within 5).
 export const WORDS_LOAD = 1.25;
 // The lane opens once this many units are finished (every item met, in any order): the first checkpoint's
-// (js/checkpoint.js EVERY). Open from the first day, its words and their first reviews took about a minute of
-// every ten-minute session from week 3 — slowing the units, so fewer texts and stories were there to hear — and
-// Spanish's connected listening in weeks 3–8 fell from 20.2% to 19.0% (simulated, seeds 3/5/7; ROADMAP §E: at least
-// 20%). Opened at the first checkpoint (about day 50–70 at ten minutes), the share is as without the lane, and the
-// lane still brings about 0.4 words a day from month 3. (Opened from unit 8 Spanish kept 20.2% too, from day 28
-// it did not: 19.1–20.6%.)
+// (js/checkpoint.js EVERY). Open from the first day, its words and their first reviews took time from every
+// ten-minute session from week 3 — slowing the units, so fewer texts and stories were there to hear — and
+// Spanish's connected listening in weeks 3–8 fell from 20.2% to 19.6% (simulated, seeds 3/5/7: 20.0/19.4/19.3;
+// ROADMAP §E: at least 20%). Opened at the first checkpoint (about day 50–70 at ten minutes), the share is as
+// without the lane (20.2/20.3/20.1). (Opened after 6 units: 19.8, one seed 19.2; after 8: 20.0, one seed 19.7.)
 export const WORDS_FROM_UNITS = 10;
 export const unitsFinished = (course, cs) => (course.units || []).filter((u) => u.items.length && u.items.every((i) => cs.intro?.[i.id])).length;
 export const laneOpen = (course, cs) => unitsFinished(course, cs) >= Math.min(WORDS_FROM_UNITS, (course.units || []).length);
 // Is this card or item one of the words lane's? (Its reviews are the lane's own: they do not count against
-// the unit items' budget — on top of the unit items, never in their place.)
+// the unit items' budget, and take only the review slots the units' leave — on top of the unit items, never in
+// their place.)
 const laneItem = (course, itemId) => course.byId[itemId]?.lane === 'words';
 // Transformation drills released a day once a unit's story is done (B12, judgement: "2–3 a day").
 export const DRILLS_A_DAY = 3;
@@ -1225,7 +1230,13 @@ export class Session {
       }
       // A message to answer in writing, every few days: about two minutes, so not in a short session.
       if (!this.catchUp && !overloaded && minutes >= 5) reply = nextReply(course, cs, now);
-      picks = due.slice(0, capacity);
+      // The units' own reviews first: the words lane's take only the room they leave (on top of the unit items'
+      // work, never in its place — a fresh lane card, weak, would sort before them and push them to tomorrow),
+      // kept in the due order (weakest first) when everything fits.
+      const laneDue = due.filter((d) => laneItem(course, parseCid(d.id).itemId));
+      const laneRoom = Math.max(0, capacity - (due.length - laneDue.length));
+      const laneOut = new Set(laneDue.slice(laneRoom));
+      picks = due.filter((d) => !laneOut.has(d)).slice(0, capacity);
       // A drill met for the first time is not the first thing of the day: after a warm-up, one in four.
       const newDrills = picks.filter((p) => p.card.reps === 0 && course.byId[parseCid(p.id).itemId]?.k === 'd');
       if (newDrills.length) {
@@ -1241,10 +1252,12 @@ export class Session {
       const n = Math.min(budget, this.newRoom);
       fresh = this.catchUp ? [] : nextNewItems(course, cs, n, { free: (it) => freeItem(course, it), maxFree: Math.min(n, this.freeRoom) });
       freeIds = fresh.free || new Set();
-      // The words lane: after the unit items, never in their place — one word a day while answers go well and
-      // the reviews due (the lane's own with them) are not piling up: up to WORDS_LOAD times what the day holds,
-      // so a day full of reviews still gets its word (MEAS-2), a day that leaves more and more of them does not.
-      if (!this.catchUp && (recentAccuracy == null || recentAccuracy >= WORDS_ACCURACY) && due.length <= WORDS_LOAD * capacity) {
+      // The words lane: after the unit items, never in their place — one word a day while answers go well, while
+      // every review the lane has due fits in the plan beside the units' own (a new word whose reviews would be
+      // left out is soon forgotten), and while the reviews due are not piling up: up to WORDS_LOAD times what the
+      // day holds, so a day full of the units' reviews still gets its word (MEAS-2).
+      if (!this.catchUp && (recentAccuracy == null || recentAccuracy >= WORDS_ACCURACY) && laneDue.length <= laneRoom
+        && due.length <= WORDS_LOAD * capacity) {
         fresh = [...fresh, ...nextWords(course, cs, Math.min(this.wordRoom, WORDS_A_SESSION))];
       }
     } else if (mode === 'qa') {
