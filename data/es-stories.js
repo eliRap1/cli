@@ -1608,6 +1608,7 @@ export default {
     "t": "Claro… Yo a veces como con mi madre.",
     "en": "Of course… I sometimes eat with my mother.",
     "he": "ברור… אני לפעמים אוכל עם אמא שלי.",
+    "hf": "ברור… אני לפעמים אוכלת עם אמא שלי.",
     "use": true
    }
   ],
@@ -3342,6 +3343,7 @@ export default {
     "t": "Me gustaría, pero el sábado tengo una fiesta.",
     "en": "I'd like to, but on Saturday I have a party.",
     "he": "הייתי שמחה, אבל בשבת יש לי מסיבה.",
+    "hm": "הייתי שמח, אבל בשבת יש לי מסיבה.",
     "use": true
    },
    {
@@ -4501,6 +4503,7 @@ export default {
     "t": "No sé. Siempre me dice que no quiere nada.",
     "en": "I don't know. She always tells me she doesn't want anything.",
     "he": "לא יודע. היא תמיד אומרת לי שהיא לא רוצה כלום.",
+    "hf": "לא יודעת. היא תמיד אומרת לי שהיא לא רוצה כלום.",
     "use": true
    },
    {
@@ -4798,6 +4801,7 @@ export default {
     "t": "Yo no pude ir. Tuve que trabajar.",
     "en": "I couldn't go. I had to work.",
     "he": "אני לא יכולתי לבוא. הייתי צריך לעבוד.",
+    "hf": "אני לא יכולתי לבוא. הייתי צריכה לעבוד.",
     "use": true
    },
    {
@@ -5093,6 +5097,7 @@ export default {
     "t": "¿En serio? Yo también iba allí de pequeño.",
     "en": "Really? I used to go there too as a kid.",
     "he": "ברצינות? גם אני הייתי נוסע לשם כשהייתי קטן.",
+    "hf": "ברצינות? גם אני הייתי נוסעת לשם כשהייתי קטנה.",
     "use": true
    },
    {
@@ -5100,6 +5105,7 @@ export default {
     "t": "De pequeña iba a la playa con mi perro.",
     "en": "As a kid, I used to go to the beach with my dog.",
     "he": "כשהייתי קטנה, הייתי הולכת לים עם הכלב שלי.",
+    "hm": "כשהייתי קטן, הייתי הולך לים עם הכלב שלי.",
     "use": true
    },
    {
@@ -5564,6 +5570,7 @@ export default {
     "t": "No sé… ¿Por qué no vamos al cine?",
     "en": "I don't know… Why don't we go to the cinema?",
     "he": "לא יודעת… למה שלא נלך לקולנוע?",
+    "hm": "לא יודע… למה שלא נלך לקולנוע?",
     "use": true
    },
    {
@@ -6200,6 +6207,7 @@ export default {
     "t": "¿Bajo? ¡Soy más alto que tú!",
     "en": "Short? I'm taller than you!",
     "he": "נמוך? אני יותר גבוה ממך!",
+    "hf": "נמוכה? אני יותר גבוהה ממך!",
     "use": true
    },
    {
@@ -7144,6 +7152,7 @@ export default {
     "t": "Yo que tú, hablaría con el jefe. Deberías tomarte unas vacaciones.",
     "en": "If I were you, I'd talk to the boss. You should take a holiday.",
     "he": "אם הייתי במקומך, הייתי מדברת עם הבוס. כדאי לך לקחת חופשה.",
+    "hm": "אם הייתי במקומך, הייתי מדבר עם הבוס. כדאי לך לקחת חופשה.",
     "use": true
    },
    {
@@ -7151,6 +7160,7 @@ export default {
     "t": "Sí, pero yo que tú, no iría ahora: en Israel todavía hace mucho calor.",
     "en": "Yes, but if I were you, I wouldn't go now: it's still very hot in Israel.",
     "he": "כן, אבל אם הייתי במקומך, לא הייתי נוסע עכשיו: בישראל עדיין חם מאוד.",
+    "hf": "כן, אבל אם הייתי במקומך, לא הייתי נוסעת עכשיו: בישראל עדיין חם מאוד.",
     "use": true
    },
    {

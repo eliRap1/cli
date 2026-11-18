@@ -1533,6 +1533,7 @@ export default {
     "t": "Non, ce n'est pas loin ! J'arrive !",
     "en": "No, it's not far! I'll be there!",
     "he": "לא, זה לא רחוק! אני בא!",
+    "hf": "לא, זה לא רחוק! אני באה!",
     "use": true
    }
   ],
@@ -3543,6 +3544,7 @@ export default {
     "t": "Non, je l'ai pris ce matin… Je ne le trouve pas !",
     "en": "No, I took it this morning… I can't find it!",
     "he": "לא, לקחתי אותו הבוקר… אני לא מוצא אותו!",
+    "hf": "לא, לקחתי אותו הבוקר… אני לא מוצאת אותו!",
     "use": true
    },
    {
@@ -5207,6 +5209,7 @@ export default {
     "t": "Je ne sais pas : il n'a plus de batterie ! Je lui envoie un message.",
     "en": "I don't know: his battery's dead! I'll send him a message.",
     "he": "אני לא יודע: נגמרה לו הסוללה! אני אשלח לו הודעה.",
+    "hf": "אני לא יודעת: נגמרה לו הסוללה! אני אשלח לו הודעה.",
     "use": true
    },
    {
@@ -5526,6 +5529,7 @@ export default {
     "t": "Bonjour, Hugo ! Je t'appelle depuis lundi ! Tu as perdu ton téléphone ?",
     "en": "Hello, Hugo! I've been calling you since Monday! Have you lost your phone?",
     "he": "שלום, הוגו! אני מתקשר אליך מיום שני! איבדת את הטלפון?",
+    "hf": "שלום, הוגו! אני מתקשרת אליך מיום שני! איבדת את הטלפון?",
     "use": true
    },
    {

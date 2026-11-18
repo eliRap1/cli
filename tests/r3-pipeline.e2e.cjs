@@ -5,8 +5,8 @@
 //     card before a leech's next showing compares with her own form too;
 //   · a practised conversation line prompted to a woman in the feminine (its hf: pt03:~3 "אני עייפה"), in Hebrew; her
 //     answer "Tô cansada…" shown, played and compared as hers, as for a drill; a slip in the man's form of a drill
-//     compared with hers; a line whose Hebrew is a woman's (es39:~1, no hm yet) answered by a man in Hebrew shown as
-//     he gave it, never against the prompt — in English his own;
+//     compared with hers; a line whose Hebrew is a woman's (es39:~1, which now has an hm) answered by a man: in Hebrew
+//     he is prompted in his own gender and shown his own form, in English his own form too;
 //   · no "null" on screen, no sideways scrolling at phone width.
 //   BASE=http://localhost:8093/ node tests/r3-pipeline.e2e.cjs [screenshot-folder]
 const { chromium } = require('playwright');
@@ -229,12 +229,12 @@ async function lineAnswers(browser) {
     r = await answerLine(page, 'pt03:~3', HIS);
     check(/\bok\b/.test(r.cls) && r.answer.startsWith(HIS), `${ui}: a man is shown "${r.answer}"`);
   }
-  // es39:~1, Marta's "אני מאוד עייפה" (no hm yet): a man in Hebrew who answers as the prompt asks sees it as he gave it;
-  // in English ("I'm very tired") his own form
+  // es39:~1, Marta's "אני מאוד עייפה" (hm "אני מאוד עייף"): a man in Hebrew is prompted in his own gender and, even
+  // if he answers in the feminine, is shown his own form; in English ("I'm very tired") his own form
   const CANSADA = 'Hoy no me apetece. Estoy muy cansada.', CANSADO = 'Hoy no me apetece. Estoy muy cansado.';
   await seed(page, { ui: 'he', course: 'es', units: 40, gender: 'm', cards: ['es39:~1'] });
   let r = await answerLine(page, 'es39:~1', CANSADA);
-  check(/\bok\b/.test(r.cls) && r.answer.startsWith(CANSADA), `he: a man answering the feminine prompt is shown "${r.answer}"`);
+  check(/\bok\b/.test(r.cls) && r.answer.startsWith(CANSADO), `he: a man, prompted in his own gender (hm), is shown "${r.answer}"`);
   await seed(page, { ui: 'en', course: 'es', units: 40, gender: 'm', cards: ['es39:~1'] });
   r = await answerLine(page, 'es39:~1', CANSADA);
   check(/\bok\b/.test(r.cls) && r.answer.startsWith(CANSADO), `en: a man is shown "${r.answer}"`);

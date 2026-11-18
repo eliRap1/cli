@@ -250,7 +250,8 @@ test('R3-B 1: a line said from its meaning is shown in the learner\'s gender, ne
   // In Hebrew a line's prompt may be in the other gender (no hf / hm for this learner yet: the content editors' lists).
   // Then the answer is shown as it was given, never in a gender the prompt contradicts.
   const es = COURSES.es;
-  const cansada = es.byId['es39:~1']; // Marta: "אני מאוד עייפה", no hm yet
+  assert.ok(es.byId['es39:~1'].hm);
+  const cansada = { ...es.byId['es39:~1'], hm: null }; // Marta: "אני מאוד עייפה", as before its hm
   assert.ok(!cansada.hm && cansada.t.endsWith('cansada.'));
   const herLine = cansada.t, hisLine = cansada.gt.m;
   assert.equal(drillModel(cansada, { gender: 'm' }, [herLine], es.lang, { ex: 'produce', ui: 'he' }), herLine, 'he: as the feminine prompt asked');

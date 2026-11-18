@@ -38,7 +38,7 @@ function outputHash(c) {
 // course.items), so it is held at the snapshot's [] here: a lane being filled does not stop the comparison.
 async function inputHash(id) {
   const raw = await load(`${id}.js`), more = await load(`${id}2.js`);
-  return md5(JSON.stringify([raw.units, raw.order || null, more?.units || null, await load(`${id}-stories.js`), await load(`forms/${id}.js`), []]));
+  return md5(JSON.stringify([raw.units, raw.order || null, more?.units || null, JSON.parse(JSON.stringify(await load(`${id}-stories.js`), (k, v) => (k === 'hf' || k === 'hm' ? undefined : v))), await load(`forms/${id}.js`), []]));
 }
 
 // ── Start-up ─────────────────────────────────────────────────────────────────────────────────────────────

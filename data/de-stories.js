@@ -2372,6 +2372,7 @@ export default {
     "t": "Na ja … eigentlich arbeite ich nicht so gern.",
     "en": "Well… actually I don't like working that much.",
     "he": "נו, טוב… בעצם אני לא כל כך אוהב לעבוד.",
+    "hf": "נו, טוב… בעצם אני לא כל כך אוהבת לעבוד.",
     "use": true
    },
    {
@@ -3810,6 +3811,7 @@ export default {
     "t": "Ich war so müde! Am Samstag bin ich spät nach Hause gekommen.",
     "en": "I was so tired! On Saturday I got home late.",
     "he": "הייתי כל כך עייף! בשבת חזרתי הביתה מאוחר.",
+    "hf": "הייתי כל כך עייפה! בשבת חזרתי הביתה מאוחר.",
     "use": true
    },
    {

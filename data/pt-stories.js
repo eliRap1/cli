@@ -460,6 +460,7 @@ export default {
     "t": "Estou, sim! Com fome e com sede.",
     "en": "Yes, I am! Hungry and thirsty.",
     "he": "כן! רעבה וצמאה.",
+    "hm": "כן! רעב וצמא.",
     "use": true
    },
    {
