@@ -217,7 +217,19 @@ export function runScene({ course, cs, scene, body, foot, audio = () => true, mi
     }
     if (st.phase === 'model') return modelShown();
     status.className = 'heard retry';
-    status.textContent = v.heard && !typingNow() ? t('scRetry', { heard: v.heard }) : t('scRetryTyped');
+    // A near miss (js/scenes.js gradeTurn: the turn's answer but for a French elision or one letter in a word): not
+    // counted yet, as the session shows such an answer — "almost", why, and the answer written right with the
+    // letters to put right marked; then once more (a typed answer stays in the box, to be put right).
+    if (v.near && v.best) {
+      put(status, h('div.sc-fix.sc-near',
+        h('div.sc-fix-k', t('scAlmost')),
+        v.why && pick(v.why) ? h('div.sc-fix-note', rich(pick(v.why), course)) : null,
+        h('div.sc-fix-t', marked(v.heard, v.best, course))));
+    } else {
+      status.textContent = v.heard && !typingNow() ? t('scRetry', { heard: v.heard }) : t('scRetryTyped');
+    }
+    // (under the answer box and its letter keys: brought into view, so it is seen as well as announced)
+    status.scrollIntoView?.({ block: 'nearest' });
   }
   const typingNow = () => !useMic();
   // Typed and taken with a slip (an accent, a typo, spelled as it sounds), or with a note from the grader

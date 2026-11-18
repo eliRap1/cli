@@ -68,6 +68,7 @@ export default {
   scShowMe: ['Show an answer', 'להציג תשובה'],
   scRetry: ['Not quite: "{heard}". Try once more.', 'לא בדיוק: "{heard}". נסו עוד פעם.'],
   scRetryTyped: ['Not quite what the task asks. Try once more.', 'זה עוד לא מה שהמשימה מבקשת. נסו עוד פעם.'],
+  scAlmost: ['Almost — not counted yet. Put it right and try once more:', 'כמעט — עוד לא נחשב. תקנו ונסו עוד פעם:'],
   scRepeated: ['They say it again, more slowly.', 'אומרים את זה שוב, לאט יותר.'],
   scModel: ['You could say:', 'אפשר להגיד:'],
   scSayModel: ['Say it once aloud, then go on.', 'אמרו את זה פעם אחת בקול, ואז ממשיכים.'],

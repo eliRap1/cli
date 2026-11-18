@@ -26,7 +26,7 @@
 // state.ext.talk = { formal?, call?, ai? }: the tutor's address and mode, and that the cheapest model was
 // made the default once (js/ai.js).
 
-import { checkTyped, checkSpoken, answerForms, words, fold, STAND_IN, politeBare, sieveKeys, sieveInput, sievePasses, noWords, yesWords, NEAR_MISS, knownPlace } from './grade.js';
+import { checkTyped, checkSpoken, answerForms, words, fold, STAND_IN, politeBare, sieveKeys, sieveInput, sievePasses, noWords, yesWords, NEAR_MISS, knownPlace, markForm } from './grade.js';
 import { time as clockTime, cardinal } from './numbers.js';
 import { ratePseudo, duePseudo, cleanPseudoCards } from './pseudo.js';
 import { DAY, dayStart } from './srs.js';
@@ -425,8 +425,8 @@ export function gradeTurn(course, scene, at, input, { typed = false, sieve = tru
     const opts = { anyNumber: g.anyNumber, ownName: true, slots: g.kind === 'slot' ? true : 'own' };
     if (!spoken) {
       const r = checkTyped(what[0], list, { lang, lexicon, typos: typed, ...opts });
-      if (r.result !== 'wrong') return { heard: what[0], verdict: r.result, note: r.note || null, best: asTyped(r.best || '', what[0]) };
-      if (look && !near && r.why && NEAR_MISS.has(r.why.code)) near = { heard: what[0], group: g.index, best: asTyped(r.best || '', what[0]), why: { code: r.why.code, en: r.why.en, he: r.why.he } };
+      if (r.result !== 'wrong') return { heard: what[0], verdict: r.result, note: r.note || null, best: asTyped(markForm(r.best || '', targets, lang), what[0]) };
+      if (look && !near && r.why && NEAR_MISS.has(r.why.code)) near = { heard: what[0], group: g.index, best: asTyped(markForm(r.best || '', targets, lang), what[0]), why: { code: r.why.code, en: r.why.en, he: r.why.he } };
       return null;
     }
     const r = checkSpoken(what, list, lang, lexicon, opts);
@@ -457,8 +457,9 @@ export function gradeTurn(course, scene, at, input, { typed = false, sieve = tru
   return { ok: false, heard: said[0] };
 }
 // The answer an answer was taken for, as the learner wrote theirs: with a capital first where they wrote one, and the
-// stop, mark or comma they ended with where the answer has none of its own ("sí, tengo dos hermanos", a listed answer
-// after its yes, shown as "Sí, tengo dos hermanos."): the learner's own sentence with only the slip put right. An answer
+// stop, mark or comma they ended with where the answer has none of its own: the learner's own sentence with only the
+// slip put right. (A form with a yes or no before a listed answer, or an "and you?" after it, has the mark of the
+// answer it was made from, put back by grade.js markForm before: "Sí, tengo dos hermanos.", "Ça va, et toi ?".) An answer
 // that ends with its own mark keeps it: a question is shown with its "?" ("¿Cuánto cuesta?" for "Cuanto cuesta."),
 // never as "¿Cuánto cuesta."; and a Spanish ¿ or ¡ left open where the answer lost its mark after its yes or no
 // ("no, nada más, gracias. ¿Me cobras") is closed by its own mark, whatever the learner ended with.

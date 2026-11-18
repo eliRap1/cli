@@ -29,7 +29,7 @@
 
 import { DAY, dayStart, dayKey, addDays, review, cardR } from './srs.js';
 import { words, fold, checkSpoken, allKnown, answerForms, nearMiss } from './grade.js';
-import { syncOwn, quickQuestions, activeCard, parseCid, answerable, promptOf, withName, meaningWithName, retentionOf, recordMiss } from './engine.js';
+import { syncOwn, quickQuestions, activeCard, parseCid, answerable, promptOf, withName, meaningWithName, retentionOf, recordMiss, drillModel } from './engine.js';
 import { pointsFor } from './motivation.js';
 import * as L from './listen.js';
 import { registerSanitizer, sanitizer } from './registry.js';
@@ -215,8 +215,10 @@ function meaningOf(item, ui, me) {
   return meaningWithName(promptOf(item, ui, me), ui, me, item);
 }
 
-function prodEntry(course, item, card, { ui, me, speed }) {
-  const target = withName(item.t, course, me, item);
+// (the target in the learner's own gender where a drill or a line has both — "Je suis très contente." for a woman —
+// as the session's answer screen says it: engine.js drillModel, the line said from its meaning)
+function prodEntry(course, item, card, { ui, screen, me, speed }) {
+  const target = withName(drillModel(item, me, [], course.lang, { ex: 'speak', ui: ui || screen }), course, me, item);
   const meaning = meaningOf(item, ui, me);
   return {
     kind: 'prod', id: item.id, item, target, meaning,

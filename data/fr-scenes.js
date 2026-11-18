@@ -27,7 +27,8 @@ const MY_NAME_FAMILLE = [
 // (your name and where you are from at once: she goes straight on, without asking where you are from)
 // (fewer combinations than for the name alone: every answer listed here is weighed against what was said)
 const MY_NAME_AND_PLACE_FAMILLE = [
-  ...said(['', 'Bonjour !', 'Bonjour, madame !'], ME_FAMILLE, ["Je suis d'Israël.", "Je viens d'Israël.", 'Je suis de Tel Aviv.', "J'habite à Tel Aviv."], ['', 'Enchanté !', 'Enchantée !']),
+  ...said(['', 'Bonjour !', 'Bonjour, madame !'], ME_FAMILLE, ["Je suis d'Israël.", "Je viens d'Israël.", 'Je suis de Tel Aviv.', "J'habite à Tel Aviv.",
+    'Je suis de Tel Aviv, en Israël.', 'Je viens de Tel Aviv, en Israël.', "J'habite à Tel Aviv, en Israël."], ['', 'Enchanté !', 'Enchantée !']),
   ...said(['', 'Bonjour !', 'Bonjour, madame !'], ["je m'appelle Dani, je suis d'Israël.", "je m'appelle Dani et je suis d'Israël.", "je m'appelle Dani et je viens d'Israël.",
     "je suis Dani, d'Israël.", 'je suis Dani, de Tel Aviv.', "je m'appelle Dani, je suis de Tel Aviv."]),
   ...said(['Enchanté !', 'Enchantée !'], ["Je m'appelle Dani, je suis d'Israël.", "Je suis Dani, d'Israël."]),
@@ -119,7 +120,9 @@ export default [
   },
   {
     id: 'fr-chemin',
-    unlock: ['fr08', 'fr09'],
+    // (after fr08, the unit of où est… ? and the directions: the repair turn takes fr01's "Plus lentement, s'il vous
+    // plaît." and "Pardon ?", and fr09's phrases once they are taught — the scene no longer waits for fr09)
+    unlock: ['fr08'],
     title: { en: 'Asking the way', he: 'לשאול איך מגיעים' },
     role: { en: 'You are in Lyon, looking for the way.', he: 'אתם בליון ומחפשים את הדרך.' },
     turns: [
@@ -150,10 +153,11 @@ export default [
         app: ['Tout droit, puis à gauche.', 'Tout droit… et après, à gauche.'],
         task: { en: 'Say the directions back, to check you have them right.', he: 'חזרו על ההוראות, כדי לוודא שהבנתם נכון.' },
         accept: [
-          { t: 'Tout droit, puis à gauche ?', alt: ['Tout droit et à gauche ?', 'Tout droit, puis à gauche.', 'Tout droit, et après à gauche ?', 'Tout droit et après à gauche.', 'Alors, tout droit, puis à gauche ?', 'D\'accord, tout droit et à gauche.', 'Tout droit, puis la deuxième à gauche ?'] },
+          { t: 'Tout droit, puis à gauche ?', alt: ['Tout droit et à gauche ?', 'Tout droit, et à gauche ?', 'Tout droit, puis à gauche.', 'Tout droit, et après à gauche ?', 'Tout droit et après à gauche.', 'Alors, tout droit, puis à gauche ?', 'D\'accord, tout droit et à gauche.', 'Tout droit, puis la deuxième à gauche ?'] },
         ],
         next: { 0: 4 },
-        model: 'Tout droit, puis à gauche ?',
+        // (with what fr08 teaches: "puis" comes later)
+        model: 'Tout droit, et à gauche ?',
       },
       {
         app: ['Le métro ? C\'est là, à droite.', 'Le métro est juste là, à droite.'],

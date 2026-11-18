@@ -1384,6 +1384,66 @@ export function answerForms(answers, lang = '') {
   }
   return [...out];
 }
+// A form answerForms made, written as a sentence — for the answer shown written right (js/scenes.js gradeTurn): such a
+// form has no end mark, so the one of the answer it was made from goes back on ("Oui, tu viens avec moi ?" for "Tu
+// viens avec moi ?", and a Spanish ¿ or ¡ it opened with: "Sí, ¡claro que sí!"), and an "and you?" after it is a
+// question ("Estoy bien, ¿y tú?", "Ça va, et toi ?", "Bien, gracias, ¿y tú?"), a thanks after it ends as the answer
+// did ("Estoy bien, gracias."). answers: the listed answers the forms were made from — the one with the most words in
+// common is the source (a name or a number in the form may be the learner's own). A form that ends with a mark of its
+// own, or is no such form, is returned as it is.
+const BACK_SHOWN = {
+  es: { 'y tú': '¿y tú?', 'gracias y tú': 'gracias, ¿y tú?' }, fr: { 'et toi': 'et toi ?', 'et vous': 'et vous ?', 'merci et toi': 'merci, et toi ?', 'merci et vous': 'merci, et vous ?' },
+  de: { 'und du': 'und du?', 'und dir': 'und dir?', 'danke und dir': 'danke, und dir?', 'danke und du': 'danke, und du?' }, it: { 'e tu': 'e tu?', 'grazie e tu': 'grazie, e tu?' },
+  pt: { 'e você': 'e você?', 'obrigado e você': 'obrigado, e você?', 'obrigada e você': 'obrigada, e você?' }, ru: { 'а ты': 'а ты?', 'спасибо а ты': 'спасибо, а ты?' },
+};
+export function markForm(form, answers = [], lang = '') {
+  if (typeof form !== 'string' || !form.trim()) return form;
+  let text = form.split(PAUSE_MARK).join('').trim();
+  if (/[.!?…»"”)]$/u.test(text)) return form;
+  const id = lang.slice(0, 2);
+  const low = (s) => s.toLocaleLowerCase();
+  // the tail ("y tú", "gracias"), longest first
+  let tail = '';
+  for (const b of [...(BACK[id] || [])].sort((x, y) => y.length - x.length)) {
+    if (low(text).endsWith(`, ${b}`)) { tail = b; text = text.slice(0, text.length - b.length - 2).trimEnd(); break; }
+  }
+  // the yes or no in front
+  const yn = new RegExp(`^(${(YES_NO[id] || []).join('|')}),\\s+`, 'iu').exec(text);
+  if (!yn && !tail) return form;
+  const lead = yn ? yn[0] : '';
+  const body = yn ? text.slice(lead.length) : text;
+  // (the answer it was made from: the one the form was made of, as answerForms makes it — else, where a name or a
+  // number in it is the learner's own, the most words in common with the body, the first listed on a tie)
+  const bare = (a) => a.trim().replace(/[.!?¡¿…]+\s*$/u, '').replace(/^[¡¿]/u, '').trim();
+  const firstLow = (x) => (x ? x[0].toLocaleLowerCase() + x.slice(1) : x);
+  const strings = answers.filter((a) => typeof a === 'string' && a.trim());
+  let src = strings.find((a) => bare(a) === body || firstLow(bare(a)) === body) || null;
+  if (!src) {
+    const have = new Set(words(body, lang).split(' '));
+    let most = 0;
+    for (const a of strings) {
+      const n = words(a, lang).split(' ').filter((w) => w && have.has(w)).length;
+      if (n > most) { most = n; src = a; }
+    }
+  }
+  if (!src) return form;
+  const end = /\s*[.!?…]+\s*$/u.exec(src)?.[0].trimEnd() || '';
+  const open = /^[¡¿]/u.exec(src.trim())?.[0] || '';
+  // (a body that already has its own opening mark keeps it: "nada más, gracias. ¿Me cobras")
+  const opened = open && !/^[¡¿]/u.test(body) ? open + body : body;
+  // (a Spanish ¿ or ¡ still open at the end is closed by its own mark — never by a full stop)
+  const close = (x) => {
+    const m = /[¡¿][^¡¿!?]*$/u.exec(x);
+    return m ? x.replace(/\s*[.…]+$/u, '') + (m[0][0] === '¿' ? '?' : '!') : x;
+  };
+  if (!tail) return close(lead + opened + end);
+  const shown = BACK_SHOWN[id]?.[tail];
+  // an "and you?": a question after the answer, the answer closed where it opened with a mark of its own
+  if (shown) return `${lead}${close(opened)}, ${shown}`;
+  // a thanks: the answer's own end (a full stop where it had none)
+  return close(`${lead}${opened}, ${tail}${end || '.'}`);
+}
+
 // The forms marked with PAUSE_MARK, kept (unmarked) where what was said has a pause right after that "no" — its
 // first "no", wherever a greeting or a thanks put it ("Hola, no, me gusta mucho") — and left out where it has none
 // ("No me gusta mucho", "Hola, no me gusta mucho": a comma after the greeting is not one after the "no").

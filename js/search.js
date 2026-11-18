@@ -11,8 +11,8 @@
 // breaks one (js/slips.js), the commas and capitals of a written Russian answer when only they were wrong
 // (js/punct.js), else the item's unit and its pattern.
 
-import { fold } from './grade.js';
-import { parseCid, SOLID, MISS_DAYS, contrastOf, customCards, syncOwn, withName, PLACE_CAPITALS } from './engine.js';
+import { fold, diffWords } from './grade.js';
+import { parseCid, SOLID, MISS_DAYS, contrastOf, customCards, syncOwn, withName, PLACE_CAPITALS, drillModel, shownAs } from './engine.js';
 import { explainSlips, boundarySlips } from './slips.js';
 import { punctLevel, courseNames, missingMarks, punctNote, tokens } from './punct.js';
 import { DAY } from './srs.js';
@@ -86,7 +86,7 @@ export function buildIndex(course, cs) {
     out.push({
       kind: 'item', key: 'i:' + it.id, order: 1e4 + (unit ? unit.index : 999) * 1e3 + n++, unit, item: it,
       t: it.t, st: it.st, en: it.en, he: it.he,
-      hay: hayOf([it.t, ...(it.alt || []), it.en, it.he, it.hf], lang), tHay: hayOf([it.t, ...(it.alt || [])], lang),
+      hay: hayOf([it.t, ...(it.alt || []), it.en, it.he, it.hf, it.hm], lang), tHay: hayOf([it.t, ...(it.alt || [])], lang),
     });
   }
   for (const unit of course.units) {
@@ -97,7 +97,7 @@ export function buildIndex(course, cs) {
       out.push({
         kind: 'line', key: `l:${unit.id}:${i}`, order: 1e7 + unit.index * 1e3 + i, unit, i, who: l.who || '',
         item: x && x.x ? x : null, t: l.t, st: l.st, en: l.en, he: l.he,
-        hay: hayOf([l.t, l.en, l.he], lang), tHay: hayOf([l.t], lang),
+        hay: hayOf([l.t, l.en, l.he, l.hf, l.hm], lang), tHay: hayOf([l.t], lang),
       });
     });
   }
@@ -276,8 +276,10 @@ const cleanDiff = (d) => !!d && d.target.every((w) => w.ok) && d.input.every((w)
 // item taken for this one. kind: 'diff' | 'picked' | 'said' (an answer with nothing to compare it with: a gap
 // that cannot be found again, a heard question without listed answers) | 'none' (nothing typed or said: not
 // remembered, or given up). A typed answer in the literacy course has punct too (punctMiss), when its commas
-// or capitals cost it the item.
-export function missView(course, cs, entry, me) {
+// or capitals cost it the item. shown: the item in the learner's own gender, where a drill or a line has both
+// (engine drillModel, as the session's contrast card: a woman's "Je suis très contente.") — else absent; ui: the
+// interface language (a line's Hebrew prompt may be a man's or a woman's).
+export function missView(course, cs, entry, me, ui = 'en') {
   const { item, miss } = entry;
   const input = String(miss.input || '').trim();
   if (!input) return { kind: 'none' };
@@ -286,11 +288,14 @@ export function missView(course, cs, entry, me) {
     return { kind: 'picked', input, picked };
   }
   const c = contrastOf(course, item, miss, me, { cs });
-  if (!c.diff) return { kind: 'said', input };
+  const model = c.answer ? item.t : drillModel(item, me, [c.said], course.lang, { ex: miss.ex, ui });
+  const shown = model !== item.t ? shownAs(item, model) : null;
+  if (!c.diff) return { kind: 'said', input, ...(shown ? { shown } : {}) };
+  if (shown && c.said) c.diff = diffWords(c.said, withName(model, course, me, item), course.lang);
   const punct = course.script && TYPED_EX.includes(miss.ex) && !c.answer
-    ? punctMiss(course, item, c.said, withName(item.t, course, me, item), { gap: miss.ex === 'cloze' && c.said !== input, shown: withName(item.st || item.t, course, me, item) })
+    ? punctMiss(course, item, c.said, withName(model, course, me, item), { gap: miss.ex === 'cloze' && c.said !== input, shown: withName((shown || item).st || model, course, me, item) })
     : null;
-  return { kind: 'diff', input, said: c.said, diff: c.diff, answer: c.answer, punct };
+  return { kind: 'diff', input, said: c.said, diff: c.diff, answer: c.answer, punct, ...(shown ? { shown } : {}) };
 }
 
 // The spelling rule a miss breaks, in a literacy course (course.slips): the first of explainSlips (the words
@@ -309,10 +314,10 @@ export function slipRule(course, entry, view) {
 // [{ key, kind: 'slip' | 'punct' | 'unit' | 'words' | 'own', unit, rule ({ en, he } for a spelling rule),
 // punct ('comma' | 'capital': the commas and capitals check, when the words were right), entries }] — each
 // entry { id, item, type, miss, view }.
-export function notebook(course, cs, { now = Date.now(), me = null, days = MISS_DAYS } = {}) {
+export function notebook(course, cs, { now = Date.now(), me = null, days = MISS_DAYS, ui = 'en' } = {}) {
   const groups = new Map();
   for (const entry of recentMisses(course, cs, { now, days })) {
-    const view = missView(course, cs, entry, me);
+    const view = missView(course, cs, entry, me, ui);
     const rule = slipRule(course, entry, view);
     const { item } = entry;
     let g;

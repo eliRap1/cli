@@ -207,7 +207,9 @@ const DAY = 86400000;
   await shot('13-add-he');
   await page.locator('.pick', { hasText: 'Русский' }).click();
   await shot('14-profile-ru-he');
-  await click('המשך');
+  // (the real Continue button: a partial match on המשך can hit a course card whose Hebrew blurb says בהמשך while
+  // Russian is still loading, and the reading check then never comes)
+  await page.locator('.ob-foot .btn.primary', { hasText: 'המשך' }).click();
   // Russian asks what the learner can already read, row by row; this one marks nothing and starts
   // with the letters.
   await page.locator('.pl-row').first().waitFor();

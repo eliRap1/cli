@@ -119,6 +119,50 @@ export function promptOf(item, ui = state.ui || 'en', me) {
   return item[ui] || item.en;
 }
 
+// The exercises where a conversation line is said or written from its meaning, as the learner's own sentence; in the
+// others (a dictation, reading aloud, a choice) it is the sentence heard or read, as written.
+const LINE_OWN_EX = ['produce', 'speak'];
+// The gender pair a drill or a line is shown in (gt { m, f }: js/courses.js drillGenders), for exercise ex. → gt or null
+export function genderPair(item, ex = '') {
+  const gt = item?.k === 'd' || (item?.x && LINE_OWN_EX.includes(ex)) ? item.gt : null;
+  return gt && typeof gt.m === 'string' && typeof gt.f === 'string' ? gt : null;
+}
+// A drill's answer as this learner says it (R3-B): where the drill speaks of the speaker and is right in either gender
+// (js/courses.js drillGenders: gt { m, f } — "Say it about yourself": "Je suis très content." / "…contente."), the
+// form of the gender chosen in About me; with none chosen, the form the answer took (said: what was typed or heard,
+// and the answer the grader matched), else the drill's own. A conversation line said from its meaning (ex: produce,
+// speak) likewise — but in Hebrew its prompt may be a man's or a woman's ("אני עייף"), so the learner's own form only
+// where the prompt shown was theirs (hf, hm: engine promptOf) or the line is in their gender already; elsewhere as
+// with none chosen, never a model that contradicts the prompt. Any other item or exercise: its target. → the sentence
+export function drillModel(item, me = {}, said = [], lang = '', { ex = '', ui = 'en' } = {}) {
+  const gt = genderPair(item, ex);
+  if (!gt) return item?.t;
+  let g = me?.gender === 'm' || me?.gender === 'f' ? me.gender : null;
+  if (g && item.x && ui === 'he' && gt[g] !== item.t && promptOf(item, ui, me) === item.he) g = null;
+  if (g) return gt[g];
+  // (an accent left out still tells which: "Je suis tres contente")
+  const key = (x) => fold(normalize(x, lang), lang);
+  const heard = (Array.isArray(said) ? said : [said]).filter((x) => typeof x === 'string' && x.trim()).map(key);
+  return ['f', 'm'].map((k) => gt[k]).find((x) => heard.includes(key(x))) || item.t;
+}
+// An answer taken with a slip (an accent, a typo) is shown against the answer the grader matched — unless that is the
+// other gender's form of the learner's own (a woman's "Je suis très contnt." matched "content"): then against the model,
+// hers, the form played and recorded (drillModel). → the sentence to compare with, or null for the model
+export function slipAgainst(item, ex, best, model) {
+  const pair = genderPair(item, ex);
+  return best && !(pair && best !== model && [pair.m, pair.f].includes(best)) ? best : null;
+}
+// The item as the answer screen shows, plays and records it: a drill or a line in the learner's own gender (drillModel).
+// (a line shown with its stress marks, `st`: the words the two forms share keep theirs — "Сейча́с не могу́, я о́чень
+// занята." — and the word that changed is shown bare, its stress not being in the data)
+export const shownAs = (item, model) => (item && typeof model === 'string' && model !== item.t ? { ...item, t: model, st: restress(item.st, item.t, model), say: null } : item);
+function restress(st, t, model) {
+  const bare = (x) => x.normalize('NFD').replace(/\u0301/g, '').normalize('NFC');
+  if (typeof st !== 'string' || !st || bare(st) !== t) return null;
+  const a = st.split(' '), b = t.split(' '), c = model.split(' ');
+  return a.length === c.length ? c.map((w, i) => (w === b[i] ? a[i] : w)).join(' ') : null;
+}
+
 // A sentence of the course that says "Dani" means the learner: shown with the learner's own name (About
 // me) where it is written in the course's script — a name typed in Hebrew letters is not put into a
 // Spanish sentence. Not for a conversation line (x), where Dani is a character.

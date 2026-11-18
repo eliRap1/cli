@@ -20,7 +20,12 @@
 //   Daily plan   registerSlot('listen', { priority: 10, maxShare: 0.25, provide(ctx), fill?(ctx) })
 //                  provide(ctx) is called by Session.build after the reviews and new items are planned; it returns
 //                  null, a step or steps: { kind, at?: 'warmup' | 'afterNew' | 'end' | index, ms?: estimated length }.
-//                  Steps beyond maxShare × the session's minutes are dropped. Lower priority numbers go first.
+//                  Steps beyond maxShare × the session's minutes are dropped. Lower priority numbers go first; each
+//                  provider is asked once.
+//                  provide.waited?(ctx): optional, a function on the provider. It returns true when today's step has
+//                  already waited — it was due on an earlier day and left out for want of room —, and the slot is
+//                  then asked right after the daily listening (engine.js LATE_PRIORITY, 12), so it does not wait
+//                  again (js/fluency.js: the week's quick-fire or retelling). A throw counts as false.
 //                  fill(ctx) is asked (once per session) when the day's plan has run out, before "That's everything".
 //                  Filler order (ROADMAP A9, B1): listen 10, numbers 20, quick questions 30, shadowing 40.
 //                  Options: modes (default ['daily']), catchUp (default false: not in the 3-minute catch-up).

@@ -52,7 +52,9 @@ function entryRow(course, cs, e, now) {
   }
   // A drill: the sentence it starts from, and what to change.
   if (item.k === 'd') rows.push(h('div.mk-q', h('span.fb-k', t('drillFrom')), ' ', h('bdi', tl(item.from, course)), item.cue ? h('div.sub', ...rich(item.cue[ui] || item.cue.en, course)) : null));
-  const answer = view.answer || item;
+  // (a drill or a line in the learner's own gender — search.js missView, engine drillModel — shown and played as such)
+  const right = view.shown || item;
+  const answer = view.answer || right;
   if (view.kind === 'diff') {
     rows.push(h('div.mk-yours', h('span.fb-k', yoursLabel(miss.ex)), ' ', line(course, view.diff.input, 'span.miss')));
     rows.push(h('div.mk-answer', h('span.fb-k', t(view.answer ? 'couldAnswer' : 'rightAnswer')), ' ',
@@ -69,8 +71,8 @@ function entryRow(course, cs, e, now) {
     } else {
       rows.push(h('div.mk-yours.mk-none', t('mkNoAnswer')));
     }
-    rows.push(h('div.mk-answer', h('span.fb-k', t('rightAnswer')), ' ', h('bdi', tl(named(item), course, 'b')),
-      h('span.mk-play', playBtn(item, course), playBtn(item, course, { slow: true }))));
+    rows.push(h('div.mk-answer', h('span.fb-k', t('rightAnswer')), ' ', h('bdi', tl(named(right), course, 'b')),
+      h('span.mk-play', playBtn(right, course), playBtn(right, course, { slow: true }))));
   }
   return h('li.mk-entry',
     ...rows,
@@ -113,7 +115,7 @@ function mistakesView() {
   const course = COURSES[state.course];
   const cs = courseState(course.id, course.defaultProfile);
   const now = Date.now();
-  const groups = R.notebook(course, cs, { now, me: learner() });
+  const groups = R.notebook(course, cs, { now, me: learner(), ui });
   const all = groups.flatMap((g) => g.entries.map((e) => e.id));
   const n = all.length ? R.practiseCount(course, cs, all, learner()) : 0;
   return h('div.page.mk-page',

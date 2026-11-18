@@ -71,6 +71,28 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
   spelling course, where writing the word is the point). A question you hear may be answered in
   your own words, which you then compare with the model answers yourself — unless you reached for a listed
   answer and missed it (*Estoy hambre*, *No hambre*): that is marked wrong and compared with the answer.
+- **Scenes graded like a person would.** A scene's answers are your own words; what is taken and what is shown
+  is checked turn by turn. A place said with its "from" (*Je suis d'Israël*, *Soy de Haifa*) is never taken for a
+  name, while a name that is also a place (Eilat, Netanya, Haifa) is. An answer that is right but for a French
+  elision (*Je suis de Israël*) or one letter in a word you know (*J'adore le fromaje*) is a near miss: not counted
+  yet, shown as "almost" with what was off and the answer written right, and the turn is tried again. A slip that is
+  taken is shown as your own sentence with only the slip put right — your numbers, your capital, a question's own
+  "?", and a yes before an answer or an "and you?" after it written as the language writes them (*Sí, ¿tienes
+  tiempo?*, *Ça va, et toi ?*).
+- **In your own gender.** Hebrew says "I'm tired" differently for a man and a woman (אני עייף / אני עייפה). Once
+  About me says which you are, the Hebrew prompts are in your gender — on items, on pattern drills and on the
+  conversation lines you practise, wherever the Hebrew differs (204 of the 899 practised lines have a prompt for the
+  other gender) — and an answer that speaks of yourself is shown, played, recorded and compared in your form
+  (*contente* for a woman, *content* for a man): on the answer screen, in the hands-free walk and in the mistake
+  notebook. With no gender chosen, the form you gave.
+- **Goals, and the unit you want next.** A goal sets which units come first: travel (in Russian, reading),
+  family and friends, work, or — in German and French — moving there (the flat, the registration form, the doctor,
+  the bank, work and the neighbours: 29 units picked from the course with the units they build on, about 40 weeks at
+  10 minutes a day; French has no unit yet on a flat, a bank or an office). On the Course screen any open unit can be
+  learned next: "Learn this unit next" moves it to the front with the earlier units it builds on (one line says
+  which), your next new sentences come from them, and "Put it back" undoes it. It works with every goal. At most 12
+  moved units are kept in front — a 13th sends the oldest one still to learn back to its place, and says so — and
+  starting a language again (Settings → Your languages → Start again) returns it to the course's own order.
 - **Motivation that tells the truth.** Points for recall (most for producing, a bonus for remembering after a
   long gap), levels, milestones, a streak that forgives one missed day a week, and a "when will I practise"
   plan with a calendar reminder. Home leads with the phrases you could say today; Progress shows what each
@@ -106,16 +128,18 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
 
 Ten minutes a day is about 60 hours a year. That builds the core phrases, the sounds and the habit: in our
 simulations of a learner who practises every day and gets about 85% right, about 455–485 items in the first year
-(roughly 360–440 words), and about 45–75 words more to understand from the words lane — some 415–485 words in all:
+(roughly 365–440 words), and about 45–75 words more to understand from the words lane — some 425–500 words in all:
 short of a solid A1. (Without the lane the year meets about 480–500 items: its new words and reviews take a little
-of the time the units would get.) At fifteen minutes a day a year meets about 670 Spanish items (some 485–495
-words, 570–580 with the lane's), and the whole German, French, Italian or Portuguese course in nine to ten months
-(days 273–311), with 135–170 lane words besides (560–600 words in all). A solid A1 needs more than ten minutes a
+of the time the units would get.) At fifteen minutes a day a year meets about 670 Spanish items (some 485–500
+words, 590–600 with the lane's), and the whole German, French, Italian or Portuguese course in nine to ten months
+(days 272–304), with 130–175 lane words besides (620–645 words in all). A solid A1 needs more than ten minutes a
 day or more than a year, and more content than the courses have yet. From the third week about a fifth of the time
 goes to connected listening (in Russian reading takes more: over a quarter from the third week, about two-fifths
-over the year), and in the second month about 25–35% of the answers spoken aloud are in the language to
+over the year), and in the second month about 30–36% of the answers spoken aloud are in the language to
 something heard in it — a question answered, a turn of a scene, quick-fire — rather than said from a cue in your
-own language; more later in the year. Courses that take adults to
+own language; more later in the year. The spoken scenes alone take some 25–50 turns over weeks 5–8 (on average
+Spanish 28, German 32, French 24, Italian 37, Portuguese 49); a round of hearing the sounds apart comes about 60–75
+times a year, and a quick-fire round at least every eight days. Courses that take adults to
 everyday conversation (A2) plan 150–260 hours (Goethe-Institut: A1 60–150, A2 150–260). Add about 20 minutes of
 listening to known material on the way somewhere and one 30-minute conversation a week, and it comes to about
 190 hours a year: in our judgement, basic everyday conversation is realistic in 12–18 months for Spanish,
@@ -143,7 +167,9 @@ Open the published address on the phone and choose *Add to Home Screen* / *Insta
 A first visit downloads about 0.6 MB (compressed, as GitHub Pages serves it) before the language picker, and then
 only the language picked: about 1 MB in all to Home. Installed for offline use, the app also caches its other
 screens and the learner's own languages, about 1.7 MB in all with one language; each further language adds its own
-files (measured in November 2026, Spanish, on an emulated phone).
+files, and a language not chosen is never downloaded (measured in November 2026, Spanish, on an emulated phone). An
+update downloads the new build whole, with the learner's own languages, before it takes over: the app stays usable
+offline in every language the learner has, and their progress, goals and About me are kept.
 
 Progress lives in the browser's storage on that device. *Settings → Export backup* saves it to a file that
 can be imported on another device. *Settings → Your languages* starts one language again or removes it (each
@@ -193,7 +219,8 @@ js/listen.js       connected listening: the re-listen schedule, the graded libra
 js/scenes.js       spoken scenes with branches, and "Say it your way"
 js/sounds.js       hearing the sounds: minimal pairs and their record per contrast
 js/record.js       record and compare, and shadowing (a take stays in memory, never stored or sent)
-js/kit.js          talk kit: "before you talk" and "after you talked", About me, goals and tracks
+js/kit.js          talk kit: "before you talk" and "after you talked", About me, goals and their tracks (travel, moving
+                   there), "Learn this unit next" (the units a unit builds on, worked out from its words)
 js/reading.js, js/punct.js   Russian reading track and punctuation checks
 js/checkpoint.js   checkpoints, can-do lists, the course end, the honest level line, time by kind, reset of a course
 js/walk.js         the hands-free walk: what is played, the pauses, the speed, what an answer may change
@@ -219,9 +246,11 @@ tests/run.mjs      logic tests, including simulated learners; tests/*.test.mjs, 
 tests/*.e2e.cjs    browser walkthroughs (need Playwright and a local server): e2e.cjs and speech.cjs for the core;
                    one per feature: engine2, listen, talk, sounds, numbers, kit, reading, reference, progress2,
                    walk, fluency; integration.e2e.cjs and entry.e2e.cjs for how the screens link up; lazy.e2e.cjs
-                   for loading one course at a time, offline, from saved states of the last build (tests/fixtures:
+                   for loading one course at a time, offline, from saved states of earlier builds (tests/fixtures:
                    two languages; a travel goal, whose saved track follows this build's), and after a new build's
-                   service worker has taken the page over
+                   service worker has taken the page over; r3-grade (scene near misses), r3-pipeline (prompts and
+                   answers in the learner's gender), r3-next ("Learn this unit next", moving there) and r3-state (a
+                   daber-42 learner: two languages, a travel goal, a woman)
 tools/             course validator and coverage report, known-words checker, proofreading-fix applier, icon generator
 tools/freq/        subtitle word-frequency lists for the coverage report (CC BY-SA 4.0; see its README)
 ```
@@ -235,7 +264,8 @@ node tools/validate.mjs es --coverage   # …and measures a course: words, cover
 node tools/validate.mjs --write-catalogue   # js/catalogue.js again, after a course has grown (the picker's sizes)
 BASE=http://localhost:8080/ node tests/e2e.cjs    # browser walkthrough (likewise tests/speech.cjs, tests/*.e2e.cjs)
 # the browser suites: e2e, speech, engine2.e2e, listen.e2e, talk.e2e, sounds.e2e, numbers.e2e, integration.e2e,
-# kit.e2e, reading.e2e, reference.e2e, progress2.e2e, walk.e2e, fluency.e2e, entry.e2e, lazy.e2e
+# kit.e2e, reading.e2e, reference.e2e, progress2.e2e, walk.e2e, fluency.e2e, entry.e2e, lazy.e2e, r3-pipeline.e2e,
+# r3-next.e2e, r3-grade.e2e, r3-state.e2e
 ```
 
 When any file changes, bump `VERSION` in `sw.js` so installed copies pick up the update.

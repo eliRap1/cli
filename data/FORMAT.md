@@ -88,7 +88,12 @@ render left-to-right and bold inside Hebrew text.
   chose. Each list holds existing unit ids, each once; units left out follow in the usual order. Tracks live in
   `data/tracks.js` (`{ es: { travel: […] }, … }`, kept by the goal feature so that a track can change without
   editing a course file); a course file's own `tracks` wins for the same goal. A track may change between builds:
-  learners who chose that goal earlier follow the new list from their next start (js/kit.js `syncTrack`).
+  learners who chose that goal earlier follow the new list from their next start (js/kit.js `syncTrack`). The goals:
+  `travel`, `social`, `work` (a goal with no track keeps the usual order) and `live` (moving there: the flat, the
+  registration, the doctor, the bank, work, the neighbours) — `live` is offered only where a course has the track
+  (German and French now), the other goals everywhere. Each unit of a track must come after the units its words need
+  (tests/r3-next.test.mjs checks it as tools/known.mjs counts), and its scenes open while the track is taught. A unit
+  the learner moves ahead ("Learn this unit next", with the units it builds on) comes before any track.
 - `look: [['брат', 'брать'], …]` — Russian look-alike pairs, offered as each other's wrong options in reading.
 - `intl: ['pizza', 'taxi', …]` — international words a learner understands without being taught (lower case, one
   word each, a short list). `node tools/known.mjs <id> --stories` counts them as known from the first unit, so a
@@ -226,7 +231,7 @@ Each only where the Hebrew differs: Hebrew, different from `he` (and `hf` from `
 only the speaker's own words ("אני עייפה"); "את יודעת…" said to another character stays as it is. A line that speaks
 in the other gender in the language too ("Je suis fatigué") is right in both forms already (above), and said from its
 meaning the answer screen shows, plays and compares it in the learner's gender, as for a drill ("Tô cansada, Ana."
-for a woman, pt03:~3) — where the prompt agrees: in Hebrew, only when the prompt shown was the learner's own (`hf`,
+for a woman, pt03:~3; the hands-free walk says it so, and the mistake notebook shows it so) — where the prompt agrees: in Hebrew, only when the prompt shown was the learner's own (`hf`,
 `hm`) or the line is in their gender already; otherwise the form they gave. So a line without its `hf` / `hm` still
 reads right, but the learner sees their own form only once it has one. Heard or read (a dictation, reading aloud) a
 line is always shown as written.
@@ -323,6 +328,16 @@ export default [
   `next` (or a group it does not name) leads to the turn after it, and the last turn ends the scene. (A jump back
   is cut off: a run never takes more than twice as many turns as the scene has.)
 - `model` is shown after two misses, to be said once; the scene goes on along the branch the model belongs to.
+- `unlock`: the units whose words the models need — every word of each `model` is known once they are finished (as
+  tools/known.mjs counts, in the usual order and on every goal's track), and no more: a scene that waits for a unit
+  it does not need opens later than it could (fr-chemin opens after fr08, the directions; its repair turn takes fr01's
+  "Plus lentement, s'il vous plaît."). App lines may hold words not taught yet.
+- **What the learner sees after a slip.** A typed answer with a slip is taken and shown written right: the learner's
+  own sentence with only the slip put right (their capital, their numbers; a listed question keeps its "?"; a form
+  with a yes or no before a listed answer, or "and you?" after it, ends as Spanish, French… write it: "Sí, ¿tienes
+  tiempo?", "Ça va, et toi ?"). A French elision missed ("de Israël") or one letter off in a word of the course
+  ("fromaje") is a near miss: not taken, shown as "almost" with the answer written right and what was off, and the
+  turn is tried again. List each answer with its own end mark, as it is written.
 
 ## Sounds — `data/<id>-sounds.js`
 

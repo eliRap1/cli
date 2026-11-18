@@ -546,7 +546,7 @@ export default {
         { id: 'voce_e_daqui', cue: { en: 'Ask a friend', he: 'שאלו חבר' }, from: 'Eu sou daqui.', to: 'Você é daqui?', alt: ['É daqui?'] },
         { id: 'ele_e_de_israel', cue: { en: 'Say it about him', he: 'אמרו את זה עליו' }, from: 'Eu sou de Israel.', to: 'Ele é de Israel.', alt: ['É de Israel.'] },
         { id: 'sou_daqui', cue: { en: 'Say it about yourself', he: 'אמרו את זה על עצמכם' }, from: 'Ele é daqui.', to: 'Eu sou daqui.', alt: ['Sou daqui.'] },
-        { id: 'nao_sou_brasileiro', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Eu sou brasileiro.', to: 'Eu não sou brasileiro.', alt: ['Não sou brasileiro.'] },
+        { id: 'nao_sou_brasileiro', cue: { en: 'Make it negative', he: 'אמרו את זה בשלילה' }, from: 'Eu sou brasileiro.', to: 'Eu não sou brasileiro.', alt: ['Não sou brasileiro.', 'Eu não sou brasileira.', 'Não sou brasileira.'] },
         { id: 'ana_nao_e_daqui', cue: { en: 'Say it about Ana', he: 'אמרו את זה על אנה' }, from: 'Eu não sou daqui.', to: 'A Ana não é daqui.', alt: ['Ana não é daqui.', 'Ela não é daqui.'] },
         { id: 'de_onde_ele_e', cue: { en: 'Ask about him', he: 'שאלו עליו' }, from: 'De onde você é?', to: 'De onde ele é?', alt: ['Ele é de onde?'] },
         { id: 'ele_fala_ingles', cue: { en: 'Ask about him', he: 'שאלו עליו' }, from: 'Você fala inglês?', to: 'Ele fala inglês?' },
