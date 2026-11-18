@@ -3,7 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { checkTyped, checkSpoken } from '../js/grade.js';
 import { typesFor, unitOrder } from '../js/engine.js';
 import * as S from '../js/scenes.js';

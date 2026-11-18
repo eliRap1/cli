@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 
 import * as N from '../js/numdrill.js';
 import { cardinal, time, price, date, phone } from '../js/numbers.js';
-import { COURSES, buildCourse } from '../js/courses.js';
+import { COURSES, buildCourse, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { Session, WORDS_CAP } from '../js/engine.js';
 import esRaw from '../data/es.js';
 import { sanitize } from '../js/store.js';

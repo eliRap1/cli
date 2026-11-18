@@ -51,7 +51,7 @@ const fakes = () => {
 // `units`: how many units in teaching order, or a unit id (every unit up to and including it).
 async function seed(page, { ui = 'en', theme = 'light', mic = true, key = '', course = 'es', units = 21, me = null } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, mic, key, course, units, me }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const now = Date.now();
     const c = COURSES[course];
     const cs = { started: now - 60 * DAY, profile: { listen: 0, read: 0, speak: 0, write: 0 }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: {} };
@@ -127,7 +127,7 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   const sceneTitles = await page.locator('.tk-scenes .tk-title').allInnerTexts();
   // (the scenes open to this learner, as the course data has them: the list grows with the course's scenes)
   const openTitles = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const S = await import('./js/scenes.js');
     const st = JSON.parse(localStorage.getItem('daber.v1'));
     return S.openScenes(COURSES[st.course], st.courses[st.course]).map((sc) => sc.title.en);
@@ -262,7 +262,7 @@ const nextLine = (page, n) => page.waitForFunction((n) => document.querySelector
   // a re-listen and the week's quick-fire, the scene waits for the next day: here those were done yesterday)
   await seed(page, { units: 6 });
   await page.evaluate(async (DAY) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const L = await import('./js/listen.js');
     const now = Date.now();
     const s = JSON.parse(localStorage.getItem('daber.v1'));

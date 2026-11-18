@@ -7,7 +7,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { checkTyped, checkSpoken, diffWords } from '../js/grade.js';
 import { explainSlips } from '../js/slips.js';
 import { STRINGS, METHOD, TIPS, t } from '../js/i18n.js';

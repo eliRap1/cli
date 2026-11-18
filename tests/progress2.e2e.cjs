@@ -47,7 +47,7 @@ const fakes = () => {
 // half an hour of conversation logged outside the app, a wrong answer kept for the mistakes notebook.
 async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 22, share = null, extra = {}, textsRead = course !== 'ru' } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, course, units, share, extra, textsRead }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { dayKey } = await import('./js/srs.js');
     const now = Date.now();
     const c = COURSES[course];
@@ -96,7 +96,7 @@ const nav = async (page, hash) => { await page.evaluate((x) => { location.hash =
 // `met` in teaching order (the units the seed met) list none: read from the data, which content work changes
 // (the early units list theirs since they were back-filled).
 const candoCover = (page, met) => page.evaluate(async (met) => {
-  const { COURSES } = await import('./js/courses.js');
+  const { COURSES } = await (await import('./js/courses.js')).loadAll();
   const { candoListed } = await import('./js/checkpoint.js');
   const c = COURSES.es;
   return { ...candoListed(c), bareMet: c.units.slice(0, met).filter((u) => !(u.cando || []).length).length };
@@ -105,7 +105,7 @@ const candoCover = (page, met) => page.evaluate(async (met) => {
 // only (a reload undoes it), the first `n` units in teaching order list none — as es01–es40 did before the
 // back-fill. n = 0 puts every list back.
 const stripCando = (page, n) => page.evaluate(async (n) => {
-  const { COURSES } = await import('./js/courses.js');
+  const { COURSES } = await (await import('./js/courses.js')).loadAll();
   const c = COURSES.es;
   window.__cando ||= c.units.map((u) => u.cando);
   c.units.forEach((u, i) => { u.cando = i < n ? [] : window.__cando[i]; });
@@ -192,7 +192,7 @@ async function run(browser, { ui, theme }) {
   await page.locator('.stats').first().waitFor();
   // Weak spots: the drill's rule (missed lately, or forgotten twice), not every card ever forgotten once.
   const weakTexts = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const u = COURSES.es.units;
     return { weak: u[3].items.map((it) => it.t), once: u[5].items.map((it) => it.t) };
   });
@@ -273,7 +273,7 @@ async function run(browser, { ui, theme }) {
   // A conversation not heard yet (the last unit's story comes the next day): the checkpoint checks with it, and says so.
   await seed(page, { ui, theme });
   await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const st = JSON.parse(localStorage.getItem('daber.v1'));
     delete st.courses.es.stories[COURSES.es.units[21].id]; // the 22nd unit met
     localStorage.setItem('daber.v1', JSON.stringify(st));
@@ -482,7 +482,7 @@ async function slowHint(browser, ui) {
   await page.addInitScript(fakes);
   await page.goto(base);
   await page.evaluate(async ({ DAY, ui }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { dayKey } = await import('./js/srs.js');
     const now = Date.now();
     const c = COURSES.es;

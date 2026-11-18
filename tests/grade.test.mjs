@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 
 import { checkTyped, checkSpoken, answerForms, allKnown, nearMiss, diffWords, SOUND_NOTES } from '../js/grade.js';
 import { explainSlips, boundarySlips } from '../js/slips.js';
-import { COURSES, pickLines } from '../js/courses.js';
+import { COURSES, pickLines, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { words } from '../js/grade.js';
 
 // A heard question answered in the language, as the session grades it: right, wrong, or the learner's own

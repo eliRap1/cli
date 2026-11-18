@@ -239,7 +239,7 @@ const DAY = 86400000;
   // With the unit learned: read → questions → text with translation.
   await page.goto(base + '#/settings');
   await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const st = JSON.parse(localStorage.getItem('daber.v1'));
     for (const it of COURSES.ru.unitById.ru07.items) st.courses.ru.intro[it.id] = Date.now() - 2 * 86400000;
     localStorage.setItem('daber.v1', JSON.stringify(st));
@@ -324,7 +324,7 @@ const DAY = 86400000;
   {
     const r = await page.evaluate(async () => {
       const { playBtn, rich } = await import('./js/ui.js');
-      const { COURSES } = await import('./js/courses.js');
+      const { COURSES } = await (await import('./js/courses.js')).loadAll();
       const es = COURSES.es;
       const slow = playBtn(es.items[0], es, { slow: true }).querySelector('.slow');
       const box = document.createElement('div');
@@ -407,7 +407,7 @@ const DAY = 86400000;
       st.days = { [k(now - (missed + 1) * DAY)]: { ms: 600000, n: 50, ok: 40, new: 5, by: { es: 600000 } }, [k(now - (missed + 2) * DAY)]: { ms: 600000, n: 50, ok: 40, new: 5, by: { es: 600000 } } };
       st.courses.es.cards = {};
       st.log = [];
-      return import('./js/courses.js').then(({ COURSES }) => {
+      return import('./js/courses.js').then((m) => m.loadAll()).then(({ COURSES }) => {
         for (const it of COURSES.es.items.slice(0, due)) {
           st.courses.es.intro[it.id] = now - 9 * DAY;
           st.courses.es.cards[it.id + '|p'] = { s: 3, d: 5, due: now - DAY, last: now - 9 * DAY, reps: 2, lapses: 0 };
@@ -534,7 +534,7 @@ const DAY = 86400000;
   {
     await page.evaluate(async () => {
       const { save, courseState } = await import('./js/store.js');
-      const { COURSES } = await import('./js/courses.js');
+      const { COURSES } = await (await import('./js/courses.js')).loadAll();
       const { markKnown, completeStory } = await import('./js/engine.js');
       const course = COURSES.es;
       const cs = courseState('es', course.defaultProfile);

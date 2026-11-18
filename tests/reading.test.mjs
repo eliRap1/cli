@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 
 import * as R from '../js/reading.js';
 import * as L from '../js/listen.js';
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { checkLibrary, lettersAfter } from '../tools/coverage.mjs';
 import { DAY, dayStart } from '../js/srs.js';
 import { buildChoices } from '../js/engine.js';

@@ -54,7 +54,7 @@ const fakes = (opts) => {
 // plan is empty and runs straight to the fillers.
 async function seed(page, { ui = 'en', theme = 'light', course = 'es', upTo = 'es27', ext = {}, mic = true } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, course, upTo, ext, mic }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { dayKey, dayStart } = await import('./js/srs.js');
     const { sources } = await import('./js/listen.js');
     const now = Date.now();

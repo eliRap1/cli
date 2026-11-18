@@ -37,7 +37,7 @@ const fakes = () => {
 // 1–4 heard five days ago (so their listen cards are due), unit 5's not yet.
 async function seed(page, { ui = 'en', newToday = 99 } = {}) {
   await page.evaluate(async ({ DAY, ui, newToday }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { dayKey } = await import('./js/srs.js');
     const now = Date.now();
     const c = COURSES.es;
@@ -85,7 +85,7 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
     if (!(await grid.count())) break;
     const right = await page.evaluate(async (id) => {
       // The right option, read from the course data by the question shown.
-      const { COURSES } = await import('./js/courses.js');
+      const { COURSES } = await (await import('./js/courses.js')).loadAll();
       const qText = document.querySelector('.prompt .meaning')?.textContent;
       const shown = [...document.querySelectorAll('.choice')].map((b) => b.textContent);
       for (const src of [...COURSES[id].units.map((u) => u.story).filter(Boolean), ...(COURSES[id].library || [])]) {
@@ -145,7 +145,7 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
   check(!(await page.locator('.ls-card .tl').count()), 'the text is shown before the questions');
   await page.locator('.s-foot .btn.primary:not([disabled])').waitFor({ timeout: 8000 });
   const heard = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const lines = COURSES.es.unitById.es01.story.lines;
     return { lines: lines.map((l) => [l.who, l.t]), spoken: window.__spoken };
   });
@@ -208,7 +208,7 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
   // 4. A library text (fixture: the library files are empty today): opens at ≥95% known words, heard with
   // no text, questions, then heard while read with tap-to-gloss, then on the schedule.
   await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const known = COURSES.es.units.slice(0, 3).flatMap((u) => u.items).filter((i) => i.k !== 'l').map((i) => i.t);
     COURSES.es.library.push({
       id: 'esL901', after: 'es03', level: 1, kind: 'voicemail', title: { en: 'A voicemail', he: 'הודעה קולית' },
@@ -282,7 +282,7 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
   // anything not solid keeps the learner's voice (null).
   const rv = await page.evaluate(async () => {
     const { listenReview } = await import('./js/views/listen.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const it = COURSES.es.items.find((i) => i.k !== 'l');
     window.__spoken = [];
     const fresh = listenReview(it, COURSES.es, { s: 3, d: 5, due: 0, last: 0, reps: 2, lapses: 0 });
@@ -320,7 +320,7 @@ async function answerQuestions(page, { miss = false, course = 'es' } = {}) {
 
   // 5d. The literacy course (Russian, Hebrew interface): its tab, screen and re-reading say "read", not "listen".
   await page.evaluate(async (DAY) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const s = JSON.parse(localStorage.getItem('daber.v1'));
     const now = Date.now();
     const c = COURSES.ru;

@@ -108,7 +108,7 @@ export default [
   { key: 'arreter', t: 'arrêter', en: 'stop', he: 'להפסיק', frame: 'Je voudrais ___ de fumer.', rank: 384, after: 'fr22' },
   { key: 'cause', t: 'cause', en: 'because (of)', he: 'בגלל', frame: "C'est à ___ de toi !", rank: 385, after: 'fr31' },
   { key: 'nouvelle', t: 'nouvelle', en: 'new', he: 'חדשה', frame: "J'ai une ___ voiture.", rank: 386, after: 'fr05' },
-  { key: 'compte', t: 'compte', en: 'count (on)', he: 'סומך', frame: 'Je ___ sur toi.', rank: 393, after: 'fr25' },
+  { key: 'compte', t: 'compte', en: 'count (on)', he: 'סומך', frame: 'Je ___ sur toi.', rank: 393, after: 'fr26' },
   { key: 'dirait', t: 'dirait', en: 'looks like', he: 'נראה כמו', frame: 'Ici, on ___ Paris !', rank: 394, after: 'fr09' },
   { key: 'terre', t: 'terre', en: 'floor', he: 'רצפה', frame: 'Ton téléphone est par ___.', rank: 395, after: 'fr22' },
   { key: 'belle', t: 'belle', en: 'beautiful', he: 'יפה', frame: "C'est une ___ journée.", rank: 396, after: 'fr04' },

@@ -8,7 +8,9 @@ import assert from 'node:assert/strict';
 import * as L from '../js/listen.js';
 import { castVoices, castPool, rankVoices, rosterVoice, rotateVoice, reviewVoice, regionOf, regionName, speakerVoice, ROTATE_RATES } from '../js/tts.js';
 import { Session, WORDS_CAP, WORDS_FROM_UNITS } from '../js/engine.js';
-import { COURSES, buildCourse } from '../js/courses.js';
+import { COURSES, buildCourse, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import esRaw from '../data/es.js';
 import { sanitize, state } from '../js/store.js';
 import { DAY, dayStart } from '../js/srs.js';

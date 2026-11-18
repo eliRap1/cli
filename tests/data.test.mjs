@@ -8,7 +8,9 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { COURSES, COURSE_LIST } from '../js/courses.js';
+import { COURSES, COURSE_LIST, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { knownAfter, unknownIn, checkLibrary, checkWords, checkDrills, lemma, loadFreq, report, printReport, lettersAfter, checkWordsStrict, shownAfter, speakerNames, SENSES } from '../tools/coverage.mjs';
 import { WORDS_FROM_UNITS } from '../js/engine.js';
 

@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 
 import * as K from '../js/kit.js';
 import TRACKS from '../data/tracks.js';
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { nextNewItems, promptOf, learner, cid } from '../js/engine.js';
 import { state, sanitize, timeOf, pace, todayMs, addTime } from '../js/store.js';
 import { sanitizer } from '../js/registry.js';
@@ -37,7 +39,7 @@ const fresh = () => { state.ext = {}; state.days = {}; state.log = []; state.ui 
 const aboutOf = (card) => card.about.flatMap((g) => g.items);
 
 // ── tracks (B25) ─────────────────────────────────────────────────────────────
-test('tracks: every unit id exists in its course, once; Spanish travel is the roadmap list', () => {
+test('tracks: every unit id exists in its course, once; Spanish travel is the roadmap list with the units its scenes need', () => {
   for (const [id, tracks] of Object.entries(TRACKS)) {
     const course = COURSES[id];
     assert.ok(course, `${id} is a course`);
@@ -48,7 +50,17 @@ test('tracks: every unit id exists in its course, once; Spanish travel is the ro
       assert.ok(list.length >= 8 && list.length < course.units.length, `${id}.${goal}: a part of the course first (${list.length})`);
     }
   }
-  assert.deepEqual(TRACKS.es.travel, ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46', 'es59']);
+  assert.deepEqual(TRACKS.es.travel, ['es01', 'es02', 'es03', 'es04', 'es05', 'es06', 'es61', 'es07', 'es08', 'es12', 'es15', 'es20', 'es22', 'es29', 'es30', 'es34', 'es43', 'es46', 'es47', 'es59']);
+  // (the roadmap's own list is all on it, in its order: es61, the bar, moved forward)
+  const roadmap = ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46', 'es59'];
+  assert.deepEqual(TRACKS.es.travel.filter((u) => roadmap.includes(u)), roadmap);
+  // the scenes a trip needs open on it: every unit each waits for is on the track
+  const onTrack = es.scenes.filter((sc) => sc.unlock.every((u) => TRACKS.es.travel.includes(u))).map((sc) => sc.id);
+  assert.deepEqual(onTrack, ['es-cafe', 'es-camino', 'es-barrio', 'es-restaurante', 'es-bar', 'es-hotel', 'es-farmacia', 'es-cita', 'es-comisaria']);
+  // and apart from es61 the list keeps the course's order
+  const esAt = (u) => es.units.findIndex((x) => x.id === u);
+  const rest = TRACKS.es.travel.filter((u) => u !== 'es61');
+  assert.deepEqual(rest, [...rest].sort((a, b) => esAt(a) - esAt(b)));
   // the other tracks keep the course's order: a unit put before the one that teaches its words gains nothing
   for (const id of ['fr', 'it', 'pt', 'de']) {
     const at = (u) => COURSES[id].units.findIndex((x) => x.id === u);
@@ -69,10 +81,11 @@ test('goal: travel sets cs.track and the engine teaches those units first; anoth
   const g = K.setGoal(es, cs, 'travel', { date: '2027-01-15', now: NOW });
   assert.deepEqual(g, { kind: 'travel', ts: NOW, date: '2027-01-15' });
   assert.deepEqual(cs.track, TRACKS.es.travel);
-  // es01 and es02 in full, then es04 — es03 is skipped for now
-  const n = es.unitById.es01.items.length + es.unitById.es02.items.length + 3;
+  // es01 to es06 in full, then es61 (the bar), moved forward from the end of the course before es07
+  const first = ['es01', 'es02', 'es03', 'es04', 'es05', 'es06'];
+  const n = first.reduce((a, u) => a + es.unitById[u].items.length, 0) + 3;
   const next = nextNewItems(es, cs, n);
-  assert.deepEqual([...new Set(next.map((i) => i.unit))], ['es01', 'es02', 'es04']);
+  assert.deepEqual([...new Set(next.map((i) => i.unit))], [...first, 'es61']);
   // it survives the store's repair
   const back = sanitize({ v: 1, ui: 'en', onboarded: true, course: 'es', courses: { es: cs } }).courses.es;
   assert.deepEqual(back.track, TRACKS.es.travel);

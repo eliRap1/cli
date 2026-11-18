@@ -120,11 +120,21 @@ export function withName(text, course, me, item = null) {
 // The same in a meaning shown in the interface language ("My name is Dani.", "קוראים לי דני."): the learner's
 // name where it is written in that language's script — Latin letters for English, Hebrew letters for Hebrew
 // (with a joined "and", "to", "in", "that", "as" in front: ודני → ונועה; not הדני, "the Dane").
+// In Hebrew a name in Latin letters goes in too (IP-m6), as the sentence of the course shows it (withName: "Mi
+// chiamo Noa." beside "קוראים לי Noa."): isolated, FSI … PDI — the plain-text <bdi>, which the meaning needs as a
+// string (it is also spoken and printed) — so that the Latin run neither flips the punctuation around it nor turns
+// a line that starts with it left to right; a joined prefix takes a hyphen before it, as Hebrew writes it (ל-Noa).
+const ISOLATE = (x) => `\u2068${x}\u2069`;
 export function meaningWithName(text, ui, me, item = null) {
   const name = String(learner(me).name || '').trim();
   if (!text || !name || name.length > 30 || item?.x) return text;
-  if (ui === 'he') return /^\p{Script=Hebrew}[\p{Script=Hebrew}'’" -]*$/u.test(name) ? text.replace(/(^|[^\p{Script=Hebrew}])([ובלשכ]?)דני(?![\p{Script=Hebrew}])/gu, `$1$2${name}`) : text;
-  return /^\p{Script=Latin}[\p{Script=Latin}'’ -]*$/u.test(name) ? text.replace(new RegExp(`\\b${STAND_IN}\\b`, 'g'), name) : text;
+  const latin = /^\p{Script=Latin}[\p{Script=Latin}'’ -]*$/u.test(name);
+  if (ui === 'he') {
+    const dani = /(^|[^\p{Script=Hebrew}])([ובלשכ]?)דני(?![\p{Script=Hebrew}])/gu;
+    if (/^\p{Script=Hebrew}[\p{Script=Hebrew}'’" -]*$/u.test(name)) return text.replace(dani, `$1$2${name}`);
+    return latin ? text.replace(dani, (all, pre, joined) => `${pre}${joined ? joined + '-' : ''}${ISOLATE(name)}`) : text;
+  }
+  return latin ? text.replace(new RegExp(`\\b${STAND_IN}\\b`, 'g'), name) : text;
 }
 
 // An own sentence saved without a meaning (a correction typed in the language): it cannot be asked from

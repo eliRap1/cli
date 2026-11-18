@@ -15,7 +15,9 @@ import {
   STRETCH, REPLY_EVERY,
 } from '../js/engine.js';
 import { ratePseudo } from '../js/pseudo.js';
-import { COURSES, buildCourse } from '../js/courses.js';
+import { COURSES, buildCourse, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { DAY, dayStart } from '../js/srs.js';
 import { slots } from '../js/registry.js';
 import * as L from '../js/listen.js';

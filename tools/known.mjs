@@ -15,7 +15,7 @@
 // Exit code 1 when a story has an unknown word (with --stories), so it can gate a commit.
 // The same, as functions (tests/w3data.test.mjs): knownAfter, castOf, storyNames, unknownIn, storyReport.
 import { pathToFileURL } from 'node:url';
-import { COURSES } from '../js/courses.js';
+import { COURSES, CATALOGUE, loadCourse } from '../js/courses.js';
 import { words } from '../js/grade.js';
 
 const norm = (w, lang) => words(String(w ?? ''), lang);
@@ -90,7 +90,7 @@ export function storyReport(course, only = []) {
 
 function main([id, ...rest]) {
   const course = COURSES[id];
-  const usage = `usage: node tools/known.mjs <${Object.keys(COURSES).join('|')}> (--stories [unit…] | <unit> --text "…" | <unit> --list)`;
+  const usage = `usage: node tools/known.mjs <${CATALOGUE.map((c) => c.id).join('|')}> (--stories [unit…] | <unit> --text "…" | <unit> --list)`;
   if (!course) { console.error(usage); return 2; }
   const unitOf = (uid) => course.unitById[uid] || (console.error(`no unit ${uid} in ${id}`), null);
   if (rest[0] === '--stories') {
@@ -118,4 +118,9 @@ function main([id, ...rest]) {
   return 2;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exit(main(process.argv.slice(2)));
+// (the one course asked for is loaded: js/courses.js loadCourse)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const id = process.argv[2];
+  if (CATALOGUE.some((c) => c.id === id)) await loadCourse(id);
+  process.exit(main(process.argv.slice(2)));
+}

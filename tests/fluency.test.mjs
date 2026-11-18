@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 
 import * as F from '../js/fluency.js';
 import * as L from '../js/listen.js';
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { Session, cid, SOLID } from '../js/engine.js';
 import { DAY, dayStart, review } from '../js/srs.js';
 import { sanitize } from '../js/store.js';

@@ -1,55 +1,13 @@
-// Loads the course data files and indexes them for the engine.
+// Loads a course's data files when it is needed (loadCourse) and indexes them for the engine. What every screen
+// may read of any course without its data — names, script, size — is the catalogue (CATALOGUE, js/catalogue.js).
 
-import es from '../data/es.js';
-import de from '../data/de.js';
-import ru from '../data/ru.js';
-import it from '../data/it.js';
-import pt from '../data/pt.js';
-import fr from '../data/fr.js';
-import es2 from '../data/es2.js';
-import de2 from '../data/de2.js';
-import fr2 from '../data/fr2.js';
-import it2 from '../data/it2.js';
-import pt2 from '../data/pt2.js';
-import ru2 from '../data/ru2.js';
-import esStories from '../data/es-stories.js';
-import deStories from '../data/de-stories.js';
-import ruStories from '../data/ru-stories.js';
-import frStories from '../data/fr-stories.js';
-import itStories from '../data/it-stories.js';
-import ptStories from '../data/pt-stories.js';
-import esLibrary from '../data/es-library.js';
-import deLibrary from '../data/de-library.js';
-import ruLibrary from '../data/ru-library.js';
-import frLibrary from '../data/fr-library.js';
-import itLibrary from '../data/it-library.js';
-import ptLibrary from '../data/pt-library.js';
-import esScenes from '../data/es-scenes.js';
-import deScenes from '../data/de-scenes.js';
-import ruScenes from '../data/ru-scenes.js';
-import frScenes from '../data/fr-scenes.js';
-import itScenes from '../data/it-scenes.js';
-import ptScenes from '../data/pt-scenes.js';
-import esSounds from '../data/es-sounds.js';
-import deSounds from '../data/de-sounds.js';
-import ruSounds from '../data/ru-sounds.js';
-import frSounds from '../data/fr-sounds.js';
-import itSounds from '../data/it-sounds.js';
-import ptSounds from '../data/pt-sounds.js';
-import esWords from '../data/es-words.js';
-import deWords from '../data/de-words.js';
-import ruWords from '../data/ru-words.js';
-import frWords from '../data/fr-words.js';
-import itWords from '../data/it-words.js';
-import ptWords from '../data/pt-words.js';
-import esForms from '../data/forms/es.js';
-import deForms from '../data/forms/de.js';
-import frForms from '../data/forms/fr.js';
-import itForms from '../data/forms/it.js';
-import ptForms from '../data/forms/pt.js';
+import CATALOGUE from './catalogue.js';
 import { normalize, words as wordsOf, distance, STAND_IN, knownName } from './grade.js';
 
-const MORE_UNITS = { es: [es2], de: [de2], fr: [fr2], it: [it2], pt: [pt2], ru: [ru2] };
+// Each course's data, by part, as loadCourse imports it before it builds the course (buildCourse reads them by the
+// course's id): units in a second file (data/es2.js: es21 onward) here; stories, word forms, the graded library,
+// scenes, sound contrasts and the words lane below.
+const MORE_UNITS = {};
 // "I am" + an adjective (with an optional "very"), per language, and the adjective's feminine.
 const FIRST_PERSON = {
   // (fem: the other gender's form — feminine for a masculine word, masculine for a feminine one)
@@ -292,16 +250,17 @@ const lineAlts = (l) => [...new Set((Array.isArray(l?.alt) ? l.alt : []).filter(
   .filter((a) => a !== String(l.t).trim());
 // Words that carry no content of their own in a story line.
 const INTERJECTIONS = new Set(['ok', 'okay', 'oh', 'ah', 'eh', 'euh', 'hm', 'hmm', 'mmm', 'ay', 'uf', 'uff', 'oi', 'ops', 'ой', 'ах', 'ну']);
-const STORIES = { es: esStories, de: deStories, ru: ruStories, fr: frStories, it: itStories, pt: ptStories };
+// (STORIES … WORDS, FORMS and MORE_UNITS are filled by loadCourse, below, before it builds the course)
+const STORIES = {};
 // Real word forms the course does not teach (other persons, tenses, plurals, look-alikes). They join
 // the lexicon, whose only job is to tell a wrong word from a typing slip.
-const FORMS = { es: esForms, de: deForms, fr: frForms, it: itForms, pt: ptForms };
+const FORMS = {};
 // The graded library (texts heard and read for meaning), scenes (spoken exchanges with branches), sound
 // contrasts and the words lane — one file of each per course (data/FORMAT.md).
-const LIBRARY = { es: esLibrary, de: deLibrary, ru: ruLibrary, fr: frLibrary, it: itLibrary, pt: ptLibrary };
-const SCENES = { es: esScenes, de: deScenes, ru: ruScenes, fr: frScenes, it: itScenes, pt: ptScenes };
-const SOUNDS = { es: esSounds, de: deSounds, ru: ruSounds, fr: frSounds, it: itSounds, pt: ptSounds };
-const WORDS = { es: esWords, de: deWords, ru: ruWords, fr: frWords, it: itWords, pt: ptWords };
+const LIBRARY = {};
+const SCENES = {};
+const SOUNDS = {};
+const WORDS = {};
 // Subject pronouns: a line that is only one of them asked back ("¿Yo?", "Moi ?") means nothing on its own.
 const PRONOUN_Q = new Set(['yo', 'tú', 'él', 'ella', 'usted', 'moi', 'toi', 'lui', 'elle', 'vous', 'io', 'tu', 'lei', 'eu', 'você', 'ele', 'ela',
   'ich', 'du', 'er', 'sie', 'я', 'ты', 'он', 'она', 'вы', 'мы']);
@@ -963,5 +922,69 @@ export function registerOwn(course, items = []) {
   return course.ownItems;
 }
 
-export const COURSE_LIST = [es, de, ru, fr, it, pt].map((raw) => buildCourse(raw));
-export const COURSES = Object.fromEntries(COURSE_LIST.map((c) => [c.id, c]));
+// ── Loading a course (PROD-2) ────────────────────────────────────────────────────────────────────────────
+// The app starts with the catalogue only. A course's data files (about a megabyte each) are imported the first
+// time it is needed — the course the learner is on, before the first screen (js/app.js); one picked in the
+// language picker — then built once and kept: COURSES holds every course loaded so far, and COURSES[id] is the
+// synchronous way to it for the code that runs after it was loaded (every screen of the current course).
+// COURSE_LIST: the same courses in the catalogue's order. Tests and tools take every course with one await:
+// loadAll().
+export { CATALOGUE };
+export const COURSES = {};
+export const COURSE_LIST = [];
+// The catalogue's entry for a course id, or null.
+export const courseInfo = (id) => CATALOGUE.find((c) => c.id === id) || null;
+// The part of a course a data file holds, from its name (the catalogue lists them: data/es.js, data/es2.js,
+// data/es-stories.js … data/forms/es.js).
+const PART = [[/\/forms\/[^/]+\.js$/, FORMS], [/-stories\.js$/, STORIES], [/-library\.js$/, LIBRARY], [/-scenes\.js$/, SCENES],
+  [/-sounds\.js$/, SOUNDS], [/-words\.js$/, WORDS], [/\d\.js$/, MORE_UNITS]];
+const loading = {};
+// A file whose import failed, with its tries: the browser keeps a failed module import for good (the same address
+// fails again even online), so the next try asks for it under an address of its own (?try=1; the server and the
+// service worker's cache ignore the query).
+const failed = {};
+const importData = (f) => import(`../${f}${failed[f] ? `?try=${failed[f]}` : ''}`).catch((err) => {
+  failed[f] = (failed[f] || 0) + 1;
+  throw err;
+});
+// → Promise of the built course. The same promise to every caller while it loads; a failure (offline, and the
+// course not cached yet) is not kept, so the next call tries again.
+export function loadCourse(id) {
+  if (COURSES[id]) return Promise.resolve(COURSES[id]);
+  const info = courseInfo(id);
+  if (!info) return Promise.reject(new Error(`no course ${id}`));
+  return (loading[id] ||= Promise.all(info.files.map(importData)).then((mods) => {
+    let raw = null;
+    MORE_UNITS[id] = [];
+    info.files.forEach((f, k) => {
+      const part = PART.find(([re]) => re.test(f))?.[1];
+      if (part === MORE_UNITS) MORE_UNITS[id].push(mods[k].default);
+      else if (part) part[id] = mods[k].default;
+      else raw = mods[k].default;
+    });
+    if (!COURSES[id]) {
+      COURSES[id] = buildCourse(raw);
+      // (both in the catalogue's order, whichever loaded first)
+      const loaded = CATALOGUE.map((c) => COURSES[c.id]).filter(Boolean);
+      for (const c of loaded) { delete COURSES[c.id]; COURSES[c.id] = c; }
+      COURSE_LIST.splice(0, COURSE_LIST.length, ...loaded);
+    }
+    return COURSES[id];
+  }).finally(() => { delete loading[id]; }));
+}
+// How far a learner is in a course (Settings, "Your languages"): the items met of its items, from cs.intro. Exact for
+// a loaded course; for another, its unit items are counted by their ids (es01:hola — not a conversation line
+// es01:~2, a drill es02:d:…, a words-lane word es-w:… or an own sentence es-own:…) out of the catalogue's total,
+// so that the screen needs no other course's data. → { met, of }
+export function itemsMet(id, intro = {}) {
+  const course = COURSES[id];
+  if (course) return { met: course.items.filter((i) => intro[i.id]).length, of: course.items.length };
+  const of = courseInfo(id)?.items || 0;
+  const unitItem = new RegExp(`^${escRe(id)}\\d+:[a-z0-9_]+$`);
+  return { met: Math.min(of, Object.keys(intro || {}).filter((k) => unitItem.test(k)).length), of };
+}
+// Every course of the catalogue (tests, tools). → { COURSES, COURSE_LIST }
+export async function loadAll() {
+  await Promise.all(CATALOGUE.map((c) => loadCourse(c.id)));
+  return { COURSES, COURSE_LIST };
+}

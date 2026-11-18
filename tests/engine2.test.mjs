@@ -15,7 +15,9 @@ import {
   MODES, DRILLS_A_DAY, DRILL_DONE, REPLY_EVERY, releaseDrills, drillsReady, quickQuestions, quickSteps, drillCount, syncReplies, nextReply,
   addOwnItem, removeOwnItem, syncOwn, withName, meaningWithName, lookAlikes, filledGap, drillUnchanged, drillGrading,
 } from '../js/engine.js';
-import { COURSES, buildCourse, registerOwn } from '../js/courses.js';
+import { COURSES, buildCourse, registerOwn, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { review, newCard, intervalFor, cardR, DAY, dayStart } from '../js/srs.js';
 import { sanitize, state, countNew, newToday, countWords, wordsToday, MISS_MAX, OWN_MAX, recentAccuracy } from '../js/store.js';
 import { checkTyped } from '../js/grade.js';
@@ -1018,7 +1020,10 @@ test('name: "Dani" is shown as the learner\'s own name where it is written in th
   // … and in a meaning, where the name is written in the interface language's script
   assert.equal(meaningWithName('My name is Dani.', 'en', { name: 'Noa' }), 'My name is Noa.');
   assert.equal(meaningWithName('קוראים לי דני.', 'he', { name: 'נועה' }), 'קוראים לי נועה.');
-  assert.equal(meaningWithName('קוראים לי דני.', 'he', { name: 'Noa' }), 'קוראים לי דני.');
+  // (a name in Latin letters, as the Spanish sentence shows it: isolated in the Hebrew line, FSI … PDI, the plain-text
+  // <bdi> — tests/lazy.test.mjs, IP-m6, has the rest)
+  assert.equal(meaningWithName('קוראים לי דני.', 'he', { name: 'Noa' }), 'קוראים לי \u2068Noa\u2069.');
+  assert.equal(meaningWithName('My name is Dani.', 'en', { name: 'נועה' }), 'My name is Dani.', 'a Hebrew-script name stays out of an English meaning, as out of the Spanish sentence');
   assert.equal(meaningWithName('דניאל ודני', 'he', { name: 'נועה' }), 'דניאל ונועה', 'the word דני, with a joined prefix — not inside another word');
   assert.equal(meaningWithName('הדני', 'he', { name: 'נועה' }), 'הדני');
   // the contrast card compares with the learner's own name

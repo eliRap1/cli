@@ -507,6 +507,7 @@ export default {
     "t": "Per lui? Non ho fame... e non ho tempo.",
     "en": "For him? I'm not hungry... and I don't have time.",
     "he": "בשבילו? אני לא רעב... ואין לי זמן.",
+    "hf": "בשבילו? אני לא רעבה... ואין לי זמן.",
     "use": true
    }
   ],
@@ -738,6 +739,7 @@ export default {
     "t": "Grazie, Marco. Studio italiano e capisco molto bene.",
     "en": "Thanks, Marco. I'm studying Italian, and I understand very well.",
     "he": "תודה, מרקו. אני לומד איטלקית ואני מבין טוב מאוד.",
+    "hf": "תודה, מרקו. אני לומדת איטלקית ואני מבינה טוב מאוד.",
     "use": true
    },
    {
@@ -751,6 +753,7 @@ export default {
     "t": "Scusa? Non capisco. Non parlo italiano.",
     "en": "Sorry? I don't understand. I don't speak Italian.",
     "he": "סליחה? אני לא מבין. אני לא מדבר איטלקית.",
+    "hf": "סליחה? אני לא מבינה. אני לא מדברת איטלקית.",
     "use": true
    },
    {
@@ -872,6 +875,7 @@ export default {
     "t": "Vado alla stazione. Dov'è?",
     "en": "I'm going to the station. Where is it?",
     "he": "אני הולך לתחנת הרכבת. איפה היא?",
+    "hf": "אני הולכת לתחנת הרכבת. איפה היא?",
     "use": true
    },
    {
@@ -1032,6 +1036,7 @@ export default {
     "t": "Sono israeliano, di Tel Aviv. Mi chiamo Dani.",
     "en": "I'm Israeli, from Tel Aviv. My name is Dani.",
     "he": "אני ישראלי, מתל אביב. קוראים לי דני.",
+    "hf": "אני ישראלית, מתל אביב. קוראים לי דני.",
     "use": true
    },
    {
@@ -1340,6 +1345,7 @@ export default {
     "t": "Ho trent'anni. E tu?",
     "en": "I'm thirty. And you? (informal)",
     "he": "אני בן שלושים. ואת? (לא רשמי)",
+    "hf": "אני בת שלושים. ואת? (לא רשמי)",
     "use": true
    },
    {
@@ -1929,6 +1935,7 @@ export default {
     "t": "Domani vado al museo. Vieni?",
     "en": "Tomorrow I'm going to the museum. Are you coming? (informal)",
     "he": "מחר אני הולך למוזיאון. את באה? (לא רשמי)",
+    "hf": "מחר אני הולכת למוזיאון. את באה? (לא רשמי)",
     "use": true
    },
    {
@@ -2076,6 +2083,7 @@ export default {
     "t": "Sì, mi piace molto! Mi piace il caffè, mi piace la pizza…",
     "en": "Yes, I like it a lot! I like the coffee, I like the pizza…",
     "he": "כן, מאוד! אני אוהב את הקפה, אני אוהב את הפיצה...",
+    "hf": "כן, מאוד! אני אוהבת את הקפה, אני אוהבת את הפיצה...",
     "use": true
    },
    {
@@ -2089,6 +2097,7 @@ export default {
     "t": "No, non mi piace ballare, ma mi piace cucinare.",
     "en": "No, I don't like dancing, but I like cooking.",
     "he": "לא, אני לא אוהב לרקוד, אבל אני אוהב לבשל.",
+    "hf": "לא, אני לא אוהבת לרקוד, אבל אני אוהבת לבשל.",
     "use": true
    },
    {
@@ -2226,6 +2235,7 @@ export default {
     "t": "Beh, non lo so. Magari una pizza?",
     "en": "Well, I don't know. Maybe a pizza?",
     "he": "טוב, אני לא יודע. אולי פיצה?",
+    "hf": "טוב, אני לא יודעת. אולי פיצה?",
     "use": true
    },
    {
@@ -2239,6 +2249,7 @@ export default {
     "t": "A ballare? Boh… Comunque, domani lavoro.",
     "en": "Dancing? I don't know… Anyway, I'm working tomorrow.",
     "he": "לרקוד? אין לי מושג… בכל מקרה, מחר אני עובד.",
+    "hf": "לרקוד? אין לי מושג… בכל מקרה, מחר אני עובדת.",
     "use": true
    },
    {
@@ -2276,6 +2287,7 @@ export default {
     "t": "Va bene, va bene… vengo. Ma a me non piace ballare!",
     "en": "OK, OK… I'm coming. But I don't like dancing!",
     "he": "טוב, טוב… אני בא. אבל אני לא אוהב לרקוד!",
+    "hf": "טוב, טוב… אני באה. אבל אני לא אוהבת לרקוד!",
     "use": true
    },
    {
@@ -2398,6 +2410,7 @@ export default {
     "t": "Sì, ma abbiamo parlato tanto. Sono stanco!",
     "en": "Yes, but we talked a lot. I'm tired!",
     "he": "כן, אבל דיברנו הרבה. אני עייף!",
+    "hf": "כן, אבל דיברנו הרבה. אני עייפה!",
     "use": true
    },
    {
@@ -2552,6 +2565,7 @@ export default {
     "t": "Io ho lavorato tutto il giorno. Sono stanco!",
     "en": "I worked all day. I'm tired!",
     "he": "אני עבדתי כל היום. אני עייף!",
+    "hf": "אני עבדתי כל היום. אני עייפה!",
     "use": true
    },
    {
@@ -2858,6 +2872,7 @@ export default {
     "t": "Marco, ho fame. Cosa c'è da mangiare?",
     "en": "Marco, I'm hungry. What is there to eat?",
     "he": "מרקו, אני רעב. מה יש לאכול?",
+    "hf": "מרקו, אני רעבה. מה יש לאכול?",
     "use": true
    },
    {
@@ -3043,6 +3058,7 @@ export default {
     "t": "Scusa, devo andare. Sara è alla stazione!",
     "en": "Sorry, I have to go. Sara is at the station! (informal)",
     "he": "סליחה, אני חייב ללכת. שרה בתחנה! (לא רשמי)",
+    "hf": "סליחה, אני חייבת ללכת. שרה בתחנה! (לא רשמי)",
     "use": true
    },
    {
@@ -3701,6 +3717,7 @@ export default {
     "t": "Ma dov'è la mia carta? Non la trovo!",
     "en": "But where's my card? I can't find it!",
     "he": "אבל איפה הכרטיס שלי? אני לא מוצא אותו!",
+    "hf": "אבל איפה הכרטיס שלי? אני לא מוצאת אותו!",
     "use": true
    },
    {
@@ -3714,6 +3731,7 @@ export default {
     "t": "Con la mia carta? Ma dai! Lo chiamo adesso.",
     "en": "With my card? No way! I'll call him now.",
     "he": "עם הכרטיס שלי? לא יכול להיות! אני מתקשר אליו עכשיו.",
+    "hf": "עם הכרטיס שלי? לא יכול להיות! אני מתקשרת אליו עכשיו.",
     "use": true
    },
    {
@@ -4001,6 +4019,7 @@ export default {
     "t": "Lo so, lo so! Mi alzo adesso.",
     "en": "I know, I know! I'm getting up now.",
     "he": "אני יודע, אני יודע! אני קם עכשיו.",
+    "hf": "אני יודעת, אני יודעת! אני קמה עכשיו.",
     "use": true
    },
    {
@@ -4014,6 +4033,7 @@ export default {
     "t": "Va bene. Mi lavo i denti e vengo!",
     "en": "OK. I'll brush my teeth and come!",
     "he": "בסדר. אני מצחצח שיניים ובא!",
+    "hf": "בסדר. אני מצחצחת שיניים ובאה!",
     "use": true
    },
    {
@@ -4033,6 +4053,7 @@ export default {
     "t": "Sì! Oggi mi sono svegliato alle sei. Mi sento benissimo!",
     "en": "Yes! Today I woke up at six. I feel great!",
     "he": "כן! היום התעוררתי בשש. אני מרגיש מצוין!",
+    "hf": "כן! היום התעוררתי בשש. אני מרגישה מצוין!",
     "use": true
    },
    {
@@ -4537,6 +4558,7 @@ export default {
     "t": "Scusa, Giulia, sono molto stanco. Buonanotte a tutti!",
     "en": "Sorry, Giulia, I'm very tired. Good night, everyone!",
     "he": "סליחה, ג׳וליה, אני מאוד עייף. לילה טוב לכולם!",
+    "hf": "סליחה, ג׳וליה, אני מאוד עייפה. לילה טוב לכולם!",
     "use": true
    },
    {
@@ -5191,6 +5213,7 @@ export default {
     "t": "Marco? Non ti sento bene. Dove sei?",
     "en": "Marco? I can't hear you well. Where are you?",
     "he": "מרקו? אני לא שומע אותך טוב. איפה אתה?",
+    "hf": "מרקו? אני לא שומעת אותך טוב. איפה אתה?",
     "use": true
    },
    {
@@ -5198,6 +5221,7 @@ export default {
     "t": "Non lo so! E qui c'è poco campo.",
     "en": "I don't know! And there's hardly any signal here.",
     "he": "אני לא יודע! ואין פה כמעט קליטה.",
+    "hf": "אני לא יודעת! ואין פה כמעט קליטה.",
     "use": true
    },
    {
@@ -5205,6 +5229,7 @@ export default {
     "t": "Scusa, adesso non posso parlare: sono al museo con Giulia.",
     "en": "Sorry, I can't talk now: I'm at the museum with Giulia.",
     "he": "סליחה, אני לא יכול לדבר עכשיו: אני במוזיאון עם ג׳וליה.",
+    "hf": "סליחה, אני לא יכולה לדבר עכשיו: אני במוזיאון עם ג׳וליה.",
     "use": true
    },
    {
@@ -5212,6 +5237,7 @@ export default {
     "t": "Ma ho il telefono scarico! Ti chiamo dal telefono di un bar.",
     "en": "But my phone's dead! I'm calling you from a bar's phone.",
     "he": "אבל נגמרה לי הסוללה! אני מתקשר אליך מהטלפון של בר.",
+    "hf": "אבל נגמרה לי הסוללה! אני מתקשרת אליך מהטלפון של בר.",
     "use": true,
     "alt": [
      "Ma ho la batteria scarica! Ti chiamo dal telefono di un bar.",
@@ -5912,6 +5938,7 @@ export default {
     "t": "Mi dispiace, stasera non ci sono posti liberi. La prossima volta sarebbe meglio prenotare.",
     "en": "I'm sorry, there are no free tables tonight. Next time it would be better to book.",
     "he": "מצטער, הערב אין מקומות פנויים. בפעם הבאה עדיף להזמין מקום מראש.",
+    "hf": "מצטערת, הערב אין מקומות פנויים. בפעם הבאה עדיף להזמין מקום מראש.",
     "use": true,
     "alt": [
      "Mi dispiace, stasera non ci sono posti liberi. La prossima volta sarebbe meglio fare una prenotazione."
@@ -6062,6 +6089,7 @@ export default {
     "t": "Non sono d'accordo. Firenze è più grande, quindi è più bella!",
     "en": "I don't agree. Florence is bigger, so it's more beautiful!",
     "he": "אני לא מסכים. פירנצה גדולה יותר, אז היא יפה יותר!",
+    "hf": "אני לא מסכימה. פירנצה גדולה יותר, אז היא יפה יותר!",
     "use": true
    },
    {

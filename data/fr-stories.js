@@ -224,6 +224,7 @@ export default {
     "t": "Non, non... Oui. Je suis très fatigué.",
     "en": "No, no... Yes. I'm very tired.",
     "he": "לא, לא... כן. אני עייף מאוד.",
+    "hf": "לא, לא... כן. אני עייפה מאוד.",
     "use": true
    },
    {
@@ -332,6 +333,7 @@ export default {
     "t": "Non, merci. Je suis fatigué. Je voudrais un café.",
     "en": "No, thanks. I'm tired. I'd like a coffee.",
     "he": "לא, תודה. אני עייף. הייתי רוצה קפה.",
+    "hf": "לא, תודה. אני עייפה. הייתי רוצה קפה.",
     "use": true
    },
    {
@@ -505,6 +507,7 @@ export default {
     "t": "Dani est mon ami ! Je suis content !",
     "en": "Dani's my friend! Now I'm happy!",
     "he": "דני חבר שלי! עכשיו אני שמח!",
+    "hf": "דני חבר שלי! עכשיו אני שמחה!",
     "use": true
    }
   ],
@@ -735,6 +738,7 @@ export default {
     "t": "Non, je suis d'Israël. J'habite à Paris.",
     "en": "No, I'm from Israel. I live in Paris.",
     "he": "לא, אני מישראל. אני גר בפריז.",
+    "hf": "לא, אני מישראל. אני גרה בפריז.",
     "use": true
    },
    {
@@ -773,6 +777,7 @@ export default {
     "t": "Pas de problème. Moi, je parle un peu français !",
     "en": "No problem. I speak a little French!",
     "he": "אין בעיה. אני מדבר קצת צרפתית!",
+    "hf": "אין בעיה. אני מדברת קצת צרפתית!",
     "use": true
    }
   ],
@@ -888,6 +893,7 @@ export default {
     "t": "Non, je vais prendre un café à la gare.",
     "en": "No, I'm going to have a coffee at the station.",
     "he": "לא, אני הולך לשתות קפה בתחנה.",
+    "hf": "לא, אני הולכת לשתות קפה בתחנה.",
     "use": true
    },
    {
@@ -1963,6 +1969,7 @@ export default {
     "t": "Moi non plus ! Je préfère le thé.",
     "en": "Me neither! I prefer tea.",
     "he": "גם אני לא! אני מעדיף תה.",
+    "hf": "גם אני לא! אני מעדיפה תה.",
     "use": true
    },
    {
@@ -3063,6 +3070,7 @@ export default {
     "t": "J'ai faim ! Je dois manger maintenant !",
     "en": "I'm hungry! I have to eat now!",
     "he": "אני רעב! אני חייב לאכול עכשיו!",
+    "hf": "אני רעבה! אני חייבת לאכול עכשיו!",
     "use": true
    },
    {
@@ -3833,6 +3841,7 @@ export default {
     "t": "Oui ! Avec les enfants, je me lève à six heures.",
     "en": "Yes! With the kids, I get up at six.",
     "he": "כן! עם הילדים, אני קם בשש.",
+    "hf": "כן! עם הילדים, אני קמה בשש.",
     "use": true
    },
    {
@@ -4494,6 +4503,7 @@ export default {
     "t": "Pardon ! Bonjour, madame ! Je suis désolé.",
     "en": "Sorry! Hello, madam! I'm sorry.",
     "he": "סליחה! שלום, גברתי! אני מצטער.",
+    "hf": "סליחה! שלום, גברתי! אני מצטערת.",
     "use": true
    },
    {
@@ -4692,6 +4702,7 @@ export default {
     "t": "Ce n'est pas grave, je t'invite ! En espèces, s'il vous plaît.",
     "en": "Never mind, it's my treat! In cash, please.",
     "he": "לא נורא, אני מזמין! במזומן, בבקשה.",
+    "hf": "לא נורא, אני מזמינה! במזומן, בבקשה.",
     "use": true
    },
    {
@@ -5032,6 +5043,7 @@ export default {
     "t": "Ça, je ne sais pas. Je peux avoir une autre chambre, peut-être ?",
     "en": "That I don't know. Maybe I can have another room?",
     "he": "את זה אני לא יודע. אולי אפשר לקבל חדר אחר?",
+    "hf": "את זה אני לא יודעת. אולי אפשר לקבל חדר אחר?",
     "use": true
    }
   ],
@@ -5136,6 +5148,7 @@ export default {
     "t": "Je suis à Lyon, avec Léa. Pardon, je t'entends mal !",
     "en": "I'm in Lyon, with Léa. Sorry, I can't hear you well!",
     "he": "אני בליון, עם לאה. סליחה, אני לא שומע אותך טוב!",
+    "hf": "אני בליון, עם לאה. סליחה, אני לא שומעת אותך טוב!",
     "use": true,
     "alt": [
      "Je suis à Lyon, avec Léa. Pardon, je ne t'entends pas bien !",
@@ -5166,6 +5179,7 @@ export default {
     "t": "Samedi ? Ça coupe, Hugo… Je n'ai plus de batterie ! Je te rappelle !",
     "en": "Saturday? You're breaking up, Hugo… I'm out of battery! I'll call you back!",
     "he": "בשבת? זה נקטע, הוגו… נגמרה לי הסוללה! אני חוזר אליך!",
+    "hf": "בשבת? זה נקטע, הוגו… נגמרה לי הסוללה! אני חוזרת אליך!",
     "use": true
    },
    {
@@ -5794,6 +5808,7 @@ export default {
     "t": "Je suis désolé. Vous pouvez prendre la chambre douze. Voici la clé.",
     "en": "I'm sorry. You can take room twelve. Here's the key.",
     "he": "אני מצטער. את יכולה לקחת את חדר שתים-עשרה. הנה המפתח.",
+    "hf": "אני מצטערת. את יכולה לקחת את חדר שתים-עשרה. הנה המפתח.",
     "use": true
    },
    {
@@ -5950,6 +5965,7 @@ export default {
     "t": "Je ne suis pas d'accord. La mer, c'est loin, et le train est cher.",
     "en": "I don't agree. The sea is far, and the train is expensive.",
     "he": "אני לא מסכים. הים רחוק, והרכבת יקרה.",
+    "hf": "אני לא מסכימה. הים רחוק, והרכבת יקרה.",
     "use": true
    },
    {

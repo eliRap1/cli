@@ -99,7 +99,7 @@ const fakes = () => {
 // to answer on a walk (as in Quick questions), and "Gracias", the sentence here before, has "De nada" now.
 const DUE = ['es01:buenos_dias|p', 'es02:como_te_llamas|c', null];
 const understood = (page) => page.evaluate(async () => {
-  const { COURSES } = await import('./js/courses.js');
+  const { COURSES } = await (await import('./js/courses.js')).loadAll();
   const c = COURSES.es;
   const it = c.units.slice(0, 2).flatMap((u) => u.items)
     .find((i) => !['l', 'd', 'r'].includes(i.k) && i.en && !(c.replies[i.id] || []).length && !['es01:buenos_dias', 'es02:como_te_llamas'].includes(i.id));
@@ -107,7 +107,7 @@ const understood = (page) => page.evaluate(async () => {
 });
 async function seed(page, { ui = 'en', walk = null, ext = null, course = 'es', theme = 'light', due = DUE } = {}) {
   await page.evaluate(async ({ DAY, ui, walk, ext, course, theme, due }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const now = Date.now();
     const c = COURSES[course];
     const cs = { started: now - 30 * DAY, profile: { listen: 0, read: 0, speak: 0, write: 0 }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: walk ? { walk } : {} };
@@ -255,7 +255,7 @@ const strings = (page) => page.evaluate(async () => (await import('./js/i18n.js'
   check(await page.locator('.wk-lines .story-row').count() === 6, 'the conversation is not played');
   check(await until(page, () => document.querySelectorAll('.wk-lines .story-row.on').length === 1, null, 3000), 'the line heard is not marked');
   check(await until(page, () => window.__spoken.length >= 4 && document.querySelector('.wk-lines .story-row:last-child.on'), null, 9000), 'the conversation is not played to its end');
-  const lines = await page.evaluate(async () => (await import('./js/courses.js')).COURSES.es.unitById.es01.story.lines.map((l) => [l.who, l.t]));
+  const lines = await page.evaluate(async () => (await (await import('./js/courses.js')).loadAll()).COURSES.es.unitById.es01.story.lines.map((l) => [l.who, l.t]));
   sp = await spoken(page);
   const byWho = {};
   for (const [who, text] of lines) { const u = sp.find((s) => s.text === text); if (u) (byWho[who] ||= new Set()).add(u.voice); }
@@ -273,7 +273,7 @@ const strings = (page) => page.evaluate(async () => (await import('./js/i18n.js'
   check(extra > 5000 && all === 0, `walk time not booked as extra listening apart from practice: ${extra} ms walk, ${all} ms practice`);
   check(minutesOf(st, 'listen-extra') === 0 && minutesOf(st, 'listen') === 0, 'walk time booked as connected listening');
   const kept = await page.evaluate(async () => {
-    const [{ connectedMinutes }, { todayMs }, { COURSES }] = await Promise.all([import('./js/views/listen.js'), import('./js/store.js'), import('./js/courses.js')]);
+    const [{ connectedMinutes }, { todayMs }, { COURSES }] = await Promise.all([import('./js/views/listen.js'), import('./js/store.js'), import('./js/courses.js').then((m) => m.loadAll())]);
     return { connected: connectedMinutes(COURSES.es, { days: 7 }), today: todayMs(Date.now(), 'es') };
   });
   check(kept.connected === 0 && kept.today === 0, 'a walk counts as practice or connected listening: ' + JSON.stringify(kept));
@@ -480,7 +480,7 @@ const strings = (page) => page.evaluate(async () => (await import('./js/i18n.js'
   check(/reading course/.test(await page.locator('.s-body').innerText()), 'no reason given in the literacy course');
   const tiles = await page.evaluate(async () => {
     const { walkDrill } = await import('./js/views/walk.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { state } = await import('./js/store.js');
     return { ru: walkDrill(COURSES.ru, state.courses.ru) === null, es: !!walkDrill(COURSES.es, { cards: { 'es01:hola|p': { reps: 1 } } }) };
   });

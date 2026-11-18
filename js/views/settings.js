@@ -4,7 +4,7 @@
 import { h, go, refresh, toast, say } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, exportData, importData, resetAll } from '../store.js';
-import { COURSES } from '../courses.js';
+import { COURSES, courseInfo, itemsMet } from '../courses.js';
 import { profileEditor, segmented } from './parts.js';
 import { voicesFor, hasVoice, onVoices } from '../tts.js';
 import { MODELS, aiModel, modelName, estimateCost, money } from '../ai.js';
@@ -137,7 +137,7 @@ export function settingsView() {
   const paceRow = row(t('setPace'), paceSeg, paceLine(state.settings.retention));
 
   // Each language: start it again or remove it (B21). Both are confirmed in place, with a backup offered first.
-  const courseRows = Object.keys(state.courses).filter((id) => COURSES[id]).map((id) => courseRow(id));
+  const courseRows = Object.keys(state.courses).filter((id) => courseInfo(id)).map((id) => courseRow(id));
 
   // The phone's voice list often arrives a moment after the page: redraw once it does.
   const stop = voices.length ? null : onVoices(() => { if (voicesFor(course.lang).length) { stop?.(); refresh(); } });
@@ -195,9 +195,9 @@ export function settingsView() {
 // under them — what goes and what stays, a backup first, then the button that does it.
 function courseRow(id) {
   const ui = state.ui;
-  const course = COURSES[id];
-  const lang = course.name[ui];
-  const met = course.items.filter((i) => state.courses[id]?.intro?.[i.id]).length;
+  const lang = courseInfo(id).name[ui];
+  // (how far: only the course on screen is loaded, and itemsMet needs no other)
+  const { met, of: total } = itemsMet(id, state.courses[id]?.intro);
   const panel = h('div.cr-confirm', { hidden: true, role: 'group', 'aria-label': lang });
   const ask = (kind) => {
     const doIt = () => {
@@ -222,7 +222,7 @@ function courseRow(id) {
   };
   return h('div.cr-row',
     h('div.set-row',
-      h('div.set-k', h('span', lang), h('div.sub', t('crItems', { n: met, of: course.items.length }))),
+      h('div.set-k', h('span', lang), h('div.sub', t('crItems', { n: met, of: total }))),
       h('div.row.wrap.cr-btns',
         h('button.btn.ghost.small', { type: 'button', onclick: () => ask('reset') }, t('crReset')),
         h('button.btn.ghost.small.danger', { type: 'button', onclick: () => ask('remove') }, t('crRemove')))),

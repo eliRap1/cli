@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { checkTyped, checkSpoken, answerForms, allKnown, nearMiss, regularised } from '../js/grade.js';
 import { explainSlips, boundarySlips } from '../js/slips.js';
 import { missingMarks, courseNames, punctLevel } from '../js/punct.js';
-import { COURSES, otherGender } from '../js/courses.js';
+import { COURSES, otherGender, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { normalize } from '../js/grade.js';
 
 // A heard question answered in the language, as the session grades it (tests/grade.test.mjs does the same).

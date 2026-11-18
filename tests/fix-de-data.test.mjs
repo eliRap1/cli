@@ -4,7 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { unitOrder } from '../js/engine.js';
 import { words, STAND_IN } from '../js/grade.js';
 import { cardinal } from '../js/numbers.js';
@@ -229,8 +231,8 @@ test('travel tracks: in course order, each unit once; de14 after de12, it16–it
   }
   // (it16 before it17: it17's conversation asks "Ti piace ballare?")
   assert.equal(TRACKS.it.travel[TRACKS.it.travel.indexOf('it17') - 1], 'it16');
-  // the Spanish list stays the roadmap's (tests/kit.test.mjs)
-  assert.deepEqual(TRACKS.es.travel, ['es01', 'es02', 'es04', 'es06', 'es61', 'es07', 'es08', 'es15', 'es20', 'es29', 'es34', 'es46', 'es59']);
+  // the Spanish list: the roadmap's, with the units its scenes need (tests/kit.test.mjs)
+  assert.deepEqual(TRACKS.es.travel, ['es01', 'es02', 'es03', 'es04', 'es05', 'es06', 'es61', 'es07', 'es08', 'es12', 'es15', 'es20', 'es22', 'es29', 'es30', 'es34', 'es43', 'es46', 'es47', 'es59']);
 });
 
 test('travel tracks: each unit\'s conversation is at least nine words in ten known when it comes on the track', () => {

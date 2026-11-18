@@ -39,7 +39,7 @@ const fakes = () => {
 // A learner of `course` who has met the first `units` units (solid), with About me details.
 async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 10, me = { name: 'Noa', gender: 'f', city: 'Haifa' }, ext = {}, csExt = {} } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, course, units, me, ext, csExt }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const c = COURSES[course];
     const now = Date.now();
     const cs = { started: now - 40 * DAY, profile: { listen: 0, read: 0, speak: 0, write: 0 }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: csExt };
@@ -125,14 +125,16 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   check(JSON.stringify(st.courses.es.track) === JSON.stringify(travel), 'onboarding: the travel track is not set: ' + JSON.stringify(st.courses.es.track));
   check(st.courses.es.ext.goal?.kind === 'travel' && st.courses.es.ext.goal.date === trip, 'onboarding: goal saved as ' + JSON.stringify(st.courses.es.ext.goal));
   check(st.ext.me?.name === 'Noa' && st.ext.me.gender === 'f' && !st.ext.me.aiOk, 'onboarding: about me saved as ' + JSON.stringify(st.ext.me));
-  // the first new item comes from the track (es01), the session plan follows cs.track
-  const firstUnits = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+  // the first new item comes from the track (es01), the session plan follows cs.track: es01–es06, then es61 (the
+  // bar), which the track moves before es07
+  const firstUnits = await page.evaluate(async (travel) => {
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { nextNewItems } = await import('./js/engine.js');
     const { state } = await import('./js/store.js');
-    return [...new Set(nextNewItems(COURSES.es, state.courses.es, 40).map((i) => i.unit))];
-  });
-  check(firstUnits.join(',') === 'es01,es02,es04', 'onboarding: new items come from ' + firstUnits.join(','));
+    const n = travel.slice(0, 6).reduce((a, u) => a + COURSES.es.unitById[u].items.length, 0) + 3;
+    return [...new Set(nextNewItems(COURSES.es, state.courses.es, n).map((i) => i.unit))];
+  }, travel);
+  check(firstUnits.join(',') === 'es01,es02,es03,es04,es05,es06,es61', 'onboarding: new items come from ' + firstUnits.join(','));
 
   // ── 2. About me ──
   await seed(page, { me: null });
@@ -257,7 +259,7 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   // the card on screen is this week's card of kit.js talkCard; over the weeks her own form comes round, never his
   const model = await page.evaluate(async () => {
     const K = await import('./js/kit.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { state } = await import('./js/store.js');
     const { learner } = await import('./js/engine.js');
     const c = COURSES.es, me = learner(), cs = state.courses.es;
@@ -359,7 +361,7 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   await go(page, 'talk');
   await page.locator('.tk-page').waitFor();
   await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { state } = await import('./js/store.js');
     const kit = await import('./js/views/kit.js');
     const me = await import('./js/views/me.js');
@@ -386,7 +388,7 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   // Home with a trip goal: the estimate in one line (from the cache, or worked out a moment later)
   await seed(page, { units: 2, csExt: { goal: { kind: 'travel', ts: 1, date: dayKey(Date.now() + 40 * DAY) } } });
   await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { state } = await import('./js/store.js');
     const me = await import('./js/views/me.js');
     document.querySelector('.page').prepend(me.goalLine(COURSES.es, state.courses.es));
@@ -406,7 +408,7 @@ const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${St
   const heLines = await page.locator('.kt-before .kt-line .sub').allInnerTexts();
   const heModel = await page.evaluate(async () => {
     const K = await import('./js/kit.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { state } = await import('./js/store.js');
     const { learner } = await import('./js/engine.js');
     const c = COURSES.es, me = learner(), cs = state.courses.es;

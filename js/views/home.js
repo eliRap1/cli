@@ -5,7 +5,7 @@ import { h, icon, mark, go, refresh, ring } from '../ui.js';
 import { t, TIPS } from '../i18n.js';
 import { state, save, courseState, streak, todayMs, storage, pace, recentAccuracy, newPerDay } from '../store.js';
 import { downloadBackup } from './settings.js';
-import { COURSES } from '../courses.js';
+import { COURSES, CATALOGUE, courseInfo } from '../courses.js';
 import { dueCards, drillCount, newBudget, daysAway, offerCatchUp, unitOrder } from '../engine.js';
 import { hasVoice } from '../tts.js';
 import { dayKey, addDays, DAY } from '../srs.js';
@@ -33,14 +33,15 @@ export function homeView() {
   // The daily goal is per language: minutes of Spanish do not complete German. The streak stays global.
   const done = todayMs(now, course.id);
   const days = streak(now);
-  const mine = Object.keys(state.courses).filter((id) => COURSES[id]);
+  // (the learner's languages from the catalogue: only the one on screen is loaded; a chip loads the one it picks)
+  const mine = Object.keys(state.courses).filter((id) => courseInfo(id));
 
   const chips = h('div.chips',
     mine.map((id) => h('button.chip' + (id === course.id ? '.on' : ''), {
       type: 'button', 'aria-pressed': String(id === course.id),
       onclick: () => { state.course = id; save(); refresh(); },
-    }, COURSES[id].name[ui])),
-    Object.keys(state.courses).filter((id) => COURSES[id]).length < Object.keys(COURSES).length
+    }, courseInfo(id).name[ui])),
+    mine.length < CATALOGUE.length
       ? h('button.chip.add', { type: 'button', 'aria-label': t('addLang'), onclick: () => go('add') }, icon('plus', 18)) : null);
 
   // The session can end before the time is up when nothing is left to practise: that day is done too.
@@ -56,7 +57,7 @@ export function homeView() {
       : t('startSession', { n: state.settings.minutes });
   // With more than one language, today's minutes in each, so that one is never taken for the other.
   const perCourse = mine.length > 1 ? h('p.hint.per-course', t('todayBy', {
-    list: mine.map((id) => t('minLang', { n: Math.floor(todayMs(now, id) / 60000), lang: COURSES[id].name[ui] })).join(' · '),
+    list: mine.map((id) => t('minLang', { n: Math.floor(todayMs(now, id) / 60000), lang: courseInfo(id).name[ui] })).join(' · '),
   })) : null;
   const heroFor = (back) => h('section.card.hero',
     h('div.hero-ring', ring(done / goal),

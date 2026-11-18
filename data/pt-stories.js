@@ -230,6 +230,7 @@ export default {
     "t": "Tô cansado, Ana. Muito cansado.",
     "en": "I'm tired, Ana. Really tired.",
     "he": "אני עייף, אנה. עייף מאוד.",
+    "hf": "אני עייפה, אנה. עייפה מאוד.",
     "use": true
    },
    {
@@ -726,6 +727,7 @@ export default {
     "t": "Não entendo. Fala mais devagar, por favor.",
     "en": "I don't understand. Speak more slowly, please.",
     "he": "אני לא מבין. דבר לאט יותר, בבקשה.",
+    "hf": "אני לא מבינה. דבר לאט יותר, בבקשה.",
     "use": true
    },
    {
@@ -739,6 +741,7 @@ export default {
     "t": "Entendo! Não, não sou. Eu moro em Israel.",
     "en": "I understand! No, I'm not. I live in Israel.",
     "he": "הבנתי! לא, אני לא. אני גר בישראל.",
+    "hf": "הבנתי! לא, אני לא. אני גרה בישראל.",
     "use": true
    },
    {
@@ -764,6 +767,7 @@ export default {
     "t": "Tudo bem. Eu falo um pouco de português.",
     "en": "That's OK. I speak a little Portuguese.",
     "he": "זה בסדר. אני מדבר קצת פורטוגזית.",
+    "hf": "זה בסדר. אני מדברת קצת פורטוגזית.",
     "use": true
    }
   ],
@@ -1347,6 +1351,7 @@ export default {
     "t": "Tenho trinta e dois. E você?",
     "en": "I'm thirty-two. And you?",
     "he": "אני בן שלושים ושתיים. ואת?",
+    "hf": "אני בת שלושים ושתיים. ואת?",
     "use": true
    },
    {
@@ -1635,6 +1640,7 @@ export default {
     "t": "Sou estudante. E trabalho em casa.",
     "en": "I'm a student. And I work from home.",
     "he": "אני סטודנט. ואני עובד מהבית.",
+    "hf": "אני סטודנטית. ואני עובדת מהבית.",
     "use": true
    },
    {
@@ -1935,6 +1941,7 @@ export default {
     "t": "Amanhã é sábado... No sábado eu trabalho.",
     "en": "Tomorrow is Saturday... On Saturdays I work.",
     "he": "מחר שבת... בשבת אני עובד.",
+    "hf": "מחר שבת... בשבת אני עובדת.",
     "use": true
    },
    {
@@ -2103,6 +2110,7 @@ export default {
     "t": "Eu? Eu não sei dançar...",
     "en": "Me? I can't dance...",
     "he": "אני? אני לא יודע לרקוד...",
+    "hf": "אני? אני לא יודעת לרקוד...",
     "use": true
    },
    {
@@ -2117,6 +2125,7 @@ export default {
     "t": "Adoro! E gosto muito de futebol.",
     "en": "I love it! And I really like football.",
     "he": "אני מת עליה! ואני מאוד אוהב כדורגל.",
+    "hf": "אני מתה עליה! ואני מאוד אוהבת כדורגל.",
     "use": true
    },
    {
@@ -2269,6 +2278,7 @@ export default {
     "t": "Sério? Você tem dinheiro? Não acredito!",
     "en": "Really? You've got money? I don't believe it!",
     "he": "באמת? יש לך כסף? אני לא מאמין!",
+    "hf": "באמת? יש לך כסף? אני לא מאמינה!",
     "use": true
    },
    {
@@ -2307,6 +2317,7 @@ export default {
     "t": "No sábado? Eu não trabalho no sábado!",
     "en": "On Saturdays? I don't work on Saturdays!",
     "he": "בשבת? אני לא עובד בשבת!",
+    "hf": "בשבת? אני לא עובדת בשבת!",
     "use": true
    },
    {
@@ -3266,6 +3277,7 @@ export default {
     "t": "Obrigado! Com licença, vou descer!",
     "en": "Thanks! Excuse me, I'm getting off!",
     "he": "תודה! סליחה, אני יורד!",
+    "hf": "תודה! סליחה, אני יורדת!",
     "use": true
    },
    {
@@ -3377,6 +3389,7 @@ export default {
     "t": "Hoje não posso, estou doente. Desculpa, Dani.",
     "en": "I can't today, I'm ill. Sorry, Dani.",
     "he": "היום אני לא יכול, אני חולה. סליחה, דני.",
+    "hf": "היום אני לא יכולה, אני חולה. סליחה, דני.",
     "use": true
    },
    {
@@ -3705,6 +3718,7 @@ export default {
     "t": "Não sei. Pergunta pra ela!",
     "en": "I don't know. Ask her!",
     "he": "לא יודע. תשאל אותה!",
+    "hf": "לא יודעת. תשאל אותה!",
     "use": true
    },
    {
@@ -3879,6 +3893,7 @@ export default {
     "t": "Tá bom, tá bom... Estou em casa. Mas já estou indo!",
     "en": "OK, OK... I'm at home. But I'm on my way!",
     "he": "טוב, טוב... אני בבית. אבל אני כבר יוצא!",
+    "hf": "טוב, טוב... אני בבית. אבל אני כבר יוצאת!",
     "use": true
    },
    {
@@ -4915,6 +4930,7 @@ export default {
     "t": "Não... Agora eu vou de Uber!",
     "en": "No... Now I'm going by Uber!",
     "he": "לא... עכשיו אני נוסע באובר!",
+    "hf": "לא... עכשיו אני נוסעת באובר!",
     "use": true
    },
    {
@@ -5062,6 +5078,7 @@ export default {
     "t": "Uma noite? Mas eu vou ficar três noites!",
     "en": "One night? But I'm staying three nights!",
     "he": "לילה אחד? אבל אני נשאר שלושה לילות!",
+    "hf": "לילה אחד? אבל אני נשארת שלושה לילות!",
     "use": true
    },
    {
@@ -5198,6 +5215,7 @@ export default {
     "t": "Oi, aqui é o Dani. A Carla está?",
     "en": "Hi, it's Dani here. Is Carla there?",
     "he": "היי, מדבר דני. קרלה נמצאת?",
+    "hf": "היי, מדברת דני. קרלה נמצאת?",
     "use": true
    },
    {
@@ -5749,6 +5767,7 @@ export default {
     "t": "Vou dar um mergulho. Ana, pode olhar minhas coisas um minutinho?",
     "en": "I'm going for a dip. Ana, could you keep an eye on my things for a minute?",
     "he": "אני הולך לטבול. אנה, תוכלי להשגיח על הדברים שלי רגע?",
+    "hf": "אני הולכת לטבול. אנה, תוכלי להשגיח על הדברים שלי רגע?",
     "use": true
    },
    {
@@ -5883,6 +5902,7 @@ export default {
     "t": "Boa tarde, dona Lúcia! Desculpa incomodar...",
     "en": "Good afternoon, dona Lúcia! Sorry to bother you...",
     "he": "צהריים טובים, דונה לוסיה! סליחה שאני מפריע...",
+    "hf": "צהריים טובים, דונה לוסיה! סליחה שאני מפריעה...",
     "use": true
    },
    {
@@ -6147,6 +6167,7 @@ export default {
     "t": "Vale muito a pena! E agora eu entendo vocês... um pouco!",
     "en": "It's really worth it! And now I understand you all... a little!",
     "he": "שווה מאוד! ועכשיו אני מבין אתכם... קצת!",
+    "hf": "שווה מאוד! ועכשיו אני מבינה אתכם... קצת!",
     "use": true
    }
   ],

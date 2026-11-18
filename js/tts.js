@@ -54,7 +54,9 @@ export function speak(text, lang, { rate = 1, voice = '', pitch = 1 } = {}) {
   return new Promise((resolve) => {
     if (!synth || !text) return resolve(false);
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    // (without the bidi isolates and marks a written line may hold — a learner's Latin name in a Hebrew meaning:
+    // nothing to say, and not every voice skips them)
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[\u200e\u200f\u2066-\u2069]/g, ''));
     const v = pickVoice(lang, voice);
     if (v) u.voice = v;
     u.lang = v ? v.lang : lang;

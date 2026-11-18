@@ -1110,7 +1110,7 @@ export default {
     },
     {
       id: 'pt27',
-      title: { en: 'What are you doing?', he: 'מה אתה עושה?' },
+      title: { en: 'What are you doing?', he: 'מה עושים עכשיו?' },
       topic: 'right now',
       pattern: {
         en: 'What is going on right now: [[estar]] + a verb ending in [[-ndo]]: [[Estou trabalhando]] = I\'m working (at the moment).\n[[-ar]] → [[-ando]] ([[falando]]), [[-er]] → [[-endo]] ([[aprendendo]]), [[-ir]] → [[-indo]] ([[dormindo]]). Even [[ir]]: [[indo]].\nIn speech: [[tô]], [[tá]], [[tão]] — [[Tô trabalhando]], [[O que você tá fazendo?]]\nIt also covers "these days": [[Estou aprendendo português]]; and what is about to happen: [[Estou chegando!]] = I\'m almost there, [[Tô indo!]] = I\'m on my way.\nHebrew has no such form: [[agora]] (now) does the job — and Portuguese often adds it too.\nSpanish speakers: the same shape as [[estoy hablando]] → [[estou falando]].',
@@ -1858,7 +1858,7 @@ export default {
     },
     {
       id: 'pt39',
-      title: { en: 'Could you…?', he: 'תוכל…?' },
+      title: { en: 'Could you…?', he: 'תוכל/י…?' },
       topic: 'favours',
       pattern: {
         en: 'To soften a request, move the verb a step back.\n[[Pode…?]] (can you?) → [[Poderia…?]] or, in speech, [[Podia…?]] (could you?): [[Você poderia me ajudar?]] To a stranger: [[O senhor poderia…?]]\n[[Quero]] → [[Queria]]: [[Eu queria saber se…]] = I\'d like to know if…\n[[Seria possível…?]] = would it be possible…?; [[Será que…?]] (I wonder if…) makes any question gentle.\nStaff use the past to be polite, and mean the present: [[Era só isso?]] (is that all?), [[O senhor tinha reserva?]] (do you have a booking?). After the meal: [[Estava tudo bom?]] (was everything all right?).\nSpanish speakers: [[podría]] → [[poderia]]; [[amable]] → [[gentil]]; and never [[molestar]] for "to bother": it means to molest. Say [[incomodar]].',

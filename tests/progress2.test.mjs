@@ -10,7 +10,9 @@ import { DAY, dayKey, dayStart } from '../js/srs.js';
 import { STRINGS, METHOD } from '../js/i18n.js';
 import progress2 from '../js/strings/progress2.js';
 import checkpointStrings from '../js/strings/checkpoint.js';
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import * as L from '../js/listen.js';
 import { words } from '../js/grade.js';
 import { report } from '../tools/coverage.mjs';

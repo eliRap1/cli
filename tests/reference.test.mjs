@@ -11,7 +11,9 @@ import fs from 'node:fs';
 
 import * as R from '../js/search.js';
 import { Session, MODES, MISS_DAYS, isWeak, weakCards, customCards, drillCount, cid, gapPunct, filledGap } from '../js/engine.js';
-import { COURSES, buildCourse } from '../js/courses.js';
+import { COURSES, buildCourse, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { DAY } from '../js/srs.js';
 import { explainSlips, boundarySlips } from '../js/slips.js';
 import { diffWords, checkTyped, gapAnswers } from '../js/grade.js';

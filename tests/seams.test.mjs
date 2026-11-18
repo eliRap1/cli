@@ -16,7 +16,9 @@ import { Session, exSkills } from '../js/engine.js';
 import { state, sanitize, addTime, timeOf, todayMs, courseState, TIME_KINDS } from '../js/store.js';
 import { pseudoCards, addPseudo, ratePseudo, duePseudo, cleanPseudoCards } from '../js/pseudo.js';
 import { dueCards } from '../js/engine.js';
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { KEYS, STRINGS, STRING_PACKS, DUPLICATES } from '../js/i18n.js';
 import { DAY, dayKey, dayStart } from '../js/srs.js';
 

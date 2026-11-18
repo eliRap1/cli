@@ -8,7 +8,9 @@ import { review, newCard, intervalFor, retrievability, DAY, dayStart } from '../
 import { checkTyped, checkSpoken, diffWords, normalize } from '../js/grade.js';
 import { Session, cardTypes, typesFor, pickExercise, clozeGap, newBudget, buildChoices, dueCards, drillCount, markKnown, cid, isWeak, releaseDrills, WORDS_A_SESSION } from '../js/engine.js';
 import { sanitize, state, recentAccuracy, todayMs } from '../js/store.js';
-import { COURSES, COURSE_LIST } from '../js/courses.js';
+import { COURSES, COURSE_LIST, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { KEYS, METHOD, TIPS, SCENARIOS, STRINGS } from '../js/i18n.js';
 
 function rngFrom(seed) {

@@ -2,8 +2,8 @@
 
 import { h, icon } from './ui.js';
 import { t } from './i18n.js';
-import { state, restoreDailySwitches } from './store.js';
-import { COURSES } from './courses.js';
+import { state, save, restoreDailySwitches } from './store.js';
+import { COURSES, courseInfo, loadCourse } from './courses.js';
 import { route, routes } from './registry.js';
 import { homeView } from './views/home.js';
 import { sessionView } from './views/session.js';
@@ -94,20 +94,75 @@ function refocus(mark) {
   if (document.activeElement !== el) focusHeading();
 }
 
-function render(keepScroll = false) {
-  const scroll = keepScroll === true ? window.scrollY : 0;
-  const mark = keepScroll === true ? focusMark() : null;
+// The course the learner is on is loaded before its first screen (js/courses.js loadCourse: only that course's
+// files, from the service worker's cache once installed). Meanwhile #app stays empty, so the splash of index.html
+// ("Loading…") shows; a deep link (#/session, #/scene?id=…) is drawn once it has loaded. A course switched to
+// on Home, or the one left after removing another, loads the same way.
+// A redraw of the same screen (a language chip on Home) keeps its scroll and focused control across the wait.
+let loadingId = null;
+function waitFor(id, keepScroll) {
+  if (loadingId === id) return;
+  loadingId = id;
+  const kept = keepScroll === true ? { mark: focusMark(), scroll: window.scrollY } : null;
   current?._cleanup?.();
-  restoreDailySwitches();
+  current = null;
+  main.replaceChildren();
+  nav.replaceChildren();
+  loadCourse(id).then(() => {
+    loadingId = null;
+    render(keepScroll, kept);
+  }, () => {
+    loadingId = null;
+    if (state.course === id) loadFailed(id);
+  });
+}
+
+// Offline, a course never opened online (or not cached yet) cannot load: say so, with another try and the
+// learner's other languages.
+function loadFailed(id) {
+  const ui = state.ui || 'en';
+  const others = Object.keys(state.courses).filter((c) => c !== id && courseInfo(c));
+  current = h('div.page.load-failed',
+    h('header.top', h('h1', t('loadFailTitle', { lang: courseInfo(id).name[ui] }))),
+    h('section.card',
+      h('p', t('loadFailBody')),
+      h('div.row.wrap', h('button.btn.primary', { type: 'button', onclick: () => render() }, t('tryAgain')))),
+    others.length ? h('section.card',
+      h('p', t('loadFailOther')),
+      h('div.row.wrap', others.map((c) => h('button.btn.ghost', { type: 'button', onclick: () => { state.course = c; save(); render(); } }, courseInfo(c).name[ui])))) : null);
+  main.replaceChildren(current);
+  document.title = 'Daber';
+  document.body.classList.add('bare');
+  focusHeading();
+}
+
+// The service worker keeps the learner's languages for offline use, this build's and the next (sw.js): it is told
+// which they are whenever that changes.
+let told = '';
+function tellWorker() {
+  const ids = Object.keys(state.courses || {}).filter((id) => courseInfo(id)).sort();
+  if (!('serviceWorker' in navigator) || ids.join() === told) return;
+  told = ids.join();
+  navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: 'courses', ids })).catch(() => {});
+}
+
+function render(keepScroll = false, kept = null) {
   const ui = state.ui || 'en';
   document.documentElement.lang = ui;
   document.documentElement.dir = ui === 'he' ? 'rtl' : 'ltr';
   if (state.settings.theme === 'auto') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = state.settings.theme;
+  const want = state.onboarded && courseInfo(state.course) ? state.course : null;
+  if (want && !COURSES[want]) return waitFor(want, keepScroll);
+  tellWorker();
+  const scroll = keepScroll !== true ? 0 : kept ? kept.scroll : window.scrollY;
+  const mark = keepScroll !== true ? null : kept ? kept.mark : focusMark();
+  current?._cleanup?.();
+  restoreDailySwitches();
 
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const params = Object.fromEntries(new URLSearchParams(query));
-  const ready = state.onboarded && COURSES[state.course];
+  const ready = !!want;
   const extra = ROUTES[path] ? null : route(path);
   const known = !!(ROUTES[path] || extra);
   const view = ready ? (ROUTES[path] || extra?.view || homeView) : onboardingView;
@@ -118,7 +173,7 @@ function render(keepScroll = false) {
   main.scrollTop = 0;
   window.scrollTo(0, scroll);
   // (a reading-and-spelling course reads texts and checks reading, rather than conversations and knowledge)
-  const script = !!COURSES[state.course]?.script;
+  const script = !!courseInfo(state.course)?.script;
   const titleKey = !ready ? null : !known ? TITLES[''] : extra ? extra.title
     : script && path === 'story' ? 'storyText' : script && path === 'placement' ? 'plTitleRead' : TITLES[path];
   document.title = titleKey ? `${t(titleKey)} · Daber` : 'Daber';

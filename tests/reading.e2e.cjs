@@ -34,7 +34,7 @@ const fakes = () => {
 // text of unit 7 read.
 async function seed(page, { ui = 'en', theme = 'light', course = 'ru' } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, course }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { dayKey } = await import('./js/srs.js');
     const now = Date.now();
     const c = COURSES.ru;
@@ -66,7 +66,7 @@ async function answer(page, { miss = false } = {}) {
   for (let i = 0; i < 4; i++) {
     if (!(await page.locator('.choices').count())) break;
     const right = await page.evaluate(async () => {
-      const { COURSES } = await import('./js/courses.js');
+      const { COURSES } = await (await import('./js/courses.js')).loadAll();
       const qText = document.querySelector('.prompt .meaning')?.textContent;
       const shown = [...document.querySelectorAll('.choice')].map((b) => b.textContent);
       for (const tx of COURSES.ru.library) for (const q of tx.questions || []) {
@@ -102,7 +102,7 @@ async function answer(page, { miss = false } = {}) {
   // text after unit 3 — is the one this test reads)
   const titles = await page.locator('.rd-section').first().locator('.rd-item-title').allInnerTexts();
   const openTexts = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const learned = new Set(COURSES.ru.units.slice(0, 8).map((u) => u.id));
     return COURSES.ru.library.filter((t) => learned.has(t.after)).length;
   });
@@ -228,7 +228,7 @@ async function answer(page, { miss = false } = {}) {
   // 6. The one-shot Shift of the on-screen keyboard: the next letter is a capital, then small again.
   const keys = await page.evaluate(async () => {
     const { keyRow } = await import('./js/views/parts.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const input = document.createElement('input');
     document.body.append(input);
     const kbd = keyRow(input, COURSES.ru, () => {});
@@ -252,7 +252,7 @@ async function answer(page, { miss = false } = {}) {
   // The Home tile and the course header's link, as their screens will add them (exports of views/reading.js).
   const links = await page.evaluate(async () => {
     const { readingDrill, readingLink } = await import('./js/views/reading.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const s = JSON.parse(localStorage.getItem('daber.v1'));
     const tile = readingDrill(COURSES.ru, s.courses.ru), link = readingLink(COURSES.ru);
     return { tile: tile?.textContent, link: link?.getAttribute('href'), es: readingDrill(COURSES.es, {}) === null && readingLink(COURSES.es) === null };
@@ -261,7 +261,7 @@ async function answer(page, { miss = false } = {}) {
   // the course header's link takes the listen link's place in the literacy course: its own class, the same name
   const linkLook = await page.evaluate(async () => {
     const { readingLink } = await import('./js/views/reading.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const a = readingLink(COURSES.ru);
     return { cls: a.className, text: a.textContent };
   });

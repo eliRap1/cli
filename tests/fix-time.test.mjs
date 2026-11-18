@@ -12,7 +12,9 @@ import {
 } from '../js/store.js';
 import { STRINGS } from '../js/i18n.js';
 import { Session, nextNewItems, unitOrder } from '../js/engine.js';
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { DAY, dayKey, dayStart } from '../js/srs.js';
 import * as K from '../js/kit.js';
 import * as L from '../js/listen.js';
@@ -326,15 +328,18 @@ test('replay (CODE-m5): "Read again" on the reading screen before a text is due 
 
 // ── IP-3, DF-m1: the course map on a goal track ─────────────────────────────────────────────────────────
 test('course map (IP-3): for a travel learner the current unit is the one the engine teaches next', () => {
-  const cs = learner(es, 2); // es01, es02 met
+  // (es01–es06 met: the Spanish track then moves es61, the bar, before es07)
+  const met = es.units.slice(0, 6).map((u) => u.id);
+  assert.deepEqual(met, ['es01', 'es02', 'es03', 'es04', 'es05', 'es06']);
+  const cs = learner(es, 6);
   K.setGoal(es, cs, 'travel', { now: NOW });
   const next = nextNewItems(es, cs, 1)[0];
   assert.equal(currentUnit(es, cs).id, next.unit);
-  assert.equal(next.unit, TRACKS.es.travel.find((u) => !['es01', 'es02'].includes(u)), 'the track\'s next unit');
-  assert.notEqual(next.unit, 'es03', 'not the course order\'s next unit');
+  assert.equal(next.unit, TRACKS.es.travel.find((u) => !met.includes(u)), 'the track\'s next unit');
+  assert.notEqual(next.unit, 'es07', 'not the course order\'s next unit');
   // with no goal: the course order
-  const plain = learner(es, 2);
-  assert.equal(currentUnit(es, plain).id, 'es03');
+  const plain = learner(es, 6);
+  assert.equal(currentUnit(es, plain).id, 'es07');
   assert.equal(currentUnit(es, learner(es, es.units.length)), null);
 });
 

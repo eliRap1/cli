@@ -1,4 +1,4 @@
-// Validates course data files: node tools/validate.mjs [es de ru …] [--coverage] [--write-keys]
+// Validates course data files: node tools/validate.mjs [es de ru …] [--coverage] [--write-keys] [--write-catalogue]
 //
 // Checks the shape of every field documented in data/FORMAT.md — units and items, stories, the graded
 // library, scenes, sound contrasts and the words lane — that every id named resolves, that every prompt
@@ -119,6 +119,45 @@ export function mergeKeys(saved, current) {
   }
   return { keys: Object.fromEntries(Object.entries(keys).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))), changed };
 }
+// ── The catalogue (js/catalogue.js) ──
+// What the app shows of every course before it loads one (the language picker, Home, Settings): its name, script,
+// blurb and size, and the data files js/courses.js loadCourse imports for it, in this order (sw.js COURSE_FILES
+// caches the same). Made from the course files: --write-catalogue writes it again after a course has grown, and
+// tests/lazy.test.mjs checks that it matches them.
+export const CATALOGUE_IDS = ['es', 'de', 'ru', 'fr', 'it', 'pt'];
+const REPO = new URL('..', import.meta.url);
+const repoFile = (f) => new URL(f, REPO);
+export async function catalogueOf(ids = CATALOGUE_IDS) {
+  const out = [];
+  for (const id of ids) {
+    const files = [`${id}.js`, `${id}2.js`, `${id}-stories.js`, `${id}-library.js`, `${id}-scenes.js`, `${id}-sounds.js`, `${id}-words.js`, `forms/${id}.js`]
+      .map((f) => 'data/' + f).filter((f) => fs.existsSync(repoFile(f)));
+    const raw = (await import(repoFile(`data/${id}.js`).href)).default;
+    const more = files.includes(`data/${id}2.js`) ? (await import(repoFile(`data/${id}2.js`).href)).default.units : [];
+    const units = [...raw.units, ...more];
+    out.push({
+      id, lang: raw.lang, native: raw.native, name: { en: raw.name.en, he: raw.name.he }, script: !!raw.script,
+      blurb: { en: raw.blurb.en, he: raw.blurb.he }, units: units.length, items: units.reduce((a, u) => a + u.items.length, 0), files,
+    });
+  }
+  return out;
+}
+export const catalogueSource = (list) => [
+  '// The courses, without their data: what the language picker, Home and Settings show before a course is loaded, and',
+  '// the files js/courses.js loadCourse imports for each (sw.js COURSE_FILES caches the same, per course).',
+  '// Made from the course files by `node tools/validate.mjs --write-catalogue` (run it after a course has grown);',
+  '// tests/lazy.test.mjs checks that it matches them.',
+  'export default [',
+  ...list.map((c) => `  ${JSON.stringify(c)},`),
+  '];',
+  '',
+].join('\n');
+const writeCatalogue = args.includes('--write-catalogue');
+if (main && writeCatalogue) {
+  fs.writeFileSync(repoFile('js/catalogue.js'), catalogueSource(await catalogueOf()));
+  console.log('js/catalogue.js written');
+}
+
 const keysPath = () => path.resolve('data', KEYS_FILE);
 const savedKeys = main && fs.existsSync(keysPath()) ? JSON.parse(fs.readFileSync(keysPath(), 'utf8')) : null;
 const nextKeys = savedKeys ? { ...savedKeys } : {};
@@ -358,9 +397,10 @@ for (const id of ids) {
   // ── What the built course can tell: readable texts and frames, known words in drills ──
   if (!errs.length) {
     try {
-      const { COURSES } = await import('../js/courses.js');
+      const { loadCourse, courseInfo } = await import('../js/courses.js');
       const cov = await import('./coverage.mjs');
-      const built = COURSES[id];
+      // (a course of the app's catalogue: js/courses.js builds it from the repository's data/)
+      const built = courseInfo(id) ? await loadCourse(id) : null;
       if (built) {
         errs.push(...cov.checkLibrary(built), ...cov.checkWords(built));
         // (and, strictly, only with words the learner has been shown by then: notes, each with the earliest unit
@@ -407,6 +447,23 @@ for (const id of ids) {
     }
   }
 
+  // The catalogue shows the course before it is loaded (the language picker's size line, Home, Settings): a note when
+  // it no longer says what the course files do; its files must all be there.
+  try {
+    const listed = (await import(repoFile('js/catalogue.js').href)).default.find((x) => x.id === id);
+    const [now] = CATALOGUE_IDS.includes(id) ? await catalogueOf([id]) : [null];
+    if (!now) {
+      if (fs.existsSync(repoFile(`data/${id}.js`))) warns.push(`${id} is not in js/catalogue.js, so the app does not offer it: add it to CATALOGUE_IDS (tools/validate.mjs), run --write-catalogue, and list its files in sw.js COURSE_FILES`);
+    } else if (!listed) errs.push(`js/catalogue.js has no ${id}: node tools/validate.mjs --write-catalogue`);
+    else {
+      const differ = Object.keys(now).filter((k) => JSON.stringify(listed[k]) !== JSON.stringify(now[k]));
+      if (differ.includes('files')) errs.push(`js/catalogue.js lists other files for ${id} than data/ has: node tools/validate.mjs --write-catalogue (and sw.js COURSE_FILES)`);
+      else if (differ.length) warns.push(`js/catalogue.js is out of date (${differ.map((k) => (typeof now[k] === 'number' ? `${k} ${listed[k]} → ${now[k]}` : k)).join(', ')}): node tools/validate.mjs --write-catalogue`);
+    }
+  } catch (e) {
+    errs.push(`cannot read js/catalogue.js: ${e.message}`);
+  }
+
   for (const w of warns) console.warn(`${id}: note: ${w}`);
   if (errs.length) { failed = true; console.error(`${id}: ${errs.length} problem(s)\n  ` + errs.join('\n  ')); }
   else {
@@ -416,6 +473,7 @@ for (const id of ids) {
   if (coverage) {
     const { COURSES } = await import('../js/courses.js');
     const { printReport } = await import('./coverage.mjs');
+    // (built above, unless the course has problems that stop it from loading)
     if (COURSES[id]) { console.log(''); printReport(COURSES[id]); console.log(''); }
   }
 }

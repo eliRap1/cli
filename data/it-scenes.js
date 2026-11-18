@@ -3,8 +3,159 @@
 // together), a task to do — never a sentence to translate —, natural wordings in `accept`, and a repair turn
 // whose line comes fast. The course's ask-again phrases (it.js `repair`) are accepted on every repair turn.
 // Staff (barista, shopkeeper, clerk, pharmacist, waiter, receptionist, police officer, a stranger in the street) speak
-// formally (Lei); friends say tu.
+// formally (Lei); friends, and people of the learner's age at a party, say tu.
+
+// it-festa: a name, with or without "nice to meet you" (the learner's own name stands in for Dani), and where one is
+// from — with "and you?" after it, or without.
+const NAME_PIACERE = ['Piacere! Mi chiamo Dani.', 'Piacere, Dani.', 'Piacere, sono Dani.', 'Piacere! Sono Dani.', 'Piacere! Io sono Dani.',
+  'Piacere! Io mi chiamo Dani.', 'Molto piacere! Mi chiamo Dani.', 'Molto piacere, sono Dani.', 'Piacere di conoscerti! Mi chiamo Dani.',
+  'Mi chiamo Dani. Piacere di conoscerti!', 'Mi chiamo Dani. Molto piacere!', 'Sono Dani. Piacere!', 'Io sono Dani. Piacere!', 'Io mi chiamo Dani. Piacere!',
+  'Piacere, Sara! Mi chiamo Dani.', 'Piacere, Sara! Sono Dani.', 'Ciao, Sara! Mi chiamo Dani. Piacere!', 'Ciao, Sara! Sono Dani. Piacere!',
+  'Ciao! Mi chiamo Dani. Piacere!', 'Ciao! Sono Dani. Piacere!', 'Ciao! Piacere, Dani.', 'Dani. Piacere!', 'Dani, piacere!',
+  // (the name alone: "piacere" is hers to say, too)
+  'Mi chiamo Dani.', 'Sono Dani.', 'Io sono Dani.', 'Io mi chiamo Dani.', 'Ciao! Mi chiamo Dani.', 'Ciao! Sono Dani.', 'Ciao, Sara! Mi chiamo Dani.',
+  'Ciao, Sara! Sono Dani.'];
+// ("di Tel Aviv." in lower case on purpose, as in it-bar: a capital "Di" hides the place from the slot)
+const FROM = ['No, non sono di qui. Sono di Tel Aviv.', 'No, sono di Tel Aviv.', 'Sono di Tel Aviv.', 'Io sono di Tel Aviv.', 'No, io sono di Tel Aviv.',
+  'No, vengo da Tel Aviv.', 'Vengo da Tel Aviv.', 'No, non sono di qui. Vengo da Tel Aviv.', 'No, non sono di qua. Sono di Tel Aviv.', 'No, sono di Israele.',
+  'Sono di Israele.', 'No, vengo da Israele.', 'Vengo da Israele.', 'No, non sono di qui. Sono di Israele.', 'No, sono di Tel Aviv, in Israele.',
+  'Sono di Tel Aviv, in Israele.', 'No, di Tel Aviv.', 'di Tel Aviv.', 'No, Tel Aviv.', 'Tel Aviv.'];
+// (not from Rome: a text group — in a slot group the first place, Roma, would be the slot; here only Tel Aviv and
+// Israele stand for the learner's own)
+const FROM_ROMA = ['No, non sono di Roma. Sono di Tel Aviv.', 'Non sono di Roma, sono di Tel Aviv.', 'No, non sono di Roma. Sono di Israele.',
+  'No, non sono di Roma. Vengo da Tel Aviv.'];
+// (with "and you?": a text group, not a slot — a slot also takes a place said bare, and that is the next one's. The
+// learner's own place still stands in for Tel Aviv and Israele there.)
+const FROM_BACK = ['Non sono di qui, sono di Tel Aviv.', ...FROM, ...FROM_ROMA].flatMap((x) => [`${x} E tu?`, `${x} E tu, di dove sei?`]).concat(['No, sono di Tel Aviv. Tu sei di qui?',
+  'No, sono di Tel Aviv. E tu, sei di qui?', 'No, sono di Tel Aviv. E tu, sei di Roma?', 'Sono di Tel Aviv. E tu, sei di Roma?', 'Sono di Tel Aviv. Tu sei di Roma?']);
+
 export default [
+  {
+    id: 'it-festa',
+    // (open after it02, it03 and it31 — teaching position 4, the first Italian scene: how are you, names, where you are
+    // from and goodbyes, all said with those units' words. She also asks what you do, fast: no job and no study is
+    // taught yet, so the learner gets through it with the lifesavers of it01 and it02 — Non capisco, Più piano, per
+    // favore, Parli inglese? Nothing said changes with the learner's gender: the answers that do, "Sono stanco" /
+    // "Sono stanca", are taken in both forms)
+    unlock: ['it02', 'it03', 'it31'],
+    title: { en: 'At a party', he: 'במסיבה' },
+    role: { en: 'You are at a party at Giulia’s in Rome and do not know anyone yet. A young woman comes over to talk to you. At a party, people your age say tu.', he: 'אתם במסיבה אצל ג׳וליה ברומא ועוד לא מכירים אף אחד. בחורה צעירה ניגשת לדבר איתכם. במסיבה, בני אותו גיל פונים זה לזה ב־tu.' },
+    turns: [
+      {
+        app: ['Ciao! Come va?', 'Ciao! Tutto bene?'],
+        task: { en: 'Say how you are, and ask how she is.', he: 'אמרו מה שלומכם, ושאלו מה שלומה.' },
+        accept: [
+          { t: 'Bene, grazie! E tu?', alt: ['Bene! E tu?', 'Bene, e tu?', 'Molto bene, grazie! E tu?', 'Benissimo, grazie! E tu?', 'Sto bene, grazie. E tu?', 'Sto bene, e tu?', 'Io sto bene, e tu?',
+            'Bene, grazie! E tu, come stai?', 'Bene, grazie! Tu come stai?', 'Bene, grazie! Come stai?', 'Bene, grazie! E tu, come va?', 'Molto bene! E tu, come stai?',
+            'Ciao! Bene, grazie. E tu?', 'Ciao! Bene, e tu?', 'Ciao! Sto bene, grazie. E tu?', 'Ciao! Tutto bene, e tu?', 'Tutto bene, grazie! E tu?', 'Tutto bene! E tu?',
+            'Sì, tutto bene! E tu?', 'Sì, bene, grazie! E tu?', 'Così così. E tu?', 'Ciao! Così così. E tu?', 'Non sto bene. E tu?', 'Sono stanco. E tu?',
+            'Sono molto stanco. E tu?', 'Bene, ma sono molto stanco. E tu?', 'Benissimo! Sono molto contento. E tu?'] },
+          // (how you are, without asking back: she does not answer what was not asked)
+          { t: 'Bene, grazie.', alt: ['Bene!', 'Molto bene, grazie.', 'Benissimo, grazie!', 'Benissimo!', 'Sto bene, grazie.', 'Sto bene.', 'Io sto bene.', 'Tutto bene, grazie!',
+            'Tutto bene!', 'Sì, tutto bene!', 'Sì, bene, grazie!', 'Sì, grazie!', 'Ciao! Bene, grazie.', 'Ciao! Tutto bene!', 'Ciao! Sto bene, grazie.', 'Così così.',
+            'Ciao! Così così.', 'Non sto bene.', 'Sono stanco.', 'Sono molto stanco.', 'Bene, ma sono molto stanco.', 'Così così: sono molto stanco.',
+            'Benissimo! Sono molto contento.', 'Sono molto contento!'] },
+        ],
+        // asked back: she answers first
+        next: { 0: 2 },
+        model: 'Bene, grazie! E tu?',
+      },
+      {
+        app: ['Io sono Sara. E tu, come ti chiami?', 'Io mi chiamo Sara. E tu, come ti chiami?'],
+        task: { en: 'Tell her your name — and that you are glad to meet her.', he: 'אמרו לה איך קוראים לכם — ושנעים לכם להכיר.' },
+        accept: [
+          { slot: 'name', t: 'Mi chiamo Dani. Piacere!', alt: NAME_PIACERE },
+        ],
+        next: { 0: 3 },
+        model: 'Mi chiamo Dani. Piacere!',
+      },
+      {
+        app: ['Bene, bene, grazie! Io sono Sara. E tu, come ti chiami?', 'Tutto bene, grazie! Io mi chiamo Sara. E tu?'],
+        task: { en: 'Tell her your name — and that you are glad to meet her.', he: 'אמרו לה איך קוראים לכם — ושנעים לכם להכיר.' },
+        accept: [
+          { slot: 'name', t: 'Mi chiamo Dani. Piacere!', alt: NAME_PIACERE },
+        ],
+        model: 'Mi chiamo Dani. Piacere!',
+      },
+      {
+        app: ['Piacere! Sei di Roma?', 'Piacere mio! E sei di qui?'],
+        task: { en: 'Say you are not from here, and where you are from.', he: 'אמרו שאתם לא מכאן, ומאיפה אתם.' },
+        accept: [
+          // (where from, and "and you?": she answers it at once)
+          { t: 'Non sono di qui, sono di Tel Aviv. E tu?', alt: [...FROM_BACK.slice(1), 'Piacere! Non sono di qui, sono di Tel Aviv. E tu?', 'Piacere! No, sono di Tel Aviv. E tu?'] },
+          { slot: 'place', t: 'Non sono di qui, sono di Tel Aviv.', alt: [...FROM, 'Piacere! Non sono di qui, sono di Tel Aviv.', 'Piacere! No, sono di Tel Aviv.', 'Piacere! Sono di Tel Aviv.'] },
+          { t: FROM_ROMA[0], alt: FROM_ROMA.slice(1) },
+          // (not from here, and no more: she asks where from)
+          'it02:non_sono_di_qui',
+          { t: 'No, non sono di qui.', alt: ['No.', 'No, non sono di qua.', 'No, io non sono di qui.', 'No, non sono di Roma.', 'Non sono di Roma.', 'No, non sono di qui, scusa.'] },
+        ],
+        next: { 0: 6, 1: 5, 2: 5 },
+        model: 'Non sono di qui, sono di Tel Aviv.',
+      },
+      {
+        app: ['Ah, no? E di dove sei?', 'No? Allora di dove sei?'],
+        task: { en: 'Say where you are from.', he: 'אמרו מאיפה אתם.' },
+        accept: [
+          { t: 'Sono di Tel Aviv. E tu?', alt: FROM_BACK.filter((x) => x !== 'Sono di Tel Aviv. E tu?') },
+          { slot: 'place', t: 'Sono di Tel Aviv.', alt: ['Non sono di qui, sono di Tel Aviv.', ...FROM.filter((x) => x !== 'Sono di Tel Aviv.')] },
+        ],
+        next: { 0: 6 },
+        model: 'Sono di Tel Aviv.',
+      },
+      {
+        app: ['Ah, che bello!', 'Ah, bello!'],
+        task: { en: 'Ask her where she is from.', he: 'שאלו אותה מאיפה היא.' },
+        accept: [
+          'it02:di_dove_sei',
+          'it02:sei_di_qui',
+          { t: 'E tu, di dove sei?', alt: ['E tu? Di dove sei?', 'Tu di dove sei?', 'E tu?', 'E tu, sei di qui?', 'E tu? Sei di qui?', 'Tu sei di qui?', 'E tu, sei di Roma?', 'Sei di Roma?',
+            'Tu sei di Roma?', 'E tu, da dove vieni?', 'Tu da dove vieni?', 'Grazie! E tu, di dove sei?', 'Grazie! E tu?', 'Sì! E tu, di dove sei?', 'Sì! E tu?'] },
+        ],
+        model: 'E tu, di dove sei?',
+      },
+      {
+        // said fast, with words the learner has not met (cosa, fai, studi, lavori): what do you do?
+        app: ['Io sono di qui, di Roma. E tu, cosa fai? Studi? Lavori?', 'Io? Sono di Roma, sì. E tu che fai, studi o lavori?'],
+        task: { en: 'That went by fast. Say you do not understand, and ask her to speak more slowly.', he: 'זה עבר מהר. אמרו שאתם לא מבינים, ובקשו שתדבר לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Scusa, non capisco. Più piano, per favore.', alt: ['Non capisco. Più piano, per favore.', 'Scusami, non capisco. Più piano, per favore.', 'Scusa, non capisco.', 'Non capisco, scusa.',
+            'Scusa? Non capisco.', 'Più piano, per favore.', 'Scusa, più piano, per favore.', 'Scusa, più piano.', 'Più piano, per piacere.', 'Più lentamente, per favore.',
+            'Scusa?', 'Come?', 'Scusa, come?', 'Scusa, puoi ripetere?', 'Puoi ripetere, per favore?', 'Puoi parlare più piano?', 'Scusa, non ho capito.',
+            'Non ho capito. Più piano, per favore.'] },
+          'it01:sos_non_capisco',
+          'it01:sos_piu_piano',
+        ],
+        model: 'Scusa, non capisco. Più piano, per favore.',
+      },
+      {
+        app: ['Sono di Roma. E tu… cosa fai?', 'Sono di Roma, sì. E tu… che fai?'],
+        task: { en: 'She is asking what you do — and you cannot say that in Italian yet. Say sorry, and ask whether she speaks English.', he: 'היא שואלת במה אתם עוסקים — ואת זה אתם עוד לא יודעים להגיד באיטלקית. אמרו סליחה, ושאלו אם היא מדברת אנגלית.' },
+        accept: [
+          'it02:sos_parli_inglese',
+          { t: 'Scusa, parli inglese?', alt: ['Scusa, non capisco. Parli inglese?', 'Non capisco. Parli inglese?', 'Non capisco, scusa. Parli inglese?', 'Scusa, non capisco. Tu parli inglese?',
+            'Scusami, parli inglese?', 'Scusa, tu parli inglese?', 'Tu parli inglese?', 'Ah, scusa! Parli inglese?', 'Scusa, parli l\'inglese?', 'Parli l\'inglese?',
+            'Scusa, non capisco. Parli l\'inglese?'] },
+        ],
+        model: 'Scusa, parli inglese?',
+      },
+      {
+        app: ['Sì, sì! Oh, scusa… Giulia mi chiama. Ci vediamo dopo!', 'Sì! Ah, scusa, è Giulia… A dopo!'],
+        task: { en: 'Giulia is calling her over. Say goodbye: see you later.', he: 'ג׳וליה קוראת לה. היפרדו ממנה: נתראה אחר כך.' },
+        accept: [
+          'it31:ci_vediamo_dopo',
+          { t: 'Ciao, a dopo!', alt: ['Ciao, Sara! A dopo!', 'Va bene, ciao! A dopo!', 'Ok, ciao! A dopo!', 'Ok, a dopo!', 'Va bene, a dopo!', 'A dopo, ciao!', 'Ciao, ci vediamo dopo!',
+            'Ciao, Sara! Ci vediamo dopo!', 'Ciao! Ci vediamo!', 'Ciao, a più tardi!', 'Ciao, a presto!', 'Ciao ciao!', 'Ok, ciao!', 'Va bene, ciao!',
+            'Ciao! Piacere di conoscerti!', 'Ciao, Sara! Piacere di conoscerti!', 'Piacere di conoscerti! A dopo!', 'Ciao! Buona serata!', 'Ciao, buona serata!',
+            'Buona serata! A dopo!'] },
+          'it31:ci_vediamo',
+          'it31:a_presto',
+          'it01:ciao',
+        ],
+        model: 'Ciao, a dopo!',
+      },
+    ],
+  },
   {
     id: 'it-bar',
     // (open after it04 and it06, as fr-cafe is: the barista's Lei is heard, never asked of the learner, and the
@@ -98,12 +249,98 @@ export default [
         app: ['Che bello! Buona giornata!', 'Bello! Arrivederci, e buona giornata!'],
         task: { en: 'Thank them and say goodbye.', he: 'הודו ואמרו להתראות.' },
         accept: [
-          { t: 'Grazie, arrivederci!', alt: ['Grazie, buona giornata!', 'Buona giornata!', 'Grazie mille, arrivederci.', 'Arrivederci, grazie!', 'Grazie, anche a Lei!', 'Grazie, anche a Lei. Arrivederci!', 'Ciao, grazie!', 'Grazie mille, buona giornata!', 'Anche a Lei!', 'Arrivederci, buona giornata!', 'Grazie, altrettanto!', 'Altrettanto!'] },
+          { t: 'Grazie, arrivederci!', alt: ['Grazie, buona giornata!', 'Buona giornata!', 'Grazie mille, arrivederci.', 'Arrivederci, grazie!', 'Grazie, anche a Lei!', 'Grazie, anche a Lei. Arrivederci!', 'Ciao, grazie!', 'Grazie mille, buona giornata!', 'Anche a Lei!', 'Arrivederci, buona giornata!', 'Grazie, altrettanto!', 'Altrettanto!', 'Buona giornata anche a Lei!', 'Grazie, buona giornata anche a Lei!', 'Grazie! Buona giornata anche a Lei!'] },
           'it01:arrivederci',
           'it01:grazie',
           'it01:ciao',
         ],
         model: 'Grazie, arrivederci!',
+      },
+    ],
+  },
+  {
+    id: 'it-scusi',
+    // (open after it06, it09 and it31 — teaching position 10: Permesso (it31), Mi scusi (it09), the time (it06) and
+    // thanks. Everyone is a stranger: the answers listed are formal, as it09 teaches, and a bare "Scusa!" is no apology
+    // here — though the grader still forgives a "Scusa," before a right answer, as it forgives any polite word)
+    unlock: ['it06', 'it09', 'it31'],
+    title: { en: 'Excuse me!', he: 'סליחה!' },
+    role: { en: 'A busy morning in Milan, and you are in a hurry. Everyone you meet is a stranger: they speak formally (Lei), and so do you.', he: 'בוקר עמוס במילאנו, ואתם ממהרים. כל מי שאתם פוגשים זר לכם: הם מדברים בלשון רשמית (Lei), וגם אתם.' },
+    turns: [
+      {
+        // on a crowded tram: "Are you getting off (at the next stop)?" (scende, prossima: not met yet)
+        app: ['Scusi, Lei scende?', 'Scende alla prossima?'],
+        task: { en: 'You are on a crowded tram, and this is your stop. A woman in front of the door asks whether you are getting off. Say yes, and ask to get past.', he: 'אתם בחשמלית צפופה, וזאת התחנה שלכם. אישה שעומדת מול הדלת שואלת אם אתם יורדים. אמרו כן, ובקשו לעבור.' },
+        accept: [
+          { t: 'Sì, permesso!', alt: ['Sì, sì. Permesso!', 'Sì! Permesso, scusi.', 'Sì, scusi. Permesso!', 'Sì, mi scusi. Permesso!', 'Sì, grazie. Permesso!', 'Sì, permesso, grazie.',
+            'Permesso!', 'Permesso, scusi!', 'Scusi, permesso!', 'Mi scusi, permesso!', 'Permesso, grazie!', 'Sì, scendo. Permesso!', 'Sì, scendo. Permesso, scusi.'] },
+          'it31:permesso',
+        ],
+        model: 'Sì, permesso!',
+      },
+      {
+        app: ['Ahi! Attenzione!', 'Ahi! Ma guardi dove va!'],
+        task: { en: 'Off the tram, looking at your phone, you bump into a man. Say sorry.', he: 'כשאתם יורדים מהחשמלית ומסתכלים בטלפון, אתם נתקלים בגבר. אמרו סליחה.' },
+        accept: [
+          'it09:scusi',
+          { t: 'Mi scusi!', alt: ['Oh, mi scusi!', 'Oh, scusi!', 'Scusi, scusi!', 'Mi scusi, mi scusi!', 'Scusi tanto!', 'Mi scusi tanto!', 'Mi scusi, signore!', 'Scusi, signore!',
+            'Oh, scusi, signore!', 'Scusi! Mi dispiace.', 'Mi scusi, mi dispiace!'] },
+        ],
+        model: 'Mi scusi!',
+      },
+      {
+        app: ['Niente, niente. Non si preoccupi.', 'Va bene, va bene… niente.'],
+        task: { en: 'He is fine. You are late: ask him the time.', he: 'הוא בסדר. אתם מאחרים: שאלו אותו מה השעה.' },
+        accept: [
+          'it06:che_ore_sono',
+          { t: 'Scusi, che ore sono?', alt: ['Mi scusi, che ore sono?', 'Scusi, che ora è?', 'Mi scusi, che ora è?', 'Scusi, che ore sono, per favore?', 'Che ore sono, per favore?',
+            'Scusi, signore, che ore sono?', 'Grazie. Scusi, che ore sono?', 'Grazie! Che ore sono, per favore?', 'Grazie, è molto gentile. Che ore sono?',
+            'Scusi, ha un minuto? Che ore sono?', 'Scusi, sa che ore sono?'] },
+        ],
+        model: 'Scusi, che ore sono?',
+      },
+      {
+        // said fast
+        app: ['Sono le dieci e venticinque.', 'Sono le undici e cinque.'],
+        task: { en: 'That went by fast. Ask him to say it again, more slowly.', he: 'זה עבר מהר. בקשו שיגיד את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Scusi, più piano, per favore.', alt: ['Mi scusi, più piano, per favore.', 'Più piano, per favore.', 'Più piano, per piacere.', 'Più lentamente, per favore.',
+            'Scusi, non capisco.', 'Mi scusi, non capisco.', 'Non capisco, scusi.', 'Scusi, non capisco. Più piano, per favore.', 'Scusi?', 'Come, scusi?', 'Scusi, come?',
+            'Scusi, che ore sono?', 'Che ore sono, scusi?', 'Scusi, può ripetere?', 'Può ripetere, per favore?', 'Può parlare più piano?', 'Scusi, non ho capito.'] },
+          'it01:sos_piu_piano',
+          'it01:sos_non_capisco',
+        ],
+        model: 'Scusi, più piano, per favore.',
+      },
+      {
+        app: ['Sono le dieci e venticinque.', 'Sono le undici e cinque.'],
+        task: { en: 'Thank him — that was very kind of him.', he: 'הודו לו — זה היה נחמד מאוד מצדו.' },
+        accept: [
+          'it09:e_molto_gentile',
+          { t: 'Grazie mille!', alt: ['Grazie mille, è molto gentile!', 'Grazie, molto gentile!', 'Molto gentile, grazie!', 'Grazie, signore!', 'Grazie mille, signore!', 'Ah, grazie!',
+            'Grazie tante!', 'Ok, grazie!', 'Va bene, grazie!', 'Va bene, grazie mille!', 'Le dieci e venticinque? Grazie!', 'Le dieci e venticinque. Grazie mille!',
+            'Ah, le dieci e venticinque! Grazie, è molto gentile.', 'Le undici e cinque? Grazie!', 'Le undici e cinque. Grazie mille!',
+            'Ah, le undici e cinque! Grazie, è molto gentile.'] },
+          'it01:grazie',
+        ],
+        model: 'Grazie, è molto gentile!',
+      },
+      {
+        app: ['Prego! Buona giornata!', 'Di niente. Buona giornata!'],
+        task: { en: 'He wishes you a nice day. Wish him the same, and say goodbye.', he: 'הוא מאחל לכם יום טוב. אחלו גם לו, והיפרדו.' },
+        accept: [
+          { t: 'Grazie, anche a Lei! Arrivederci!', alt: ['Grazie, anche a Lei!', 'Anche a Lei!', 'Anche a Lei, grazie!', 'Anche a Lei! Arrivederci!', 'Grazie mille, anche a Lei!',
+            'Buona giornata anche a Lei!', 'Grazie, buona giornata anche a Lei!', 'Grazie! Buona giornata anche a Lei!', 'Grazie, buona giornata anche a Lei! Arrivederci!',
+            'Arrivederci, e buona giornata anche a Lei!', 'Grazie, altrettanto!', 'Altrettanto!', 'Altrettanto, grazie!', 'Grazie, altrettanto! Arrivederci!',
+            'Grazie mille, altrettanto!', 'Grazie, ugualmente!', 'Grazie, buona giornata!', 'Buona giornata! Arrivederci!', 'Arrivederci, buona giornata!',
+            'Grazie, buona giornata! Arrivederci!'] },
+          'it31:buona_giornata',
+          // (a goodbye with no wish is what many say, too)
+          { t: 'Grazie, arrivederci!', alt: ['Grazie mille, arrivederci!', 'Va bene, grazie. Arrivederci!', 'Arrivederci, grazie!'] },
+          'it01:arrivederci',
+        ],
+        model: 'Grazie, anche a Lei! Arrivederci!',
       },
     ],
   },
@@ -359,7 +596,7 @@ export default [
         app: ['No, è diretto. Buon viaggio!', 'No, no, è un treno diretto. Buon viaggio!'],
         task: { en: 'Thank her and say goodbye.', he: 'הודו לה ואמרו להתראות.' },
         accept: [
-          { t: 'Grazie, arrivederci!', alt: ['Grazie mille, arrivederci!', 'Perfetto, grazie. Arrivederci!', 'Grazie, buona giornata!', 'Grazie mille. Buona giornata!', 'Grazie, è molto gentile. Arrivederci!', 'Va bene, grazie. Arrivederci!', 'Meno male! Grazie, arrivederci.'] },
+          { t: 'Grazie, arrivederci!', alt: ['Grazie mille, arrivederci!', 'Perfetto, grazie. Arrivederci!', 'Grazie, buona giornata!', 'Grazie mille. Buona giornata!', 'Grazie, è molto gentile. Arrivederci!', 'Va bene, grazie. Arrivederci!', 'Meno male! Grazie, arrivederci.', 'Buona giornata anche a Lei!', 'Grazie! Buona giornata anche a Lei!', 'Grazie, buona giornata anche a Lei!', 'Grazie mille! Buona giornata anche a Lei!'] },
           'it01:grazie',
           'it01:arrivederci',
           'it09:e_molto_gentile',

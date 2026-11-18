@@ -17,7 +17,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
-import { COURSES, buildCourse, lineTargets } from '../js/courses.js';
+import { COURSES, buildCourse, lineTargets, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import * as S from '../js/scenes.js';
 import { checkTyped, checkSpoken, politeBare, sieveKeys, sieveInput, sievePasses, words } from '../js/grade.js';
 import { missingMarks } from '../js/punct.js';

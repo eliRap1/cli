@@ -71,7 +71,7 @@ const fakes = () => {
 // conversation line, message and text of the course met and not due for a month (a finished course).
 async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 22, all = false, profile = null, fluency = null } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, course, units, all, profile, fluency }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { dayKey } = await import('./js/srs.js');
     const now = Date.now();
     const c = COURSES[course];
@@ -185,7 +185,7 @@ async function run(browser, { ui, theme }) {
   await page.goto(base);
   await seed(page, { ui, theme });
   const { units: U, steps: N } = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     return { units: COURSES.es.units.map((u) => u.id), steps: Math.floor(COURSES.es.units.length / 10) };
   });
 
@@ -328,7 +328,7 @@ async function run(browser, { ui, theme }) {
 
   // ── The session's body: a named region with the focus, a tab stop only while the answer sheet is up ──
   await seed(page, { ui, theme });
-  await nav(page, '#/session?mode=custom&ids=' + encodeURIComponent((await page.evaluate(async () => (await import('./js/courses.js')).COURSES.es.units[0].items.slice(0, 3).map((i) => i.id).join(',')))));
+  await nav(page, '#/session?mode=custom&ids=' + encodeURIComponent((await page.evaluate(async () => (await (await import('./js/courses.js')).loadAll()).COURSES.es.units[0].items.slice(0, 3).map((i) => i.id).join(',')))));
   await page.locator('.s-body > *').first().waitFor();
   await page.waitForTimeout(150);
   let b = await bodyState(page);
@@ -371,7 +371,7 @@ async function run(browser, { ui, theme }) {
   const longest = await page.evaluate(async () => {
     const L = await import('./js/listen.js');
     const reg = await import('./js/registry.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const src = L.sources(COURSES.es).filter((x) => x.questions.length).sort((x, y) => y.lines.length - x.lines.length)[0];
     for (const sl of reg.slots()) { sl.provide = null; sl.fill = sl.name === 'listen' ? () => [{ kind: 'listen', id: src.id, ms: 60000 }] : null; }
     location.hash = '#/session';
@@ -519,7 +519,7 @@ async function screens(browser, { ui, theme }) {
   };
   const home = async () => { await page.evaluate(() => { location.hash = '#/'; }); await page.locator('.hero').waitFor(); };
   const ids = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const S = await import('./js/scenes.js');
     const N = await import('./js/numdrill.js');
     const st = JSON.parse(localStorage.getItem('daber.v1'));
@@ -753,7 +753,7 @@ async function screens(browser, { ui, theme }) {
   await page.locator('.page').first().waitFor();
   const text = await page.evaluate(async () => {
     const Lm = await import('./js/listen.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const st = JSON.parse(localStorage.getItem('daber.v1'));
     return Lm.openSources(COURSES.ru, st.courses.ru).filter((x) => x.kind === 'text' && x.questions.length).sort((a, b) => b.lines.length - a.lines.length)[0]?.id;
   });
@@ -880,7 +880,7 @@ async function checkpointBack(browser, { ui, from = 'course' }) {
   }
   await page.locator('.cp-run').waitFor();
   const qs = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { state } = await import('./js/store.js');
     const { unitOrder } = await import('./js/engine.js');
     const CP = await import('./js/checkpoint.js');
@@ -932,7 +932,7 @@ async function literacy(browser) {
   check(await page.locator('.fl-trend').count() === 0, 'ru: a fluency trend in the literacy course');
   await nav(page, '#/course');
   await page.locator('.units').waitFor();
-  const n = await page.evaluate(async () => Math.floor((await import('./js/courses.js')).COURSES.ru.units.length / 10));
+  const n = await page.evaluate(async () => Math.floor((await (await import('./js/courses.js')).loadAll()).COURSES.ru.units.length / 10));
   check(await page.locator('.units [data-checkpoint]').count() === n && await page.locator('.units a[data-checkpoint="1"]').count() === 1, 'ru: the course map does not mark its checkpoints');
   // in Hebrew, the places to go on to that are kinds of things are named in Hebrew (PROD-m3); names stay names
   await seed(page, { course: 'ru', units: 12, ui: 'he' });
@@ -967,7 +967,7 @@ async function timedReads(browser) {
     for (let i = 0; i < 4; i++) {
       if (!(await page.locator('.choices').count())) break;
       const k = await page.evaluate(async (right) => {
-        const { COURSES } = await import('./js/courses.js');
+        const { COURSES } = await (await import('./js/courses.js')).loadAll();
         const qText = document.querySelector('.prompt .meaning')?.textContent;
         const shown = [...document.querySelectorAll('.choice')].map((b) => b.textContent);
         const all = [...COURSES.ru.units.map((u) => u.story).filter(Boolean), ...(COURSES.ru.library || [])];
@@ -1000,7 +1000,7 @@ async function timedReads(browser) {
   check(await runsOf('ru08') === null, 'ru: a timed read with its questions wrong was kept: ' + JSON.stringify(await runsOf('ru08')));
   // (the questions taken off two texts for this page only: the sources are the app's own objects)
   await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const Lm = await import('./js/listen.js');
     for (const id of ['ru10', 'ru11']) Lm.sourceById(COURSES.ru, id).questions = [];
   });
@@ -1011,7 +1011,7 @@ async function timedReads(browser) {
   check(await runsOf('ru11') === null, 'ru: a timed read not followed ("no") was kept');
   // "Read again" on the reading screen, four days before the text is due
   const text = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const Lm = await import('./js/listen.js');
     const { state, save } = await import('./js/store.js');
     const cs = state.courses.ru, now = Date.now(), DAY = 864e5;

@@ -84,7 +84,7 @@ const fakes = ({ voices, recorder, voiceDelay = 0 }) => {
 // The session then holds nothing but what the slots plan.
 async function seed(page, { ui = 'en', theme = 'light', ext = {}, minutes = 10 } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, ext, minutes }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { dayKey } = await import('./js/srs.js');
     const now = Date.now();
     const c = COURSES.es;
@@ -280,7 +280,7 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
   // The Home tile and the Progress card (for their owners' one line each), drawn here on the Sounds screen.
   const helpers = await page.evaluate(async () => {
     const { soundsDrill, soundsCard } = await import('./js/views/sounds.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { state, courseState } = await import('./js/store.js');
     const cs = courseState('es');
     const box = document.createElement('div');
@@ -420,7 +420,7 @@ async function playRound(page, { wrong = () => false, max = 20 } = {}) {
       const { h, tl } = await import('./js/ui.js');
       const { recordButton } = await import('./js/record.js');
       const { shadowBlock } = await import('./js/views/story.js');
-      const { COURSES } = await import('./js/courses.js');
+      const { COURSES } = await (await import('./js/courses.js')).loadAll();
       const course = COURSES.es;
       // the story reveal's block, as W1-L builds it, and a scene transcript row as js/views/scene.js does
       const story = shadowBlock({ lines: course.units[1].story.lines, course });

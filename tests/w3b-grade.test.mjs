@@ -6,7 +6,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildCourse, registersOf, COURSES } from '../js/courses.js';
+import { buildCourse, registersOf, COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { checkTyped, checkSpoken, answerForms, nearMiss, slotIn } from '../js/grade.js';
 import { slotFrames, gradeTurn } from '../js/scenes.js';
 import { lineAltRegisterNotes } from '../tools/validate.mjs';

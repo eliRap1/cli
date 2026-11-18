@@ -57,7 +57,7 @@ const fakes = () => {
   // messages answered, none due (the early units have both since they were back-filled, and would otherwise come
   // first in teaching order).
   const write = (opts) => page.evaluate(async ({ DAY, course, ui, theme, me, cards = {}, miss, intro, profile, forget = [], ext = {}, allDrills = false, fresh = '' }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const c = COURSES[course];
     const now = Date.now();
     const cs = { started: now - 60 * DAY, profile: profile || { ...c.defaultProfile }, cards: {}, intro: {}, units: {}, sk: {}, ext, miss: miss || {} };
@@ -128,7 +128,7 @@ const fakes = () => {
   // 2. What people say to you: heard (no text), recalled, then compared.
   for (const [ui, theme] of [['en', 'light'], ['he', 'dark']]) {
     const found0 = await page.evaluate(async () => {
-      const { COURSES } = await import('./js/courses.js');
+      const { COURSES } = await (await import('./js/courses.js')).loadAll();
       for (const c of Object.values(COURSES)) {
         if (c.script) continue;
         const it = c.items.find((i) => i.k === 'r');
@@ -199,7 +199,7 @@ const fakes = () => {
         // another sentence: say it right at once (its latency is kept)
         // (a grammar drill shows its cue and the sentence to change: the changed sentence is its target)
         const t = await page.evaluate(async (p) => {
-          const { COURSES } = await import('./js/courses.js');
+          const { COURSES } = await (await import('./js/courses.js')).loadAll();
           const body = document.querySelector('.s-body')?.innerText || '';
           // (answer-it: the question was heard; any of its listed replies is right)
           if (/Answer in Spanish/.test(p)) {
@@ -244,7 +244,7 @@ const fakes = () => {
 
   // 4. About me, gender f, Hebrew: the feminine prompt, and her own sentence (not the man's) to say.
   {
-    const item = await page.evaluate(async () => { const { COURSES } = await import('./js/courses.js'); const it = COURSES.pt.items.find((i) => i.hf && i.k !== 'r'); return it ? { id: it.id, hf: it.hf } : null; });
+    const item = await page.evaluate(async () => { const { COURSES } = await (await import('./js/courses.js')).loadAll(); const it = COURSES.pt.items.find((i) => i.hf && i.k !== 'r'); return it ? { id: it.id, hf: it.hf } : null; });
     if (item) {
       await setup({ course: 'pt', ui: 'he', me: { gender: 'f' }, intro: 12, cards: { [item.id + '|p']: { s: 3 } } });
       await open('session?mode=write');
@@ -273,7 +273,7 @@ const fakes = () => {
     await page.reload();
     await page.locator('#app > *').first().waitFor();
     const word = await page.evaluate(async () => {
-      const { COURSES } = await import('./js/courses.js');
+      const { COURSES } = await (await import('./js/courses.js')).loadAll();
       const { nextWords, laneOpen } = await import('./js/engine.js');
       const cs = JSON.parse(localStorage.getItem('daber.v1')).courses.es;
       const shut = { ...cs, intro: Object.fromEntries(Object.entries(cs.intro).slice(0, 20)) };
@@ -337,7 +337,7 @@ const fakes = () => {
   // 6. A transformation drill (B12), written: the sentence to start from and what to change; an answer that
   // changed nothing is told so, the unit's pattern is one tap away; a right one is graded.
   const fr = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const c = COURSES.fr;
     return { n9: c.units.findIndex((u) => u.id === 'fr09') + 1, all: c.units.length, drills: c.unitById.fr09.drillItems.map((d) => ({ id: d.id, from: d.from, t: d.t, cue: d.cue })), reply: c.unitById.fr09.reply };
   });
@@ -443,7 +443,7 @@ const fakes = () => {
   await setup({ course: 'es', intro: 3, me: { name: 'Noa' }, cards: { 'es02:como_te_llamas|c': { s: 2, reps: 4, due: Date.now() + 5 * DAY } } });
   await open('session?mode=qa');
   {
-    const replies = await page.evaluate(async () => { const { COURSES } = await import('./js/courses.js'); return Object.fromEntries(Object.entries(COURSES.es.replies).map(([q, l]) => [COURSES.es.byId[q].t, l.map((r) => r.t)])); });
+    const replies = await page.evaluate(async () => { const { COURSES } = await (await import('./js/courses.js')).loadAll(); return Object.fromEntries(Object.entries(COURSES.es.replies).map(([q, l]) => [COURSES.es.byId[q].t, l.map((r) => r.t)])); });
     let n = 0, named = false;
     for (let i = 0; i < 14; i++) {
       await page.locator('.s-body > *').first().waitFor();
@@ -592,7 +592,7 @@ const fakes = () => {
 
   // 13. A number drill: the digits typed again are the sentence started from — wrong, with that said.
   {
-    const n10 = await page.evaluate(async () => { const { COURSES } = await import('./js/courses.js'); return COURSES.fr.units.findIndex((u) => u.id === 'fr10') + 1; });
+    const n10 = await page.evaluate(async () => { const { COURSES } = await (await import('./js/courses.js')).loadAll(); return COURSES.fr.units.findIndex((u) => u.id === 'fr10') + 1; });
     for (const [ui, theme] of [['en', 'light'], ['he', 'dark']]) {
       await setup({ course: 'fr', ui, theme, intro: n10, allDrills: true, profile: { listen: 0, read: 0, speak: 2, write: 0 }, ext: { reply: { cards: {}, last: Date.now() } }, cards: { 'fr10:d:age_32|p': { s: 6, lapses: 0 } } });
       await open('session');
@@ -614,7 +614,7 @@ const fakes = () => {
   // 14. A drill said unchanged: a free second try that says so, then the same line — not "You said: … =
   // its meaning", as for another known phrase.
   {
-    const n9 = await page.evaluate(async () => { const { COURSES } = await import('./js/courses.js'); return COURSES.pt.units.findIndex((u) => u.id === 'pt09') + 1; });
+    const n9 = await page.evaluate(async () => { const { COURSES } = await (await import('./js/courses.js')).loadAll(); return COURSES.pt.units.findIndex((u) => u.id === 'pt09') + 1; });
     await setup({ course: 'pt', intro: n9, allDrills: true, profile: { listen: 0, read: 0, speak: 0, write: 2 }, ext: { reply: { cards: {}, last: Date.now() } }, cards: { 'pt09:d:pode_falar_devagar|p': { s: 6 } } });
     await open('session');
     if (!(await reach('.drill .mic, .drill ~ * .mic, .mic', 12)) || !(await page.locator('.drill').count())) errors.push('the spoken drill never came');

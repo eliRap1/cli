@@ -85,7 +85,7 @@ const fakes = ({ recorder = true, recogniser = null } = {}) => {
 // a little connected listening this week; the AI model left blank.
 async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 8 } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, course, units }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { dayKey } = await import('./js/srs.js');
     const now = Date.now();
     const c = COURSES[course];
@@ -134,7 +134,7 @@ async function toReveal(page, unit) {
 // No verdict may be asked before the line is on screen, and the line shown must be one of the part's.
 async function playPart(page, label, unit, who) {
   const mine = await page.evaluate(async ({ unit, who }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     return COURSES.es.unitById[unit].story.lines.filter((l) => l.who === who).map((l) => (l.st || l.t).replace(/\s+/g, ' ').trim());
   }, { unit, who });
   let shown = 0;
@@ -240,7 +240,7 @@ async function run(browser, { ui, theme }) {
   check(minutes(7).test(await card.locator('.tk-count').innerText()), `${L}: the Talk Listen card does not say this week's 7 minutes: ${(await card.innerText()).replace(/\n/g, ' | ')}`);
   // (the conversations heard 20 days ago are ready again: the card says which, by name)
   const due = await card.locator('.tk-due').innerText().catch(() => '');
-  const titles = await page.evaluate(async (ui) => (await import('./js/courses.js')).COURSES.es.units.slice(0, 8).filter((u) => u.story).map((u) => u.story.title[ui]), ui);
+  const titles = await page.evaluate(async (ui) => (await (await import('./js/courses.js')).loadAll()).COURSES.es.units.slice(0, 8).filter((u) => u.story).map((u) => u.story.title[ui]), ui);
   check(titles.some((x) => due.includes(x)), `${L}: the Talk card does not name what is ready to hear again: "${due}"`);
   check(!(await overflow(page)), `${L}: Talk scrolls sideways`);
   await shot(page, `${L}-talk`);
@@ -373,7 +373,7 @@ async function narrowHeaders(browser) {
     page.on('pageerror', (e) => errors.push(`360 ${ui} pageerror: ${e.message}`));
     await page.addInitScript(fakes, { recorder: true });
     await page.goto(base);
-    const ids = await page.evaluate(async () => Object.keys((await import('./js/courses.js')).COURSES));
+    const ids = await page.evaluate(async () => (await import('./js/courses.js')).CATALOGUE.map((c) => c.id));
     for (const course of ids) {
       await seed(page, { ui, course, units: 3 });
       await nav(page, '#/course');
@@ -396,7 +396,7 @@ async function brokenRecogniser(browser) {
   await page.addInitScript(fakes, { recorder: false, recogniser: 'network' });
   await page.goto(base);
   await seed(page, {});
-  const first = await page.evaluate(async () => { const l = (await import('./js/courses.js')).COURSES.es.unitById.es08.story.lines.find((x) => x.who === 'Ana'); return l.st || l.t; });
+  const first = await page.evaluate(async () => { const l = (await (await import('./js/courses.js')).loadAll()).COURSES.es.unitById.es08.story.lines.find((x) => x.who === 'Ana'); return l.st || l.t; });
   await nav(page, '#/story?unit=es08&role=Ana&from=talk');
   await page.locator('.s-foot .mic').waitFor();
   check(await page.locator('.s-foot .btn.good').count() === 0, 'broken recogniser: a verdict asked before the learner spoke');
@@ -442,7 +442,7 @@ async function noRecorder(browser) {
   // A conversation not heard yet, opened from Listen: met as a story (questions first), then back to Listen.
   await nav(page, '#/listen');
   await page.locator('.ls-list').waitFor();
-  const title = await page.evaluate(async () => (await import('./js/courses.js')).COURSES.es.unitById.es03.story.title.en);
+  const title = await page.evaluate(async () => (await (await import('./js/courses.js')).loadAll()).COURSES.es.unitById.es03.story.title.en);
   await page.locator('.ls-item', { hasText: title }).locator('.ls-btns .btn').first().click();
   await page.locator('.story').waitFor();
   check(/unit=es03&from=listen/.test(page.url()), `a conversation not heard yet opened from Listen as ${page.url()}`);

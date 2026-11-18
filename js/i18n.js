@@ -400,6 +400,12 @@ const S = {
   plNothing: ['Every unit has already been started, so there is nothing left to check here.', 'כבר התחלתם את כל היחידות, אז לא נשאר כאן מה לבדוק.'],
   courseCheck: ['Already know some of this? Check and skip', 'כבר יודעים חלק מזה? בדיקה ודילוג'],
   allAdded: ['You have already added every language.', 'כבר הוספתם את כל השפות.'],
+  // a course is downloaded the first time it is opened (js/courses.js loadCourse), and kept for offline use
+  loadingCourse: ['Loading the {lang} course…', 'טוענים את הקורס ב{lang}…'],
+  loadFailTitle: ['The {lang} course did not load', 'הקורס ב{lang} לא נטען'],
+  loadFailBody: ['A language is downloaded the first time you open it, and works offline after that. Connect to the internet and try again.', 'שפה יורדת בפעם הראשונה שפותחים אותה, ואחר כך היא עובדת גם בלי אינטרנט. התחברו לאינטרנט ונסו שוב.'],
+  loadFailOther: ['Or carry on with another of your languages:', 'או המשיכו בשפה אחרת שלכם:'],
+  tryAgain: ['Try again', 'לנסות שוב'],
 
   heardRetry: ['Heard: "{heard}". Try once more.', 'נשמע: "{heard}". נסו שוב.'],
   weekMin: ['{n} of {goal} min in 7 days', '{n} מתוך {goal} דק׳ ב-7 ימים'],

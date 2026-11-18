@@ -5,7 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildCourse, namesOf, gapWord, otherGender, clozeOf, registerOwn, COURSES } from '../js/courses.js';
+import { buildCourse, namesOf, gapWord, otherGender, clozeOf, registerOwn, COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { checkTyped, checkSpoken, answerForms, words } from '../js/grade.js';
 import { dictationLine } from '../js/checkpoint.js';
 import { gradeTurn, groupsOf } from '../js/scenes.js';

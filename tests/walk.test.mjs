@@ -9,7 +9,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import * as W from '../js/walk.js';
-import { buildCourse, COURSES } from '../js/courses.js';
+import { buildCourse, COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { cid } from '../js/engine.js';
 import { DAY, dayKey } from '../js/srs.js';
 import { state, sanitize, addTime, pace, todayMs, timeOf } from '../js/store.js';

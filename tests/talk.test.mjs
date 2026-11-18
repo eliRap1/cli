@@ -6,7 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import * as S from '../js/scenes.js';
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { Session, cid } from '../js/engine.js';
 import { DAY, dayStart } from '../js/srs.js';
 import { state, sanitize } from '../js/store.js';

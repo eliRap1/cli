@@ -378,7 +378,7 @@ export default {
     'it33:dove_si_compra_il_biglietto': ['it33:dal_tabaccaio', 'it10:non_lo_so', { t: 'Dal tabaccaio.', en: "At the tobacconist's.", he: 'אצל מוכר הטבק.' }],
     'it33:a_che_fermata_devo_scendere': ['it24:scenda_alla_prossima_fermata', { t: 'Alla prossima.', en: 'At the next one.', he: 'בתחנה הבאה.' }, { t: 'Alla stazione.', en: 'At the station.', he: 'בתחנת הרכבת.' }],
     'it33:quanto_dura_il_viaggio': ['it33:dura_circa_un_ora_e_mezza', { t: 'Circa due ore.', en: 'About two hours.', he: 'בערך שעתיים.' }, { t: 'Venti minuti.', en: 'Twenty minutes.', he: 'עשרים דקות.' }],
-    'it34:ho_una_prenotazione_a_nome_levi': ['it34:per_quante_notti', 'it34:mi_da_un_documento', { t: 'Sì, Levi… per tre notti.', en: 'Yes, Levi… for three nights.', he: 'כן, לוי… לשלושה לילות.' }],
+    'it34:ho_una_prenotazione_a_nome_levi': ['it34:per_quante_notti', 'it34:mi_da_un_documento', { t: 'Sì, Dani… per tre notti.', en: 'Yes, Dani… for three nights.', he: 'כן, דני… לשלושה לילות.' }],
     'it34:per_quante_notti': ['it34:per_tre_notti_fino_a_domenica', { t: 'Per due notti.', en: 'For two nights.', he: 'לשני לילות.' }, { t: 'Tre notti.', en: 'Three nights.', he: 'שלושה לילות.' }],
     'it34:mi_da_un_documento': ['it34:ecco_il_passaporto', 'it10:certo'],
     'it34:la_colazione_e_inclusa': ['it34:la_colazione_e_dalle_sette_alle_dieci', 'it01:si', 'it01:no', { t: 'Sì, è inclusa.', en: "Yes, it's included.", he: 'כן, היא כלולה.' }, { t: 'No, sono dieci euro.', en: "No, it's ten euros.", he: 'לא, זה עשרה אירו.' }],
@@ -528,7 +528,7 @@ export default {
         ['sono_dani', 'Sono Dani.', "I'm Dani.", 'אני דני.', { c: 'Sono', alt: ['Io sono Dani.'] }],
         ['mi_chiamo', 'Mi chiamo Dani.', 'My name is Dani.', 'קוראים לי דני.', { alt: ['Io mi chiamo Dani.'], c: 'chiamo', n: { en: 'ch = k: "mi kyamo". Literally "I call myself".', he: 'ch = ק: "מי קיאמו". מילולית "אני קורא לעצמי".' } }],
         ['come_ti_chiami', 'Come ti chiami?', "What's your name? (informal)", 'איך קוראים לך? (לא רשמי)', { c: 'chiami' }],
-        ['piacere', 'Piacere!', 'Nice to meet you.', 'נעים מאוד.', { alt: ['Molto piacere!', 'Piacere di conoscerti.'], n: { en: 'ce = "che": "pya-CHE-re". Literally "pleasure".', he: 'ce = צ׳ה: "פיאצ׳רה". מילולית "עונג".' } }],
+        ['piacere', 'Piacere!', 'Nice to meet you.', 'נעים מאוד.', { alt: ['Molto piacere!', 'Piacere di conoscerti.', 'Piacere di conoscerLa!'], n: { en: 'ce = "che": "pya-CHE-re". Literally "pleasure".', he: 'ce = צ׳ה: "פיאצ׳רה". מילולית "עונג".' } }],
         ['di_dove_sei', 'Di dove sei?', 'Where are you from? (informal)', 'מאיפה אתה? (לא רשמי)', { alt: ['Da dove vieni?'], c: 'sei', n: { en: 'Literally "of where are you?"', he: 'מילולית "של איפה אתה?"' } }],
         ['sono_di_tel_aviv', 'Sono di Tel Aviv.', "I'm from Tel Aviv.", 'אני מתל אביב.', { c: 'di', alt: ['Io sono di Tel Aviv.', 'Vengo da Tel Aviv.'] }],
         ['sei_di_qui', 'Sei di qui?', 'Are you from here? (informal)', 'אתה מכאן? (לא רשמי)', { c: 'Sei', alt: ['Sei di qua?'], n: { en: 'qu = "kw": "kwi".', he: 'qu = קו: "קווי".' } }],
@@ -586,7 +586,7 @@ export default {
         he: 'כששואלים מה שלומך, באיטלקית משתמשים ב-[[stare]] ולא ב-[[essere]]: [[sto]], [[stai]], [[sta]] — [[Come stai?]] [[Sto bene]].\nלמצב כמו עייף או שמח חוזרים ל-[[sono]]: [[Sono stanco]].\nגבר אומר [[stanco]], [[contento]]; אישה אומרת [[stanca]], [[contenta]].',
       },
       items: [
-        ['come_stai', 'Come stai?', 'How are you? (informal)', 'מה שלומך? (לא רשמי)', { c: 'stai' }],
+        ['come_stai', 'Come stai?', 'How are you? (informal)', 'מה שלומך? (לא רשמי)', { c: 'stai', alt: ['Tu come stai?'] }],
         ['sto_bene', 'Sto bene.', "I'm fine.", 'אני בסדר.', { c: 'Sto', alt: ['Io sto bene.'] }],
         ['molto_bene', 'Molto bene, grazie.', 'Very well, thanks.', 'טוב מאוד, תודה.', { c: 'Molto', alt: ['Benissimo, grazie.'] }],
         ['e_tu', 'E tu?', 'And you? (informal)', 'ואתה? (לא רשמי)'],
@@ -797,7 +797,7 @@ export default {
     },
     {
       id: 'it07',
-      title: { en: 'I speak, I understand', he: 'אני מדבר, אני מבין' },
+      title: { en: 'I speak, I understand', he: 'אני מדבר/ת, אני מבין/ה' },
       topic: 'repair',
       pattern: {
         en: 'Verbs in [[-are]]: drop [[-are]] and add [[-o]] (I), [[-i]] (you), [[-a]] (he / she). [[parlare]]: [[parlo]], [[parli]], [[parla]].\n[[capire]] (to understand) is an [[-ire]] verb: [[capisco]], [[capisci]]. [[sc]] is "sk" before [[o]] but "sh" before [[i]]: "kapisko", "kapishi".\n[[non]] goes before the verb, as in the lifesaver [[Non capisco]].',

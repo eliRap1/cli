@@ -9,7 +9,7 @@
 import { h, icon, tl, leave, go, toast } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, addTime } from '../store.js';
-import { COURSES } from '../courses.js';
+import { COURSES, courseInfo } from '../courses.js';
 import { registerRoute } from '../registry.js';
 import { speak, stopSpeaking, canRecognize, recognize } from '../tts.js';
 import { checkSpoken } from '../grade.js';
@@ -392,7 +392,9 @@ function runView({ id = '', ladder = '' } = {}) {
 // and nothing here claims more than the usual way (ROADMAP §D: to be verified on real devices).
 function phoneView() {
   const course = COURSES[state.course];
-  const ru = course.script ? course : COURSES.ru;
+  // (the Russian course's language, from the catalogue: this page needs nothing else of it, even when another
+  // course is on screen and Russian is not loaded)
+  const ru = course.script ? course : courseInfo('ru');
   const steps = (keys) => h('ol.rd-steps', keys.map((k) => h('li', t(k))));
   const check = h('p.rd-check', icon('info', 18), h('span', t('rdPhoneCheck')));
   const sys = !!state.settings.sysKb;

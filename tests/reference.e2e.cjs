@@ -43,7 +43,7 @@ const fakes = () => {
 // finished; misses: [[cardId, input, daysAgo, ex]]; lapses: { cardId: n }.
 async function seed(page, { ui = 'en', theme = 'light', course = 'es', units = 12, extra = [], misses = [], lapses = {}, audio = true, sysKb = false } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, course, units, extra, misses, lapses, audio, sysKb }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const c = COURSES[course];
     const now = Date.now();
     const cs = { started: now - 60 * DAY, profile: { ...c.defaultProfile }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: {}, miss: {} };
@@ -235,7 +235,7 @@ async function english(browser) {
   await page.locator('.rf-seg button', { hasText: 'Phrasebook' }).click();
   check(/#\/course\?tab=phrases$/.test(page.url()), 'phrasebook address: ' + page.url());
   const pb = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { topicName } = await import('./js/views/reference.js');
     const c = COURSES.es, s = JSON.parse(localStorage.getItem('daber.v1')).courses.es;
     const metIn = (u) => u.items.filter((it) => s.intro[it.id]).length;
@@ -264,7 +264,7 @@ async function english(browser) {
 
   // Grammar: every unit's pattern, opened on a tap
   await page.locator('.rf-seg button', { hasText: 'Grammar' }).click();
-  const nUnits = await page.evaluate(async () => (await import('./js/courses.js')).COURSES.es.units.length);
+  const nUnits = await page.evaluate(async () => (await (await import('./js/courses.js')).loadAll()).COURSES.es.units.length);
   check(await page.locator('.rf-grammar').count() === nUnits, `grammar lists ${await page.locator('.rf-grammar').count()} of ${nUnits} units`);
   await page.locator('.rf-grammar summary').first().click();
   await page.locator('.rf-grammar[open] .rf-pattern p').first().waitFor({ timeout: 3000 }).catch(() => {});
@@ -305,7 +305,7 @@ async function english(browser) {
   // weak spots: missed in 30 days, or lapsed twice
   const weak = await page.evaluate(async () => {
     const E = await import('./js/engine.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const s = JSON.parse(localStorage.getItem('daber.v1'));
     return { n: E.drillCount(COURSES.es, s.courses.es, 'weak', {}), ids: E.weakCards(COURSES.es, s.courses.es, Date.now(), {}).map((x) => x.id) };
   });
@@ -380,7 +380,7 @@ async function russian(browser) {
   // Items from the course data, up to unit 22: one with a comma the check asks for (unit 16 on), one with не and a
   // verb that the rule of unit 22 keeps apart.
   const pick = await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const R = await import('./js/search.js');
     const { boundarySlips } = await import('./js/slips.js');
     const ru = COURSES.ru, n = ru.unitById.ru22.index + 1;
@@ -423,7 +423,7 @@ async function russian(browser) {
   await shot(page, 'ru1-comma');
   await nav(page, '#/');
   const ne = await answer(pick.ne, pick.joined);
-  const rule = await page.evaluate(async () => (await import('./js/courses.js')).COURSES.ru.slips.ru22.he);
+  const rule = await page.evaluate(async () => (await (await import('./js/courses.js')).loadAll()).COURSES.ru.slips.ru22.he);
   const plain = (s) => s.replace(/\[\[|\]\]/g, '').replace(/́/g, '').slice(0, 12);
   check(/bad/.test(ne.cls) && ne.why.some((x) => x.replace(/́/g, '').includes(plain(rule))), 'words run together: ' + JSON.stringify(ne) + ' / ' + plain(rule));
   check(ne.why.length === new Set(ne.why).size, 'a rule shown twice: ' + JSON.stringify(ne.why));

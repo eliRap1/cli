@@ -204,6 +204,8 @@ html:has(body.bare) { scroll-padding-bottom: 0; }
 .splash-name { font-weight: 750; font-size: var(--t-xl); color: var(--ink); letter-spacing: -.015em; }
 .splash-wait { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font-size: var(--t-md); }
 #app:not(:empty) ~ .splash { display: none; }
+/* (empty while the app or a course loads: the splash takes the screen, not the space under an empty #app) */
+#app:empty { min-height: 0; padding-bottom: 0; }
 
 #app {
   max-width: var(--col); margin: 0 auto;

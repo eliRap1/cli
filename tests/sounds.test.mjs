@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 
 import * as S from '../js/sounds.js';
 import * as R from '../js/record.js';
-import { COURSES } from '../js/courses.js';
+import { COURSES, loadAll } from '../js/courses.js';
+// (every course, loaded before the tests: js/courses.js loads a course only when it is needed)
+await loadAll();
 import { Session } from '../js/engine.js';
 import { sanitize } from '../js/store.js';
 import { STRINGS } from '../js/i18n.js';

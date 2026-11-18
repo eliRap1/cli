@@ -6,7 +6,7 @@ import { h, mark, go, refresh, leave } from '../ui.js';
 import { t } from '../i18n.js';
 import { state, save, courseState, keepData } from '../store.js';
 import { profileEditor, coursePicker, segmented } from './parts.js';
-import { COURSES } from '../courses.js';
+import { COURSES, CATALOGUE, loadCourse } from '../courses.js';
 import { placementList } from './placement.js';
 import { applyPlacement } from '../engine.js';
 import { setGoal, tracksOf, goalsFor } from '../kit.js';
@@ -94,14 +94,40 @@ export function onboardingView({ add = false } = {}) {
   }
 
   function stepCourse() {
-    if (add && Object.keys(COURSES).every((id) => state.courses[id])) {
+    if (add && CATALOGUE.every((c) => state.courses[c.id])) {
       return page(h('h1', t('allAdded')), h('button.btn.primary', { type: 'button', onclick: () => leave('') }, t('back')));
     }
     page(
       h('div.ob-bar', steps(0), add ? h('button.btn.link.back', { type: 'button', onclick: () => leave('') }, t('cancel')) : null),
       h('h1', t('obWhich')),
       h('p.lead', t('obWhichSub')),
-      coursePicker((c) => { course = c; stepProfile(); }, add ? Object.keys(state.courses) : []));
+      coursePicker(pick, add ? Object.keys(state.courses) : []),
+      loadNote);
+  }
+  // The picked course is loaded here (js/courses.js loadCourse: its files only, the first time); the next steps
+  // need all of it (the profile it suggests, the placement check, its goals and tracks). A slow load says so
+  // under the list; a failed one (offline) says why, and the list stays for another try.
+  const loadNote = h('p.hint.ob-load', { role: 'status' });
+  let picking = null;
+  function pick(c, btn) {
+    if (picking) return;
+    picking = c.id;
+    const list = btn?.closest('.picker');
+    list?.setAttribute('aria-busy', 'true');
+    const lang = c.name[state.ui];
+    const slow = setTimeout(() => { loadNote.textContent = t('loadingCourse', { lang }); }, 200);
+    const end = () => { clearTimeout(slow); picking = null; list?.removeAttribute('aria-busy'); };
+    loadCourse(c.id).then((full) => {
+      end();
+      loadNote.textContent = '';
+      // (unless the learner went elsewhere meanwhile)
+      if (btn && !btn.isConnected) return;
+      course = full;
+      stepProfile();
+    }, () => {
+      end();
+      loadNote.textContent = `${t('loadFailTitle', { lang })}. ${t('loadFailBody')}`;
+    });
   }
 
   function stepProfile() {

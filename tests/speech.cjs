@@ -47,7 +47,7 @@ const fakes = () => {
   await page.addInitScript(fakes);
   await page.goto(base);
   await page.evaluate(async (DAY) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const now = Date.now();
     const c = COURSES.es;
     const cs = { started: now - 30 * DAY, profile: { ...c.defaultProfile, listen: 0, read: 0, speak: 0, write: 0 }, cards: {}, intro: {}, units: {}, sk: {} };
@@ -66,8 +66,8 @@ const fakes = () => {
   await page.locator('.page').first().waitFor();
 
   const shot = (n) => (OUT ? page.screenshot({ path: `${OUT}/${n}.png`, animations: 'disabled' }) : null);
-  const itemByT = (t) => page.evaluate(async (t) => { const { COURSES } = await import('./js/courses.js'); const c = COURSES.es; const it = c.items.find((i) => i.t === t); return it ? { id: it.id, t: it.t, replies: (c.replies[it.id] || []).map((r) => r.t) } : null; }, t);
-  const itemByMeaning = (txt) => page.evaluate(async (txt) => { const { COURSES } = await import('./js/courses.js'); const m = COURSES.es.items.filter((i) => txt.includes(i.en)).sort((a, b) => b.en.length - a.en.length)[0]; return m ? m.t : null; }, txt);
+  const itemByT = (t) => page.evaluate(async (t) => { const { COURSES } = await (await import('./js/courses.js')).loadAll(); const c = COURSES.es; const it = c.items.find((i) => i.t === t); return it ? { id: it.id, t: it.t, replies: (c.replies[it.id] || []).map((r) => r.t) } : null; }, t);
+  const itemByMeaning = (txt) => page.evaluate(async (txt) => { const { COURSES } = await (await import('./js/courses.js')).loadAll(); const m = COURSES.es.items.filter((i) => txt.includes(i.en)).sort((a, b) => b.en.length - a.en.length)[0]; return m ? m.t : null; }, txt);
 
   // 1. Listening drill until a heard question comes up; answer it aloud with a known reply.
   await page.goto(base + '#/session?mode=listen');
@@ -158,7 +158,7 @@ const fakes = () => {
   if (!slowSeen) errors.push('never reached a slow speaking check');
 
   // 3. Role-play of a learned unit's conversation.
-  const story = await page.evaluate(async () => { const { COURSES } = await import('./js/courses.js'); const s = COURSES.es.unitById.es03.story; return s && { lines: s.lines.map((l) => ({ who: l.who, t: l.t })), q: s.questions.length }; });
+  const story = await page.evaluate(async () => { const { COURSES } = await (await import('./js/courses.js')).loadAll(); const s = COURSES.es.unitById.es03.story; return s && { lines: s.lines.map((l) => ({ who: l.who, t: l.t })), q: s.questions.length }; });
   await page.goto(base + '#/');
   await page.evaluate(() => { location.hash = '#/story?unit=es03'; });
   await page.locator('.card.story').waitFor();
@@ -210,7 +210,7 @@ const fakes = () => {
   // 4. Conversation lines as speaking steps (they once crashed the session): a speaking drill with
   //    every released line due draws the microphone for each.
   await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const st = JSON.parse(localStorage.getItem('daber.v1'));
     const now = Date.now();
     for (const id of Object.keys(st.courses.es.cards)) st.courses.es.cards[id].due = now + 20 * 864e5;

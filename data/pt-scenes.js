@@ -69,7 +69,160 @@ const HOTEL_DIGITS = 'dois, cinco, quatro, oito, três, nove, sete, zero';
 const HOTEL_PHONE = [`O telefone do hotel é ${HOTEL_DIGITS}.`, `O número do hotel é ${HOTEL_DIGITS}.`, `O telefone é ${HOTEL_DIGITS}.`, `Meu telefone é ${HOTEL_DIGITS}.`,
   `O hotel é ${HOTEL_DIGITS}.`, `${cap(HOTEL_DIGITS)}.`, `É ${HOTEL_DIGITS}.`, 'O telefone do hotel é 2548 3970.', 'O telefone do hotel é vinte e cinco, quarenta e oito, trinta e nove, setenta.'];
 
+// pt-festa: how you are — the asking back ("e você?") with it, or not: she answers what was asked. Men say
+// obrigado and cansado, women obrigada and cansada: both are listed, and the models keep to words that do not
+// change. (The grader takes a greeting before an answer, and an "e você?" or a thanks after it: none listed here.)
+const HOW = both(['Tudo bem', 'Tudo bom', 'Tudo ótimo', 'Tudo certo', 'Tudo', 'Estou bem', 'Eu estou bem', 'Bem', 'Muito bem', 'Tudo bem, tudo ótimo', 'Mais ou menos',
+  'Estou cansado', 'Estou cansada', 'Estou muito cansado', 'Estou muito cansada', 'Estou feliz', 'Estou muito feliz']);
+const HOW_BACK = HOW.flatMap((x) => [`${x}, e você?`, `${x}, obrigado. E você?`, `${x}, obrigada. E você?`, `${x}. E você, tudo bem?`, `${x}. E você, como está?`, `${x}. E você, como vai?`,
+  `${x}. Como você está?`]);
+const HOW_ONLY = HOW.map((x) => `${x}!`);
+// …her name: the learner's own (Dani stands for it), with or without "nice to meet you" — o Dani for a man, a Dani
+// for a woman.
+const MY_NAME = ['Eu sou Dani.', 'Sou Dani.', 'Meu nome é Dani.', 'O meu nome é Dani.', 'Me chamo Dani.', 'Eu me chamo Dani.', 'Eu sou o Dani.', 'Eu sou a Dani.', 'Sou o Dani.', 'Sou a Dani.', 'Dani.'];
+const PRAZER = ['Prazer!', 'Muito prazer!', 'Prazer em te conhecer!', 'Prazer em conhecer você!'];
+const NAME_PRAZER = [...new Set([...lead(['', 'Oi, Bia! ', 'Prazer, Bia! ', ...PRAZER.map((p) => p + ' ')], MY_NAME), ...MY_NAME.flatMap((n) => PRAZER.map((p) => `${n} ${p}`)),
+  'Dani, prazer!', 'Dani. Muito prazer!'])];
+// …where from: the learner's own place (Israel and Tel Aviv stand for it), with or without "and you?" after it.
+const FROM = lead(['', 'Prazer! '], ['Não, não sou daqui. Sou de Israel.', 'Não sou daqui, sou de Israel.', 'Não, eu não sou daqui. Eu sou de Israel.', 'Não, sou de Israel.', 'Sou de Israel.',
+  'Eu sou de Israel.', 'Não, de Israel.', 'De Israel.', 'Não, não sou daqui. Sou de Tel Aviv.', 'Não, sou de Tel Aviv.', 'Sou de Tel Aviv.', 'De Tel Aviv.', 'Sou de Tel Aviv, em Israel.',
+  'Não, eu moro em Israel.', 'Não, não sou. Sou de Israel.']);
+const FROM_BACK = FROM.flatMap((x) => [`${x} E você?`, `${x} E você, é daqui?`, `${x} E você, é de onde?`, `${x} Você é daqui?`]);
+const NOT_HERE = ['Não, não sou daqui.', 'Não sou daqui.', 'Eu não sou daqui.', 'Não, eu não sou daqui.', 'Não.', 'Não sou.', 'Não, não sou.', 'Não, eu não sou.'];
+
+// pt-rua: thanks, as men and women say them, and to anyone (Valeu!).
+const THANK = ['Obrigado!', 'Obrigada!', 'Muito obrigado!', 'Muito obrigada!', 'Valeu!'];
+// …asking where the beach is: with "excuse me" or a thanks in front, or nothing.
+const WHERE_BEACH = lead(['', 'Com licença, ', 'Licença, ', 'Por favor, ', 'Obrigado! ', 'Obrigada! ', 'Valeu! '],
+  ['Onde fica a praia?', 'Onde é a praia?', 'Onde está a praia?', 'Cadê a praia?', 'A praia, por favor?', 'Onde fica a praia, por favor?', 'Você sabe onde fica a praia?', 'A praia fica perto daqui?',
+    'A praia é perto daqui?', 'A praia fica onde?']);
+
 export default [
+  {
+    id: 'pt-festa',
+    // (open after pt02, pt03 and pt31 — teaching position 4, the first Portuguese scene: how are you, names,
+    // where you are from, sorry and goodbyes, all said with those units' words. She also asks what you do, fast: no
+    // job is taught before pt13, so the learner gets through it with the lifesavers of pt01 and pt02 — Não entendo,
+    // Fala mais devagar, Você fala inglês? The models say nothing that changes with the learner's gender; the
+    // answers that do — obrigado / obrigada, cansado / cansada, o Dani / a Dani — are listed in both forms)
+    unlock: ['pt02', 'pt03', 'pt31'],
+    title: { en: 'At a party', he: 'במסיבה' },
+    role: { en: 'A party at your friend Pedro’s in São Paulo. You do not know anyone yet — and a young woman comes over to say hello.', he: 'מסיבה אצל פדרו, החבר שלכם, בסאו פאולו. אתם עוד לא מכירים אף אחד — ובחורה צעירה ניגשת להגיד שלום.' },
+    turns: [
+      {
+        app: ['Oi! Tudo bem?', 'Oi, boa noite! Tudo bem?'],
+        task: { en: 'Say how you are, and ask how she is.', he: 'אמרו מה שלומכם, ושאלו מה שלומה.' },
+        accept: [
+          { t: 'Tudo bem! E você?', alt: HOW_BACK },
+          // (how you are, without asking back: she does not answer what was not asked)
+          { t: 'Tudo bem!', alt: HOW_ONLY },
+        ],
+        // asked back: she answers first
+        next: { 0: 2 },
+        model: 'Tudo bem! E você?',
+      },
+      {
+        app: ['Eu sou a Bia. E você, qual é o seu nome?', 'Meu nome é Bia. E o seu?'],
+        task: { en: 'Tell her your name — and that you are glad to meet her.', he: 'אמרו לה איך קוראים לכם — ושנעים לכם להכיר.' },
+        accept: [
+          { slot: 'name', t: 'Eu sou Dani. Prazer!', alt: NAME_PRAZER },
+          'pt02:meu_nome',
+          'pt02:eu_sou',
+        ],
+        next: { 0: 3, 1: 3, 2: 3 },
+        model: 'Eu sou Dani. Prazer!',
+      },
+      {
+        app: ['Tudo ótimo, obrigada! Eu sou a Bia. E você, qual é o seu nome?', 'Tudo bem, obrigada! Meu nome é Bia. E o seu?'],
+        task: { en: 'Tell her your name — and that you are glad to meet her.', he: 'אמרו לה איך קוראים לכם — ושנעים לכם להכיר.' },
+        accept: [
+          { slot: 'name', t: 'Eu sou Dani. Prazer!', alt: NAME_PRAZER },
+          'pt02:meu_nome',
+          'pt02:eu_sou',
+        ],
+        model: 'Eu sou Dani. Prazer!',
+      },
+      {
+        app: ['Prazer! Você é daqui?', 'Muito prazer! E você, é daqui?'],
+        task: { en: 'Say you are not from here, and where you are from.', he: 'אמרו שאתם לא מכאן, ומאיפה אתם.' },
+        accept: [
+          // (where from, and "and you?": she answers it at once — a text group: a slot would also take a place said
+          // bare, which is the next group's; the learner's own place still stands in for Israel and Tel Aviv)
+          { t: 'Não sou daqui, sou de Israel. E você?', alt: FROM_BACK },
+          { slot: 'place', t: 'Não sou daqui, sou de Israel.', alt: FROM },
+          // (not from here, and no more: she asks where from)
+          'pt02:nao_sou_daqui',
+          { t: 'Não, não sou daqui.', alt: NOT_HERE },
+        ],
+        next: { 0: 6, 1: 5, 2: 4, 3: 4 },
+        model: 'Não sou daqui, sou de Israel.',
+      },
+      {
+        app: ['Ah, não? De onde você é?', 'Não? E você é de onde?'],
+        task: { en: 'Say where you are from.', he: 'אמרו מאיפה אתם.' },
+        accept: [
+          { t: 'Sou de Israel. E você?', alt: FROM_BACK },
+          { slot: 'place', t: 'Sou de Israel.', alt: FROM },
+          'pt02:sou_de_israel',
+        ],
+        next: { 0: 6, 1: 5, 2: 5 },
+        model: 'Sou de Israel.',
+      },
+      {
+        app: ['Ah, que legal!', 'Ah, legal!'],
+        task: { en: 'Ask her where she is from.', he: 'שאלו אותה מאיפה היא.' },
+        accept: [
+          'pt02:de_onde',
+          'pt02:voce_e_daqui',
+          { t: 'E você, é de onde?', alt: lead(['', 'Obrigado! ', 'Obrigada! ', 'Valeu! ', 'Sim! '], ['E você?', 'E você, é de onde?', 'E você? De onde você é?', 'E você, de onde você é?', 'E você é de onde?',
+            'E você, é daqui?', 'E você? Você é daqui?', 'E você é daqui?', 'De onde você é?', 'Você é de onde?', 'Você é daqui?', 'E você, é brasileira?', 'Você é brasileira?',
+            'E você, é de São Paulo?', 'Você é de São Paulo?']) },
+        ],
+        model: 'E você, é de onde?',
+      },
+      {
+        // said fast, with words the learner has not met (trabalha, estuda — and mesmo): what do you do?
+        app: ['Eu sou daqui, de São Paulo. E você, trabalha? Estuda?', 'Eu? Sou daqui mesmo, de São Paulo. E você? Trabalha? Estuda?'],
+        task: { en: 'That went by fast. Say you do not understand, and ask her to speak more slowly.', he: 'זה עבר מהר. אמרו שאתם לא מבינים, ובקשו שתדבר לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Desculpa, não entendo. Fala mais devagar, por favor.', alt: lead(['', 'Desculpa, ', 'Desculpa! ', 'Ah, desculpa… '], ['Não entendo. Fala mais devagar, por favor.', 'Não entendo. Mais devagar, por favor.',
+            'Eu não entendo. Fala mais devagar, por favor.', 'Não estou entendendo. Fala mais devagar, por favor.', 'Não entendo.', 'Eu não entendo.', 'Não estou entendendo.',
+            'Fala mais devagar, por favor.', 'Fale mais devagar, por favor.', 'Mais devagar, por favor.', 'Fala mais devagar.', 'Mais devagar.', 'Não entendi.',
+            'Não entendi. Fala mais devagar, por favor.', 'Pode falar mais devagar?', 'Pode repetir, por favor?', 'Como?']).concat(['Desculpa?', 'Oi?', 'Desculpa, como?']) },
+          'pt01:sos_nao_entendo',
+          'pt01:sos_fala_devagar',
+        ],
+        model: 'Não entendo. Fala mais devagar, por favor.',
+      },
+      {
+        app: ['Você… trabalha? Estuda?', 'E você… trabalha? Estuda?'],
+        task: { en: 'She is asking what you do — and you cannot say that in Portuguese yet. Say sorry, and ask whether she speaks English.', he: 'היא שואלת במה אתם עוסקים — ואת זה אתם עוד לא יודעים להגיד בפורטוגזית. אמרו סליחה, ושאלו אם היא מדברת אנגלית.' },
+        accept: [
+          'pt31:com_licenca_fala_ingles',
+          'pt02:sos_fala_ingles',
+          { t: 'Desculpa, você fala inglês?', alt: lead(['', 'Desculpa, ', 'Desculpa! ', 'Desculpe, ', 'Me desculpa, ', 'Ah, desculpa… ', 'Desculpa, não entendo. ', 'Não entendo. ',
+            'Não entendo, desculpa. ', 'Desculpa, eu não entendo. '], ['Você fala inglês?', 'Fala inglês?']) },
+        ],
+        model: 'Desculpa, você fala inglês?',
+      },
+      {
+        app: ['Falo, sim! Ih… o Pedro tá me chamando. Desculpa! Até mais!', 'Um pouquinho! Ah, desculpa… é o Pedro. Tchau, até mais!'],
+        task: { en: 'Pedro is calling her over. Say goodbye — and that it was nice to meet her.', he: 'פדרו קורא לה. היפרדו ממנה, ואמרו לה שהיה נעים להכיר.' },
+        accept: [
+          { t: 'Prazer! Tchau, até mais!', alt: lead(['', 'Tá bom! ', 'Tudo bem! ', 'Beleza! ', 'Ah, tá! ', 'Não foi nada! ', 'Imagina! '], ['Prazer! Tchau, até mais!', 'Prazer! Tchau!', 'Prazer! Até mais!',
+            'Muito prazer! Tchau!', 'Muito prazer! Até mais!', 'Prazer, Bia! Tchau!', 'Prazer, Bia! Até mais!', 'Prazer em te conhecer! Tchau!', 'Prazer em conhecer você! Até mais!',
+            'Tchau, prazer!', 'Tchau, Bia! Prazer!', 'Tchau, Bia! Muito prazer!', 'Tchau, até mais!', 'Até mais, tchau!', 'Tchau, Bia! Até mais!', 'Até mais!', 'Até mais, Bia!',
+            'Tchau!', 'Tchau, Bia!', 'Tchau, tchau!', 'Até logo!', 'Tchau, até logo!', 'Tchau, boa noite!', 'Boa noite! Até mais!', 'Até mais! Boa noite!']) },
+          'pt31:tchau_ate_mais',
+          'pt02:prazer',
+          'pt01:tchau',
+          'pt10:ate_logo',
+        ],
+        model: 'Prazer! Tchau, até mais!',
+      },
+    ],
+  },
   {
     id: 'pt-lanchonete',
     // (open after pt04 and pt06, as fr-cafe is, and the greetings and thanks of pt31: every model is said with what
@@ -195,6 +348,107 @@ export default [
           'pt01:tchau',
           'pt01:obrigado',
           'pt01:obrigada',
+        ],
+        model: 'Valeu! Tchau!',
+      },
+    ],
+  },
+  {
+    id: 'pt-rua',
+    // (open after pt08 and pt31 — teaching position 9: Com licença, Desculpa, foi sem querer and Valeu (pt31), Onde
+    // fica…? and Fica perto daqui? (pt08), and the lifesavers of pt01 for the fast line. Everyone is a stranger of
+    // the learner's age or so: você, or no "you" at all, as Brazilians say it in the street. A bare "Desculpa!" to
+    // get past and a bare "Com licença!" after bumping into someone are the two mix-ups pt31 warns about: not taken)
+    unlock: ['pt08', 'pt31'],
+    title: { en: 'Excuse me!', he: 'סליחה!' },
+    role: { en: 'A busy morning in Rio, and you are out on your own. Everyone you meet is a stranger.', he: 'בוקר עמוס בריו, ואתם מסתובבים לבד. כל מי שאתם פוגשים זר לכם.' },
+    turns: [
+      {
+        // a man on the phone, at the top of the stairs out of the metro (alô: the phone's hello)
+        app: ['Alô? Oi, Ana! Tudo bem? Tô aqui, tô aqui…', 'Alô? Oi, Pedro! Tudo ótimo… Sim, sim, tô aqui…'],
+        task: { en: 'A man talking on his phone is standing right in your way, at the top of the metro stairs. Ask to get past.', he: 'גבר שמדבר בטלפון עומד לכם בדיוק בדרך, בראש המדרגות של המטרו. בקשו לעבור.' },
+        accept: [
+          'pt10:com_licenca',
+          { t: 'Com licença!', alt: lead(['', 'Desculpa, ', 'Oi, ', 'Ô, '], ['Com licença!', 'Licença!', 'Com licença, por favor.', 'Licença, por favor.', 'Com licença, moço.', 'Licença, moço!'])
+            .concat(['Com licença, desculpa.', 'Moço, com licença!', 'Por favor, com licença.', 'Com licença, com licença!']) },
+        ],
+        model: 'Com licença!',
+      },
+      {
+        app: ['Ah, desculpa! Pode passar.', 'Opa! Desculpa, pode passar.'],
+        task: { en: 'He steps aside. Thank him.', he: 'הוא זז הצידה. הודו לו.' },
+        accept: [
+          'pt01:obrigado',
+          'pt01:obrigada',
+          'pt31:valeu',
+          'pt31:muito_obrigado',
+          'pt31:muito_obrigada',
+          'pt31:beleza_valeu',
+          { t: 'Valeu!', alt: lead(['', 'Tudo bem! ', 'Tudo bem, ', 'Não foi nada! ', 'Imagina! ', 'Beleza! '], THANK) },
+          // (answering his sorry, and no more: as natural, and as polite)
+          { t: 'Não foi nada!', alt: ['Tudo bem!', 'Imagina!', 'Não foi nada, não.', 'Tudo bem, não foi nada.', 'Imagina, tudo bem!', 'Beleza!'] },
+        ],
+        model: 'Valeu!',
+      },
+      {
+        app: ['Ai! Cuidado!', 'Ai! Ei, cuidado!'],
+        task: { en: 'You walk on, looking at your phone, and bump into a woman. Say sorry — you did not mean to.', he: 'אתם ממשיכים ללכת עם העיניים בטלפון, ונתקלים באישה. אמרו סליחה — לא התכוונתם.' },
+        accept: [
+          'pt31:desculpa_foi_sem_querer',
+          'pt10:desculpa',
+          'pt31:foi_mal',
+          { t: 'Desculpa!', alt: lead(['', 'Ai, ', 'Ai! ', 'Nossa, ', 'Opa, '], ['Desculpa!', 'Desculpa, desculpa!', 'Desculpe!', 'Me desculpa!', 'Me desculpe!', 'Desculpa, foi mal!', 'Foi mal, desculpa!',
+            'Desculpa, foi sem querer.', 'Foi sem querer!', 'Foi sem querer, desculpa!', 'Desculpa! Tudo bem?', 'Desculpa, tudo bem?', 'Desculpa, foi sem querer! Tudo bem?', 'Perdão!', 'Desculpa, perdão!']) },
+        ],
+        model: 'Desculpa, foi sem querer!',
+      },
+      {
+        app: ['Não foi nada, tudo bem.', 'Tudo bem, tudo bem. Não foi nada.'],
+        task: { en: 'She is fine. You are a little lost: ask her where the beach is.', he: 'היא בסדר. אתם קצת אבודים: שאלו אותה איפה החוף.' },
+        accept: [
+          { t: 'Com licença, onde fica a praia?', alt: WHERE_BEACH },
+        ],
+        model: 'Com licença, onde fica a praia?',
+      },
+      {
+        // said fast, with words the learner has not met (fácil, depois, vira)
+        app: ['A praia? É fácil: segue em frente e depois à direita!', 'A praia? Segue em frente e depois vira à esquerda, tá?'],
+        task: { en: 'That went by fast. Ask her to say it again, more slowly.', he: 'זה עבר מהר. בקשו שתגיד את זה שוב, לאט יותר.' },
+        repair: true,
+        accept: [
+          { t: 'Mais devagar, por favor.', alt: lead(['', 'Desculpa, ', 'Desculpa! ', 'Desculpa, não entendo. ', 'Não entendo. '], ['Mais devagar, por favor.', 'Fala mais devagar, por favor.', 'Fale mais devagar, por favor.',
+            'Mais devagar.', 'Fala mais devagar.', 'Pode falar mais devagar?', 'Pode falar mais devagar, por favor?', 'Pode repetir?', 'Pode repetir, por favor?', 'Pode repetir mais devagar?',
+            'Mais uma vez, por favor.', 'De novo, por favor.', 'Como?', 'A praia? Mais devagar, por favor.'])
+            .concat(['Desculpa, não entendo.', 'Não entendo.', 'Eu não entendo.', 'Não estou entendendo.', 'Desculpa?', 'Não entendi.', 'Desculpa, não entendi.']) },
+          'pt01:sos_fala_devagar',
+          'pt07:mais_devagar',
+          'pt01:sos_nao_entendo',
+        ],
+        model: 'Mais devagar, por favor.',
+      },
+      {
+        app: ['Segue em frente… e depois à direita.', 'Segue em frente… e depois à esquerda.'],
+        task: { en: 'Now you have it. Ask her whether it is near.', he: 'עכשיו הבנתם. שאלו אותה אם זה קרוב.' },
+        accept: [
+          'pt08:fica_perto',
+          { t: 'Fica perto daqui?', alt: lead(['', 'Tá. ', 'Tá bom. ', 'Obrigado! ', 'Obrigada! ', 'Valeu! ', 'Em frente e à direita? ', 'Em frente e à esquerda? ', 'À direita? ', 'À esquerda? ', 'Entendi! ', 'Ah, tá! '],
+            ['Fica perto daqui?', 'Fica perto?', 'É perto?', 'É perto daqui?', 'A praia fica perto daqui?', 'A praia fica perto?', 'A praia é perto?', 'A praia é perto daqui?', 'É longe?', 'Fica longe?', 'É longe daqui?']) },
+        ],
+        model: 'Fica perto daqui?',
+      },
+      {
+        app: ['Fica, sim! Pertinho daqui.', 'Fica, fica! É pertinho.'],
+        task: { en: 'It is close. Thank her, and say goodbye.', he: 'זה קרוב. הודו לה, והיפרדו.' },
+        accept: [
+          { t: 'Valeu! Tchau!', alt: [...goodbyes('Ótimo! ', 'Que bom! ', 'Ah, tá! '), ...lead(['', 'Ótimo! ', 'Que bom! '], THANK), 'Beleza, valeu!', 'Valeu! Tchau, bom dia!'] },
+          'pt01:obrigado',
+          'pt01:obrigada',
+          'pt31:valeu',
+          'pt31:muito_obrigado',
+          'pt31:muito_obrigada',
+          'pt31:beleza_valeu',
+          'pt31:tchau_ate_mais',
+          'pt01:tchau',
         ],
         model: 'Valeu! Tchau!',
       },

@@ -782,7 +782,7 @@ export default {
     },
     {
       id: 'pt07',
-      title: { en: 'I speak, I understand', he: 'אני מדבר, אני מבין' },
+      title: { en: 'I speak, I understand', he: 'לדבר ולהבין' },
       topic: 'getting to know someone',
       pattern: {
         en: 'Most verbs ending in [[-ar]] work alike: drop [[-ar]], add [[-o]] for I and [[-a]] for you / he / she ([[estar]] → [[estou]] is an exception).\n[[falar]] (to speak) → [[eu falo]], [[você fala]]. [[morar]] (to live) → [[eu moro]], [[você mora]].\n[[entender]] is an [[-er]] verb: [[eu entendo]], [[você entende]] — as in the lifesaver [[Não entendo]].\nA question keeps the same word order — only the melody rises: [[Você fala inglês?]]',
@@ -847,8 +847,8 @@ export default {
       },
       items: [
         ['o_hotel', 'o hotel', 'the hotel', 'המלון', { n: { en: 'Silent h, and final l sounds like "w": "oh-TEHW" (e as in "bet").', he: 'ה-h שקטה, ו-l בסוף מילה נשמעת כמו "ו": "אוטֶאוּ".' } }],
-        ['onde_fica_hotel', 'Onde fica o hotel?', 'Where is the hotel?', 'איפה המלון?', { c: 'fica', alt: ['Onde é o hotel?', 'Onde está o hotel?'] }],
-        ['onde_fica_banheiro', 'Onde fica o banheiro?', 'Where is the bathroom?', 'איפה השירותים?', { c: 'banheiro', alt: ['Onde é o banheiro?', 'Onde está o banheiro?'] }],
+        ['onde_fica_hotel', 'Onde fica o hotel?', 'Where is the hotel?', 'איפה המלון?', { c: 'fica', alt: ['Onde é o hotel?', 'Onde está o hotel?', 'Cadê o hotel?'] }],
+        ['onde_fica_banheiro', 'Onde fica o banheiro?', 'Where is the bathroom?', 'איפה השירותים?', { c: 'banheiro', alt: ['Onde é o banheiro?', 'Onde está o banheiro?', 'Cadê o banheiro?'] }],
         ['a_praia', 'a praia', 'the beach', 'החוף'],
         ['vou_para_praia', 'Eu vou para a praia.', "I'm going to the beach.", 'אני הולך לחוף.', { hf: 'אני הולכת לחוף.', c: 'vou', alt: ['Vou para a praia.', 'Eu vou pra praia.', 'Vou pra praia.', 'Eu vou à praia.', 'Vou à praia.'] }],
         ['voce_vai_hotel', 'Você vai para o hotel?', 'Are you going to the hotel?', 'אתה הולך למלון?', { c: 'vai', alt: ['Você vai pro hotel?', 'Você vai ao hotel?'] }],

@@ -67,7 +67,7 @@ const fakes = () => {
 // plan with nothing else in it), the sound off.
 async function seed(page, { ui = 'en', theme = 'light', mic = true, audio = true, all = false, minutes = 10 } = {}) {
   await page.evaluate(async ({ DAY, ui, theme, mic, audio, all, minutes }) => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const now = Date.now();
     const c = COURSES.es;
     const cs = { started: now - 60 * DAY, profile: { listen: 0, read: 0, speak: 0, write: 0 }, cards: {}, intro: {}, units: {}, sk: {}, stories: {}, ext: {} };
@@ -111,7 +111,7 @@ async function sane(page, where) {
 // The right answer of every card the test may meet: the sentence, or a question's first reply.
 async function answers(page) {
   await page.evaluate(async () => {
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const c = COURSES.es;
     const out = {};
     for (const it of c.items) {
@@ -160,7 +160,7 @@ async function nextCue(page, prev = '') {
   // The Talk tab's card (the Talk tab's owner puts it in place): how much is ready, one tap to the screen.
   const talk = await page.evaluate(async () => {
     const { fluencyTalkCard } = await import('./js/views/fluency.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { courseState } = await import('./js/store.js');
     const el = fluencyTalkCard(COURSES.es, courseState('es'));
     return el ? { text: el.innerText || el.textContent, cls: el.className, btn: !!el.querySelector('button') } : null;
@@ -361,7 +361,7 @@ async function nextCue(page, prev = '') {
   // ── 3b. The retelling as a session step: only right after the story was heard again today ──
   const stepRuns = await page.evaluate(async () => {
     const { stepView } = await import('./js/registry.js');
-    const { COURSES } = await import('./js/courses.js');
+    const { COURSES } = await (await import('./js/courses.js')).loadAll();
     const { state, courseState } = await import('./js/store.js');
     const course = COURSES.es, cs = courseState('es');
     const view = stepView('retell');
@@ -526,7 +526,7 @@ async function nextCue(page, prev = '') {
   await page.goto(base + '#/fluency');
   await page.locator('.fl-page').waitFor();
   check(await page.locator('.fl-hub').count() === 0 && /קריאה וכתיבה/.test(await page.locator('.fl-page').innerText()), 'the reading course says why there is nothing here');
-  check(await page.evaluate(async () => (await import('./js/views/fluency.js')).fluencyTalkCard((await import('./js/courses.js')).COURSES.ru, { ext: {}, cards: {}, intro: {} }) === null), 'no Talk card in the reading course');
+  check(await page.evaluate(async () => (await import('./js/views/fluency.js')).fluencyTalkCard((await (await import('./js/courses.js')).loadAll()).COURSES.ru, { ext: {}, cards: {}, intro: {} }) === null), 'no Talk card in the reading course');
   await sane(page, 'ru hub');
 
   await browser.close();
