@@ -761,4 +761,20 @@ viermal hinterlasse hinterlässt hinterließ zurückgerufen abgesagt absage schm
 schaden bescheide bescheiden kühlschranks kühlschränke kühlschränken beeilst beeilt beeilte beeilten ruhst ruht ruhen ausgeruht
 ausruhe ausruhst ausruht anprobiert anprobiere pullis pullovern einladungen zurückzurufen weile weilen weilt list nebel treffer
 treff läute rose rosen kleidung weste stall köche erzählung gabe bars teuere teuerer
+dreizehnte dreizehnten vierzehnte vierzehnten fünfzehnte fünfzehnten sechzehnte sechzehnten siebzehnte siebzehnten
+achtzehnte achtzehnten neunzehnte neunzehnten einundzwanzigste zweiundzwanzigste zweiundzwanzigsten dreiundzwanzigste
+dreiundzwanzigsten vierundzwanzigste vierundzwanzigsten fünfundzwanzigste fünfundzwanzigsten sechsundzwanzigste
+sechsundzwanzigsten siebenundzwanzigste siebenundzwanzigsten achtundzwanzigste achtundzwanzigsten neunundzwanzigste
+neunundzwanzigsten einunddreißigste einunddreißigsten wievielte wievielten wievielter melde meldest meldet melden
+meldete meldeten gemeldet angemeldet anmelde anmeldest anmeldet anmeldete anmeldung anmeldungen mitbrachte einziehe
+einziehst einzieht einzog einziehen umgezogen umziehen unterschreibe unterschreibst unterschreibt unterschrieb
+unterschrieben unterschrift eröffne eröffnest eröffnet eröffnete eröffneten abgehoben abhebe abhebst abhebt überweise
+überweist überwies überwiesen überweisung überweisungen kündige kündigst kündigt kündigte kündigten gekündigt
+kündigung funktioniere funktionierst funktionieren funktionierte funktionierten versichere versicherst versichern
+versicherte versicherten versicherung abbuchen abbucht kontos konten mietverträge handyverträge gebühr stockwerke
+etagen krankenkassen versichertenkarten beträge betrags betrages meldebescheinigungen girokonten lastschriften
+bürgerämter finanzämter kostenlose kostenlosen kostenloser kostenloses gesetzliche gesetzlichen gesetzlicher
+abmelden abmelde abmeldest abmeldet abmeldete abgemeldet abmeldung ummelden ummelde ummeldet umgemeldet ummeldung
+abgeben abgebe abgibst abgibt abgab abgegeben abgabe anheben anhebe anhebst anhebt angehoben ausziehen ausgezogen
+ausziehe auszieht
 `;

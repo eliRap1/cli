@@ -6117,5 +6117,544 @@ export default {
     ]
    }
   ]
+ },
+ "fr41": {
+  "title": {
+   "en": "The flat on the third floor",
+   "he": "הדירה בקומה השלישית"
+  },
+  "lines": [
+   {
+    "who": "Noa",
+    "t": "Bonjour, madame. Je vous appelle pour l'annonce. Le deux-pièces meublé est toujours disponible ?",
+    "en": "Hello. I'm calling about the ad. Is the furnished two-room flat still available?",
+    "he": "שלום, גברתי. אני מתקשרת בקשר למודעה. דירת שני החדרים המרוהטת עדיין פנויה?",
+    "hm": "שלום, גברתי. אני מתקשר בקשר למודעה. דירת שני החדרים המרוהטת עדיין פנויה?"
+   },
+   {
+    "who": "Madame Leroy",
+    "t": "Oui ! Vous pouvez le visiter demain matin.",
+    "en": "Yes! You can see it tomorrow morning. (formal)",
+    "he": "כן! את יכולה לבוא לראות אותה מחר בבוקר. (רשמי)",
+    "use": true,
+    "alt": [
+     "Oui ! Vous pouvez le voir demain matin.",
+     "Oui ! Vous pouvez venir le voir demain matin."
+    ]
+   },
+   {
+    "who": "Dani",
+    "t": "Le troisième étage, sans ascenseur… Je suis fatigué !",
+    "en": "The third floor, with no lift… I'm tired!",
+    "he": "הקומה השלישית, בלי מעלית… אני עייף!",
+    "hf": "הקומה השלישית, בלי מעלית… אני עייפה!"
+   },
+   {
+    "who": "Madame Leroy",
+    "t": "Mais l'appartement est très beau, non ?",
+    "en": "But the flat is very nice, isn't it?",
+    "he": "אבל הדירה מאוד יפה, לא?"
+   },
+   {
+    "who": "Noa",
+    "t": "Oui, il est super ! Le loyer, c'est combien ?",
+    "en": "Yes, it's great! How much is the rent?",
+    "he": "כן, היא מעולה! כמה שכר הדירה?",
+    "use": true
+   },
+   {
+    "who": "Madame Leroy",
+    "t": "Huit cent cinquante euros par mois, charges comprises.",
+    "en": "850 euros a month, service charges included.",
+    "he": "850 אירו לחודש, כולל ועד בית.",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Et il faut payer une caution ?",
+    "en": "And is there a deposit to pay?",
+    "he": "ויש פיקדון לשלם?"
+   },
+   {
+    "who": "Madame Leroy",
+    "t": "Oui, deux mois de loyer : mille sept cents euros. Et il faut un garant.",
+    "en": "Yes, two months' rent: 1,700 euros. And you need a guarantor.",
+    "he": "כן, שכר דירה של חודשיים: 1,700 אירו. וצריך ערב."
+   },
+   {
+    "who": "Noa",
+    "t": "Un garant ? Je n'ai pas de garant ici !",
+    "en": "A guarantor? I don't have a guarantor here!",
+    "he": "ערב? אין לי ערב כאן!",
+    "use": true
+   },
+   {
+    "who": "Dani",
+    "t": "Si, tu as un garant : moi !",
+    "en": "Yes, you do: me!",
+    "he": "דווקא יש לך ערב: אני!"
+   },
+   {
+    "who": "Madame Leroy",
+    "t": "Très bien ! Alors, on signe le bail samedi ?",
+    "en": "Very good! So, shall we sign the lease on Saturday?",
+    "he": "מצוין! אז חותמים על החוזה בשבת?"
+   },
+   {
+    "who": "Noa",
+    "t": "Oui ! Euh… madame, la douche ne marche pas.",
+    "en": "Yes! Um… madame, the shower isn't working.",
+    "he": "כן! אממ… גברתי, המקלחת לא עובדת.",
+    "use": true,
+    "alt": [
+     "Oui ! Madame, la douche ne marche pas."
+    ]
+   },
+   {
+    "who": "Dani",
+    "t": "Ça, il faut le noter dans l'état des lieux !",
+    "en": "That has to go in the inventory!",
+    "he": "את זה צריך לרשום בפרוטוקול המסירה!"
+   },
+   {
+    "who": "Madame Leroy",
+    "t": "Oui, oui… samedi !",
+    "en": "Yes, yes… on Saturday!",
+    "he": "כן, כן… בשבת!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "How much is the deposit?",
+     "he": "כמה הפיקדון?"
+    },
+    "options": [
+     {
+      "en": "850 euros",
+      "he": "850 אירו"
+     },
+     {
+      "en": "1,700 euros",
+      "he": "1,700 אירו"
+     },
+     {
+      "en": "2,000 euros",
+      "he": "2,000 אירו"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "Who will be Noa's guarantor?",
+     "he": "מי יהיה הערב של נועה?"
+    },
+    "options": [
+     {
+      "en": "Madame Leroy",
+      "he": "מדאם לרואה"
+     },
+     {
+      "en": "Monique",
+      "he": "מוניק"
+     },
+     {
+      "en": "Dani",
+      "he": "דני"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     8,
+     9
+    ]
+   },
+   {
+    "q": {
+     "en": "What isn't working in the flat?",
+     "he": "מה לא עובד בדירה?"
+    },
+    "options": [
+     {
+      "en": "The shower",
+      "he": "המקלחת"
+     },
+     {
+      "en": "The lift",
+      "he": "המעלית"
+     },
+     {
+      "en": "The wifi",
+      "he": "הוויי-פיי"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     11,
+     12
+    ]
+   }
+  ]
+ },
+ "fr42": {
+  "title": {
+   "en": "Noa's bank account",
+   "he": "חשבון הבנק של נועה"
+  },
+  "lines": [
+   {
+    "who": "Noa",
+    "t": "Bonjour, monsieur. J'ai rendez-vous à dix heures. Je voudrais ouvrir un compte.",
+    "en": "Hello. I have an appointment at ten. I'd like to open an account.",
+    "he": "שלום, אדוני. יש לי פגישה בעשר. הייתי רוצה לפתוח חשבון."
+   },
+   {
+    "who": "Le conseiller",
+    "t": "Bien sûr. Vous avez une pièce d'identité et un justificatif de domicile ?",
+    "en": "Of course. Do you have ID and proof of address?",
+    "he": "כמובן. יש לך תעודה מזהה ואישור כתובת?"
+   },
+   {
+    "who": "Noa",
+    "t": "Voici mon passeport. Je viens d'arriver en France.",
+    "en": "Here's my passport. I've just arrived in France.",
+    "he": "הנה הדרכון שלי. בדיוק הגעתי לצרפת.",
+    "use": true
+   },
+   {
+    "who": "Le conseiller",
+    "t": "Et pour le justificatif de domicile ?",
+    "en": "And what about proof of address?",
+    "he": "ומה לגבי אישור הכתובת?"
+   },
+   {
+    "who": "Noa",
+    "t": "Je viens d'emménager. Mon bail, ça va ?",
+    "en": "I've just moved in. Will my lease do?",
+    "he": "בדיוק עברתי דירה. החוזה שלי מתאים?",
+    "use": true,
+    "alt": [
+     "Je viens de déménager. Mon bail, ça va ?"
+    ]
+   },
+   {
+    "who": "Le conseiller",
+    "t": "Oui, le bail, ça va. Très bien.",
+    "en": "Yes, the lease will do. Very good.",
+    "he": "כן, החוזה מתאים. טוב מאוד."
+   },
+   {
+    "who": "Noa",
+    "t": "Il y a des frais ? Combien par mois ?",
+    "en": "Are there any fees? How much a month?",
+    "he": "יש עמלות? כמה לחודש?",
+    "use": true,
+    "alt": [
+     "Il y a des frais ? C'est combien par mois ?"
+    ]
+   },
+   {
+    "who": "Le conseiller",
+    "t": "Deux euros par mois, avec la carte.",
+    "en": "Two euros a month, with the card.",
+    "he": "שני אירו לחודש, כולל הכרטיס."
+   },
+   {
+    "who": "Noa",
+    "t": "Et je vais recevoir ma carte quand ?",
+    "en": "And when will I get my card?",
+    "he": "ומתי אקבל את הכרטיס?"
+   },
+   {
+    "who": "Le conseiller",
+    "t": "Vous allez la recevoir par la poste, dans une semaine. Et voici votre RIB.",
+    "en": "You'll get it by post, in a week. And here are your bank details.",
+    "he": "תקבלי אותו בדואר, בעוד שבוע. והנה פרטי החשבון שלך."
+   },
+   {
+    "who": "Noa",
+    "t": "Merci ! Ma propriétaire me demande mon RIB pour le loyer.",
+    "en": "Thank you! My landlady wants my bank details for the rent.",
+    "he": "תודה! בעלת הדירה שלי מבקשת ממני את פרטי החשבון בשביל שכר הדירה."
+   },
+   {
+    "who": "Le conseiller",
+    "t": "Pour le loyer, vous pouvez payer par prélèvement.",
+    "en": "For the rent, you can pay by direct debit. (formal)",
+    "he": "בשביל שכר הדירה, את יכולה לשלם בהוראת קבע. (רשמי)",
+    "use": true
+   },
+   {
+    "who": "Hugo",
+    "t": "Allô, Noa ? C'est Hugo. Ma carte est bloquée ! J'ai oublié mon code…",
+    "en": "Hello, Noa? It's Hugo. My card is blocked! I've forgotten my PIN…",
+    "he": "הלו, נועה? זה הוגו. הכרטיס שלי חסום! שכחתי את הקוד…"
+   },
+   {
+    "who": "Noa",
+    "t": "Encore ? Bon… je viens d'ouvrir un compte. Je te passe mon conseiller !",
+    "en": "Again? Well… I've just opened an account. I'll put my adviser on!",
+    "he": "שוב? טוב… בדיוק פתחתי חשבון. אני מעבירה אותך ליועץ שלי!",
+    "hm": "שוב? טוב… בדיוק פתחתי חשבון. אני מעביר אותך ליועץ שלי!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Noa bring as proof of address?",
+     "he": "מה נועה מביאה בתור אישור כתובת?"
+    },
+    "options": [
+     {
+      "en": "Her passport",
+      "he": "הדרכון שלה"
+     },
+     {
+      "en": "Her lease",
+      "he": "החוזה שלה"
+     },
+     {
+      "en": "A letter from Dani",
+      "he": "מכתב מדני"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "How much does the account cost?",
+     "he": "כמה עולה החשבון?"
+    },
+    "options": [
+     {
+      "en": "Nothing",
+      "he": "כלום"
+     },
+     {
+      "en": "Two euros a month",
+      "he": "שני אירו לחודש"
+     },
+     {
+      "en": "Ten euros a month",
+      "he": "עשרה אירו לחודש"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     6,
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "What is Hugo's problem?",
+     "he": "מה הבעיה של הוגו?"
+    },
+    "options": [
+     {
+      "en": "He has lost his wallet",
+      "he": "הוא איבד את הארנק"
+     },
+     {
+      "en": "His card is blocked",
+      "he": "הכרטיס שלו חסום"
+     },
+     {
+      "en": "He doesn't have a bank account",
+      "he": "אין לו חשבון בנק"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     12
+    ]
+   }
+  ]
+ },
+ "fr43": {
+  "title": {
+   "en": "At the préfecture",
+   "he": "בפרפקטורה"
+  },
+  "lines": [
+   {
+    "who": "Noa",
+    "t": "Bonjour, madame. J'ai rendez-vous à neuf heures, pour un titre de séjour.",
+    "en": "Hello. I have an appointment at nine, for a residence permit.",
+    "he": "שלום, גברתי. יש לי תור בתשע, בשביל היתר שהייה."
+   },
+   {
+    "who": "L'employée",
+    "t": "Votre nom, s'il vous plaît ?",
+    "en": "Your surname, please?",
+    "he": "שם המשפחה שלך, בבקשה?"
+   },
+   {
+    "who": "Noa",
+    "t": "C'est Cohen. Ça s'écrit C, O, H, E, N.",
+    "en": "It's Cohen. That's C-O-H-E-N.",
+    "he": "כהן. מאייתים C-O-H-E-N."
+   },
+   {
+    "who": "L'employée",
+    "t": "Et votre date et votre lieu de naissance ?",
+    "en": "And your date and place of birth?",
+    "he": "ותאריך ומקום הלידה שלך?"
+   },
+   {
+    "who": "Noa",
+    "t": "Le vingt-deux juin mille neuf cent quatre-vingt-dix-huit, à Tel-Aviv.",
+    "en": "22 June 1998, in Tel Aviv.",
+    "he": "22 ביוני 1998, בתל אביב."
+   },
+   {
+    "who": "L'employée",
+    "t": "Merci. Vous avez l'original et une photocopie de votre bail ?",
+    "en": "Thank you. Do you have the original and a photocopy of your lease?",
+    "he": "תודה. יש לך את המקור ועותק של החוזה?"
+   },
+   {
+    "who": "Noa",
+    "t": "L'original, oui… La photocopie, non.",
+    "en": "The original, yes… The photocopy, no.",
+    "he": "את המקור, כן… את העותק, לא.",
+    "use": true
+   },
+   {
+    "who": "L'employée",
+    "t": "Il faut une photocopie. Je vous propose un autre rendez-vous : le mardi douze mars.",
+    "en": "You need a photocopy. I can offer you another appointment: Tuesday 12 March.",
+    "he": "צריך עותק. אני יכולה להציע לך תור אחר: יום שלישי, 12 במרץ."
+   },
+   {
+    "who": "Noa",
+    "t": "Le douze mars ? Mais on est le combien aujourd'hui ?",
+    "en": "The 12th of March? But what's the date today?",
+    "he": "ה-12 במרץ? אבל מה התאריך היום?"
+   },
+   {
+    "who": "L'employée",
+    "t": "On est le premier mars. Au revoir, madame !",
+    "en": "It's the 1st of March. Goodbye!",
+    "he": "היום ה-1 במרץ. להתראות, גברתי!",
+    "use": true,
+    "alt": [
+     "Aujourd'hui, on est le premier mars. Au revoir, madame !",
+     "Nous sommes le premier mars. Au revoir, madame !",
+     "Aujourd'hui, c'est le premier mars. Au revoir, madame !",
+     "C'est le premier mars. Au revoir, madame !"
+    ]
+   },
+   {
+    "who": "Noa",
+    "t": "Monique, j'ai reçu cette lettre. Qu'est-ce que ça veut dire ?",
+    "en": "Monique, I got this letter. What does it mean?",
+    "he": "מוניק, קיבלתי את המכתב הזה. מה זה אומר?"
+   },
+   {
+    "who": "Madame Martin",
+    "t": "C'est de la préfecture. Ton rendez-vous, c'est le douze mars… à huit heures, pas à neuf !",
+    "en": "It's from the préfecture. Your appointment is on the 12th of March… at eight, not at nine!",
+    "he": "זה מהפרפקטורה. התור שלך ב-12 במרץ… בשמונה, לא בתשע!"
+   },
+   {
+    "who": "Noa",
+    "t": "À huit heures ? Bon… avec la photocopie, cette fois !",
+    "en": "At eight? OK… with the photocopy, this time!",
+    "he": "בשמונה? טוב… הפעם עם העותק!",
+    "use": true
+   },
+   {
+    "who": "Madame Martin",
+    "t": "Et avant, un café ici, à sept heures et demie !",
+    "en": "And before that, a coffee here, at half past seven!",
+    "he": "ולפני זה, קפה כאן, בשבע וחצי!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "Why does Noa need another appointment?",
+     "he": "למה נועה צריכה תור אחר?"
+    },
+    "options": [
+     {
+      "en": "She's late",
+      "he": "היא איחרה"
+     },
+     {
+      "en": "A photocopy is missing",
+      "he": "חסר עותק"
+     },
+     {
+      "en": "She forgot her passport",
+      "he": "היא שכחה את הדרכון"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "What's the date today?",
+     "he": "מה התאריך היום?"
+    },
+    "options": [
+     {
+      "en": "The 1st of March",
+      "he": "1 במרץ"
+     },
+     {
+      "en": "The 12th of March",
+      "he": "12 במרץ"
+     },
+     {
+      "en": "The 22nd of June",
+      "he": "22 ביוני"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     9
+    ]
+   },
+   {
+    "q": {
+     "en": "What does the letter say?",
+     "he": "מה כתוב במכתב?"
+    },
+    "options": [
+     {
+      "en": "The appointment is at eight, not nine",
+      "he": "התור בשמונה, לא בתשע"
+     },
+     {
+      "en": "The appointment is cancelled",
+      "he": "התור בוטל"
+     },
+     {
+      "en": "She has to go to the town hall",
+      "he": "היא צריכה ללכת לעירייה"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     11
+    ]
+   }
+  ]
  }
 };

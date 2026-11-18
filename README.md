@@ -6,8 +6,8 @@ offline, keeps all progress on the device, and has an English and a Hebrew (righ
 | Course | For | Where it takes you (judgement) | Size now (November 2026) |
 | --- | --- | --- | --- |
 | Spanish | starting from zero | from zero to A1, with most A2 grammar (about 600 words) | 61 units, 853 items, 61 conversations, 16 scenes, 30 texts, 313 lane words |
-| German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1) | 40 units, 540 items, 40 conversations, 10 scenes, 30 texts, 259 lane words |
-| French | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 553 items, 40 conversations, 11 scenes, 40 texts, 269 lane words |
+| German | starting from zero | from zero toward A2 (about 450 words now: short of a solid A1) | 43 units, 585 items, 43 conversations, 10 scenes, 30 texts, 259 lane words |
+| French | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 43 units, 598 items, 43 conversations, 11 scenes, 40 texts, 269 lane words |
 | Italian | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 545 items, 40 conversations, 12 scenes, 40 texts, 261 lane words |
 | Portuguese (Brazil) | starting from zero | from zero toward A2 (about 470 words now: short of a solid A1) | 40 units, 537 items, 40 conversations, 12 scenes, 40 texts, 260 lane words |
 | Russian | people who understand spoken Russian but can't read or write it | reading Cyrillic, the main spelling rules, short messages and texts (literacy: no CEFR level is claimed) | 36 units, 464 items, 30 unit texts to read, 40 graded texts |
@@ -87,8 +87,9 @@ plus design judgement; Daber itself has not been evaluated in a study. No hearts
   notebook. With no gender chosen, the form you gave.
 - **Goals, and the unit you want next.** A goal sets which units come first: travel (in Russian, reading),
   family and friends, work, or — in German and French — moving there (the flat, the registration form, the doctor,
-  the bank, work and the neighbours: 29 units picked from the course with the units they build on, about 40 weeks at
-  10 minutes a day; French has no unit yet on a flat, a bank or an office). On the Course screen any open unit can be
+  the bank, work and the neighbours: 32 units in German and 34 in French, picked from the course with the units they
+  build on and ending with three units written for it — in German registering your address, opening a bank account,
+  insurance and contracts; in French renting a flat, opening a bank account, the town hall and the préfecture). On the Course screen any open unit can be
   learned next: "Learn this unit next" moves it to the front with the earlier units it builds on (one line says
   which), your next new sentences come from them, and "Put it back" undoes it. It works with every goal. At most 12
   moved units are kept in front — a 13th sends the oldest one still to learn back to its place, and says so — and

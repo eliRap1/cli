@@ -8,7 +8,7 @@
 //      (grade.js markForm): "Ça va, et toi ?", "Sí, ¿tienes tiempo?", never "…, y tú." nor an open ¿;
 //   5. fr-chemin opens after fr08 (where the directions are taught), each model said with words known by then, in the
 //      usual order and on the travel and moving-there tracks — French scenes come earlier in weeks 5–8;
-//   6. js/registry.js documents provide.waited(ctx); sw.js is daber-43;
+//   6. js/registry.js documents provide.waited(ctx); sw.js is daber-43 or later;
 //   7. a state saved by daber-42 (tests/fixtures/state-daber-42.json: made with that build's own engine, kit and store —
 //      Spanish and French practised, a travel goal on Spanish, About me a woman) loads with nothing lost.
 import test from 'node:test';
@@ -250,13 +250,14 @@ test('R3 integration 5: fr-chemin opens after fr08, its models said with words k
 });
 
 // ── 6 ──
-test('R3 integration 6: registry documents provide.waited(ctx); sw.js is daber-43', () => {
+test('R3 integration 6: registry documents provide.waited(ctx); sw.js is daber-43 or later', () => {
   const reg = fs.readFileSync(new URL('js/registry.js', ROOT), 'utf8');
   const plan = reg.slice(reg.indexOf('Daily plan'), reg.indexOf('Stored data'));
   assert.match(plan, /provide\.waited\?\(ctx\)/);
   assert.match(plan, /LATE_PRIORITY/);
   const sw = fs.readFileSync(new URL('sw.js', ROOT), 'utf8');
-  assert.match(sw, /const VERSION = 'daber-43';/);
+  const v = sw.match(/const VERSION = 'daber-(\d+)';/);
+  assert.ok(v && Number(v[1]) >= 43, `sw.js VERSION is ${v && v[0]}`);
 });
 
 // ── 7 ──

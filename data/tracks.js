@@ -24,9 +24,11 @@
 // in — forms and appointments, where you live, work, the shops, the doctor, the phone, the neighbours. Built the
 // same way: the units for living there, picked by their titles and targets, and every unit their words need (js/kit.js
 // unitNeeds, the measure "Learn this unit next" uses), in the course's order. Both courses put those situations in
-// their second half, so the track is most of the course's first three quarters (29 units, 387–388 items: about forty
-// weeks at 10 minutes a day, sixteen to seventeen at 20, by the same forward run, where the travel tracks of these
-// two courses took 26–29 and 11): what it leaves for later is the weather, the weekend, the invitations, trains and
+// their second half, so the track is most of the course's first three quarters (29 units, 387–388 items before the
+// units written for it: about forty weeks at 10 minutes a day, sixteen to seventeen at 20, by the same forward run,
+// where the travel tracks of these two courses took 26–29 and 11). Each now ends with three units written for moving
+// there — de41-de43 (Anmeldung, bank account, insurance and contracts: 32 units, 432 items) and fr41-fr43 (renting a
+// flat, bank account, mairie and préfecture: 34 units, 462 items): what it leaves for later is the weather, the weekend, the invitations, trains and
 // restaurants. Goals without a track here (family and friends, work, reading and writing) keep the course order,
 // which already starts with talking about yourself and the people around you.
 export default {
@@ -51,9 +53,12 @@ export default {
     // the doctor (fr24), the neighbours (fr31's Bonne journée, fr26's invitations), your day and your work (fr27:
     // tu or vous, "on se tutoie ?"), what isn't working and what is missing (fr34: the wifi, the keys) and the phone
     // (fr35); with the units their words need (kit.js unitNeeds: the past of fr17 and fr19, fr25's le / la, fr16's
-    // conversation words). The course has no unit on a flat, a bank or an office yet. Nine of the eleven scenes
-    // open on it — not the restaurant (fr32) or the police station (fr30, fr36).
-    live: ['fr01', 'fr02', 'fr03', 'fr31', 'fr04', 'fr05', 'fr06', 'fr07', 'fr08', 'fr09', 'fr10', 'fr11', 'fr12', 'fr13', 'fr14', 'fr15', 'fr16', 'fr17', 'fr19', 'fr20', 'fr21', 'fr22', 'fr23', 'fr24', 'fr25', 'fr26', 'fr27', 'fr34', 'fr35'],
+    // conversation words). At the end, the flat, the bank and the offices (fr41–fr43: the rent, the deposit and the
+    // lease; the account, the RIB and the card; appointments, forms and dates), with the two units their words need
+    // that the rest of the track does not hold: a lost passport and the police (fr36) and polite requests (fr39: bien
+    // sûr, vous pourriez…). 34 units, 462 items. Nine of the eleven scenes open on it — not the restaurant (fr32) or
+    // the police station (fr30, fr36: it waits for fr30's story-telling past too).
+    live: ['fr01', 'fr02', 'fr03', 'fr31', 'fr04', 'fr05', 'fr06', 'fr07', 'fr08', 'fr09', 'fr10', 'fr11', 'fr12', 'fr13', 'fr14', 'fr15', 'fr16', 'fr17', 'fr19', 'fr20', 'fr21', 'fr22', 'fr23', 'fr24', 'fr25', 'fr26', 'fr27', 'fr34', 'fr35', 'fr36', 'fr39', 'fr41', 'fr42', 'fr43'],
   },
   // As French, plus the polite Lei used with strangers (it09) and a table for two (it14); what you like (it16:
   // "Le piace l'Italia?", the question every visitor is asked — and the piace and ballare of it17's conversation),
@@ -83,8 +88,11 @@ export default {
     // help (de29), the doctor (de30), an appointment by phone (de31), asking an official politely (de33: Wissen Sie,
     // wo…? Können Sie mir sagen…?) and where things are at home (de34); with the units their words need (kit.js
     // unitNeeds: de15's past, de20's trains, de11's family words) and de13's einen / den, as on the travel track.
-    // Not the weather, the weekend or the invitations (de25, de27, de37, de39): they follow. Nine of the ten scenes
-    // open on it — all but the invitation (de34, de37, de39).
-    live: ['de01', 'de02', 'de03', 'de04', 'de05', 'de06', 'de07', 'de08', 'de09', 'de12', 'de14', 'de15', 'de11', 'de13', 'de16', 'de17', 'de18', 'de19', 'de20', 'de21', 'de22', 'de23', 'de24', 'de26', 'de29', 'de30', 'de31', 'de33', 'de34'],
+    // Then the three units written for this goal: registering at the Bürgeramt (de41: dates and floors), opening a
+    // bank account (de42: Kann man…?) and insurance, contracts and letters (de43: seit / ab / bis) — each needs only
+    // units before it on the track (kit.js unitNeeds). Not the weather, the weekend or the invitations (de25, de27,
+    // de37, de39): they follow. Nine of the ten scenes open on it — all but the invitation (de34, de37, de39).
+    live: ['de01', 'de02', 'de03', 'de04', 'de05', 'de06', 'de07', 'de08', 'de09', 'de12', 'de14', 'de15', 'de11', 'de13', 'de16', 'de17', 'de18', 'de19', 'de20', 'de21', 'de22', 'de23', 'de24', 'de26', 'de29', 'de30', 'de31', 'de33', 'de34',
+      'de41', 'de42', 'de43'],
   },
 };

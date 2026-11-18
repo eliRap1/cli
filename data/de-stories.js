@@ -6275,5 +6275,607 @@ export default {
     ]
    }
   ]
+ },
+ "de41": {
+  "title": {
+   "en": "It was in my bag",
+   "he": "הוא היה בתיק שלי"
+  },
+  "lines": [
+   {
+    "who": "Frau Krause",
+    "t": "Guten Morgen! Was kann ich für Sie tun?",
+    "en": "Good morning! What can I do for you?",
+    "he": "בוקר טוב! במה אפשר לעזור?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Guten Morgen! Ich möchte mich anmelden. Hier ist mein Pass.",
+    "en": "Good morning! I'd like to register my address. Here's my passport.",
+    "he": "בוקר טוב! הייתי רוצה לרשום את הכתובת שלי. הנה הדרכון שלי."
+   },
+   {
+    "who": "Frau Krause",
+    "t": "Danke. Und haben Sie auch die Wohnungsgeberbestätigung?",
+    "en": "Thank you. And do you have the landlord's confirmation too?",
+    "he": "תודה. ויש לך גם את אישור בעל הדירה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ich habe hier den Mietvertrag. Brauchen Sie den auch?",
+    "en": "I've got the tenancy agreement here. Do you need that too?",
+    "he": "יש לי פה את חוזה השכירות. את צריכה גם אותו?",
+    "use": true
+   },
+   {
+    "who": "Frau Krause",
+    "t": "Nein, den Mietvertrag brauche ich nicht. Aber die Wohnungsgeberbestätigung brauche ich.",
+    "en": "No, I don't need the tenancy agreement. But I do need the landlord's confirmation.",
+    "he": "לא, את חוזה השכירות אני לא צריכה. אבל את אישור בעל הדירה אני כן צריכה.",
+    "hm": "לא, את חוזה השכירות אני לא צריך. אבל את אישור בעל הדירה אני כן צריך."
+   },
+   {
+    "who": "Tomer",
+    "t": "Moment … Ach, hier ist sie! Sie war in meiner Tasche.",
+    "en": "Just a moment… Ah, here it is! It was in my bag.",
+    "he": "רגע… אה, הנה הוא! הוא היה בתיק שלי."
+   },
+   {
+    "who": "Frau Krause",
+    "t": "Danke. Wann sind Sie eingezogen?",
+    "en": "Thank you. When did you move in?",
+    "he": "תודה. מתי נכנסת לדירה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Am Ersten. Und heute ist der Dritte.",
+    "en": "On the 1st. And today is the 3rd.",
+    "he": "בראשון לחודש. והיום ה־3 לחודש.",
+    "use": true,
+    "alt": [
+     "Am 1. Und heute ist der 3."
+    ]
+   },
+   {
+    "who": "Frau Krause",
+    "t": "Sehr gut, Sie sind schnell! Und wie ist Ihre neue Adresse?",
+    "en": "Very good, you're quick! And what's your new address?",
+    "he": "טוב מאוד, אתה מהיר! ומה הכתובת החדשה שלך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Bahnhofstraße zwölf, im dritten Stock.",
+    "en": "12 Bahnhofstraße, on the third floor.",
+    "he": "Bahnhofstraße 12, בקומה השלישית.",
+    "use": true,
+    "alt": [
+     "Bahnhofstraße 12, im 3. Stock.",
+     "Bahnhofstraße zwölf, im 3. Stock.",
+     "Bahnhofstraße 12, im dritten Stock."
+    ]
+   },
+   {
+    "who": "Frau Krause",
+    "t": "Und Ihr Nachname? Können Sie das bitte buchstabieren?",
+    "en": "And your surname? Could you spell it, please?",
+    "he": "ושם המשפחה שלך? אתה יכול לאיית אותו, בבקשה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "B, E, N, und dann D, A, V wie Vater, I, D. Mit V, nicht mit W!",
+    "en": "B, E, N, and then D, A, V as in \"Vater\", I, D. With a V, not a W!",
+    "he": "B,‏ E,‏ N, ואז D,‏ A,‏ V כמו Vater,‏ I,‏ D. עם V, לא עם W!"
+   },
+   {
+    "who": "Frau Krause",
+    "t": "Danke. Und wann sind Sie geboren?",
+    "en": "Thank you. And when were you born?",
+    "he": "תודה. ומתי נולדת?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Am zwölften Januar neunzehnhundertneunzig.",
+    "en": "On 12 January 1990.",
+    "he": "ב־12 בינואר 1990.",
+    "use": true,
+    "alt": [
+     "Am 12. Januar 1990.",
+     "Am 12. Januar neunzehnhundertneunzig.",
+     "Am zwölften Januar 1990."
+    ]
+   },
+   {
+    "who": "Frau Krause",
+    "t": "Gut. Dann unterschreiben Sie bitte hier … So, hier ist Ihre Meldebescheinigung.",
+    "en": "Good. Then please sign here… There you are, here's your registration certificate.",
+    "he": "טוב. אז תחתום כאן, בבקשה… הנה, זה אישור הרישום שלך."
+   },
+   {
+    "who": "Tomer",
+    "t": "Das ist alles? Das war aber schnell!",
+    "en": "Is that all? That was quick!",
+    "he": "זה הכול? זה היה ממש מהר!",
+    "use": true
+   },
+   {
+    "who": "Frau Krause",
+    "t": "Sind Sie zum ersten Mal in Deutschland?",
+    "en": "Is this your first time in Germany?",
+    "he": "זו הפעם הראשונה שלך בגרמניה?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja! Und zum ersten Mal beim Bürgeramt. Sie waren sehr nett!",
+    "en": "Yes! And my first time at the Bürgeramt. You were very kind!",
+    "he": "כן! וגם הפעם הראשונה שלי ב־Bürgeramt. היית מאוד נחמדה!"
+   },
+   {
+    "who": "Frau Krause",
+    "t": "Danke! Alles Gute in Berlin, und auf Wiedersehen!",
+    "en": "Thank you! All the best in Berlin, and goodbye!",
+    "he": "תודה! בהצלחה בברלין, ולהתראות!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What doesn't Frau Krause need?",
+     "he": "מה גברת קראוזה לא צריכה?"
+    },
+    "options": [
+     {
+      "en": "The passport",
+      "he": "את הדרכון"
+     },
+     {
+      "en": "The tenancy agreement",
+      "he": "את חוזה השכירות"
+     },
+     {
+      "en": "The landlord's confirmation",
+      "he": "את אישור בעל הדירה"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": {
+     "en": "Where was the landlord's confirmation?",
+     "he": "איפה היה אישור בעל הדירה?"
+    },
+    "options": [
+     {
+      "en": "At Frau Weber's",
+      "he": "אצל גברת ובר"
+     },
+     {
+      "en": "In the flat",
+      "he": "בדירה"
+     },
+     {
+      "en": "In Tomer's bag",
+      "he": "בתיק של תומר"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     5
+    ]
+   },
+   {
+    "q": {
+     "en": "When did Tomer move in?",
+     "he": "מתי תומר נכנס לדירה?"
+    },
+    "options": [
+     {
+      "en": "On the 1st",
+      "he": "בראשון לחודש"
+     },
+     {
+      "en": "On the 3rd",
+      "he": "ב־3 לחודש"
+     },
+     {
+      "en": "On 12 January",
+      "he": "ב־12 בינואר"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     7
+    ]
+   }
+  ]
+ },
+ "de42": {
+  "title": {
+   "en": "Now only the money is missing",
+   "he": "עכשיו חסר רק הכסף"
+  },
+  "lines": [
+   {
+    "who": "Herr Hoffmann",
+    "t": "Guten Tag! Wie kann ich Ihnen helfen?",
+    "en": "Hello! How can I help you?",
+    "he": "שלום! איך אפשר לעזור לך?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Guten Tag! Ich wohne in der Bahnhofstraße und möchte ein Konto eröffnen.",
+    "en": "Hello! I live in Bahnhofstraße, and I'd like to open an account.",
+    "he": "שלום! אני גר ב־Bahnhofstraße, והייתי רוצה לפתוח חשבון.",
+    "hf": "שלום! אני גרה ב־Bahnhofstraße, והייתי רוצה לפתוח חשבון."
+   },
+   {
+    "who": "Herr Hoffmann",
+    "t": "Gern. Haben Sie Ihren Pass und die Meldebescheinigung dabei?",
+    "en": "Of course. Do you have your passport and your registration certificate with you?",
+    "he": "בשמחה. יש לך איתך את הדרכון ואת אישור הרישום?"
+   },
+   {
+    "who": "Tomer",
+    "t": "Ja, hier. Die Meldebescheinigung habe ich seit gestern!",
+    "en": "Yes, here. I've had the registration certificate since yesterday!",
+    "he": "כן, הנה. את אישור הרישום יש לי מאתמול!",
+    "use": true
+   },
+   {
+    "who": "Herr Hoffmann",
+    "t": "Sehr gut. Das Girokonto ist kostenlos, und die Karte auch.",
+    "en": "Very good. The current account is free, and so is the card.",
+    "he": "טוב מאוד. חשבון העו״ש בחינם, וגם הכרטיס."
+   },
+   {
+    "who": "Tomer",
+    "t": "Super! Kann man mit der Karte auch am Bahnhof Geld abheben?",
+    "en": "Great! Can you withdraw money at the station with the card, too?",
+    "he": "מעולה! אפשר למשוך כסף עם הכרטיס גם בתחנת הרכבת?",
+    "use": true
+   },
+   {
+    "who": "Herr Hoffmann",
+    "t": "Ja, das ist kein Problem.",
+    "en": "Yes, that's no problem.",
+    "he": "כן, זאת לא בעיה."
+   },
+   {
+    "who": "Tomer",
+    "t": "Und wie lange dauert das mit der Karte?",
+    "en": "And how long does it take with the card?",
+    "he": "וכמה זמן זה לוקח עם הכרטיס?",
+    "use": true
+   },
+   {
+    "who": "Herr Hoffmann",
+    "t": "Die Karte kommt in einer Woche per Post, und die PIN auch.",
+    "en": "The card comes by post in a week, and the PIN too.",
+    "he": "הכרטיס מגיע בדואר בעוד שבוע, וגם הקוד הסודי."
+   },
+   {
+    "who": "Tomer",
+    "t": "Per Post? Kann man das nicht online machen?",
+    "en": "By post? Can't you do that online?",
+    "he": "בדואר? אי אפשר לעשות את זה אונליין?",
+    "use": true
+   },
+   {
+    "who": "Herr Hoffmann",
+    "t": "Die Karte nicht, aber sonst macht man heute alles online.",
+    "en": "Not the card, but everything else you do online these days.",
+    "he": "את הכרטיס לא, אבל את כל השאר עושים היום אונליין."
+   },
+   {
+    "who": "Tomer",
+    "t": "Gut. Und kann man die Miete für Frau Weber per Lastschrift bezahlen?",
+    "en": "Good. And can you pay the rent to Frau Weber by direct debit?",
+    "he": "טוב. ואפשר לשלם את שכר הדירה לגברת ובר בהוראת קבע?"
+   },
+   {
+    "who": "Herr Hoffmann",
+    "t": "Ja, klar. Frau Weber braucht dann Ihre IBAN.",
+    "en": "Yes, of course. Frau Weber will need your IBAN for that.",
+    "he": "כן, בטח. גברת ובר תצטרך את ה־IBAN שלך.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Und kann ich auch Geld nach Israel überweisen, an meine Mutter?",
+    "en": "And can I transfer money to Israel too, to my mother?",
+    "he": "ואני יכול להעביר כסף גם לישראל, לאמא שלי?",
+    "hf": "ואני יכולה להעביר כסף גם לישראל, לאמא שלי?"
+   },
+   {
+    "who": "Herr Hoffmann",
+    "t": "Ja, das geht auch online. Aber das kostet ein bisschen.",
+    "en": "Yes, you can do that online too. But it costs a bit.",
+    "he": "כן, גם את זה אפשר אונליין. אבל זה עולה קצת."
+   },
+   {
+    "who": "Tomer",
+    "t": "Ach so. Gut, wo muss ich unterschreiben?",
+    "en": "I see. Right, where do I have to sign?",
+    "he": "אה, הבנתי. טוב, איפה אני צריך לחתום?",
+    "hf": "אה, הבנתי. טוב, איפה אני צריכה לחתום?"
+   },
+   {
+    "who": "Herr Hoffmann",
+    "t": "Hier, bitte … Danke! Und hier ist Ihre IBAN.",
+    "en": "Here, please… Thank you! And here's your IBAN.",
+    "he": "כאן, בבקשה… תודה! והנה ה־IBAN שלך."
+   },
+   {
+    "who": "Tomer",
+    "t": "Super! Jetzt habe ich ein Konto in Deutschland. Jetzt fehlt nur noch das Geld!",
+    "en": "Great! Now I have an account in Germany. Now only the money is missing!",
+    "he": "מעולה! עכשיו יש לי חשבון בגרמניה. עכשיו חסר רק הכסף!"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does Tomer need to open the account?",
+     "he": "מה תומר צריך כדי לפתוח את החשבון?"
+    },
+    "options": [
+     {
+      "en": "His tenancy agreement",
+      "he": "את חוזה השכירות שלו"
+     },
+     {
+      "en": "His passport and the registration certificate",
+      "he": "את הדרכון ואת אישור הרישום"
+     },
+     {
+      "en": "A letter from Frau Weber",
+      "he": "מכתב מגברת ובר"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "q": {
+     "en": "How does Tomer get the card?",
+     "he": "איך תומר מקבל את הכרטיס?"
+    },
+    "options": [
+     {
+      "en": "By post, in a week",
+      "he": "בדואר, בעוד שבוע"
+     },
+     {
+      "en": "At the bank, today",
+      "he": "בבנק, היום"
+     },
+     {
+      "en": "Online, today",
+      "he": "אונליין, היום"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     8,
+     10
+    ]
+   },
+   {
+    "q": {
+     "en": "What does Frau Weber need for the direct debit?",
+     "he": "מה גברת ובר צריכה בשביל הוראת הקבע?"
+    },
+    "options": [
+     {
+      "en": "Tomer's PIN",
+      "he": "את הקוד הסודי של תומר"
+     },
+     {
+      "en": "Tomer's card",
+      "he": "את הכרטיס של תומר"
+     },
+     {
+      "en": "Tomer's IBAN",
+      "he": "את ה־IBAN של תומר"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     11,
+     12
+    ]
+   }
+  ]
+ },
+ "de43": {
+  "title": {
+   "en": "Two letters",
+   "he": "שני מכתבים"
+  },
+  "lines": [
+   {
+    "who": "Tomer",
+    "t": "Julia, ich habe einen Brief von der Krankenkasse bekommen. Muss ich jetzt etwas machen?",
+    "en": "Julia, I got a letter from the health insurance. Do I have to do anything now?",
+    "he": "יוליה, קיבלתי מכתב מקופת החולים. אני צריך לעשות עכשיו משהו?",
+    "hf": "יוליה, קיבלתי מכתב מקופת החולים. אני צריכה לעשות עכשיו משהו?"
+   },
+   {
+    "who": "Julia",
+    "t": "Moment, ich schaue mal … Nein, alles gut. Du bist seit dem Ersten versichert.",
+    "en": "Hang on, let me look… No, all fine. You've been insured since the 1st.",
+    "he": "רגע, אני אסתכל… לא, הכול בסדר. אתה מבוטח מאז הראשון לחודש."
+   },
+   {
+    "who": "Tomer",
+    "t": "Und die Versichertenkarte? Die habe ich noch nicht.",
+    "en": "And the insurance card? I haven't got it yet.",
+    "he": "וכרטיס הביטוח? הוא עוד לא אצלי.",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Die kommt in einer Woche per Post.",
+    "en": "That'll come by post in a week.",
+    "he": "הוא יגיע בדואר בעוד שבוע."
+   },
+   {
+    "who": "Tomer",
+    "t": "Gut. Und hier ist noch ein Brief. Den verstehe ich nicht.",
+    "en": "Good. And here's another letter. I don't understand this one.",
+    "he": "טוב. והנה עוד מכתב. אותו אני לא מבין.",
+    "hf": "טוב. והנה עוד מכתב. אותו אני לא מבינה."
+   },
+   {
+    "who": "Julia",
+    "t": "Das ist dein Handyvertrag. Hier steht: Der Betrag wird am Ersten abgebucht.",
+    "en": "That's your phone contract. It says here: the amount is debited on the 1st.",
+    "he": "זה החוזה של הטלפון שלך. כתוב פה: הסכום יורד מהחשבון בראשון לחודש."
+   },
+   {
+    "who": "Tomer",
+    "t": "Am Ersten? Aber das Internet auf dem Handy funktioniert seit drei Tagen nicht!",
+    "en": "On the 1st? But the internet on my phone hasn't been working for three days!",
+    "he": "בראשון לחודש? אבל האינטרנט בטלפון לא עובד כבר שלושה ימים!"
+   },
+   {
+    "who": "Julia",
+    "t": "Dann musst du den Vertrag kündigen!",
+    "en": "Then you have to cancel the contract!",
+    "he": "אז אתה צריך לבטל את החוזה!",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Stimmt. Aber bis wann kann ich kündigen?",
+    "en": "True. But by when can I cancel?",
+    "he": "נכון. אבל עד מתי אני יכול לבטל?",
+    "hf": "נכון. אבל עד מתי אני יכולה לבטל?"
+   },
+   {
+    "who": "Julia",
+    "t": "Hier steht: Sie können zum Ende des Monats kündigen.",
+    "en": "It says here: you can cancel at the end of the month.",
+    "he": "כתוב פה: אפשר לבטל לסוף החודש."
+   },
+   {
+    "who": "Tomer",
+    "t": "Zum Ende des Monats? Gut. Und wie macht man das? Mit einem Brief?",
+    "en": "At the end of the month? Good. And how do you do that? With a letter?",
+    "he": "לסוף החודש? טוב. ואיך עושים את זה? במכתב?"
+   },
+   {
+    "who": "Julia",
+    "t": "Nein, das macht man heute alles online. Komm, wir machen das jetzt zusammen.",
+    "en": "No, these days you do all that online. Come on, let's do it together now.",
+    "he": "לא, היום עושים את כל זה אונליין. בוא, נעשה את זה עכשיו ביחד."
+   },
+   {
+    "who": "Tomer",
+    "t": "So … Das war aber schnell! Und jetzt?",
+    "en": "There… That was quick! And now?",
+    "he": "הנה… זה היה ממש מהר! ומה עכשיו?"
+   },
+   {
+    "who": "Julia",
+    "t": "Jetzt kommt noch ein Brief per Post, und dann ist alles klar.",
+    "en": "Now one more letter comes by post, and then it's all sorted.",
+    "he": "עכשיו יגיע עוד מכתב בדואר, ואז הכול מסודר.",
+    "use": true
+   },
+   {
+    "who": "Tomer",
+    "t": "Noch ein Brief? Kannst du mir den dann auch erklären?",
+    "en": "Another letter? Can you explain that one to me too, then?",
+    "he": "עוד מכתב? תוכלי להסביר לי גם אותו?",
+    "use": true
+   },
+   {
+    "who": "Julia",
+    "t": "Klar! Aber ab morgen lernst du noch mehr Deutsch, okay?",
+    "en": "Sure! But from tomorrow you're learning even more German, OK?",
+    "he": "בטח! אבל ממחר אתה לומד עוד יותר גרמנית, בסדר?"
+   }
+  ],
+  "questions": [
+   {
+    "q": {
+     "en": "What does the letter from the health insurance say?",
+     "he": "מה כתוב במכתב מקופת החולים?"
+    },
+    "options": [
+     {
+      "en": "Tomer has to pay something",
+      "he": "תומר צריך לשלם משהו"
+     },
+     {
+      "en": "Tomer has been insured since the 1st",
+      "he": "תומר מבוטח מאז הראשון לחודש"
+     },
+     {
+      "en": "Tomer has to come to the office",
+      "he": "תומר צריך לבוא למשרד"
+     }
+    ],
+    "answer": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "q": {
+     "en": "Why does Tomer want to cancel the contract?",
+     "he": "למה תומר רוצה לבטל את החוזה?"
+    },
+    "options": [
+     {
+      "en": "It is too expensive",
+      "he": "הוא יקר מדי"
+     },
+     {
+      "en": "He is going back to Israel",
+      "he": "הוא חוזר לישראל"
+     },
+     {
+      "en": "The internet on his phone hasn't worked for three days",
+      "he": "האינטרנט בטלפון שלו לא עובד כבר שלושה ימים"
+     }
+    ],
+    "answer": 2,
+    "lines": [
+     6,
+     7
+    ]
+   },
+   {
+    "q": {
+     "en": "How do they cancel the contract?",
+     "he": "איך הם מבטלים את החוזה?"
+    },
+    "options": [
+     {
+      "en": "Online, together",
+      "he": "אונליין, ביחד"
+     },
+     {
+      "en": "With a letter",
+      "he": "במכתב"
+     },
+     {
+      "en": "On the phone",
+      "he": "בטלפון"
+     }
+    ],
+    "answer": 0,
+    "lines": [
+     11
+    ]
+   }
+  ]
  }
 };
