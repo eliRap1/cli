@@ -283,8 +283,10 @@ const fakes = () => {
     if (!word || !word.open) { errors.push(`${ui}: no words-lane word for a learner past the first checkpoint`); continue; }
     if (word.shut) errors.push(`${ui}: a words-lane word before the lane opens`);
     await page.evaluate(() => { location.hash = '#/session'; });
+    // (new items come three at a time, each group practised before the next: with answers that are wrong, as
+    // here, the word after the unit's items is some sixty steps in — js/engine.js INTRO_GROUP)
     let met = false;
-    for (let i = 0; i < 40 && !met; i++) {
+    for (let i = 0; i < 120 && !met; i++) {
       await page.locator('.s-body > *').first().waitFor();
       if (await page.locator('.summary').count()) break;
       if (await page.locator('.card.intro .word-frame').count()) {
