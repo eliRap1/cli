@@ -266,7 +266,7 @@ node tools/validate.mjs --write-catalogue   # js/catalogue.js again, after a cou
 BASE=http://localhost:8080/ node tests/e2e.cjs    # browser walkthrough (likewise tests/speech.cjs, tests/*.e2e.cjs)
 # the browser suites: e2e, speech, engine2.e2e, listen.e2e, talk.e2e, sounds.e2e, numbers.e2e, integration.e2e,
 # kit.e2e, reading.e2e, reference.e2e, progress2.e2e, walk.e2e, fluency.e2e, entry.e2e, lazy.e2e, r3-pipeline.e2e,
-# r3-next.e2e, r3-grade.e2e, r3-state.e2e
+# r3-next.e2e, r3-grade.e2e, r3-state.e2e, first-session.e2e
 ```
 
 When any file changes, bump `VERSION` in `sw.js` so installed copies pick up the update.

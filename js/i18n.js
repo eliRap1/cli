@@ -114,6 +114,8 @@ const S = {
   freeNo: ["It doesn't fit", 'לא מתאים'],
   newPattern: ['New pattern', 'דפוס חדש'],
   gotIt: ['Got it', 'הבנתי'],
+  patMore: ['More about this', 'עוד על זה'],
+  bankLabel: ['Words to tap into your answer', 'מילים להקשה לתוך התשובה'],
   newItem: ['New', 'חדש'],
   asIn: ['In a word:', 'במילה:'],
   freeAnswer: ['The app cannot check free answers. Compare yours with these and say honestly whether it fits.', 'האפליקציה לא יכולה לבדוק תשובות חופשיות. השוו את שלכם לאלה ואמרו בכנות אם היא מתאימה.'],

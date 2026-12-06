@@ -1305,7 +1305,7 @@ test('A8: conversation lines do not count in the accuracy that slows new items',
   state.log = saved;
 });
 
-test('A10: day one fills the session, and a new item\'s first recall comes after other work', () => {
+test('A10: day one fills the session; new items come three at a time, each practised before the next three, the first recall after other work', () => {
   for (const id of ['es', 'de', 'fr', 'it', 'pt']) {
     const course = COURSES[id];
     const cs = blankCs(course);
@@ -1317,14 +1317,18 @@ test('A10: day one fills the session, and a new item\'s first recall comes after
     assert.equal(s.newCap, 14, `${id}: nothing due on day one: a higher ceiling`);
     // Seconds a step takes, as measured in the learner simulations of the audit.
     const cost = (st) => (st.kind === 'pattern' ? 30 : st.kind === 'intro' ? 12 : 14) * 1000;
-    const intro = {}, firsts = [];
+    const intro = {}, firsts = [], recalls = [];
+    let run = 0, longest = 0;
     while (elapsed < limit) {
       const allowNew = limit - elapsed > 90000; // as the session screen does
       if (!(step = s.next({ allowNew, now }) || (s.extend(now, { allowNew }) ? s.next({ allowNew, now }) : null))) break;
       if (step.kind === 'pattern') s.finishPattern(step, now);
-      else if (step.kind === 'intro') { intro[step.item.id] = { now, n }; s.finishIntro(step, {}, now); }
+      else if (step.kind === 'intro') { intro[step.item.id] = { now, n }; s.finishIntro(step, {}, now); longest = Math.max(longest, ++run); }
       else {
-        if (step.first && !firsts.some((f) => f.id === step.item.id)) firsts.push({ id: step.item.id, steps: n - intro[step.item.id].n - 1, ms: now - intro[step.item.id].now });
+        run = 0;
+        const gap = () => ({ id: step.item.id, steps: n - intro[step.item.id].n - 1, ms: now - intro[step.item.id].now });
+        if (step.first && !firsts.some((f) => f.id === step.item.id)) firsts.push(gap());
+        if (step.first && step.type === 'prod' && !recalls.some((f) => f.id === step.item.id)) recalls.push(gap());
         const ok = rng() < 0.9;
         s.answer(step, { correct: ok, rating: ok ? 3 : 1 }, now);
       }
@@ -1334,8 +1338,14 @@ test('A10: day one fills the session, and a new item\'s first recall comes after
     }
     assert.ok(elapsed >= 8 * 60000, `${id}: day one lasts ${(elapsed / 60000).toFixed(1)} of 10 minutes`);
     assert.ok(firsts.length >= 10, `${id}: ${firsts.length} new items recalled`);
-    const early = firsts.filter((f) => f.steps < 2 || f.ms < 90000);
-    assert.deepEqual(early, [], `${id}: first recalls too close to their introduction`);
+    // (INTRO_GROUP: before, day one was every introduction in a row and then every exercise)
+    assert.equal(longest, 3, `${id}: at most three introductions in a row`);
+    // an item's first exercise — picking it out — comes once its group has been shown: other steps between, soon
+    assert.deepEqual(firsts.filter((f) => f.steps < 2), [], `${id}: a first exercise straight after its introduction`);
+    assert.deepEqual(firsts.filter((f) => f.ms > 4 * 60000), [], `${id}: a first exercise long after its introduction`);
+    // its first recall — typing or saying it — after the group's recognition: four other steps at least
+    assert.ok(recalls.length >= 8, `${id}: ${recalls.length} first recalls`);
+    assert.deepEqual(recalls.filter((f) => f.steps < 4 || f.ms < 45000), [], `${id}: first recalls too close to their introduction`);
   }
   // Later, with reviews due, the ordinary ceiling; and a struggling start gets no extra.
   const { cs, course } = simulate('es', 2, 0.9, 5);

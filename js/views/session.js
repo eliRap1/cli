@@ -19,6 +19,8 @@ import { recordButton, canRecord, tipGate } from '../record.js';
 import { stepView, exerciseView } from '../registry.js';
 
 const AUDIO_ONLY = ['listen-mc', 'dictation', 'listen-recall'];
+// How many parts of a unit's explanation the session shows before "More" (a part: a paragraph or a list of rules).
+const PATTERN_BLOCKS = 3;
 
 // ── Pure helpers (tested in Node: tests/fix-session.test.mjs) ─────────────────
 
@@ -717,10 +719,20 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
 
   function pattern() {
     const { unit } = step;
+    // A long explanation shows its first part; the rest is one tap away (and whole on the Course screen): a full
+    // screen of rules before the first word was read by nobody.
+    const blocks = rich(unit.pattern[ui], course);
+    const first = blocks.length > PATTERN_BLOCKS + 1 ? blocks.slice(0, PATTERN_BLOCKS) : blocks;
+    const rest = blocks.slice(first.length);
+    const more = rest.length ? h('div.pat-more', { hidden: true }, rest) : null;
+    const toggle = more ? h('button.btn.link.small.pat-toggle', {
+      type: 'button', 'aria-expanded': 'false',
+      onclick: () => { more.hidden = false; toggle.remove(); more.firstElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+    }, t('patMore')) : null;
     body.append(h('div.card.pattern',
       h('div.eyebrow', t(cs.units[unit.id] ? 'patternAgain' : 'newPattern')),
       h('h2', unit.title[ui]),
-      rich(unit.pattern[ui], course)));
+      first, toggle, more));
     const done = () => { session.finishPattern(step); advance(); };
     foot.append(primary(t('gotIt'), done));
     onEnter = done;
@@ -1154,15 +1166,56 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
       input.disabled = true;
       feedback({ correct: false, rating: 1, input: '', gaveUp: true });
     };
+    // The first time a sentence of two words or more is written, its words can be tapped into place: they are laid
+    // out below the answer with a few words of other sentences, in no order. Typing still works; from the second
+    // time on there are no tiles. (Typing a whole new sentence on a phone a minute after meeting it was the step
+    // where a first session stalled.)
+    const bank = (() => {
+      if (!step.first || step.ex !== 'produce' || drill || gap || answerIt || course.script || input.value) return null;
+      const bare = (w) => w.replace(/^[¿¡"«„“(]+|[.,!?;:»"”)…]+$/gu, '');
+      const words = String(step.item.t).split(/\s+/).map(bare).filter(Boolean);
+      if (words.length < 2 || words.length > 8) return null;
+      const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+      const others = [...new Set(course.items.filter((o) => o !== step.item && cs.intro[o.id] && o.k !== 'l' && o.k !== 'd')
+        .flatMap((o) => String(o.t).split(/\s+/).map(bare)).filter((w) => w && !words.some((x) => same(x, w))))];
+      const mix = (list) => list.map((w) => [Math.random(), w]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      const typedWords = () => input.value.split(/\s+/).filter(Boolean);
+      const tiles = mix([...words, ...mix(others).slice(0, 3)]).map((w) => {
+        const tile = h('button.tile', { type: 'button', 'aria-pressed': 'false' }, tl(w, course));
+        tile.onclick = () => {
+          const now = typedWords();
+          if (tile.classList.contains('used')) {
+            const k = now.map((x) => bare(x).toLowerCase()).lastIndexOf(w.toLowerCase());
+            if (k >= 0) now.splice(k, 1);
+          } else now.push(w);
+          input.value = now.join(' ');
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        return [w, tile];
+      });
+      // (a tile is marked used while its word is in the answer — typed or tapped — one tile for each time it is there)
+      const sync = () => {
+        const left = typedWords().map((x) => bare(x).toLowerCase());
+        for (const [w, tile] of tiles) {
+          const k = left.indexOf(w.toLowerCase());
+          if (k >= 0) left.splice(k, 1);
+          tile.classList.toggle('used', k >= 0);
+          tile.setAttribute('aria-pressed', String(k >= 0));
+        }
+      };
+      input.addEventListener('input', sync);
+      return h('div.bank', { role: 'group', 'aria-label': t('bankLabel') }, tiles.map((x) => x[1]));
+    })();
     body.append(h('div.prompt', h('div.label', label), promptNode, hintBox),
-      h('div.answer-wrap', input, keyRow(input, course, (sys) => { draft = input.value; state.settings.sysKb = sys; save(); redraw(); })));
+      h('div.answer-wrap', input, bank, keyRow(input, course, (sys) => { draft = input.value; state.settings.sysKb = sys; save(); redraw(); })));
     foot.append(
       h('div.row',
         h('button.btn.ghost', { type: 'button', onclick: giveUp }, t('dontKnow')),
         hintable ? h('button.btn.ghost', { type: 'button', onclick: () => { showHint(); input.focus(); } }, t('hint')) : null),
       primary(t('check'), check));
     onEnter = check;
-    setTimeout(() => input.focus(), 50);
+    // (with word tiles on screen the keyboard stays down until the answer box is tapped: the tiles need the room)
+    if (!bank) setTimeout(() => input.focus(), 50);
   }
 
   // Saying it from the meaning (speak) or reading the written text aloud (read-aloud).

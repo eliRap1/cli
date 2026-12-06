@@ -111,6 +111,19 @@ const SOUND_SPELLINGS = { fr: ['eu', 'qu', 'oi', 'ai', 'ei', 'gn', 'ch', 'in'] }
 // Renders course prose: newlines become paragraphs, [[snippets]] become target-language spans. A snippet
 // that is a whole word or phrase of the course can be tapped to hear it (a single letter or a fragment
 // such as -tion is not: a voice would say the letter's name, not its sound).
+// The rules of a line that is a list of them: three or more parts, each led by a snippet and split by commas or
+// semicolons, nearly all of the shape "[[x]] = …", "[[x]]: …" or "[[x]] (…)". Anything else is prose (null) —
+// "[[Buenos días]] אבל [[buenas tardes]], [[buenas noches]]: …" is a sentence and stays one.
+export function ruleRows(line) {
+  const rows = String(line).split(/[,;] (?=\[\[)/).map((r) => r.trim()).filter(Boolean);
+  if (rows.length < 3 || /→/.test(line)) return null;
+  // (each a short rule of its own: not a sentence with examples after it, nor two sentences)
+  if (!rows.every((r) => r.startsWith('[[') && r.length <= 72 && !/[.!?] \[\[/.test(r))) return null;
+  const ruled = rows.filter((r) => /^\[\[[^\]]+\]\]\s*(=|:|\()/.test(r)).length;
+  if (ruled < rows.length - 1) return null;
+  return rows.map((r, i) => (i === rows.length - 1 ? r.replace(/[.,;]\s*$/, '') : r));
+}
+
 export function rich(text, course) {
   // Words of the course (s'il vous plaît as well: apostrophes split words) of two letters or more — but not
   // a spelling shown for its sound (French eu, qu…), which a voice would read as something else.
@@ -134,7 +147,7 @@ export function rich(text, course) {
     const items = [...p.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => chip(m[1]));
     return h('bdi.chain', { dir: 'ltr' }, items.flatMap((c, k) => (k ? [' → ', c] : [c])));
   };
-  return String(text).split('\n').filter(Boolean).map((line) => {
+  const inline = (line) => {
     const parts = line.split(CHAIN);
     const out = [];
     parts.forEach((p, i) => {
@@ -146,7 +159,18 @@ export function rich(text, course) {
       parts[i + 1] = parts[i + 1].slice(glue[0].length);
       out.push(h('span.nw', part(p), glue[0]));
     });
-    return h('p', out);
+    return out;
+  };
+  return String(text).split('\n').filter(Boolean).map((line) => {
+    // A line that lists rules — "[[j]] = י ([[ja]]), [[w]] = ו (v), [[v]] נשמעת f…" — is shown as rows, one rule
+    // each with its snippet in front: as one paragraph, a string of Latin snippets, signs and brackets inside a
+    // right-to-left line was a puzzle to read.
+    const rows = ruleRows(line);
+    if (!rows) return h('p', inline(line));
+    return h('ul.rules', rows.map((row) => {
+      const m = /^\s*(\[\[[^\]]+\]\])\s*(?:[=:]\s*)?(.*)$/.exec(row);
+      return m && m[2] ? h('li', h('span.rule-k', part(m[1])), h('span.rule-v', inline(m[2]))) : h('li.plain', h('span.rule-v', inline(row)));
+    }));
   });
 }
 

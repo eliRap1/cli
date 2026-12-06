@@ -1150,6 +1150,12 @@ const SPACING = 8;
 // A new item's first recall comes at least this many other steps and this long after its introduction:
 // straight after it, the answer is still in short-term memory and the recall is an echo, not a retrieval.
 const FIRST_GAP_STEPS = 2, FIRST_GAP_MS = 90000;
+// New items come in small groups: after this many introductions in a row, each of them is practised once before
+// the next one is shown. On a day with nothing to review (the first days) the plan is all introductions: eight
+// cards to read one after another, then eight exercises — by the first exercise the first word had gone. Picking
+// a word out a moment after meeting it is the easy first step and needs no wait; the first recall (typing or
+// saying it) still comes later, after other work.
+export const INTRO_GROUP = 3;
 // The first days have no reviews to fill a session: the ceiling on new items is higher then, while it goes
 // well, so day one is a full session rather than five minutes.
 const START_DAYS = 3, START_CAP = 1.4, DAILY_CAP = 0.9;
@@ -1214,6 +1220,9 @@ export class Session {
     this.newCap = Math.max(1, Math.round(minutes * (this.startDay(now) ? START_CAP : DAILY_CAP)));
     this.queue = [];
     this.served = 0;
+    // (introductions served in a row, and whether their group is being practised now: INTRO_GROUP)
+    this.introRun = 0;
+    this.practising = false;
     this.filled = new Set();
     this.graded = new Set();
     this.retries = new Map();
@@ -1718,6 +1727,7 @@ export class Session {
     this.served++;
     this.lastItem = step.item?.id ?? null;
     this.lastKind = step.kind;
+    if (step.kind === 'intro') { if (++this.introRun >= INTRO_GROUP) this.practising = true; } else if (step.kind !== 'pattern') this.introRun = 0;
     if (step.kind === 'ex' && !step.ex) this.pick(step);
     return step;
   }
@@ -1731,6 +1741,16 @@ export class Session {
     if (this.lastKind === 'pattern') {
       const k = this.queue.findIndex((s) => s.kind === 'intro');
       if (k >= 0) return k;
+    }
+    // A group of new items is practised before the next introduction (INTRO_GROUP): each item's first exercise,
+    // recognition where it has one, in the order the items were met — without the wait a first recall has, and
+    // not the item whose card is still on screen while another can go first.
+    if (this.practising) {
+      const firsts = this.queue.map((s, i) => [s, i]).filter(([s]) => s.kind === 'ex' && s.first && s.wait);
+      const once = firsts.filter(([s], n) => firsts.findIndex(([o]) => o.item?.id === s.item?.id) === n);
+      const pick = once.find(([s]) => s.item?.id !== this.lastItem) || once[0];
+      if (pick) return pick[1];
+      this.practising = false;
     }
     let early = -1;
     const held = new Set();

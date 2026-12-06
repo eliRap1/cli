@@ -42,7 +42,9 @@ export function homeView() {
       onclick: () => { state.course = id; save(); refresh(); },
     }, courseInfo(id).name[ui])),
     mine.length < CATALOGUE.length
-      ? h('button.chip.add', { type: 'button', 'aria-label': t('addLang'), onclick: () => go('add') }, icon('plus', 18)) : null);
+      // (with one or two languages the button says what it does; with more, the plus alone keeps the row short)
+      ? h('button.chip.add' + (mine.length <= 2 ? '.wide' : ''), { type: 'button', 'aria-label': t('addLang'), onclick: () => go('add') },
+        icon('plus', 18), mine.length <= 2 ? h('span', t('addLang')) : null) : null);
 
   // The session can end before the time is up when nothing is left to practise: that day is done too.
   const allDone = !!state.days[dayKey(now)]?.doneBy?.[course.id];
