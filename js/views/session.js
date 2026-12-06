@@ -1,6 +1,6 @@
 // The practice session: one screen that walks through the steps the engine hands out.
 
-import { h, icon, tl, rich, say, playBtn, toast, go, leave, mixed } from '../ui.js';
+import { h, icon, tl, rich, say, playBtn, toast, go, leave, mixed, buzz } from '../ui.js';
 import { t, STRINGS } from '../i18n.js';
 import { state, save, courseState, addTime, logAttempt, countNew, newToday, freeToday, countWords, wordsToday, recentAccuracy, pace, todayMs } from '../store.js';
 import { COURSES } from '../courses.js';
@@ -1206,13 +1206,18 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
       input.addEventListener('input', sync);
       return h('div.bank', { role: 'group', 'aria-label': t('bankLabel') }, tiles.map((x) => x[1]));
     })();
+    // "Check" waits, dimmed, until there is something to check (a tap on it then leads to the answer box).
+    const checkBtn = primary(t('check'), check);
+    const idle = () => checkBtn.classList.toggle('idle', !input.value.trim());
+    input.addEventListener('input', idle);
+    idle();
     body.append(h('div.prompt', h('div.label', label), promptNode, hintBox),
       h('div.answer-wrap', input, bank, keyRow(input, course, (sys) => { draft = input.value; state.settings.sysKb = sys; save(); redraw(); })));
     foot.append(
       h('div.row',
         h('button.btn.ghost', { type: 'button', onclick: giveUp }, t('dontKnow')),
         hintable ? h('button.btn.ghost', { type: 'button', onclick: () => { showHint(); input.focus(); } }, t('hint')) : null),
-      primary(t('check'), check));
+      checkBtn);
     onEnter = check;
     // (with word tiles on screen the keyboard stays down until the answer box is tapped: the tiles need the room)
     if (!bank) setTimeout(() => input.focus(), 50);
@@ -1322,6 +1327,7 @@ export function sessionView({ mode = 'daily', min, more, rest, ids = '' }) {
     onEnter = null;
     body.querySelector('.peek')?.remove(); // the question is in the sheet now
     let res = { correct, rating };
+    if (!selfGrade) buzz(correct);
     // The verdict is announced and takes the focus, so it is heard and the keyboard stays in the sheet.
     const title = h('div.fb-title', { role: 'status', tabIndex: -1 });
     const box = h('div.fb');

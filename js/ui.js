@@ -111,6 +111,16 @@ const SOUND_SPELLINGS = { fr: ['eu', 'qu', 'oi', 'ai', 'ei', 'gn', 'ch', 'in'] }
 // Renders course prose: newlines become paragraphs, [[snippets]] become target-language spans. A snippet
 // that is a whole word or phrase of the course can be tapped to hear it (a single letter or a fragment
 // such as -tion is not: a voice would say the letter's name, not its sound).
+// A short buzz with an answer's verdict, where the phone has one — one tick for right, two for wrong — unless the
+// learner has asked the system for less motion.
+export function buzz(ok) {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.vibrate) return;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    navigator.vibrate(ok ? 12 : [18, 70, 18]);
+  } catch { /* no vibration on this device */ }
+}
+
 // The rules of a line that is a list of them: three or more parts, each led by a snippet and split by commas or
 // semicolons, nearly all of the shape "[[x]] = …", "[[x]]: …" or "[[x]] (…)". Anything else is prose (null) —
 // "[[Buenos días]] אבל [[buenas tardes]], [[buenas noches]]: …" is a sentence and stays one.

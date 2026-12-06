@@ -100,14 +100,16 @@ const dataOf = (url) => (url.startsWith(base) && url.includes('/data/') ? url.sl
     check(chips[0] === 'Spanish' && chips[1] === 'German', 'Home chips: ' + chips.join(', '));
     const before = JSON.parse(STATE41);
     const left = (id) => cat.find((c) => c.id === id).items - Object.keys(before.courses[id].intro).filter((k) => /^[a-z]{2}\d+:[a-z0-9_]+$/.test(k)).length;
-    check((await page.locator('.hero .kv').nth(1).innerText()).startsWith(`${left('es')} `), 'Spanish: new items left ' + await page.locator('.hero .kv').nth(1).innerText());
+    // (the day's card says what today brings: some new items, never more than this course has left)
+    const today = async () => parseInt(await page.locator('.hero .kv').nth(1).innerText(), 10);
+    check(await today() >= 1 && await today() <= left('es'), 'Spanish: new today ' + await page.locator('.hero .kv').nth(1).innerText());
     // German: loaded by its chip, the keyboard staying on it
     await page.locator('.chips .chip', { hasText: 'German' }).focus();
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.querySelector('.chips .chip.on')?.textContent === 'German');
     check(filesOf('de').every((f) => data.includes(f)), 'the German chip loads German');
     check(await page.evaluate(() => document.activeElement?.textContent) === 'German', 'the focus is not on the German chip after it loaded');
-    check((await page.locator('.hero .kv').nth(1).innerText()).startsWith(`${left('de')} `), 'German: new items left ' + await page.locator('.hero .kv').nth(1).innerText());
+    check(await today() >= 1 && await today() <= left('de'), 'German: new today ' + await page.locator('.hero .kv').nth(1).innerText());
     // Settings: both languages and how far, without loading anything more
     await page.goto(base + '#/settings');
     const rows = await page.locator('.cr-row .set-k').allInnerTexts();

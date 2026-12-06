@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever any file changes so phones pick up the new build.
-const VERSION = 'daber-45';
+const VERSION = 'daber-46';
 // The app shell: every screen, string and style, the icons, and the catalogue of courses (js/catalogue.js). No
 // course's data: those are COURSE_FILES, below, cached per course (PROD-2).
 const FILES = [

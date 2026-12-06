@@ -67,7 +67,8 @@ export function homeView() {
     h('div.hero-side',
       h('div.streak' + (days ? '.on' : ''), icon('flame', 20), ' ', t(days === 0 ? 'streak0' : days === 1 ? 'streak1' : 'streakN', { n: days })),
       h('div.kv', h('b', due), ' ', t('dueNow')),
-      h('div.kv', h('b', fresh), ' ', t('newLeft'))),
+      // (what today brings, not all that is left: "585 new items left" on day one was a wall, not a plan)
+      h('div.kv', h('b', Math.min(fresh, newBudget(state.settings.minutes, due, null, pace(course.id)))), ' ', t('newToday'))),
     // After days away the main button is the short way back; the full session is one tap further.
     back
       ? [h('button.btn.primary.wide', { type: 'button', onclick: () => go('session?mode=daily&min=3') }, t('startShort')),

@@ -80,6 +80,10 @@
 .gl-row-v { font-variant-numeric: tabular-nums; }
 .gl-how { text-align: start; margin: 0; }
 .gl-home > div { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+/* on Home the goal is a slim row under the day's card: it must not compete with "Start" */
+.gl-home { flex-direction: row; align-items: center; text-align: start; gap: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
+.gl-home > .ico { width: 34px; height: 34px; flex: none; }
+.gl-home > div > div:first-child { font-size: var(--t-md); line-height: 1.4; }
 .gl-home .btn.link.small { margin-inline-start: -2px; }
 .gl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

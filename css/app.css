@@ -549,6 +549,14 @@ button.drill:disabled .ico { background: var(--sunken); color: var(--faint); }
 }
 .pick-head { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-width: 0; }
 .pick-body { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+/* onboarding: from zero, or some of it known — two cards, the chosen one marked */
+.ob-level { gap: 10px; }
+.ob-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: start; padding: 16px 18px; border-width: 2px; }
+.ob-opt .pick-native { font-family: var(--font-ui); font-size: 1.2rem; font-weight: 700; }
+.ob-opt .sub { color: var(--muted); }
+.ob-opt.on { border-color: var(--accent); background: var(--accent-soft); }
+.ob-detail { display: flex; flex-direction: column; gap: var(--s3); }
+.ob-detail[hidden] { display: none; }
 .pick-native { font-family: var(--font-tl); font-size: 1.5rem; font-weight: 600; line-height: 1.15; text-align: start; }
 html[dir="rtl"] .pick-native[dir="ltr"] { text-align: right; }
 .pick-name { font-weight: 600; font-size: var(--t-md); color: var(--muted); }
@@ -640,7 +648,9 @@ html[dir="rtl"] .pick-native[dir="ltr"] { text-align: right; }
   padding: 9px 14px; border-radius: 12px; background: var(--raised); line-height: 1.5;
 }
 @supports (grid-template-columns: subgrid) { .rules li { grid-template-columns: subgrid; } }
+.rules li { box-shadow: inset 0 0 0 1px var(--line); }
 .rules li.plain { grid-template-columns: 1fr; }
+.btn.primary.idle { opacity: .5; box-shadow: none; }
 .rules .rule-k { justify-self: start; }
 .rules .rule-k .tl.b { background: none; padding: 0; font-size: 1.12em; font-weight: 750; color: var(--accent); }
 .rules .rule-v { min-width: 0; }

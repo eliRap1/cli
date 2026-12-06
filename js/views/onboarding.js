@@ -143,13 +143,35 @@ export function onboardingView({ add = false } = {}) {
     const editor = h('div');
     const paint = () => editor.replaceChildren(profileEditor(profile));
     paint();
+    const goOn = () => (hasPlacement() ? stepPlacement : add ? finish : stepMinutes)();
+    // A course that starts from zero asks one thing: from zero (chosen already — one tap on Continue), or some
+    // of it known. The four skills are asked only of someone who knows some: four rows of three buttons were the
+    // first thing a beginner met, to leave untouched.
+    if (zero) {
+      const some = Object.values(profile).some((v) => v > 0);
+      const detail = h('div.ob-detail', { hidden: !some }, editor, h('p.hint', t('obProfileHint')));
+      const opt = (on, title, sub, fn) => h('button.pick.ob-opt' + (on ? '.on' : ''), { type: 'button', 'aria-pressed': String(on), onclick: fn },
+        h('div.pick-native', title), h('div.sub', sub));
+      const choice = h('div.picker.ob-level');
+      const draw = (known) => {
+        choice.replaceChildren(
+          opt(!known, t('obFromZero'), t('obFromZeroSub'), () => { for (const k of Object.keys(profile)) profile[k] = 0; paint(); detail.hidden = true; draw(false); }),
+          opt(known, t('obKnowSome'), t('obKnowSomeSub'), () => { detail.hidden = false; draw(true); detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }));
+      };
+      draw(some);
+      return page(
+        h('div.ob-bar', steps(1), backBtn(stepCourse)),
+        h('h1', t('obProfile', { lang: course.name[state.ui] })),
+        choice, detail,
+        next(t('continue'), goOn));
+    }
     page(
       h('div.ob-bar', steps(1), backBtn(stepCourse)),
       h('h1', t('obProfile', { lang: course.name[state.ui] })),
-      h('p.lead', t(zero ? 'obProfileSub' : 'obProfileSubPreset')),
+      h('p.lead', t('obProfileSubPreset')),
       editor,
       h('p.hint', t('obProfileHint')),
-      next(t('continue'), () => (hasPlacement() ? stepPlacement : add ? finish : stepMinutes)()));
+      next(t('continue'), goOn));
   }
 
   // A literacy course always checks what the learner can read; any other course checks only when the
